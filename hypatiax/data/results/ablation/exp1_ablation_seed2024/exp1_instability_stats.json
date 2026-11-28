@@ -17,9 +17,9 @@
     {
       "equation": "Rate Law",
       "domain": "Chemistry",
-      "extrap_r2_near": 0.9998278488805902,
-      "extrap_r2_far": 0.9973376409828556,
-      "instability_index": 0.0024902078977345754
+      "extrap_r2_near": 0.9998436324208805,
+      "extrap_r2_far": 0.9975961361404556,
+      "instability_index": 0.0022474962804248655
     },
     {
       "equation": "Allometric Scaling",
@@ -52,21 +52,21 @@
     {
       "equation": "Gravitational Force",
       "domain": "Physics",
+      "extrap_r2_near": 1.0,
+      "extrap_r2_far": 1.0,
+      "instability_index": 0.0
+    },
+    {
+      "equation": "Ideal Gas Law",
+      "domain": "Physics",
       "extrap_r2_near": null,
       "extrap_r2_far": null,
       "instability_index": null
     },
     {
-      "equation": "Ideal Gas Law",
-      "domain": "Physics",
-      "extrap_r2_near": 0.9999902987123757,
-      "extrap_r2_far": 0.9999902987123757,
-      "instability_index": 0.0
-    },
-    {
       "equation": "Impermanent Loss",
       "domain": "DeFi AMM",
-      "extrap_r2_near": null,
+      "extrap_r2_near": -20.4124216430942,
       "extrap_r2_far": null,
       "instability_index": null
     },
@@ -80,8 +80,8 @@
     {
       "equation": "Constant Product",
       "domain": "DeFi AMM",
-      "extrap_r2_near": 0.9981816894613258,
-      "extrap_r2_far": 0.9981816894613258,
+      "extrap_r2_near": 0.9981889998387427,
+      "extrap_r2_far": 0.9981889998387427,
       "instability_index": 0.0
     },
     {
@@ -94,9 +94,9 @@
     {
       "equation": "Liquidation Price",
       "domain": "DeFi Risk",
-      "extrap_r2_near": 0.9998947458429758,
-      "extrap_r2_far": 0.9995932496460007,
-      "instability_index": 0.0003014961969750596
+      "extrap_r2_near": 0.9998947246215246,
+      "extrap_r2_far": 0.999593188360353,
+      "instability_index": 0.0003015362611715755
     },
     {
       "equation": "Portfolio Std Dev",
