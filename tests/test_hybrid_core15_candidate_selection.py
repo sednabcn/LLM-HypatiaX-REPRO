@@ -294,3 +294,66 @@ def test_non_physics_extreme_scale_preprocessing_retains_signed_log_behavior():
     assert y_flag is True
     assert not np.array_equal(X_fit, X)
     assert not np.array_equal(y_fit, y)
+
+
+def test_discover_passes_raw_arrays_to_engine_for_all_core15_physics_laws():
+    """Exercise the real discover adapter, stopping before any search/provider call."""
+    cases = [
+        (
+            {"name": "Kinetic Energy", "domain": "Physics", "vars": ["m", "v"],
+             "train_range": [(1e10, 1e12), (1e2, 1e4)]},
+            np.array([[1e10, 1e2], [1e11, 1e3], [1e12, 1e4]], dtype=float),
+            np.array([5e13, 5e16, 5e19], dtype=float),
+        ),
+        (
+            {"name": "Gravitational Force", "domain": "Physics", "vars": ["m1", "m2", "r"],
+             "train_range": [(1e10, 1e12), (1e10, 1e12), (1e6, 1e8)]},
+            np.array([[1e10, 2e10, 1e6], [1e11, 2e11, 1e7], [1e12, 2e12, 1e8]], dtype=float),
+            np.array([1e-2, 1e-3, 1e-4], dtype=float),
+        ),
+        (
+            {"name": "Ideal Gas Law", "domain": "Physics", "vars": ["n", "T", "V"],
+             "train_range": [(0.1, 5.0), (200.0, 500.0), (0.01, 1.0)]},
+            np.array([[0.1, 200.0, 0.01], [1.0, 300.0, 0.1], [5.0, 500.0, 1.0]], dtype=float),
+            np.array([2000.0, 3000.0, 2500.0], dtype=float),
+        ),
+    ]
+
+    for equation, X, y in cases:
+        names = equation["vars"]
+        problem = build_core15_discovery_problem(equation, names, seed=777)
+        system = _system(problem)
+        system.domain = "Physics"
+        system.use_llm = False
+        system.symbolic_engine.domain = "Physics"
+        system.symbolic_engine.config.binary_operators = []
+        system.symbolic_engine.config.parsimony = 0.0
+        observed = {}
+
+        def stop_before_discovery(**kwargs):
+            observed["X"] = np.asarray(kwargs["X"]).copy()
+            observed["y"] = np.asarray(kwargs["y"]).copy()
+            raise RuntimeError("intentional offline stop before engine/provider work")
+
+        system.discover_validate_interpret = stop_before_discovery
+        result = system.discover(
+            X=X,
+            y=y,
+            var_names=names,
+            description=equation["name"],
+            metadata={
+                "discovery_problem": problem,
+                "domain": "Physics",
+                "equation_name": equation["name"],
+                "use_llm": False,
+            },
+        )
+
+        np.testing.assert_array_equal(observed["X"], X)
+        np.testing.assert_array_equal(observed["y"], y)
+        assert system._discover_scale_log is False
+        assert system._discover_x_log_flags == [False] * len(names)
+        assert system._discover_y_log is False
+        assert result["success"] is False
+        assert "intentional offline stop" in result["error"]
+
