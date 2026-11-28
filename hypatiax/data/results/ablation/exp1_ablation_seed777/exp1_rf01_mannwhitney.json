@@ -1,37 +1,37 @@
 {
   "rf01_mann_whitney": {
-    "n_pairs": 11,
-    "n_skipped": 4,
+    "n_pairs": 10,
+    "n_skipped": 5,
     "skipped_equations": [
       "Arrhenius",
+      "Henderson-Hasselbalch",
       "Michaelis-Menten",
       "Ideal Gas Law",
       "Impermanent Loss"
     ],
-    "U_greater": 41.0,
-    "p_greater": 0.9060846739342341,
-    "U_two_sided": 41.0,
-    "p_two_sided": 0.21087151423579387,
-    "wilcoxon_W": 17.0,
-    "wilcoxon_p_two": 0.322265625,
-    "wilcoxon_p_greater": 0.8623046875,
-    "rank_biserial_r": -0.38181818181818183,
-    "H_median_far_r2": 0.9979457643992529,
-    "P_median_far_r2": 0.9999764075235266,
-    "H_mean_far_r2": -7.430626001152569,
-    "P_mean_far_r2": -1.1423830802645523,
-    "h_wins": 1,
-    "p_wins": 3,
-    "ties": 7,
+    "U_greater": 57.0,
+    "p_greater": 0.3102681551220291,
+    "U_two_sided": 57.0,
+    "p_two_sided": 0.6205363102440582,
+    "wilcoxon_W": 26.0,
+    "wilcoxon_p_two": 0.921875,
+    "wilcoxon_p_greater": 0.4609375,
+    "rank_biserial_r": 0.05454545454545454,
+    "H_median_far_r2": 0.9998909016725279,
+    "P_median_far_r2": 0.9998793167148374,
+    "H_mean_far_r2": -5.412239865287912,
+    "P_mean_far_r2": -0.135131461915206,
+    "h_wins": 2,
+    "p_wins": 2,
+    "ties": 6,
     "primary_test": "wilcoxon_signed_rank",
     "effect_size": "paired_rank_biserial",
     "rank_biserial_method": "paired_signed_rank",
-    "primary_p_greater": 0.8623046875,
+    "primary_p_greater": 0.4609375,
     "significant_p05": false,
     "significance_status": "not_significant",
-    "paper_sentence": "Across Core-15, HypatiaX does not achieve statistically significant higher far-extrapolation $R^2$ than PySR-only (Wilcoxon signed-rank $W=17$, $p_{H>P}=0.8623$; Mann-Whitney sensitivity $U=41$, $p=0.9061$, $n=11$; paired rank-biserial $r=-0.38$). No single domain consistently drives the improvement.",
+    "paper_sentence": "Across Core-15, HypatiaX does not achieve statistically significant higher far-extrapolation $R^2$ than PySR-only (Wilcoxon signed-rank $W=26$, $p_{H>P}=0.4609$; Mann-Whitney sensitivity $U=57$, $p=0.3103$, $n=10$; paired rank-biserial $r=+0.05$). The directional improvement is concentrated in 2 domain(s) \u2014 Physics, DeFi Risk; PySR-only is superior in Chemistry, DeFi AMM, indicating HypatiaX's benefit is domain-selective rather than universal.",
     "equations_included": [
-      "Henderson-Hasselbalch",
       "Rate Law",
       "Allometric Scaling",
       "Logistic Growth",
@@ -44,40 +44,37 @@
       "Portfolio Std Dev"
     ],
     "H_far_r2_vector": [
-      0.9978461232009268,
       0.9857950598111118,
       1.0,
-      0.9993986740259359,
-      -82.11597849011841,
-      -8.598331386589702,
-      0.9987865568791255,
-      0.9979457643992529,
-      0.999780279762648,
-      0.9978714059508542,
+      0.9993934902055703,
+      1.0,
+      1.0,
+      -63.105314202377,
+      0.9979451961361526,
+      0.9997819792697709,
+      0.999999824075285,
       1.0
     ],
     "P_far_r2_vector": [
-      -16.881116756516267,
-      0.9999933947725594,
-      0.9999764075235266,
-      0.9993898610791715,
-      0.9999999044072899,
-      -4.68217871041853,
+      0.9999912651748335,
+      0.9999652094050842,
+      0.9992109541539985,
+      0.999999997475814,
+      -10.276837034513573,
       1.0,
-      0.997921472466232,
-      0.9998005803190415,
-      0.9999999634569,
-      1.0
+      0.9979680066484468,
+      0.9997934240245906,
+      0.999999997322799,
+      0.9285935611559466
     ],
     "subdomain_breakdown": {
       "Chemistry": {
-        "n": 2,
-        "h_wins": 1,
+        "n": 1,
+        "h_wins": 0,
         "ties": 0,
         "p_wins": 1,
-        "mean_delta": 8.932382272377872,
+        "mean_delta": -0.014196205363721681,
         "equations": [
-          "Henderson-Hasselbalch",
           "Rate Law"
         ]
       },
@@ -86,7 +83,7 @@
         "h_wins": 0,
         "ties": 2,
         "p_wins": 0,
-        "mean_delta": 1.6202711618895638e-05,
+        "mean_delta": 0.00010866332324382943,
         "equations": [
           "Allometric Scaling",
           "Logistic Growth"
@@ -94,10 +91,10 @@
       },
       "Physics": {
         "n": 2,
-        "h_wins": 0,
-        "ties": 0,
-        "p_wins": 2,
-        "mean_delta": -43.51606553534843,
+        "h_wins": 1,
+        "ties": 1,
+        "p_wins": 0,
+        "mean_delta": 5.638418518518879,
         "equations": [
           "Kinetic Energy",
           "Gravitational Force"
@@ -106,9 +103,9 @@
       "DeFi AMM": {
         "n": 2,
         "h_wins": 0,
-        "ties": 2,
-        "p_wins": 0,
-        "mean_delta": -0.0005945755939267827,
+        "ties": 1,
+        "p_wins": 1,
+        "mean_delta": -32.05266850644465,
         "equations": [
           "Price Impact",
           "Constant Product"
@@ -116,10 +113,10 @@
       },
       "DeFi Risk": {
         "n": 3,
-        "h_wins": 0,
-        "ties": 3,
+        "h_wins": 1,
+        "ties": 2,
         "p_wins": 0,
-        "mean_delta": -0.0007162860208130839,
+        "mean_delta": 0.023798273613906556,
         "equations": [
           "Value at Risk",
           "Liquidation Price",
@@ -127,9 +124,13 @@
         ]
       }
     },
-    "driving_domains": [],
+    "driving_domains": [
+      "Physics",
+      "DeFi Risk"
+    ],
     "p_dominant_domains": [
-      "Physics"
+      "Chemistry",
+      "DeFi AMM"
     ]
   }
 }

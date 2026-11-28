@@ -15,7 +15,14 @@
   "populations": 30,
   "niterations": 1000,
   "model_string": "claude-sonnet-4-6",
-  "timestamp": "2026-11-27T05:20:06.345413",
+  "search_profile": "baseline",
+  "search_overrides": {
+    "Kinetic Energy": {},
+    "Gravitational Force": {},
+    "Ideal Gas Law": {}
+  },
+  "github_run_id": "46172898559",
+  "timestamp": "2026-11-28T21:18:31.148594",
   "outputs": {
     "results_json": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed777/exp1_ablation_results.json",
     "checkpoint_json": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed777/exp1_ablation_checkpoint.json",
@@ -49,13 +56,14 @@
     "FIX-SEED: env-driven seed; output files namespaced per seed",
     "FIX-RESTORE: VariableNameSanitizer.restore() sorts keys longest-first"
   ],
-  "source_revision": "1bb4c9d7ccf4813b10014fc85a67b4a28d8f18c4",
-  "benchmark_script_sha256": "5a5eae79a57eeee3d0fcfd01f2dcf48fb2bfe5c924560db1a278891491fa0d70",
+  "source_revision": "a0a437d7708bbcb61cfbafb8bc772bebc72b74c9",
+  "benchmark_script_sha256": "2718378ec71adf04e01d113121b0434a55fbdd5625133471f1daba4820999d4e",
   "benchmark_script_path": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/exp1_ablation.py",
   "benchmark_script_tracked": true,
   "git_dirty": true,
   "git_dirty_scope": "tracked_and_untracked_worktree_excl_data_results",
   "git_dirty_files": [
+    "?? ablation_artifacts/results-exp1_ablation-shard0/exp1_ablation_aggregate_run.log",
     "?? ablation_artifacts/results-exp1_ablation-shard0/exp1_ablation_run_shard0.log",
     "?? ablation_artifacts/results-exp1_ablation-shard0/exp1_ablation_run_shard1.log",
     "?? ablation_artifacts/results-exp1_ablation-shard0/exp1_ablation_run_shard2.log",
@@ -72,9 +80,8 @@
     "?? ablation_artifacts/results-exp1_ablation-shard0/provenance_generation_shard3.json",
     "?? ablation_artifacts/results-exp1_ablation-shard0/provenance_generation_shard4.json",
     "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard0_rescued_1793700047_shard0.json",
-    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard2_rescued_1793700047_shard0.json",
-    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard3_rescued_1793700047_shard0.json",
-    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard4_rescued_1793700102_shard0.json",
-    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline_shard0.json"
+    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard0_rescued_1793700047_shard1.json",
+    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard0_rescued_1793700047_shard2.json",
+    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard0_rescued_1793700047_shard3.json"
   ]
 }
