@@ -24,10 +24,10 @@
     "wilcoxon_p_two": 1.0,
     "wilcoxon_p_greater": 0.625,
     "rank_biserial_r": 0.0,
-    "H_median_far_r2": 0.9999438254593332,
-    "P_median_far_r2": 0.9999443033303341,
-    "H_mean_far_r2": 0.999714040781534,
-    "P_mean_far_r2": 0.9862003736199417,
+    "H_median_far_r2": 0.9999415473280829,
+    "P_median_far_r2": 0.9999422608452085,
+    "H_mean_far_r2": 0.9997133712090226,
+    "P_mean_far_r2": 0.9793765103548093,
     "h_wins": 1,
     "p_wins": 0,
     "ties": 2,
@@ -44,14 +44,14 @@
       "Portfolio Std Dev"
     ],
     "H_far_r2_vector": [
-      0.9999438254593332,
-      0.999198296885269,
+      0.9999415473280829,
+      0.999198566298985,
       1.0
     ],
     "P_far_r2_vector": [
-      0.9999443033303341,
-      0.999998709477937,
-      0.9586581080515537
+      0.9999422608452085,
+      0.9999988845626139,
+      0.9381883856566055
     ],
     "subdomain_breakdown": {
       "DeFi Risk": {
@@ -59,7 +59,7 @@
         "h_wins": 1,
         "ties": 2,
         "p_wins": 0,
-        "mean_delta": 0.01351366716159245,
+        "mean_delta": 0.02033686085421334,
         "equations": [
           "Value at Risk",
           "Liquidation Price",
