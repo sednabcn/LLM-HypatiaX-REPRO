@@ -130,17 +130,36 @@ def test_failure_record_preserves_symbolic_validation_provenance():
         node for node in module.body
         if isinstance(node, ast.FunctionDef) and node.name == "run_benchmark"
     )
-    fallback_dicts = [
-        node for node in ast.walk(run_benchmark)
+    fallback_values = [
+        value
+        for node in ast.walk(run_benchmark)
         if isinstance(node, ast.Dict)
-        and any(
-            isinstance(key, ast.Constant)
-            and key.value == "symbolic_validation"
-            for key in node.keys
-        )
+        for key, value in zip(node.keys, node.values)
+        if isinstance(key, ast.Constant)
+        and key.value == "symbolic_validation"
     ]
-    assert fallback_dicts
-    serialized = ast.unparse(fallback_dicts[-1])
-    assert 'hybrid_llm_state.get("symbolic_validation"' in serialized
-    assert "not_assessed_after_exception" in serialized
-    assert "eligible_for_exact_match" in serialized
+    fallback_calls = [
+        value
+        for value in fallback_values
+        if isinstance(value, ast.Call)
+        and isinstance(value.func, ast.Attribute)
+        and value.func.attr == "get"
+        and isinstance(value.func.value, ast.Name)
+        and value.func.value.id == "hybrid_llm_state"
+        and value.args
+        and isinstance(value.args[0], ast.Constant)
+        and value.args[0].value == "symbolic_validation"
+    ]
+    assert len(fallback_calls) == 1
+    assert len(fallback_calls[0].args) == 2
+    default_record = fallback_calls[0].args[1]
+    assert isinstance(default_record, ast.Dict)
+    default_fields = {
+        key.value: value
+        for key, value in zip(default_record.keys, default_record.values)
+        if isinstance(key, ast.Constant) and isinstance(key.value, str)
+    }
+    assert isinstance(default_fields.get("status"), ast.Constant)
+    assert default_fields["status"].value == "not_assessed_after_exception"
+    assert isinstance(default_fields.get("eligible_for_exact_match"), ast.Constant)
+    assert default_fields["eligible_for_exact_match"].value is False
