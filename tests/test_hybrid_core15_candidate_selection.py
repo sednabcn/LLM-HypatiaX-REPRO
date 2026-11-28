@@ -357,3 +357,112 @@ def test_discover_passes_raw_arrays_to_engine_for_all_core15_physics_laws():
         assert result["success"] is False
         assert "intentional offline stop" in result["error"]
 
+def test_core15_physics_candidate_reconstruction_restores_raw_equations():
+    """Linear fit scaling must be fully undone before physics gates see a formula."""
+    cases = [
+        (
+            {"name": "Kinetic Energy", "domain": "Physics", "vars": ["m", "v"],
+             "train_range": [(1.0, 5.0), (2.0, 8.0)]},
+            ["m", "v"],
+            "0.5*m*v**2",
+            "2.25*m*v**2",
+            [2.0, 3.0],
+            4.0,
+        ),
+        (
+            {"name": "Gravitational Force", "domain": "Physics", "vars": ["m1", "m2", "r"],
+             "train_range": [(1.0, 5.0), (2.0, 8.0), (3.0, 9.0)]},
+            ["m1", "m2", "r"],
+            "6.674e-11*m1*m2/r**2",
+            "(6.674e-11*6/175)*m1*m2/r**2",
+            [2.0, 3.0, 5.0],
+            7.0,
+        ),
+        (
+            {"name": "Ideal Gas Law", "domain": "Physics", "vars": ["n", "T", "V"],
+             "train_range": [(0.1, 5.0), (200.0, 500.0), (0.01, 1.0)]},
+            ["n", "T", "V"],
+            "n*T/V",
+            "(6/35)*n*T/V",
+            [2.0, 3.0, 5.0],
+            7.0,
+        ),
+    ]
+
+    for equation, variables, raw_expression, fit_expression, scales, y_scale in cases:
+        problem = build_core15_discovery_problem(equation, variables, seed=777)
+        system = _system(problem)
+        system._discover_x_log_flags = [False] * len(variables)
+        system._discover_y_log = False
+        system.symbolic_engine.discover = lambda *args, **kwargs: {
+            "expression": "[linearly scaled fit expression]",
+            "fit_expression": fit_expression,
+            "fit_variable_names": variables,
+            "fit_transform_state": {
+                "input_feature_count": len(variables),
+                "x_scales": scales,
+                "gm_pairs": [],
+                "ratio_pairs": [],
+                "y_std": y_scale,
+                "feature_names": variables,
+                "transform_source": "test_linear_scaling",
+            },
+            "r2_score": 0.999,
+            "llm_mode": "none",
+        }
+
+        X = np.ones((6, len(variables)), dtype=float)
+        for index in range(len(variables)):
+            X[:, index] = np.linspace(index + 1.0, index + 2.0, len(X))
+        y = np.ones(len(X), dtype=float)
+        result = system._discover_with_retry(
+            X=X,
+            y=y,
+            variable_names=variables,
+            variable_descriptions={name: name for name in variables},
+            variable_units={},
+            equation_name=equation["name"],
+        )
+
+        assert result["candidate_validation_status"] == "eligible", (
+            equation["name"], result.get("candidate_validation")
+        )
+        reconstructed = result["candidate_validation"]["expression"]
+        assert "log" not in reconstructed.lower()
+        assert all(name in reconstructed for name in variables)
+        # Compare symbolically so harmless formatting/parentheses do not matter.
+        import sympy as sp
+        assert sp.simplify(sp.sympify(reconstructed) - sp.sympify(raw_expression)) == 0, (
+            equation["name"], reconstructed
+        )
+
+
+def test_original_space_predictor_keeps_core15_physics_outputs_untransformed():
+    import sympy as sp
+    from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+        _make_original_space_predictor,
+    )
+
+    cases = [
+        (["m", "v"], "0.5*m*v**2", np.array([[2.0, 3.0], [4.0, 5.0]])),
+        (["m1", "m2", "r"], "6.674e-11*m1*m2/r**2",
+         np.array([[2.0, 3.0, 4.0], [4.0, 5.0, 6.0]])),
+        (["n", "T", "V"], "n*T/V", np.array([[1.0, 300.0, 0.5], [2.0, 400.0, 0.8]])),
+    ]
+    for names, expression, X in cases:
+        predictor = _make_original_space_predictor(
+            sp.sympify(expression),
+            names,
+            names,
+            [False] * len(names),
+            False,
+            ["numpy"],
+        )
+        expected = np.asarray(
+            sp.lambdify([sp.Symbol(name) for name in names], sp.sympify(expression), "numpy")(
+                *[X[:, index] for index in range(len(names))]
+            ),
+            dtype=float,
+        )
+        np.testing.assert_allclose(predictor(X), expected, rtol=1e-12, atol=0.0)
+
