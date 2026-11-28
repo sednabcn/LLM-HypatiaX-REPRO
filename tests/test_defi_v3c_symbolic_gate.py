@@ -47,14 +47,12 @@ def test_canonical_v3c_gate_uses_source_truth_and_precedes_numeric_evaluation():
     assert len(calls) == 1
     gate = calls[0]
     assert isinstance(gate.args[0], ast.IfExp)
-    assert isinstance(gate.args[1], ast.Name)
-    assert gate.args[1].id == "llm_code"
-    assert isinstance(gate.args[2], ast.Constant)
-    assert gate.args[2].value is None
-    assert isinstance(gate.args[1], ast.Name)
-    assert isinstance(gate.args[3], ast.Call)
-    assert ast.unparse(gate.args[3]) == "metadata.get('ground_truth')"
-    assert ast.unparse(gate.args[4]) == "var_names"
+    assert isinstance(gate.args[0].body, ast.Name)
+    assert gate.args[0].body.id == "llm_code"
+    assert isinstance(gate.args[0].orelse, ast.Constant)
+    assert gate.args[0].orelse.value is None
+    assert ast.unparse(gate.args[1]) == "metadata.get('ground_truth')"
+    assert ast.unparse(gate.args[2]) == "var_names"
     assert any(
         keyword.arg == "constants"
         and isinstance(keyword.value, ast.Name)
