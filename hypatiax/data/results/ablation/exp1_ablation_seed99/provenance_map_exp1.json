@@ -15,7 +15,14 @@
   "populations": 30,
   "niterations": 1000,
   "model_string": "claude-sonnet-4-6",
-  "timestamp": "2026-11-27T22:58:53.612805",
+  "search_profile": "baseline",
+  "search_overrides": {
+    "Kinetic Energy": {},
+    "Gravitational Force": {},
+    "Ideal Gas Law": {}
+  },
+  "github_run_id": "46172894417",
+  "timestamp": "2026-11-28T20:09:31.183788",
   "outputs": {
     "results_json": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed99/exp1_ablation_results.json",
     "checkpoint_json": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed99/exp1_ablation_checkpoint.json",
@@ -49,8 +56,8 @@
     "FIX-SEED: env-driven seed; output files namespaced per seed",
     "FIX-RESTORE: VariableNameSanitizer.restore() sorts keys longest-first"
   ],
-  "source_revision": "5a196c3e4ed04a744416b9154d3920d12ce6ab1e",
-  "benchmark_script_sha256": "cf697d2aa07f42c76f91f48f58684b4df0692302de5544b8fd54ee9ab6d3163d",
+  "source_revision": "a0a437d7708bbcb61cfbafb8bc772bebc72b74c9",
+  "benchmark_script_sha256": "2718378ec71adf04e01d113121b0434a55fbdd5625133471f1daba4820999d4e",
   "benchmark_script_path": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/exp1_ablation.py",
   "benchmark_script_tracked": true,
   "git_dirty": true,

@@ -13,72 +13,72 @@ seed        : 99  (source: PYSR_SEED)
     Updating git-repo `https://github.com/MilesCranmer/SymbolicRegression.jl`
    Resolving package versions...
    Installed MacroTools ────────────────── v0.5.16
-   Installed Adapt ─────────────────────── v4.8.0
-   Installed DiffResults ───────────────── v1.1.0
+   Installed Tricks ────────────────────── v0.1.13
    Installed ConstructionBase ──────────── v1.6.1
-   Installed DataStructures ────────────── v0.19.7
+   Installed DiffResults ───────────────── v1.1.0
    Installed FillArrays ────────────────── v1.19.0
+   Installed Adapt ─────────────────────── v4.8.0
    Installed ForwardDiff ───────────────── v1.5.0
+   Installed DataStructures ────────────── v0.19.7
+   Installed ArrayInterface ────────────── v7.30.2
    Installed OrderedCollections ────────── v2.0.3
    Installed AliasTables ───────────────── v1.1.3
    Installed micromamba_jll ────────────── v2.3.1+0
    Installed Compat ────────────────────── v4.18.1
-   Installed StatsBase ─────────────────── v0.34.14
-   Installed ArrayInterface ────────────── v7.30.2
-   Installed Tricks ────────────────────── v0.1.13
    Installed IteratorInterfaceExtensions ─ v1.0.0
+   Installed DataAPI ───────────────────── v1.16.0
+   Installed Statistics ────────────────── v1.11.5
+   Installed StatsBase ─────────────────── v0.34.14
    Installed Optim ─────────────────────── v1.13.3
    Installed PositiveFactorizations ────── v0.2.4
    Installed PrecompileTools ───────────── v1.4.0
-   Installed Statistics ────────────────── v1.11.5
+   Installed UnsafePointers ────────────── v1.0.0
    Installed StatsAPI ──────────────────── v1.8.0
+   Installed ProgressMeter ─────────────── v1.11.0
    Installed CondaPkg ──────────────────── v0.2.38
-   Installed DataAPI ───────────────────── v1.16.0
-   Installed DispatchDoctor ────────────── v0.4.29
    Installed CommonSubexpressions ──────── v0.3.1
    Installed DataValueInterfaces ───────── v1.0.0
-   Installed StaticArraysCore ──────────── v1.4.5
-   Installed StructUtils ───────────────── v2.12.1
-   Installed ChainRulesCore ────────────── v1.26.8
+   Installed DispatchDoctor ────────────── v0.4.29
+   Installed DynamicDiff ───────────────── v0.3.2
+   Installed MicroMamba ────────────────── v0.1.15
    Installed IrrationalConstants ───────── v0.2.7
-   Installed OpenSpecFun_jll ───────────── v0.5.6+0
-   Installed UnsafePointers ────────────── v1.0.0
+   Installed StaticArraysCore ──────────── v1.4.5
    Installed NaNMath ───────────────────── v1.1.5
+   Installed ChainRulesCore ────────────── v1.26.8
+   Installed OpenSpecFun_jll ───────────── v0.5.6+0
+   Installed StructUtils ───────────────── v2.12.1
    Installed LogExpFunctions ───────────── v1.0.6
+   Installed DynamicQuantities ─────────── v1.14.0
    Installed Interfaces ────────────────── v0.3.2
    Installed DiffRules ─────────────────── v1.18.0
-   Installed JSON ──────────────────────── v1.13.4
    Installed Parsers ───────────────────── v3.0.6
-   Installed DynamicDiff ───────────────── v0.3.2
-   Installed ProgressMeter ─────────────── v1.11.0
-   Installed MicroMamba ────────────────── v0.1.15
+   Installed JSON ──────────────────────── v1.13.4
+   Installed FiniteDiff ────────────────── v2.33.0
+   Installed LossFunctions ─────────────── v1.2.2
    Installed PtrArrays ─────────────────── v1.4.0
    Installed Tables ────────────────────── v1.14.0
-   Installed LossFunctions ─────────────── v1.2.2
    Installed EnumX ─────────────────────── v1.0.7
-   Installed FiniteDiff ────────────────── v2.33.0
    Installed Scratch ───────────────────── v1.3.0
    Installed SpecialFunctions ──────────── v2.9.2
+   Installed NLSolversBase ─────────────── v7.10.0
    Installed Reexport ──────────────────── v1.2.2
    Installed Preferences ───────────────── v1.6.1
-   Installed DynamicQuantities ─────────── v1.14.0
    Installed Missings ──────────────────── v1.2.1
-   Installed ScientificTypesBase ───────── v3.1.0
    Installed Setfield ──────────────────── v1.2.0
+   Installed ScientificTypesBase ───────── v3.1.0
+   Installed pixi_jll ──────────────────── v0.84.2+0
    Installed TestItems ─────────────────── v1.1.0
    Installed JLLWrappers ───────────────── v1.8.0
+   Installed DynamicExpressions ────────── v2.4.1
    Installed TableTraits ───────────────── v1.0.1
    Installed SortingAlgorithms ─────────── v1.2.3
-   Installed ADTypes ───────────────────── v1.24.0
    Installed StatisticalTraits ─────────── v4.0.0
-   Installed DocStringExtensions ───────── v0.10.2
-   Installed NLSolversBase ─────────────── v7.10.0
-   Installed MLJModelInterface ─────────── v1.12.2
-   Installed pixi_jll ──────────────────── v0.84.2+0
-   Installed DifferentiationInterface ──── v0.7.22
-   Installed DynamicExpressions ────────── v2.4.1
-   Installed LineSearches ──────────────── v7.5.1
    Installed PythonCall ────────────────── v0.9.28
+   Installed DocStringExtensions ───────── v0.10.2
+   Installed MLJModelInterface ─────────── v1.12.2
+   Installed DifferentiationInterface ──── v0.7.22
+   Installed LineSearches ──────────────── v7.5.1
+   Installed ADTypes ───────────────────── v1.24.0
   Installing 1 artifacts
    Installed artifact OpenSpecFun 105.4 KiB
     Updating `~/.julia/environments/pyjuliapkg/Project.toml`
@@ -203,103 +203,103 @@ seed        : 99  (source: PYSR_SEED)
   [3f19e933] + p7zip_jll v17.8.5+0
         Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`
 Precompiling packages...
-   0.4 s  ✓ TestItems
-   0.6 s  ✓ Interfaces
+   0.4 s  ✓ Reexport
+   0.4 s  ✓ Interfaces
+   0.5 s  ✓ TestItems
    0.6 s  ✓ Adapt
-   0.6 s  ✓ Reexport
    0.5 s  ✓ DataAPI
-   0.7 s  ✓ Statistics
-   0.8 s  ✓ ConstructionBase
-   0.8 s  ✓ PositiveFactorizations
-   0.5 s  ✓ Tricks
-   0.4 s  ✓ DataValueInterfaces
-   0.7 s  ✓ UnsafePointers
-   0.7 s  ✓ StaticArraysCore
+   0.6 s  ✓ Statistics
+   0.5 s  ✓ PositiveFactorizations
+   0.6 s  ✓ ConstructionBase
+   0.4 s  ✓ Tricks
+   0.6 s  ✓ UnsafePointers
+   0.5 s  ✓ DataValueInterfaces
+   0.5 s  ✓ StaticArraysCore
    0.7 s  ✓ StatsAPI
-   1.1 s  ✓ OrderedCollections
-   2.5 s  ✓ IrrationalConstants
-   4.0 s  ✓ MacroTools
-   0.7 s  ✓ EnumX
-   2.3 s  ✓ ChainRulesCore
-   0.5 s  ✓ IteratorInterfaceExtensions
+   1.8 s  ✓ IrrationalConstants
+   2.9 s  ✓ MacroTools
+   1.2 s  ✓ OrderedCollections
+   0.6 s  ✓ EnumX
+   1.5 s  ✓ ChainRulesCore
    0.5 s  ✓ PtrArrays
-   2.1 s  ✓ DocStringExtensions
-   0.7 s  ✓ NaNMath
-   0.6 s  ✓ Scratch
-   2.2 s  ✓ FillArrays
-   1.3 s  ✓ ProgressMeter
-   0.9 s  ✓ Compat
-   1.4 s  ✓ Preferences
-   2.0 s  ✓ StructUtils
-   0.9 s  ✓ ScientificTypesBase
-   0.7 s  ✓ Adapt → AdaptSparseArraysExt
-   1.0 s  ✓ ArrayInterface
-   0.8 s  ✓ Missings
-   0.6 s  ✓ ConstructionBase → ConstructionBaseLinearAlgebraExt
-   0.7 s  ✓ DiffResults
-   1.3 s  ✓ Statistics → SparseArraysExt
-   1.3 s  ✓ LossFunctions
-   0.8 s  ✓ CommonSubexpressions
-   0.4 s  ✓ TableTraits
-   0.9 s  ✓ AliasTables
-   1.6 s  ✓ ChainRulesCore → ChainRulesCoreSparseArraysExt
-   1.1 s  ✓ LogExpFunctions
-   0.5 s  ✓ Compat → CompatLinearAlgebraExt
-   1.6 s  ✓ FillArrays → FillArraysSparseArraysExt
-   1.2 s  ✓ FillArrays → FillArraysStatisticsExt
+   0.4 s  ✓ IteratorInterfaceExtensions
+   1.5 s  ✓ DocStringExtensions
+   0.5 s  ✓ NaNMath
+   0.5 s  ✓ Scratch
+   1.6 s  ✓ FillArrays
+   0.6 s  ✓ Compat
+   0.7 s  ✓ Preferences
+   1.5 s  ✓ ProgressMeter
+   0.6 s  ✓ ScientificTypesBase
+   0.9 s  ✓ ArrayInterface
+   1.7 s  ✓ StructUtils
+   0.6 s  ✓ Missings
+   0.8 s  ✓ Adapt → AdaptSparseArraysExt
+   0.3 s  ✓ ConstructionBase → ConstructionBaseLinearAlgebraExt
+   1.1 s  ✓ Statistics → SparseArraysExt
+   0.6 s  ✓ DiffResults
+   0.5 s  ✓ CommonSubexpressions
+   0.9 s  ✓ LossFunctions
+   0.3 s  ✓ TableTraits
+   0.7 s  ✓ ChainRulesCore → ChainRulesCoreSparseArraysExt
+   0.7 s  ✓ AliasTables
+   0.7 s  ✓ LogExpFunctions
+   0.5 s  ✓ FillArrays → FillArraysStatisticsExt
+   0.6 s  ✓ Compat → CompatLinearAlgebraExt
+   1.0 s  ✓ FillArrays → FillArraysSparseArraysExt
    0.9 s  ✓ JLLWrappers
-   3.2 s  ✓ DataStructures
-   0.5 s  ✓ ArrayInterface → ArrayInterfaceFillArraysExt
-   0.9 s  ✓ StructUtils → StructUtilsStaticArraysCoreExt
-   0.8 s  ✓ StatisticalTraits
-   1.5 s  ✓ PrecompileTools
-   0.5 s  ✓ ArrayInterface → ArrayInterfaceChainRulesCoreExt
-   0.7 s  ✓ ArrayInterface → ArrayInterfaceStaticArraysCoreExt
-   1.2 s  ✓ Setfield
-   2.3 s  ✓ DispatchDoctor
-   1.4 s  ✓ ArrayInterface → ArrayInterfaceSparseArraysExt
-   2.0 s  ✓ Tables
-   1.8 s  ✓ LogExpFunctions → LogExpFunctionsChainRulesCoreExt
+   2.2 s  ✓ DataStructures
+   0.8 s  ✓ PrecompileTools
+   0.7 s  ✓ StatisticalTraits
+   0.4 s  ✓ ArrayInterface → ArrayInterfaceChainRulesCoreExt
+   0.6 s  ✓ ArrayInterface → ArrayInterfaceFillArraysExt
+   0.5 s  ✓ ArrayInterface → ArrayInterfaceStaticArraysCoreExt
+   0.7 s  ✓ ArrayInterface → ArrayInterfaceSparseArraysExt
+   0.8 s  ✓ StructUtils → StructUtilsStaticArraysCoreExt
+   1.9 s  ✓ DispatchDoctor
+   1.0 s  ✓ Setfield
+   1.6 s  ✓ Tables
+   1.5 s  ✓ LogExpFunctions → LogExpFunctionsChainRulesCoreExt
    1.3 s  ✓ OpenSpecFun_jll
-   0.6 s  ✓ SortingAlgorithms
-   2.0 s  ✓ micromamba_jll
-   2.2 s  ✓ pixi_jll
+   0.7 s  ✓ SortingAlgorithms
+   1.5 s  ✓ pixi_jll
+   1.9 s  ✓ micromamba_jll
    0.7 s  ✓ DispatchDoctor → DispatchDoctorChainRulesCoreExt
+   1.2 s  ✓ ADTypes
+   0.4 s  ✓ StructUtils → StructUtilsTablesExt
+   1.4 s  ✓ MLJModelInterface
    1.0 s  ✓ FiniteDiff
-   2.1 s  ✓ ADTypes
-   2.4 s  ✓ MLJModelInterface
-   0.8 s  ✓ StructUtils → StructUtilsTablesExt
  Downloading artifact: micromamba
    3.4 s  ✓ SpecialFunctions
-   3.3 s  ✓ MicroMamba
-   1.2 s  ✓ FiniteDiff → FiniteDiffSparseArraysExt
-   5.0 s  ✓ StatsBase
-   0.8 s  ✓ ADTypes → ADTypesConstructionBaseExt
-   0.8 s  ✓ ADTypes → ADTypesChainRulesCoreExt
-   2.1 s  ✓ DifferentiationInterface
-   1.0 s  ✓ DiffRules
+   3.3 s  ✓ StatsBase
+   3.0 s  ✓ MicroMamba
+   0.9 s  ✓ ADTypes → ADTypesConstructionBaseExt
+   1.1 s  ✓ ADTypes → ADTypesChainRulesCoreExt
+   2.4 s  ✓ DifferentiationInterface
+   7.7 s  ✓ DynamicQuantities
+   1.1 s  ✓ FiniteDiff → FiniteDiffSparseArraysExt
+   0.6 s  ✓ DiffRules
+   0.6 s  ✓ DifferentiationInterface → DifferentiationInterfaceChainRulesCoreExt
    1.2 s  ✓ DifferentiationInterface → DifferentiationInterfaceSparseArraysExt
-   2.7 s  ✓ SpecialFunctions → SpecialFunctionsChainRulesCoreExt
-   1.0 s  ✓ DifferentiationInterface → DifferentiationInterfaceChainRulesCoreExt
-   0.9 s  ✓ DifferentiationInterface → DifferentiationInterfaceFiniteDiffExt
-  11.8 s  ✓ DynamicQuantities
-   1.1 s  ✓ DynamicQuantities → DynamicQuantitiesLinearAlgebraExt
-   4.8 s  ✓ ForwardDiff
-   0.9 s  ✓ DifferentiationInterface → DifferentiationInterfaceForwardDiffExt
-   1.1 s  ✓ NLSolversBase
-   1.1 s  ✓ LineSearches
-   4.8 s  ✓ Optim
-  22.0 s  ✓ DynamicExpressions
-   1.8 s  ✓ DynamicExpressions → DynamicExpressionsOptimExt
-   2.6 s  ✓ DynamicDiff
-  33.2 s  ✓ Parsers
-  15.6 s  ✓ JSON
+   2.3 s  ✓ SpecialFunctions → SpecialFunctionsChainRulesCoreExt
+   0.8 s  ✓ DifferentiationInterface → DifferentiationInterfaceFiniteDiffExt
+   1.3 s  ✓ DynamicQuantities → DynamicQuantitiesLinearAlgebraExt
+   3.5 s  ✓ ForwardDiff
+   0.7 s  ✓ DifferentiationInterface → DifferentiationInterfaceForwardDiffExt
+   0.9 s  ✓ NLSolversBase
+   1.0 s  ✓ LineSearches
+   3.0 s  ✓ Optim
+  16.6 s  ✓ DynamicExpressions
+   1.3 s  ✓ DynamicExpressions → DynamicExpressionsOptimExt
+   2.1 s  ✓ DynamicDiff
+  25.5 s  ✓ Parsers
+  12.9 s  ✓ JSON
    0.6 s  ✓ JSON → JSONSerializationExt
  Downloading artifact: pixi
-   3.0 s  ✓ CondaPkg
-  15.4 s  ✓ PythonCall
-  74.7 s  ✓ SymbolicRegression
-  94 dependencies successfully precompiled in 119 seconds. 38 already precompiled.
+   2.2 s  ✓ CondaPkg
+  12.0 s  ✓ PythonCall
+  59.2 s  ✓ SymbolicRegression
+  94 dependencies successfully precompiled in 94 seconds. 38 already precompiled.
 
   2 dependencies had output during precompilation:
 ┌ MicroMamba
@@ -311,9 +311,9 @@ Precompiling packages...
      Project No packages added to or removed from `~/.julia/environments/pyjuliapkg/Project.toml`
     Manifest No packages added to or removed from `~/.julia/environments/pyjuliapkg/Manifest.toml`
 ✅ HybridDiscoverySystem (v5.1) imported from /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/tools/symbolic/hybrid_system_v50_2.py
+[juliapkg] Found dependencies: /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/juliapkg/juliapkg.json
 [juliapkg] Found dependencies: /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/juliacall/juliapkg.json
 [juliapkg] Found dependencies: /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pysr/juliapkg.json
-[juliapkg] Found dependencies: /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/juliapkg/juliapkg.json
 [juliapkg] Locating Julia ^1.10.3
 [juliapkg] Querying Julia versions from https://julialang-s3.julialang.org/bin/versions.json
 [juliapkg] WARNING: About to install Julia 1.13.4 to /home/runner/.julia/environments/pyjuliapkg/pyjuliapkg/install.
@@ -380,114 +380,114 @@ Precompiling packages...
 ────────────────────────────────────────────────────────────────────────────────
 Eq                          P_near  H_near    P_med   H_med    P_far   H_far    P_time   H_time
 ────────────────────────────────────────────────────────────────────────────────
-Arrhenius                  -1.1729     N/A  -0.8873     N/A  -13.5778     N/A     884.5   1116.7
-Henderson-Hasselbalch       0.8665     N/A      N/A     N/A  -7.8443     N/A     845.8    388.6
-Rate Law                    0.9996  1.0000   0.9999  0.9998   0.9996  0.9943    1100.9    559.9
-Allometric Scaling          0.9997  1.0000   1.0000  1.0000   0.9997  1.0000    1116.4      5.8
-Michaelis-Menten           -0.1879  0.9996  -3.3189  1.0000      N/A  0.9999    1101.5    426.4
-Logistic Growth             0.9915  0.9876   0.9978  0.9971   0.9973  0.9970    1102.1    462.8
-Kinetic Energy              1.0000  1.0000   1.0000  1.0000   1.0000  1.0000    1115.6      4.7
-Gravitational Force        -1.0678     N/A  -0.0300     N/A  -8.6273     N/A    1101.4    955.3
-Ideal Gas Law               0.9991     N/A   0.9999     N/A   0.9991     N/A    1101.4   2204.6
-Impermanent Loss            0.9398     N/A   0.0391     N/A  -57.5313     N/A    1112.9   1361.2
-Price Impact                1.0000  1.0000   1.0000  1.0000   1.0000  1.0000    1101.3      5.6
-Constant Product            0.9991  0.9991   0.9999  0.9999   0.9991  0.9991    1101.1    352.0
-Value at Risk               0.9998  0.9998   1.0000  1.0000   0.9998  0.9998    1111.8    273.2
-Liquidation Price           1.0000  1.0000   1.0000  1.0000   1.0000  1.0000    1101.1    251.1
-Portfolio Std Dev           0.8587  1.0000   0.8958  1.0000   0.8246  1.0000    1101.0      5.1
+Arrhenius                  -0.2241     N/A  -0.8633     N/A  -13.5745     N/A    1116.2   1332.8
+Henderson-Hasselbalch       0.9957     N/A   0.9997     N/A   0.9957     N/A    1101.5    431.9
+Rate Law                    0.9996  1.0000   0.9999  0.9998   0.9996  0.9948    1101.4    407.9
+Allometric Scaling          0.9999  1.0000   1.0000  1.0000   0.9999  1.0000    1112.4      4.7
+Michaelis-Menten           -0.3352  0.9996  -3.6511  1.0000      N/A  0.9999    1101.4    749.3
+Logistic Growth             0.9874  0.9876   0.9970  0.9971   0.9967  0.9970    1101.7    408.7
+Kinetic Energy              1.0000  1.0000   1.0000  1.0000   1.0000  1.0000    1113.7      5.7
+Gravitational Force        -2.3467  1.0000  -0.0354  1.0000  -9.1029  1.0000    1101.2      5.7
+Ideal Gas Law               0.9991  1.0000   0.9999  1.0000   0.9991  1.0000    1101.2      7.6
+Impermanent Loss            0.9366     N/A   0.0287     N/A  -58.0526     N/A    1117.0   1487.4
+Price Impact                1.0000  1.0000   1.0000  1.0000   1.0000  1.0000    1101.5    340.4
+Constant Product            0.9991  0.9991   0.9999  0.9999   0.9991  0.9991    1101.3    345.6
+Value at Risk               0.9998  0.9998   1.0000  1.0000   0.9998  0.9998    1117.1    462.9
+Liquidation Price           1.0000  1.0000   1.0000  1.0000   1.0000  1.0000    1101.6    345.8
+Portfolio Std Dev           0.8649  1.0000   0.9004  1.0000   0.8297  1.0000    1101.6      4.9
 ────────────────────────────────────────────────────────────────────────────────
-Mean (far OOD)                                                0.9800  0.9989
+Mean (far OOD)                                                0.0655  0.9991
 
-Speedup (PySR-time / HypatiaX-time):  mean=57.61×  median=2.58×  n=15
+Speedup (PySR-time / HypatiaX-time):  mean=67.85×  median=3.19×  n=15
 
-RF-01 pairs: 9  skipped: ['Arrhenius', 'Henderson-Hasselbalch', 'Michaelis-Menten', 'Gravitational Force', 'Ideal Gas Law', 'Impermanent Loss']
+RF-01 pairs: 11  skipped: ['Arrhenius', 'Henderson-Hasselbalch', 'Michaelis-Menten', 'Impermanent Loss']
 
 ════════════════════════════════════════════════════════════════════════
 AGGREGATE STATISTICAL TESTS  (RF-01)
 ════════════════════════════════════════════════════════════════════════
-  n (paired)                 : 9
-  H Far-R²  median/mean      : +1.0000 / +0.9989
-  P Far-R²  median/mean      : +0.9997 / +0.9800
-  H wins / ties / P wins     : 1 / 8 / 0
-  PRIMARY: Wilcoxon p(H>P)   : 0.4727
-  Mann-Whitney U (H > P)     : U=51,  p=0.1861
-  Mann-Whitney U (two-sided) : U=51,  p=0.3722
-  Wilcoxon signed-rank       : W=17, p(2-sided)=0.9453, p(H>P)=0.4727
-  Paired rank-biserial r      : +0.056
+  n (paired)                 : 11
+  H Far-R²  median/mean      : +1.0000 / +0.9991
+  P Far-R²  median/mean      : +0.9996 / +0.0655
+  H wins / ties / P wins     : 2 / 9 / 0
+  PRIMARY: Wilcoxon p(H>P)   : 0.0654
+  Mann-Whitney U (H > P)     : U=88,  p=0.0358
+  Mann-Whitney U (two-sided) : U=88,  p=0.0716
+  Wilcoxon signed-rank       : W=12, p(2-sided)=0.1309, p(H>P)=0.0654
+  Paired rank-biserial r      : +0.564
   Significant (α=0.05)       : NO ⚠
   Paper targets              : U=126, p=0.295 (Run A / seed=42 / pops=30)
 
   ⚠️  NOT SIGNIFICANT
 
   Across Core-15, HypatiaX does not achieve statistically significant higher
-    far-extrapolation $R^2$ than PySR-only (Wilcoxon signed-rank $W=17$,
-    $p_{H>P}=0.4727$; Mann-Whitney sensitivity $U=51$, $p=0.1861$, $n=9$; paired
-    rank-biserial $r=+0.06$). The directional improvement is concentrated in 1
-    domain(s) — DeFi Risk, suggesting benefit is domain-selective.
+    far-extrapolation $R^2$ than PySR-only (Wilcoxon signed-rank $W=12$,
+    $p_{H>P}=0.0654$; Mann-Whitney sensitivity $U=88$, $p=0.0358$, $n=11$;
+    paired rank-biserial $r=+0.56$). The directional improvement is concentrated
+    in 2 domain(s) — Physics, DeFi Risk, suggesting benefit is domain-selective.
 
   📄  RF-01 JSON → /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed99/exp1_rf01_mannwhitney.json
   📄  RF-01 significance LaTeX → /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed99/exp1_rf01_significant.tex
   📄  RF-01 sub-domain LaTeX → /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed99/exp1_rf01_subdomain.tex
 
-LLM-CONTRIBUTION (3-arm far-R2): 9 equation(s) with all arms
-  failures per arm (excluded from tests): P=1, H=5, N=4
-  H_vs_P: median +1.0000 vs +0.9997 | W/T/L 1/8/0 | MWU p(>)=0.2527 p(2s)=0.5054 | r_rb=+1.000
-  N_vs_P: median +0.9998 vs +0.9997 | W/T/L 1/8/0 | MWU p(>)=0.2974 p(2s)=0.5947 | r_rb=+1.000
-  H_vs_N: median +1.0000 vs +0.9998 | W/T/L 0/9/0 | MWU p(>)=0.5177 p(2s)=1.0000 | r_rb=+0.000
+LLM-CONTRIBUTION (3-arm far-R2): 10 equation(s) with all arms
+  failures per arm (excluded from tests): P=1, H=3, N=3
+  H_vs_P: median +1.0000 vs +0.9997 | W/T/L 1/9/0 | MWU p(>)=0.2593 p(2s)=0.5186 | r_rb=+1.000
+  N_vs_P: median +0.9995 vs +0.9997 | W/T/L 1/8/1 | MWU p(>)=0.4849 p(2s)=0.9698 | r_rb=+0.333
+  H_vs_N: median +1.0000 vs +0.9995 | W/T/L 1/9/0 | MWU p(>)=0.2593 p(2s)=0.5186 | r_rb=+1.000
   H_vs_P: PRIMARY Wilcoxon p(>)=0.5 Holm-adjusted=1.0  (Mann-Whitney = sensitivity only)
   N_vs_P: PRIMARY Wilcoxon p(>)=0.5 Holm-adjusted=1.0  (Mann-Whitney = sensitivity only)
-  H_vs_N: PRIMARY Wilcoxon p(>)=None Holm-adjusted=None  (Mann-Whitney = sensitivity only)
+  H_vs_N: PRIMARY Wilcoxon p(>)=0.5 Holm-adjusted=1.0  (Mann-Whitney = sensitivity only)
   📄  LLM-contribution JSON → /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed99/exp1_llm_contribution.json
 ✅ Table 5 LaTeX → /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed99/exp1_ablation_table.tex
 ✅ Instability stats → /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed99/exp1_instability_stats.json
 ✅ Instability CSV   → /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed99/instability_extrapolation_v2.csv
 Equation                     Condition       timed_out  excl_timing   wall_s
 ────────────────────────────────────────────────────────────────────────────
-  Arrhenius                  pysr_only           False        False    884.5
-  Arrhenius                  hypatia             False        False   1116.7
-  Arrhenius                  hypatia_nollm       False        False   1157.6
-  Henderson-Hasselbalch      pysr_only           False        False    845.8
-  Henderson-Hasselbalch      hypatia             False        False    388.6
-  Henderson-Hasselbalch      hypatia_nollm       False        False    377.7
-  Rate Law                   pysr_only           False        False   1100.9
-  Rate Law                   hypatia             False        False    559.9
-  Rate Law                   hypatia_nollm       False        False    530.8
-  Allometric Scaling         pysr_only           False        False   1116.4
-  Allometric Scaling         hypatia             False        False      5.8
-  Allometric Scaling         hypatia_nollm       False        False    667.6
-  Michaelis-Menten           pysr_only           False        False   1101.5
-  Michaelis-Menten           hypatia             False        False    426.4
-  Michaelis-Menten           hypatia_nollm       False        False    416.6
-  Logistic Growth            pysr_only           False        False   1102.1
-  Logistic Growth            hypatia             False        False    462.8
-  Logistic Growth            hypatia_nollm       False        False    415.9
-  Kinetic Energy             pysr_only           False        False   1115.6
-  Kinetic Energy             hypatia             False        False      4.7
-  Kinetic Energy             hypatia_nollm       False        False    434.5
-  Gravitational Force        pysr_only           False        False   1101.4
-  Gravitational Force        hypatia             False        False    955.3
-  Gravitational Force        hypatia_nollm       False        False   1417.4
-  Ideal Gas Law              pysr_only           False        False   1101.4
-  Ideal Gas Law              hypatia             False        False   2204.6
-  Ideal Gas Law              hypatia_nollm       False        False   2194.1
-  Impermanent Loss           pysr_only           False        False   1112.9
-  Impermanent Loss           hypatia             False        False   1361.2
-  Impermanent Loss           hypatia_nollm       False        False   1374.6
-  Price Impact               pysr_only           False        False   1101.3
-  Price Impact               hypatia             False        False      5.6
-  Price Impact               hypatia_nollm       False        False    316.7
-  Constant Product           pysr_only           False        False   1101.1
-  Constant Product           hypatia             False        False    352.0
-  Constant Product           hypatia_nollm       False        False    317.4
-  Value at Risk              pysr_only           False        False   1111.8
-  Value at Risk              hypatia             False        False    273.2
-  Value at Risk              hypatia_nollm       False        False    242.0
-  Liquidation Price          pysr_only           False        False   1101.1
-  Liquidation Price          hypatia             False        False    251.1
-  Liquidation Price          hypatia_nollm       False        False    242.9
-  Portfolio Std Dev          pysr_only           False        False   1101.0
-  Portfolio Std Dev          hypatia             False        False      5.1
-  Portfolio Std Dev          hypatia_nollm       False        False    195.1
+  Arrhenius                  pysr_only           False        False   1116.2
+  Arrhenius                  hypatia             False        False   1332.8
+  Arrhenius                  hypatia_nollm       False        False   1316.9
+  Henderson-Hasselbalch      pysr_only           False        False   1101.5
+  Henderson-Hasselbalch      hypatia             False        False    431.9
+  Henderson-Hasselbalch      hypatia_nollm       False        False    455.6
+  Rate Law                   pysr_only           False        False   1101.4
+  Rate Law                   hypatia             False        False    407.9
+  Rate Law                   hypatia_nollm       False        False    398.9
+  Allometric Scaling         pysr_only           False        False   1112.4
+  Allometric Scaling         hypatia             False        False      4.7
+  Allometric Scaling         hypatia_nollm       False        False    597.9
+  Michaelis-Menten           pysr_only           False        False   1101.4
+  Michaelis-Menten           hypatia             False        False    749.3
+  Michaelis-Menten           hypatia_nollm       False        False    696.9
+  Logistic Growth            pysr_only           False        False   1101.7
+  Logistic Growth            hypatia             False        False    408.7
+  Logistic Growth            hypatia_nollm       False        False    460.0
+  Kinetic Energy             pysr_only           False        False   1113.7
+  Kinetic Energy             hypatia             False        False      5.7
+  Kinetic Energy             hypatia_nollm       False        False    553.7
+  Gravitational Force        pysr_only           False        False   1101.2
+  Gravitational Force        hypatia             False        False      5.7
+  Gravitational Force        hypatia_nollm       False        False    812.3
+  Ideal Gas Law              pysr_only           False        False   1101.2
+  Ideal Gas Law              hypatia             False        False      7.6
+  Ideal Gas Law              hypatia_nollm       False        False    393.9
+  Impermanent Loss           pysr_only           False        False   1117.0
+  Impermanent Loss           hypatia             False        False   1487.4
+  Impermanent Loss           hypatia_nollm       False        False   1546.9
+  Price Impact               pysr_only           False        False   1101.5
+  Price Impact               hypatia             False        False    340.4
+  Price Impact               hypatia_nollm       False        False    332.4
+  Constant Product           pysr_only           False        False   1101.3
+  Constant Product           hypatia             False        False    345.6
+  Constant Product           hypatia_nollm       False        False    334.3
+  Value at Risk              pysr_only           False        False   1117.1
+  Value at Risk              hypatia             False        False    462.9
+  Value at Risk              hypatia_nollm       False        False    416.7
+  Liquidation Price          pysr_only           False        False   1101.6
+  Liquidation Price          hypatia             False        False    345.8
+  Liquidation Price          hypatia_nollm       False        False    339.5
+  Portfolio Std Dev          pysr_only           False        False   1101.6
+  Portfolio Std Dev          hypatia             False        False      4.9
+  Portfolio Std Dev          hypatia_nollm       False        False    806.9
 
 ✅ C3: wall_clock_flags.json saved → /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed99/wall_clock_flags.json
   ℹ️  No equations flagged — all completed within wall-clock cap.
