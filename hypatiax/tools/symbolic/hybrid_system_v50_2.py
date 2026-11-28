@@ -171,6 +171,7 @@ from hypatiax.tools.symbolic.discovery_contracts import (
     DiscoveryProblem,
 )
 from hypatiax.tools.symbolic.discovery_validation import CandidateValidator
+from hypatiax.tools.symbolic.extreme_scale_preprocessing import apply_extreme_scale_preprocessing
 
 
 def _should_apply_extreme_log_transform(problem: DiscoveryProblem | None) -> bool:
@@ -2295,50 +2296,21 @@ class HybridDiscoverySystem:
         _LOG_THRESHOLD = 4  # log10 OOM (v5.2: was 6, too strict for gravity/EM)
         _ABS_MAG_THRESHOLD = 1e5  # trigger if X column median abs > this
 
-        def _signed_log10(arr: np.ndarray) -> np.ndarray:
-            """sign(x) * log10(|x| + 1) — safe for zeros."""
-            return np.sign(arr) * np.log10(np.abs(arr) + 1.0)
-
         try:
+            X, y, _x_log_flags, _y_log_flag, _log_scaled = apply_extreme_scale_preprocessing(
+                X,
+                y,
+                preserve_original_variable_space=not _should_apply_extreme_log_transform(_problem),
+                log_threshold=_LOG_THRESHOLD,
+                abs_mag_threshold=_ABS_MAG_THRESHOLD,
+            )
             if not _should_apply_extreme_log_transform(_problem):
                 logger.info(
                     "[FIX-D] Signed-log preprocessing skipped: the active "
                     "DiscoveryProblem requires original-space physical structure"
                 )
-            else:
-                _needs_log: list[bool] = []
-                for _col in range(X.shape[1]):
-                    _vals = X[:, _col]
-                    _abs = np.abs(_vals[np.isfinite(_vals) & (_vals != 0)])
-                    if len(_abs) < 2:
-                        _needs_log.append(False)
-                        continue
-                    _range_trigger = np.log10(_abs.max()) - np.log10(_abs.min()) > _LOG_THRESHOLD
-                    _mag_trigger   = np.median(_abs) > _ABS_MAG_THRESHOLD
-                    _needs_log.append(_range_trigger or _mag_trigger)  # FIX-D v5.2
-                _y_abs = np.abs(y[np.isfinite(y) & (y != 0)])
-                _y_needs_log = (
-                    len(_y_abs) >= 2
-                    and np.log10(_y_abs.max()) - np.log10(_y_abs.min()) > _LOG_THRESHOLD
-                )
-                if any(_needs_log) or _y_needs_log:
-                    _log_scaled = True
-                    X_scaled = X.copy().astype(float)
-                    for _col, _do_log in enumerate(_needs_log):
-                        if _do_log:
-                            X_scaled[:, _col] = _signed_log10(X[:, _col])
-                            logger.info(
-                                f"[FIX-D] Feature '{var_names[_col]}' log10-scaled "
-                                f"(range > {_LOG_THRESHOLD} OOM)"
-                            )
-                    y_fit = _signed_log10(y) if _y_needs_log else y
-                    if _y_needs_log:
-                        logger.info("[FIX-D] Target y log10-scaled (extreme output range)")
-                    X = X_scaled
-                    y = y_fit
-                    _x_log_flags = [bool(f) for f in _needs_log]
-                    _y_log_flag = bool(_y_needs_log)
-                    logger.info("[FIX-D] Extreme-scale log transform applied")
+            elif _log_scaled:
+                logger.info("[FIX-D] Extreme-scale log transform applied")
         except Exception as _fd_err:
             logger.warning(f"[FIX-D] Scale detection failed ({_fd_err}) — using raw data")
             X, y = _X_orig, _y_orig
