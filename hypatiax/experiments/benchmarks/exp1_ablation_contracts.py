@@ -285,6 +285,12 @@ def build_core15_discovery_problem(
             "original_variable_names": list(original_names),
             "safe_variable_names": list(names),
             "scientific_priors_are_declared": True,
+            # These physical laws are screened in original input/target space.
+            # Signed-log preprocessing changes their algebraic structure and can
+            # make an exact physical law appear to contain forbidden log terms.
+            "preserve_original_variable_space": equation_name in {
+                "kinetic energy", "gravitational force", "ideal gas law",
+            },
         },
     )
 
