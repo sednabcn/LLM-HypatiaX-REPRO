@@ -273,7 +273,7 @@ def test_extreme_scale_preprocessing_preserves_raw_space_for_all_core15_physics_
         assert applied is False
 
         audit = CandidateValidator().validate(
-            problem, expression, source="deterministic_test_candidate",
+            problem, expression, source="unknown",
             search_strategy="offline_regression", seed=777,
         ).to_dict()
         assert audit["eligible"] is True, (equation["name"], audit)
