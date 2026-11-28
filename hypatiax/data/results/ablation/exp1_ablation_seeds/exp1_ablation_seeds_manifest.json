@@ -1,9 +1,6 @@
 {
-  "all_complete": false,
-  "cross_seed_problems": [
-    "cross-seed provenance mismatch: source_revision differs across seeds",
-    "cross-seed provenance mismatch: benchmark_script_sha256 differs across seeds"
-  ],
+  "all_complete": true,
+  "cross_seed_problems": [],
   "expected_arms": [
     "pysr_only",
     "hypatia",
@@ -11,14 +8,14 @@
   ],
   "expected_equations": 15,
   "experiment": "exp1_ablation_seeds",
-  "generated_at": "2026-11-27T23:51:15Z",
+  "generated_at": "2026-11-28T21:44:01Z",
   "per_seed": {
     "123": {
       "directory": "hypatiax/data/results/ablation/exp1_ablation_seed123",
       "files": {
         "exp1_ablation_results.json": {
-          "bytes": 268672,
-          "sha256": "73fca3390b53615e6e7441a7f4ca090e9ce37b683a2b8ab71e370652492ca9ce",
+          "bytes": 284032,
+          "sha256": "12e59246a5273a6d14950fcc0d860b007c4f32430c319b4f2f6ceb5bebae89ce",
           "structure": {
             "keys": [
               "0",
@@ -42,8 +39,8 @@
           }
         },
         "exp1_llm_contribution.json": {
-          "bytes": 2798,
-          "sha256": "e147eb2b0b766dcd689d3ef1c0cb4bd866c8c990b6b4f30f76cbc321dbdaed7d",
+          "bytes": 2738,
+          "sha256": "4d740924a23679386ec3b69461ca84c5583233069bb3a5682dabae17612cfd0c",
           "structure": {
             "keys": [
               "H_far",
@@ -61,8 +58,8 @@
           }
         },
         "exp1_rf01_mannwhitney.json": {
-          "bytes": 3573,
-          "sha256": "8c8550bac545f6c75f01b737db0e6941147dd2c6ba7c511a85624c2e30e4a370",
+          "bytes": 3548,
+          "sha256": "44e3eb807c7ce9e2bbde7a214beba6527a3e7cb3d34dcbe72914ed0e1202d199",
           "structure": {
             "keys": [
               "rf01_mann_whitney"
@@ -72,8 +69,8 @@
           }
         },
         "provenance_map_exp1.json": {
-          "bytes": 5513,
-          "sha256": "107034727850232e78cb755aca34636302322c671b2358d43a4b6d9e287cf082",
+          "bytes": 5689,
+          "sha256": "ce4acc7af8239d9ade9d94bed0a50fe52330a558dc70dd9e18727db06c8998fb",
           "structure": {
             "keys": [
               "benchmark_script_path",
@@ -87,29 +84,32 @@
               "git_dirty",
               "git_dirty_files",
               "git_dirty_scope",
+              "github_run_id",
               "model_string",
               "niterations",
               "outputs",
               "paper_sections",
               "paper_targets",
               "populations",
+              "search_overrides",
+              "search_profile",
               "seed",
               "seed_is_paper_primary",
               "source_revision",
               "timestamp"
             ],
-            "n_keys": 21,
+            "n_keys": 24,
             "type": "dict"
           }
         }
       },
       "last_commit": {
-        "commit": "b62b6d7650f108830cf8bf669695d1b4ec1b39d7",
-        "committed_at": "2026-11-27T23:50:35Z"
+        "commit": "b0a67e3bc1c79a244227094e991d2494da677388",
+        "committed_at": "2026-11-28T21:43:43Z"
       },
       "problems": [],
       "provenance": {
-        "benchmark_script_sha256": "cf697d2aa07f42c76f91f48f58684b4df0692302de5544b8fd54ee9ab6d3163d",
+        "benchmark_script_sha256": "2718378ec71adf04e01d113121b0434a55fbdd5625133471f1daba4820999d4e",
         "engine_version": "5.4",
         "flags": {
           "HYPATIAX_ALLOW_LEGACY": null,
@@ -119,21 +119,28 @@
           "clean_run": true,
           "r2_sign_flip": false
         },
+        "github_run_id": "46172896519",
         "model_string": "claude-sonnet-4-6",
         "niterations": 1000,
         "populations": 30,
+        "search_overrides": {
+          "Gravitational Force": {},
+          "Ideal Gas Law": {},
+          "Kinetic Energy": {}
+        },
+        "search_profile": "baseline",
         "seed": 123,
-        "source_revision": "5a196c3e4ed04a744416b9154d3920d12ce6ab1e"
+        "source_revision": "a0a437d7708bbcb61cfbafb8bc772bebc72b74c9"
       },
       "status": "complete",
-      "workflow_run_id": "46060088116"
+      "workflow_run_id": "46172896519"
     },
     "2024": {
       "directory": "hypatiax/data/results/ablation/exp1_ablation_seed2024",
       "files": {
         "exp1_ablation_results.json": {
-          "bytes": 266705,
-          "sha256": "d2e102f2a983e79119999e2c08f75cf72d0f07c663c1d0095038575295703575",
+          "bytes": 276846,
+          "sha256": "3d9f2f129872ae3b142304fade31e7ed2f0435c89080a536e59cbf28cdfe7e15",
           "structure": {
             "keys": [
               "0",
@@ -157,8 +164,8 @@
           }
         },
         "exp1_llm_contribution.json": {
-          "bytes": 2771,
-          "sha256": "900793bf4a2a891df6ed284e35d33b74825abd179b5772cf354de6fd6453f33c",
+          "bytes": 2676,
+          "sha256": "07a4ed000f330923596492a3ca33e3998b80d75d4aa612bdacdd4b532b86b092",
           "structure": {
             "keys": [
               "H_far",
@@ -176,8 +183,8 @@
           }
         },
         "exp1_rf01_mannwhitney.json": {
-          "bytes": 3501,
-          "sha256": "a957d68a3c962be9d021e1d1e55ecd3189265ea0a1e8b662b9cd880939e2aeae",
+          "bytes": 3586,
+          "sha256": "34425e4cddf92be2b1e1dbbba7d50f4cef97b7475d01684df7b9cf81ed3665dc",
           "structure": {
             "keys": [
               "rf01_mann_whitney"
@@ -187,8 +194,8 @@
           }
         },
         "provenance_map_exp1.json": {
-          "bytes": 5439,
-          "sha256": "079d154996bd583ecc268d87c70ba96016fa2fd5ef2579e26c59494ade9c7b0f",
+          "bytes": 5698,
+          "sha256": "25e1a00f38d9d8c96702e8f5e9f338b31496c1409d714e6b9f82d7d9932c225b",
           "structure": {
             "keys": [
               "benchmark_script_path",
@@ -202,29 +209,32 @@
               "git_dirty",
               "git_dirty_files",
               "git_dirty_scope",
+              "github_run_id",
               "model_string",
               "niterations",
               "outputs",
               "paper_sections",
               "paper_targets",
               "populations",
+              "search_overrides",
+              "search_profile",
               "seed",
               "seed_is_paper_primary",
               "source_revision",
               "timestamp"
             ],
-            "n_keys": 21,
+            "n_keys": 24,
             "type": "dict"
           }
         }
       },
       "last_commit": {
-        "commit": "b62b6d7650f108830cf8bf669695d1b4ec1b39d7",
-        "committed_at": "2026-11-27T23:50:35Z"
+        "commit": "b0a67e3bc1c79a244227094e991d2494da677388",
+        "committed_at": "2026-11-28T21:43:43Z"
       },
       "problems": [],
       "provenance": {
-        "benchmark_script_sha256": "cf697d2aa07f42c76f91f48f58684b4df0692302de5544b8fd54ee9ab6d3163d",
+        "benchmark_script_sha256": "2718378ec71adf04e01d113121b0434a55fbdd5625133471f1daba4820999d4e",
         "engine_version": "5.4",
         "flags": {
           "HYPATIAX_ALLOW_LEGACY": null,
@@ -234,21 +244,28 @@
           "clean_run": true,
           "r2_sign_flip": false
         },
+        "github_run_id": "46172900582",
         "model_string": "claude-sonnet-4-6",
         "niterations": 1000,
         "populations": 30,
+        "search_overrides": {
+          "Gravitational Force": {},
+          "Ideal Gas Law": {},
+          "Kinetic Energy": {}
+        },
+        "search_profile": "baseline",
         "seed": 2024,
-        "source_revision": "5a196c3e4ed04a744416b9154d3920d12ce6ab1e"
+        "source_revision": "a0a437d7708bbcb61cfbafb8bc772bebc72b74c9"
       },
       "status": "complete",
-      "workflow_run_id": "46060093241"
+      "workflow_run_id": "46172900582"
     },
     "42": {
       "directory": "hypatiax/data/results/ablation/exp1_ablation",
       "files": {
         "exp1_ablation_results.json": {
-          "bytes": 265695,
-          "sha256": "6829b0753c3ad52c789cd025cc40fb0028fdbe08162a5305b018ad17a80eebdc",
+          "bytes": 267038,
+          "sha256": "4e2609e2f75e5f86b28b724963eb6169c3518a8cac49657a6d4d1f2110370cde",
           "structure": {
             "keys": [
               "0",
@@ -272,8 +289,8 @@
           }
         },
         "exp1_llm_contribution.json": {
-          "bytes": 2837,
-          "sha256": "3f6ba9af2aa6ee445fe33fdcf4a6e62f71de6b162d8fceaaea38775523bcf500",
+          "bytes": 2689,
+          "sha256": "ec71f630f33dfcc7564ab6e3977862188b8380093fe9891d5b86a137dbed330f",
           "structure": {
             "keys": [
               "H_far",
@@ -291,8 +308,8 @@
           }
         },
         "exp1_rf01_mannwhitney.json": {
-          "bytes": 3622,
-          "sha256": "af2d1f916a9dd97e3c678dc99b390524a2308796d8ad0478f47b646a388f5071",
+          "bytes": 3437,
+          "sha256": "9acf5e3b47e983f68a5e804a673a7db6cddbe40285efbe14be66f6de37def43d",
           "structure": {
             "keys": [
               "rf01_mann_whitney"
@@ -302,8 +319,8 @@
           }
         },
         "provenance_map_exp1.json": {
-          "bytes": 5395,
-          "sha256": "86862d62c12708e091efa9e62e00d5fc526cd19c49ddafb382c2b3f8091024dd",
+          "bytes": 5571,
+          "sha256": "14cb5871a0170240e3803880f65423b1e13d59428f2241c88afa68840d135b97",
           "structure": {
             "keys": [
               "benchmark_script_path",
@@ -317,29 +334,32 @@
               "git_dirty",
               "git_dirty_files",
               "git_dirty_scope",
+              "github_run_id",
               "model_string",
               "niterations",
               "outputs",
               "paper_sections",
               "paper_targets",
               "populations",
+              "search_overrides",
+              "search_profile",
               "seed",
               "seed_is_paper_primary",
               "source_revision",
               "timestamp"
             ],
-            "n_keys": 21,
+            "n_keys": 24,
             "type": "dict"
           }
         }
       },
       "last_commit": {
-        "commit": "b62b6d7650f108830cf8bf669695d1b4ec1b39d7",
-        "committed_at": "2026-11-27T23:50:35Z"
+        "commit": "b0a67e3bc1c79a244227094e991d2494da677388",
+        "committed_at": "2026-11-28T21:43:43Z"
       },
       "problems": [],
       "provenance": {
-        "benchmark_script_sha256": "cf697d2aa07f42c76f91f48f58684b4df0692302de5544b8fd54ee9ab6d3163d",
+        "benchmark_script_sha256": "2718378ec71adf04e01d113121b0434a55fbdd5625133471f1daba4820999d4e",
         "engine_version": "5.4",
         "flags": {
           "HYPATIAX_ALLOW_LEGACY": null,
@@ -349,21 +369,28 @@
           "clean_run": true,
           "r2_sign_flip": false
         },
+        "github_run_id": "46172892200",
         "model_string": "claude-sonnet-4-6",
         "niterations": 1000,
         "populations": 30,
+        "search_overrides": {
+          "Gravitational Force": {},
+          "Ideal Gas Law": {},
+          "Kinetic Energy": {}
+        },
+        "search_profile": "baseline",
         "seed": 42,
-        "source_revision": "5a196c3e4ed04a744416b9154d3920d12ce6ab1e"
+        "source_revision": "a0a437d7708bbcb61cfbafb8bc772bebc72b74c9"
       },
       "status": "complete",
-      "workflow_run_id": "46060083149"
+      "workflow_run_id": "46172892200"
     },
     "777": {
       "directory": "hypatiax/data/results/ablation/exp1_ablation_seed777",
       "files": {
         "exp1_ablation_results.json": {
-          "bytes": 108559,
-          "sha256": "dcc6b9af8132fb30774d5d8de77b722cf5c179a72b88a908ebb5b7fb1296ef93",
+          "bytes": 272992,
+          "sha256": "1ba2d5d6cfe5c3ec818c4ee4d81bf18f0f68ccc5cc4127dc0c608dbca7bb8fbf",
           "structure": {
             "keys": [
               "0",
@@ -387,8 +414,8 @@
           }
         },
         "exp1_llm_contribution.json": {
-          "bytes": 2853,
-          "sha256": "df4e52c6a0de6b67f46ea436096f71f87198fd7e3135ba6cf60e7b18de71eda7",
+          "bytes": 2726,
+          "sha256": "96bd4da431c85c4731be5f84ed19fbfd94dadb87731eb695340cda9e34343eb6",
           "structure": {
             "keys": [
               "H_far",
@@ -406,8 +433,8 @@
           }
         },
         "exp1_rf01_mannwhitney.json": {
-          "bytes": 3494,
-          "sha256": "3ab32b7c50136a1c69e123d176ca44f265530972c80479999ad6db52747549b1",
+          "bytes": 3589,
+          "sha256": "67d22fbd469f170bb2110d19378498f980c8a546b918f6dc6cc3ed9095f3a767",
           "structure": {
             "keys": [
               "rf01_mann_whitney"
@@ -417,8 +444,8 @@
           }
         },
         "provenance_map_exp1.json": {
-          "bytes": 5380,
-          "sha256": "947c147c3d651773e883dcbe2ab606457821be6bee482a57cf10c6b8999f3098",
+          "bytes": 5554,
+          "sha256": "8e0ac5314c349dab6b2280a94ba7c0b3e25fa67a7e25c9c02cd17626aba096fd",
           "structure": {
             "keys": [
               "benchmark_script_path",
@@ -432,29 +459,32 @@
               "git_dirty",
               "git_dirty_files",
               "git_dirty_scope",
+              "github_run_id",
               "model_string",
               "niterations",
               "outputs",
               "paper_sections",
               "paper_targets",
               "populations",
+              "search_overrides",
+              "search_profile",
               "seed",
               "seed_is_paper_primary",
               "source_revision",
               "timestamp"
             ],
-            "n_keys": 21,
+            "n_keys": 24,
             "type": "dict"
           }
         }
       },
       "last_commit": {
-        "commit": "b62b6d7650f108830cf8bf669695d1b4ec1b39d7",
-        "committed_at": "2026-11-27T23:50:35Z"
+        "commit": "b0a67e3bc1c79a244227094e991d2494da677388",
+        "committed_at": "2026-11-28T21:43:43Z"
       },
       "problems": [],
       "provenance": {
-        "benchmark_script_sha256": "5a5eae79a57eeee3d0fcfd01f2dcf48fb2bfe5c924560db1a278891491fa0d70",
+        "benchmark_script_sha256": "2718378ec71adf04e01d113121b0434a55fbdd5625133471f1daba4820999d4e",
         "engine_version": "5.4",
         "flags": {
           "HYPATIAX_ALLOW_LEGACY": null,
@@ -464,21 +494,28 @@
           "clean_run": true,
           "r2_sign_flip": false
         },
+        "github_run_id": "46172898559",
         "model_string": "claude-sonnet-4-6",
         "niterations": 1000,
         "populations": 30,
+        "search_overrides": {
+          "Gravitational Force": {},
+          "Ideal Gas Law": {},
+          "Kinetic Energy": {}
+        },
+        "search_profile": "baseline",
         "seed": 777,
-        "source_revision": "1bb4c9d7ccf4813b10014fc85a67b4a28d8f18c4"
+        "source_revision": "a0a437d7708bbcb61cfbafb8bc772bebc72b74c9"
       },
       "status": "complete",
-      "workflow_run_id": "46060090453"
+      "workflow_run_id": "46172898559"
     },
     "99": {
       "directory": "hypatiax/data/results/ablation/exp1_ablation_seed99",
       "files": {
         "exp1_ablation_results.json": {
-          "bytes": 263371,
-          "sha256": "9f93703aed012e64d85caa9daafd2f8560cf5d80efe39ef2e0860dc75b88ecb8",
+          "bytes": 276714,
+          "sha256": "9237ac51919212e225ed55092e0c76d4c3d58b87259b99709e6db35697a52976",
           "structure": {
             "keys": [
               "0",
@@ -502,8 +539,8 @@
           }
         },
         "exp1_llm_contribution.json": {
-          "bytes": 2712,
-          "sha256": "b1347fe8cda344b0e2115c121d7ee315f3155f8a4cf64078b5ef0c893c4460c8",
+          "bytes": 2726,
+          "sha256": "e2bd6b697b90a3a0054ac9c39c274444bb9c5aa8b1332b4c1d46d768e86212cb",
           "structure": {
             "keys": [
               "H_far",
@@ -521,8 +558,8 @@
           }
         },
         "exp1_rf01_mannwhitney.json": {
-          "bytes": 3372,
-          "sha256": "cc27ebc833305d76d3f500579cf1f94f15446d54a5476a71deed5f3d21494d28",
+          "bytes": 3518,
+          "sha256": "48995e1939b0abd205250a4b0c5fcaf568982e86a373928a496250357839e108",
           "structure": {
             "keys": [
               "rf01_mann_whitney"
@@ -532,8 +569,8 @@
           }
         },
         "provenance_map_exp1.json": {
-          "bytes": 5504,
-          "sha256": "b0ffecfb6b657f8bb970908cfd869804833f6c95117b01bf2e57c4cc0ad6d04f",
+          "bytes": 5680,
+          "sha256": "f561bc1815b59a9b107a69ca1bac6d4c1b2d8b3b3efd17ffe2d016b3662eda45",
           "structure": {
             "keys": [
               "benchmark_script_path",
@@ -547,29 +584,32 @@
               "git_dirty",
               "git_dirty_files",
               "git_dirty_scope",
+              "github_run_id",
               "model_string",
               "niterations",
               "outputs",
               "paper_sections",
               "paper_targets",
               "populations",
+              "search_overrides",
+              "search_profile",
               "seed",
               "seed_is_paper_primary",
               "source_revision",
               "timestamp"
             ],
-            "n_keys": 21,
+            "n_keys": 24,
             "type": "dict"
           }
         }
       },
       "last_commit": {
-        "commit": "b62b6d7650f108830cf8bf669695d1b4ec1b39d7",
-        "committed_at": "2026-11-27T23:50:35Z"
+        "commit": "b0a67e3bc1c79a244227094e991d2494da677388",
+        "committed_at": "2026-11-28T21:43:43Z"
       },
       "problems": [],
       "provenance": {
-        "benchmark_script_sha256": "cf697d2aa07f42c76f91f48f58684b4df0692302de5544b8fd54ee9ab6d3163d",
+        "benchmark_script_sha256": "2718378ec71adf04e01d113121b0434a55fbdd5625133471f1daba4820999d4e",
         "engine_version": "5.4",
         "flags": {
           "HYPATIAX_ALLOW_LEGACY": null,
@@ -579,14 +619,21 @@
           "clean_run": true,
           "r2_sign_flip": false
         },
+        "github_run_id": "46172894417",
         "model_string": "claude-sonnet-4-6",
         "niterations": 1000,
         "populations": 30,
+        "search_overrides": {
+          "Gravitational Force": {},
+          "Ideal Gas Law": {},
+          "Kinetic Energy": {}
+        },
+        "search_profile": "baseline",
         "seed": 99,
-        "source_revision": "5a196c3e4ed04a744416b9154d3920d12ce6ab1e"
+        "source_revision": "a0a437d7708bbcb61cfbafb8bc772bebc72b74c9"
       },
       "status": "complete",
-      "workflow_run_id": "46060085826"
+      "workflow_run_id": "46172894417"
     }
   },
   "required_files": [
