@@ -9,6 +9,8 @@ on:
       - "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c_4060.py"
       - "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py"
       - "tests/test_defi_v3c_symbolic_gate.py"
+      - "hypatiax/core/generation/hybrid_defi_system/hybrid_system_nn_defi_domain.py"
+      - "tests/test_shared_defi_engine_symbolic_gate.py"
       - "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py"
       - "hypatiax/experiments/audit/**"
       - "hypatiax/experiments/symbolic_equivalence.py"
@@ -45,4 +47,5 @@ jobs:
             tests/test_4060_pca_generated_formula_gate.py \
             tests/test_4060_remaining_family_contracts.py \
             tests/test_4060_defi_theta_and_domain_contracts.py \
-            tests/test_defi_v3c_symbolic_gate.py
+            tests/test_defi_v3c_symbolic_gate.py \
+            tests/test_shared_defi_engine_symbolic_gate.py
