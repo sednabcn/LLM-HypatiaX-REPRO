@@ -1120,6 +1120,8 @@ def _hybrid_predict_and_eval(
         constants=constants if isinstance(constants, dict) else None,
     )
     if llm_attempt_state is not None:
+        # Preserve the completed symbolic decision if later numeric evaluation fails.
+        llm_attempt_state["symbolic_validation"] = symbolic_validation
         llm_attempt_state.update({
             "llm_called": bool(llm_result.get("llm_called", False)),
             "bypass_kind": llm_result.get("bypass_kind", "none"),
@@ -2398,6 +2400,15 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "llm_temperature_requested": hybrid_llm_state.get("llm_temperature_requested"),
                     "llm_temperature_sent": hybrid_llm_state.get("llm_temperature_sent", False),
                     "formula": hybrid_llm_state.get("llm_code"),
+                    "symbolic_validation": hybrid_llm_state.get(
+                        "symbolic_validation", {
+                            "schema_version": 1,
+                            "status": "not_assessed_after_exception",
+                            "symbolically_equivalent": None,
+                            "eligible_for_exact_match": False,
+                            "validation_scope": "future_run_offline_gate",
+                        },
+                    ),
                     "trust_gate_diagnostics": hybrid_llm_state.get("trust_gate_diagnostics", {
                         "schema_version": 1, "passed": False,
                         "formula_present": None, "training_evaluation_ok": None,
