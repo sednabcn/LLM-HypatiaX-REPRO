@@ -229,3 +229,68 @@ def test_physics_candidate_gate_reconstructs_linear_scales_without_log_terms():
     physical_expression = result["candidate_validation"]["expression"]
     assert "log" not in physical_expression.lower()
     assert "m" in physical_expression and "v" in physical_expression
+
+
+def test_extreme_scale_preprocessing_preserves_raw_space_for_all_core15_physics_laws():
+    from hypatiax.tools.symbolic.extreme_scale_preprocessing import (
+        apply_extreme_scale_preprocessing,
+    )
+
+    cases = [
+        (
+            {"name": "Kinetic Energy", "domain": "Physics", "vars": ["m", "v"],
+             "train_range": [(1e10, 1e12), (1e2, 1e4)]},
+            "0.5*m*v**2",
+        ),
+        (
+            {"name": "Gravitational Force", "domain": "Physics", "vars": ["m1", "m2", "r"],
+             "train_range": [(1e10, 1e12), (1e10, 1e12), (1e6, 1e8)]},
+            "6.674e-11*m1*m2/r**2",
+        ),
+        (
+            {"name": "Ideal Gas Law", "domain": "Physics", "vars": ["n", "T", "V"],
+             "train_range": [(0.1, 5.0), (200.0, 500.0), (0.01, 1.0)]},
+            "n*T/V",
+        ),
+    ]
+    for equation, expression in cases:
+        names = equation["vars"]
+        problem = build_core15_discovery_problem(equation, names, seed=777)
+        assert problem.metadata["preserve_original_variable_space"] is True
+        X = np.array([
+            [1e10 + i * 1e10 for i in range(len(names))],
+            [1e12 + i * 1e11 for i in range(len(names))],
+            [1e13 + i * 1e12 for i in range(len(names))],
+        ], dtype=float)
+        y = np.array([1e-12, 1e2, 1e14], dtype=float)
+        X_fit, y_fit, x_flags, y_flag, applied = apply_extreme_scale_preprocessing(
+            X, y, preserve_original_variable_space=True
+        )
+        np.testing.assert_array_equal(X_fit, X)
+        np.testing.assert_array_equal(y_fit, y)
+        assert x_flags == [False] * len(names)
+        assert y_flag is False
+        assert applied is False
+
+        audit = CandidateValidator().validate(
+            problem, expression, source="deterministic_test_candidate",
+            search_strategy="offline_regression", seed=777,
+        ).to_dict()
+        assert audit["eligible"] is True, (equation["name"], audit)
+
+
+def test_non_physics_extreme_scale_preprocessing_retains_signed_log_behavior():
+    from hypatiax.tools.symbolic.extreme_scale_preprocessing import (
+        apply_extreme_scale_preprocessing,
+    )
+
+    X = np.array([[1.0, 1e2], [1e6, 1e8], [1e12, 1e14]], dtype=float)
+    y = np.array([1.0, 1e6, 1e12], dtype=float)
+    X_fit, y_fit, x_flags, y_flag, applied = apply_extreme_scale_preprocessing(
+        X, y, preserve_original_variable_space=False
+    )
+    assert applied is True
+    assert x_flags == [True, True]
+    assert y_flag is True
+    assert not np.array_equal(X_fit, X)
+    assert not np.array_equal(y_fit, y)
