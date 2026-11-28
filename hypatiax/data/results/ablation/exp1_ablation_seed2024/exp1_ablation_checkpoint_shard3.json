@@ -11,40 +11,40 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.997286891838242,
-      "train_rmse": 19.460003762690025,
-      "test_r2": 0.9981093427519886,
-      "test_rmse": 16.74956651416912,
-      "test_mae": 13.472441905064835,
+      "train_r2": 0.9972868729663971,
+      "train_rmse": 19.460071442545473,
+      "test_r2": 0.998108819265464,
+      "test_rmse": 16.751885169631972,
+      "test_mae": 13.473708898241341,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": 0.9995366315161409,
-      "extrap_r2_medium": 0.9999287898267342,
-      "extrap_r2_far": 0.9995366315161409,
+      "extrap_r2_near": 0.9995252571158928,
+      "extrap_r2_medium": 0.9999270418161537,
+      "extrap_r2_far": 0.9995252571158928,
       "extrap_r2_raw": {
-        "near": 0.9995366315161409,
-        "medium": 0.9999287898267342,
-        "far": 0.9995366315161409
+        "near": 0.9995252571158928,
+        "medium": 0.9999270418161537,
+        "far": 0.9995252571158928
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 21.05006243115065,
-      "extrap_rmse_medium": 400.756807901369,
-      "extrap_rmse_far": 1347.2039955936416,
-      "extrap_mae_near": 20.437678946524514,
-      "extrap_mae_medium": 317.308223384772,
-      "extrap_mae_far": 1308.011452577569,
-      "sr_time_s": 1114.119321346283,
+      "extrap_rmse_near": 21.306856171240828,
+      "extrap_rmse_medium": 405.6457168964934,
+      "extrap_rmse_far": 1363.638794959413,
+      "extrap_mae_near": 20.687002103289775,
+      "extrap_mae_medium": 321.17912712725973,
+      "extrap_mae_far": 1323.9681346105456,
+      "sr_time_s": 1115.0959024429321,
       "llm_time_s": 0.0,
-      "total_time_s": 1114.1494245529175,
-      "best_expression": "m*0.49742278*v*v",
+      "total_time_s": 1115.1341316699982,
+      "best_expression": "0.49739134*m*v*v",
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "f1215398acf26e56f91e",
-        "expression": "m*0.49742278*v*v",
-        "normalized_expression": "m*0.49742278*v*v",
+        "candidate_id": "10c92490d2ec36d31d76",
+        "expression": "0.49739134*m*v*v",
+        "normalized_expression": "0.49739134*m*v*v",
         "source": "unknown",
         "search_strategy": "audit_only",
         "seed": 2066,
@@ -94,8 +94,8 @@
               "sample_count": 25,
               "expected_grid_size": 25,
               "finite_sample_count": 25,
-              "sample_min": 0.24871139,
-              "sample_max": 1989.6911200000002,
+              "sample_min": 0.24869567,
+              "sample_max": 1989.56536,
               "evaluation_count": 25,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -115,8 +115,8 @@
               "sample_count": 9,
               "expected_grid_size": 9,
               "finite_sample_count": 9,
-              "sample_min": 0.24871139,
-              "sample_max": 1989.6911200000002,
+              "sample_min": 0.24869567,
+              "sample_max": 1989.56536,
               "evaluation_count": 9,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -226,9 +226,9 @@
       "extrap_mae_near": 0.0,
       "extrap_mae_medium": 0.0,
       "extrap_mae_far": 0.0,
-      "sr_time_s": 4.946487665176392,
-      "llm_time_s": 4.719160556793213,
-      "total_time_s": 4.946487665176392,
+      "sr_time_s": 4.720281600952148,
+      "llm_time_s": 4.4874913692474365,
+      "total_time_s": 4.720281600952148,
       "best_expression": "(1*(0.5 * m * v**2))",
       "complexity": 20,
       "llm_expression": "0.5 * m * v**2",
@@ -248,7 +248,7 @@
       "llm_attempt_info": [
         {
           "llm_mode": "hybrid_llm_only",
-          "llm_time": 4.719160556793213,
+          "llm_time": 4.4874913692474365,
           "llm_best_expression": "0.5 * m * v**2",
           "llm_best_r2": 0.9972352727962518,
           "llm_confidence": 0.85,
@@ -275,6 +275,9 @@
       "llm_temperature_sent": true,
       "wall_clock_budget_s": 3600,
       "pysr_attempts_allowed": 3,
+      "search_profile": "baseline",
+      "search_overrides": {},
+      "search_diagnostics": null,
       "validation_score": 74.3,
       "ood_predictor_note": null,
       "sanitized_vars": {},
@@ -432,41 +435,41 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.9972967893681066,
-      "train_rmse": 19.42447588531329,
-      "test_r2": 0.9980444796503757,
-      "test_rmse": 17.034458779103453,
-      "test_mae": 13.921208055044954,
+      "train_r2": 0.9972967859452586,
+      "train_rmse": 19.42448818309849,
+      "test_r2": 0.9980457207478542,
+      "test_rmse": 17.029052346147612,
+      "test_mae": 13.91468097058322,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": 0.9999749010386999,
-      "extrap_r2_medium": 0.9995296769824715,
-      "extrap_r2_far": 0.9955779422572963,
+      "extrap_r2_near": 0.9999762552647858,
+      "extrap_r2_medium": 0.9995479201443547,
+      "extrap_r2_far": 0.9957435609313249,
       "extrap_r2_raw": {
-        "near": 0.9999749010386999,
-        "medium": 0.9995296769824715,
-        "far": 0.9955779422572963
+        "near": 0.9999762552647858,
+        "medium": 0.9995479201443547,
+        "far": 0.9957435609313249
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 4.899119317643831,
-      "extrap_rmse_medium": 1029.9307012869638,
-      "extrap_rmse_far": 4161.810685583507,
-      "extrap_mae_near": 4.152957820889842,
-      "extrap_mae_medium": 730.8107117148278,
-      "extrap_mae_far": 3964.2479346710115,
-      "sr_time_s": 405.0246522426605,
+      "extrap_rmse_near": 4.7651196254597,
+      "extrap_rmse_medium": 1009.7583781609412,
+      "extrap_rmse_far": 4083.131122217029,
+      "extrap_mae_near": 4.066660450128747,
+      "extrap_mae_medium": 716.1341600969348,
+      "extrap_mae_far": 3888.989217908593,
+      "sr_time_s": 482.3350329399109,
       "llm_time_s": 0.0,
-      "total_time_s": 405.0246522426605,
-      "best_expression": "(m / 2.0734198) * (v ^ 2.0111291)",
+      "total_time_s": 482.3350329399109,
+      "best_expression": "(v ^ 2.0109618) * (m / 2.0724187)",
       "complexity": 33,
       "llm_expression": null,
       "llm_confidence": null,
       "engine_version": "5.4",
       "scale_log": false,
-      "rmse_original_units": 19.42447588531329,
+      "rmse_original_units": 19.42448818309849,
       "llm_mode_used": "none",
       "structural_risk_flag": false,
       "structural_risk_tokens": [],
@@ -486,14 +489,17 @@
       "llm_temperature_sent": false,
       "wall_clock_budget_s": 3600,
       "pysr_attempts_allowed": 3,
+      "search_profile": "baseline",
+      "search_overrides": {},
+      "search_diagnostics": null,
       "validation_score": 74.3,
       "ood_predictor_note": null,
       "sanitized_vars": {},
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "b6beaf176dea0f713424",
-        "expression": "0.482294998822718*m*v**2.0111291",
-        "normalized_expression": "0.482294998822718*m*v**2.0111291",
+        "candidate_id": "91205a1ec0dfa8ef3ff5",
+        "expression": "0.482527975645076*m*v**2.0109618",
+        "normalized_expression": "0.482527975645076*m*v**2.0109618",
         "source": "pysr_search",
         "search_strategy": "retry_search",
         "seed": 2066,
@@ -543,8 +549,8 @@
               "sample_count": 25,
               "expected_grid_size": 25,
               "finite_sample_count": 25,
-              "sample_min": 0.241147499411359,
-              "sample_max": 1994.582676548226,
+              "sample_min": 0.241263987822538,
+              "sample_max": 1994.5462879366694,
               "evaluation_count": 25,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -564,8 +570,8 @@
               "sample_count": 9,
               "expected_grid_size": 9,
               "finite_sample_count": 9,
-              "sample_min": 0.241147499411359,
-              "sample_max": 1994.582676548226,
+              "sample_min": 0.241263987822538,
+              "sample_max": 1994.5462879366694,
               "evaluation_count": 9,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -600,7 +606,7 @@
               "required_exponent": 2.0,
               "exponent_tolerance": 0.05,
               "matching_powers": [
-                "v**2.0111291"
+                "v**2.0109618"
               ]
             }
           },
@@ -647,40 +653,40 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.9898819314721702,
-      "train_rmse": 0.1760286206039012,
-      "test_r2": 0.8472521844273293,
-      "test_rmse": 0.37907671864268583,
-      "test_mae": 0.15274333131886675,
+      "train_r2": 0.9925342203415038,
+      "train_rmse": 0.15120705734669518,
+      "test_r2": 0.8895303901224385,
+      "test_rmse": 0.32237475026109047,
+      "test_mae": 0.1352599046871805,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": -3.340286662535714,
-      "extrap_r2_medium": -0.04142667285212598,
-      "extrap_r2_far": -7.940791440694989,
+      "extrap_r2_near": -3.0349441826170374,
+      "extrap_r2_medium": -0.03143372697605784,
+      "extrap_r2_far": -7.474693766510308,
       "extrap_r2_raw": {
-        "near": -3.340286662535714,
-        "medium": -0.04142667285212598,
-        "far": -7.940791440694989
+        "near": -3.0349441826170374,
+        "medium": -0.03143372697605784,
+        "far": -7.474693766510308
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 0.004565277524532881,
-      "extrap_rmse_medium": 1.0046108650388774,
-      "extrap_rmse_far": 0.0065523329659167295,
-      "extrap_mae_near": 0.004291835253379309,
-      "extrap_mae_medium": 0.22848441179502618,
-      "extrap_mae_far": 0.0062305504391864976,
-      "sr_time_s": 1101.2724311351776,
+      "extrap_rmse_near": 0.00440176387704683,
+      "extrap_rmse_medium": 0.9997794060866207,
+      "extrap_rmse_far": 0.0063792553038735204,
+      "extrap_mae_near": 0.0041408215060082,
+      "extrap_mae_medium": 0.22722642026401033,
+      "extrap_mae_far": 0.00606436210110021,
+      "sr_time_s": 1101.2358634471893,
       "llm_time_s": 0.0,
-      "total_time_s": 1101.295674085617,
-      "best_expression": "m1/(r*(-0.032630995*sqrt(m1) + 0.032630995*r))",
+      "total_time_s": 1101.2639648914337,
+      "best_expression": "m1*m2**(1/8)/(r*(-sqrt(m1) + r))",
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "5b202b8e6e5745a82a77",
-        "expression": "m1/(r*(-0.032630995*sqrt(m1) + 0.032630995*r))",
-        "normalized_expression": "m1/(r*(-0.032630995*sqrt(m1) + 0.032630995*r))",
+        "candidate_id": "587bf580c65afc6be625",
+        "expression": "m1*m2**(1/8)/(r*(-sqrt(m1) + r))",
+        "normalized_expression": "m1*m2**(1/8)/(r*(-sqrt(m1) + r))",
         "source": "unknown",
         "search_strategy": "audit_only",
         "seed": 2073,
@@ -693,6 +699,7 @@
             "evidence": {
               "free_variables": [
                 "m1",
+                "m2",
                 "r"
               ]
             }
@@ -706,9 +713,9 @@
           },
           {
             "constraint_id": "core15.required_variables",
-            "status": "fail",
+            "status": "pass",
             "severity": "hard",
-            "reason": "candidate is missing required input variable(s): ['m2']",
+            "reason": "candidate includes every required input variable",
             "evidence": {
               "required_variables": [
                 "m1",
@@ -717,11 +724,10 @@
               ],
               "present_variables": [
                 "m1",
+                "m2",
                 "r"
               ],
-              "missing_variables": [
-                "m2"
-              ]
+              "missing_variables": []
             }
           },
           {
@@ -733,8 +739,8 @@
               "sample_count": 125,
               "expected_grid_size": 125,
               "finite_sample_count": 120,
-              "sample_min": 3.0676386086326845e-05,
-              "sample_max": 174.00192582038716,
+              "sample_min": 1.780059469508431e-05,
+              "sample_max": 179.5495709612387,
               "evaluation_count": 125,
               "violation_count": 5,
               "violation_fraction": 0.04,
@@ -754,8 +760,8 @@
               "sample_count": 27,
               "expected_grid_size": 27,
               "finite_sample_count": 24,
-              "sample_min": 3.0676386086326845e-05,
-              "sample_max": 53.482640449991635,
+              "sample_min": 1.780059469508431e-05,
+              "sample_max": 55.18780956816898,
               "evaluation_count": 27,
               "violation_count": 3,
               "violation_fraction": 0.1111111111111111,
@@ -800,7 +806,7 @@
               "required_exponent": -2.0,
               "exponent_tolerance": 1e-12,
               "matching_powers": [
-                "1/(-0.032630995*sqrt(m1)*r + 0.032630995*r**2)"
+                "1/(-sqrt(m1)*r + r**2)"
               ]
             }
           },
@@ -830,7 +836,6 @@
         ],
         "metrics": {},
         "rejection_reasons": [
-          "core15.required_variables: candidate is missing required input variable(s): ['m2']",
           "core15.finite_training_domain: declared finite_output_screen constraint failed on deterministic domain samples",
           "core15.core15_positive_output: declared positive_output_screen constraint failed on deterministic domain samples",
           "core15.gravity_linear_mass_1: candidate does not contain m1**1",
@@ -839,7 +844,7 @@
         "eligible": false
       },
       "scientific_status": "failed",
-      "complexity": 10,
+      "complexity": 13,
       "llm_expression": null,
       "llm_confidence": null,
       "llm_called": false,
@@ -850,67 +855,67 @@
     "hypatia": {
       "condition": "hypatia",
       "completed": true,
-      "fit_status": "failed",
-      "evaluation_status": "failed",
-      "evaluation_error": "predictor build failed: TypeError: unsupported operand type(s) for /: 'function' and 'Symbol'",
-      "success": false,
+      "fit_status": "success",
+      "evaluation_status": "success",
+      "evaluation_error": null,
+      "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": null,
-      "train_rmse": null,
-      "test_r2": null,
-      "test_rmse": null,
-      "test_mae": null,
+      "train_r2": 0.9981076099109268,
+      "train_rmse": 0.07612719184291372,
+      "test_r2": 0.996358427087665,
+      "test_rmse": 0.05853075328926656,
+      "test_mae": 0.04695376576976039,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": null,
-      "extrap_r2_medium": null,
-      "extrap_r2_far": null,
+      "extrap_r2_near": 1.0,
+      "extrap_r2_medium": 1.0,
+      "extrap_r2_far": 1.0,
       "extrap_r2_raw": {
-        "near": null,
-        "medium": null,
-        "far": null
+        "near": 1.0,
+        "medium": 1.0,
+        "far": 1.0
       },
       "extrap_r2_status": {
-        "near": null,
-        "medium": null,
-        "far": null
+        "near": "ok",
+        "medium": "ok",
+        "far": "ok"
       },
-      "extrap_rmse_near": null,
-      "extrap_rmse_medium": null,
-      "extrap_rmse_far": null,
-      "extrap_mae_near": null,
-      "extrap_mae_medium": null,
-      "extrap_mae_far": null,
-      "sr_time_s": 1809.428344488144,
-      "llm_time_s": 5.336428880691528,
-      "total_time_s": 1809.428344488144,
-      "best_expression": "N/A",
-      "complexity": null,
+      "extrap_rmse_near": 0.0,
+      "extrap_rmse_medium": 0.0,
+      "extrap_rmse_far": 0.0,
+      "extrap_mae_near": 0.0,
+      "extrap_mae_medium": 0.0,
+      "extrap_mae_far": 0.0,
+      "sr_time_s": 5.0126636028289795,
+      "llm_time_s": 4.879448652267456,
+      "total_time_s": 5.0126636028289795,
+      "best_expression": "(1*(6.674e-11 * m1 * m2 / r**2))",
+      "complexity": 32,
       "llm_expression": "6.674e-11 * m1 * m2 / r**2",
-      "llm_confidence": 0.75,
+      "llm_confidence": 0.55,
       "engine_version": "5.4",
       "scale_log": false,
-      "rmse_original_units": null,
-      "llm_mode_used": "hybrid_structural_risk_pysr",
+      "rmse_original_units": 0.07612719184291372,
+      "llm_mode_used": "hybrid_llm_only",
       "structural_risk_flag": false,
       "structural_risk_tokens": [],
-      "complexity_routing_enabled": false,
-      "routing_reason": "discovery_failed",
+      "complexity_routing_enabled": true,
+      "routing_reason": "ordinary_llm_acceptance_policy",
       "llm_attempted": true,
       "llm_called": true,
       "llm_proposal_generated": true,
       "llm_response_replayed": false,
       "llm_attempt_info": [
         {
-          "llm_mode": "hybrid_structural_risk_pysr",
-          "llm_time": 5.336428880691528,
+          "llm_mode": "hybrid_llm_only",
+          "llm_time": 4.879448652267456,
           "llm_best_expression": "6.674e-11 * m1 * m2 / r**2",
-          "llm_best_r2": 0.9620601400938091,
-          "llm_confidence": 0.75,
+          "llm_best_r2": 0.9981076099109268,
+          "llm_confidence": 0.55,
           "llm_hypotheses_raw": [
             "6.674e-11 * m1 * m2 / r**2",
-            "6.674e-11 * (m1 + m2) / r**2",
-            "6.674e-11 * m1 * m2 / r"
+            "6.674e-11 * m1 * m2 / r",
+            "m1 * m2 / r**2"
           ],
           "llm_error": null,
           "llm_attempted": true,
@@ -919,36 +924,6 @@
           "llm_response_replayed": false,
           "llm_temperature_requested": 0.25,
           "llm_temperature_sent": true
-        },
-        {
-          "llm_mode": "hybrid_llm_failed",
-          "llm_time": 0.0032303333282470703,
-          "llm_best_expression": null,
-          "llm_best_r2": null,
-          "llm_confidence": null,
-          "llm_hypotheses_raw": null,
-          "llm_error": "discovery_budget_exhausted:llm_call_or_token_or_wall_time",
-          "llm_attempted": false,
-          "llm_called": false,
-          "llm_proposal_generated": false,
-          "llm_response_replayed": false,
-          "llm_temperature_requested": null,
-          "llm_temperature_sent": null
-        },
-        {
-          "llm_mode": "hybrid_llm_failed",
-          "llm_time": 0.0032269954681396484,
-          "llm_best_expression": null,
-          "llm_best_r2": null,
-          "llm_confidence": null,
-          "llm_hypotheses_raw": null,
-          "llm_error": "discovery_budget_exhausted:llm_call_or_token_or_wall_time",
-          "llm_attempted": false,
-          "llm_called": false,
-          "llm_proposal_generated": false,
-          "llm_response_replayed": false,
-          "llm_temperature_requested": null,
-          "llm_temperature_sent": null
         }
       ],
       "bypass_kind": "live",
@@ -960,44 +935,184 @@
       "llm_temperature_sent": true,
       "wall_clock_budget_s": 3600,
       "pysr_attempts_allowed": 3,
-      "validation_score": null,
-      "ood_predictor_note": "predictor build failed: TypeError: unsupported operand type(s) for /: 'function' and 'Symbol'",
+      "search_profile": "baseline",
+      "search_overrides": {},
+      "search_diagnostics": null,
+      "validation_score": 85.5,
+      "ood_predictor_note": null,
       "sanitized_vars": {},
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "12700b01abfff3051491",
-        "expression": "N/A",
-        "normalized_expression": "N/A",
-        "source": "unknown",
-        "search_strategy": "audit_only",
+        "candidate_id": "bd8731852393ef791dcf",
+        "expression": "6.674e-11*m1*m2/r**2",
+        "normalized_expression": "6.674e-11*m1*m2/r**2",
+        "source": "llm_proposal",
+        "search_strategy": "llm_hypothesis",
         "seed": 2073,
         "constraint_outcomes": [
           {
             "constraint_id": "builtin.symbolic_validity",
-            "status": "fail",
+            "status": "pass",
             "severity": "hard",
-            "reason": "symbolic validation failed: Could not parse mathematical expression: Undeclared variable: N",
+            "reason": "Expression parsed with the restricted mathematical grammar",
+            "evidence": {
+              "free_variables": [
+                "m1",
+                "m2",
+                "r"
+              ]
+            }
+          },
+          {
+            "constraint_id": "builtin.dimensional_consistency",
+            "status": "not_applicable",
+            "severity": "hard",
+            "reason": "No units were declared; dimensional consistency was not inferred",
             "evidence": {}
+          },
+          {
+            "constraint_id": "core15.required_variables",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "candidate includes every required input variable",
+            "evidence": {
+              "required_variables": [
+                "m1",
+                "m2",
+                "r"
+              ],
+              "present_variables": [
+                "m1",
+                "m2",
+                "r"
+              ],
+              "missing_variables": []
+            }
+          },
+          {
+            "constraint_id": "core15.finite_training_domain",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "candidate passed the sampled finite_output_screen screen",
+            "evidence": {
+              "sample_count": 125,
+              "expected_grid_size": 125,
+              "finite_sample_count": 125,
+              "sample_min": 6.674e-07,
+              "sample_max": 66.74,
+              "evaluation_count": 125,
+              "violation_count": 0,
+              "violation_fraction": 0.0,
+              "sampling": "deterministic_5_point_cartesian_domain_screen",
+              "sampled_screening_status": "pass",
+              "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
+              "continuous_domain_proof_established": false,
+              "grid_is_exhaustive": true
+            }
+          },
+          {
+            "constraint_id": "core15.core15_positive_output",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "candidate passed the sampled positive_output_screen screen",
+            "evidence": {
+              "sample_count": 27,
+              "expected_grid_size": 27,
+              "finite_sample_count": 27,
+              "sample_min": 6.674e-07,
+              "sample_max": 66.74,
+              "evaluation_count": 27,
+              "violation_count": 0,
+              "violation_fraction": 0.0,
+              "sampling": "deterministic_cartesian_bounds_grid",
+              "sampled_screening_status": "pass",
+              "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
+              "continuous_domain_proof_established": false,
+              "grid_is_exhaustive": true
+            }
+          },
+          {
+            "constraint_id": "core15.gravity_linear_mass_1",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "candidate contains the required m1 power",
+            "evidence": {
+              "variable": "m1",
+              "required_exponent": 1.0,
+              "exponent_tolerance": 1e-12,
+              "matching_powers": [
+                "m1"
+              ]
+            }
+          },
+          {
+            "constraint_id": "core15.gravity_linear_mass_2",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "candidate contains the required m2 power",
+            "evidence": {
+              "variable": "m2",
+              "required_exponent": 1.0,
+              "exponent_tolerance": 1e-12,
+              "matching_powers": [
+                "m2"
+              ]
+            }
+          },
+          {
+            "constraint_id": "core15.gravity_inverse_square_distance",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "candidate contains the required r power",
+            "evidence": {
+              "variable": "r",
+              "required_exponent": -2.0,
+              "exponent_tolerance": 1e-12,
+              "matching_powers": [
+                "r**(-2)"
+              ]
+            }
+          },
+          {
+            "constraint_id": "core15.gravity_no_log",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "candidate avoids all forbidden function families",
+            "evidence": {
+              "forbidden_functions": [
+                "log",
+                "log10"
+              ],
+              "observed_forbidden_functions": []
+            }
+          },
+          {
+            "constraint_id": "core15.gravity_constant_exponents",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "all candidate exponents are constant",
+            "evidence": {
+              "variable_exponent_count": 0,
+              "offending_powers": []
+            }
           }
         ],
         "metrics": {},
-        "rejection_reasons": [
-          "symbolic validation failed: Could not parse mathematical expression: Undeclared variable: N"
-        ],
-        "eligible": false
+        "rejection_reasons": [],
+        "eligible": true
       },
-      "scientific_status": "failed"
+      "scientific_status": "pass"
     },
     "hypatia_nollm": {
       "condition": "hypatia_nollm",
       "completed": true,
-      "fit_status": "failed",
+      "fit_status": "success",
       "evaluation_status": "failed",
-      "evaluation_error": "predictor build failed: TypeError: unsupported operand type(s) for /: 'function' and 'Symbol'",
+      "evaluation_error": "predictor build failed: SympifyError: Sympify of expression 'could not parse '[X-normalised: m1\u00f75.127e+11, m2\u00f75.059e+11, r\u00f74.884e+07] m2 * ((0.0072484203 / r) * (m1 / r))'' failed, because of exception being raised:\nSyntaxError: invalid syntax (<string>, line 1)",
       "success": false,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": null,
+      "train_r2": 0.9981085504622416,
       "train_rmse": null,
       "test_r2": null,
       "test_rmse": null,
@@ -1022,11 +1137,11 @@
       "extrap_mae_near": null,
       "extrap_mae_medium": null,
       "extrap_mae_far": null,
-      "sr_time_s": 1768.6582429409027,
+      "sr_time_s": 404.36658811569214,
       "llm_time_s": 0.0,
-      "total_time_s": 1768.6582429409027,
-      "best_expression": "N/A",
-      "complexity": null,
+      "total_time_s": 404.36658811569214,
+      "best_expression": "[X-normalised: m1\u00f75.127e+11, m2\u00f75.059e+11, r\u00f74.884e+07] m2 * ((0.0072484203 / r) * (m1 / r))",
+      "complexity": 92,
       "llm_expression": null,
       "llm_confidence": null,
       "engine_version": "5.4",
@@ -1035,8 +1150,8 @@
       "llm_mode_used": "none",
       "structural_risk_flag": false,
       "structural_risk_tokens": [],
-      "complexity_routing_enabled": false,
-      "routing_reason": "discovery_failed",
+      "complexity_routing_enabled": true,
+      "routing_reason": null,
       "llm_attempted": false,
       "llm_called": false,
       "llm_proposal_generated": false,
@@ -1051,33 +1166,173 @@
       "llm_temperature_sent": false,
       "wall_clock_budget_s": 3600,
       "pysr_attempts_allowed": 3,
-      "validation_score": null,
-      "ood_predictor_note": "predictor build failed: TypeError: unsupported operand type(s) for /: 'function' and 'Symbol'",
+      "search_profile": "baseline",
+      "search_overrides": {},
+      "search_diagnostics": null,
+      "validation_score": 38.0,
+      "ood_predictor_note": "predictor build failed: SympifyError: Sympify of expression 'could not parse '[X-normalised: m1\u00f75.127e+11, m2\u00f75.059e+11, r\u00f74.884e+07] m2 * ((0.0072484203 / r) * (m1 / r))'' failed, because of exception being raised:\nSyntaxError: invalid syntax (<string>, line 1)",
       "sanitized_vars": {},
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "12700b01abfff3051491",
-        "expression": "N/A",
-        "normalized_expression": "N/A",
-        "source": "unknown",
-        "search_strategy": "audit_only",
+        "candidate_id": "7a53c724a7a46714d2b4",
+        "expression": "6.66760194395424e-11*m1*m2/r**2",
+        "normalized_expression": "6.66760194395424e-11*m1*m2/r**2",
+        "source": "pysr_search",
+        "search_strategy": "retry_search",
         "seed": 2073,
         "constraint_outcomes": [
           {
             "constraint_id": "builtin.symbolic_validity",
-            "status": "fail",
+            "status": "pass",
             "severity": "hard",
-            "reason": "symbolic validation failed: Could not parse mathematical expression: Undeclared variable: N",
+            "reason": "Expression parsed with the restricted mathematical grammar",
+            "evidence": {
+              "free_variables": [
+                "m1",
+                "m2",
+                "r"
+              ]
+            }
+          },
+          {
+            "constraint_id": "builtin.dimensional_consistency",
+            "status": "not_applicable",
+            "severity": "hard",
+            "reason": "No units were declared; dimensional consistency was not inferred",
             "evidence": {}
+          },
+          {
+            "constraint_id": "core15.required_variables",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "candidate includes every required input variable",
+            "evidence": {
+              "required_variables": [
+                "m1",
+                "m2",
+                "r"
+              ],
+              "present_variables": [
+                "m1",
+                "m2",
+                "r"
+              ],
+              "missing_variables": []
+            }
+          },
+          {
+            "constraint_id": "core15.finite_training_domain",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "candidate passed the sampled finite_output_screen screen",
+            "evidence": {
+              "sample_count": 125,
+              "expected_grid_size": 125,
+              "finite_sample_count": 125,
+              "sample_min": 6.66760194395424e-07,
+              "sample_max": 66.6760194395424,
+              "evaluation_count": 125,
+              "violation_count": 0,
+              "violation_fraction": 0.0,
+              "sampling": "deterministic_5_point_cartesian_domain_screen",
+              "sampled_screening_status": "pass",
+              "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
+              "continuous_domain_proof_established": false,
+              "grid_is_exhaustive": true
+            }
+          },
+          {
+            "constraint_id": "core15.core15_positive_output",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "candidate passed the sampled positive_output_screen screen",
+            "evidence": {
+              "sample_count": 27,
+              "expected_grid_size": 27,
+              "finite_sample_count": 27,
+              "sample_min": 6.66760194395424e-07,
+              "sample_max": 66.6760194395424,
+              "evaluation_count": 27,
+              "violation_count": 0,
+              "violation_fraction": 0.0,
+              "sampling": "deterministic_cartesian_bounds_grid",
+              "sampled_screening_status": "pass",
+              "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
+              "continuous_domain_proof_established": false,
+              "grid_is_exhaustive": true
+            }
+          },
+          {
+            "constraint_id": "core15.gravity_linear_mass_1",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "candidate contains the required m1 power",
+            "evidence": {
+              "variable": "m1",
+              "required_exponent": 1.0,
+              "exponent_tolerance": 1e-12,
+              "matching_powers": [
+                "m1"
+              ]
+            }
+          },
+          {
+            "constraint_id": "core15.gravity_linear_mass_2",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "candidate contains the required m2 power",
+            "evidence": {
+              "variable": "m2",
+              "required_exponent": 1.0,
+              "exponent_tolerance": 1e-12,
+              "matching_powers": [
+                "m2"
+              ]
+            }
+          },
+          {
+            "constraint_id": "core15.gravity_inverse_square_distance",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "candidate contains the required r power",
+            "evidence": {
+              "variable": "r",
+              "required_exponent": -2.0,
+              "exponent_tolerance": 1e-12,
+              "matching_powers": [
+                "r**(-2)"
+              ]
+            }
+          },
+          {
+            "constraint_id": "core15.gravity_no_log",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "candidate avoids all forbidden function families",
+            "evidence": {
+              "forbidden_functions": [
+                "log",
+                "log10"
+              ],
+              "observed_forbidden_functions": []
+            }
+          },
+          {
+            "constraint_id": "core15.gravity_constant_exponents",
+            "status": "pass",
+            "severity": "hard",
+            "reason": "all candidate exponents are constant",
+            "evidence": {
+              "variable_exponent_count": 0,
+              "offending_powers": []
+            }
           }
         ],
         "metrics": {},
-        "rejection_reasons": [
-          "symbolic validation failed: Could not parse mathematical expression: Undeclared variable: N"
-        ],
-        "eligible": false
+        "rejection_reasons": [],
+        "eligible": true
       },
-      "scientific_status": "failed"
+      "scientific_status": "pass"
     }
   },
   "8": {
@@ -1092,40 +1347,40 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.9979722007772146,
-      "train_rmse": 2647.911172495697,
-      "test_r2": 0.9947816765879504,
-      "test_rmse": 2634.212185760069,
-      "test_mae": 2058.3488291677713,
+      "train_r2": 0.9979721928563211,
+      "train_rmse": 2647.9163440633974,
+      "test_r2": 0.9947843717716092,
+      "test_rmse": 2633.5318328926187,
+      "test_mae": 2057.4526942701555,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": 0.9999902222821196,
-      "extrap_r2_medium": 0.9999986727340949,
-      "extrap_r2_far": 0.9999902222821196,
+      "extrap_r2_near": 0.9999925361223921,
+      "extrap_r2_medium": 0.9999989868238796,
+      "extrap_r2_far": 0.9999925361223921,
       "extrap_r2_raw": {
-        "near": 0.9999902222821196,
-        "medium": 0.9999986727340949,
-        "far": 0.9999902222821196
+        "near": 0.9999925361223921,
+        "medium": 0.9999989868238796,
+        "far": 0.9999925361223921
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 17.050760611516726,
-      "extrap_rmse_medium": 23.735268998741326,
-      "extrap_rmse_far": 68.2030424460669,
-      "extrap_mae_near": 16.69457983604816,
-      "extrap_mae_medium": 19.793528940912665,
-      "extrap_mae_far": 66.77831934419264,
-      "sr_time_s": 1101.1903746128082,
+      "extrap_rmse_near": 14.89728960404992,
+      "extrap_rmse_medium": 20.737560286045653,
+      "extrap_rmse_far": 59.58915841619968,
+      "extrap_mae_near": 14.586093623738707,
+      "extrap_mae_medium": 17.293652737095208,
+      "extrap_mae_far": 58.34437449495483,
+      "sr_time_s": 1101.3230340480804,
       "llm_time_s": 0.0,
-      "total_time_s": 1101.2133593559265,
-      "best_expression": "8.319286*T*n/V",
+      "total_time_s": 1101.3499562740326,
+      "best_expression": "n/((V/((T/0.12021227))))",
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "767f5aca6fc5468462c0",
-        "expression": "8.319286*T*n/V",
-        "normalized_expression": "8.319286*T*n/V",
+        "candidate_id": "efc21c40b24ddb096141",
+        "expression": "n/((V/((T/0.12021227))))",
+        "normalized_expression": "n/((V/((T/0.12021227))))",
         "source": "unknown",
         "search_strategy": "audit_only",
         "seed": 2080,
@@ -1178,8 +1433,8 @@
               "sample_count": 125,
               "expected_grid_size": 125,
               "finite_sample_count": 125,
-              "sample_min": 166.38572,
-              "sample_max": 2079821.5,
+              "sample_min": 166.37236781237058,
+              "sample_max": 2079654.5976546323,
               "evaluation_count": 125,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -1199,8 +1454,8 @@
               "sample_count": 27,
               "expected_grid_size": 27,
               "finite_sample_count": 27,
-              "sample_min": 166.38572,
-              "sample_max": 2079821.5,
+              "sample_min": 166.37236781237058,
+              "sample_max": 2079654.5976546323,
               "evaluation_count": 27,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -1280,67 +1535,67 @@
     "hypatia": {
       "condition": "hypatia",
       "completed": true,
-      "fit_status": "success",
-      "evaluation_status": "success",
-      "evaluation_error": null,
-      "success": true,
+      "fit_status": "failed",
+      "evaluation_status": "failed",
+      "evaluation_error": "no credible candidate: engine returned formula 'N/A'",
+      "success": false,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.997972200775459,
-      "train_rmse": 2647.9111736419154,
-      "test_r2": 0.9947817604766979,
-      "test_rmse": 2634.191012134769,
-      "test_mae": 2058.321043097567,
+      "train_r2": null,
+      "train_rmse": null,
+      "test_r2": null,
+      "test_rmse": null,
+      "test_mae": null,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": 0.9999902987123757,
-      "extrap_r2_medium": 0.9999986831090386,
-      "extrap_r2_far": 0.9999902987123757,
+      "extrap_r2_near": null,
+      "extrap_r2_medium": null,
+      "extrap_r2_far": null,
       "extrap_r2_raw": {
-        "near": 0.9999902987123757,
-        "medium": 0.9999986831090386,
-        "far": 0.9999902987123757
+        "near": null,
+        "medium": null,
+        "far": null
       },
       "extrap_r2_status": {
-        "near": "ok",
-        "medium": "ok",
-        "far": "ok"
+        "near": null,
+        "medium": null,
+        "far": null
       },
-      "extrap_rmse_near": 16.983988860123418,
-      "extrap_rmse_medium": 23.64232033111532,
-      "extrap_rmse_far": 67.93595544049367,
-      "extrap_mae_near": 16.62920290889355,
-      "extrap_mae_medium": 19.71601635225076,
-      "extrap_mae_far": 66.5168116355742,
-      "sr_time_s": 365.8176100254059,
-      "llm_time_s": 4.374704122543335,
-      "total_time_s": 365.8176100254059,
-      "best_expression": "(58801.842693882485*((T / V) * (n * 0.00014147967)))",
-      "complexity": 52,
-      "llm_expression": "n * k_B * T / V",
-      "llm_confidence": 0.75,
+      "extrap_rmse_near": null,
+      "extrap_rmse_medium": null,
+      "extrap_rmse_far": null,
+      "extrap_mae_near": null,
+      "extrap_mae_medium": null,
+      "extrap_mae_far": null,
+      "sr_time_s": 5.738149881362915,
+      "llm_time_s": 5.648143529891968,
+      "total_time_s": 5.738149881362915,
+      "best_expression": "N/A",
+      "complexity": null,
+      "llm_expression": "n * N_A * k_B * T / V",
+      "llm_confidence": 0.7,
       "engine_version": "5.4",
       "scale_log": false,
-      "rmse_original_units": 2647.9111736419154,
-      "llm_mode_used": "hybrid_pysr_better",
+      "rmse_original_units": null,
+      "llm_mode_used": "hybrid_llm_only",
       "structural_risk_flag": false,
       "structural_risk_tokens": [],
-      "complexity_routing_enabled": true,
-      "routing_reason": "ordinary_llm_acceptance_policy",
+      "complexity_routing_enabled": false,
+      "routing_reason": "discovery_failed",
       "llm_attempted": true,
       "llm_called": true,
       "llm_proposal_generated": true,
       "llm_response_replayed": false,
       "llm_attempt_info": [
         {
-          "llm_mode": "hybrid_pysr_better",
-          "llm_time": 4.374704122543335,
-          "llm_best_expression": "n * k_B * T / V",
-          "llm_best_r2": -0.2622996123699277,
-          "llm_confidence": 0.75,
+          "llm_mode": "hybrid_llm_only",
+          "llm_time": 5.648143529891968,
+          "llm_best_expression": "n * N_A * k_B * T / V",
+          "llm_best_r2": 0.997971778546962,
+          "llm_confidence": 0.7,
           "llm_hypotheses_raw": [
+            "n * N_A * k_B * T / V",
             "n * k_B * T / V",
-            "n * k_B * T / V - n**2 / V**2",
-            "n * T / V**2"
+            "n * k_B * T / V - n**2 * k_B * T / V**2"
           ],
           "llm_error": null,
           "llm_attempted": true,
@@ -1360,157 +1615,36 @@
       "llm_temperature_sent": true,
       "wall_clock_budget_s": 3600,
       "pysr_attempts_allowed": 3,
-      "validation_score": 85.5,
-      "ood_predictor_note": null,
+      "search_profile": "baseline",
+      "search_overrides": {},
+      "search_diagnostics": null,
+      "validation_score": null,
+      "ood_predictor_note": "no credible candidate: engine returned formula 'N/A'",
       "sanitized_vars": {},
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "96e94cddd6795428e2d2",
-        "expression": "8.3192652997224*T*n/V",
-        "normalized_expression": "8.3192652997224*T*n/V",
-        "source": "pysr_search",
-        "search_strategy": "pysr_refinement",
+        "candidate_id": "dde0d2056d62031bf7db",
+        "expression": "N/A",
+        "normalized_expression": "N/A",
+        "source": "unknown",
+        "search_strategy": "audit_only",
         "seed": 2080,
         "constraint_outcomes": [
           {
             "constraint_id": "builtin.symbolic_validity",
-            "status": "pass",
+            "status": "fail",
             "severity": "hard",
-            "reason": "Expression parsed with the restricted mathematical grammar",
-            "evidence": {
-              "free_variables": [
-                "T",
-                "V",
-                "n"
-              ]
-            }
-          },
-          {
-            "constraint_id": "builtin.dimensional_consistency",
-            "status": "not_applicable",
-            "severity": "hard",
-            "reason": "No units were declared; dimensional consistency was not inferred",
+            "reason": "symbolic validation failed: Could not parse mathematical expression: Undeclared variable: N",
             "evidence": {}
-          },
-          {
-            "constraint_id": "core15.required_variables",
-            "status": "pass",
-            "severity": "hard",
-            "reason": "candidate includes every required input variable",
-            "evidence": {
-              "required_variables": [
-                "n",
-                "T",
-                "V"
-              ],
-              "present_variables": [
-                "T",
-                "V",
-                "n"
-              ],
-              "missing_variables": []
-            }
-          },
-          {
-            "constraint_id": "core15.finite_training_domain",
-            "status": "pass",
-            "severity": "hard",
-            "reason": "candidate passed the sampled finite_output_screen screen",
-            "evidence": {
-              "sample_count": 125,
-              "expected_grid_size": 125,
-              "finite_sample_count": 125,
-              "sample_min": 166.385305994448,
-              "sample_max": 2079816.3249306,
-              "evaluation_count": 125,
-              "violation_count": 0,
-              "violation_fraction": 0.0,
-              "sampling": "deterministic_5_point_cartesian_domain_screen",
-              "sampled_screening_status": "pass",
-              "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
-              "continuous_domain_proof_established": false,
-              "grid_is_exhaustive": true
-            }
-          },
-          {
-            "constraint_id": "core15.core15_positive_output",
-            "status": "pass",
-            "severity": "hard",
-            "reason": "candidate passed the sampled positive_output_screen screen",
-            "evidence": {
-              "sample_count": 27,
-              "expected_grid_size": 27,
-              "finite_sample_count": 27,
-              "sample_min": 166.385305994448,
-              "sample_max": 2079816.3249306,
-              "evaluation_count": 27,
-              "violation_count": 0,
-              "violation_fraction": 0.0,
-              "sampling": "deterministic_cartesian_bounds_grid",
-              "sampled_screening_status": "pass",
-              "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
-              "continuous_domain_proof_established": false,
-              "grid_is_exhaustive": true
-            }
-          },
-          {
-            "constraint_id": "core15.ideal_gas_mole_linearity",
-            "status": "pass",
-            "severity": "hard",
-            "reason": "candidate contains the required n power",
-            "evidence": {
-              "variable": "n",
-              "required_exponent": 1.0,
-              "exponent_tolerance": 1e-12,
-              "matching_powers": [
-                "n"
-              ]
-            }
-          },
-          {
-            "constraint_id": "core15.ideal_gas_temperature_linearity",
-            "status": "pass",
-            "severity": "hard",
-            "reason": "candidate contains the required T power",
-            "evidence": {
-              "variable": "T",
-              "required_exponent": 1.0,
-              "exponent_tolerance": 1e-12,
-              "matching_powers": [
-                "T"
-              ]
-            }
-          },
-          {
-            "constraint_id": "core15.ideal_gas_inverse_volume",
-            "status": "pass",
-            "severity": "hard",
-            "reason": "candidate contains the required V power",
-            "evidence": {
-              "variable": "V",
-              "required_exponent": -1.0,
-              "exponent_tolerance": 1e-12,
-              "matching_powers": [
-                "1/V"
-              ]
-            }
-          },
-          {
-            "constraint_id": "core15.ideal_gas_constant_exponents",
-            "status": "pass",
-            "severity": "hard",
-            "reason": "all candidate exponents are constant",
-            "evidence": {
-              "variable_exponent_count": 0,
-              "offending_powers": []
-            }
           }
         ],
         "metrics": {},
-        "rejection_reasons": [],
-        "eligible": true
+        "rejection_reasons": [
+          "symbolic validation failed: Could not parse mathematical expression: Undeclared variable: N"
+        ],
+        "eligible": false
       },
-      "scientific_status": "pass"
+      "scientific_status": "failed"
     },
     "hypatia_nollm": {
       "condition": "hypatia_nollm",
@@ -1521,41 +1655,41 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.997972200775459,
-      "train_rmse": 2647.9111737585436,
-      "test_r2": 0.9947817620210495,
-      "test_rmse": 2634.1906223368946,
-      "test_mae": 2058.320531505687,
+      "train_r2": 0.9979722007745878,
+      "train_rmse": 2647.9111743433464,
+      "test_r2": 0.9947817691689774,
+      "test_rmse": 2634.188818182773,
+      "test_mae": 2058.3181636069266,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": 0.9999903001167835,
-      "extrap_r2_medium": 0.9999986832996784,
-      "extrap_r2_far": 0.9999903001167835,
+      "extrap_r2_near": 0.9999903066157493,
+      "extrap_r2_medium": 0.9999986841818737,
+      "extrap_r2_far": 0.9999903066157493,
       "extrap_r2_raw": {
-        "near": 0.9999903001167835,
-        "medium": 0.9999986832996784,
-        "far": 0.9999903001167835
+        "near": 0.9999903066157493,
+        "medium": 0.9999986841818737,
+        "far": 0.9999903066157493
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 16.982759471238214,
-      "extrap_rmse_medium": 23.640608977789373,
-      "extrap_rmse_far": 67.93103788495286,
-      "extrap_mae_near": 16.627999201249132,
-      "extrap_mae_medium": 19.714589205097546,
-      "extrap_mae_far": 66.51199680499653,
-      "sr_time_s": 346.33016633987427,
+      "extrap_rmse_near": 16.977069255019508,
+      "extrap_rmse_medium": 23.632687993167732,
+      "extrap_rmse_far": 67.90827702007803,
+      "extrap_mae_near": 16.622427850438925,
+      "extrap_mae_medium": 19.707983666379405,
+      "extrap_mae_far": 66.4897114017557,
+      "sr_time_s": 336.4258532524109,
       "llm_time_s": 0.0,
-      "total_time_s": 346.33016633987427,
-      "best_expression": "5.880184e+04 * ((T / V) * (n * 0.00014147967))",
+      "total_time_s": 336.4258532524109,
+      "best_expression": "5.880184e+04 * (T * ((n * 0.00014147964) / V))",
       "complexity": 46,
       "llm_expression": null,
       "llm_confidence": null,
       "engine_version": "5.4",
       "scale_log": false,
-      "rmse_original_units": 2647.9111737585436,
+      "rmse_original_units": 2647.9111743433464,
       "llm_mode_used": "none",
       "structural_risk_flag": false,
       "structural_risk_tokens": [],
@@ -1575,14 +1709,17 @@
       "llm_temperature_sent": false,
       "wall_clock_budget_s": 3600,
       "pysr_attempts_allowed": 3,
+      "search_profile": "baseline",
+      "search_overrides": {},
+      "search_diagnostics": null,
       "validation_score": 85.5,
       "ood_predictor_note": null,
       "sanitized_vars": {},
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "041729302b2c07bdc0e7",
-        "expression": "8.3192652997224*T*n/V",
-        "normalized_expression": "8.3192652997224*T*n/V",
+        "candidate_id": "974d795c890397a6c991",
+        "expression": "8.31926353566712*T*n/V",
+        "normalized_expression": "8.31926353566712*T*n/V",
         "source": "pysr_search",
         "search_strategy": "retry_search",
         "seed": 2080,
@@ -1635,8 +1772,8 @@
               "sample_count": 125,
               "expected_grid_size": 125,
               "finite_sample_count": 125,
-              "sample_min": 166.385305994448,
-              "sample_max": 2079816.3249306,
+              "sample_min": 166.38527071334244,
+              "sample_max": 2079815.8839167801,
               "evaluation_count": 125,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -1656,8 +1793,8 @@
               "sample_count": 27,
               "expected_grid_size": 27,
               "finite_sample_count": 27,
-              "sample_min": 166.385305994448,
-              "sample_max": 2079816.3249306,
+              "sample_min": 166.38527071334244,
+              "sample_max": 2079815.8839167801,
               "evaluation_count": 27,
               "violation_count": 0,
               "violation_fraction": 0.0,
