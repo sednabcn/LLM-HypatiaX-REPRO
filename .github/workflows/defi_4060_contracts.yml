@@ -47,5 +47,5 @@ jobs:
             tests/test_4060_pca_generated_formula_gate.py \
             tests/test_4060_remaining_family_contracts.py \
             tests/test_4060_defi_theta_and_domain_contracts.py \
-            tests/test_defi_v3c_symbolic_gate.py \\
+            tests/test_defi_v3c_symbolic_gate.py \
             tests/test_shared_defi_engine_symbolic_gate.py
