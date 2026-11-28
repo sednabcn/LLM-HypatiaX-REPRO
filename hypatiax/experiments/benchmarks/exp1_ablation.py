@@ -156,6 +156,101 @@ HYPATIA_WALL_CLOCK   = _HYPATIA_MAX_RETRIES * PYSR_TIMEOUT_SECS + _POST_PROC_BUD
 PYSR_ONLY_WALL_CLOCK = PYSR_TIMEOUT_SECS + _POST_PROC_BUDGET
 EQUATION_WALL_CLOCK_TIMEOUT = HYPATIA_WALL_CLOCK  # backward-compat alias
 
+# =============================================================================
+# §3b · Search profile (Physics shard hardening)
+# =============================================================================
+# "baseline"      : historical behaviour, unchanged.
+# "physics_boost" : a larger gated-candidate pool for the three Physics laws only
+#                   (Kinetic Energy, Gravitational Force, Ideal Gas Law).
+# Levers are search-budget / candidate-generation only. No gate is relaxed, no
+# held-out value reaches the selector, and the analytic fallback stays disabled.
+# The profile and every override actually applied are written to each hypatia row
+# and to provenance_map_exp1*.json; gather_ablation_seeds.py requires all five
+# seeds to carry the same profile, so old and new runs cannot be aggregated together.
+SEARCH_PROFILE = os.environ.get("HYPATIAX_SEARCH_PROFILE", "baseline").strip().lower()
+if SEARCH_PROFILE not in ("baseline", "physics_boost"):
+    raise ValueError(
+        f"HYPATIAX_SEARCH_PROFILE must be 'baseline' or 'physics_boost'; got {SEARCH_PROFILE!r}"
+    )
+
+_PHYSICS_BOOST_EQS = ("Kinetic Energy", "Gravitational Force", "Ideal Gas Law")
+_PHYSICS_BOOST = {
+    # more independent PySR attempts per equation (each retry uses engine seed + attempt)
+    "hypatia_max_retries": int(os.environ.get("PHYSICS_BOOST_RETRIES", "5")),
+    # more LLM-proposed structures entering the same gated pool (ignored by hypatia_nollm)
+    "llm_n_candidates": int(os.environ.get("PHYSICS_BOOST_LLM_CANDIDATES", "5")),
+    # engine-side search-configuration selection on training-only folds. Off by default:
+    # enable (PHYSICS_BOOST_SELECT_CONFIG=1) only after confirming in the engine what it launches.
+    "select_search_configuration": os.environ.get("PHYSICS_BOOST_SELECT_CONFIG", "0") == "1",
+}
+
+
+def search_overrides_for(eq_name: str) -> dict:
+    """Hypatia-arm overrides for this equation ({} under the 'baseline' profile)."""
+    if SEARCH_PROFILE == "physics_boost" and eq_name in _PHYSICS_BOOST_EQS:
+        return dict(_PHYSICS_BOOST)
+    return {}
+
+
+# Display-only descriptive names for the diagnostic. They are NOT sent to the engine
+# (hybrid_metadata["variable_descriptions"] is untouched, so the LLM prompt is unchanged).
+_VARIABLE_LABELS = {
+    "Kinetic Energy":      {"m": "Mass", "v": "Velocity"},
+    "Gravitational Force": {"m1": "Mass1", "m2": "Mass2", "r": "Distance"},
+    "Ideal Gas Law":       {"n": "Moles", "T": "Temp", "V": "Volume"},
+}
+
+
+class _NoCredibleCandidate(Exception):
+    """The engine returned no gated candidate (formula 'N/A'). Not a code fault."""
+
+
+def variable_leverage_report(name, var_names, X, y, min_r2_cost=0.05, original_names=None):
+    """Read-only diagnostic: how much does each variable matter for the fit?
+
+    Log-log OLS (exact for power laws). A variable whose removal costs < min_r2_cost of R2
+    is a low-influence variable: parsimony pressure tends to leave it out of the fitted
+    equation, and a gate that requires it then rejects the candidate. Uses training data only.
+    """
+    X = np.asarray(X, dtype=float)
+    y = np.asarray(y, dtype=float).reshape(-1)
+    out = {"equation": name, "space": "log-log OLS", "variables": {}, "low_influence_variables": []}
+    if (X.ndim != 2 or X.shape[1] != len(var_names) or len(y) != len(X)
+            or not (np.all(X > 0) and np.all(y > 0))):
+        out["note"] = "skipped: needs strictly positive X and y"
+        return out
+    L, ly = np.log(X), np.log(y)
+    tot = float(np.sum((ly - ly.mean()) ** 2))
+
+    def _r2(cols):
+        A = np.column_stack([np.ones(len(L))] + [L[:, j] for j in cols])
+        coef, *_ = np.linalg.lstsq(A, ly, rcond=None)
+        return 1.0 - float(np.sum((ly - A @ coef) ** 2)) / tot if tot > 0 else float("nan")
+
+    cols = list(range(len(var_names)))
+    orig = list(original_names) if original_names is not None else list(var_names)
+    labels = _VARIABLE_LABELS.get(name, {})
+    out["r2_full"] = _r2(cols)
+    for j, v in enumerate(var_names):
+        label = labels.get(orig[j], orig[j])          # e.g. "T" -> "Temp"
+        drop = _r2([k for k in cols if k != j])
+        delta = out["r2_full"] - drop
+        out["variables"][v] = {
+            "label": label,
+            "symbol": orig[j],
+            "ln_range": float(L[:, j].max() - L[:, j].min()),
+            "r2_without": float(drop),
+            "r2_cost_of_removal": float(delta),
+        }
+        if delta < min_r2_cost:
+            out["low_influence_variables"].append(label)
+    print(f"  [diag] {name}: log-log R2(all vars)={out['r2_full']:.4f}  "
+          + "  ".join(f"{d['label']}({d['symbol']}):-{d['r2_cost_of_removal']:.3f}"
+                      for d in out["variables"].values())
+          + (f"  ⚠ low-influence (likely omitted by the search): {out['low_influence_variables']}"
+             if out["low_influence_variables"] else ""))
+    return out
+
 _seed_source = (
     "PYSR_SEED"  if os.environ.get("PYSR_SEED")  else
     "NN_SEED"    if os.environ.get("NN_SEED")     else
@@ -724,9 +819,12 @@ def run_condition(eq, condition, seed=42, niterations=None,
     _timeout = timeout_secs if timeout_secs is not None else PYSR_TIMEOUT_SECS
     _pops    = populations  if populations  is not None else POPULATIONS
 
+    _ov = search_overrides_for(eq["name"]) if condition in ("hypatia", "hypatia_nollm") else {}
+    _retries = _ov.get("hypatia_max_retries", _HYPATIA_MAX_RETRIES)
     if wall_clock_limit is None:
         wall_clock_limit = (
-            HYPATIA_WALL_CLOCK if condition in ("hypatia", "hypatia_nollm") else PYSR_ONLY_WALL_CLOCK
+            (_retries * PYSR_TIMEOUT_SECS + _POST_PROC_BUDGET)   # == HYPATIA_WALL_CLOCK when no override
+            if condition in ("hypatia", "hypatia_nollm") else PYSR_ONLY_WALL_CLOCK
         )
 
     eq_seed = seed + EQ_ID.get(eq["name"], 0) * 7
@@ -771,6 +869,11 @@ def run_condition(eq, condition, seed=42, niterations=None,
     if had_conflict:
         dbg(f"Variable sanitisation: {sanitizer.log()}")
 
+    _diag = None
+    if SEARCH_PROFILE != "baseline" and condition == "hypatia" and eq["name"] in _PHYSICS_BOOST_EQS:
+        _diag = variable_leverage_report(eq["name"], safe_var_names, X_train, y_train,
+                                         original_names=eq["vars"])
+
     # =========================================================================
     # Branch A: hypatia — route through HybridDiscoverySystem v5.1
     # =========================================================================
@@ -793,10 +896,10 @@ def run_condition(eq, condition, seed=42, niterations=None,
                 enable_auto_configuration= True,
                 pysr_timeout             = _timeout,
             ),
-            max_retries             = _HYPATIA_MAX_RETRIES,
+            max_retries             = _retries,
             use_llm                 = _use_llm,
             llm_mode                = "hybrid" if _use_llm else "none",
-            llm_n_candidates        = 3,
+            llm_n_candidates        = _ov.get("llm_n_candidates", 3),
             llm_temperature         = LLM_TEMPERATURE,
             enable_physics_fallback = False,
             allow_nondeterministic  = False,   # FIX-C
@@ -840,7 +943,7 @@ def run_condition(eq, condition, seed=42, niterations=None,
                 "minimum_candidate_pool_size": 1,
                 "coefficient_max_nfev": 500,
                 "fold_strategy": "repeated_random",
-                "select_search_configuration": False,
+                "select_search_configuration": bool(_ov.get("select_search_configuration", False)),
             },
         }
         t0 = time.time()
@@ -895,8 +998,12 @@ def run_condition(eq, condition, seed=42, niterations=None,
             import sympy as _sp_ood
             from hypatiax.core.constants import PHYSICAL_CONSTANTS as _PHYS_CONST
             _formula_safe = res.get("formula", "N/A")
+            if str(_formula_safe).strip() in ("", "N/A", "None"):
+                # sympify("N/A") parses as sympy.N / Symbol('A') -> misleading TypeError
+                raise _NoCredibleCandidate(f"engine returned formula {_formula_safe!r}")
             _expr_sym = _sp_ood.sympify(
-                HybridDiscoverySystem._normalise_expression_numeric(_formula_safe)
+                HybridDiscoverySystem._normalise_expression_numeric(_formula_safe),
+                locals={_n: _sp_ood.Symbol(_n) for _n in safe_var_names},
             )
             _predict = _hs_mod._make_original_space_predictor(
                 _expr_sym, safe_var_names, safe_var_names,
@@ -908,8 +1015,13 @@ def run_condition(eq, condition, seed=42, niterations=None,
                 _ood_note = ("predictor unavailable: formula references non-input symbols "
                              f"(engineered features): {_formula_safe!r}")
                 print(f"  [hypatia] WARN {eq['name']}: {_ood_note}")
+        except _NoCredibleCandidate as ee:
+            _ood_note = f"no credible candidate: {ee}"
+            print(f"  [hypatia] WARN {eq['name']}: {_ood_note}")
+            _predict = None
         except Exception as ee:
             _ood_note = f"predictor build failed: {type(ee).__name__}: {ee}"
+            print(traceback.format_exc())
             print(f"  [hypatia] WARN {eq['name']}: {_ood_note}")
             _predict = None
 
@@ -1028,7 +1140,10 @@ def run_condition(eq, condition, seed=42, niterations=None,
             "llm_temperature_requested": res.get("llm_temperature_requested"),
             "llm_temperature_sent":      res.get("llm_temperature_sent"),
             "wall_clock_budget_s":   wall_clock_limit,        # AUDIT C1: unequal arms are disclosed per row
-            "pysr_attempts_allowed": _HYPATIA_MAX_RETRIES,
+            "pysr_attempts_allowed": _retries,
+            "search_profile":        SEARCH_PROFILE,
+            "search_overrides":      _ov,
+            "search_diagnostics":    _diag,
             "validation_score":      res.get("validation_score"),
             "ood_predictor_note":    _ood_note,    # None when extrap metrics were computed
             "sanitized_vars":        dict(sanitizer.fwd),   # {} when no variable was renamed
@@ -2127,6 +2242,9 @@ def write_provenance(all_results: dict) -> None:
         "populations":           POPULATIONS,
         "niterations":           NITERATIONS,
         "model_string":          MODEL_STRING,
+        "search_profile":        SEARCH_PROFILE,
+        "search_overrides":      {n: search_overrides_for(n) for n in _PHYSICS_BOOST_EQS},
+        "github_run_id":         os.environ.get("GITHUB_RUN_ID"),
         "timestamp":             datetime.now().isoformat(),
         "outputs": {
             "results_json":      str(RESULTS_PATH),

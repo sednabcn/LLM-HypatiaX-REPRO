@@ -76,6 +76,15 @@ on:
         required: false
         default: ""
 
+      search_profile:
+        description: "exp1_ablation search profile: baseline (historical) or physics_boost (larger gated-candidate pool for Kinetic Energy / Gravitational Force / Ideal Gas Law). All five seeds must use the same value."
+        required: false
+        type: choice
+        options:
+          - baseline
+          - physics_boost
+        default: baseline
+
       n_samples:
         description: "Samples per equation (Feynman / suppB noise experiments)"
         required: false
@@ -201,6 +210,7 @@ env:
   PYSR_MUTATION:       "0.1"
   PYSR_PARETO_PRESSURE: "0.001"
   PYSR_SEED:           "42"
+  HYPATIAX_SEARCH_PROFILE: "${{ github.event.inputs.search_profile || 'baseline' }}"
   PYSR_POPULATIONS:    "${{ github.event.inputs.pysr_populations || '30' }}"  # repro.yaml pysr.populations
   FEYNMAN_SAMPLES:     "${{ github.event.inputs.n_samples || '200' }}"
   FEYNMAN_TIMEOUT:     "1100"  # repro.yaml timeouts.feynman_pysr_seconds
@@ -250,6 +260,7 @@ jobs:
           SPARSE_SEED_IN:     ${{ github.event.inputs.sparse_seed }}
           PCA_PORTFOLIO_SWEEP_IN: ${{ github.event.inputs.pca_portfolio_sweep }}
           FRESH_MODE:         ${{ github.event.inputs.fresh_mode || 'false' }}
+          SEARCH_PROFILE_IN:  ${{ github.event.inputs.search_profile || 'baseline' }}
           FOUR_WAY_SMOKE:     ${{ github.event.inputs.four_way_smoke || 'false' }}
         run: |
           set -euo pipefail
@@ -326,7 +337,8 @@ jobs:
               -f clean_llm_rerun="${CLEAN_RERUN:-false}" \
               -f sparse_seed="${SPARSE_SEED_IN:-fallback}" \
               -f pca_portfolio_sweep="${PCA_PORTFOLIO_SWEEP_IN:-false}" \
-              -f fresh_mode="${FRESH_MODE:-false}"
+              -f fresh_mode="${FRESH_MODE:-false}" \
+              -f search_profile="${SEARCH_PROFILE_IN:-baseline}"
           done
 
   dispatch_exp1_ablation_multi_seed:
@@ -357,6 +369,7 @@ jobs:
           PYSR_POPULATIONS:   ${{ github.event.inputs.pysr_populations || '30' }}
           DRY_RUN:            ${{ github.event.inputs.dry_run || 'false' }}
           FORCE_RERUN:        ${{ github.event.inputs.force_rerun || 'false' }}
+          SEARCH_PROFILE:     ${{ github.event.inputs.search_profile || 'baseline' }}
         run: |
           set -euo pipefail
 
@@ -403,6 +416,7 @@ jobs:
               -f noise_levels="${NOISE_LEVELS}" \
               -f pysr_generations="${PYSR_GENERATIONS}" \
               -f pysr_populations="${PYSR_POPULATIONS}" \
+              -f search_profile="${SEARCH_PROFILE}" \
               -f resume=false \
               -f dry_run="${DRY_RUN}" \
               -f force_rerun="${FORCE_RERUN}" 2>&1)"

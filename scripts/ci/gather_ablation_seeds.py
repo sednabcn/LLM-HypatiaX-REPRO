@@ -24,7 +24,8 @@ REQUIRED = (
     "exp1_llm_contribution.json",
     "provenance_map_exp1.json",
 )
-PROTOCOL_FIELDS = ("engine_version", "populations", "niterations", "model_string", "flags")
+PROTOCOL_FIELDS = ("engine_version", "populations", "niterations", "model_string", "flags",
+                   "search_profile", "search_overrides")
 CANONICAL_SEED = 42
 OUT_SUBDIR = "exp1_ablation_seeds"
 MANIFEST_NAME = "exp1_ablation_seeds_manifest.json"
@@ -160,7 +161,7 @@ def validate_provenance(data, seed):
     return problems
 
 
-def gather_seed(root: Path, seed: int):
+def gather_seed(root: Path, seed: int, run_id=None):
     directory = seed_dir(root, seed)
     entry = {"directory": str(directory), "files": {}, "problems": []}
     parsed = {}
@@ -193,8 +194,13 @@ def gather_seed(root: Path, seed: int):
     if isinstance(provenance, dict):
         entry["provenance"] = {
             key: provenance.get(key)
-            for key in ("seed", "source_revision", "benchmark_script_sha256", *PROTOCOL_FIELDS)
+            for key in ("seed", "source_revision", "benchmark_script_sha256",
+                        "github_run_id", *PROTOCOL_FIELDS)
         }
+        if run_id and provenance.get("github_run_id") != run_id:
+            entry["problems"].append(
+                f"provenance_map_exp1.json: written by run {provenance.get('github_run_id')!r}, "
+                f"expected dispatched run {run_id} (stale results from an earlier run?)")
     entry["status"] = "complete" if not entry["problems"] else "incomplete"
     return entry
 
@@ -208,9 +214,14 @@ def cross_seed_problems(per_seed, seeds):
         return []
     problems = []
     for field in ("source_revision", "benchmark_script_sha256", *PROTOCOL_FIELDS):
-        values = {json.dumps(item.get(field), sort_keys=True) for item in available}
-        if len(values) > 1:
-            problems.append(f"cross-seed provenance mismatch: {field} differs across seeds")
+        groups = {}
+        for seed in seeds:
+            item = per_seed[str(seed)].get("provenance")
+            if item:
+                groups.setdefault(json.dumps(item.get(field), sort_keys=True), []).append(seed)
+        if len(groups) > 1:
+            problems.append(f"cross-seed provenance mismatch: {field}: "
+                            + "; ".join(f"{v} -> seeds {s}" for v, s in groups.items()))
     return problems
 
 
@@ -226,7 +237,7 @@ def main(argv=None):
     run_map = parse_run_map(args.run_map)
     per_seed = {}
     for seed in seeds:
-        entry = gather_seed(root, seed)
+        entry = gather_seed(root, seed, run_map.get(seed))
         if seed in run_map:
             entry["workflow_run_id"] = run_map[seed]
         per_seed[str(seed)] = entry
