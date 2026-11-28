@@ -152,6 +152,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import Ridge
 
 from hypatiax.core.r2_canonical import r2_checked as _r2_checked
+from hypatiax.experiments.audit.formula_validation import validate_generated_formula
 
 from hypatiax.core.routing import (
     kde_ood_probability, route_decision_from_diagnostics, structural_risk_tokens,
@@ -1184,6 +1185,14 @@ def _hybrid_predict_and_eval(
             "llm_code": llm_code if has_formula else None,
         })
     constants = metadata.get("constants") or {}
+    symbolic_validation = validate_generated_formula(
+        llm_code if has_formula else None,
+        metadata.get("ground_truth"),
+        var_names,
+        constants=constants,
+    )
+    if llm_attempt_state is not None:
+        llm_attempt_state["symbolic_validation"] = symbolic_validation
     llm_train_r2, llm_train_ok = (
         _eval_formula_r2(llm_code, X_train, y_train, constants=constants)
         if has_formula else (float("nan"), False)
@@ -1568,6 +1577,7 @@ def _hybrid_predict_and_eval(
         "structural_risk_flag": structural_risk_flag,
         "structural_risk_tokens": structural_tokens,
         "trust_gate_diagnostics": trust_gate_diagnostics,
+        "symbolic_validation": symbolic_validation,
         "nn_prediction_validation": nn_prediction_validation,
         # Keep the legacy name as an alias while making its NN provenance explicit.
         "degradation_probe": nn_degradation_probe,
@@ -2187,6 +2197,7 @@ def _hybrid_metric_provenance_record(hy_m):
         "selected_predictor_test_r2": hy_m.get("selected_predictor_test_r2"),
         "selected_predictor_source": hy_m.get("selected_predictor_source"),
         "trust_gate_diagnostics": hy_m.get("trust_gate_diagnostics"),
+        "symbolic_validation": hy_m.get("symbolic_validation"),
         "nn_prediction_validation": hy_m.get("nn_prediction_validation"),
     }
 
@@ -2453,6 +2464,13 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "llm_temperature_requested": hybrid_llm_state.get("llm_temperature_requested"),
                     "llm_temperature_sent": hybrid_llm_state.get("llm_temperature_sent", False),
                     "formula": hybrid_llm_state.get("llm_code"),
+                    "symbolic_validation": hybrid_llm_state.get("symbolic_validation", {
+                        "schema_version": 1,
+                        "status": "not_assessed_after_exception",
+                        "symbolically_equivalent": None,
+                        "eligible_for_exact_match": False,
+                        "validation_scope": "future_run_offline_gate",
+                    }),
                     "trust_gate_diagnostics": hybrid_llm_state.get("trust_gate_diagnostics", {
                         "schema_version": 1, "passed": False,
                         "formula_present": None, "training_evaluation_ok": None,
