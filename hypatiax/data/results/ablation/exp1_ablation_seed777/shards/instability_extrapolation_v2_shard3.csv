@@ -5,8 +5,8 @@ Rate Law,Chemistry,,,
 Allometric Scaling,Biology,,,
 Michaelis-Menten,Biology,,,
 Logistic Growth,Biology,,,
-Kinetic Energy,Physics,-5.736121681525319,-82.11597849011841,76.37985680859309
-Gravitational Force,Physics,-4.138342450114974,-8.598331386589702,4.459988936474728
+Kinetic Energy,Physics,1.0,1.0,0.0
+Gravitational Force,Physics,1.0,1.0,0.0
 Ideal Gas Law,Physics,,,
 Impermanent Loss,DeFi AMM,,,
 Price Impact,DeFi AMM,,,

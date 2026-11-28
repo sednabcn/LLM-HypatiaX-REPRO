@@ -45,16 +45,16 @@
     {
       "equation": "Kinetic Energy",
       "domain": "Physics",
-      "extrap_r2_near": -5.736121681525319,
-      "extrap_r2_far": -82.11597849011841,
-      "instability_index": 76.37985680859309
+      "extrap_r2_near": 1.0,
+      "extrap_r2_far": 1.0,
+      "instability_index": 0.0
     },
     {
       "equation": "Gravitational Force",
       "domain": "Physics",
-      "extrap_r2_near": -4.138342450114974,
-      "extrap_r2_far": -8.598331386589702,
-      "instability_index": 4.459988936474728
+      "extrap_r2_near": 1.0,
+      "extrap_r2_far": 1.0,
+      "instability_index": 0.0
     },
     {
       "equation": "Ideal Gas Law",
