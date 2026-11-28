@@ -37,6 +37,7 @@ from anthropic import Anthropic
 from dotenv import load_dotenv
 
 from hypatiax.core.r2_canonical import r2_checked
+from hypatiax.experiments.audit import validate_generated_formula
 from hypatiax.core.routing import (
     kde_ood_probability, select_hypatiax_route, structural_risk_tokens,
     training_edge_split_indices,
@@ -819,6 +820,24 @@ EXPLANATION:
             description, domain, variable_names, metadata,
             verbose=verbose, X=X_train, y=y_train,
         )
+        # Validate the raw generated formula before execution or parameter
+        # fitting. This is a separate, fail-closed exact-match diagnostic;
+        # it does not alter predictive scores or route selection.
+        constants = metadata.get("constants") or {}
+        source_aliases = metadata.get("ground_truth_aliases")
+        symbolic_validation = validate_generated_formula(
+            formula_source=(
+                llm_result.get("python_code")
+                if llm_result.get("python_code") not in (None, "", "N/A")
+                else None
+            ),
+            ground_truth=metadata.get("ground_truth"),
+            variable_names=variable_names,
+            ground_truth_aliases=(
+                source_aliases if isinstance(source_aliases, dict) else None
+            ),
+            constants=constants if isinstance(constants, dict) else None,
+        )
 
         llm_train_r2    = 0.0
         llm_preds_train = None
@@ -972,6 +991,7 @@ EXPLANATION:
         # =====================================================
         return {
             "llm_result":      llm_result,
+            "symbolic_validation": symbolic_validation,
             "llm_source":      llm_result.get("llm_source", "unknown"),
             "llm_train_r2":    float(llm_train_r2),
             "fitted_train_r2": float(fitted_train_r2),
@@ -1082,6 +1102,7 @@ def run_batch(verbose: bool = False, no_cache: bool = False):
                     "llm_formula": result["llm_result"].get("formula", "N/A"),
                     "llm_python": result["llm_result"].get("python_code", "N/A"),
                     "llm_source": result.get("llm_source", "unknown"),
+                    "symbolic_validation": result.get("symbolic_validation"),
                     "success": True,
                 }
                 print(
