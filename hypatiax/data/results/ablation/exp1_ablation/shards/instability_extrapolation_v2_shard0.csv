@@ -1,7 +1,7 @@
 equation,domain,extrap_r2_near,extrap_r2_far,instability_index
 Arrhenius,Chemistry,,,
 Henderson-Hasselbalch,Chemistry,,,
-Rate Law,Chemistry,0.9994590958791881,0.994692455519156,0.004766640360032159
+Rate Law,Chemistry,0.9994865422000391,0.9951238120503935,0.004362730149645611
 Allometric Scaling,Biology,,,
 Michaelis-Menten,Biology,,,
 Logistic Growth,Biology,,,
