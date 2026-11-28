@@ -2306,40 +2306,39 @@ class HybridDiscoverySystem:
                     "DiscoveryProblem requires original-space physical structure"
                 )
             else:
-            try:
-                _needs_log: list[bool] = []
-                for _col in range(X.shape[1]):
-                    _vals = X[:, _col]
-                    _abs = np.abs(_vals[np.isfinite(_vals) & (_vals != 0)])
-                    if len(_abs) < 2:
-                        _needs_log.append(False)
-                        continue
-                    _range_trigger = np.log10(_abs.max()) - np.log10(_abs.min()) > _LOG_THRESHOLD
-                    _mag_trigger   = np.median(_abs) > _ABS_MAG_THRESHOLD
-                    _needs_log.append(_range_trigger or _mag_trigger)  # FIX-D v5.2
-                _y_abs = np.abs(y[np.isfinite(y) & (y != 0)])
-                _y_needs_log = (
-                    len(_y_abs) >= 2
-                    and np.log10(_y_abs.max()) - np.log10(_y_abs.min()) > _LOG_THRESHOLD
-                )
-                if any(_needs_log) or _y_needs_log:
-                    _log_scaled = True
-                    X_scaled = X.copy().astype(float)
-                    for _col, _do_log in enumerate(_needs_log):
-                        if _do_log:
-                            X_scaled[:, _col] = _signed_log10(X[:, _col])
-                            logger.info(
-                                f"[FIX-D] Feature '{var_names[_col]}' log10-scaled "
-                                f"(range > {_LOG_THRESHOLD} OOM)"
-                            )
-                    y_fit = _signed_log10(y) if _y_needs_log else y
-                    if _y_needs_log:
-                        logger.info("[FIX-D] Target y log10-scaled (extreme output range)")
-                    X = X_scaled
-                    y = y_fit
-                    _x_log_flags = [bool(f) for f in _needs_log]
-                    _y_log_flag = bool(_y_needs_log)
-                    logger.info("[FIX-D] Extreme-scale log transform applied")
+            _needs_log: list[bool] = []
+            for _col in range(X.shape[1]):
+                _vals = X[:, _col]
+                _abs = np.abs(_vals[np.isfinite(_vals) & (_vals != 0)])
+                if len(_abs) < 2:
+                    _needs_log.append(False)
+                    continue
+                _range_trigger = np.log10(_abs.max()) - np.log10(_abs.min()) > _LOG_THRESHOLD
+                _mag_trigger   = np.median(_abs) > _ABS_MAG_THRESHOLD
+                _needs_log.append(_range_trigger or _mag_trigger)  # FIX-D v5.2
+            _y_abs = np.abs(y[np.isfinite(y) & (y != 0)])
+            _y_needs_log = (
+                len(_y_abs) >= 2
+                and np.log10(_y_abs.max()) - np.log10(_y_abs.min()) > _LOG_THRESHOLD
+            )
+            if any(_needs_log) or _y_needs_log:
+                _log_scaled = True
+                X_scaled = X.copy().astype(float)
+                for _col, _do_log in enumerate(_needs_log):
+                    if _do_log:
+                        X_scaled[:, _col] = _signed_log10(X[:, _col])
+                        logger.info(
+                            f"[FIX-D] Feature '{var_names[_col]}' log10-scaled "
+                            f"(range > {_LOG_THRESHOLD} OOM)"
+                        )
+                y_fit = _signed_log10(y) if _y_needs_log else y
+                if _y_needs_log:
+                    logger.info("[FIX-D] Target y log10-scaled (extreme output range)")
+                X = X_scaled
+                y = y_fit
+                _x_log_flags = [bool(f) for f in _needs_log]
+                _y_log_flag = bool(_y_needs_log)
+                logger.info("[FIX-D] Extreme-scale log transform applied")
         except Exception as _fd_err:
             logger.warning(f"[FIX-D] Scale detection failed ({_fd_err}) — using raw data")
             X, y = _X_orig, _y_orig
