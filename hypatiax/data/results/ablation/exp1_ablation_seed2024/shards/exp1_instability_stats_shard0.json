@@ -17,9 +17,9 @@
     {
       "equation": "Rate Law",
       "domain": "Chemistry",
-      "extrap_r2_near": 0.9998278488805902,
-      "extrap_r2_far": 0.9973376409828556,
-      "instability_index": 0.0024902078977345754
+      "extrap_r2_near": 0.9998436324208805,
+      "extrap_r2_far": 0.9975961361404556,
+      "instability_index": 0.0022474962804248655
     },
     {
       "equation": "Allometric Scaling",
