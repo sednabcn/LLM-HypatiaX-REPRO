@@ -146,3 +146,48 @@ def test_canonical_4060_path_calls_gate_before_numerical_evaluation_and_persists
         if isinstance(key, ast.Constant) and isinstance(key.value, str)
     }
     assert "symbolic_validation" in provenance_keys
+
+
+def test_failure_record_preserves_symbolic_validation_provenance():
+    root = Path(__file__).resolve().parents[1]
+    runner = root / "hypatiax/experiments/benchmarks/" / "hypatiax_defi_benchmark_v3c_4060.py"
+    module = ast.parse(runner.read_text(encoding="utf-8"))
+    hybrid = next(
+        node for node in module.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "_hybrid_predict_and_eval"
+    )
+    state_assignments = [
+        node for node in ast.walk(hybrid)
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Subscript)
+            and isinstance(target.value, ast.Name)
+            and target.value.id == "llm_attempt_state"
+            and isinstance(target.slice, ast.Constant)
+            and target.slice.value == "symbolic_validation"
+            for target in node.targets
+        )
+    ]
+    assert len(state_assignments) == 1
+    assert isinstance(state_assignments[0].value, ast.Name)
+    assert state_assignments[0].value.id == "symbolic_validation"
+
+    run_benchmark = next(
+        node for node in module.body
+        if isinstance(node, ast.FunctionDef) and node.name == "run_benchmark"
+    )
+    fallback_dicts = [
+        node for node in ast.walk(run_benchmark)
+        if isinstance(node, ast.Dict)
+        and any(
+            isinstance(key, ast.Constant)
+            and key.value == "symbolic_validation"
+            for key in node.keys
+        )
+    ]
+    assert fallback_dicts
+    serialized = ast.unparse(fallback_dicts[-1])
+    assert 'hybrid_llm_state.get("symbolic_validation"' in serialized
+    assert "not_assessed_after_exception" in serialized
+    assert "eligible_for_exact_match" in serialized
