@@ -73,15 +73,15 @@
     {
       "equation": "Price Impact",
       "domain": "DeFi AMM",
-      "extrap_r2_near": -63.160340872314606,
-      "extrap_r2_far": -63.160340872314606,
+      "extrap_r2_near": -63.105314202377,
+      "extrap_r2_far": -63.105314202377,
       "instability_index": 0.0
     },
     {
       "equation": "Constant Product",
       "domain": "DeFi AMM",
-      "extrap_r2_near": 0.9979457643992529,
-      "extrap_r2_far": 0.9979457643992529,
+      "extrap_r2_near": 0.9979451961361526,
+      "extrap_r2_far": 0.9979451961361526,
       "instability_index": 0.0
     },
     {
