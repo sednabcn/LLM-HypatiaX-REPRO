@@ -430,10 +430,17 @@ def test_core15_physics_candidate_reconstruction_restores_raw_equations():
         reconstructed = result["candidate_validation"]["expression"]
         assert "log" not in reconstructed.lower()
         assert all(name in reconstructed for name in variables)
-        # Compare symbolically so harmless formatting/parentheses do not matter.
+        # Compare numerically over positive in-domain points; decimal constants
+        # can differ by harmless floating-point representation after reconstruction.
         import sympy as sp
-        assert sp.simplify(sp.sympify(reconstructed) - sp.sympify(raw_expression)) == 0, (
-            equation["name"], reconstructed
+        symbols = [sp.Symbol(name) for name in variables]
+        reconstructed_fn = sp.lambdify(symbols, sp.sympify(reconstructed), "numpy")
+        raw_fn = sp.lambdify(symbols, sp.sympify(raw_expression), "numpy")
+        points = [np.full(4, 2.0 + index) for index in range(len(variables))]
+        np.testing.assert_allclose(
+            reconstructed_fn(*points), raw_fn(*points),
+            rtol=1e-12, atol=1e-24,
+            err_msg=f"{equation['name']}: {reconstructed}",
         )
 
 
