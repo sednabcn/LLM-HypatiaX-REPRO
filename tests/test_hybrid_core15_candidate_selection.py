@@ -374,7 +374,7 @@ def test_core15_physics_candidate_reconstruction_restores_raw_equations():
              "train_range": [(1.0, 5.0), (2.0, 8.0), (3.0, 9.0)]},
             ["m1", "m2", "r"],
             "6.674e-11*m1*m2/r**2",
-            "(6.674e-11*6/175)*m1*m2/r**2",
+            "(6.674e-11*150/7)*m1*m2/r**2",
             [2.0, 3.0, 5.0],
             7.0,
         ),
