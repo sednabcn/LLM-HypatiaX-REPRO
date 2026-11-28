@@ -2,9 +2,9 @@ equation,domain,extrap_r2_near,extrap_r2_far,instability_index
 Arrhenius,Chemistry,,,
 Henderson-Hasselbalch,Chemistry,,,
 Rate Law,Chemistry,,,
-Allometric Scaling,Biology,-8.272589315307743,-8.272589315307739,3.552713678800501e-15
-Michaelis-Menten,Biology,0.9996056515035687,0.9902477702490988,0.009357881254469902
-Logistic Growth,Biology,0.9995816143583126,0.9995920520813433,1.0437723030665147e-05
+Allometric Scaling,Biology,0.9994946505231341,0.9976763355385255,0.0018183149846086044
+Michaelis-Menten,Biology,0.9996144371178269,0.9906566839966454,0.008957753121181522
+Logistic Growth,Biology,0.9995751089398024,0.9995893605688122,1.4251629009809363e-05
 Kinetic Energy,Physics,,,
 Gravitational Force,Physics,,,
 Ideal Gas Law,Physics,,,
