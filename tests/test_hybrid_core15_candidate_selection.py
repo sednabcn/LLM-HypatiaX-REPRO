@@ -7,7 +7,10 @@ from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
     build_core15_discovery_problem,
 )
 from hypatiax.tools.symbolic.discovery_validation import CandidateValidator
-from hypatiax.tools.symbolic.hybrid_system_v50_2 import HybridDiscoverySystem
+from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+    HybridDiscoverySystem,
+    _should_apply_extreme_log_transform,
+)
 
 
 class _FakeSymbolicEngine:
@@ -150,3 +153,79 @@ def test_training_only_pareto_selects_valid_llm_hypothesis_over_bad_compatibilit
     assert "required input variable" in " ".join(
         candidates["pysr_search"]["rejection_reasons"]
     )
+
+
+
+def test_core15_physics_contract_preserves_original_variable_space():
+    physics_equation = {
+        "name": "Gravitational Force",
+        "domain": "Physics",
+        "vars": ["m1", "m2", "r"],
+        "train_range": [(1.0, 5.0), (2.0, 8.0), (3.0, 9.0)],
+    }
+    chemistry_equation = {
+        "name": "Arrhenius",
+        "domain": "Chemistry",
+        "vars": ["A", "Ea", "R", "T"],
+        "train_range": [(1.0, 5.0), (2.0, 8.0), (3.0, 9.0), (4.0, 10.0)],
+    }
+
+    physics_problem = build_core15_discovery_problem(
+        physics_equation, physics_equation["vars"], seed=777
+    )
+    chemistry_problem = build_core15_discovery_problem(
+        chemistry_equation, chemistry_equation["vars"], seed=777
+    )
+
+    assert physics_problem.metadata["preserve_original_variable_space"] is True
+    assert _should_apply_extreme_log_transform(physics_problem) is False
+    assert chemistry_problem.metadata["preserve_original_variable_space"] is False
+    assert _should_apply_extreme_log_transform(chemistry_problem) is True
+
+
+def test_physics_candidate_gate_reconstructs_linear_scales_without_log_terms():
+    variables = ["m", "v"]
+    equation = {
+        "name": "Kinetic Energy",
+        "domain": "Physics",
+        "vars": variables,
+        "train_range": [(1.0, 5.0), (2.0, 8.0)],
+    }
+    problem = build_core15_discovery_problem(equation, variables, seed=777)
+    system = _system(problem)
+    system._discover_x_log_flags = [False, False]
+    system._discover_y_log = False
+
+    system.symbolic_engine.discover = lambda *args, **kwargs: {
+        "expression": "[X-normalised] 0.5*m*v**2",
+        "fit_expression": "0.5*m*v**2",
+        "fit_variable_names": variables,
+        "fit_transform_state": {
+            "input_feature_count": 2,
+            "x_scales": [2.0, 3.0],
+            "gm_pairs": [],
+            "ratio_pairs": [],
+            "y_std": 4.0,
+            "feature_names": variables,
+            "transform_source": "test_linear_scaling",
+        },
+        "r2_score": 0.999,
+        "llm_mode": "none",
+    }
+
+    X = np.array([[1.0, 2.0], [2.0, 3.0], [3.0, 4.0], [4.0, 5.0]])
+    y = 2.0 * X[:, 0] * X[:, 1] ** 2
+    result = system._discover_with_retry(
+        X=X,
+        y=y,
+        variable_names=variables,
+        variable_descriptions={"m": "mass", "v": "velocity"},
+        variable_units={},
+        equation_name="Kinetic Energy",
+    )
+
+    assert result["candidate_validation_status"] == "eligible"
+    assert result["candidate_validation"]["eligible"] is True
+    physical_expression = result["candidate_validation"]["expression"]
+    assert "log" not in physical_expression.lower()
+    assert "m" in physical_expression and "v" in physical_expression
