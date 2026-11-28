@@ -105,7 +105,38 @@ def test_canonical_v3c_persists_symbolic_validation_on_success_and_failure():
         for key in node.keys
         if isinstance(key, ast.Constant) and isinstance(key.value, str)
     }
-    assert "symbolic_validation" in provenance_keys
+    assert "symbolic_validation" not in provenance_keys  # Added conditionally below.
+    conditional_writes = [
+        node for node in ast.walk(provenance)
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Subscript)
+            and isinstance(target.value, ast.Name)
+            and target.value.id == "record"
+            and isinstance(target.slice, ast.Constant)
+            and target.slice.value == "symbolic_validation"
+            for target in node.targets
+        )
+        and isinstance(node.value, ast.Subscript)
+        and isinstance(node.value.value, ast.Name)
+        and node.value.value.id == "hy_m"
+        and isinstance(node.value.slice, ast.Constant)
+        and node.value.slice.value == "symbolic_validation"
+    ]
+    assert len(conditional_writes) == 1
+    conditional_guards = [
+        node for node in ast.walk(provenance)
+        if isinstance(node, ast.If)
+        and isinstance(node.test, ast.Compare)
+        and isinstance(node.test.left, ast.Constant)
+        and node.test.left.value == "symbolic_validation"
+        and any(
+            isinstance(comparator, ast.Name) and comparator.id == "hy_m"
+            for comparator in node.test.comparators
+        )
+        and conditional_writes[0] in ast.walk(node)
+    ]
+    assert len(conditional_guards) == 1
 
     run_benchmark = _function(module, "run_benchmark")
     fallback_values = [
