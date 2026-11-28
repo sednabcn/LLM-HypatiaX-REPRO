@@ -80,8 +80,8 @@
     {
       "equation": "Constant Product",
       "domain": "DeFi AMM",
-      "extrap_r2_near": 0.9991041640601068,
-      "extrap_r2_far": 0.9991041640601068,
+      "extrap_r2_near": 0.9991041096904076,
+      "extrap_r2_far": 0.9991041096904076,
       "instability_index": 0.0
     },
     {
