@@ -146,3 +146,67 @@ def test_canonical_4060_path_calls_gate_before_numerical_evaluation_and_persists
         if isinstance(key, ast.Constant) and isinstance(key.value, str)
     }
     assert "symbolic_validation" in provenance_keys
+
+
+def test_failure_record_preserves_symbolic_validation_provenance():
+    root = Path(__file__).resolve().parents[1]
+    runner = root / "hypatiax/experiments/benchmarks/" / "hypatiax_defi_benchmark_v3c_4060.py"
+    module = ast.parse(runner.read_text(encoding="utf-8"))
+    hybrid = next(
+        node for node in module.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "_hybrid_predict_and_eval"
+    )
+    state_assignments = [
+        node for node in ast.walk(hybrid)
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Subscript)
+            and isinstance(target.value, ast.Name)
+            and target.value.id == "llm_attempt_state"
+            and isinstance(target.slice, ast.Constant)
+            and target.slice.value == "symbolic_validation"
+            for target in node.targets
+        )
+    ]
+    assert len(state_assignments) == 1
+    assert isinstance(state_assignments[0].value, ast.Name)
+    assert state_assignments[0].value.id == "symbolic_validation"
+
+    run_benchmark = next(
+        node for node in module.body
+        if isinstance(node, ast.FunctionDef) and node.name == "run_benchmark"
+    )
+    fallback_values = [
+        value
+        for node in ast.walk(run_benchmark)
+        if isinstance(node, ast.Dict)
+        for key, value in zip(node.keys, node.values)
+        if isinstance(key, ast.Constant)
+        and key.value == "symbolic_validation"
+    ]
+    fallback_calls = [
+        value
+        for value in fallback_values
+        if isinstance(value, ast.Call)
+        and isinstance(value.func, ast.Attribute)
+        and value.func.attr == "get"
+        and isinstance(value.func.value, ast.Name)
+        and value.func.value.id == "hybrid_llm_state"
+        and value.args
+        and isinstance(value.args[0], ast.Constant)
+        and value.args[0].value == "symbolic_validation"
+    ]
+    assert len(fallback_calls) == 1
+    assert len(fallback_calls[0].args) == 2
+    default_record = fallback_calls[0].args[1]
+    assert isinstance(default_record, ast.Dict)
+    default_fields = {
+        key.value: value
+        for key, value in zip(default_record.keys, default_record.values)
+        if isinstance(key, ast.Constant) and isinstance(key.value, str)
+    }
+    assert isinstance(default_fields.get("status"), ast.Constant)
+    assert default_fields["status"].value == "not_assessed_after_exception"
+    assert isinstance(default_fields.get("eligible_for_exact_match"), ast.Constant)
+    assert default_fields["eligible_for_exact_match"].value is False
