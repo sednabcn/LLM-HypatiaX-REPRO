@@ -56,13 +56,13 @@ def test_pca_4060_path_validates_source_metadata_before_numeric_evaluation():
     assert numeric_lines and gate.lineno < min(numeric_lines)
 
     keyword_values = {kw.arg: kw.value for kw in gate.keywords}
-    assert isinstance(keyword_values["ground_truth"], ast.Call) is False
-    assert (
-        isinstance(keyword_values["ground_truth"], ast.Call)
-        and isinstance(keyword_values["ground_truth"].func, ast.Attribute)
-    ) or (
-        isinstance(keyword_values["ground_truth"], ast.Call)
-        and isinstance(keyword_values["ground_truth"].func, ast.Name)
+    ground_truth_arg = keyword_values["ground_truth"]
+    assert isinstance(ground_truth_arg, ast.Call)
+    assert isinstance(ground_truth_arg.func, ast.Attribute)
+    assert ground_truth_arg.func.attr == "get"
+    assert any(
+        isinstance(arg, ast.Constant) and arg.value == "ground_truth"
+        for arg in ground_truth_arg.args
     )
     assert isinstance(keyword_values["variable_names"], ast.Name)
     assert keyword_values["variable_names"].id == "var_names"
