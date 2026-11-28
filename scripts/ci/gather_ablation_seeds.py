@@ -143,7 +143,7 @@ def validate_core15_results(data):
     return problems
 
 
-def validate_provenance(data, seed):
+def validate_provenance(data, seed, expected_search_profile=None):
     problems = []
     if not isinstance(data, dict):
         return ["provenance_map_exp1.json: expected a JSON object"]
@@ -158,10 +158,65 @@ def validate_provenance(data, seed):
             problems.append(f"provenance_map_exp1.json: invalid {field}")
     if not isinstance(data.get("flags"), dict):
         problems.append("provenance_map_exp1.json: missing flags object")
+
+    # Search profile is part of the experimental condition, not optional
+    # descriptive metadata. Reject missing/unknown values even when every seed
+    # is missing it (None == None must never validate a five-seed set).
+    profile = data.get("search_profile")
+    if profile not in ("baseline", "physics_boost"):
+        problems.append(
+            "provenance_map_exp1.json: search_profile must be 'baseline' or "
+            f"'physics_boost', got {profile!r}"
+        )
+    elif expected_search_profile and profile != expected_search_profile:
+        problems.append(
+            f"provenance_map_exp1.json: search_profile is {profile!r}, "
+            f"requested {expected_search_profile!r}"
+        )
+
+    overrides = data.get("search_overrides")
+    physics_equations = ("Kinetic Energy", "Gravitational Force", "Ideal Gas Law")
+    if not isinstance(overrides, dict):
+        problems.append("provenance_map_exp1.json: missing search_overrides object")
+    else:
+        missing_equations = sorted(set(physics_equations) - set(overrides))
+        extra_equations = sorted(set(overrides) - set(physics_equations))
+        if missing_equations or extra_equations:
+            problems.append(
+                "provenance_map_exp1.json: search_overrides must contain exactly "
+                f"{list(physics_equations)}; missing={missing_equations}, extra={extra_equations}"
+            )
+        for equation in physics_equations:
+            value = overrides.get(equation)
+            if not isinstance(value, dict):
+                problems.append(
+                    f"provenance_map_exp1.json: search_overrides[{equation!r}] must be an object"
+                )
+                continue
+            if profile == "baseline" and value:
+                problems.append(
+                    f"provenance_map_exp1.json: baseline profile must have no overrides for {equation}"
+                )
+            if profile == "physics_boost":
+                retries = value.get("hypatia_max_retries")
+                candidates = value.get("llm_n_candidates")
+                selection = value.get("select_search_configuration")
+                if type(retries) is not int or retries < 1:
+                    problems.append(
+                        f"provenance_map_exp1.json: invalid physics_boost retry override for {equation}"
+                    )
+                if type(candidates) is not int or candidates < 1:
+                    problems.append(
+                        f"provenance_map_exp1.json: invalid physics_boost LLM candidate override for {equation}"
+                    )
+                if type(selection) is not bool:
+                    problems.append(
+                        f"provenance_map_exp1.json: invalid physics_boost search-selection override for {equation}"
+                    )
     return problems
 
 
-def gather_seed(root: Path, seed: int, run_id=None):
+def gather_seed(root: Path, seed: int, run_id=None, expected_search_profile=None):
     directory = seed_dir(root, seed)
     entry = {"directory": str(directory), "files": {}, "problems": []}
     parsed = {}
@@ -186,7 +241,9 @@ def gather_seed(root: Path, seed: int, run_id=None):
         if "exp1_ablation_results.json" in parsed:
             entry["problems"].extend(validate_core15_results(parsed["exp1_ablation_results.json"]))
         if "provenance_map_exp1.json" in parsed:
-            entry["problems"].extend(validate_provenance(parsed["provenance_map_exp1.json"], seed))
+            entry["problems"].extend(validate_provenance(
+                parsed["provenance_map_exp1.json"], seed, expected_search_profile
+            ))
         commit = git_last_commit(directory)
         if commit:
             entry["last_commit"] = commit
@@ -230,6 +287,10 @@ def main(argv=None):
     parser.add_argument("--results-root", required=True, help="e.g. hypatiax/data/results/ablation")
     parser.add_argument("--seeds", required=True, help="fixed ordered set: 42,99,123,777,2024")
     parser.add_argument("--run-map", default="", help="optional 'seed:run_id,...' from dispatcher")
+    parser.add_argument(
+        "--search-profile", choices=("baseline", "physics_boost"), required=True,
+        help="search profile requested for this five-seed replication; every seed must match",
+    )
     args = parser.parse_args(argv)
 
     root = Path(args.results_root)
@@ -237,7 +298,7 @@ def main(argv=None):
     run_map = parse_run_map(args.run_map)
     per_seed = {}
     for seed in seeds:
-        entry = gather_seed(root, seed, run_map.get(seed))
+        entry = gather_seed(root, seed, run_map.get(seed), args.search_profile)
         if seed in run_map:
             entry["workflow_run_id"] = run_map[seed]
         per_seed[str(seed)] = entry

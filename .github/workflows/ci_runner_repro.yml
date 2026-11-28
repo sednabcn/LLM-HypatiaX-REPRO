@@ -60,6 +60,24 @@ on:
         required: false
         default: ""
 
+      ablation_multi_seed:
+        description: "Legacy alias: when experiment=exp1_ablation, dispatch the fixed five-seed exp1_ablation_seeds workflow."
+        required: false
+        type: choice
+        options:
+          - "false"
+          - "true"
+        default: "false"
+
+      ablation_seeds_gather_only:
+        description: "Recovery only: with experiment=exp1_ablation_seeds, skip seed dispatches and validate/gather the already committed five-seed artifacts."
+        required: false
+        type: choice
+        options:
+          - "false"
+          - "true"
+        default: "false"
+
       n_shards:
         description: "Parallel workers: exp1_ablation uses five domain shards for one seed; exp1_ablation_seeds uses five independent seed workers (42,99,123,777,2024), each running all five Core-15 domains. Per-experiment shard rules override this input."
         required: false
@@ -262,6 +280,8 @@ jobs:
           FRESH_MODE:         ${{ github.event.inputs.fresh_mode || 'false' }}
           SEARCH_PROFILE_IN:  ${{ github.event.inputs.search_profile || 'baseline' }}
           FOUR_WAY_SMOKE:     ${{ github.event.inputs.four_way_smoke || 'false' }}
+          AB_MULTI_SEED_IN:   ${{ github.event.inputs.ablation_multi_seed || 'false' }}
+          AB_GATHER_ONLY_IN:  ${{ github.event.inputs.ablation_seeds_gather_only || 'false' }}
         run: |
           set -euo pipefail
           if [[ "${FOUR_WAY_SMOKE}" == "true" ]]; then
@@ -339,6 +359,8 @@ jobs:
               -f pca_portfolio_sweep="${PCA_PORTFOLIO_SWEEP_IN:-false}" \
               -f fresh_mode="${FRESH_MODE:-false}" \
               -f search_profile="${SEARCH_PROFILE_IN:-baseline}"
+              -f ablation_multi_seed="${AB_MULTI_SEED_IN:-false}" \
+              -f ablation_seeds_gather_only="${AB_GATHER_ONLY_IN:-false}"
           done
 
   dispatch_exp1_ablation_multi_seed:
@@ -538,6 +560,7 @@ jobs:
           RUN_MAP:   ${{ steps.dispatch.outputs.run_map }}
           DISPATCH_STATE: ${{ steps.dispatch.outputs.state }}
           REF:       ${{ github.ref_name }}
+          SEARCH_PROFILE: ${{ github.event.inputs.search_profile || 'baseline' }}
         run: |
           set -euo pipefail
           git config user.name  "github-actions[bot]"
@@ -550,6 +573,7 @@ jobs:
           python3 scripts/ci/gather_ablation_seeds.py \
             --results-root "${ROOT}" \
             --seeds "${SEEDS_CSV}" \
+            --search-profile "${SEARCH_PROFILE}" \
             ${RUN_MAP:+--run-map "${RUN_MAP}"}
           GATHER_STATUS=$?
           AGGREGATE_STATUS=0

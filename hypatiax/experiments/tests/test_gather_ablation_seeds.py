@@ -39,6 +39,13 @@ def _write_seed(root: Path, seed: int):
         "niterations": 1000,
         "model_string": "test-model",
         "flags": {"clean_run": True},
+        "search_profile": "baseline",
+        "search_overrides": {
+            "Kinetic Energy": {},
+            "Gravitational Force": {},
+            "Ideal Gas Law": {},
+        },
+        "github_run_id": str(100000 + seed),
     }
     (directory / "provenance_map_exp1.json").write_text(json.dumps(provenance))
     return directory
@@ -66,6 +73,7 @@ def test_gatherer_validates_all_fifteen_equations_and_three_terminal_arms(tmp_pa
     status = MODULE.main([
         "--results-root", str(tmp_path),
         "--seeds", "42,99,123,777,2024",
+        "--search-profile", "baseline",
     ])
     assert status == 0
     manifest = json.loads(manifest_path.read_text())
@@ -85,6 +93,7 @@ def test_gatherer_writes_diagnostic_manifest_for_incomplete_arm(tmp_path):
     status = MODULE.main([
         "--results-root", str(tmp_path),
         "--seeds", "42,99,123,777,2024",
+        "--search-profile", "baseline",
     ])
     manifest = json.loads((tmp_path / MODULE.OUT_SUBDIR / MODULE.MANIFEST_NAME).read_text())
     assert status == 1
@@ -108,6 +117,57 @@ def test_gatherer_detects_cross_seed_source_and_protocol_mismatch(tmp_path):
     assert any("source_revision" in problem for problem in problems)
 
 
+
+
+def test_gatherer_rejects_missing_or_unexpected_search_profile(tmp_path):
+    _write_all(tmp_path)
+    path = MODULE.seed_dir(tmp_path, 777) / "provenance_map_exp1.json"
+    provenance = json.loads(path.read_text())
+    provenance.pop("search_profile")
+    path.write_text(json.dumps(provenance))
+
+    status = MODULE.main([
+        "--results-root", str(tmp_path),
+        "--seeds", "42,99,123,777,2024",
+        "--search-profile", "baseline",
+    ])
+    manifest = json.loads((tmp_path / MODULE.OUT_SUBDIR / MODULE.MANIFEST_NAME).read_text())
+    problems = manifest["per_seed"]["777"]["problems"]
+    assert status == 1
+    assert any("search_profile" in problem for problem in problems)
+
+
+def test_gatherer_rejects_profile_different_from_requested_profile(tmp_path):
+    _write_all(tmp_path)
+    status = MODULE.main([
+        "--results-root", str(tmp_path),
+        "--seeds", "42,99,123,777,2024",
+        "--search-profile", "physics_boost",
+    ])
+    manifest = json.loads((tmp_path / MODULE.OUT_SUBDIR / MODULE.MANIFEST_NAME).read_text())
+    assert status == 1
+    assert all(
+        any("requested 'physics_boost'" in problem for problem in entry["problems"])
+        for entry in manifest["per_seed"].values()
+    )
+
+
+def test_gatherer_rejects_missing_search_override_map(tmp_path):
+    _write_all(tmp_path)
+    path = MODULE.seed_dir(tmp_path, 42) / "provenance_map_exp1.json"
+    provenance = json.loads(path.read_text())
+    provenance.pop("search_overrides")
+    path.write_text(json.dumps(provenance))
+
+    status = MODULE.main([
+        "--results-root", str(tmp_path),
+        "--seeds", "42,99,123,777,2024",
+        "--search-profile", "baseline",
+    ])
+    manifest = json.loads((tmp_path / MODULE.OUT_SUBDIR / MODULE.MANIFEST_NAME).read_text())
+    assert status == 1
+    assert any("search_overrides" in problem for problem in manifest["per_seed"]["42"]["problems"])
+
 def test_gatherer_rejects_bad_run_map_entries():
     for raw in ("42", "42:not-a-run", "7:1234", "42:1234,42:5678"):
         try:
@@ -121,6 +181,9 @@ def test_gatherer_rejects_bad_run_map_entries():
 def test_workflow_enforces_fixed_seeds_and_gathers_failed_run_diagnostics():
     workflow = (ROOT / ".github/workflows/ci_runner_repro.yml").read_text()
     assert 'CANONICAL_SEEDS="42,99,123,777,2024"' in workflow
+    assert "ablation_multi_seed:" in workflow
+    assert "ablation_seeds_gather_only:" in workflow
+    assert '--search-profile "${SEARCH_PROFILE}"' in workflow
     assert "steps.dispatch.outputs.state == 'failed'" in workflow
     assert "DISPATCH_STATE: ${{ steps.dispatch.outputs.state }}" in workflow
     assert "Gathering diagnostics before returning failure." in workflow
