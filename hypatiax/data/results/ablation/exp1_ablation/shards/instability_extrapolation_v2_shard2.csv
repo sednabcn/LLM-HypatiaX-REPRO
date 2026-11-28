@@ -3,8 +3,8 @@ Arrhenius,Chemistry,,,
 Henderson-Hasselbalch,Chemistry,,,
 Rate Law,Chemistry,,,
 Allometric Scaling,Biology,1.0,1.0,0.0
-Michaelis-Menten,Biology,0.9804889862565633,0.18398674975851803,0.7965022364980453
-Logistic Growth,Biology,0.9998290988766526,0.9997133827322253,0.00011571614442729139
+Michaelis-Menten,Biology,0.9804854536731162,0.18295489073242832,0.7975305629406879
+Logistic Growth,Biology,0.9998326036244419,0.9997165936344296,0.00011600999001237788
 Kinetic Energy,Physics,,,
 Gravitational Force,Physics,,,
 Ideal Gas Law,Physics,,,

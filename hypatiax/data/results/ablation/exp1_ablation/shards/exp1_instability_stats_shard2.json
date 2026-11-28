@@ -31,16 +31,16 @@
     {
       "equation": "Michaelis-Menten",
       "domain": "Biology",
-      "extrap_r2_near": 0.9804889862565633,
-      "extrap_r2_far": 0.18398674975851803,
-      "instability_index": 0.7965022364980453
+      "extrap_r2_near": 0.9804854536731162,
+      "extrap_r2_far": 0.18295489073242832,
+      "instability_index": 0.7975305629406879
     },
     {
       "equation": "Logistic Growth",
       "domain": "Biology",
-      "extrap_r2_near": 0.9998290988766526,
-      "extrap_r2_far": 0.9997133827322253,
-      "instability_index": 0.00011571614442729139
+      "extrap_r2_near": 0.9998326036244419,
+      "extrap_r2_far": 0.9997165936344296,
+      "instability_index": 0.00011600999001237788
     },
     {
       "equation": "Kinetic Energy",
