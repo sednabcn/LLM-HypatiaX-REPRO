@@ -38,9 +38,9 @@
     {
       "equation": "Logistic Growth",
       "domain": "Biology",
-      "extrap_r2_near": 0.9986550653002639,
-      "extrap_r2_far": 0.9994023798721619,
-      "instability_index": 0.0007473145718979168
+      "extrap_r2_near": 0.9986290761521819,
+      "extrap_r2_far": 0.9993934902055703,
+      "instability_index": 0.0007644140533884514
     },
     {
       "equation": "Kinetic Energy",
