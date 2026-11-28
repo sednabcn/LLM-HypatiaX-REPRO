@@ -632,8 +632,12 @@ class CandidateValidator:
             violations = sum(not math.isfinite(value) for value in values)
             passed = violations == 0
         elif kind == "positive_output_screen":
+            # Positivity is invariant to the output's physical units and scale.
+            # An absolute tolerance here rejects valid small-magnitude outputs
+            # (for example, gravitational force in SI units). Keep non-finite
+            # values rejected, and require every finite sample to be strictly > 0.
             violations = sum(
-                (not math.isfinite(value)) or value <= self.tolerance
+                (not math.isfinite(value)) or value <= 0.0
                 for value in values
             )
             passed = violations == 0
