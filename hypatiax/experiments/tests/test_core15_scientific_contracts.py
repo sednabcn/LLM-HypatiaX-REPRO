@@ -98,6 +98,20 @@ def test_gravity_rejects_variable_exponents_and_requires_inverse_square_distance
     assert product_denominator_form.eligible
 
 
+def test_gravity_positive_output_gate_accepts_small_positive_si_values():
+    """Strict positivity must not depend on an arbitrary absolute output scale."""
+    problem = _problem(
+        "Gravitational Force", ["m1", "m2", "r"],
+        [(1.0, 5.0), (2.0, 8.0), (3.0, 9.0)],
+    )
+    small_positive = _validate(problem, "6.674e-11*m1*m2/r**2")
+    negative = _validate(problem, "-6.674e-11*m1*m2/r**2")
+    zero = _validate(problem, "0*m1*m2/r**2")
+    assert small_positive.eligible
+    assert not negative.eligible
+    assert not zero.eligible
+
+
 def test_logistic_growth_requires_quadratic_population_term():
     problem = _problem("Logistic Growth", ["N"], [(10.0, 500.0)])
     bad = _validate(problem, "0.3*N")
