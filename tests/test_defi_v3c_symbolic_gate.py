@@ -23,13 +23,13 @@ def test_validator_remains_fail_closed_for_missing_or_unsupported_inputs():
     assert missing_formula["eligible_for_exact_match"] is False
 
     missing_truth = validate_generated_formula(
-        "def formula(x):\\n    return x", None, ["x"]
+        "def formula(x):\n    return x", None, ["x"]
     )
     assert missing_truth["status"] == "ground_truth_missing"
     assert missing_truth["eligible_for_exact_match"] is False
 
     unsupported = validate_generated_formula(
-        "def formula(x):\\n    return eval('x')", "x", ["x"]
+        "def formula(x):\n    return eval('x')", "x", ["x"]
     )
     assert unsupported["symbolically_equivalent"] is None
     assert unsupported["eligible_for_exact_match"] is False
