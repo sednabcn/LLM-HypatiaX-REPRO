@@ -2187,8 +2187,8 @@ _FIX5_VERIFY_CASES = {
 
 
 def _hybrid_metric_provenance_record(hy_m):
-    """Return the distinct formula, ensemble, and selected-route scores for a case record."""
-    return {
+    """Return distinct metric provenance, preserving optional fields when supplied."""
+    record = {
         "llm_train_r2": hy_m.get("llm_train_r2"),
         "llm_test_r2": hy_m.get("llm_test_r2"),
         "ensemble_train_r2": hy_m.get("ensemble_train_r2"),
@@ -2197,9 +2197,13 @@ def _hybrid_metric_provenance_record(hy_m):
         "selected_predictor_test_r2": hy_m.get("selected_predictor_test_r2"),
         "selected_predictor_source": hy_m.get("selected_predictor_source"),
         "trust_gate_diagnostics": hy_m.get("trust_gate_diagnostics"),
-        "symbolic_validation": hy_m.get("symbolic_validation"),
         "nn_prediction_validation": hy_m.get("nn_prediction_validation"),
     }
+    # Keep the legacy serializer contract: do not add optional provenance
+    # keys to records that predate the field. New gated runs pass it through.
+    if "symbolic_validation" in hy_m:
+        record["symbolic_validation"] = hy_m["symbolic_validation"]
+    return record
 
 
 def run_benchmark(resume: bool = False, verify_fix5: bool = False,
