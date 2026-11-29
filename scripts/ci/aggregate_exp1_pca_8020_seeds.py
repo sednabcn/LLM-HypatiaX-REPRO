@@ -262,7 +262,7 @@ def aggregate_artifacts(
     }
     manifest = {
         "experiment_id": "exp1_pca_8020_seeds",
-        "status": "passed",
+        "status": "passed_with_metadata_warning" if metadata_warnings else "passed",
         "workflow_run_id": int(run_id),
         "source_commit_sha": source_commit,
         "protocol": PROTOCOL,
