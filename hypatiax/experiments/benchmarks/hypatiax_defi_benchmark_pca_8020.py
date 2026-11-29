@@ -714,8 +714,12 @@ def _train_and_eval_nn(
             "signed_polynomial_ridge_eligible": signed_polynomial_ridge_eligible,
             "abstained": abstained,
             "selected_model": selected_model,
-            "failure_reason": None if (np.isfinite(train_r2) and np.isfinite(test_r2))
-                              else "undefined_train_or_test_metric",
+            "failure_reason": (
+                None if (np.isfinite(train_r2) and np.isfinite(test_r2))
+                else "undefined_test_r2_constant_target"
+                if (np.isfinite(train_r2) and test_r2_status == "degenerate_target")
+                else "undefined_train_or_test_metric"
+            ),
         })
         return result
     except Exception as exc:
