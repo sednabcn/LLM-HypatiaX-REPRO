@@ -16,10 +16,13 @@ This index points to canonical candidate artifacts and labels their current role
 ### `exp1_pca_8020_seeds` — PCA-directed DeFi 80/20 (reported alias unresolved)
 - Benchmark: `hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca_8020.py`
 - Workflow ID: `exp1_pca_8020_seeds`; maps to `exp1_pca_seeds` worker path; output directory configured as `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020/`.
-- Expected output names: `hypatiax_defi_benchmark_pca_8020_results.json` (seed 42), `hypatiax_defi_benchmark_pca_8020_results_seed<N>.json` (other seeds), plus `split_protocol_disclosure.json`.
+- Committed raw outputs: `hypatiax_defi_benchmark_pca_8020_results_seed{42,99,123,777,2024}.json` under `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020/`.
+- Workflow: run #387 / `46292067701`, attempt 1; source revision `19cc7e24d4f0eef17927a8a9ee17dba20b8f321e`; five worker artifacts retained as `results-exp1_pca_8020_seeds-shard{0..4}`.
 - Protocol: raw, unstandardized, transductive PC1; stable oriented ordering; lowest 80% train and highest 20% test; targets do not construct the split.
-- `run_all.sh` has no corresponding step; the workflow uses `NEEDS_JULIA=true` and per-seed workers.
-- Status: runner-defined; no committed summary/disclosure/raw outputs located in default-branch search. The label `exp_pca_8929_seeds` is not confirmed as an alias.
+- `run_all.sh` has no corresponding step; the workflow uses `NEEDS_JULIA=true` and per-seed workers. The five result files are committed and each worker's commit-verification step succeeded.
+- Aggregate status: the aggregate job was skipped because the existing condition only matches `experiment == 'exp1_pca'`. A separate aggregate-only recovery validator/workflow path is being added; it will verify archived artifact bytes against committed per-seed files and write only a new manifest, summary and disclosure. Do not call the collection aggregate-validated until that recovery passes.
+- Metadata caveat: each case has `name=pca_80_20_pc1`, `test_fraction=0.2`, and explicit train/test sizes, but the shared PCA utility leaves a stale nested `split_protocol=pca_40_60_pc1` label. Aggregation must flag this mismatch.
+- The label `exp_pca_8929_seeds` is not confirmed as an alias.
 
 ## Primary collection artifacts
 
