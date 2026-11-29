@@ -153,7 +153,7 @@ Output    : /home/runner/work/_temp/exp1_8020_seed123/hypatiax_defi_benchmark_v3
 [24/74] Impermanent loss breakeven fee rate  (EASY — INTRACTABLE)
   Split → train=160, test=40
   neural_network : train=0.7784, test=0.9976
-  hybrid         : train=0.7784, test=0.9976 [nn]
+  hybrid         : train=1.0000, test=0.9998 [ensemble]
   💾 Checkpoint saved (24/74)
 
 [25/74] Liquidation Price Long  (MEDIUM)
@@ -469,7 +469,7 @@ NOTE: All percentages use FIXED denominator (standard cases only).
   Hybrid: median=0.9988, mean(clip-10)=0.8773, >0.9: 89.0%, >0.99: 84.9%  (catastrophic R²<-10.0: 0)
 
 ── Intractable cases (1) ─────────────────────────────────────
-  Impermanent loss breakeven fee rate         Neural Network=0.9976 | Hybrid=0.9976
+  Impermanent loss breakeven fee rate         Neural Network=0.9976 | Hybrid=0.9998
 
 ── By difficulty ─────────────────────────────────────────────────────────
   easy   | neural_network: median=0.9994, >0.99: 78.3%  (n=23)
@@ -480,11 +480,11 @@ NOTE: All percentages use FIXED denominator (standard cases only).
   hard   | hybrid        : median=0.9956, >0.99: 76.2%  (n=21)
 
 ── Timing summary (per-case wall time) ──────────────────────────────────
-  Neural Network: total=21.928s, mean=0.296s, median=0.355s (n=74)
-  Hybrid        : total=143.159s, mean=1.935s, median=1.610s (n=74)
-  Hybrid end-to-end components: NN=21.928s, LLM/routing/evaluation=121.231s
-  Hybrid provider request: total=112.897s, mean=1.526s, median=1.181s (n=74)
-  Hybrid LLM token usage: input=12193 (n=74), output=4318 (n=74)
+  Neural Network: total=31.090s, mean=0.420s, median=0.507s (n=74)
+  Hybrid        : total=161.746s, mean=2.186s, median=1.781s (n=74)
+  Hybrid end-to-end components: NN=31.090s, LLM/routing/evaluation=130.656s
+  Hybrid provider request: total=119.030s, mean=1.609s, median=1.099s (n=74)
+  Hybrid LLM token usage: input=12193 (n=74), output=5173 (n=74)
 
 ================================================================================
 
