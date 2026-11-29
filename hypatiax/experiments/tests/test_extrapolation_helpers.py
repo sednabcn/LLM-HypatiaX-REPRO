@@ -254,6 +254,22 @@ class TestPortfolioPcaSplitProtocol:
         assert set(audit["pc1_loadings"]) == {"notional", "correlation"}
         assert audit["pc1_explained_variance_ratio"] > 0.99
 
+    def test_pca_80_20_metadata_label_tracks_requested_test_fraction(self):
+        from hypatiax.tools.utils.pca_split_utils import pca_directed_split
+
+        X = np.column_stack([np.linspace(1.0, 100.0, 100), np.linspace(-2.0, 2.0, 100)])
+        y = np.linspace(3.0, 9.0, 100)
+        X_train, X_test, y_train, y_test, audit = pca_directed_split(
+            X, y, test_size=0.2, random_state=42, return_metadata=True
+        )
+
+        assert len(X_train) == 80
+        assert len(X_test) == 20
+        assert len(y_train) == 80
+        assert len(y_test) == 20
+        assert audit["split_protocol"] == "pca_80_20_pc1"
+        assert audit["test_size"] == 0.2
+
     def test_default_return_shape_remains_backward_compatible(self):
         from hypatiax.tools.utils.pca_split_utils import pca_directed_split
 
