@@ -101,6 +101,10 @@ def test_constant_test_target_keeps_finite_predictions_and_error_metrics(monkeyp
         lambda *a, **k: {"python_code": None, "llm_called": False},
     )
     monkeypatch.setattr(
+        bench, "kde_ood_probability",
+        lambda xtr, xte: {"status": "ok", "p_ood_per_query": [0.0] * len(xte)},
+    )
+    monkeypatch.setattr(
         bench, "_train_and_eval_nn",
         lambda *a, **k: {
             "train_r2": 0.9, "test_r2": float("nan"), "success": False,
