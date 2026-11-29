@@ -75,6 +75,40 @@ def _validate_split(record: dict, seed: int) -> None:
     total = train + test
     if train != int(total * 0.8) or test != total - train:
         raise ValueError(f"seed {seed} {record.get('equation_id')}: split sizes do not encode 80/20")
+    # The split utility also records the input and realized partition sizes.
+    # Require these to agree with the outer record's canonical sizes.
+    if split.get("n_samples") != total:
+        raise ValueError(f"seed {seed} {record.get('equation_id')}: n_samples disagrees with train/test sizes")
+    if split.get("n_train") != train or split.get("n_test") != test:
+        raise ValueError(f"seed {seed} {record.get('equation_id')}: PCA utility sizes disagree with train/test sizes")
+    if split.get("split_method") != "PCA(n_components=1) on raw, unstandardized features":
+        raise ValueError(f"seed {seed} {record.get('equation_id')}: unexpected PCA split method")
+    if split.get("feature_scaling") != "none" or split.get("split_is_transductive") is not True:
+        raise ValueError(f"seed {seed} {record.get('equation_id')}: PCA split scaling/transductive metadata is invalid")
+    if split.get("requested_method") != "pca_pc1_order" or split.get("realized_method") != "pca_pc1_order":
+        raise ValueError(f"seed {seed} {record.get('equation_id')}: PCA split method request/realization mismatch")
+    if split.get("shuffle") is not False:
+        raise ValueError(f"seed {seed} {record.get('equation_id')}: PCA split must be unshuffled")
+    if split.get("selection_rule") != "stable ascending oriented PC1; lowest 80% train, highest 20% test":
+        raise ValueError(f"seed {seed} {record.get('equation_id')}: unexpected PCA selection rule")
+
+
+# Compare only protocol-defining fields across seeds. PCA loadings, explained
+# variance, feature summaries and PC1 score extrema are fit diagnostics: they
+# legitimately vary with each seed's generated data and must remain disclosed,
+# not be mistaken for a cross-seed protocol inconsistency.
+_SPLIT_PROTOCOL_FIELDS = (
+    "name", "split_protocol", "split_method", "feature_scaling",
+    "n_samples", "n_train", "n_test", "test_size", "test_fraction",
+    "split_is_transductive", "requested_method", "realized_method",
+    "shuffle", "selection_rule", "validation_split_var_idx",
+    "validation_split_type", "validation_split_realized_method",
+    "train_size",
+)
+
+
+def _protocol_signature(meta: dict) -> dict:
+    return {key: meta.get(key) for key in _SPLIT_PROTOCOL_FIELDS}
 
 
 def _metric_summary(rows: list[dict], method: str, denominator: int) -> dict:
@@ -212,19 +246,27 @@ def aggregate_artifacts(
     if len(validated) != len(SEEDS):
         raise ValueError("PCA 80/20 aggregate rejected: all five seed files are required")
 
-    # The five workers must agree on the per-case split definition. The split
-    # may have different row counts across equations, but not across seeds.
+    # All seeds must use the same protocol and the same per-case partition
+    # sizes. PCA fit diagnostics are seed-dependent and are intentionally not
+    # compared; the full values are retained in the disclosure artifact.
     reference = {
-        case_id: {key: value for key, value in meta.items() if key != "random_state"}
+        case_id: _protocol_signature(meta)
         for case_id, meta in disclosure_cases[str(SEEDS[0])].items()
     }
     for seed in SEEDS[1:]:
         current = {
-            case_id: {key: value for key, value in meta.items() if key != "random_state"}
+            case_id: _protocol_signature(meta)
             for case_id, meta in disclosure_cases[str(seed)].items()
         }
         if current != reference:
-            raise ValueError(f"seed {seed}: per-case PCA split metadata differs from seed {SEEDS[0]}")
+            differing = next(
+                case_id for case_id in reference
+                if current.get(case_id) != reference[case_id]
+            )
+            raise ValueError(
+                f"seed {seed}, case {differing}: protocol-defining PCA split metadata "
+                f"differs from seed {SEEDS[0]}"
+            )
 
     all_standard = [row for item in validated for row in item["standard"]]
     pooled = {
@@ -293,7 +335,8 @@ def aggregate_artifacts(
             "record seed stamps match the assigned seed",
             "all records carry pca_80_20_pc1 split metadata and valid 80/20 row counts",
             "exactly 73 standard and one explicitly intractable case per seed",
-            "per-case split metadata is identical across seeds",
+            "per-case protocol fields and train/test partition sizes are identical across seeds",
+            "seed-dependent PCA loadings, explained variance, feature summaries and score extrema are retained as diagnostics and are not required to match",
         ],
     }
     disclosure = {
