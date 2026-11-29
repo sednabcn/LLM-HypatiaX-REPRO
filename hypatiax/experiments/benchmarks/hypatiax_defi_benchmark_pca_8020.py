@@ -1424,7 +1424,15 @@ def _hybrid_predict_and_eval(
             _metric(_compute_metrics(y_test, llm_test_preds_for_metric).get("r2"))
             if ok else float("nan")
         )
-        if not np.isfinite(test_r2):
+        _, llm_test_target_status = _r2_checked(
+            np.asarray(y_test, dtype=float).reshape(-1),
+            np.asarray(y_test, dtype=float).reshape(-1),
+        )
+        valid_prediction_with_constant_target = bool(
+            ok and not np.isfinite(test_r2)
+            and llm_test_target_status == "degenerate_target"
+        )
+        if not np.isfinite(test_r2) and not valid_prediction_with_constant_target:
             nn_m = _raw_nn()
             _use_nn_fallback(
                 nn_m, "hybrid_llm_evaluation_failed_nn_fallback"
@@ -1433,7 +1441,10 @@ def _hybrid_predict_and_eval(
             )
         else:
             selected_test_predictions = np.asarray(llm_test_preds_for_metric, dtype=float).reshape(-1)
-            route_execution_status = "llm_executed"
+            route_execution_status = (
+                "llm_executed_metrics_undefined_constant_target"
+                if valid_prediction_with_constant_target else "llm_executed"
+            )
 
     elif decision == "ensemble" and has_formula:
         llm_test_preds = _execute_formula(llm_code, X_test, constants=constants)
