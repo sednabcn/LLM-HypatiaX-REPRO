@@ -182,7 +182,7 @@ def test_workflow_enforces_fixed_seeds_and_gathers_failed_run_diagnostics():
     workflow = (ROOT / ".github/workflows/ci_runner_repro.yml").read_text()
     assert 'CANONICAL_SEEDS="42,99,123,777,2024"' in workflow
     assert "ablation_multi_seed:" in workflow
-    assert "\\n  ablation_seeds_gather_only:\\n" in workflow
+    assert "\n  ablation_seeds_gather_only:\n" in workflow
     assert "github.event.inputs.ablation_seeds_gather_only == 'true'" in workflow
     assert "github.event.inputs.ablation_seeds_gather_only != 'true'" in workflow
     assert '--search-profile "${SEARCH_PROFILE}"' in workflow
