@@ -28,6 +28,16 @@ def _records(seed: int, *, undefined_hybrid: bool = False, wrong_protocol: bool 
                 "test_fraction": 0.2,
                 "train_size": 160,
                 "test_size": 40,
+                "split_method": "PCA(n_components=1) on raw, unstandardized features",
+                "feature_scaling": "none",
+                "n_samples": 200,
+                "n_train": 160,
+                "n_test": 40,
+                "split_is_transductive": True,
+                "requested_method": "pca_pc1_order",
+                "realized_method": "pca_pc1_order",
+                "shuffle": False,
+                "selection_rule": "stable ascending oriented PC1; lowest 80% train, highest 20% test",
             },
             "results": {
                 "hybrid": {"test_r2": None if undefined_hybrid and i == 4 else 0.95},
@@ -82,6 +92,51 @@ class TestPca8020Aggregate(unittest.TestCase):
             self.assertEqual(summary["n_undefined_hybrid_all_370"], 1)
             self.assertEqual(summary["per_seed"]["99"]["n_finite_hybrid_all_74"], 73)
             self.assertEqual(summary["per_seed"]["99"]["n_intractable_records"], 1)
+
+    def test_allows_seed_dependent_pca_fit_diagnostics(self):
+        with tempfile.TemporaryDirectory() as temp:
+            artifacts, output = self._make_collection(Path(temp))
+            # These describe each seed's own feature matrix/PCA fit and should
+            # differ naturally while the protocol and partition sizes remain fixed.
+            for seed in MODULE.SEEDS[1:]:
+                shard = MODULE.SEEDS.index(seed)
+                path = artifacts / f"results-exp1_pca_8020_seeds-shard{shard}" / f"{MODULE.RESULT_PREFIX}_seed{seed}.json"
+                rows = json.loads(path.read_text())
+                for row in rows:
+                    split = row["split_protocol"]
+                    split["pc1_explained_variance_ratio"] = 0.1 + seed / 10000
+                    split["pc1_loadings"] = {"x": seed / 1000}
+                    split["feature_summary"] = {"x": {"mean": float(seed), "std": 1.0}}
+                    split["pc1_score_min"] = -float(seed)
+                    split["pc1_score_max"] = float(seed)
+                raw = json.dumps(rows, indent=2).encode("utf-8")
+                path.write_bytes(raw)
+                (output / path.name).write_bytes(raw)
+            manifest = MODULE.aggregate_artifacts(
+                artifacts, output, run_id="46310338685", source_commit="abc123"
+            )
+            self.assertEqual(manifest["validated_seeds"], [42, 99, 123, 777, 2024])
+
+    def test_rejects_cross_seed_partition_size_mismatch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            artifacts, output = self._make_collection(Path(temp))
+            seed = 99
+            path = artifacts / "results-exp1_pca_8020_seeds-shard1" / f"{MODULE.RESULT_PREFIX}_seed{seed}.json"
+            rows = json.loads(path.read_text())
+            for row in rows:
+                split = row["split_protocol"]
+                split["train_size"] = 159
+                split["test_size"] = 41
+                split["n_train"] = 159
+                split["n_test"] = 41
+                split["n_samples"] = 200
+            raw = json.dumps(rows, indent=2).encode("utf-8")
+            path.write_bytes(raw)
+            (output / path.name).write_bytes(raw)
+            with self.assertRaises(ValueError):
+                MODULE.aggregate_artifacts(
+                    artifacts, output, run_id="46310338685", source_commit="abc123"
+                )
 
     def test_rejects_wrong_protocol_without_writing_aggregate(self):
         with tempfile.TemporaryDirectory() as temp:
