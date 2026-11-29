@@ -311,13 +311,20 @@ def aggregate_artifacts(
     }
 
     output_dir.mkdir(parents=True, exist_ok=True)
+    run_suffix = f"_run{int(run_id)}"
     outputs = {
-        "exp1_pca_8020_seeds_summary.json": summary,
-        "pca_8020_seed_aggregate_manifest.json": manifest,
-        "split_protocol_disclosure.json": disclosure,
+        f"exp1_pca_8020_seeds_summary{run_suffix}.json": summary,
+        f"pca_8020_seed_aggregate_manifest{run_suffix}.json": manifest,
+        f"split_protocol_disclosure{run_suffix}.json": disclosure,
     }
+    collisions = [name for name in outputs if (output_dir / name).exists()]
+    if collisions:
+        raise FileExistsError(
+            "refusing to overwrite historical PCA 80/20 aggregate metadata: "
+            + ", ".join(collisions)
+        )
     for name, payload in outputs.items():
-        (output_dir / name).write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        (output_dir / name).write_text(json.dumps(payload, indent=2, allow_nan=False) + "\\n", encoding="utf-8")
     return manifest
 
 
