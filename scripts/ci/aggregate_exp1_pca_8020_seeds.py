@@ -64,6 +64,11 @@ def _validate_split(record: dict, seed: int) -> None:
         float(split["train_fraction"]), 0.8, abs_tol=1e-9
     ):
         raise ValueError(f"seed {seed} {record.get('equation_id')}: train_fraction is not 0.8")
+    if split.get("random_state") is not None and split.get("random_state") != seed:
+        raise ValueError(f"seed {seed} {record.get('equation_id')}: PCA random_state does not match seed")
+    legacy_label = split.get("split_protocol")
+    if legacy_label not in (None, "pca_40_60_pc1", "pca_80_20_pc1"):
+        raise ValueError(f"seed {seed} {record.get('equation_id')}: unexpected nested split label {legacy_label!r}")
     train, test = split.get("train_size"), split.get("test_size")
     if not isinstance(train, int) or not isinstance(test, int) or train <= 0 or test <= 0:
         raise ValueError(f"seed {seed} {record.get('equation_id')}: invalid split sizes")
@@ -196,9 +201,15 @@ def aggregate_artifacts(
 
     # The five workers must agree on the per-case split definition. The split
     # may have different row counts across equations, but not across seeds.
-    reference = disclosure_cases[str(SEEDS[0])]
+    reference = {
+        case_id: {key: value for key, value in meta.items() if key != "random_state"}
+        for case_id, meta in disclosure_cases[str(SEEDS[0])].items()
+    }
     for seed in SEEDS[1:]:
-        current = disclosure_cases[str(seed)]
+        current = {
+            case_id: {key: value for key, value in meta.items() if key != "random_state"}
+            for case_id, meta in disclosure_cases[str(seed)].items()
+        }
         if current != reference:
             raise ValueError(f"seed {seed}: per-case PCA split metadata differs from seed {SEEDS[0]}")
 
@@ -208,6 +219,18 @@ def aggregate_artifacts(
         "neural_network_standard": _metric_summary(all_standard, "neural_network", EXPECTED_STANDARD * len(SEEDS)),
     }
     all_rows = [row for item in validated for row in item["rows"]]
+    legacy_label_count = sum(
+        row.get("split_protocol", {}).get("split_protocol") == "pca_40_60_pc1"
+        for row in all_rows
+    )
+    metadata_warnings = []
+    if legacy_label_count:
+        metadata_warnings.append(
+            f"{legacy_label_count} per-case records carry the PCA utility's stale nested "
+            "'split_protocol=pca_40_60_pc1' label; the record-level name is pca_80_20_pc1, "
+            "test_fraction is 0.2, and train/test row sizes are independently validated. "
+            "Do not use the stale nested label as the protocol identifier."
+        )
     summary = {
         "experiment_id": "exp1_pca_8020_seeds",
         "workflow_run_id": int(run_id),
@@ -235,6 +258,7 @@ def aggregate_artifacts(
         "n_finite_neural_network_all_370": sum(_finite_score(row, "neural_network") is not None for row in all_rows),
         "n_undefined_neural_network_all_370": sum(_finite_score(row, "neural_network") is None for row in all_rows),
         "source_artifacts": [item["entry"] for item in validated],
+        "metadata_warnings": metadata_warnings,
     }
     manifest = {
         "experiment_id": "exp1_pca_8020_seeds",
@@ -249,6 +273,7 @@ def aggregate_artifacts(
         "expected_cases_per_seed": EXPECTED_CASES,
         "validated_case_records": len(all_rows),
         "source_files": [item["entry"] for item in validated],
+        "metadata_warnings": metadata_warnings,
         "validation_contract": [
             "exactly five seed-specific worker artifacts",
             "74 unique equation IDs per seed and identical equation coverage across seeds",
