@@ -183,6 +183,12 @@ class TestPca8020Aggregate(unittest.TestCase):
         self.assertIn('--run-id "${{ github.run_id }}"', workflow)
         self.assertIn('--source-commit "${{ github.sha }}"', workflow)
         self.assertIn("github.event.inputs.aggregate_run_id == ''", workflow)
+        recovery_guard = workflow.split("exp1_pca_8020_recovery_aggregate:", 1)[1].split(
+            "exp1_pca_8020_fresh_aggregate:", 1
+        )[0]
+        self.assertIn('run.status !== "completed"', recovery_guard)
+        self.assertNotIn('run.conclusion !== "success"', recovery_guard)
+        self.assertIn("aggregate_exp1_pca_8020_seeds.py", recovery_guard)
 
 
 if __name__ == "__main__":
