@@ -110,8 +110,8 @@ Output    : /home/runner/work/_temp/exp1_8020_seed42/hypatiax_defi_benchmark_v3_
 
 [17/74] Realized PnL for long  (EASY)
   Split → train=160, test=40
-  neural_network : train=0.9839, test=0.9774
-  hybrid         : train=1.0000, test=0.9936 [ensemble]
+  neural_network : train=0.9861, test=0.9787
+  hybrid         : train=1.0000, test=0.9937 [ensemble]
   💾 Checkpoint saved (17/74)
 
 [18/74] LP fee earnings  (EASY)
@@ -153,7 +153,7 @@ Output    : /home/runner/work/_temp/exp1_8020_seed42/hypatiax_defi_benchmark_v3_
 [24/74] Impermanent loss breakeven fee rate  (EASY — INTRACTABLE)
   Split → train=160, test=40
   neural_network : train=0.6713, test=0.9772
-  hybrid         : train=0.6713, test=0.9772 [nn]
+  hybrid         : train=1.0000, test=0.9992 [ensemble]
   💾 Checkpoint saved (24/74)
 
 [25/74] Liquidation Price Long  (MEDIUM)
@@ -469,7 +469,7 @@ NOTE: All percentages use FIXED denominator (standard cases only).
   Hybrid: median=0.9991, mean(clip-10)=0.8460, >0.9: 86.3%, >0.99: 76.7%  (catastrophic R²<-10.0: 0)
 
 ── Intractable cases (1) ─────────────────────────────────────
-  Impermanent loss breakeven fee rate         Neural Network=0.9772 | Hybrid=0.9772
+  Impermanent loss breakeven fee rate         Neural Network=0.9772 | Hybrid=0.9992
 
 ── By difficulty ─────────────────────────────────────────────────────────
   easy   | neural_network: median=0.9995, >0.99: 73.9%  (n=23)
@@ -480,11 +480,11 @@ NOTE: All percentages use FIXED denominator (standard cases only).
   hard   | hybrid        : median=0.9986, >0.99: 66.7%  (n=21)
 
 ── Timing summary (per-case wall time) ──────────────────────────────────
-  Neural Network: total=18.919s, mean=0.256s, median=0.314s (n=74)
-  Hybrid        : total=141.346s, mean=1.910s, median=1.584s (n=74)
-  Hybrid end-to-end components: NN=18.919s, LLM/routing/evaluation=122.428s
-  Hybrid provider request: total=115.030s, mean=1.554s, median=1.180s (n=74)
-  Hybrid LLM token usage: input=12193 (n=74), output=4326 (n=74)
+  Neural Network: total=31.111s, mean=0.420s, median=0.512s (n=74)
+  Hybrid        : total=163.356s, mean=2.208s, median=1.864s (n=74)
+  Hybrid end-to-end components: NN=31.111s, LLM/routing/evaluation=132.245s
+  Hybrid provider request: total=119.779s, mean=1.619s, median=1.182s (n=74)
+  Hybrid LLM token usage: input=12193 (n=74), output=4869 (n=74)
 
 ================================================================================
 
