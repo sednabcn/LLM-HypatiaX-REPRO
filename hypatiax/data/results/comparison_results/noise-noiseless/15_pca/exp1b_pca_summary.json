@@ -5,9 +5,9 @@
   "test_size": 0.6,
   "train_size": 0.4,
   "task_filter": "all_74_equations",
-  "n_pass": 35,
+  "n_pass": 33,
   "n_total": 365,
-  "solve_rate": 0.0958904109589041,
+  "solve_rate": 0.09041095890410959,
   "seeds_observed": [
     42,
     99,
@@ -21,14 +21,14 @@
   "validated_case_records": 370,
   "per_seed": {
     "42": {
-      "n_pass": 8,
-      "n_total": 73,
-      "solve_rate": 0.1095890410958904
-    },
-    "99": {
       "n_pass": 7,
       "n_total": 73,
       "solve_rate": 0.0958904109589041
+    },
+    "99": {
+      "n_pass": 6,
+      "n_total": 73,
+      "solve_rate": 0.0821917808219178
     },
     "123": {
       "n_pass": 5,
@@ -36,14 +36,14 @@
       "solve_rate": 0.0684931506849315
     },
     "777": {
-      "n_pass": 7,
+      "n_pass": 6,
       "n_total": 73,
-      "solve_rate": 0.0958904109589041
+      "solve_rate": 0.0821917808219178
     },
     "2024": {
-      "n_pass": 8,
+      "n_pass": 9,
       "n_total": 73,
-      "solve_rate": 0.1095890410958904
+      "solve_rate": 0.1232876712328767
     }
   },
   "source_files": [
@@ -108,5 +108,5 @@
     }
   ],
   "nn_feature_mismatch_records": [],
-  "timestamp": "2026-11-27T19:20:06.194390+00:00"
+  "timestamp": "2026-11-29T04:27:30.599462+00:00"
 }
