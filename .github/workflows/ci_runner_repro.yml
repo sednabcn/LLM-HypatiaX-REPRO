@@ -4195,26 +4195,26 @@ jobs:
 
   exp1_pca_8020_recovery_aggregate:
     name: "Recovery - PCA 80/20 (aggregate archived five-seed run)"
-    if: \${{ github.event.inputs.experiment == 'exp1_pca_8020_seeds' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.dry_run != 'true' }}
+    if: ${{ github.event.inputs.experiment == 'exp1_pca_8020_seeds' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.dry_run != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      OUT_BASE: \${{ github.workspace }}/hypatiax/data/results
+      OUT_BASE: ${{ github.workspace }}/hypatiax/data/results
       RESULT_SUBDIR: comparison_results/noise-noiseless/noiseless/defi_pca_8020
-      PCA_ARTIFACTS_DIR: \${{ github.workspace }}/pca_8020_seed_artifacts
+      PCA_ARTIFACTS_DIR: ${{ github.workspace }}/pca_8020_seed_artifacts
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4.2.2
         with:
-          token: \${{ secrets.PAT_TOKEN }}
+          token: ${{ secrets.PAT_TOKEN }}
           fetch-depth: 1
 
       - name: Validate source PCA 80/20 workflow run
         id: source
         uses: actions/github-script@v7
         env:
-          SOURCE_RUN_ID: \${{ github.event.inputs.aggregate_run_id }}
+          SOURCE_RUN_ID: ${{ github.event.inputs.aggregate_run_id }}
         with:
           script: |
             const runId = Number(process.env.SOURCE_RUN_ID);
@@ -4238,10 +4238,10 @@ jobs:
       - name: Download archived five-seed worker artifacts
         uses: actions/download-artifact@v4
         with:
-          github-token: \${{ github.token }}
-          run-id: \${{ github.event.inputs.aggregate_run_id }}
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.inputs.aggregate_run_id }}
           pattern: results-exp1_pca_8020_seeds-shard*
-          path: \${{ env.PCA_ARTIFACTS_DIR }}
+          path: ${{ env.PCA_ARTIFACTS_DIR }}
           merge-multiple: false
 
       - name: Set up Python 3.12
@@ -4252,21 +4252,21 @@ jobs:
       - name: Validate five PCA 80/20 seed artifacts and write aggregate metadata
         run: |
           set -euo pipefail
-          python3 scripts/ci/aggregate_exp1_pca_8020_seeds.py \\
-            --artifacts-dir "\${PCA_ARTIFACTS_DIR}" \\
-            --output-dir "\${OUT_BASE}/\${RESULT_SUBDIR}" \\
-            --run-id "\${{ github.event.inputs.aggregate_run_id }}" \\
-            --source-commit "\${{ steps.source.outputs.commit }}"
+          python3 scripts/ci/aggregate_exp1_pca_8020_seeds.py \
+            --artifacts-dir "\${PCA_ARTIFACTS_DIR}" \
+            --output-dir "\${OUT_BASE}/\${RESULT_SUBDIR}" \
+            --run-id "${{ github.event.inputs.aggregate_run_id }}" \
+            --source-commit "${{ steps.source.outputs.commit }}"
 
       - name: Upload validated PCA 80/20 aggregate metadata
         if: always()
         uses: actions/upload-artifact@v4.3.6
         with:
-          name: results-exp1_pca_8020_seeds-aggregate-from-\${{ github.event.inputs.aggregate_run_id }}
+          name: results-exp1_pca_8020_seeds-aggregate-from-${{ github.event.inputs.aggregate_run_id }}
           path: |
-            \${{ env.OUT_BASE }}/\${{ env.RESULT_SUBDIR }}/exp1_pca_8020_seeds_summary.json
-            \${{ env.OUT_BASE }}/\${{ env.RESULT_SUBDIR }}/pca_8020_seed_aggregate_manifest.json
-            \${{ env.OUT_BASE }}/\${{ env.RESULT_SUBDIR }}/split_protocol_disclosure.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/exp1_pca_8020_seeds_summary.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/pca_8020_seed_aggregate_manifest.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/split_protocol_disclosure.json
           if-no-files-found: error
           retention-days: 90
 
@@ -4277,20 +4277,20 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           TARGET="\${OUT_BASE}/\${RESULT_SUBDIR}"
-          git add -f \\
-            "\${TARGET}/exp1_pca_8020_seeds_summary.json" \\
-            "\${TARGET}/pca_8020_seed_aggregate_manifest.json" \\
+          git add -f \
+            "\${TARGET}/exp1_pca_8020_seeds_summary.json" \
+            "\${TARGET}/pca_8020_seed_aggregate_manifest.json" \
             "\${TARGET}/split_protocol_disclosure.json"
           if git diff --cached --quiet; then
             echo "PCA 80/20 aggregate metadata already committed."
             exit 0
           fi
-          git commit -m "ci: aggregate archived PCA 80/20 five-seed run \${{ github.event.inputs.aggregate_run_id }}"
+          git commit -m "ci: aggregate archived PCA 80/20 five-seed run ${{ github.event.inputs.aggregate_run_id }}"
           PUSHED=false
           for attempt in 1 2 3 4 5; do
             git rebase --abort 2>/dev/null || true
-            if git pull --rebase --autostash origin "\${{ github.ref_name }}" && \\
-               git push origin HEAD:"\${{ github.ref_name }}"; then
+            if git pull --rebase --autostash origin "${{ github.ref_name }}" && \
+               git push origin HEAD:"${{ github.ref_name }}"; then
               PUSHED=true
               break
             fi
