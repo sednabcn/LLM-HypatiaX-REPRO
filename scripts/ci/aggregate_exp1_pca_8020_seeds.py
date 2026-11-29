@@ -114,10 +114,26 @@ def _protocol_signature(meta: dict) -> dict:
 def _metric_summary(rows: list[dict], method: str, denominator: int) -> dict:
     scores = [score for row in rows if (score := _finite_score(row, method)) is not None]
     clipped = [min(1.0, max(CLIP_FLOOR, score)) for score in scores]
+    undefined_reasons: dict[str, int] = {}
+    for row in rows:
+        if _finite_score(row, method) is not None:
+            continue
+        result = ((row.get("results") or {}).get(method) or {})
+        reason = (
+            result.get("test_r2_status")
+            or result.get("failure_reason")
+            or "missing_or_non_numeric_test_r2"
+        )
+        key = str(reason)
+        undefined_reasons[key] = undefined_reasons.get(key, 0) + 1
     return {
         "n_records": len(rows),
         "n_finite_test_r2": len(scores),
         "n_undefined_or_nonfinite_test_r2": len(rows) - len(scores),
+        "undefined_or_nonfinite_test_r2_reasons": dict(sorted(undefined_reasons.items())),
+        "n_negative_test_r2": sum(score < 0.0 for score in scores),
+        "mean_test_r2_raw": mean(scores) if scores else None,
+        "min_test_r2_raw": min(scores) if scores else None,
         "median_test_r2_clipped": median(clipped) if clipped else None,
         "mean_test_r2_clipped": mean(clipped) if clipped else None,
         "n_test_r2_gt_0_90": sum(score > THRESHOLDS[0] for score in scores),

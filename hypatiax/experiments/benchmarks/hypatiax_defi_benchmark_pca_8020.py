@@ -329,6 +329,23 @@ def _signed_ridge_domain_eligible(X_train: np.ndarray, y_train: np.ndarray) -> b
     )
 
 
+def _signed_polynomial_features(X: np.ndarray) -> np.ndarray:
+    """Return raw signed features plus all degree-two monomials.
+
+    This feature map accepts negative/zero inputs and is fitted/applied without
+    consulting held-out targets. It is a separate candidate, not a replacement
+    for the existing linear signed Ridge model.
+    """
+    X = np.asarray(X, dtype=float)
+    if X.ndim != 2 or X.shape[1] == 0 or not np.isfinite(X).all():
+        raise ValueError("signed polynomial features require a finite non-empty 2D matrix")
+    columns = [X]
+    for i in range(X.shape[1]):
+        for j in range(i, X.shape[1]):
+            columns.append((X[:, i] * X[:, j]).reshape(-1, 1))
+    return np.hstack(columns)
+
+
 def _feature_augmentation_schema(X: np.ndarray) -> tuple[tuple[bool, ...], tuple[bool, ...]]:
     """Fit the optional log/sqrt feature layout from training rows only."""
     X = np.asarray(X, dtype=float)
@@ -498,6 +515,27 @@ def _train_and_eval_nn(
             except Exception:
                 signed_ridge_edge_r2 = float("nan")
 
+        # A separate sign-safe nonlinear candidate for mixed-sign inputs.
+        # alpha=1e-3 is fixed in advance; eligibility and selection use only
+        # the directional edge-validation rows inside the outer training set.
+        signed_polynomial_ridge_edge_r2 = float("nan")
+        signed_polynomial_ridge_eligible = _signed_ridge_domain_eligible(X_train, y_train)
+        if signed_polynomial_ridge_eligible:
+            try:
+                poly_X_fit = _signed_polynomial_features(X_fit)
+                poly_X_val = _signed_polynomial_features(X_val)
+                poly_scaler = StandardScaler()
+                poly_X_fit_scaled = poly_scaler.fit_transform(poly_X_fit)
+                poly_X_val_scaled = poly_scaler.transform(poly_X_val)
+                poly_probe = Ridge(alpha=1e-3)
+                poly_probe.fit(poly_X_fit_scaled, y_fit)
+                poly_edge_pred = poly_probe.predict(poly_X_val_scaled)
+                signed_polynomial_ridge_edge_r2 = float(
+                    _r2_checked(y_val, poly_edge_pred)[0]
+                )
+            except Exception:
+                signed_polynomial_ridge_edge_r2 = float("nan")
+
         if augment:
             augmentation_schema = _feature_augmentation_schema(X_fit)
             X_fit = _augment_features(X_fit, schema=augmentation_schema)
@@ -605,6 +643,10 @@ def _train_and_eval_nn(
             edge_candidates.append(("log_ridge", ridge_edge_r2))
         if signed_ridge_eligible and np.isfinite(signed_ridge_edge_r2):
             edge_candidates.append(("signed_ridge", signed_ridge_edge_r2))
+        if signed_polynomial_ridge_eligible and np.isfinite(signed_polynomial_ridge_edge_r2):
+            edge_candidates.append((
+                "signed_polynomial_ridge", signed_polynomial_ridge_edge_r2
+            ))
         best_ridge = max(edge_candidates, key=lambda item: item[1]) if edge_candidates else None
         minimum_edge_score = max(
             0.0, nn_edge_r2 if np.isfinite(nn_edge_r2) else -np.inf
@@ -626,6 +668,16 @@ def _train_and_eval_nn(
             yp_train = signed_final.predict(signed_X_train)
             yp_test = signed_final.predict(signed_X_test)
             selected_model = "signed_ridge"
+        elif use_ridge and best_ridge[0] == "signed_polynomial_ridge":
+            poly_X_train = _signed_polynomial_features(X_train)
+            poly_X_test = _signed_polynomial_features(X_test)
+            poly_final_scaler = StandardScaler()
+            poly_X_train_scaled = poly_final_scaler.fit_transform(poly_X_train)
+            poly_X_test_scaled = poly_final_scaler.transform(poly_X_test)
+            poly_final = Ridge(alpha=1e-3).fit(poly_X_train_scaled, y_train)
+            yp_train = poly_final.predict(poly_X_train_scaled)
+            yp_test = poly_final.predict(poly_X_test_scaled)
+            selected_model = "signed_polynomial_ridge"
         elif abstained:
             # No Ridge candidate beat the positive validation threshold: abstain to
             # the training-mean predictor rather than extrapolating with the MLP.
@@ -637,8 +689,16 @@ def _train_and_eval_nn(
         train_r2, train_r2_status = _r2_checked(y_train, yp_train)
         test_r2, test_r2_status = _r2_checked(y_test, yp_test)
         train_r2, test_r2 = float(train_r2), float(test_r2)
+        test_error = y_test - yp_test
+        test_mae = float(np.mean(np.abs(test_error)))
+        test_rmse = float(np.sqrt(np.mean(test_error ** 2)))
+        test_target_std = float(np.std(y_test))
+        test_target_ss_tot = float(np.sum((y_test - np.mean(y_test)) ** 2))
         result.update({
             "train_r2": train_r2, "test_r2": test_r2,
+            "test_mae": test_mae, "test_rmse": test_rmse,
+            "test_target_std": test_target_std,
+            "test_target_ss_tot": test_target_ss_tot,
             "train_r2_status": train_r2_status,
             "test_r2_status": test_r2_status,
             "nn_edge_r2_status": nn_edge_r2_status,
@@ -650,10 +710,16 @@ def _train_and_eval_nn(
             "ridge_eligible": ridge_eligible,
             "signed_ridge_edge_r2": signed_ridge_edge_r2,
             "signed_ridge_eligible": signed_ridge_eligible,
+            "signed_polynomial_ridge_edge_r2": signed_polynomial_ridge_edge_r2,
+            "signed_polynomial_ridge_eligible": signed_polynomial_ridge_eligible,
             "abstained": abstained,
             "selected_model": selected_model,
-            "failure_reason": None if (np.isfinite(train_r2) and np.isfinite(test_r2))
-                              else "undefined_train_or_test_metric",
+            "failure_reason": (
+                None if (np.isfinite(train_r2) and np.isfinite(test_r2))
+                else "undefined_test_r2_constant_target"
+                if (np.isfinite(train_r2) and test_r2_status == "degenerate_target")
+                else "undefined_train_or_test_metric"
+            ),
         })
         return result
     except Exception as exc:
@@ -1201,6 +1267,7 @@ def _hybrid_predict_and_eval(
     ensemble_test_r2 = float("nan")
     llm_test_preds_for_metric = None
     llm_test_evaluation_attempted = False
+    selected_test_predictions = None
 
     def _metric(value):
         try:
@@ -1265,9 +1332,30 @@ def _hybrid_predict_and_eval(
             ).get("r2"))
             candidate["train_r2"] = train_r2
             candidate["test_r2"] = test_r2
-            valid_metrics = bool(np.isfinite(train_r2) and np.isfinite(test_r2))
+            _, test_target_status = _r2_checked(
+                np.asarray(y_test, dtype=float).reshape(-1), pred_test
+            )
+            # A constant held-out target makes R² undefined, not the
+            # predictions invalid. Keep finite predictions and their RMSE/MAE
+            # usable while preserving the explicit undefined-R² status.
+            constant_target_only = (
+                not np.isfinite(test_r2) and test_target_status == "degenerate_target"
+            )
+            valid_metrics = bool(
+                np.isfinite(train_r2) and (np.isfinite(test_r2) or constant_target_only)
+            )
+            candidate["test_r2_status"] = (
+                "constant_target" if constant_target_only
+                else "defined" if np.isfinite(test_r2)
+                else "nonfinite_metric_or_prediction"
+            )
             nn_prediction_validation.update({
-                "status": "valid_predictions_metrics_recomputed" if valid_metrics else "undefined_recomputed_metrics",
+                "status": (
+                    "valid_predictions_test_r2_undefined_constant_target"
+                    if constant_target_only else
+                    "valid_predictions_metrics_recomputed" if valid_metrics else
+                    "undefined_recomputed_metrics"
+                ),
                 "metrics_recomputed": True,
                 "recomputed_train_r2": train_r2 if np.isfinite(train_r2) else None,
                 "recomputed_test_r2": test_r2 if np.isfinite(test_r2) else None,
@@ -1294,9 +1382,14 @@ def _hybrid_predict_and_eval(
     def _use_nn_fallback(nn_result, reason):
         nonlocal selected_train_r2, train_r2_source, test_r2, query_blend_weights
         nonlocal decision, route_reason, route_execution_status
+        nonlocal selected_test_predictions
         valid = _valid_nn_result(nn_result)
         selected_train_r2 = _metric(nn_result.get("train_r2")) if valid else float("nan")
         test_r2 = _metric(nn_result.get("test_r2")) if valid else float("nan")
+        selected_test_predictions = (
+            np.asarray(nn_result.get("y_pred_test"), dtype=float).reshape(-1)
+            if valid and nn_result.get("y_pred_test") is not None else None
+        )
         abstained = bool(nn_result.get("abstained", False))
         if abstained:
             # Preserve the explicit abstention route used by the ensemble
@@ -1335,7 +1428,15 @@ def _hybrid_predict_and_eval(
             _metric(_compute_metrics(y_test, llm_test_preds_for_metric).get("r2"))
             if ok else float("nan")
         )
-        if not np.isfinite(test_r2):
+        _, llm_test_target_status = _r2_checked(
+            np.asarray(y_test, dtype=float).reshape(-1),
+            np.asarray(y_test, dtype=float).reshape(-1),
+        )
+        valid_prediction_with_constant_target = bool(
+            ok and not np.isfinite(test_r2)
+            and llm_test_target_status == "degenerate_target"
+        )
+        if not np.isfinite(test_r2) and not valid_prediction_with_constant_target:
             nn_m = _raw_nn()
             _use_nn_fallback(
                 nn_m, "hybrid_llm_evaluation_failed_nn_fallback"
@@ -1343,7 +1444,11 @@ def _hybrid_predict_and_eval(
                 else "hybrid_llm_evaluation_and_nn_fallback_failed",
             )
         else:
-            route_execution_status = "llm_executed"
+            selected_test_predictions = np.asarray(llm_test_preds_for_metric, dtype=float).reshape(-1)
+            route_execution_status = (
+                "llm_executed_metrics_undefined_constant_target"
+                if valid_prediction_with_constant_target else "llm_executed"
+            )
 
     elif decision == "ensemble" and has_formula:
         llm_test_preds = _execute_formula(llm_code, X_test, constants=constants)
@@ -1368,6 +1473,10 @@ def _hybrid_predict_and_eval(
             test_r2 = _metric(nn_m.get("test_r2"))
             train_r2_source = "nn_abstention_" + str(nn_m.get("selected_model", "fallback"))
             route_execution_status = "nn_abstention_fallback_executed"
+            selected_test_predictions = (
+                np.asarray(nn_m.get("y_pred_test"), dtype=float).reshape(-1)
+                if nn_m.get("y_pred_test") is not None else None
+            )
             query_blend_weights = {
                 # No LLM/NN blend is executed on abstention. The NN quality
                 # gate selected a separate replacement predictor instead.
@@ -1389,6 +1498,7 @@ def _hybrid_predict_and_eval(
             )
             ensemble_train_r2 = _metric(_compute_metrics(y_train, ensemble_train).get("r2"))
             ensemble_test_r2 = _metric(_compute_metrics(y_test, ensemble_test).get("r2"))
+            selected_test_predictions = np.asarray(ensemble_test, dtype=float).reshape(-1)
             selected_train_r2 = ensemble_train_r2
             train_r2_source = "ensemble_training_residual_blend"
             test_r2 = ensemble_test_r2
@@ -1424,6 +1534,10 @@ def _hybrid_predict_and_eval(
         else:
             nn_m = _raw_nn()
         valid_nn = _valid_nn_result(nn_m)
+        selected_test_predictions = (
+            np.asarray(nn_m.get("y_pred_test"), dtype=float).reshape(-1)
+            if valid_nn and nn_m.get("y_pred_test") is not None else None
+        )
         selected_train_r2 = _metric(nn_m.get("train_r2")) if valid_nn else float("nan")
         test_r2 = _metric(nn_m.get("test_r2")) if valid_nn else float("nan")
         if bool(nn_m.get("abstained", False)):
@@ -1487,10 +1601,24 @@ def _hybrid_predict_and_eval(
         test_r2_status = "nonfinite_metric_or_prediction"
     train_r2_status = "defined" if np.isfinite(selected_train_r2) else "nonfinite_metric"
     success = bool(train_r2_status == "defined" and test_r2_status == "defined")
+    selected_test_error_metrics = {
+        "test_target_std": float(np.std(y_test_arr)),
+        "test_target_ss_tot": float(np.sum((y_test_arr - np.mean(y_test_arr)) ** 2)),
+    }
+    if selected_test_predictions is not None:
+        selected_test_predictions = np.asarray(selected_test_predictions, dtype=float).reshape(-1)
+        if (selected_test_predictions.shape == y_test_arr.shape
+                and np.isfinite(selected_test_predictions).all()):
+            selected_error = y_test_arr - selected_test_predictions
+            selected_test_error_metrics.update({
+                "test_mae": float(np.mean(np.abs(selected_error))),
+                "test_rmse": float(np.sqrt(np.mean(selected_error ** 2))),
+            })
     return {
         "train_r2": float(selected_train_r2), "test_r2": float(test_r2),
         "train_r2_source": train_r2_source, "train_r2_status": train_r2_status,
         "test_r2_status": test_r2_status,
+        **selected_test_error_metrics,
         "decision": decision, "llm_code": llm_code if has_formula else None,
         "llm_train_r2": _metric(llm_train_r2),
         "llm_test_r2": _metric(llm_test_r2),
@@ -1523,6 +1651,8 @@ def _hybrid_predict_and_eval(
         "ridge_edge_r2": nn_m.get("ridge_edge_r2") if "nn_m" in locals() else None,
         "signed_ridge_edge_r2": nn_m.get("signed_ridge_edge_r2") if "nn_m" in locals() else None,
         "signed_ridge_eligible": nn_m.get("signed_ridge_eligible") if "nn_m" in locals() else None,
+        "signed_polynomial_ridge_edge_r2": nn_m.get("signed_polynomial_ridge_edge_r2") if "nn_m" in locals() else None,
+        "signed_polynomial_ridge_eligible": nn_m.get("signed_polynomial_ridge_eligible") if "nn_m" in locals() else None,
         "physical_bounds_applied": nn_m.get("physical_bounds_applied") if "nn_m" in locals() else None,
         "nn_rerun_time_s": round(nn_rerun_time_s, 3),
         "llm_called": bool(llm_result.get("llm_called", False)),
@@ -1697,8 +1827,11 @@ def _get_test_cases() -> list[dict]:
 
 _DIAGNOSTIC_FIELDS = (
     "nn_selected_model", "nn_abstained", "nn_edge_r2", "ridge_edge_r2",
+    "signed_polynomial_ridge_edge_r2", "signed_polynomial_ridge_eligible",
 )
-_ALLOWED_NN_MODELS = {"nn", "log_ridge", "signed_ridge", "training_mean"}
+_ALLOWED_NN_MODELS = {
+    "nn", "log_ridge", "signed_ridge", "signed_polynomial_ridge", "training_mean"
+}
 
 
 def _is_intractable_case(test_case: dict) -> bool:
@@ -2285,6 +2418,12 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                 case_results["neural_network"] = {
                     "train_r2":    nn_m["train_r2"] if np.isfinite(nn_m["train_r2"]) else None,
                     "test_r2":     nn_m["test_r2"] if np.isfinite(nn_m["test_r2"]) else None,
+                    "train_r2_status": nn_m.get("train_r2_status"),
+                    "test_r2_status": nn_m.get("test_r2_status"),
+                    "test_mae": nn_m.get("test_mae"),
+                    "test_rmse": nn_m.get("test_rmse"),
+                    "test_target_std": nn_m.get("test_target_std"),
+                    "test_target_ss_tot": nn_m.get("test_target_ss_tot"),
                     "success":     bool(nn_m.get("success", False)),
                     "timed_out":   nn_m.get("timed_out", False),
                     "epochs_completed": nn_m.get("epochs_completed"),
@@ -2296,6 +2435,8 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "ridge_eligible": nn_m.get("ridge_eligible"),
                     "signed_ridge_edge_r2": nn_m.get("signed_ridge_edge_r2"),
                     "signed_ridge_eligible": nn_m.get("signed_ridge_eligible"),
+                    "signed_polynomial_ridge_edge_r2": nn_m.get("signed_polynomial_ridge_edge_r2"),
+                    "signed_polynomial_ridge_eligible": nn_m.get("signed_polynomial_ridge_eligible"),
                     "nn_abstained": nn_m.get("abstained", False),
                     "nn_selected_model": nn_m.get("selected_model", "nn"),
                     "failure_reason": nn_m.get("failure_reason"),
@@ -2306,9 +2447,15 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
             except Exception as e:
                 case_results["neural_network"] = {
                     "train_r2": None, "test_r2": None,
+                    "train_r2_status": "fit_or_metric_failed",
+                    "test_r2_status": "fit_or_metric_failed",
+                    "test_mae": None, "test_rmse": None,
+                    "test_target_std": None, "test_target_ss_tot": None,
                     "success": False, "time_s": 0.0, "error": str(e), "reason": "fit_or_metric_failed",
                     "nn_edge_r2": None, "ridge_edge_r2": None,
                     "ridge_eligible": None, "nn_abstained": None,
+                    "signed_polynomial_ridge_edge_r2": None,
+                    "signed_polynomial_ridge_eligible": None,
                     "nn_selected_model": None,
                 }
 
@@ -2343,6 +2490,10 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "train_r2_source": hy_m.get("train_r2_source"),
                     "train_r2_status": hy_m.get("train_r2_status"),
                     "test_r2_status": hy_m.get("test_r2_status"),
+                    "test_mae": hy_m.get("test_mae"),
+                    "test_rmse": hy_m.get("test_rmse"),
+                    "test_target_std": hy_m.get("test_target_std"),
+                    "test_target_ss_tot": hy_m.get("test_target_ss_tot"),
                     "structural_risk_flag": hy_m.get("structural_risk_flag"),
                     "structural_risk_tokens": hy_m.get("structural_risk_tokens"),
                     "trust_gate_diagnostics": hy_m.get("trust_gate_diagnostics"),
@@ -2358,6 +2509,8 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "ridge_edge_r2": hy_m.get("ridge_edge_r2"),
                     "signed_ridge_edge_r2": hy_m.get("signed_ridge_edge_r2"),
                     "signed_ridge_eligible": hy_m.get("signed_ridge_eligible"),
+                    "signed_polynomial_ridge_edge_r2": hy_m.get("signed_polynomial_ridge_edge_r2"),
+                    "signed_polynomial_ridge_eligible": hy_m.get("signed_polynomial_ridge_eligible"),
                     "physical_bounds_applied": hy_m.get("physical_bounds_applied"),
                     "llm_called":      hy_m.get("llm_called"),      # B2
                     "bypass_kind":     hy_m.get("bypass_kind"),     # B2
@@ -2411,6 +2564,8 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "blend_weights": None, "nn_abstained": None,
                     "nn_selected_model": None, "nn_edge_r2": None,
                     "ridge_edge_r2": None,
+                    "signed_polynomial_ridge_edge_r2": None,
+                    "signed_polynomial_ridge_eligible": None,
                 }
 
             # ── Augment with extrapolation gap and stability score ────────────
