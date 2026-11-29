@@ -689,8 +689,16 @@ def _train_and_eval_nn(
         train_r2, train_r2_status = _r2_checked(y_train, yp_train)
         test_r2, test_r2_status = _r2_checked(y_test, yp_test)
         train_r2, test_r2 = float(train_r2), float(test_r2)
+        test_error = y_test - yp_test
+        test_mae = float(np.mean(np.abs(test_error)))
+        test_rmse = float(np.sqrt(np.mean(test_error ** 2)))
+        test_target_std = float(np.std(y_test))
+        test_target_ss_tot = float(np.sum((y_test - np.mean(y_test)) ** 2))
         result.update({
             "train_r2": train_r2, "test_r2": test_r2,
+            "test_mae": test_mae, "test_rmse": test_rmse,
+            "test_target_std": test_target_std,
+            "test_target_ss_tot": test_target_ss_tot,
             "train_r2_status": train_r2_status,
             "test_r2_status": test_r2_status,
             "nn_edge_r2_status": nn_edge_r2_status,
@@ -1255,6 +1263,7 @@ def _hybrid_predict_and_eval(
     ensemble_test_r2 = float("nan")
     llm_test_preds_for_metric = None
     llm_test_evaluation_attempted = False
+    selected_test_predictions = None
 
     def _metric(value):
         try:
@@ -1348,9 +1357,14 @@ def _hybrid_predict_and_eval(
     def _use_nn_fallback(nn_result, reason):
         nonlocal selected_train_r2, train_r2_source, test_r2, query_blend_weights
         nonlocal decision, route_reason, route_execution_status
+        nonlocal selected_test_predictions
         valid = _valid_nn_result(nn_result)
         selected_train_r2 = _metric(nn_result.get("train_r2")) if valid else float("nan")
         test_r2 = _metric(nn_result.get("test_r2")) if valid else float("nan")
+        selected_test_predictions = (
+            np.asarray(nn_result.get("y_pred_test"), dtype=float).reshape(-1)
+            if valid and nn_result.get("y_pred_test") is not None else None
+        )
         abstained = bool(nn_result.get("abstained", False))
         if abstained:
             # Preserve the explicit abstention route used by the ensemble
@@ -1397,6 +1411,7 @@ def _hybrid_predict_and_eval(
                 else "hybrid_llm_evaluation_and_nn_fallback_failed",
             )
         else:
+            selected_test_predictions = np.asarray(llm_test_preds_for_metric, dtype=float).reshape(-1)
             route_execution_status = "llm_executed"
 
     elif decision == "ensemble" and has_formula:
@@ -1422,6 +1437,10 @@ def _hybrid_predict_and_eval(
             test_r2 = _metric(nn_m.get("test_r2"))
             train_r2_source = "nn_abstention_" + str(nn_m.get("selected_model", "fallback"))
             route_execution_status = "nn_abstention_fallback_executed"
+            selected_test_predictions = (
+                np.asarray(nn_m.get("y_pred_test"), dtype=float).reshape(-1)
+                if nn_m.get("y_pred_test") is not None else None
+            )
             query_blend_weights = {
                 # No LLM/NN blend is executed on abstention. The NN quality
                 # gate selected a separate replacement predictor instead.
@@ -1443,6 +1462,7 @@ def _hybrid_predict_and_eval(
             )
             ensemble_train_r2 = _metric(_compute_metrics(y_train, ensemble_train).get("r2"))
             ensemble_test_r2 = _metric(_compute_metrics(y_test, ensemble_test).get("r2"))
+            selected_test_predictions = np.asarray(ensemble_test, dtype=float).reshape(-1)
             selected_train_r2 = ensemble_train_r2
             train_r2_source = "ensemble_training_residual_blend"
             test_r2 = ensemble_test_r2
@@ -1478,6 +1498,10 @@ def _hybrid_predict_and_eval(
         else:
             nn_m = _raw_nn()
         valid_nn = _valid_nn_result(nn_m)
+        selected_test_predictions = (
+            np.asarray(nn_m.get("y_pred_test"), dtype=float).reshape(-1)
+            if valid_nn and nn_m.get("y_pred_test") is not None else None
+        )
         selected_train_r2 = _metric(nn_m.get("train_r2")) if valid_nn else float("nan")
         test_r2 = _metric(nn_m.get("test_r2")) if valid_nn else float("nan")
         if bool(nn_m.get("abstained", False)):
@@ -1541,10 +1565,24 @@ def _hybrid_predict_and_eval(
         test_r2_status = "nonfinite_metric_or_prediction"
     train_r2_status = "defined" if np.isfinite(selected_train_r2) else "nonfinite_metric"
     success = bool(train_r2_status == "defined" and test_r2_status == "defined")
+    selected_test_error_metrics = {
+        "test_target_std": float(np.std(y_test_arr)),
+        "test_target_ss_tot": float(np.sum((y_test_arr - np.mean(y_test_arr)) ** 2)),
+    }
+    if selected_test_predictions is not None:
+        selected_test_predictions = np.asarray(selected_test_predictions, dtype=float).reshape(-1)
+        if (selected_test_predictions.shape == y_test_arr.shape
+                and np.isfinite(selected_test_predictions).all()):
+            selected_error = y_test_arr - selected_test_predictions
+            selected_test_error_metrics.update({
+                "test_mae": float(np.mean(np.abs(selected_error))),
+                "test_rmse": float(np.sqrt(np.mean(selected_error ** 2))),
+            })
     return {
         "train_r2": float(selected_train_r2), "test_r2": float(test_r2),
         "train_r2_source": train_r2_source, "train_r2_status": train_r2_status,
         "test_r2_status": test_r2_status,
+        **selected_test_error_metrics,
         "decision": decision, "llm_code": llm_code if has_formula else None,
         "llm_train_r2": _metric(llm_train_r2),
         "llm_test_r2": _metric(llm_test_r2),
@@ -2344,6 +2382,12 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                 case_results["neural_network"] = {
                     "train_r2":    nn_m["train_r2"] if np.isfinite(nn_m["train_r2"]) else None,
                     "test_r2":     nn_m["test_r2"] if np.isfinite(nn_m["test_r2"]) else None,
+                    "train_r2_status": nn_m.get("train_r2_status"),
+                    "test_r2_status": nn_m.get("test_r2_status"),
+                    "test_mae": nn_m.get("test_mae"),
+                    "test_rmse": nn_m.get("test_rmse"),
+                    "test_target_std": nn_m.get("test_target_std"),
+                    "test_target_ss_tot": nn_m.get("test_target_ss_tot"),
                     "success":     bool(nn_m.get("success", False)),
                     "timed_out":   nn_m.get("timed_out", False),
                     "epochs_completed": nn_m.get("epochs_completed"),
@@ -2367,6 +2411,10 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
             except Exception as e:
                 case_results["neural_network"] = {
                     "train_r2": None, "test_r2": None,
+                    "train_r2_status": "fit_or_metric_failed",
+                    "test_r2_status": "fit_or_metric_failed",
+                    "test_mae": None, "test_rmse": None,
+                    "test_target_std": None, "test_target_ss_tot": None,
                     "success": False, "time_s": 0.0, "error": str(e), "reason": "fit_or_metric_failed",
                     "nn_edge_r2": None, "ridge_edge_r2": None,
                     "ridge_eligible": None, "nn_abstained": None,
@@ -2406,6 +2454,10 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "train_r2_source": hy_m.get("train_r2_source"),
                     "train_r2_status": hy_m.get("train_r2_status"),
                     "test_r2_status": hy_m.get("test_r2_status"),
+                    "test_mae": hy_m.get("test_mae"),
+                    "test_rmse": hy_m.get("test_rmse"),
+                    "test_target_std": hy_m.get("test_target_std"),
+                    "test_target_ss_tot": hy_m.get("test_target_ss_tot"),
                     "structural_risk_flag": hy_m.get("structural_risk_flag"),
                     "structural_risk_tokens": hy_m.get("structural_risk_tokens"),
                     "trust_gate_diagnostics": hy_m.get("trust_gate_diagnostics"),
