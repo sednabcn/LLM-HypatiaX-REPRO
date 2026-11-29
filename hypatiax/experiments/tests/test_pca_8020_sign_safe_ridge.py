@@ -125,3 +125,50 @@ def test_constant_test_target_keeps_finite_predictions_and_error_metrics(monkeyp
     assert result["test_mae"] == 0.5
     assert result["test_rmse"] == 0.5
     assert result["test_target_std"] == 0.0
+
+
+def test_constant_test_target_does_not_force_valid_llm_route_to_nn(monkeypatch):
+    X_train = np.linspace(0.0, 1.0, 20).reshape(-1, 1)
+    y_train = np.linspace(0.0, 1.0, 20)
+    X_test = np.linspace(2.0, 3.0, 10).reshape(-1, 1)
+    y_test = np.full(10, 3.0)
+
+    monkeypatch.setattr(
+        bench, "_generate_llm_formula",
+        lambda *a, **k: {
+            "python_code": "def formula(x):\\n    return x",
+            "llm_called": True,
+        },
+    )
+    monkeypatch.setattr(bench, "_eval_formula_r2", lambda *a, **k: (0.8, True))
+    monkeypatch.setattr(bench, "_extrapolation_probe", lambda *a, **k: {
+        "status": "ok", "delta": None, "r2_train": 0.8, "r2_edge": 0.8,
+    })
+    monkeypatch.setattr(
+        bench, "kde_ood_probability",
+        lambda xtr, xte: {"status": "ok", "p_ood_per_query": [0.0] * len(xte)},
+    )
+    monkeypatch.setattr(
+        bench, "route_decision_from_diagnostics",
+        lambda *a, **k: {"decision": "fitted_llm", "route_reason": "offline fixture"},
+    )
+    monkeypatch.setattr(
+        bench, "_execute_formula",
+        lambda code, X, **kwargs: np.full(len(X), 2.5),
+    )
+    monkeypatch.setattr(
+        bench, "_train_and_eval_nn",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("constant target must not force NN fallback")),
+    )
+
+    result = bench._hybrid_predict_and_eval(
+        "constant-target fixture", "defi",
+        X_train, y_train, X_test, y_test, ["x"], {},
+    )
+
+    assert result["decision"] == "llm"
+    assert result["route_execution_status"] == "llm_executed_metrics_undefined_constant_target"
+    assert result["test_r2_status"] == "constant_target"
+    assert np.isnan(result["test_r2"])
+    assert result["test_mae"] == 0.5
+    assert result["test_rmse"] == 0.5
