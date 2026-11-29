@@ -40,8 +40,13 @@ def _records(seed: int, *, undefined_hybrid: bool = False, wrong_protocol: bool 
                 "selection_rule": "stable ascending oriented PC1; lowest 80% train, highest 20% test",
             },
             "results": {
-                "hybrid": {"test_r2": None if undefined_hybrid and i == 4 else 0.95},
-                "neural_network": {"test_r2": 0.90},
+                "hybrid": {
+                    "test_r2": None if undefined_hybrid and i == 4 else (-2.0 if i == 0 else 0.95),
+                    "test_r2_status": (
+                        "constant_target" if undefined_hybrid and i == 4 else "defined"
+                    ),
+                },
+                "neural_network": {"test_r2": 0.90, "test_r2_status": "defined"},
             },
         })
     return rows
@@ -92,6 +97,10 @@ class TestPca8020Aggregate(unittest.TestCase):
             self.assertEqual(summary["n_undefined_hybrid_all_370"], 1)
             self.assertEqual(summary["per_seed"]["99"]["n_finite_hybrid_all_74"], 73)
             self.assertEqual(summary["per_seed"]["99"]["n_intractable_records"], 1)
+            hybrid = summary["pooled_standard_case_metrics"]["hybrid_standard"]
+            self.assertEqual(hybrid["undefined_or_nonfinite_test_r2_reasons"], {"constant_target": 1})
+            self.assertEqual(hybrid["n_negative_test_r2"], 5)
+            self.assertLess(hybrid["mean_test_r2_raw"], hybrid["mean_test_r2_clipped"])
 
     def test_allows_seed_dependent_pca_fit_diagnostics(self):
         with tempfile.TemporaryDirectory() as temp:
