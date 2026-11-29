@@ -329,6 +329,23 @@ def _signed_ridge_domain_eligible(X_train: np.ndarray, y_train: np.ndarray) -> b
     )
 
 
+def _signed_polynomial_features(X: np.ndarray) -> np.ndarray:
+    """Return raw signed features plus all degree-two monomials.
+
+    This feature map accepts negative/zero inputs and is fitted/applied without
+    consulting held-out targets. It is a separate candidate, not a replacement
+    for the existing linear signed Ridge model.
+    """
+    X = np.asarray(X, dtype=float)
+    if X.ndim != 2 or X.shape[1] == 0 or not np.isfinite(X).all():
+        raise ValueError("signed polynomial features require a finite non-empty 2D matrix")
+    columns = [X]
+    for i in range(X.shape[1]):
+        for j in range(i, X.shape[1]):
+            columns.append((X[:, i] * X[:, j]).reshape(-1, 1))
+    return np.hstack(columns)
+
+
 def _feature_augmentation_schema(X: np.ndarray) -> tuple[tuple[bool, ...], tuple[bool, ...]]:
     """Fit the optional log/sqrt feature layout from training rows only."""
     X = np.asarray(X, dtype=float)
@@ -498,6 +515,27 @@ def _train_and_eval_nn(
             except Exception:
                 signed_ridge_edge_r2 = float("nan")
 
+        # A separate sign-safe nonlinear candidate for mixed-sign inputs.
+        # alpha=1e-3 is fixed in advance; eligibility and selection use only
+        # the directional edge-validation rows inside the outer training set.
+        signed_polynomial_ridge_edge_r2 = float("nan")
+        signed_polynomial_ridge_eligible = _signed_ridge_domain_eligible(X_train, y_train)
+        if signed_polynomial_ridge_eligible:
+            try:
+                poly_X_fit = _signed_polynomial_features(X_fit)
+                poly_X_val = _signed_polynomial_features(X_val)
+                poly_scaler = StandardScaler()
+                poly_X_fit_scaled = poly_scaler.fit_transform(poly_X_fit)
+                poly_X_val_scaled = poly_scaler.transform(poly_X_val)
+                poly_probe = Ridge(alpha=1e-3)
+                poly_probe.fit(poly_X_fit_scaled, y_fit)
+                poly_edge_pred = poly_probe.predict(poly_X_val_scaled)
+                signed_polynomial_ridge_edge_r2 = float(
+                    _r2_checked(y_val, poly_edge_pred)[0]
+                )
+            except Exception:
+                signed_polynomial_ridge_edge_r2 = float("nan")
+
         if augment:
             augmentation_schema = _feature_augmentation_schema(X_fit)
             X_fit = _augment_features(X_fit, schema=augmentation_schema)
@@ -605,6 +643,10 @@ def _train_and_eval_nn(
             edge_candidates.append(("log_ridge", ridge_edge_r2))
         if signed_ridge_eligible and np.isfinite(signed_ridge_edge_r2):
             edge_candidates.append(("signed_ridge", signed_ridge_edge_r2))
+        if signed_polynomial_ridge_eligible and np.isfinite(signed_polynomial_ridge_edge_r2):
+            edge_candidates.append((
+                "signed_polynomial_ridge", signed_polynomial_ridge_edge_r2
+            ))
         best_ridge = max(edge_candidates, key=lambda item: item[1]) if edge_candidates else None
         minimum_edge_score = max(
             0.0, nn_edge_r2 if np.isfinite(nn_edge_r2) else -np.inf
@@ -626,6 +668,16 @@ def _train_and_eval_nn(
             yp_train = signed_final.predict(signed_X_train)
             yp_test = signed_final.predict(signed_X_test)
             selected_model = "signed_ridge"
+        elif use_ridge and best_ridge[0] == "signed_polynomial_ridge":
+            poly_X_train = _signed_polynomial_features(X_train)
+            poly_X_test = _signed_polynomial_features(X_test)
+            poly_final_scaler = StandardScaler()
+            poly_X_train_scaled = poly_final_scaler.fit_transform(poly_X_train)
+            poly_X_test_scaled = poly_final_scaler.transform(poly_X_test)
+            poly_final = Ridge(alpha=1e-3).fit(poly_X_train_scaled, y_train)
+            yp_train = poly_final.predict(poly_X_train_scaled)
+            yp_test = poly_final.predict(poly_X_test_scaled)
+            selected_model = "signed_polynomial_ridge"
         elif abstained:
             # No Ridge candidate beat the positive validation threshold: abstain to
             # the training-mean predictor rather than extrapolating with the MLP.
@@ -650,6 +702,8 @@ def _train_and_eval_nn(
             "ridge_eligible": ridge_eligible,
             "signed_ridge_edge_r2": signed_ridge_edge_r2,
             "signed_ridge_eligible": signed_ridge_eligible,
+            "signed_polynomial_ridge_edge_r2": signed_polynomial_ridge_edge_r2,
+            "signed_polynomial_ridge_eligible": signed_polynomial_ridge_eligible,
             "abstained": abstained,
             "selected_model": selected_model,
             "failure_reason": None if (np.isfinite(train_r2) and np.isfinite(test_r2))
@@ -1523,6 +1577,8 @@ def _hybrid_predict_and_eval(
         "ridge_edge_r2": nn_m.get("ridge_edge_r2") if "nn_m" in locals() else None,
         "signed_ridge_edge_r2": nn_m.get("signed_ridge_edge_r2") if "nn_m" in locals() else None,
         "signed_ridge_eligible": nn_m.get("signed_ridge_eligible") if "nn_m" in locals() else None,
+        "signed_polynomial_ridge_edge_r2": nn_m.get("signed_polynomial_ridge_edge_r2") if "nn_m" in locals() else None,
+        "signed_polynomial_ridge_eligible": nn_m.get("signed_polynomial_ridge_eligible") if "nn_m" in locals() else None,
         "physical_bounds_applied": nn_m.get("physical_bounds_applied") if "nn_m" in locals() else None,
         "nn_rerun_time_s": round(nn_rerun_time_s, 3),
         "llm_called": bool(llm_result.get("llm_called", False)),
@@ -1697,8 +1753,11 @@ def _get_test_cases() -> list[dict]:
 
 _DIAGNOSTIC_FIELDS = (
     "nn_selected_model", "nn_abstained", "nn_edge_r2", "ridge_edge_r2",
+    "signed_polynomial_ridge_edge_r2", "signed_polynomial_ridge_eligible",
 )
-_ALLOWED_NN_MODELS = {"nn", "log_ridge", "signed_ridge", "training_mean"}
+_ALLOWED_NN_MODELS = {
+    "nn", "log_ridge", "signed_ridge", "signed_polynomial_ridge", "training_mean"
+}
 
 
 def _is_intractable_case(test_case: dict) -> bool:
@@ -2296,6 +2355,8 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "ridge_eligible": nn_m.get("ridge_eligible"),
                     "signed_ridge_edge_r2": nn_m.get("signed_ridge_edge_r2"),
                     "signed_ridge_eligible": nn_m.get("signed_ridge_eligible"),
+                    "signed_polynomial_ridge_edge_r2": nn_m.get("signed_polynomial_ridge_edge_r2"),
+                    "signed_polynomial_ridge_eligible": nn_m.get("signed_polynomial_ridge_eligible"),
                     "nn_abstained": nn_m.get("abstained", False),
                     "nn_selected_model": nn_m.get("selected_model", "nn"),
                     "failure_reason": nn_m.get("failure_reason"),
@@ -2309,6 +2370,8 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "success": False, "time_s": 0.0, "error": str(e), "reason": "fit_or_metric_failed",
                     "nn_edge_r2": None, "ridge_edge_r2": None,
                     "ridge_eligible": None, "nn_abstained": None,
+                    "signed_polynomial_ridge_edge_r2": None,
+                    "signed_polynomial_ridge_eligible": None,
                     "nn_selected_model": None,
                 }
 
@@ -2358,6 +2421,8 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "ridge_edge_r2": hy_m.get("ridge_edge_r2"),
                     "signed_ridge_edge_r2": hy_m.get("signed_ridge_edge_r2"),
                     "signed_ridge_eligible": hy_m.get("signed_ridge_eligible"),
+                    "signed_polynomial_ridge_edge_r2": hy_m.get("signed_polynomial_ridge_edge_r2"),
+                    "signed_polynomial_ridge_eligible": hy_m.get("signed_polynomial_ridge_eligible"),
                     "physical_bounds_applied": hy_m.get("physical_bounds_applied"),
                     "llm_called":      hy_m.get("llm_called"),      # B2
                     "bypass_kind":     hy_m.get("bypass_kind"),     # B2
@@ -2411,6 +2476,8 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "blend_weights": None, "nn_abstained": None,
                     "nn_selected_model": None, "nn_edge_r2": None,
                     "ridge_edge_r2": None,
+                    "signed_polynomial_ridge_edge_r2": None,
+                    "signed_polynomial_ridge_eligible": None,
                 }
 
             # ── Augment with extrapolation gap and stability score ────────────
