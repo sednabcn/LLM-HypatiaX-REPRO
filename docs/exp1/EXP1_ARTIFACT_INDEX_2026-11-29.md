@@ -2,7 +2,7 @@
 
 Repository: `sednabcn/LLM-HypatiaX-REPRO`
 
-This index points to canonical candidate artifacts and labels their current role. It is not a claim that every artifact has complete provenance. See [master experiment manifest](./EXP1_MASTER_EXPERIMENT_MANIFEST_2026-11-29.json) and [provenance matrix](./EXP1_PROVENANCE_MATRIX_2026-11-29.md).
+This index points to canonical candidate artifacts and labels their current role. It is not a claim that every artifact has complete provenance. See [master experiment manifest](./EXP1_MASTER_EXPERIMENT_MANIFEST_2026-11-29.json), [provenance matrix](./EXP1_PROVENANCE_MATRIX_2026-11-29.md), and [paper-section map](./EXP1_PAPER_SECTION_MAP_2026-11-29.md).
 
 ## Primary collection artifacts
 
