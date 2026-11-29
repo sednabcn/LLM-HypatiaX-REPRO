@@ -89,7 +89,7 @@ This is a target design, not yet a declaration that the four cells are matched o
 
 ## 6. WP1 disposition
 
-This crosswalk establishes where the existing manuscript uses Exp1-related evidence and which paper claims the new comparison could support. It does **not** close WP1 provenance gaps or validate the paper's current numbers. Next, update the WP1 master manifest and provenance matrix with the new collections, then check each of the four DeFi cells against the protocol requirements above before WP2 analysis begins.
+This crosswalk establishes where the existing manuscript uses Exp1-related evidence and which paper claims the new comparison could support. The WP1 manifest and provenance matrix now include the runner-defined random and PCA 80/20 conditions. This does **not** close WP1 provenance gaps or validate the paper's current numbers. Before WP2 analysis, recover the PCA 80/20 outputs and run identities, verify source/config parity across the four DeFi cells, and recompute all metrics from raw case records.
 
 
 ### Runner-source clarification (2026-11-29)
