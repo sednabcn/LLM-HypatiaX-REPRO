@@ -1267,7 +1267,7 @@
       "route_execution_status": "nn_abstention_fallback_executed",
       "nn_abstained": true,
       "nn_selected_model": "signed_ridge",
-      "nn_edge_r2": -1.8983082925754826,
+      "nn_edge_r2": -1.898307172544035,
       "ridge_edge_r2": NaN,
       "blend_weights": {
         "llm": [
@@ -1639,7 +1639,7 @@
       },
       "success": false,
       "llm_train_r2": 1.0,
-      "time_s": 1.7168829441070557,
+      "time_s": 1.7071504592895508,
       "llm_code": "def formula(var_asset1, var_asset2, correlation):\n    return np.sqrt(var_asset1**2 + var_asset2**2 + 2 * correlation * var_asset1 * var_asset2)",
       "llm_called": true,
       "bypass_kind": "live",
