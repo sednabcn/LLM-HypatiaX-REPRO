@@ -340,7 +340,7 @@ Output    : /home/runner/work/_temp/exp1_8020_seed99/hypatiax_defi_benchmark_v3_
 [55/74] Black-Scholes Put Price  (HARD)
   Split → train=160, test=40
   neural_network : train=0.9962, test=0.9964
-  hybrid         : train=1.0000, test=0.9995 [ensemble]
+  hybrid         : train=0.9962, test=0.9964 [nn]
   💾 Checkpoint saved (55/74)
 
 [56/74] Component ES  (HARD)
@@ -478,14 +478,14 @@ NOTE: All percentages use FIXED denominator (standard cases only).
   medium | neural_network: median=0.9985, >0.99: 72.4%  (n=29)
   medium | hybrid        : median=0.9985, >0.99: 75.9%  (n=29)
   hard   | neural_network: median=0.9964, >0.99: 76.2%  (n=21)
-  hard   | hybrid        : median=0.9971, >0.99: 76.2%  (n=21)
+  hard   | hybrid        : median=0.9964, >0.99: 76.2%  (n=21)
 
 ── Timing summary (per-case wall time) ──────────────────────────────────
-  Neural Network: total=19.030s, mean=0.257s, median=0.317s (n=74)
-  Hybrid        : total=137.619s, mean=1.860s, median=1.560s (n=74)
-  Hybrid end-to-end components: NN=19.030s, LLM/routing/evaluation=118.589s
-  Hybrid provider request: total=111.393s, mean=1.505s, median=1.159s (n=74)
-  Hybrid LLM token usage: input=12193 (n=74), output=4395 (n=74)
+  Neural Network: total=18.802s, mean=0.254s, median=0.316s (n=74)
+  Hybrid        : total=138.328s, mean=1.869s, median=1.532s (n=74)
+  Hybrid end-to-end components: NN=18.802s, LLM/routing/evaluation=119.525s
+  Hybrid provider request: total=112.399s, mean=1.519s, median=1.129s (n=74)
+  Hybrid LLM token usage: input=12193 (n=74), output=4806 (n=74)
 
 ================================================================================
 
