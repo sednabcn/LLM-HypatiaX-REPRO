@@ -370,7 +370,6 @@ jobs:
           REPO:               ${{ github.repository }}
           REF:                ${{ github.ref_name }}
           SEEDS_IN:           ${{ github.event.inputs.seeds }}
-          GATHER_ONLY:        ${{ github.event.inputs.ablation_seeds_gather_only || 'false' }}
           N_SAMPLES:          ${{ github.event.inputs.n_samples || '200' }}
           NOISE_LEVELS:       ${{ github.event.inputs.noise_levels || '0.0,0.05,0.1,0.5,1.0' }}
           PYSR_GENERATIONS:   ${{ github.event.inputs.pysr_generations || '1000' }}
@@ -400,12 +399,6 @@ jobs:
             exit 1
           fi
           echo "seeds=${SEEDS_CSV}" >> "${GITHUB_OUTPUT}"
-
-          if [[ "${GATHER_ONLY}" == "true" ]]; then
-            echo "state=gather_only" >> "${GITHUB_OUTPUT}"
-            echo "::notice::gather_only: not dispatching; gathering seeds ${SEEDS_CSV} from branch ${REF}."
-            exit 0
-          fi
 
           RUN_IDS=()
           echo "::notice::Starting exp1_ablation_seeds: ${SEEDS[*]}"
