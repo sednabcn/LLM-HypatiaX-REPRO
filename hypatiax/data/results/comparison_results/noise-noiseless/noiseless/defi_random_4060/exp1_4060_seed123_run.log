@@ -480,11 +480,11 @@ NOTE: All percentages use FIXED denominator (standard cases only).
   hard   | hybrid        : median=0.9908, >0.99: 52.4%  (n=21)
 
 ── Timing summary (per-case wall time) ──────────────────────────────────
-  Neural Network: total=18.406s, mean=0.249s, median=0.326s (n=74)
-  Hybrid        : total=132.858s, mean=1.795s, median=1.357s (n=74)
-  Hybrid end-to-end components: NN=18.406s, LLM/routing/evaluation=114.452s
-  Hybrid provider request: total=107.617s, mean=1.454s, median=1.047s (n=74)
-  Hybrid LLM token usage: input=12193 (n=74), output=4887 (n=74)
+  Neural Network: total=30.987s, mean=0.419s, median=0.539s (n=74)
+  Hybrid        : total=161.692s, mean=2.185s, median=1.898s (n=74)
+  Hybrid end-to-end components: NN=30.987s, LLM/routing/evaluation=130.705s
+  Hybrid provider request: total=119.530s, mean=1.615s, median=1.202s (n=74)
+  Hybrid LLM token usage: input=12193 (n=74), output=4371 (n=74)
 
 ================================================================================
 
