@@ -1,0 +1,55 @@
+# Exp1 artifact index (2026-11-29)
+
+Repository: `sednabcn/LLM-HypatiaX-REPRO`
+
+This index points to canonical candidate artifacts and labels their current role. It is not a claim that every artifact has complete provenance. See [master experiment manifest](./EXP1_MASTER_EXPERIMENT_MANIFEST_2026-11-29.json) and [provenance matrix](./EXP1_PROVENANCE_MATRIX_2026-11-29.md).
+
+## Primary collection artifacts
+
+### `exp1` — historical feature-directed reference
+- `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi/exp1-provenance_case_seed_records.csv`
+- `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi/exp1-provenance_scientific_summary.json`
+- `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi/exp1-provenance_scientific_summary.md`
+- Status: exact seed-42 raw result and run linkage still to be confirmed.
+
+### `exp1_4060_seeds` — random DeFi 40/60
+- Summary: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_4060/exp1_4060_seeds_summary.json`
+- Split disclosure: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_4060/split_protocol_disclosure.json`
+- Raw JSONs: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_4060/hypatiax_defi_benchmark_v3c_4060_results{,_seed99,_seed123,_seed777,_seed2024}.json`
+- Per-seed logs: `exp1_4060_seed{42,99,123,777,2024}_run.log` in the same directory.
+- Status: 370 records across five seeds. The committed summary counts thresholded finite R², not mean R².
+
+### `exp1_pca` — historical single-artifact PCA reference
+- Summary: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/exp1_pca_summary.json`
+- Status: dated 2026-09-19, 51/74; stale and not the later five-seed PCA collection.
+
+### `exp1b_pca` — five-seed PCA DeFi
+- Summary: `hypatiax/data/results/comparison_results/noise-noiseless/15_pca/exp1b_pca_summary.json`
+- Split disclosure: `hypatiax/data/results/comparison_results/noise-noiseless/15_pca/split_protocol_disclosure.json`
+- Pooled report: `hypatiax/data/results/comparison_results/noise-noiseless/15_pca/hypatiax_defi_benchmark_pca_pooled_seed_report.json`
+- Raw JSONs: `hypatiax/data/results/comparison_results/noise-noiseless/15_pca/hypatiax_defi_benchmark_pca_results{,_seed42,_seed99,_seed123,_seed777,_seed2024}.json`
+- Status: 370 validated records, 365 finite hybrid R²; undefined constant-target outcomes remain explicit.
+
+### `exp1b` — portfolio variance pilot
+- Sweep: `hypatiax/data/results/comparison_results/noise-noiseless/15/portfolio_variance_seed_sweep.json`
+- Status: five seeds, one equation family; exploratory only.
+
+### `exp1_seeds` — unresolved label
+- No canonical exact-name artifact collection identified in the inspected tree.
+
+### `exp1_ablation_seeds` — Core-15 matched ablation
+- Gather manifest: `hypatiax/data/results/ablation/exp1_ablation_seeds/exp1_ablation_seeds_manifest.json`
+- Raw results:
+  - `hypatiax/data/results/ablation/exp1_ablation/exp1_ablation_results.json` (seed 42)
+  - `hypatiax/data/results/ablation/exp1_ablation_seed99/exp1_ablation_results.json`
+  - `hypatiax/data/results/ablation/exp1_ablation_seed123/exp1_ablation_results.json`
+  - `hypatiax/data/results/ablation/exp1_ablation_seed777/exp1_ablation_results.json`
+  - `hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_results.json`
+- Parent gather: [workflow 46172874606](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/46172874606)
+- Status: complete manifest, 5 seeds x 15 equation families x 3 arms.
+
+## Supporting provenance artifacts
+
+- Five seed manifests for `exp1-provenance`: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/provenance_shards/extracted/exp1-provenance_seed{42,99,123,777,2024}_manifest.json`
+- These tie to workflow `45696410523`, commit `270bc69cccabf01f173ff314bde15ae7aa0ad198`, and script SHA-256 `245f0f5647f9e725d8a5372b49a4dd0ca50d826dabe6dd49b02f4717c73fbdc3`.
+- Do not assign these provenance records to another collection until result-file hashes and protocol identity match.
