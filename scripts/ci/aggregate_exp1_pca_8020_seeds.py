@@ -113,6 +113,19 @@ def aggregate_artifacts(
     common_ids: set[str] | None = None
     disclosure_cases: dict[str, dict] = {}
     errors: list[str] = []
+    expected_artifact_dirs = {
+        f"results-exp1_pca_8020_seeds-shard{shard}" for shard in range(len(SEEDS))
+    }
+    actual_artifact_dirs = {
+        path.name for path in artifacts_dir.glob("results-exp1_pca_8020_seeds-shard*")
+        if path.is_dir()
+    }
+    if actual_artifact_dirs != expected_artifact_dirs:
+        errors.append(
+            "expected exactly the five seed worker artifact directories; "
+            f"missing={sorted(expected_artifact_dirs - actual_artifact_dirs)}, "
+            f"unexpected={sorted(actual_artifact_dirs - expected_artifact_dirs)}"
+        )
 
     for shard, seed in enumerate(SEEDS):
         artifact_dir = artifacts_dir / f"results-exp1_pca_8020_seeds-shard{shard}"
