@@ -1328,9 +1328,30 @@ def _hybrid_predict_and_eval(
             ).get("r2"))
             candidate["train_r2"] = train_r2
             candidate["test_r2"] = test_r2
-            valid_metrics = bool(np.isfinite(train_r2) and np.isfinite(test_r2))
+            _, test_target_status = _r2_checked(
+                np.asarray(y_test, dtype=float).reshape(-1), pred_test
+            )
+            # A constant held-out target makes R² undefined, not the
+            # predictions invalid. Keep finite predictions and their RMSE/MAE
+            # usable while preserving the explicit undefined-R² status.
+            constant_target_only = (
+                not np.isfinite(test_r2) and test_target_status == "degenerate_target"
+            )
+            valid_metrics = bool(
+                np.isfinite(train_r2) and (np.isfinite(test_r2) or constant_target_only)
+            )
+            candidate["test_r2_status"] = (
+                "constant_target" if constant_target_only
+                else "defined" if np.isfinite(test_r2)
+                else "nonfinite_metric_or_prediction"
+            )
             nn_prediction_validation.update({
-                "status": "valid_predictions_metrics_recomputed" if valid_metrics else "undefined_recomputed_metrics",
+                "status": (
+                    "valid_predictions_test_r2_undefined_constant_target"
+                    if constant_target_only else
+                    "valid_predictions_metrics_recomputed" if valid_metrics else
+                    "undefined_recomputed_metrics"
+                ),
                 "metrics_recomputed": True,
                 "recomputed_train_r2": train_r2 if np.isfinite(train_r2) else None,
                 "recomputed_test_r2": test_r2 if np.isfinite(test_r2) else None,
