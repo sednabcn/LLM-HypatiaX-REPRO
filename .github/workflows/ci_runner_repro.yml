@@ -1350,7 +1350,7 @@ jobs:
           # Core-15 has its own per-equation resumable checkpoints in isolated shard
           # directories. The planner checkpoint is not authoritative for this protocol;
           # dispatch all 15 equation IDs so the aggregate can prove full coverage.
-          if EXP in ("exp1_four_way_matched", "exp2_protocol30_random_8020", "exp2_protocol30_pca_4060", "exp2_protocol30_smoke_random_8020", "exp2_protocol30_smoke_pca_4060", "exp1_4060_seeds", "exp1_8020_seeds"):
+          if EXP in ("exp1_four_way_matched", "exp2_protocol30_random_8020", "exp2_protocol30_pca_4060", "exp2_protocol30_smoke_random_8020", "exp2_protocol30_smoke_pca_4060", "exp1_4060_seeds", "exp1_8020_seeds", "exp1_pca_8020_seeds"):
               # These protocols have no resumable per-equation checkpoint contract in this
               # workflow. Every dispatch must execute the full assigned registry exactly.
               done = set()
@@ -4382,6 +4382,85 @@ jobs:
             exit 1
           fi
 
+  exp1_pca_8020_fresh_aggregate:
+    name: "Aggregate - fresh PCA 80/20 five-seed worker run"
+    needs: [plan, worker]
+    if: ${{ always() && github.event.inputs.experiment == 'exp1_pca_8020_seeds' && github.event.inputs.aggregate_run_id == '' && github.event.inputs.dry_run != 'true' && needs.plan.result == 'success' && needs.worker.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OUT_BASE: ${{ github.workspace }}/hypatiax/data/results
+      RESULT_SUBDIR: comparison_results/noise-noiseless/noiseless/defi_pca_8020
+      PCA_ARTIFACTS_DIR: ${{ github.workspace }}/pca_8020_seed_artifacts
+
+    steps:
+      - name: Checkout latest committed worker outputs
+        uses: actions/checkout@v4.2.2
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+          ref: ${{ github.ref_name }}
+          fetch-depth: 1
+
+      - name: Download all five artifacts from this fresh workflow run
+        uses: actions/download-artifact@v4
+        with:
+          pattern: results-exp1_pca_8020_seeds-shard*
+          path: ${{ env.PCA_ARTIFACTS_DIR }}
+          merge-multiple: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+
+      - name: Validate five fresh PCA 80/20 seed artifacts and write run-pinned aggregate metadata
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/aggregate_exp1_pca_8020_seeds.py \
+            --artifacts-dir "${PCA_ARTIFACTS_DIR}" \
+            --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \
+            --run-id "${{ github.run_id }}" \
+            --source-commit "${{ github.sha }}"
+
+      - name: Upload fresh PCA 80/20 aggregate metadata
+        if: always()
+        uses: actions/upload-artifact@v4.3.6
+        with:
+          name: results-exp1_pca_8020_seeds-aggregate-run${{ github.run_id }}
+          path: |
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/exp1_pca_8020_seeds_summary_run${{ github.run_id }}.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/pca_8020_seed_aggregate_manifest_run${{ github.run_id }}.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/split_protocol_disclosure_run${{ github.run_id }}.json
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Commit and push fresh aggregate metadata only
+        if: success()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
+          git add -f \
+            "${TARGET}/exp1_pca_8020_seeds_summary_run${{ github.run_id }}.json" \
+            "${TARGET}/pca_8020_seed_aggregate_manifest_run${{ github.run_id }}.json" \
+            "${TARGET}/split_protocol_disclosure_run${{ github.run_id }}.json"
+          git commit -m "ci: aggregate fresh PCA 80/20 five-seed run ${{ github.run_id }}"
+          PUSHED=false
+          for attempt in 1 2 3 4 5; do
+            git rebase --abort 2>/dev/null || true
+            if git pull --rebase --autostash origin "${{ github.ref_name }}" && \
+               git push origin HEAD:"${{ github.ref_name }}"; then
+              PUSHED=true
+              break
+            fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((5 * attempt))
+          done
+          if [[ "${PUSHED}" != "true" ]]; then
+            echo "::error::Failed to push fresh PCA 80/20 aggregate metadata after 5 attempts."
+            exit 1
+          fi
   protocol30_aggregate:
     name: "Aggregate - manuscript Protocol-30 (five shards, registry identity gate)"
     needs: [plan, worker]
