@@ -4264,9 +4264,9 @@ jobs:
         with:
           name: results-exp1_pca_8020_seeds-aggregate-from-${{ github.event.inputs.aggregate_run_id }}
           path: |
-            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/exp1_pca_8020_seeds_summary.json
-            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/pca_8020_seed_aggregate_manifest.json
-            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/split_protocol_disclosure.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/exp1_pca_8020_seeds_summary_run${{ github.event.inputs.aggregate_run_id }}.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/pca_8020_seed_aggregate_manifest_run${{ github.event.inputs.aggregate_run_id }}.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/split_protocol_disclosure_run${{ github.event.inputs.aggregate_run_id }}.json
           if-no-files-found: error
           retention-days: 90
 
@@ -4278,9 +4278,9 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
           git add -f \
-            "${TARGET}/exp1_pca_8020_seeds_summary.json" \
-            "${TARGET}/pca_8020_seed_aggregate_manifest.json" \
-            "${TARGET}/split_protocol_disclosure.json"
+            "${TARGET}/exp1_pca_8020_seeds_summary_run${{ github.event.inputs.aggregate_run_id }}.json" \
+            "${TARGET}/pca_8020_seed_aggregate_manifest_run${{ github.event.inputs.aggregate_run_id }}.json" \
+            "${TARGET}/split_protocol_disclosure_run${{ github.event.inputs.aggregate_run_id }}.json"
           if git diff --cached --quiet; then
             echo "PCA 80/20 aggregate metadata already committed."
             exit 0
