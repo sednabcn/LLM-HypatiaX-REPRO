@@ -372,3 +372,128 @@ To complete that audit, provide or restore the exact run-pinned raw JSON artifac
 ### 12.4 Verification and scope
 
 Regression tests were added or extended for the evaluator and coverage summary. They have **not been executed in this work session**, so this is a source change awaiting test verification, not a test-passing claim. No benchmark, model training, LLM request, workflow dispatch, or merge was performed.
+
+
+---
+
+## 13. Current review of the ten supplied Exp1-related Actions runs (2026-11-29)
+
+This addendum updates the 2026-11-27 comparison report using the ten subsequently supplied workflow runs. It is the current run inventory as of 2026-11-29. Earlier sections are retained as historical analysis; where their metrics conflict with the newer run-pinned artifacts below, this section takes precedence for the named current run.
+
+### 13.1 Run inventory and what each run actually represents
+
+| Actions run | Workflow experiment ID | Result / coverage | Scientific classification |
+|---|---|---|---|
+| [46172874606](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/46172874606) (#371) | `exp1_ablation_seeds` | Success; gather manifest complete; 5 seeds × 15 Core-15 families × 3 arms = 225 records | Core-15 ablation, **not** the 74-task DeFi split comparison |
+| [46222990923](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/46222990923) (#377) | `exp1` | Success; one worker shard | Historical single-`exp1` dispatch; keep separate until exact source/output identity is linked |
+| [46223085941](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/46223085941) (#378) | `exp1b` | Success; five worker shards and portfolio-variance/audit artifacts | One-family portfolio-variance exploratory work; not a 74-task DeFi split cell |
+| [46223261806](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/46223261806) (#379) | `exp1b_seeds` | Success; four seed-keyed worker artifacts for 99, 123, 777 and 2024; per-seed v3 result files committed | Legacy multi-seed DeFi continuation; no pooled summary or demonstrated parity with v3c 40/60/80/20 |
+| [46223330999](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/46223330999) (#380) | `exp1_pca` | Success; five PCA workers; aggregate manifest validates 370 records across 42, 99, 123, 777, 2024 | Full DeFi PCA 40/60 collection; the adjacent 51/74 summary is stale and is not this run's metric summary |
+| [46223396345](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/46223396345) (#381) | `exp1b_pca` | Success; five seeds validated, 370 records, 365 finite hybrid test-R² values | DeFi PCA 40/60 collection with a current aggregate summary; see §13.3 |
+| [46223466282](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/46223466282) (#382) | `exp1_4060_seeds` | Success; five seed workers and aggregate job succeeded; 370 validated records | Random DeFi 40/60 |
+| [46267523792](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/46267523792) (#385) | `exp1_pca_seeds` | Success; four seed-keyed workers for 99, 123, 777 and 2024; artifacts uploaded and per-seed commits attempted | Follow-up PCA 40/60 seed refresh, not an independent five-seed replicate |
+| [46292067701](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/46292067701) (#387) | `exp1_pca_8020_seeds` | Success; all five seed workers succeeded and uploaded artifacts; aggregate job was skipped; no committed aggregate summary/disclosure found | PCA-directed DeFi 80/20 worker output; performance is available in worker logs, but the collection is not aggregate-validated |
+| [46293255276](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/46293255276) (#388) | `exp1_8020_seeds` | Success; all five seed workers and aggregate job succeeded; 370 records; summary committed | Random DeFi 80/20 |
+
+A green Actions conclusion is execution evidence, not a scientific-performance verdict. The table deliberately does not pool Core-15, portfolio-variance, legacy v3, PCA 40/60, and v3c random 40/60/80/20 outputs.
+
+### 13.2 Latest random 40/60 and random 80/20 worker performance
+
+The worker logs print per-seed hybrid median test R², mean test R² clipped at -10, and proportions above 0.90 and 0.99. The following table reports the arithmetic mean of those five *per-seed summaries*. It is not a pooled case-level estimate, and the clipped mean is not the raw mean R².
+
+| Protocol / run | Mean of seed medians | Mean of seed clipped means | Mean % R² > 0.90 | Mean % R² > 0.99 | Catastrophic cases (R² < -10) |
+|---|---:|---:|---:|---:|---:|
+| Random 40/60, #382 | 0.99690 | 0.82240 | 81.66% | 68.22% | 0 in worker summaries |
+| Random 80/20, #388 | 0.99898 | 0.86214 | 86.84% | 79.74% | 0 in worker summaries |
+
+Per-seed hybrid summaries:
+
+| Seed | Random 40/60 median | Random 40/60 clipped mean | Random 40/60 >0.90 / >0.99 | Random 80/20 median | Random 80/20 clipped mean | Random 80/20 >0.90 / >0.99 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 42 | 0.9978 | 0.8515 | 83.6% / 67.1% | 0.9991 | 0.8460 | 86.3% / 76.7% |
+| 99 | 0.9976 | 0.8268 | 82.2% / 69.9% | 0.9988 | 0.8547 | 84.9% / 79.5% |
+| 123 | 0.9966 | 0.8055 | 79.5% / 68.5% | 0.9988 | 0.8773 | 89.0% / 84.9% |
+| 777 | 0.9960 | 0.8676 | 86.3% / 71.2% | 0.9992 | 0.8715 | 87.7% / 78.1% |
+| 2024 | 0.9965 | 0.7606 | 76.7% / 64.4% | 0.9990 | 0.8612 | 86.3% / 79.5% |
+
+The committed random 40/60 summary reports 0/370 finite hybrid R² values at the strict threshold R² ≥ 0.999999. The random 80/20 summary reports 0/369 finite values at that threshold. These are near-perfect predictive-R² threshold counts, not symbolic-equivalence counts.
+
+**Denominator discrepancy requiring correction:** the random 40/60 worker logs each state 73 standard cases plus one intractable case (365 standard cases total), while the committed summary reports 370 finite hybrid test-R² values. The random 80/20 worker logs likewise state 73 standard plus one intractable per seed (365 standard cases), while the committed summary reports 369 finite values and its per-seed finite counts sum to 369. The threshold counts are zero either way, but the finite-case denominators are not reconciled. The log-level percentages above use the worker's reported standard-case denominator; the committed summary denominators are quoted separately and must not be silently substituted.
+
+### 13.3 Latest PCA 80/20 worker performance
+
+Run #387, `exp1_pca_8020_seeds`, executed all five seeds with the PCA-directed benchmark. The worker logs report 73 standard cases and one intractable case per seed. All five workers completed and uploaded artifacts, but the workflow's aggregate job was skipped. No committed aggregate summary or split disclosure was located. Thus these are worker-log results, not a validated pooled collection.
+
+| Seed | Hybrid median test R² | Hybrid mean test R² clipped at -10 | Hybrid >0.90 | Hybrid >0.99 | Hybrid catastrophic (R² < -10) | NN catastrophic |
+|---:|---:|---:|---:|---:|---:|---:|
+| 42 | 0.9959 | 0.1178 | 64.4% | 50.7% | 3 | 6 |
+| 99 | 0.9911 | -0.2385 | 63.0% | 49.3% | 6 | 7 |
+| 123 | 0.9777 | -0.2718 | 58.9% | 45.2% | 6 | 8 |
+| 777 | 0.9923 | 0.0318 | 64.4% | 49.3% | 4 | 5 |
+| 2024 | 0.9809 | -0.0288 | 61.6% | 46.6% | 4 | 5 |
+| **Mean / total** | **0.98758** | **-0.07790** | **62.46%** | **48.22%** | **23** | **31** |
+
+The PCA protocol is transductive PC1 ordering on raw, unstandardized feature rows: the lowest 80% of the PC1 ordering is training data and the highest 20% is test data; targets are not used to construct the split. It is a feature-space stress split, not a random 80/20 holdout. Its worker-log distribution is materially worse than the random 80/20 worker-log distribution, particularly in clipped mean and catastrophic lower-tail counts. This is a descriptive contrast only: the PCA and random runners are separate implementations, PCA requires Julia in the workflow, and the PCA run has not passed an aggregate-validation step.
+
+### 13.4 Current PCA 40/60 evidence and stale-summary warning
+
+Two supplied runs need to remain distinct:
+
+- Run #380, `exp1_pca`, produced a passed aggregate manifest for 370 records across five seeds. The colocated `exp1_pca_summary.json` remains dated 2026-09-19 and reports 51/74; it is stale and must not be attributed to run #380.
+- Run #381, `exp1b_pca`, produced a current `exp1b_pca_summary.json`: 370 validated records, 365 finite hybrid scores, and 33/365 records in the summary's pass category (9.04%). The pooled report gives a mean of per-seed mean raw hybrid R² of **0.083235** (SD across seed means **0.016246**). Five hybrid test-R² values are undefined for the constant-target Kelly case, one per seed.
+
+The #381 summary uses fields named `n_pass` and `solve_rate`; they must not be described as symbolic recovery without an independent equivalence adjudication. The earlier report's 35/365 count is not the current #381 summary; the current committed summary says 33/365. The raw mean 0.083235 is not directly comparable with the clipped random-split means in §13.2.
+
+Run #385, `exp1_pca_seeds`, subsequently reran four seed-keyed workers (99, 123, 777, 2024). Its logs explicitly say the workers rewrote their own seed-keyed result files; one worker initially logged a push failure before later verification activity. It has no aggregate-validation job. Therefore, do not treat #380 and #385 as independent replications or assume the #380 aggregate manifest describes the exact bytes of every current per-seed file. Reconcile file hashes, per-seed commit history and run identity before recomputing PCA 40/60 metrics.
+
+### 13.5 Portfolio-variance and Core-15 runs
+
+**Portfolio variance.** Run #378 (`exp1b`) completed a five-shard portfolio-variance/audit workflow. The committed `portfolio_variance_seed_sweep.json` is a five-seed, one-equation-family exploratory result. Its far-OOD R² values are:
+
+| Seed | PySR-only far-OOD R² | Hypatia far-OOD R² |
+|---:|---:|---:|
+| 42 | -21.004 | -0.023 |
+| 99 | -1.226 | -15.191 |
+| 123 | -18.651 | -18.090 |
+| 777 | -0.438 | 1.000 |
+| 2024 | -118.448 | 1.000 |
+
+Hypatia is higher in four of five seeds, but the result remains one equation family and has serious negative far-OOD scores for Hypatia in two seeds. It is not evidence of broad DeFi superiority.
+
+Run #379 (`exp1b_seeds`) is a separate legacy v3 seed-keyed workflow. Its four worker artifacts cover seeds 99, 123, 777 and 2024 and its logs show per-seed v3 result-file commits. It does not supply a pooled summary or prove parity with the v3c random 40/60 and 80/20 collections. Keep it as legacy execution evidence until its exact split, data, and metric provenance are reconstructed.
+
+**Core-15 ablation.** Run #371 (`exp1_ablation_seeds`) is complete: 15 equation families × five seeds × three arms. The committed summary is:
+
+| Measure | PySR-only | Hypatia | Hypatia-noLLM |
+|---|---:|---:|---:|
+| Evaluation successes | 75/75 | 57/75 | 61/75 |
+| Success rate | 100% | 76.0% | 81.3% |
+| Successful-case median test R² | 0.99686 | 0.99704 | 0.99724 |
+| Successful-case mean test R² | 0.98271 | 0.91490 | 0.99653 |
+| Far-OOD categorical catastrophic flags | 5 | 2 | 0 |
+
+The matched ablation does not demonstrate an incremental LLM benefit: Hypatia-noLLM has four more completed evaluations than Hypatia, and paired far-OOD comparisons were not statistically significant. Successful-case R² excludes failed evaluations. Candidate-contract eligibility is not symbolic equivalence. Core-15 remains a separate estimand from the 74-task DeFi split experiments.
+
+### 13.6 Updated interpretation of the DeFi split evidence
+
+1. **Random 80/20 has the strongest current worker-log predictive summaries** among the three newly inspected random/PCA split runs: its mean of seed medians is 0.99898 and mean of clipped seed means is 0.86214. Random 40/60 is lower on the same log-summary fields (0.99690 and 0.82240). This is descriptive, not a controlled estimate of the effect of changing only the split fraction: the 40/60 and 80/20 runners use different benchmark entry points and their code/config parity has not been established.
+2. **PCA 80/20 is a substantially harder feature-space holdout** in the available worker logs: mean seed median 0.98758, mean clipped seed mean -0.07790, and 23 hybrid catastrophic cases across the five 73-case standard denominators. Its five workers succeeded, but the absent aggregate validation prevents promotion to a completed collection.
+3. **PCA 40/60 remains metric/provenance-sensitive.** The current #381 summary has mean raw hybrid R² 0.083235 and 33/365 pass-category records; #380 has a complete record manifest but a stale adjacent summary; #385 subsequently rewrote four seed files without a new aggregate manifest. These facts must not be collapsed into one unqualified PCA 40/60 estimate.
+4. **The strict R² threshold is not symbolic recovery.** Random 40/60 and random 80/20 both report zero cases at R² ≥ 0.999999; the PCA 40/60 summary reports 33/365 in its pass category. None of those counts establish mathematical equivalence.
+5. **The legacy `exp1`, `exp1b_seeds`, Core-15, and portfolio-variance workflows are not extra cells in the 2×2 split matrix.** They need separate estimands and provenance.
+6. **No run supports a broad symbolic-recovery superiority claim.** Predictive fit, selected-predictor performance, symbolic equivalence, evaluation completion, and far-OOD behaviour remain separate endpoints.
+
+### 13.7 Required reconciliation before publication
+
+- Resolve the 365-standard-case worker logs versus the 370/369 finite-value aggregate counts for random 40/60 and random 80/20; record intractable, undefined, finite and threshold denominators separately.
+- Pin every metric row to the workflow run, attempt, commit, per-seed file SHA-256, benchmark script hash, data identity and configuration hash.
+- Recompute exact continuous metrics from the raw per-seed JSON records using one analysis implementation; do not use rounded log means as canonical pooled statistics.
+- Reconcile #380 and #385 PCA 40/60 per-seed files and regenerate a run-pinned aggregate summary without overwriting historical summaries.
+- Download/retain the five #387 PCA 80/20 worker artifacts, validate all per-seed records and split disclosures, and produce an aggregate manifest before calling the collection complete.
+- Verify code and runtime parity between random and PCA 80/20 before interpreting the difference as a split-method effect.
+- Keep the `exp_pca_8929_seeds` user-reported label unresolved until it is explicitly linked to the canonical workflow ID `exp1_pca_8020_seeds`.
+- Preserve the Core-15 and one-family portfolio-variance analyses as separate scientific studies.
+
+### 13.8 Scope and execution boundary
+
+This addendum is a read-only review of the ten supplied Actions runs, their job summaries/logs, committed summary/manifest files and the existing portfolio-variance and Core-15 artifacts. No benchmark was rerun, no provider/API request was initiated by this review, and no historical result file was overwritten. The only proposed repository change is this report update.
