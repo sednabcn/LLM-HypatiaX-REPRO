@@ -324,7 +324,7 @@ def aggregate_artifacts(
             + ", ".join(collisions)
         )
     for name, payload in outputs.items():
-        (output_dir / name).write_text(json.dumps(payload, indent=2, allow_nan=False) + "\\n", encoding="utf-8")
+        (output_dir / name).write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     return manifest
 
 
