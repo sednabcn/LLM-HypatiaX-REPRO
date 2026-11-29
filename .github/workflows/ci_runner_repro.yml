@@ -4309,8 +4309,8 @@ jobs:
             if (run.path !== ".github/workflows/ci_runner_repro.yml" ||
                 run.event !== "workflow_dispatch" ||
                 !String(run.name || "").includes("exp1_pca_8020_seeds") ||
-                run.status !== "completed" || run.conclusion !== "success") {
-              throw new Error("Source run " + runId + " is not a successful completed exp1_pca_8020_seeds dispatch");
+                run.status !== "completed") {
+              throw new Error("Source run " + runId + " is not a completed exp1_pca_8020_seeds dispatch");
             }
             core.setOutput("commit", run.head_sha);
             core.info("Recovering PCA 80/20 worker artifacts from run " + runId + ", source commit " + run.head_sha);
