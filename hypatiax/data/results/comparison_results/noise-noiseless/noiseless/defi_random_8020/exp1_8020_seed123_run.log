@@ -1,0 +1,492 @@
+🎲 SEED=123  (output tag '_seed123')
+✅ Loaded experiment_protocol_defi.py
+📁 Output dir overridden via --output-dir: /home/runner/work/_temp/exp1_8020_seed123
+
+  DEFI_SEEDS='123': will run seeds [123]
+================================================================================
+HypatiaX DeFi Extrapolation Benchmark v3.0
+================================================================================
+Cases: 74 | Fresh run
+Seed      : 123  (NN seed 2105)
+Checkpoint: /home/runner/work/_temp/exp1_8020_seed123/hypatiax_defi_benchmark_v3_checkpoint_seed123.json
+Output    : /home/runner/work/_temp/exp1_8020_seed123/hypatiax_defi_benchmark_v3_results_seed123.json
+================================================================================
+
+[01/74] Value at Risk at 95%  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9994, test=0.9994
+  hybrid         : train=0.9994, test=0.9994 [nn_abstention_fallback]
+  💾 Checkpoint saved (1/74)
+
+[02/74] Value at Risk at 99%  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9988, test=0.9983
+  hybrid         : train=0.9988, test=0.9983 [nn_abstention_fallback]
+  💾 Checkpoint saved (2/74)
+
+[03/74] Partial liquidation amount  (EASY)
+  Split → train=160, test=40
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (3/74)
+
+[04/74] Constant product formula  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9994, test=0.9998
+  hybrid         : train=0.9994, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (4/74)
+
+[05/74] Simple Staking APY  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9994, test=0.9993
+  hybrid         : train=0.9994, test=0.9993 [nn_abstention_fallback]
+  💾 Checkpoint saved (5/74)
+
+[06/74] Loan-to-Value  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9991, test=0.9983
+  hybrid         : train=1.0000, test=0.9996 [ensemble]
+  💾 Checkpoint saved (6/74)
+
+[07/74] Spot price from AMM  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9999, test=0.9999
+  hybrid         : train=0.9999, test=0.9999 [nn_abstention_fallback]
+  💾 Checkpoint saved (7/74)
+
+[08/74] LP share percentage  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9994, test=0.9995
+  hybrid         : train=0.9994, test=0.9995 [nn]
+  💾 Checkpoint saved (8/74)
+
+[09/74] Long position unrealized PnL  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9209, test=0.9441
+  hybrid         : train=1.0000, test=0.9947 [ensemble]
+  💾 Checkpoint saved (9/74)
+
+[10/74] Short position unrealized PnL  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9485, test=0.9517
+  hybrid         : train=1.0000, test=0.9989 [ensemble]
+  💾 Checkpoint saved (10/74)
+
+[11/74] Funding rate cost  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.8008, test=0.7959
+  hybrid         : train=1.0000, test=0.9996 [ensemble]
+  💾 Checkpoint saved (11/74)
+
+[12/74] Validator commission adjusted  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9932, test=0.9921
+  hybrid         : train=1.0000, test=0.9999 [ensemble]
+  💾 Checkpoint saved (12/74)
+
+[13/74] Slashing penalty  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9997, test=0.9996
+  hybrid         : train=0.9997, test=0.9996 [nn_abstention_fallback]
+  💾 Checkpoint saved (13/74)
+
+[14/74] Protocol reserve accumulation  (EASY)
+  Split → train=160, test=40
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (14/74)
+
+[15/74] Leveraged position notional  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9995, test=0.9993
+  hybrid         : train=0.9995, test=0.9993 [nn_abstention_fallback]
+  💾 Checkpoint saved (15/74)
+
+[16/74] Cross-margin available balance  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9996, test=0.9996
+  hybrid         : train=0.9996, test=0.9996 [nn_abstention_fallback]
+  💾 Checkpoint saved (16/74)
+
+[17/74] Realized PnL for long  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9793, test=0.9793
+  hybrid         : train=1.0000, test=0.9985 [ensemble]
+  💾 Checkpoint saved (17/74)
+
+[18/74] LP fee earnings  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9957, test=0.9939
+  hybrid         : train=0.9957, test=0.9939 [nn_abstention_fallback]
+  💾 Checkpoint saved (18/74)
+
+[19/74] Multi-day Value at Risk  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9998, test=0.9997
+  hybrid         : train=0.9998, test=0.9997 [nn_abstention_fallback]
+  💾 Checkpoint saved (19/74)
+
+[20/74] ES scaling for multi-day  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9997, test=0.9997
+  hybrid         : train=0.9997, test=0.9997 [nn_abstention_fallback]
+  💾 Checkpoint saved (20/74)
+
+[21/74] Annualised Portfolio tracking error  (EASY)
+  Split → train=160, test=40
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (21/74)
+
+[22/74] Incremental VaR  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.0000, test=-0.0974
+  hybrid         : train=0.0000, test=-0.0974 [nn_abstention_fallback]
+  💾 Checkpoint saved (22/74)
+
+[23/74] Reserve ratio  (EASY)
+  Split → train=160, test=40
+  neural_network : train=0.9999, test=0.9999
+  hybrid         : train=0.9999, test=0.9999 [nn_abstention_fallback]
+  💾 Checkpoint saved (23/74)
+
+[24/74] Impermanent loss breakeven fee rate  (EASY — INTRACTABLE)
+  Split → train=160, test=40
+  neural_network : train=0.7784, test=0.9976
+  hybrid         : train=0.7784, test=0.9976 [nn]
+  💾 Checkpoint saved (24/74)
+
+[25/74] Liquidation Price Long  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9915, test=0.9826
+  hybrid         : train=0.9915, test=0.9826 [nn_abstention_fallback]
+  💾 Checkpoint saved (25/74)
+
+[26/74] Liquidation Price Short  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9998, test=0.9997
+  hybrid         : train=0.9998, test=0.9997 [nn_abstention_fallback]
+  💾 Checkpoint saved (26/74)
+
+[27/74] Constant Product Price Impact  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9998, test=0.9998
+  hybrid         : train=1.0000, test=1.0000 [ensemble]
+  💾 Checkpoint saved (27/74)
+
+[28/74] Effective Leverage  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9921, test=0.9912
+  hybrid         : train=0.9921, test=0.9912 [nn]
+  💾 Checkpoint saved (28/74)
+
+[29/74] Borrowing Interest  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9929, test=0.9948
+  hybrid         : train=0.9929, test=0.9948 [nn_abstention_fallback]
+  💾 Checkpoint saved (29/74)
+
+[30/74] Compounding Staking Returns  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9981, test=0.9978
+  hybrid         : train=0.9981, test=0.9978 [nn_abstention_fallback]
+  💾 Checkpoint saved (30/74)
+
+[31/74] Portfolio Sharpe Ratio  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.0000, test=-0.1207
+  hybrid         : train=0.0000, test=-0.1207 [nn_abstention_fallback]
+  💾 Checkpoint saved (31/74)
+
+[32/74] APY calculation  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9965, test=0.9967
+  hybrid         : train=0.9965, test=0.9967 [nn_abstention_fallback]
+  💾 Checkpoint saved (32/74)
+
+[33/74] Capital efficiency  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (33/74)
+
+[34/74] AMM output amount  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (34/74)
+
+[35/74] Price slippage percentage  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9995, test=0.9997
+  hybrid         : train=0.9995, test=0.9997 [nn_abstention_fallback]
+  💾 Checkpoint saved (35/74)
+
+[36/74] Information ratio  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9458, test=0.9597
+  hybrid         : train=1.0000, test=0.9979 [ensemble]
+  💾 Checkpoint saved (36/74)
+
+[37/74] Utilization rate of DeFi  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9973, test=0.9960
+  hybrid         : train=0.9973, test=0.9960 [nn]
+  💾 Checkpoint saved (37/74)
+
+[38/74] Borrow APY from utilization  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (38/74)
+
+[39/74] Supply APY from borrow  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9997, test=0.9996
+  hybrid         : train=0.9997, test=0.9996 [nn_abstention_fallback]
+  💾 Checkpoint saved (39/74)
+
+[40/74] Health factor  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9992, test=0.9976
+  hybrid         : train=1.0000, test=0.9998 [ensemble]
+  💾 Checkpoint saved (40/74)
+
+[41/74] Impermanent loss percentage  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9734, test=0.9751
+  hybrid         : train=1.0000, test=0.9998 [ensemble]
+  💾 Checkpoint saved (41/74)
+
+[42/74] Options Delta  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9986, test=0.9986
+  hybrid         : train=0.9994, test=0.9988 [nn]
+  💾 Checkpoint saved (42/74)
+
+[43/74] Collateral ratio  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9880, test=0.9892
+  hybrid         : train=1.0000, test=0.9979 [ensemble]
+  💾 Checkpoint saved (43/74)
+
+[44/74] Funding rate cost (extended)  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.2173, test=-0.0915
+  hybrid         : train=0.2173, test=-0.0915 [nn_abstention_fallback]
+  💾 Checkpoint saved (44/74)
+
+[45/74] Staking reward for fixed lock-up  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9990, test=0.9987
+  hybrid         : train=0.9990, test=0.9987 [nn_abstention_fallback]
+  💾 Checkpoint saved (45/74)
+
+[46/74] Expected Shortfall at 95%  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9993, test=0.9989
+  hybrid         : train=0.9993, test=0.9989 [nn_abstention_fallback]
+  💾 Checkpoint saved (46/74)
+
+[47/74] Expected Shortfall at 99%  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9988, test=0.9983
+  hybrid         : train=0.9988, test=0.9983 [nn_abstention_fallback]
+  💾 Checkpoint saved (47/74)
+
+[48/74] Optimal LP Position (Kelly)  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.0000, test=-0.0419
+  hybrid         : train=0.0000, test=-0.0419 [nn_abstention_fallback]
+  💾 Checkpoint saved (48/74)
+
+[49/74] Concentrated liquidity position width  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9993, test=0.9991
+  hybrid         : train=0.9993, test=0.9991 [nn]
+  💾 Checkpoint saved (49/74)
+
+[50/74] Portfolio VaR for two correlated  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9916, test=0.9927
+  hybrid         : train=0.9916, test=0.9927 [nn_abstention_fallback]
+  💾 Checkpoint saved (50/74)
+
+[51/74] Position margin ratio  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.0000, test=-0.1534
+  hybrid         : train=0.0000, test=-0.1534 [nn_abstention_fallback]
+  💾 Checkpoint saved (51/74)
+
+[52/74] Concentrated liquidity position width (v2)  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.9966, test=0.9962
+  hybrid         : train=1.0000, test=0.9999 [ensemble]
+  💾 Checkpoint saved (52/74)
+
+[53/74] Spot price from AMM reserve  (MEDIUM)
+  Split → train=160, test=40
+  neural_network : train=0.8136, test=0.5006
+  hybrid         : train=1.0000, test=0.9930 [ensemble]
+  💾 Checkpoint saved (53/74)
+
+[54/74] Black-Scholes Call Price  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.9609, test=0.9292
+  hybrid         : train=0.9609, test=0.9292 [nn]
+  💾 Checkpoint saved (54/74)
+
+[55/74] Black-Scholes Put Price  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.9994, test=0.9978
+  hybrid         : train=0.9994, test=0.9978 [nn]
+  💾 Checkpoint saved (55/74)
+
+[56/74] Component ES  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.9879, test=0.9944
+  hybrid         : train=0.9879, test=0.9944 [nn_abstention_fallback]
+  💾 Checkpoint saved (56/74)
+
+[57/74] Gamma of option  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.9972, test=0.9937
+  hybrid         : train=0.9972, test=0.9937 [nn]
+  💾 Checkpoint saved (57/74)
+
+[58/74] Vega of option  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.9987, test=0.9979
+  hybrid         : train=0.9987, test=0.9979 [nn]
+  💾 Checkpoint saved (58/74)
+
+[59/74] Multi-Collateral LTV  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.9992, test=0.9995
+  hybrid         : train=0.9992, test=0.9995 [nn_abstention_fallback]
+  💾 Checkpoint saved (59/74)
+
+[60/74] Correlated Portfolio VaR  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.9916, test=0.9927
+  hybrid         : train=0.9916, test=0.9927 [nn_abstention_fallback]
+  💾 Checkpoint saved (60/74)
+
+[61/74] Impermanent loss in constant product  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.0000, test=-0.0089
+  hybrid         : train=0.0000, test=-0.0089 [nn_abstention_fallback]
+  💾 Checkpoint saved (61/74)
+
+[62/74] Constant product formula (multivariate)  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.9992, test=0.9993
+  hybrid         : train=0.9992, test=0.9993 [nn_abstention_fallback]
+  💾 Checkpoint saved (62/74)
+
+[63/74] Convexity Adjustment  (HARD)
+  Split → train=160, test=40
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (63/74)
+
+[64/74] Liquidation price for leveraged long  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.9904, test=0.9918
+  hybrid         : train=0.9904, test=0.9918 [nn]
+  💾 Checkpoint saved (64/74)
+
+[65/74] Liquidation price for leveraged short  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.0000, test=-0.0881
+  hybrid         : train=0.0000, test=-0.0881 [nn_abstention_fallback]
+  💾 Checkpoint saved (65/74)
+
+[66/74] Maximum safe leverage  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.9974, test=0.9979
+  hybrid         : train=0.9974, test=0.9979 [nn_abstention_fallback]
+  💾 Checkpoint saved (66/74)
+
+[67/74] Required collateral  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.0000, test=-0.1214
+  hybrid         : train=0.0000, test=-0.1214 [nn_abstention_fallback]
+  💾 Checkpoint saved (67/74)
+
+[68/74] Forward price for derivative  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.9991, test=0.9990
+  hybrid         : train=0.9991, test=0.9990 [nn_abstention_fallback]
+  💾 Checkpoint saved (68/74)
+
+[69/74] Portfolio Expected Shortfall for correlated  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.9909, test=0.9920
+  hybrid         : train=0.9909, test=0.9920 [nn_abstention_fallback]
+  💾 Checkpoint saved (69/74)
+
+[70/74] Call option intrinsic  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.8968, test=0.9135
+  hybrid         : train=1.0000, test=0.9783 [ensemble]
+  💾 Checkpoint saved (70/74)
+
+[71/74] Put-call parity  (HARD)
+  Split → train=160, test=40
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (71/74)
+
+[72/74] Simple options moneyness  (HARD)
+  Split → train=160, test=40
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (72/74)
+
+[73/74] Uniswap V3 virtual  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.9881, test=0.9969
+  hybrid         : train=0.9881, test=0.9969 [nn]
+  💾 Checkpoint saved (73/74)
+
+[74/74] Theta of option  (HARD)
+  Split → train=160, test=40
+  neural_network : train=0.9950, test=0.9956
+  hybrid         : train=0.9950, test=0.9956 [nn]
+  💾 Checkpoint saved (74/74)
+
+================================================================================
+STATISTICAL REPORT — HypatiaX DeFi Benchmark v3.0
+================================================================================
+Total cases run : 74
+  Standard      : 73  (used in aggregate, denominator = 73)
+  Intractable   : 1  (reported separately, excluded from aggregate)
+
+NOTE: All percentages use FIXED denominator (standard cases only).
+      NaN / failure counts as 0 toward the denominator.\n
+  Neural Network: median=0.9978, mean(clip-10)=0.8641, >0.9: 86.3%, >0.99: 74.0%  (catastrophic R²<-10.0: 0)
+  Hybrid: median=0.9988, mean(clip-10)=0.8773, >0.9: 89.0%, >0.99: 84.9%  (catastrophic R²<-10.0: 0)
+
+── Intractable cases (1) ─────────────────────────────────────
+  Impermanent loss breakeven fee rate         Neural Network=0.9976 | Hybrid=0.9976
+
+── By difficulty ─────────────────────────────────────────────────────────
+  easy   | neural_network: median=0.9994, >0.99: 78.3%  (n=23)
+  easy   | hybrid        : median=0.9996, >0.99: 95.7%  (n=23)
+  medium | neural_network: median=0.9967, >0.99: 69.0%  (n=29)
+  medium | hybrid        : median=0.9983, >0.99: 82.8%  (n=29)
+  hard   | neural_network: median=0.9956, >0.99: 76.2%  (n=21)
+  hard   | hybrid        : median=0.9956, >0.99: 76.2%  (n=21)
+
+── Timing summary (per-case wall time) ──────────────────────────────────
+  Neural Network: total=21.928s, mean=0.296s, median=0.355s (n=74)
+  Hybrid        : total=143.159s, mean=1.935s, median=1.610s (n=74)
+  Hybrid end-to-end components: NN=21.928s, LLM/routing/evaluation=121.231s
+  Hybrid provider request: total=112.897s, mean=1.526s, median=1.181s (n=74)
+  Hybrid LLM token usage: input=12193 (n=74), output=4318 (n=74)
+
+================================================================================
+
+✅ Final results saved → /home/runner/work/_temp/exp1_8020_seed123/hypatiax_defi_benchmark_v3_results_seed123.json
+🗑️  Checkpoint removed (run complete)
