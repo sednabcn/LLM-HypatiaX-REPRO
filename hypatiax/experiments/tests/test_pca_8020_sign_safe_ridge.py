@@ -86,3 +86,38 @@ def test_polynomial_candidate_selection_does_not_depend_on_outer_test_labels(mon
     assert first["selected_model"] == changed["selected_model"]
     assert first["signed_polynomial_ridge_edge_r2"] == changed["signed_polynomial_ridge_edge_r2"]
     assert first["signed_polynomial_ridge_edge_r2"] > 0.99
+
+
+def test_constant_test_target_keeps_finite_predictions_and_error_metrics(monkeypatch):
+    X_train = np.ones((20, 1), dtype=float)
+    y_train = np.linspace(0.0, 1.0, 20)
+    X_test = np.ones((10, 1), dtype=float)
+    y_test = np.full(10, 3.0)
+    predictions_train = np.linspace(0.1, 0.9, 20)
+    predictions_test = np.full(10, 2.5)
+
+    monkeypatch.setattr(
+        bench, "_generate_llm_formula",
+        lambda *a, **k: {"python_code": None, "llm_called": False},
+    )
+    monkeypatch.setattr(
+        bench, "_train_and_eval_nn",
+        lambda *a, **k: {
+            "train_r2": 0.9, "test_r2": float("nan"), "success": False,
+            "y_pred_train": predictions_train.copy(),
+            "y_pred_test": predictions_test.copy(),
+            "abstained": False, "selected_model": "nn",
+        },
+    )
+
+    result = bench._hybrid_predict_and_eval(
+        "constant-target fixture", "defi",
+        X_train, y_train, X_test, y_test, ["x"], {},
+    )
+
+    assert result["test_r2_status"] == "constant_target"
+    assert np.isnan(result["test_r2"])
+    assert result["success"] is False
+    assert result["test_mae"] == 0.5
+    assert result["test_rmse"] == 0.5
+    assert result["test_target_std"] == 0.0
