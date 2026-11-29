@@ -153,7 +153,7 @@ Output    : /home/runner/work/_temp/exp1_4060_seed777/hypatiax_defi_benchmark_v3
 [24/74] Impermanent loss breakeven fee rate  (EASY — INTRACTABLE)
   Split → train=80, test=120
   neural_network : train=0.6266, test=0.8580
-  hybrid         : train=1.0000, test=0.9979 [ensemble]
+  hybrid         : train=0.6266, test=0.8580 [nn]
   💾 Checkpoint saved (24/74)
 
 [25/74] Liquidation Price Long  (MEDIUM)
@@ -255,7 +255,7 @@ Output    : /home/runner/work/_temp/exp1_4060_seed777/hypatiax_defi_benchmark_v3
 [41/74] Impermanent loss percentage  (MEDIUM)
   Split → train=80, test=120
   neural_network : train=0.9489, test=0.9058
-  hybrid         : train=0.9489, test=0.9058 [nn]
+  hybrid         : train=1.0000, test=0.9997 [ensemble]
   💾 Checkpoint saved (41/74)
 
 [42/74] Options Delta  (MEDIUM)
@@ -350,8 +350,8 @@ Output    : /home/runner/work/_temp/exp1_4060_seed777/hypatiax_defi_benchmark_v3
 
 [57/74] Gamma of option  (HARD)
   Split → train=80, test=120
-  neural_network : train=0.9972, test=0.9932
-  hybrid         : train=0.9972, test=0.9932 [nn]
+  neural_network : train=0.9973, test=0.9933
+  hybrid         : train=0.9973, test=0.9933 [nn]
   💾 Checkpoint saved (57/74)
 
 [58/74] Vega of option  (HARD)
@@ -466,25 +466,25 @@ Total cases run : 74
 NOTE: All percentages use FIXED denominator (standard cases only).
       NaN / failure counts as 0 toward the denominator.\n
   Neural Network: median=0.9946, mean(clip-10)=0.8496, >0.9: 78.1%, >0.99: 60.3%  (catastrophic R²<-10.0: 0)
-  Hybrid: median=0.9958, mean(clip-10)=0.8663, >0.9: 86.3%, >0.99: 69.9%  (catastrophic R²<-10.0: 0)
+  Hybrid: median=0.9960, mean(clip-10)=0.8676, >0.9: 86.3%, >0.99: 71.2%  (catastrophic R²<-10.0: 0)
 
 ── Intractable cases (1) ─────────────────────────────────────
-  Impermanent loss breakeven fee rate         Neural Network=0.8580 | Hybrid=0.9979
+  Impermanent loss breakeven fee rate         Neural Network=0.8580 | Hybrid=0.8580
 
 ── By difficulty ─────────────────────────────────────────────────────────
   easy   | neural_network: median=0.9973, >0.99: 73.9%  (n=23)
   easy   | hybrid        : median=0.9974, >0.99: 91.3%  (n=23)
   medium | neural_network: median=0.9945, >0.99: 55.2%  (n=29)
-  medium | hybrid        : median=0.9958, >0.99: 62.1%  (n=29)
+  medium | hybrid        : median=0.9958, >0.99: 65.5%  (n=29)
   hard   | neural_network: median=0.9904, >0.99: 52.4%  (n=21)
   hard   | hybrid        : median=0.9913, >0.99: 57.1%  (n=21)
 
 ── Timing summary (per-case wall time) ──────────────────────────────────
-  Neural Network: total=26.627s, mean=0.360s, median=0.476s (n=74)
-  Hybrid        : total=133.955s, mean=1.810s, median=1.525s (n=74)
-  Hybrid end-to-end components: NN=26.627s, LLM/routing/evaluation=107.329s
-  Hybrid provider request: total=97.046s, mean=1.311s, median=1.029s (n=74)
-  Hybrid LLM token usage: input=12193 (n=74), output=4407 (n=74)
+  Neural Network: total=20.681s, mean=0.279s, median=0.369s (n=74)
+  Hybrid        : total=146.572s, mean=1.981s, median=1.694s (n=74)
+  Hybrid end-to-end components: NN=20.681s, LLM/routing/evaluation=125.892s
+  Hybrid provider request: total=117.953s, mean=1.594s, median=1.185s (n=74)
+  Hybrid LLM token usage: input=12193 (n=74), output=4636 (n=74)
 
 ================================================================================
 
