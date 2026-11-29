@@ -62,7 +62,7 @@ class TestPca8020Aggregate(unittest.TestCase):
             manifest = MODULE.aggregate_artifacts(
                 artifacts, output, run_id="46292067701", source_commit="abc123"
             )
-            summary = json.loads((output / "exp1_pca_8020_seeds_summary.json").read_text())
+            summary = json.loads((output / "exp1_pca_8020_seeds_summary_run46292067701.json").read_text())
             self.assertEqual(manifest["validated_seeds"], [42, 99, 123, 777, 2024])
             self.assertEqual(manifest["validated_case_records"], 370)
             self.assertEqual(summary["standard_case_records"], 365)
@@ -77,7 +77,7 @@ class TestPca8020Aggregate(unittest.TestCase):
             MODULE.aggregate_artifacts(
                 artifacts, output, run_id="46292067701", source_commit="abc123"
             )
-            summary = json.loads((output / "exp1_pca_8020_seeds_summary.json").read_text())
+            summary = json.loads((output / "exp1_pca_8020_seeds_summary_run46292067701.json").read_text())
             self.assertEqual(summary["n_finite_hybrid_all_370"], 369)
             self.assertEqual(summary["n_undefined_hybrid_all_370"], 1)
             self.assertEqual(summary["per_seed"]["99"]["n_finite_hybrid_all_74"], 73)
@@ -90,8 +90,8 @@ class TestPca8020Aggregate(unittest.TestCase):
                 MODULE.aggregate_artifacts(
                     artifacts, output, run_id="46292067701", source_commit="abc123"
                 )
-            self.assertFalse((output / "exp1_pca_8020_seeds_summary.json").exists())
-            self.assertFalse((output / "pca_8020_seed_aggregate_manifest.json").exists())
+            self.assertFalse((output / "exp1_pca_8020_seeds_summary_run46292067701.json").exists())
+            self.assertFalse((output / "pca_8020_seed_aggregate_manifest_run46292067701.json").exists())
 
     def test_rejects_artifact_that_differs_from_committed_seed_file(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -102,7 +102,7 @@ class TestPca8020Aggregate(unittest.TestCase):
                 MODULE.aggregate_artifacts(
                     artifacts, output, run_id="46292067701", source_commit="abc123"
                 )
-            self.assertFalse((output / "exp1_pca_8020_seeds_summary.json").exists())
+            self.assertFalse((output / "exp1_pca_8020_seeds_summary_run46292067701.json").exists())
 
 
 if __name__ == "__main__":
