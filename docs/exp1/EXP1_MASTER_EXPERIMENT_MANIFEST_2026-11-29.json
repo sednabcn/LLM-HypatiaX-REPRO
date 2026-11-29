@@ -14,7 +14,9 @@
       "id": "exp1",
       "classification": "historical",
       "scope": "Full DeFi benchmark; feature-directed 40/60; seed-42 reference per audit",
-      "seeds": [42],
+      "seeds": [
+        42
+      ],
       "split_protocol": "feature_directed_40_60",
       "train_fraction": 0.4,
       "test_fraction": 0.6,
@@ -31,13 +33,23 @@
         "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi/exp1-provenance_scientific_summary.md"
       ],
       "status_note": "The audit identifies a pinned seed-42 artifact. The separate exp1-provenance workflow manifests are indexed separately and are not assumed to identify this feature-directed artifact without a record-level linkage check.",
-      "open_gaps": ["Confirm exact raw result path and seed-42 run ID", "Link source revision and script hash to this exact artifact", "Record data/config hashes"]
+      "open_gaps": [
+        "Confirm exact raw result path and seed-42 run ID",
+        "Link source revision and script hash to this exact artifact",
+        "Record data/config hashes"
+      ]
     },
     {
       "id": "exp1_4060_seeds",
       "classification": "descriptive",
       "scope": "Full DeFi benchmark; seeded random 40/60",
-      "seeds": [42, 99, 123, 777, 2024],
+      "seeds": [
+        42,
+        99,
+        123,
+        777,
+        2024
+      ],
       "split_protocol": "random_40_60",
       "train_fraction": 0.4,
       "test_fraction": 0.6,
@@ -67,13 +79,96 @@
       "summary_metric_count": 0,
       "summary_metric_denominator": 370,
       "status_note": "The committed summary is a threshold-count summary, not a mean-R2 summary. Previously cited approximate per-seed mean R2 values reconstructed from rounded logs are not canonical raw-data statistics and must be recomputed.",
-      "open_gaps": ["Recover exact workflow/run IDs", "Recover source revision and script SHA-256", "Record dataset/config hashes", "Recompute continuous metrics from raw records"]
+      "open_gaps": [
+        "Recover exact workflow/run IDs",
+        "Recover source revision and script SHA-256",
+        "Record dataset/config hashes",
+        "Recompute continuous metrics from raw records"
+      ]
+    },
+    {
+      "id": "exp1_8020_seeds",
+      "classification": "descriptive",
+      "scope": "Full DeFi benchmark; seeded random 80/20 outer split; v3c native protocol",
+      "seeds": [
+        42,
+        99,
+        123,
+        777,
+        2024
+      ],
+      "split_protocol": "random_80_20",
+      "train_fraction": 0.8,
+      "test_fraction": 0.2,
+      "case_count_per_seed": 74,
+      "total_case_records": 370,
+      "workflow_run_id": null,
+      "source_revision": null,
+      "benchmark_script": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
+      "benchmark_script_git_blob_sha": "93f1062768f93b8c00f881304daa0ddfce90c660",
+      "benchmark_script_sha256": null,
+      "runner_script": "scripts/ci/run_exp1_8020_seeds.sh",
+      "runner_script_git_blob_sha": "eb63762532318ddddfa77b1c1eba5b521d7ed242",
+      "validator_script": "scripts/ci/exp1_8020_seed_outputs.py",
+      "validator_script_git_blob_sha": null,
+      "workflow_path": ".github/workflows/ci_runner_repro.yml",
+      "workflow_git_blob_sha": "379cca7a7c62b40e889193c3b58173238a176779",
+      "run_all_path": "run_all.sh",
+      "run_all_git_blob_sha": "dad3fd2de429113b5e8a32492f62194380f2a763",
+      "data_version": null,
+      "configuration": {
+        "runner_modes": [
+          "run_all.sh --step exp1_8020_seeds sequential helper",
+          "ci_runner_repro.yml dedicated five-seed matrix"
+        ],
+        "split_level": "outer_loop",
+        "random_state_policy": "one benchmark seed per isolated run; seed passed through PYSR_SEED, EXPERIMENT_SEED, NN_SEED and DEFI_SEEDS",
+        "per_seed_scratch": true,
+        "force_fresh": true,
+        "numerical_only_environment": true,
+        "needs_julia": false,
+        "clean_run_flags": {
+          "HYPATIAX_DISABLE_HARDCODED": "1",
+          "HYPATIAX_DISABLE_PROMPT_HINTS": "1",
+          "HYPATIAX_STRICT": "1",
+          "HYPATIAX_R2_SIGN_FLIP": "0"
+        },
+        "common_workflow_env": {
+          "HYPATIAX_HOLDOUT": "1",
+          "PYSR_GENERATIONS": "1000",
+          "PYSR_POPULATIONS": "30",
+          "LLM_METHOD_TIMEOUT": "120"
+        },
+        "note": "NUMERICAL_ONLY=true is passed by the helper; no Python-side reader was identified in repository code search, so its effective behavior is not established here."
+      },
+      "primary_artifacts": [
+        "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/exp1_8020_seeds_summary.json",
+        "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/split_protocol_disclosure.json",
+        "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/hypatiax_defi_benchmark_v3c_8020_results.json",
+        "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/hypatiax_defi_benchmark_v3c_8020_results_seed99.json",
+        "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/hypatiax_defi_benchmark_v3c_8020_results_seed123.json",
+        "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/hypatiax_defi_benchmark_v3c_8020_results_seed777.json",
+        "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/hypatiax_defi_benchmark_v3c_8020_results_seed2024.json"
+      ],
+      "summary_timestamp": "2026-11-29T18:14:59.164629+00:00",
+      "summary_metric": "finite hybrid held-out R2 >= 0.999999 (predictive-fit threshold; not symbolic equivalence)",
+      "summary_metric_count": 0,
+      "summary_metric_denominator": 369,
+      "status_note": "Committed summary and disclosure establish five seeds, 370 validated records, 369 finite hybrid test R2 values and zero near-perfect threshold passes. The helper runs seeds in isolated scratch directories and validates before copying. Exact workflow run ID, source revision and SHA-256 code/config/data identities remain unresolved.",
+      "open_gaps": [
+        "Recover workflow run ID/attempt and source revision for the producing run",
+        "Record SHA-256 of benchmark script, protocol/config and dataset inputs at run time",
+        "Verify NUMERICAL_ONLY flag semantics or remove the unused flag",
+        "Recompute continuous metrics and matched case-level comparison from raw records"
+      ]
     },
     {
       "id": "exp1_pca",
       "classification": "historical",
       "scope": "Full DeFi benchmark; PCA-directed 40/60; single artifact summary",
-      "seeds": [42],
+      "seeds": [
+        42
+      ],
       "split_protocol": "pca_40_60",
       "train_fraction": 0.4,
       "test_fraction": 0.6,
@@ -89,13 +184,22 @@
       "summary_timestamp": "2026-09-19T13:39:15.139928+00:00",
       "summary_result": "51/74 pass",
       "status_note": "Stale adjacent summary; not the five-seed PCA collection and not to be substituted for it.",
-      "open_gaps": ["Locate raw source file and exact run metadata", "Determine whether any later replacement exists for this exact exp1_pca collection"]
+      "open_gaps": [
+        "Locate raw source file and exact run metadata",
+        "Determine whether any later replacement exists for this exact exp1_pca collection"
+      ]
     },
     {
       "id": "exp1b_pca",
       "classification": "descriptive",
       "scope": "Full DeFi benchmark; PCA-directed 40/60; five-seed sweep",
-      "seeds": [42, 99, 123, 777, 2024],
+      "seeds": [
+        42,
+        99,
+        123,
+        777,
+        2024
+      ],
       "split_protocol": "pca_40_60",
       "train_fraction": 0.4,
       "test_fraction": 0.6,
@@ -107,7 +211,11 @@
       "benchmark_script": "hypatiax_defi_benchmark_pca.py",
       "benchmark_script_sha256": null,
       "data_version": null,
-      "configuration": {"split_level": "outer_loop", "force_fresh": true, "random_split_used": false},
+      "configuration": {
+        "split_level": "outer_loop",
+        "force_fresh": true,
+        "random_split_used": false
+      },
       "primary_artifacts": [
         "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/exp1b_pca_summary.json",
         "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/split_protocol_disclosure.json",
@@ -121,13 +229,95 @@
       ],
       "summary_timestamp": "2026-11-27T19:20:06.194390+00:00",
       "status_note": "Five-seed collection distinct from exp1_pca. Summary records 370 validated records and 365 finite hybrid scores; one constant-target hybrid metric is undefined per seed.",
-      "open_gaps": ["Recover exact workflow/run IDs", "Recover source revision and script SHA-256", "Record dataset/config hashes", "Regenerate the adjacent exp1_pca stale summary only if needed, without overwriting it"]
+      "open_gaps": [
+        "Recover exact workflow/run IDs",
+        "Recover source revision and script SHA-256",
+        "Record dataset/config hashes",
+        "Regenerate the adjacent exp1_pca stale summary only if needed, without overwriting it"
+      ]
+    },
+    {
+      "id": "exp1_pca_8020_seeds",
+      "user_reported_label": "exp_pca_8929_seeds",
+      "reported_label_identity_confirmed": false,
+      "classification": "runner_defined_artifact_not_yet_verified",
+      "scope": "Full DeFi benchmark; PCA-directed 80/20 outer split; v3c-aligned PCA runner",
+      "seeds": [
+        42,
+        99,
+        123,
+        777,
+        2024
+      ],
+      "split_protocol": "pca_80_20_pc1",
+      "train_fraction": 0.8,
+      "test_fraction": 0.2,
+      "case_count_per_seed": 74,
+      "total_case_records": null,
+      "workflow_run_id": null,
+      "source_revision": null,
+      "benchmark_script": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca_8020.py",
+      "benchmark_script_git_blob_sha": "1e8dbb55933973c7380b4572ce327767ba12ced8",
+      "benchmark_script_sha256": null,
+      "workflow_experiment_id": "exp1_pca_8020_seeds",
+      "workflow_worker_alias": "exp1_pca_seeds",
+      "workflow_path": ".github/workflows/ci_runner_repro.yml",
+      "workflow_git_blob_sha": "379cca7a7c62b40e889193c3b58173238a176779",
+      "run_all_step_present": false,
+      "needs_julia": true,
+      "data_version": null,
+      "configuration": {
+        "split_level": "outer_loop",
+        "split_method": "PCA(n_components=1) on raw, unstandardized feature rows; stable-sort by oriented PC1; lowest 80% train and highest 20% test",
+        "split_is_transductive": true,
+        "targets_used_for_split": false,
+        "feature_scaling": "none",
+        "models_receive_original_features": true,
+        "random_state_policy": "one benchmark seed per worker; seed resolved from PYSR_SEED then EXPERIMENT_SEED then NN_SEED",
+        "runner_mode": "manual workflow_dispatch experiment; uses generic exp1_pca_seeds planner/worker path with one worker per seed",
+        "force_fresh": true,
+        "numerical_only_environment": true,
+        "needs_julia": true,
+        "clean_run_flags": {
+          "HYPATIAX_DISABLE_HARDCODED": "1",
+          "HYPATIAX_DISABLE_PROMPT_HINTS": "1",
+          "HYPATIAX_STRICT": "1",
+          "HYPATIAX_R2_SIGN_FLIP": "0"
+        },
+        "common_workflow_env": {
+          "HYPATIAX_HOLDOUT": "1",
+          "PYSR_GENERATIONS": "1000",
+          "PYSR_POPULATIONS": "30",
+          "LLM_METHOD_TIMEOUT": "120"
+        },
+        "note": "Workflow sets NUMERICAL_ONLY=true and installs Julia/PySR (NEEDS_JULIA=true). The benchmark is a separate implementation file described as v3c-aligned; exact code/config parity with random v3c must be checked before causal split comparisons."
+      },
+      "output_directory": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020",
+      "expected_output_patterns": [
+        "hypatiax_defi_benchmark_pca_8020_results.json (seed 42)",
+        "hypatiax_defi_benchmark_pca_8020_results_seed<N>.json (other seeds)",
+        "split_protocol_disclosure.json"
+      ],
+      "primary_artifacts": [],
+      "status_note": "The workflow and benchmark source define the protocol and expected output location, but no committed summary, disclosure or per-seed result files were found in the default-branch search. Treat this as runner-defined, not as a verified completed collection. The workflow's canonical experiment ID is exp1_pca_8020_seeds; the reported label exp_pca_8929_seeds is not found in code and is not yet confirmed as an alias.",
+      "open_gaps": [
+        "Confirm whether exp_pca_8929_seeds is a user-facing alias for exp1_pca_8020_seeds or a separate collection",
+        "Locate committed or archived per-seed outputs, summary and split disclosure",
+        "Recover workflow run ID/attempt, source revision and run-time script/config/data hashes",
+        "Compare PCA runner code and runtime settings against the random 80/20 runner and the PCA 40/60 reference"
+      ]
     },
     {
       "id": "exp1b",
       "classification": "exploratory",
       "scope": "Portfolio variance task; five-seed sweep; one equation family",
-      "seeds": [42, 99, 123, 777, 2024],
+      "seeds": [
+        42,
+        99,
+        123,
+        777,
+        2024
+      ],
       "split_protocol": null,
       "workflow_run_id": null,
       "source_revision": null,
@@ -138,12 +328,16 @@
         "hypatiax/data/results/comparison_results/noise-noiseless/15/portfolio_variance_seed_sweep.json"
       ],
       "status_note": "One-family exploratory pilot. Artifact values are present, but this inventory does not yet establish a single canonical workflow/source/config linkage for the sweep.",
-      "open_gaps": ["Confirm run IDs and artifact lineage", "Record equation specification, split definitions, data/config hashes and budgets", "Preserve as exploratory; do not infer domain generality"]
+      "open_gaps": [
+        "Confirm run IDs and artifact lineage",
+        "Record equation specification, split definitions, data/config hashes and budgets",
+        "Preserve as exploratory; do not infer domain generality"
+      ]
     },
     {
       "id": "exp1_seeds",
-      "classification": "unresolved",
-      "scope": "No canonical collection identified under this exact name",
+      "classification": "retired_removed_by_user",
+      "scope": "Retired collection label; user reports exp1_seeds was removed",
       "seeds": null,
       "split_protocol": null,
       "workflow_run_id": null,
@@ -152,14 +346,22 @@
       "benchmark_script_sha256": null,
       "data_version": null,
       "primary_artifacts": [],
-      "status_note": "No canonical artifact collection found in the inspected repository inventory under the exact collection name.",
-      "open_gaps": ["Resolve exact run, manifest and output path, or retain explicit unavailable status"]
+      "status_note": "User reports this collection was removed. Retain this historical inventory entry for traceability; do not treat it as an active experiment or infer that any replacement collection is identical.",
+      "open_gaps": [
+        "If historical provenance is needed, identify the removed label's former path/commit from history; do not recreate or overwrite it."
+      ]
     },
     {
       "id": "exp1_ablation_seeds",
       "classification": "descriptive",
       "scope": "Core-15; 15 equation families x five seeds x three arms",
-      "seeds": [42, 99, 123, 777, 2024],
+      "seeds": [
+        42,
+        99,
+        123,
+        777,
+        2024
+      ],
       "split_protocol": null,
       "workflow_run_id": "46172874606",
       "source_revision": "a0a437d7708bbcb61cfbafb8bc772bebc72b74c9",
@@ -172,7 +374,11 @@
         "populations": 30,
         "niterations": 1000,
         "model": "claude-sonnet-4-6",
-        "arms": ["pysr_only", "hypatia", "hypatia_nollm"],
+        "arms": [
+          "pysr_only",
+          "hypatia",
+          "hypatia_nollm"
+        ],
         "equation_families": 15,
         "clean_worktree": true
       },
@@ -195,7 +401,11 @@
       "manifest_all_complete": true,
       "manifest_cross_seed_problems": [],
       "status_note": "Manifest gate passed. Candidate-contract eligibility is not symbolic equivalence. Successful-case R2 excludes failed evaluations.",
-      "open_gaps": ["Link exact benchmark script path from provenance maps", "Record dataset/config hashes if available", "Complete record-level symbolic adjudication"]
+      "open_gaps": [
+        "Link exact benchmark script path from provenance maps",
+        "Record dataset/config hashes if available",
+        "Complete record-level symbolic adjudication"
+      ]
     }
   ],
   "separate_provenance_collections": [
@@ -207,7 +417,13 @@
       "script_sha256": "245f0f5647f9e725d8a5372b49a4dd0ca50d826dabe6dd49b02f4717c73fbdc3",
       "protocol_config_sha256": "f69d2a8f3b31a64ec3ffa702a35c91599fe5a4eb52d1e4355398a0aaa56edb0d",
       "repro_config_sha256": "79a855260e7b7a4452cb0f6c3022de5cc45d01b92d2048b738ede3ba79153a2e",
-      "seeds": [42, 99, 123, 777, 2024],
+      "seeds": [
+        42,
+        99,
+        123,
+        777,
+        2024
+      ],
       "case_count_per_seed": 74,
       "status": "passed",
       "status_note": "Indexed as its own provenance collection; do not silently equate it with random_4060 or exp1b_pca."
