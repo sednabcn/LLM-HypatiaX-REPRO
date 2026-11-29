@@ -240,7 +240,7 @@
       "id": "exp1_pca_8020_seeds",
       "user_reported_label": "exp_pca_8929_seeds",
       "reported_label_identity_confirmed": false,
-      "classification": "runner_defined_artifact_not_yet_verified",
+      "classification": "per_seed_artifacts_verified_aggregate_pending",
       "scope": "Full DeFi benchmark; PCA-directed 80/20 outer split; v3c-aligned PCA runner",
       "seeds": [
         42,
@@ -253,9 +253,9 @@
       "train_fraction": 0.8,
       "test_fraction": 0.2,
       "case_count_per_seed": 74,
-      "total_case_records": null,
-      "workflow_run_id": null,
-      "source_revision": null,
+      "total_case_records": 370,
+      "workflow_run_id": "46292067701",
+      "source_revision": "19cc7e24d4f0eef17927a8a9ee17dba20b8f321e",
       "benchmark_script": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca_8020.py",
       "benchmark_script_git_blob_sha": "1e8dbb55933973c7380b4572ce327767ba12ced8",
       "benchmark_script_sha256": null,
@@ -294,18 +294,45 @@
       },
       "output_directory": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020",
       "expected_output_patterns": [
-        "hypatiax_defi_benchmark_pca_8020_results.json (seed 42)",
-        "hypatiax_defi_benchmark_pca_8020_results_seed<N>.json (other seeds)",
-        "split_protocol_disclosure.json"
+        "hypatiax_defi_benchmark_pca_8020_results_seed42.json",
+        "hypatiax_defi_benchmark_pca_8020_results_seed99.json",
+        "hypatiax_defi_benchmark_pca_8020_results_seed123.json",
+        "hypatiax_defi_benchmark_pca_8020_results_seed777.json",
+        "hypatiax_defi_benchmark_pca_8020_results_seed2024.json",
+        "exp1_pca_8020_seeds_summary.json (pending aggregate-only recovery)",
+        "pca_8020_seed_aggregate_manifest.json (pending aggregate-only recovery)",
+        "split_protocol_disclosure.json (pending aggregate-only recovery)"
       ],
-      "primary_artifacts": [],
-      "status_note": "The workflow and benchmark source define the protocol and expected output location, but no committed summary, disclosure or per-seed result files were found in the default-branch search. Treat this as runner-defined, not as a verified completed collection. The workflow's canonical experiment ID is exp1_pca_8020_seeds; the reported label exp_pca_8929_seeds is not found in code and is not yet confirmed as an alias.",
+      "primary_artifacts": [
+        "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020/hypatiax_defi_benchmark_pca_8020_results_seed42.json",
+        "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020/hypatiax_defi_benchmark_pca_8020_results_seed99.json",
+        "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020/hypatiax_defi_benchmark_pca_8020_results_seed123.json",
+        "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020/hypatiax_defi_benchmark_pca_8020_results_seed777.json",
+        "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020/hypatiax_defi_benchmark_pca_8020_results_seed2024.json"
+      ],
+      "status_note": "Run #387 (46292067701, attempt 1; source revision 19cc7e24d4f0eef17927a8a9ee17dba20b8f321e) completed all five worker shards. All five shard artifacts remain retained and all five per-seed result files are committed and blob-identified in the canonical output directory. The aggregate job was skipped because the workflow condition only handles experiment=exp1_pca, not exp1_pca_8020_seeds. The per-case record name/test_fraction/train-test sizes encode PCA 80/20, but a legacy nested split_protocol field inherits the shared utility's pca_40_60_pc1 label; aggregation must flag this metadata inconsistency. Aggregate manifest, summary and disclosure are pending; do not call this a validated aggregate yet.",
       "open_gaps": [
         "Confirm whether exp_pca_8929_seeds is a user-facing alias for exp1_pca_8020_seeds or a separate collection",
-        "Locate committed or archived per-seed outputs, summary and split disclosure",
-        "Recover workflow run ID/attempt, source revision and run-time script/config/data hashes",
-        "Compare PCA runner code and runtime settings against the random 80/20 runner and the PCA 40/60 reference"
-      ]
+        "Run the new aggregate-only recovery against run 46292067701 artifacts and verify artifact bytes match the committed five per-seed files",
+        "Record run-time benchmark script SHA-256, configuration hash, data identity/hash and package/runtime versions",
+        "Resolve the stale nested split_protocol=pca_40_60_pc1 label in the shared PCA utility/source metadata without rewriting historical result files",
+        "Compare PCA 80/20 benchmark implementation and runtime settings against random v3c 80/20 before causal split-method claims"
+      ],
+      "workflow_run_attempt": 1,
+      "worker_artifact_names": [
+        "results-exp1_pca_8020_seeds-shard0",
+        "results-exp1_pca_8020_seeds-shard1",
+        "results-exp1_pca_8020_seeds-shard2",
+        "results-exp1_pca_8020_seeds-shard3",
+        "results-exp1_pca_8020_seeds-shard4"
+      ],
+      "per_seed_file_git_blob_shas": {
+        "42": "457da46f370627901e0aa813ea26f62e2144545e",
+        "99": "f95ae44cd844e95f5bca6a1df96219bf5ecfbd39",
+        "123": "d7f2e4c69cff64c518739fdd75b2c78e8faa44f7",
+        "777": "dd82841070b1ba515dedcefb7cb128b1627601d1",
+        "2024": "7fe749d81aeda412b17abdee3fb1b80e43fd95a3"
+      }
     },
     {
       "id": "exp1b",
