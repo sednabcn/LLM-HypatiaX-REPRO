@@ -22,6 +22,8 @@ def _records(seed: int, *, undefined_hybrid: bool = False, wrong_protocol: bool 
             "extrapolation_intractable": i == 73,
             "split_protocol": {
                 "name": "wrong_protocol" if wrong_protocol else "pca_80_20_pc1",
+                "split_protocol": "pca_40_60_pc1",
+                "random_state": seed,
                 "train_fraction": 0.8,
                 "test_fraction": 0.2,
                 "train_size": 160,
@@ -67,6 +69,7 @@ class TestPca8020Aggregate(unittest.TestCase):
             self.assertEqual(summary["intractable_case_records"], 5)
             self.assertEqual(summary["n_finite_hybrid_all_370"], 370)
             self.assertEqual(summary["pooled_standard_case_metrics"]["hybrid_standard"]["n_finite_test_r2"], 365)
+            self.assertEqual(len(summary["metadata_warnings"]), 1)
 
     def test_undefined_metric_is_not_confused_with_intractable_case(self):
         with tempfile.TemporaryDirectory() as temp:
