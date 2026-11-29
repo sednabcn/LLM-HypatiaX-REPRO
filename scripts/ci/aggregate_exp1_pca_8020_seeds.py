@@ -152,12 +152,25 @@ def aggregate_artifacts(
 
             standard = [row for row in rows if row.get("extrapolation_intractable") is False]
             intractable_row = intractable[0]
+            committed_matches = [output_dir / name for name in result_names(seed) if (output_dir / name).is_file()]
+            if len(committed_matches) != 1:
+                raise ValueError(
+                    f"expected exactly one committed per-seed file in {output_dir}; "
+                    f"found {len(committed_matches)}"
+                )
+            committed_path = committed_matches[0]
+            if committed_path.read_bytes() != raw:
+                raise ValueError(
+                    f"artifact bytes do not match committed result {committed_path.name}; "
+                    "refusing to aggregate a mixed-run collection"
+                )
             seed_entry = {
                 "seed": seed,
                 "shard": shard,
                 "artifact": f"results-exp1_pca_8020_seeds-shard{shard}",
                 "artifact_result_path": str(result_path.relative_to(artifacts_dir)),
                 "result_file": result_path.name,
+                "committed_result_file": committed_path.name,
                 "sha256": hashlib.sha256(raw).hexdigest(),
                 "n_records": len(rows),
                 "n_standard_records": len(standard),
