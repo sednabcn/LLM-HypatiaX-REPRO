@@ -1,0 +1,21 @@
+{
+  "experiment_id": "exp1_8020_seeds",
+  "split_protocol": "random_80_20",
+  "split_function": "hypatiax_defi_benchmark_v3c.py native random 80/20 split",
+  "split_level": "outer_loop",
+  "train_size": 0.8,
+  "test_size": 0.2,
+  "random_split_used": true,
+  "random_state_policy": "seeded random split owned by hypatiax_defi_benchmark_v3c.py, one run per benchmark seed",
+  "force_fresh": true,
+  "script": "hypatiax_defi_benchmark_v3c.py",
+  "seeds": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "generated_by": "run_all.sh exp1_8020_seeds isolated five-seed runner",
+  "timestamp": "2026-11-29T18:14:59.165144+00:00"
+}

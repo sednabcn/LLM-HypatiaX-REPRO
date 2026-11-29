@@ -1,0 +1,58 @@
+{
+  "experiment_id": "exp1_8020_seeds",
+  "description": "DeFi all-74 benchmark - seeded random 80/20 split",
+  "split_protocol": "random_80_20",
+  "split_function": "hypatiax_defi_benchmark_v3c.py native random 80/20 split",
+  "train_size": 0.8,
+  "test_size": 0.2,
+  "seeds_observed": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "n_seeds_observed": 5,
+  "expected_cases_per_seed": 74,
+  "validated_case_records": 370,
+  "metric_definition": "fraction of finite hybrid held-out R2 scores >= 0.999999; not symbolic equivalence",
+  "threshold": 0.999999,
+  "n_near_perfect_predictive_r2": 0,
+  "n_finite_test_r2": 369,
+  "near_perfect_predictive_r2_rate": 0.0,
+  "per_seed": {
+    "42": {
+      "n_near_perfect_predictive_r2": 0,
+      "n_finite_test_r2": 74,
+      "near_perfect_predictive_r2_rate": 0.0
+    },
+    "99": {
+      "n_near_perfect_predictive_r2": 0,
+      "n_finite_test_r2": 73,
+      "near_perfect_predictive_r2_rate": 0.0
+    },
+    "123": {
+      "n_near_perfect_predictive_r2": 0,
+      "n_finite_test_r2": 74,
+      "near_perfect_predictive_r2_rate": 0.0
+    },
+    "777": {
+      "n_near_perfect_predictive_r2": 0,
+      "n_finite_test_r2": 74,
+      "near_perfect_predictive_r2_rate": 0.0
+    },
+    "2024": {
+      "n_near_perfect_predictive_r2": 0,
+      "n_finite_test_r2": 74,
+      "near_perfect_predictive_r2_rate": 0.0
+    }
+  },
+  "source_files": [
+    "hypatiax_defi_benchmark_v3c_8020_results.json",
+    "hypatiax_defi_benchmark_v3c_8020_results_seed99.json",
+    "hypatiax_defi_benchmark_v3c_8020_results_seed123.json",
+    "hypatiax_defi_benchmark_v3c_8020_results_seed777.json",
+    "hypatiax_defi_benchmark_v3c_8020_results_seed2024.json"
+  ],
+  "timestamp": "2026-11-29T18:14:59.164629+00:00"
+}
