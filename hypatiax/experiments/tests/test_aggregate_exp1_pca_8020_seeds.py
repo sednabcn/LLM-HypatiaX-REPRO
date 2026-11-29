@@ -41,7 +41,7 @@ def _records(seed: int, *, undefined_hybrid: bool = False, wrong_protocol: bool 
             },
             "results": {
                 "hybrid": {
-                    "test_r2": None if undefined_hybrid and i == 4 else (-2.0 if i == 0 else 0.95),
+                    "test_r2": None if undefined_hybrid and i == 4 else (-20.0 if i == 0 else 0.95),
                     "test_r2_status": (
                         "constant_target" if undefined_hybrid and i == 4 else "defined"
                     ),
