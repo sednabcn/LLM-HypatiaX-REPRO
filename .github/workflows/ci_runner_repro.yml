@@ -4253,8 +4253,8 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/ci/aggregate_exp1_pca_8020_seeds.py \
-            --artifacts-dir "\${PCA_ARTIFACTS_DIR}" \
-            --output-dir "\${OUT_BASE}/\${RESULT_SUBDIR}" \
+            --artifacts-dir "${PCA_ARTIFACTS_DIR}" \
+            --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \
             --run-id "${{ github.event.inputs.aggregate_run_id }}" \
             --source-commit "${{ steps.source.outputs.commit }}"
 
@@ -4276,11 +4276,11 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          TARGET="\${OUT_BASE}/\${RESULT_SUBDIR}"
+          TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
           git add -f \
-            "\${TARGET}/exp1_pca_8020_seeds_summary.json" \
-            "\${TARGET}/pca_8020_seed_aggregate_manifest.json" \
-            "\${TARGET}/split_protocol_disclosure.json"
+            "${TARGET}/exp1_pca_8020_seeds_summary.json" \
+            "${TARGET}/pca_8020_seed_aggregate_manifest.json" \
+            "${TARGET}/split_protocol_disclosure.json"
           if git diff --cached --quiet; then
             echo "PCA 80/20 aggregate metadata already committed."
             exit 0
@@ -4297,7 +4297,7 @@ jobs:
             git rebase --abort 2>/dev/null || true
             sleep $((5 * attempt))
           done
-          if [[ "\${PUSHED}" != "true" ]]; then
+          if [[ "${PUSHED}" != "true" ]]; then
             echo "::error::Failed to push PCA 80/20 aggregate metadata after 5 attempts."
             exit 1
           fi
