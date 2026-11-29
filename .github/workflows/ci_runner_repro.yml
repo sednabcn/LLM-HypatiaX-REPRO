@@ -33,7 +33,9 @@ on:
           - exp1_pca
           - exp1b_pca
           - exp1_4060_seeds
+          - exp1_8020_seeds
           - exp1_pca_seeds
+          - exp1_pca_8020_seeds
 #         - exp1c_pca
           - exp2_feynman_pca
           - exp2_feynman
@@ -631,7 +633,7 @@ jobs:
           set -euo pipefail
           # exp1_pca intentionally uses the generic planner/matrix. Dedicated fan-out
           # protocols are excluded here so they cannot also launch a generic shard.
-          if [[ "$EXP" == "exp1_4060_seeds" ]]; then
+          if [[ "$EXP" == "exp1_4060_seeds" || "$EXP" == "exp1_8020_seeds" ]]; then
             # Dedicated five-seed matrix owns this run; disable generic planning without
             # activating the unrelated PCA runner jobs.
             echo "is_pca=false"   >> "$GITHUB_OUTPUT"
@@ -800,6 +802,25 @@ jobs:
               NEEDS_JULIA=false
               RESULT_SUBDIR="comparison_results/noise-noiseless/noiseless/defi_random_4060"
               DEFAULT_SEEDS="42,99,123,777,2024"
+              ;;
+
+            exp1_8020_seeds)
+              # Random 80/20 DeFi counterpart of exp1_4060_seeds (v3c's native split): the
+              # dedicated five-seed matrix job owns this run; this entry only documents it.
+              SCRIPT="hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py"
+              NEEDS_JULIA=false
+              RESULT_SUBDIR="comparison_results/noise-noiseless/noiseless/defi_random_8020"
+              DEFAULT_SEEDS="42,99,123,777,2024"
+              ;;
+
+            exp1_pca_8020_seeds)
+              # PCA-directed 80/20 counterpart of exp1_pca (40/60), all five seeds, one seed per
+              # shard/runner. Runs through the exp1_pca_seeds worker path (exp_id is aliased below)
+              # with its own script and its own result directory.
+              SCRIPT="hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca_8020.py"
+              NEEDS_JULIA=true
+              RESULT_SUBDIR="comparison_results/noise-noiseless/noiseless/defi_pca_8020"
+              DEFAULT_SEEDS="${SEEDS_IN:-42,99,123,777,2024}"
               ;;
 
             exp1_pca)
@@ -1023,7 +1044,7 @@ jobs:
           EFFECTIVE_SEEDS="${SEEDS_IN:-$DEFAULT_SEEDS}"
 
           EXP_ID="$EXP"
-          [[ "$EXP" == "exp1_pca" ]] && EXP_ID="exp1_pca_seeds"
+          [[ "$EXP" == "exp1_pca" || "$EXP" == "exp1_pca_8020_seeds" ]] && EXP_ID="exp1_pca_seeds"
           echo "exp_id=$EXP_ID"                     >> "$GITHUB_OUTPUT"
           echo "script_path=$SCRIPT"                >> "$GITHUB_OUTPUT"
           echo "needs_julia=$NEEDS_JULIA"           >> "$GITHUB_OUTPUT"
@@ -1134,7 +1155,7 @@ jobs:
                   print(f"::notice::{EXP}: n_shards={N_SHARDS_RAW} input ignored — "
                         f"using one shard per seed ({len(SEEDS)}).")
               N_SHARDS = max(1, len(SEEDS))
-              if "42" in SEEDS and os.environ.get("ORIG_EXP") != "exp1_pca":
+              if "42" in SEEDS and os.environ.get("ORIG_EXP") not in ("exp1_pca", "exp1_pca_8020_seeds"):
                   print(f"::warning::{EXP}: seed 42 belongs to {_base_exp} ({_base_dir}/). Including it here "
                         f"writes a duplicate seed-42 run into {_base_dir}/multi-seeds/.")
               if N_SHARDS != 4:
@@ -1211,6 +1232,7 @@ jobs:
               "exp2_feynman_pca":   FEYNMAN_DOMAINS,
               "exp1_pca":          DEFI_TASKS,
               "exp1_4060_seeds":   DEFI_TASKS,
+              "exp1_8020_seeds":   DEFI_TASKS,
               "exp1b_pca":         [f"portfolio_seed{s}" for s in SEEDS],
               "exp2":              EXP2_DOMAINS,
               "exp2_five":         EXP2_DOMAINS,
@@ -1272,7 +1294,7 @@ jobs:
           # Core-15 has its own per-equation resumable checkpoints in isolated shard
           # directories. The planner checkpoint is not authoritative for this protocol;
           # dispatch all 15 equation IDs so the aggregate can prove full coverage.
-          if EXP in ("exp1_four_way_matched", "exp2_protocol30_random_8020", "exp2_protocol30_pca_4060", "exp2_protocol30_smoke_random_8020", "exp2_protocol30_smoke_pca_4060", "exp1_4060_seeds"):
+          if EXP in ("exp1_four_way_matched", "exp2_protocol30_random_8020", "exp2_protocol30_pca_4060", "exp2_protocol30_smoke_random_8020", "exp2_protocol30_smoke_pca_4060", "exp1_4060_seeds", "exp1_8020_seeds"):
               # These protocols have no resumable per-equation checkpoint contract in this
               # workflow. Every dispatch must execute the full assigned registry exactly.
               done = set()
@@ -4004,6 +4026,22 @@ jobs:
                 | grep -Ev '_checkpoint_shard[0-9].*\.json$|_run_shard[0-9]+\.log$' \
                 | grep -Ev "_shard${SHARD}([^0-9]|\$)" \
                 || true)
+
+              # exp1_pca_seeds: result files are keyed by SEED, not by shard (one seed per
+              # shard; the "Verify exp1_pca_seeds output" step enforces that, and this path
+              # never uses HYPATIAX_NSHARDS_SUFFIX or a run_all.sh rename). Re-running a seed
+              # therefore legitimately rewrites that seed's own committed file. Accept it only
+              # when EVERY modified file carries a _seed<N> tag and they all name the SAME seed;
+              # an untagged file, or files of two or more seeds, is still an isolation failure.
+              if [[ -n "$OVERWRITTEN" && "${EXP}" == "exp1_pca_seeds" ]]; then
+                if ! grep -qvE '_seed[0-9]+([^0-9]|$)' <<<"$OVERWRITTEN" \
+                   && [[ "$(grep -oE '_seed[0-9]+' <<<"$OVERWRITTEN" | sort -u | wc -l)" -eq 1 ]]; then
+                  _OWN_SEED="$(grep -oE '_seed[0-9]+' <<<"$OVERWRITTEN" | sort -u | head -1)"
+                  echo "::notice::exp1_pca_seeds shard ${SHARD}: re-run rewrote its own committed ${_OWN_SEED#_seed}-seed result file(s); seed-keyed output, not an isolation failure."
+                  OVERWRITTEN=""
+                fi
+              fi
+
               if [[ -n "$OVERWRITTEN" ]]; then
                 case "${EXP}" in
                   exp1b|exp1b_seeds|exp1_pca_seeds|exp1c|exp1_ablation|exp3b|suppB|suppB_sc)
@@ -5474,6 +5512,159 @@ jobs:
           DIR="$RESULTS_DIR/comparison_results/noise-noiseless/noiseless/defi_random_4060"
           git add "$DIR/exp1_4060_seeds_summary.json" "$DIR/split_protocol_disclosure.json"
           git commit -m "ci: aggregate exp1_4060_seeds five-seed results [skip ci]"
+          git push origin HEAD:"${{ github.ref_name }}"
+
+
+  random_run_exp1_8020:
+    name: "C5c-4 · Run exp1_8020_seeds (seed ${{ matrix.seed }}, all 74 equations)"
+    needs: [credential_preflight]
+    if: ${{ always() && github.event.inputs.experiment == 'exp1_8020_seeds' && needs.credential_preflight.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        seed: [42, 99, 123, 777, 2024]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+          fetch-depth: 1
+      - name: Prepare this seed for a fresh benchmark run
+        id: check_random
+        env:
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -euo pipefail
+          # A checked-in JSON file is not proof that this experiment completed:
+          # legacy/stale outputs can exist before the first real worker launch.
+          # Every explicit exp1_8020_seeds dispatch must execute its benchmark.
+          echo "already_done=false" >> "$GITHUB_OUTPUT"
+          echo "[run] Launching the random 80/20 benchmark for seed $SEED; any prior output will be replaced by validated fresh output."
+      - name: Set up Python
+        if: steps.check_random.outputs.already_done != 'true'
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION || '3.12' }}
+          cache: pip
+          cache-dependency-path: .github/workflows/ci_runner_repro.yml
+      - name: Set up Julia 1.11
+        if: steps.check_random.outputs.already_done != 'true'
+        uses: julia-actions/setup-julia@v2.6.1
+        with:
+          version: "1.11"
+      - name: Cache Julia depot
+        if: steps.check_random.outputs.already_done != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.julia
+          key: julia-depot-${{ runner.os }}-${{ hashFiles('**/Project.toml', '**/Manifest.toml', '.github/workflows/ci_runner_repro.yml') }}
+          restore-keys: |
+            julia-depot-${{ runner.os }}-
+      - name: Install dependencies
+        if: steps.check_random.outputs.already_done != 'true'
+        run: |
+          pip install --upgrade pip
+          if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi
+          pip install numpy scipy scikit-learn pysr juliacall pint anthropic torch --index-url https://download.pytorch.org/whl/cpu python-dotenv psutil
+      - name: Install Julia / SymbolicRegression
+        if: steps.check_random.outputs.already_done != 'true'
+        run: python3 -c "import pysr; pysr.install()"
+      - name: Precompile Julia / SymbolicRegression
+        if: steps.check_random.outputs.already_done != 'true'
+        run: |
+          python3 - <<'PYEOF'
+          import subprocess, sys
+          warmup = """import numpy as np, pysr
+          X=np.random.randn(20,1); y=2*X[:,0]+1
+          pysr.PySRRegressor(niterations=5,populations=1,verbosity=0,progress=False,tempdir="/tmp/pysr_warmup").fit(X,y)
+          """
+          result=subprocess.run([sys.executable,"-c",warmup],timeout=300,capture_output=True,text=True)
+          print(result.stdout or "")
+          if result.returncode: print((result.stderr or "")[-3000:])
+          PYEOF
+      - name: Run and validate this seed (all 74 equations)
+        if: steps.check_random.outputs.already_done != 'true'
+        env:
+          REPO_ROOT: ${{ github.workspace }}
+          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          EXPERIMENTS_DIR: ${{ github.workspace }}/hypatiax/experiments/benchmarks
+          RUNNER_TEMP: ${{ runner.temp }}
+          SEED: ${{ matrix.seed }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          if [[ "$DRY_RUN" == "true" ]]; then
+            echo "[dry-run] Would run all 74 equations for seed $SEED."
+            exit 0
+          fi
+          bash scripts/ci/run_exp1_8020_seeds.sh "$SEED"
+      - name: Commit and push this seed's result
+        if: success() && github.event.inputs.dry_run != 'true' && steps.check_random.outputs.already_done != 'true'
+        env:
+          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          DIR="${RESULTS_DIR}/comparison_results/noise-noiseless/noiseless/defi_random_8020"
+          SUFFIX=""
+          [[ "$SEED" == "42" ]] || SUFFIX="_seed${SEED}"
+          git add "$DIR/hypatiax_defi_benchmark_v3c_8020_results${SUFFIX}.json"
+          git add "$DIR/exp1_8020_seed${SEED}_run.log" 2>/dev/null || true
+          git commit -m "ci: exp1_8020_seeds result for seed $SEED [skip ci]"
+          PUSHED=false
+          for i in 1 2 3 4 5; do
+            git rebase --abort 2>/dev/null || true
+            git stash --include-untracked --quiet || true
+            if git pull --rebase -X ours origin "${{ github.ref_name }}" && git push origin HEAD:"${{ github.ref_name }}"; then
+              git stash pop --quiet 2>/dev/null || true
+              PUSHED=true; break
+            fi
+            git rebase --abort 2>/dev/null || true
+            git stash pop --quiet 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          [[ "$PUSHED" == "true" ]] || { echo "::error::Could not push seed $SEED"; exit 1; }
+
+  aggregate_exp1_8020_seeds:
+    name: "Aggregate five exp1_8020_seeds workers"
+    needs: [random_run_exp1_8020]
+    if: ${{ always() && github.event.inputs.experiment == 'exp1_8020_seeds' && github.event.inputs.dry_run != 'true' && needs.random_run_exp1_8020.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout latest committed seed outputs
+        uses: actions/checkout@v4.2.2
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+          ref: ${{ github.ref_name }}
+          fetch-depth: 1
+      - name: Set up Python
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION || '3.12' }}
+      - name: Validate coverage and write aggregate metadata
+        env:
+          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/exp1_8020_seed_outputs.py finalize --directory "$RESULTS_DIR/comparison_results/noise-noiseless/noiseless/defi_random_8020"
+      - name: Commit aggregate summary and split disclosure
+        if: github.event.inputs.dry_run != 'true'
+        env:
+          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          DIR="$RESULTS_DIR/comparison_results/noise-noiseless/noiseless/defi_random_8020"
+          git add "$DIR/exp1_8020_seeds_summary.json" "$DIR/split_protocol_disclosure.json"
+          git commit -m "ci: aggregate exp1_8020_seeds five-seed results [skip ci]"
           git push origin HEAD:"${{ github.ref_name }}"
 
 
