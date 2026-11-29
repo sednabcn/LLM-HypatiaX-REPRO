@@ -13,7 +13,7 @@
         "epochs_completed": 300,
         "best_epoch": 300,
         "validation_loss": 0.08852140605449677,
-        "training_time_s": 0.340236,
+        "training_time_s": 0.344445,
         "nn_edge_r2": -0.16719329844478814,
         "ridge_edge_r2": 0.872621298843457,
         "ridge_eligible": true,
@@ -22,7 +22,7 @@
         "nn_abstained": true,
         "nn_selected_model": "signed_ridge",
         "failure_reason": null,
-        "time_s": 0.34,
+        "time_s": 0.344537,
         "y_pred_train": [
           0.24522840186392447,
           0.17102613905702663,
@@ -241,6 +241,25 @@
         "test_r2_status": "defined",
         "structural_risk_flag": false,
         "structural_risk_tokens": [],
+        "trust_gate_diagnostics": {
+          "schema_version": 1,
+          "passed": true,
+          "formula_present": true,
+          "training_evaluation_ok": true,
+          "training_r2": 1.0,
+          "training_r2_finite": true,
+          "minimum_training_r2": 0.5,
+          "pathology_reasons": [],
+          "rejection_reasons": []
+        },
+        "nn_prediction_validation": {
+          "schema_version": 1,
+          "status": "valid_predictions_metrics_recomputed",
+          "reported_success": true,
+          "metrics_recomputed": true,
+          "recomputed_train_r2": 0.9999614212414645,
+          "recomputed_test_r2": 0.9999590010162246
+        },
         "degradation_probe": {
           "status": "ok",
           "r2_train": 0.9999467206564016,
@@ -446,6 +465,9 @@
         "bypass_kind": "live",
         "llm_source": "v3c_builtin",
         "llm_timeout_s": 120.0,
+        "llm_api_request_time_s": 1.047994559999978,
+        "llm_input_tokens": 153,
+        "llm_output_tokens": 27,
         "llm_temperature_requested": 0.25,
         "llm_temperature_sent": true,
         "formula": "def formula(daily_tracking_error):\n    return daily_tracking_error * np.sqrt(252)",
@@ -456,8 +478,17 @@
         "selected_predictor_train_r2": 0.9999614212414645,
         "selected_predictor_test_r2": 0.9999590010162246,
         "selected_predictor_source": "nn_abstention_signed_ridge",
+        "symbolic_validation": {
+          "status": "not_assessable",
+          "symbolically_equivalent": null,
+          "reason": "FormulaParseError: unmapped symbol: daily_te",
+          "eligible_for_exact_match": false,
+          "validation_scope": "future_run_offline_gate"
+        },
         "success": true,
-        "time_s": 1.311,
+        "time_s": 1.782256,
+        "nn_component_time_s": 0.344537,
+        "hybrid_component_time_s": 1.437719,
         "nn_rerun_time_s": 0.0,
         "extrapolation_gap": 2.4202252398852764e-06,
         "stability_score": 0.9999975796813872
@@ -483,6 +514,15 @@
       ],
       "constants": {},
       "llm_model": "claude-sonnet-4-6"
+    },
+    "llm_comparison_protocol": {
+      "model": "claude-sonnet-4-6",
+      "temperature": 0.25,
+      "timeout_s": 120.0,
+      "max_retries": 0,
+      "hybrid_max_tokens": 1000,
+      "split_shared": true,
+      "hybrid_time_scope": "NN fit + hybrid LLM generation/routing/evaluation"
     },
     "audit_data": {
       "X_train": [
@@ -1310,7 +1350,7 @@
         "epochs_completed": 39,
         "best_epoch": 9,
         "validation_loss": 0.0017187758348882198,
-        "training_time_s": 0.046087,
+        "training_time_s": 0.047089,
         "nn_edge_r2": 0.18478599872055002,
         "ridge_edge_r2": -609.1845865508233,
         "ridge_eligible": true,
@@ -1319,7 +1359,7 @@
         "nn_abstained": false,
         "nn_selected_model": "nn",
         "failure_reason": null,
-        "time_s": 0.046,
+        "time_s": 0.047162,
         "y_pred_train": [
           1.0126147270202637,
           0.9884719848632812,
@@ -1538,6 +1578,25 @@
         "test_r2_status": "defined",
         "structural_risk_flag": false,
         "structural_risk_tokens": [],
+        "trust_gate_diagnostics": {
+          "schema_version": 1,
+          "passed": true,
+          "formula_present": true,
+          "training_evaluation_ok": true,
+          "training_r2": 1.0,
+          "training_r2_finite": true,
+          "minimum_training_r2": 0.5,
+          "pathology_reasons": [],
+          "rejection_reasons": []
+        },
+        "nn_prediction_validation": {
+          "schema_version": 1,
+          "status": "valid_predictions_metrics_recomputed",
+          "reported_success": true,
+          "metrics_recomputed": true,
+          "recomputed_train_r2": 0.8154747185961847,
+          "recomputed_test_r2": 0.889162268970278
+        },
         "degradation_probe": {
           "status": "ok",
           "r2_train": 0.0,
@@ -1701,6 +1760,9 @@
         "bypass_kind": "live",
         "llm_source": "v3c_builtin",
         "llm_timeout_s": 120.0,
+        "llm_api_request_time_s": 1.1310639609999953,
+        "llm_input_tokens": 175,
+        "llm_output_tokens": 29,
         "llm_temperature_requested": 0.25,
         "llm_temperature_sent": true,
         "formula": "def formula(portfolio_return, volatility):\n    return (portfolio_return - 0.04) / volatility",
@@ -1711,8 +1773,20 @@
         "selected_predictor_train_r2": 0.9999999999999979,
         "selected_predictor_test_r2": 0.9860099916363697,
         "selected_predictor_source": "ensemble_training_residual_blend",
+        "symbolic_validation": {
+          "status": "exact_symbolic_equivalent",
+          "symbolically_equivalent": true,
+          "llm_expression_normalized": "Mul(Pow(Symbol('volatility'), Integer(-1)), Add(Symbol('portfolio_return'), Float('-0.040000000000000001', precision=53)))",
+          "ground_truth_expression_normalized": "Mul(Pow(Symbol('volatility'), Integer(-1)), Add(Symbol('portfolio_return'), Float('-0.040000000000000001', precision=53)))",
+          "comparison": "simplify(together(llm - ground_truth)) == 0",
+          "scope": "formal identity under declared variable and constant mapping; domain restrictions are not inferred",
+          "eligible_for_exact_match": true,
+          "validation_scope": "future_run_offline_gate"
+        },
         "success": true,
-        "time_s": 1.201,
+        "time_s": 1.247645,
+        "nn_component_time_s": 0.047162,
+        "hybrid_component_time_s": 1.200483,
         "nn_rerun_time_s": 0.0,
         "extrapolation_gap": 0.013990008363628181,
         "stability_score": 0.9860099916363718
@@ -1741,6 +1815,15 @@
         "risk_free_rate": 0.04
       },
       "llm_model": "claude-sonnet-4-6"
+    },
+    "llm_comparison_protocol": {
+      "model": "claude-sonnet-4-6",
+      "temperature": 0.25,
+      "timeout_s": 120.0,
+      "max_retries": 0,
+      "hybrid_max_tokens": 1000,
+      "split_shared": true,
+      "hybrid_time_scope": "NN fit + hybrid LLM generation/routing/evaluation"
     },
     "audit_data": {
       "X_train": [
@@ -2768,7 +2851,7 @@
         "epochs_completed": 300,
         "best_epoch": 300,
         "validation_loss": 0.2913449704647064,
-        "training_time_s": 0.342029,
+        "training_time_s": 0.342767,
         "nn_edge_r2": -1.119096556723783,
         "ridge_edge_r2": NaN,
         "ridge_eligible": false,
@@ -2777,7 +2860,7 @@
         "nn_abstained": true,
         "nn_selected_model": "signed_ridge",
         "failure_reason": null,
-        "time_s": 0.342,
+        "time_s": 0.342854,
         "y_pred_train": [
           55332.486792136086,
           35959.96911094874,
@@ -2996,6 +3079,25 @@
         "test_r2_status": "defined",
         "structural_risk_flag": false,
         "structural_risk_tokens": [],
+        "trust_gate_diagnostics": {
+          "schema_version": 1,
+          "passed": true,
+          "formula_present": true,
+          "training_evaluation_ok": true,
+          "training_r2": 1.0,
+          "training_r2_finite": true,
+          "minimum_training_r2": 0.5,
+          "pathology_reasons": [],
+          "rejection_reasons": []
+        },
+        "nn_prediction_validation": {
+          "schema_version": 1,
+          "status": "valid_predictions_metrics_recomputed",
+          "reported_success": true,
+          "metrics_recomputed": true,
+          "recomputed_train_r2": 0.9917607915905645,
+          "recomputed_test_r2": 0.9924579271911343
+        },
         "degradation_probe": {
           "status": "ok",
           "r2_train": 0.9942754844924823,
@@ -3201,6 +3303,9 @@
         "bypass_kind": "live",
         "llm_source": "v3c_builtin",
         "llm_timeout_s": 120.0,
+        "llm_api_request_time_s": 1.488420493999996,
+        "llm_input_tokens": 161,
+        "llm_output_tokens": 58,
         "llm_temperature_requested": 0.25,
         "llm_temperature_sent": true,
         "formula": "def formula(var_asset1, var_asset2, correlation):\n    return np.sqrt(var_asset1**2 + var_asset2**2 + 2 * correlation * var_asset1 * var_asset2)",
@@ -3211,8 +3316,17 @@
         "selected_predictor_train_r2": 0.9917607915905645,
         "selected_predictor_test_r2": 0.9924579271911343,
         "selected_predictor_source": "nn_abstention_signed_ridge",
+        "symbolic_validation": {
+          "status": "not_assessable",
+          "symbolically_equivalent": null,
+          "reason": "FormulaParseError: unmapped symbol: var1",
+          "eligible_for_exact_match": false,
+          "validation_scope": "future_run_offline_gate"
+        },
         "success": true,
-        "time_s": 1.55,
+        "time_s": 2.000801,
+        "nn_component_time_s": 0.342854,
+        "hybrid_component_time_s": 1.657947,
         "nn_rerun_time_s": 0.0,
         "extrapolation_gap": -0.0006971356005698315,
         "stability_score": 1.0007029271639705
@@ -3240,6 +3354,15 @@
       ],
       "constants": {},
       "llm_model": "claude-sonnet-4-6"
+    },
+    "llm_comparison_protocol": {
+      "model": "claude-sonnet-4-6",
+      "temperature": 0.25,
+      "timeout_s": 120.0,
+      "max_retries": 0,
+      "hybrid_max_tokens": 1000,
+      "split_shared": true,
+      "hybrid_time_scope": "NN fit + hybrid LLM generation/routing/evaluation"
     },
     "audit_data": {
       "X_train": [
@@ -4467,7 +4590,7 @@
         "epochs_completed": 300,
         "best_epoch": 300,
         "validation_loss": 0.2913449704647064,
-        "training_time_s": 0.339726,
+        "training_time_s": 0.343329,
         "nn_edge_r2": -1.119096556723783,
         "ridge_edge_r2": NaN,
         "ridge_eligible": false,
@@ -4476,7 +4599,7 @@
         "nn_abstained": true,
         "nn_selected_model": "signed_ridge",
         "failure_reason": null,
-        "time_s": 0.34,
+        "time_s": 0.343416,
         "y_pred_train": [
           55332.486792136086,
           35959.96911094874,
@@ -4695,6 +4818,25 @@
         "test_r2_status": "defined",
         "structural_risk_flag": false,
         "structural_risk_tokens": [],
+        "trust_gate_diagnostics": {
+          "schema_version": 1,
+          "passed": true,
+          "formula_present": true,
+          "training_evaluation_ok": true,
+          "training_r2": 1.0,
+          "training_r2_finite": true,
+          "minimum_training_r2": 0.5,
+          "pathology_reasons": [],
+          "rejection_reasons": []
+        },
+        "nn_prediction_validation": {
+          "schema_version": 1,
+          "status": "valid_predictions_metrics_recomputed",
+          "reported_success": true,
+          "metrics_recomputed": true,
+          "recomputed_train_r2": 0.9917607915905645,
+          "recomputed_test_r2": 0.9924579271911343
+        },
         "degradation_probe": {
           "status": "ok",
           "r2_train": 0.9942754844924823,
@@ -4900,6 +5042,9 @@
         "bypass_kind": "live",
         "llm_source": "v3c_builtin",
         "llm_timeout_s": 120.0,
+        "llm_api_request_time_s": 1.424579663000003,
+        "llm_input_tokens": 162,
+        "llm_output_tokens": 58,
         "llm_temperature_requested": 0.25,
         "llm_temperature_sent": true,
         "formula": "def formula(var_asset1, var_asset2, correlation):\n    return np.sqrt(var_asset1**2 + var_asset2**2 + 2 * correlation * var_asset1 * var_asset2)",
@@ -4910,8 +5055,17 @@
         "selected_predictor_train_r2": 0.9917607915905645,
         "selected_predictor_test_r2": 0.9924579271911343,
         "selected_predictor_source": "nn_abstention_signed_ridge",
+        "symbolic_validation": {
+          "status": "not_assessable",
+          "symbolically_equivalent": null,
+          "reason": "FormulaParseError: unmapped symbol: var1",
+          "eligible_for_exact_match": false,
+          "validation_scope": "future_run_offline_gate"
+        },
         "success": true,
-        "time_s": 1.439,
+        "time_s": 1.935239,
+        "nn_component_time_s": 0.343416,
+        "hybrid_component_time_s": 1.591823,
         "nn_rerun_time_s": 0.0,
         "extrapolation_gap": -0.0006971356005698315,
         "stability_score": 1.0007029271639705
@@ -4939,6 +5093,15 @@
       ],
       "constants": {},
       "llm_model": "claude-sonnet-4-6"
+    },
+    "llm_comparison_protocol": {
+      "model": "claude-sonnet-4-6",
+      "temperature": 0.25,
+      "timeout_s": 120.0,
+      "max_retries": 0,
+      "hybrid_max_tokens": 1000,
+      "split_shared": true,
+      "hybrid_time_scope": "NN fit + hybrid LLM generation/routing/evaluation"
     },
     "audit_data": {
       "X_train": [
@@ -6166,7 +6329,7 @@
         "epochs_completed": 300,
         "best_epoch": 300,
         "validation_loss": 0.31759485602378845,
-        "training_time_s": 0.337198,
+        "training_time_s": 0.340662,
         "nn_edge_r2": -1.1612065052921299,
         "ridge_edge_r2": NaN,
         "ridge_eligible": false,
@@ -6175,7 +6338,7 @@
         "nn_abstained": true,
         "nn_selected_model": "training_mean",
         "failure_reason": null,
-        "time_s": 0.337,
+        "time_s": 0.340749,
         "y_pred_train": [
           95186.63272022335,
           95186.63272022335,
@@ -6394,6 +6557,25 @@
         "test_r2_status": "defined",
         "structural_risk_flag": false,
         "structural_risk_tokens": [],
+        "trust_gate_diagnostics": {
+          "schema_version": 1,
+          "passed": true,
+          "formula_present": true,
+          "training_evaluation_ok": true,
+          "training_r2": 0.6743903500938604,
+          "training_r2_finite": true,
+          "minimum_training_r2": 0.5,
+          "pathology_reasons": [],
+          "rejection_reasons": []
+        },
+        "nn_prediction_validation": {
+          "schema_version": 1,
+          "status": "valid_predictions_metrics_recomputed",
+          "reported_success": true,
+          "metrics_recomputed": true,
+          "recomputed_train_r2": 0.0,
+          "recomputed_test_r2": -0.06603339699022692
+        },
         "degradation_probe": {
           "status": "ok",
           "r2_train": 0.9936570342338202,
@@ -6599,6 +6781,9 @@
         "bypass_kind": "live",
         "llm_source": "v3c_builtin",
         "llm_timeout_s": 120.0,
+        "llm_api_request_time_s": 1.549524359000003,
+        "llm_input_tokens": 162,
+        "llm_output_tokens": 57,
         "llm_temperature_requested": 0.25,
         "llm_temperature_sent": true,
         "formula": "def formula(position1_es, position2_es, correlation):\n    return np.sqrt(position1_es**2 + position2_es**2 + 2 * correlation * position1_es * position2_es)",
@@ -6609,8 +6794,17 @@
         "selected_predictor_train_r2": 0.0,
         "selected_predictor_test_r2": -0.06603339699022692,
         "selected_predictor_source": "nn_abstention_training_mean",
+        "symbolic_validation": {
+          "status": "not_assessable",
+          "symbolically_equivalent": null,
+          "reason": "FormulaParseError: unmapped symbol: ES1",
+          "eligible_for_exact_match": false,
+          "validation_scope": "future_run_offline_gate"
+        },
         "success": true,
-        "time_s": 1.499,
+        "time_s": 2.059526,
+        "nn_component_time_s": 0.340749,
+        "hybrid_component_time_s": 1.718777,
         "nn_rerun_time_s": 0.0,
         "extrapolation_gap": 0.06603339699022692,
         "stability_score": NaN
@@ -6638,6 +6832,15 @@
       ],
       "constants": {},
       "llm_model": "claude-sonnet-4-6"
+    },
+    "llm_comparison_protocol": {
+      "model": "claude-sonnet-4-6",
+      "temperature": 0.25,
+      "timeout_s": 120.0,
+      "max_retries": 0,
+      "hybrid_max_tokens": 1000,
+      "split_shared": true,
+      "hybrid_time_scope": "NN fit + hybrid LLM generation/routing/evaluation"
     },
     "audit_data": {
       "X_train": [
