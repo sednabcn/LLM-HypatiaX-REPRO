@@ -74,7 +74,7 @@ The intended comparison after WP1 confirms the new collection identities is:
 | Split method | 40/60 | 80/20 |
 |---|---|---|
 | Random | exp1_4060_seeds | exp1_8020_seeds |
-| PCA-directed | exp1b_pca (confirm as the intended 40/60 collection) | exp_pca_8929_seeds (confirm exact split semantics from its own disclosure) |
+| PCA-directed | exp1b_pca (confirm as the intended 40/60 collection) | exp1_pca_8020_seeds (workflow-defined PCA 80/20; reported alias `exp_pca_8929_seeds` remains unconfirmed) |
 
 This is a target design, not yet a declaration that the four cells are matched or comparable. Do not assume identical seeds, task coverage, preprocessing, model configuration, or PCA fitting rules until those properties are verified from each collection's raw artifacts and provenance.
 
@@ -89,4 +89,9 @@ This is a target design, not yet a declaration that the four cells are matched o
 
 ## 6. WP1 disposition
 
-This crosswalk establishes where the existing manuscript uses Exp1-related evidence and which paper claims the new comparison could support. It does **not** close WP1 provenance gaps or validate the paper's current numbers. Next, update the WP1 master manifest and provenance matrix with the new collections, then check each of the four DeFi cells against the protocol requirements above before WP2 analysis begins.
+This crosswalk establishes where the existing manuscript uses Exp1-related evidence and which paper claims the new comparison could support. The WP1 manifest and provenance matrix now include the runner-defined random and PCA 80/20 conditions. This does **not** close WP1 provenance gaps or validate the paper's current numbers. Before WP2 analysis, recover the PCA 80/20 outputs and run identities, verify source/config parity across the four DeFi cells, and recompute all metrics from raw case records.
+
+
+### Runner-source clarification (2026-11-29)
+
+The canonical CI experiment ID for the PCA-directed 80/20 DeFi runner is `exp1_pca_8020_seeds`, not `exp_pca_8929_seeds`. The workflow maps it to `hypatiax_defi_benchmark_pca_8020.py` and the `defi_pca_8020/` output directory. Its split is explicitly transductive raw-feature PC1 80/20. The random 80/20 collection is a separate v3c-native random split with a committed five-seed summary. Until the reported alias is linked to the workflow dispatch and PCA outputs are located, keep the PCA 80/20 cell marked runner-defined rather than completed.

@@ -4,6 +4,23 @@ Repository: `sednabcn/LLM-HypatiaX-REPRO`
 
 This index points to canonical candidate artifacts and labels their current role. It is not a claim that every artifact has complete provenance. See [master experiment manifest](./EXP1_MASTER_EXPERIMENT_MANIFEST_2026-11-29.json), [provenance matrix](./EXP1_PROVENANCE_MATRIX_2026-11-29.md), and [paper-section map](./EXP1_PAPER_SECTION_MAP_2026-11-29.md).
 
+## New 80/20 runner characterization
+
+### `exp1_8020_seeds` — random DeFi 80/20
+- Summary: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/exp1_8020_seeds_summary.json`
+- Split disclosure: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/split_protocol_disclosure.json`
+- Raw JSONs: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/hypatiax_defi_benchmark_v3c_8020_results{,_seed99,_seed123,_seed777,_seed2024}.json`
+- Runner: `scripts/ci/run_exp1_8020_seeds.sh`; `run_all.sh --step exp1_8020_seeds` and dedicated CI matrix path.
+- Status: 5 seeds × 74 cases; 370 validated records, 369 finite hybrid held-out R² values, 0/369 at threshold 0.999999. Predictive threshold only, not symbolic equivalence.
+
+### `exp1_pca_8020_seeds` — PCA-directed DeFi 80/20 (reported alias unresolved)
+- Benchmark: `hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca_8020.py`
+- Workflow ID: `exp1_pca_8020_seeds`; maps to `exp1_pca_seeds` worker path; output directory configured as `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020/`.
+- Expected output names: `hypatiax_defi_benchmark_pca_8020_results.json` (seed 42), `hypatiax_defi_benchmark_pca_8020_results_seed<N>.json` (other seeds), plus `split_protocol_disclosure.json`.
+- Protocol: raw, unstandardized, transductive PC1; stable oriented ordering; lowest 80% train and highest 20% test; targets do not construct the split.
+- `run_all.sh` has no corresponding step; the workflow uses `NEEDS_JULIA=true` and per-seed workers.
+- Status: runner-defined; no committed summary/disclosure/raw outputs located in default-branch search. The label `exp_pca_8929_seeds` is not confirmed as an alias.
+
 ## Primary collection artifacts
 
 ### `exp1` — historical feature-directed reference
@@ -34,8 +51,8 @@ This index points to canonical candidate artifacts and labels their current role
 - Sweep: `hypatiax/data/results/comparison_results/noise-noiseless/15/portfolio_variance_seed_sweep.json`
 - Status: five seeds, one equation family; exploratory only.
 
-### `exp1_seeds` — unresolved label
-- No canonical exact-name artifact collection identified in the inspected tree.
+### `exp1_seeds` — retired/removed label
+- User reports this collection was removed. Retain the historical label for traceability; it is not an active collection.
 
 ### `exp1_ablation_seeds` — Core-15 matched ablation
 - Gather manifest: `hypatiax/data/results/ablation/exp1_ablation_seeds/exp1_ablation_seeds_manifest.json`
