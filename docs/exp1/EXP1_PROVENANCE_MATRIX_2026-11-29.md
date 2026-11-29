@@ -5,11 +5,13 @@ This is a working evidence-to-provenance matrix. Unknown means not established f
 | Collection | Seeds / units | Split | Workflow/run | Source revision | Script / SHA-256 | Config/data identity | Status |
 |---|---|---|---|---|---|---|---|
 | `exp1` | seed 42; 74 DeFi cases | Feature-directed 40/60 (audit designation) | Exact run unresolved | Unresolved | Unresolved | Unresolved | Historical single-seed reference |
-| `exp1_4060_seeds` | 42, 99, 123, 777, 2024; 370 records | Random 40/60 | Exact workflow unresolved; per-seed logs committed | Unresolved | `hypatiax_defi_benchmark_v3c_4060.py`; SHA unresolved | Split disclosure records outer-loop seeded permutation, reused across cases with matching row counts; data/config hashes unresolved | Descriptive; raw recompute required |
+| `exp1_4060_seeds` | 42, 99, 123, 777, 2024; 370 records | Random 40/60 | Exact workflow unresolved; per-seed logs committed | Unresolved | `hypatiax_defi_benchmark_v3c_4060.py`; SHA unresolved | Outer-loop seeded permutation; data/config hashes unresolved | Descriptive; raw recompute required |
+| `exp1_8020_seeds` | 42, 99, 123, 777, 2024; 370 records | Random 80/20 (v3c native) | Exact workflow/run unresolved; `run_all.sh` step and dedicated CI matrix documented | Unresolved | `hypatiax_defi_benchmark_v3c.py`; Git blob `93f1062…`; SHA-256 unresolved | Per-seed isolated scratch, force-fresh; `NUMERICAL_ONLY=true` passed; data/config hashes unresolved | Descriptive; summary has 369 finite hybrid R² and 0/369 ≥ .999999; raw recompute required |
 | `exp1_pca` | 42; 74 cases | PCA-directed 40/60 | Exact run unresolved | Unresolved | Unresolved | Unresolved | Stale 2026-09-19 summary only (51/74); do not conflate with five-seed collection |
 | `exp1b_pca` | 5 seeds; 370 records, 365 finite hybrid scores | PCA-directed 40/60 | Exact workflow unresolved | Unresolved | `hypatiax_defi_benchmark_pca.py`; SHA unresolved | Outer-loop PCA-directed split, fresh run; data/config hashes unresolved | Descriptive five-seed set |
+| `exp1_pca_8020_seeds` (reported label `exp_pca_8929_seeds`, alias unconfirmed) | Five seeds configured; 74 cases/seed expected; outputs not verified in default branch | PCA-directed 80/20 (`pca_80_20_pc1`) | Workflow ID/run unresolved; manual `ci_runner_repro.yml` dispatch; not a `run_all.sh` step | Unresolved | `hypatiax_defi_benchmark_pca_8020.py`; Git blob `1e8dbb5…`; SHA-256 unresolved | Transductive PCA on raw unstandardized X; target-free split; lowest 80% PC1 train / highest 20% test; workflow sets `NEEDS_JULIA=true`; data/config hashes unresolved | Runner-defined only; no committed outputs found |
 | `exp1b` | 5 seeds; one equation family | Not established by sweep JSON | Exact run unresolved | Unresolved | Unresolved | Equation/data/config linkage incomplete | Exploratory |
-| `exp1_seeds` | Unresolved | Unresolved | Unresolved | Unresolved | Unresolved | Unresolved | No canonical exact-name collection found |
+| `exp1_seeds` | — | — | — | — | — | — | Retired/removed per user report; retained here only as a historical label |
 | `exp1_ablation_seeds` | 5 seeds x 15 families x 3 arms = 225 arm-case-seed attempts | Core-15 protocol; split details not captured in this inventory | Parent 46172874606; workers listed below | `a0a437d7708bbcb61cfbafb8bc772bebc72b74c9` (all seeds) | SHA-256 `2718378ec71adf04e01d113121b0434a55fbdd5625133471f1daba4820999d4e` (all seeds) | baseline; engine 5.4; populations 30; 1000 iterations; Claude Sonnet 4.6; clean worktrees; data hash unresolved | Manifest complete; cross-seed problems empty |
 
 ## Verified Core-15 seed provenance
@@ -33,8 +35,10 @@ The `exp1-provenance` collection has five seed manifests tied to workflow `45696
 1. Recover exact workflow/run IDs and source revisions for `exp1_4060_seeds`, `exp1_pca`, `exp1b_pca`, and `exp1b`.
 2. Recover benchmark script hashes and data/config hashes for those same collections.
 3. Establish the exact seed-42 `exp1` raw result path and link it to a provenance record.
-4. Resolve whether `exp1_seeds` is a collection alias, superseded label, or genuinely unavailable.
+4. `exp1_seeds` is reported removed by the user; retain the retired label for historical traceability, but do not treat it as active.
 5. Record the exact Core-15 benchmark script path and any data identity/hash not included in the gathered manifest.
+6. For PCA 80/20, confirm the reported label `exp_pca_8929_seeds` against the workflow's canonical ID `exp1_pca_8020_seeds`, then recover the actual run and outputs.
+7. Compare the separate PCA 80/20 script and Julia-enabled runtime against the random v3c runner before claiming a controlled split-only contrast.
 
 ## Evidence-handling rules
 
@@ -43,3 +47,24 @@ The `exp1-provenance` collection has five seed manifests tied to workflow `45696
 - Keep feature-directed, random, and PCA-directed split conditions separate.
 - A provenance manifest establishes run/configuration identity, not scientific validity.
 - A completed workflow establishes artifact completion, not symbolic equivalence or superiority.
+
+## Runner-level characterization of the two 80/20 DeFi conditions
+
+### Random 80/20 — `exp1_8020_seeds`
+
+- `run_all.sh` includes an explicit `exp1_8020_seeds` step, delegated to `scripts/ci/run_exp1_8020_seeds.sh`.
+- The helper invokes `hypatiax_defi_benchmark_v3c.py` once per seed (42, 99, 123, 777, 2024), sets the seed in `PYSR_SEED`, `EXPERIMENT_SEED`, `NN_SEED`, and `DEFI_SEEDS`, and runs each seed in a separate scratch directory with fresh output. It validates the single result JSON before copying it into `defi_random_8020/`.
+- The CI workflow also defines this as a dedicated five-seed matrix protocol and marks it `NEEDS_JULIA=false`.
+- The committed summary/disclosure identify the native v3c outer random 80/20 split, 370 validated records, 369 finite hybrid test R² values and zero threshold passes at 0.999999. This is not symbolic recovery.
+
+### PCA-directed 80/20 — canonical workflow ID `exp1_pca_8020_seeds`
+
+- The workflow dispatch maps this ID to `hypatiax_defi_benchmark_pca_8020.py`, output directory `comparison_results/noise-noiseless/noiseless/defi_pca_8020/`, and the `exp1_pca_seeds` generic worker path (one worker per seed). Default seeds are 42, 99, 123, 777, 2024.
+- The runner defines `pca_80_20_pc1`: fit one-component PCA on raw, unstandardized feature rows, use a stable oriented-PC1 ordering, train on the lowest 80%, test on the highest 20%. PCA sees all X rows only to define the boundary (transductive); y is not used to construct the split; model inputs remain original features.
+- Unlike random 80/20, the workflow marks this runner `NEEDS_JULIA=true`. The workflow worker also passes `NUMERICAL_ONLY=true` and forces fresh scratch output. `run_all.sh` does not include this PCA 80/20 step; it is configured as a manual workflow dispatch.
+- The code calls this experiment `exp1_pca_8020_seeds`; the label `exp_pca_8929_seeds` appears in the paper-section map but not in repository code search. Treat their identity as unresolved until the output manifest/path or dispatch record ties them together.
+- No committed PCA 80/20 summary, split disclosure or per-seed result files were located in the default-branch search. The script defines expected filenames, but source code alone does not establish that the run completed.
+
+### Comparability implications
+
+The two 80/20 conditions share the nominal 80/20 fraction and five-seed set, but they are not yet certified as a split-only contrast. They use separate benchmark files; the PCA workflow requests a Julia/PySR-capable environment while random 80/20 does not; the PCA split is transductive and feature-ordered whereas random is seeded permutation. Verify source-level implementation parity, data/task identity, package versions, clean flags, and per-record split/seed stamps before inferential comparison. `NUMERICAL_ONLY=true` is passed by both relevant runner paths, but repository code search did not identify a Python-side reader; do not assign it an effect without further verification.
