@@ -110,7 +110,7 @@
       "runner_script": "scripts/ci/run_exp1_8020_seeds.sh",
       "runner_script_git_blob_sha": "eb63762532318ddddfa77b1c1eba5b521d7ed242",
       "validator_script": "scripts/ci/exp1_8020_seed_outputs.py",
-      "validator_script_git_blob_sha": null,
+      "validator_script_git_blob_sha": "3b4b38036f1603b947efffc922af4e99dcbb9c1e",
       "workflow_path": ".github/workflows/ci_runner_repro.yml",
       "workflow_git_blob_sha": "379cca7a7c62b40e889193c3b58173238a176779",
       "run_all_path": "run_all.sh",
