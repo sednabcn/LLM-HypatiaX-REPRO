@@ -4,7 +4,7 @@ Repository: `sednabcn/LLM-HypatiaX-REPRO`
 
 This index points to canonical candidate artifacts and labels their current role. It is not a claim that every artifact has complete provenance. See [master experiment manifest](./EXP1_MASTER_EXPERIMENT_MANIFEST_2026-11-29.json), [provenance matrix](./EXP1_PROVENANCE_MATRIX_2026-11-29.md), and [paper-section map](./EXP1_PAPER_SECTION_MAP_2026-11-29.md).
 
-## Primary collection artifacts
+## New 80/20 runner characterization
 
 ### `exp1_8020_seeds` — random DeFi 80/20
 - Summary: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/exp1_8020_seeds_summary.json`
