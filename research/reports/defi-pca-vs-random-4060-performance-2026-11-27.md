@@ -418,11 +418,23 @@ Per-seed hybrid summaries:
 
 The committed random 40/60 summary reports 0/370 finite hybrid R² values at the strict threshold R² ≥ 0.999999. The random 80/20 summary reports 0/369 finite values at that threshold. These are near-perfect predictive-R² threshold counts, not symbolic-equivalence counts.
 
-**Denominator discrepancy requiring correction:** the random 40/60 worker logs each state 73 standard cases plus one intractable case (365 standard cases total), while the committed summary reports 370 finite hybrid test-R² values. The random 80/20 worker logs likewise state 73 standard plus one intractable per seed (365 standard cases), while the committed summary reports 369 finite values and its per-seed finite counts sum to 369. The threshold counts are zero either way, but the finite-case denominators are not reconciled. The log-level percentages above use the worker's reported standard-case denominator; the committed summary denominators are quoted separately and must not be silently substituted.
+**Denominator reconciliation (resolved from worker logs and committed summaries):** the worker's “73 standard + 1 intractable” classification is not the finite-R² denominator. The intractable Impermanent-loss breakeven case is reported separately from the worker's standard-case performance percentages, but its raw result still has a finite hybrid test-R² in all five random 40/60 seeds. Therefore random 40/60 has 370/370 finite hybrid scores across 370 records, while worker-log percentages use the fixed 73-standard-case denominator per seed (365 total standard cases). For random 80/20, the same 73+1 catalogue classification applies; seed 99 additionally has one standard-case NN failure with undefined NN and hybrid test-R² (undefined_train_or_test_metric). Its intractable record is separately reported. The other four seeds have 74 finite hybrid scores; seed 99 has 73, giving 369/370 finite hybrid scores overall (365 standard + 5 intractable records, with one undefined standard metric). Worker-log threshold percentages count NaN/failure as zero against the fixed 73-standard-case denominator; the committed finite-score summary excludes the undefined value and includes finite intractable-case scores. These are distinct, now reconciled denominators, not a conflict in the underlying case count. The strict-threshold counts remain 0/370 and 0/369 respectively.
 
 ### 13.3 Latest PCA 80/20 worker performance
 
-Run #387, `exp1_pca_8020_seeds`, executed all five seeds with the PCA-directed benchmark. The worker logs report 73 standard cases and one intractable case per seed. All five workers completed and uploaded artifacts, but the workflow's aggregate job was skipped. No committed aggregate summary or split disclosure was located. Thus these are worker-log results, not a validated pooled collection.
+Run #387 (Actions run ID `46292067701`, attempt 1; source commit `19cc7e24d4f0eef17927a8a9ee17dba20b8f321e`) executed all five PCA-directed 80/20 seed workers. All five worker jobs succeeded, their five shard artifacts remain available, and their per-seed result files were committed and verified in `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020/`:
+
+| Seed | Result file Git blob SHA | Bytes |
+|---:|---|---:|
+| 42 | `457da46f370627901e0aa813ea26f62e2144545e` | 2,822,510 |
+| 99 | `f95ae44cd844e95f5bca6a1df96219bf5ecfbd39` | 2,825,809 |
+| 123 | `d7f2e4c69cff64c518739fdd75b2c78e8faa44f7` | 2,825,143 |
+| 777 | `dd82841070b1ba515dedcefb7cb128b1627601d1` | 2,824,235 |
+| 2024 | `7fe749d81aeda412b17abdee3fb1b80e43fd95a3` | 2,823,967 |
+
+The run's five shard checkpoint files each list ten completed domain tasks for the corresponding seed. The aggregate job was skipped because the workflow's existing PCA aggregate condition only matches `experiment == 'exp1_pca'`; it does not match `exp1_pca_8020_seeds`, even though that experiment intentionally uses the generic `exp1_pca_seeds` worker alias. Therefore, **per-seed output presence is verified, but aggregate validation is not complete**. No summary, run-pinned aggregate manifest or aggregate split disclosure has yet been produced.
+
+The benchmark source records the per-case `name=pca_80_20_pc1`, `test_fraction=0.2`, seed-specific `random_state`, and train/test row sizes. It also inherits a legacy nested `split_protocol=pca_40_60_pc1` string from the shared PCA utility, which is stale for this runner. A valid aggregate must flag that metadata inconsistency and rely on the explicit 80/20 name, 0.2 test fraction, row counts and source-code path—not silently treat the nested 40/60 label as correct. The recovery PR also changes the shared PCA utility to derive this nested label from the requested test fraction for future outputs; the historical #387 result files remain untouched.
 
 | Seed | Hybrid median test R² | Hybrid mean test R² clipped at -10 | Hybrid >0.90 | Hybrid >0.99 | Hybrid catastrophic (R² < -10) | NN catastrophic |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -485,15 +497,16 @@ The matched ablation does not demonstrate an incremental LLM benefit: Hypatia-no
 
 ### 13.7 Required reconciliation before publication
 
-- Resolve the 365-standard-case worker logs versus the 370/369 finite-value aggregate counts for random 40/60 and random 80/20; record intractable, undefined, finite and threshold denominators separately.
-- Pin every metric row to the workflow run, attempt, commit, per-seed file SHA-256, benchmark script hash, data identity and configuration hash.
-- Recompute exact continuous metrics from the raw per-seed JSON records using one analysis implementation; do not use rounded log means as canonical pooled statistics.
+- The random-split denominator issue is reconciled: retain separate counts for all 74 records, 73 standard cases, one intractable case, finite hybrid metrics and undefined standard-case metrics. Do not conflate worker percentage denominators with the finite-score denominator.
+- Pin every metric row to the workflow run, attempt, source commit, per-seed file SHA-256, benchmark script hash, data identity and configuration hash. The PCA 80/20 run and per-seed Git blob identities are now located; runtime data/config hashes remain open.
+- Recompute exact continuous metrics from raw per-seed JSON records using one analysis implementation; do not use rounded log means as canonical pooled statistics.
 - Reconcile #380 and #385 PCA 40/60 per-seed files and regenerate a run-pinned aggregate summary without overwriting historical summaries.
-- Download/retain the five #387 PCA 80/20 worker artifacts, validate all per-seed records and split disclosures, and produce an aggregate manifest before calling the collection complete.
+- Validate the five already-committed #387 PCA 80/20 result files against the five archived worker artifacts; write a run-pinned aggregate manifest, summary and split disclosure. An aggregate-only recovery path is proposed separately; no benchmark rerun is needed.
+- Treat the stale nested `split_protocol=pca_40_60_pc1` field in PCA 80/20 records as a documented source-utility metadata defect; validate `name=pca_80_20_pc1`, `test_fraction=0.2`, seed and train/test sizes explicitly.
 - Verify code and runtime parity between random and PCA 80/20 before interpreting the difference as a split-method effect.
 - Keep the `exp_pca_8929_seeds` user-reported label unresolved until it is explicitly linked to the canonical workflow ID `exp1_pca_8020_seeds`.
 - Preserve the Core-15 and one-family portfolio-variance analyses as separate scientific studies.
 
 ### 13.8 Scope and execution boundary
 
-This addendum is a read-only review of the ten supplied Actions runs, their job summaries/logs, committed summary/manifest files and the existing portfolio-variance and Core-15 artifacts. No benchmark was rerun, no provider/API request was initiated by this review, and no historical result file was overwritten. The only proposed repository change is this report update.
+This addendum is a read-only review of the supplied Actions runs, worker logs, retained artifacts, committed per-seed result files, summaries and manifests. No benchmark was rerun and no provider/API request was initiated. The PCA 80/20 raw per-seed result files were not overwritten. The proposed aggregate-recovery implementation validates archived worker artifacts against the already-committed per-seed bytes and writes only new aggregate metadata; it is not itself a benchmark run.

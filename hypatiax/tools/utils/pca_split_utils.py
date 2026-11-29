@@ -135,8 +135,10 @@ def pca_directed_split(X, y, test_size=0.6, random_state=None, feature_names=Non
             "max": float(np.max(values)),
         }
 
+    train_percent = int(round((1.0 - float(test_size)) * 100))
+    test_percent = int(round(float(test_size) * 100))
     metadata = {
-        "split_protocol": "pca_40_60_pc1",
+        "split_protocol": f"pca_{train_percent}_{test_percent}_pc1",
         "split_method": "PCA(n_components=1) on raw, unstandardized features",
         "feature_scaling": "none",
         "n_samples": int(n_samples),
