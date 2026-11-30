@@ -1857,6 +1857,8 @@ def _hybrid_predict_and_eval(
         "signed_ridge_eligible": nn_m.get("signed_ridge_eligible") if "nn_m" in locals() else None,
         "signed_polynomial_ridge_edge_r2": nn_m.get("signed_polynomial_ridge_edge_r2") if "nn_m" in locals() else None,
         "signed_polynomial_ridge_eligible": nn_m.get("signed_polynomial_ridge_eligible") if "nn_m" in locals() else None,
+        "physics_candidate_edge_r2": nn_m.get("physics_candidate_edge_r2") if "nn_m" in locals() else None,
+        "physics_candidate_eligible": nn_m.get("physics_candidate_eligible") if "nn_m" in locals() else None,
         "physical_bounds_applied": nn_m.get("physical_bounds_applied") if "nn_m" in locals() else None,
         "nn_rerun_time_s": round(nn_rerun_time_s, 3),
         "llm_called": bool(llm_result.get("llm_called", False)),
@@ -2032,9 +2034,11 @@ def _get_test_cases() -> list[dict]:
 _DIAGNOSTIC_FIELDS = (
     "nn_selected_model", "nn_abstained", "nn_edge_r2", "ridge_edge_r2",
     "signed_polynomial_ridge_edge_r2", "signed_polynomial_ridge_eligible",
+    "physics_candidate_edge_r2", "physics_candidate_eligible",
 )
 _ALLOWED_NN_MODELS = {
-    "nn", "log_ridge", "signed_ridge", "signed_polynomial_ridge", "training_mean"
+    "nn", "log_ridge", "signed_ridge", "signed_polynomial_ridge",
+    "signed_physics_ridge", "training_mean",
 }
 
 
