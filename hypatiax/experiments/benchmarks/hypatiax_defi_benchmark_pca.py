@@ -925,13 +925,44 @@ def _train_and_eval_nn(
             if best_candidate_edge_pred is not None
             and np.isfinite(best_candidate_edge_pred).all() else float("inf")
         )
-        beats_mean_baseline = (
-            validation_baseline_mae > 0.0
-            and best_candidate_edge_mae <= 0.95 * validation_baseline_mae
+        # Two nested, ordered validation cutoffs: the complete 20% edge
+        # and its outermost 10% subset. Both remain strictly inside X_train.
+        split_var = int((split_metadata or {}).get("validation_split_var_idx", 0))
+        if split_var < 0 or split_var >= X_val.shape[1]:
+            val_order = np.arange(len(X_val), dtype=int)
+        else:
+            val_order = np.argsort(X_val[:, split_var], kind="mergesort")
+        val_direction = str((split_metadata or {}).get("validation_split_type", "high")).lower()
+        nested_n = max(3, int(np.ceil(len(X_val) * 0.5)))
+        nested_idx = val_order[-nested_n:] if val_direction == "high" else val_order[:nested_n]
+        validation_cutoff_metrics = {}
+        for cutoff_name, cutoff_idx in (("edge_10pct", nested_idx),
+                                        ("edge_20pct", np.arange(len(y_val), dtype=int))):
+            baseline_mae = float(np.mean(np.abs(y_val[cutoff_idx] - train_mean_edge)))
+            candidate_mae = (
+                float(np.mean(np.abs(y_val[cutoff_idx] - best_candidate_edge_pred[cutoff_idx])))
+                if best_candidate_edge_pred is not None
+                and np.isfinite(best_candidate_edge_pred).all() else float("inf")
+            )
+            nn_mae = float(np.mean(np.abs(y_val[cutoff_idx] - edge_pred[cutoff_idx])))
+            validation_cutoff_metrics[cutoff_name] = {
+                "n": int(len(cutoff_idx)),
+                "train_mean_baseline_mae": baseline_mae,
+                "selected_candidate_mae": candidate_mae,
+                "nn_mae": nn_mae,
+                "selected_candidate_normalized_mae": (
+                    candidate_mae / max(float(np.std(y_fit)), 1e-12)
+                ),
+            }
+        beats_mean_baseline = all(
+            item["train_mean_baseline_mae"] > 0.0
+            and item["selected_candidate_mae"] <= 0.95 * item["train_mean_baseline_mae"]
+            for item in validation_cutoff_metrics.values()
         )
-        nn_beats_mean_baseline = (
-            validation_baseline_mae > 0.0
-            and nn_edge_mae <= 0.95 * validation_baseline_mae
+        nn_beats_mean_baseline = all(
+            item["train_mean_baseline_mae"] > 0.0
+            and item["nn_mae"] <= 0.95 * item["train_mean_baseline_mae"]
+            for item in validation_cutoff_metrics.values()
         )
         use_ridge = bool(
             best_ridge is not None
@@ -1062,6 +1093,7 @@ def _train_and_eval_nn(
             "validation_train_mean_baseline_mae": validation_baseline_mae,
             "validation_selected_candidate_mae": best_candidate_edge_mae,
             "validation_nn_mae": nn_edge_mae,
+            "validation_cutoff_metrics": validation_cutoff_metrics,
             "candidate_beats_train_mean_baseline": bool(beats_mean_baseline),
             "equation_candidate_name": equation_candidate_name,
             "equation_candidate_edge_r2": equation_candidate_edge_r2,
