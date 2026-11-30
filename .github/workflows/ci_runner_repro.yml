@@ -543,6 +543,12 @@ jobs:
           set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           # The seed runs committed their results to ${REF} after this job checked out.
           git fetch --depth=1 origin "${REF}"
           git reset --hard FETCH_HEAD
@@ -622,6 +628,12 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           git fetch --depth=1 origin "${REF}"
           git reset --hard FETCH_HEAD
 
@@ -3936,6 +3948,12 @@ jobs:
 
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
 
           TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
           FILE_COUNT=$(find "${TARGET}" -type f 2>/dev/null | wc -l || echo 0)
@@ -4246,6 +4264,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
           for seed in 42 99 123 777 2024; do
             git add -f "${TARGET}/hypatiax_defi_benchmark_pca_results_seed${seed}.json"
@@ -4422,6 +4446,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
           git add -f "${TARGET}/runs/run_${{ github.event.inputs.aggregate_run_id }}"
           git add -f \
@@ -4573,6 +4603,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
           git add -f "${TARGET}/runs/run_${{ github.run_id }}"
           git add -f \
@@ -4663,6 +4699,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           TARGET="${RESULTS_DIR}/${P30_RESULT_SUBDIR}"
           git add -f "${TARGET}/protocol30_${P30_VARIANT}_aggregate.json" "${TARGET}/protocol30_${P30_VARIANT}_aggregate_manifest.json"
           if git diff --cached --quiet; then
@@ -4752,6 +4794,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           TARGET="${OUT_BASE}/four_way_matched"
           git add -f "${TARGET}/exp1_four_way_matched_results.json" "${TARGET}/exp1_four_way_matched_checkpoint.json" "${TARGET}/exp1_four_way_matched_manifest.json" "${TARGET}/exp1_four_way_matched_summary.json"
           if git diff --cached --quiet; then
@@ -4855,6 +4903,12 @@ jobs:
           set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
           find "${TARGET}" -type f \( -name '*.tex' -o -name '*.png' -o -name '*.pdf' \) -delete 2>/dev/null || true
           git add -f "${TARGET}"
@@ -4988,6 +5042,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
           find "${TARGET}" -type f \( -name '*.tex' -o -name '*.png' -o -name '*.pdf' \) -delete 2>/dev/null || true
           git add -f "${TARGET}"
@@ -5363,6 +5423,12 @@ jobs:
           set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           PCA_DIR="${RESULTS_DIR}/comparison_results/feynman-tests/exp2_pca_4060"
           BASELINE="${RESULTS_DIR}/fixc3_baseline.json"
           git add "${PCA_DIR}"/ 2>/dev/null || true
@@ -5527,6 +5593,12 @@ jobs:
           set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           PCA_DEFI_DIR="${RESULTS_DIR}/comparison_results/noise-noiseless/noiseless/defi_pca"
           git add "${PCA_DEFI_DIR}"/ 2>/dev/null || true
           if git diff --cached --quiet; then
@@ -5711,6 +5783,12 @@ jobs:
           set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           PCA15_DIR="${RESULTS_DIR}/comparison_results/noise-noiseless/15_pca"
           git add "${PCA15_DIR}"/ 2>/dev/null || true
           if git diff --cached --quiet; then
@@ -5837,6 +5915,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           DIR="${RESULTS_DIR}/comparison_results/noise-noiseless/noiseless/defi_random_4060"
           SUFFIX=""
           [[ "$SEED" == "42" ]] || SUFFIX="_seed${SEED}"
@@ -5888,6 +5972,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           DIR="$RESULTS_DIR/comparison_results/noise-noiseless/noiseless/defi_random_4060"
           git add "$DIR/exp1_4060_seeds_summary.json" "$DIR/split_protocol_disclosure.json"
           git commit -m "ci: aggregate exp1_4060_seeds five-seed results [skip ci]"
@@ -5990,6 +6080,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           DIR="${RESULTS_DIR}/comparison_results/noise-noiseless/noiseless/defi_random_8020"
           SUFFIX=""
           [[ "$SEED" == "42" ]] || SUFFIX="_seed${SEED}"
@@ -6041,6 +6137,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           DIR="$RESULTS_DIR/comparison_results/noise-noiseless/noiseless/defi_random_8020"
           # -f: these two generated files are intended outputs; a generic .gitignore rule
           # (e.g. *summary*.json) must not abort the job. Only these named paths are forced.
@@ -6697,6 +6799,12 @@ jobs:
           set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive_run_outputs.py \
+            --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --commit "${{ github.sha }}" \
+            --job "${{ github.job }}-${{ matrix.shard || matrix.seed || 'single' }}"
           BASELINE="${OUT_BASE}/fixc3_baseline.json"
           git add -f "${BASELINE}" 2>/dev/null || true
           if git diff --cached --quiet; then
