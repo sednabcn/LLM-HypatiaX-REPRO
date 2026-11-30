@@ -117,3 +117,35 @@ def test_result_validator_model_allowlist_covers_all_pca_fallback_candidates():
     }
     assert expected <= bench._ALLOWED_NN_MODELS
     assert "unknown_candidate" not in bench._ALLOWED_NN_MODELS
+
+
+
+def test_inner_validation_axis_uses_outer_pc1_loadings_not_feature_zero():
+    X = np.array([
+        [0.0, 100.0],
+        [1.0, 0.0],
+        [2.0, -100.0],
+    ])
+    metadata = {
+        "feature_names": ["strike", "spot_at_expiry"],
+        "pc1_loadings": {"strike": 0.0, "spot_at_expiry": 1.0},
+    }
+
+    scores = bench._pca_validation_axis_scores(X, metadata)
+
+    np.testing.assert_allclose(scores, [100.0, 0.0, -100.0])
+    # The PC1 edge order is deliberately the reverse of feature-0 order.
+    assert np.argsort(scores, kind="mergesort").tolist() == [2, 1, 0]
+    assert np.argsort(X[:, 0], kind="mergesort").tolist() == [0, 1, 2]
+
+
+def test_inner_validation_axis_fails_closed_on_stale_or_invalid_loadings():
+    X = np.array([[1.0, 2.0], [3.0, 4.0]])
+    assert bench._pca_validation_axis_scores(X, {"pc1_loadings": {}}) is None
+    assert bench._pca_validation_axis_scores(
+        X,
+        {
+            "feature_names": ["a", "b"],
+            "pc1_loadings": {"a": float("nan"), "b": 1.0},
+        },
+    ) is None
