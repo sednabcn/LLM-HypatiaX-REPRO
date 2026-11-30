@@ -19,6 +19,18 @@ def test_signed_polynomial_features_preserve_negative_and_zero_inputs():
     )
 
 
+def test_signed_physics_features_cover_ratios_and_negative_inputs():
+    X = np.array([[4.0, 2.0], [-6.0, -3.0], [2.0, 0.0]])
+    features = bench._signed_physics_features(X)
+
+    assert features.shape == (3, 13)
+    assert np.isfinite(features).all()
+    # For two inputs the final two columns are x0/x1 and x1/x0.
+    np.testing.assert_allclose(features[:2, -2], [2.0, 2.0])
+    np.testing.assert_allclose(features[:2, -1], [0.5, 0.5])
+    assert features[2, -2] > 1e7  # denominator is safely bounded, not zero
+
+
 def test_signed_polynomial_ridge_is_selected_on_training_edge_only(monkeypatch):
     class ConstantMLP(bench.nn.Module):
         def __init__(self, in_dim, hidden=None):
@@ -50,7 +62,9 @@ def test_signed_polynomial_ridge_is_selected_on_training_edge_only(monkeypatch):
     assert result["success"] is True
     assert result["signed_polynomial_ridge_eligible"] is True
     assert result["signed_polynomial_ridge_edge_r2"] > 0.99
-    assert result["selected_model"] == "signed_polynomial_ridge"
+    assert result["selected_model"] in {
+        "signed_polynomial_ridge", "signed_physics_ridge"
+    }
     assert result["abstained"] is True
     assert np.isfinite(result["y_pred_train"]).all()
     assert np.isfinite(result["y_pred_test"]).all()
@@ -85,6 +99,8 @@ def test_polynomial_candidate_selection_does_not_depend_on_outer_test_labels(mon
 
     assert first["selected_model"] == changed["selected_model"]
     assert first["signed_polynomial_ridge_edge_r2"] == changed["signed_polynomial_ridge_edge_r2"]
+    assert first["physics_candidate_edge_r2"] == changed["physics_candidate_edge_r2"]
+    assert first["physics_candidate_eligible"] == changed["physics_candidate_eligible"]
     assert first["lasso_edge_r2"] == changed["lasso_edge_r2"]
     assert first["elastic_net_edge_r2"] == changed["elastic_net_edge_r2"]
     assert first["sparse_candidate_selected"] == changed["sparse_candidate_selected"]
