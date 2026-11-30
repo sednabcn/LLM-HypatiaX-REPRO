@@ -4255,10 +4255,10 @@ jobs:
       - name: Validate all four seed results and promote canonical files
         run: |
           set -euo pipefail
-          python3 scripts/ci/aggregate_exp1_pca_seeds_four.py \\
-            --artifacts-dir "${{ github.workspace }}/pca_seed_artifacts" \\
-            --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \\
-            --run-id "${{ github.run_id }}" \\
+          python3 scripts/ci/aggregate_exp1_pca_seeds_four.py \
+            --artifacts-dir "${{ github.workspace }}/pca_seed_artifacts" \
+            --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \
+            --run-id "${{ github.run_id }}" \
             --commit "${{ github.sha }}"
 
       - name: Upload validated four-seed PCA aggregate
@@ -4282,11 +4282,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
-            python3 .github/scripts/archive_run_outputs.py \\
-              --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \\
-              --run-id "${{ github.run_id }}" \\
-              --run-attempt "${{ github.run_attempt }}" \\
-              --commit "${{ github.sha }}" \\
+            python3 .github/scripts/archive_run_outputs.py \
+              --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+              --run-id "${{ github.run_id }}" \
+              --run-attempt "${{ github.run_attempt }}" \
+              --commit "${{ github.sha }}" \
               --job "${{ github.job }}"
           else
             echo "Isolated output copies disabled (archive_isolated=false). Canonical result files are unchanged."
@@ -4304,7 +4304,7 @@ jobs:
           PUSHED=false
           for attempt in 1 2 3 4 5; do
             git rebase --abort 2>/dev/null || true
-            if git pull --rebase --autostash origin "${{ github.ref_name }}" && \\
+            if git pull --rebase --autostash origin "${{ github.ref_name }}" && \
                git push origin HEAD:"${{ github.ref_name }}"; then
               PUSHED=true
               break
