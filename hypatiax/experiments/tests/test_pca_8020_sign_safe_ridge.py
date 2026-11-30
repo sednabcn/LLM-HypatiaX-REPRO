@@ -144,6 +144,8 @@ def test_constant_test_target_keeps_finite_predictions_and_error_metrics(monkeyp
     assert result["test_mae"] == 0.5
     assert result["test_rmse"] == 0.5
     assert result["test_target_std"] == 0.0
+    assert result["test_prediction_std"] == 0.0
+    assert result["test_residual_bias"] == 0.5
 
 
 def test_constant_test_target_does_not_force_valid_llm_route_to_nn(monkeypatch):
