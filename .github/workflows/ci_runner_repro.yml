@@ -4338,6 +4338,72 @@ jobs:
             --run-id "${{ github.event.inputs.aggregate_run_id }}" \
             --source-commit "${{ steps.source.outputs.commit }}"
 
+      - name: Archive exact validated PCA 80/20 raw seed files
+        env:
+          ARCHIVE_RUN_ID: ${{ github.event.inputs.aggregate_run_id || github.run_id }}
+          RAW_ARCHIVE_DIR: ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/runs/run_${{ github.event.inputs.aggregate_run_id || github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          artifacts_dir = Path(os.environ["PCA_ARTIFACTS_DIR"])
+          archive_dir = Path(os.environ["RAW_ARCHIVE_DIR"])
+          run_id = os.environ["ARCHIVE_RUN_ID"]
+          metadata_dir = Path(os.environ["OUT_BASE"]) / os.environ["RESULT_SUBDIR"]
+          manifest_path = metadata_dir / f"pca_8020_seed_aggregate_manifest_run{run_id}.json"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          entries = manifest.get("source_files", [])
+          if len(entries) != 5:
+              raise SystemExit(f"Expected five validated raw seed entries in {manifest_path}, found {len(entries)}")
+
+          archive_dir.mkdir(parents=True, exist_ok=True)
+          archived = []
+          for entry in entries:
+              source = artifacts_dir / entry["artifact_result_path"]
+              destination = archive_dir / entry["result_file"]
+              expected = entry["sha256"]
+              if not source.is_file():
+                  raise SystemExit(f"Missing validated worker result: {source}")
+              actual = hashlib.sha256(source.read_bytes()).hexdigest()
+              if actual != expected:
+                  raise SystemExit(f"SHA-256 mismatch for source {source}: {actual} != {expected}")
+              if destination.exists():
+                  existing = hashlib.sha256(destination.read_bytes()).hexdigest()
+                  if existing != expected:
+                      raise SystemExit(f"Refusing to overwrite conflicting archive file: {destination}")
+              else:
+                  destination.write_bytes(source.read_bytes())
+              archived.append({
+                  "seed": entry["seed"],
+                  "shard": entry["shard"],
+                  "file": destination.name,
+                  "sha256": expected,
+                  "bytes": destination.stat().st_size,
+              })
+
+          readme = [
+              f"# PCA 80/20 raw results — run {run_id}",
+              "",
+              "These are the exact raw per-seed JSON files downloaded from this workflow run's worker artifacts.",
+              "They were copied only after the five-seed aggregate validator passed; each file is SHA-256 checked against the validated aggregate manifest.",
+              "",
+              f"- Workflow run: https://github.com/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{run_id}",
+              f"- Source commit: {manifest.get('source_commit_sha', 'unknown')}",
+              f"- Protocol: {manifest.get('protocol', 'unknown')}",
+              "",
+              "| Seed | Shard | File | Bytes | SHA-256 |",
+              "|---:|---:|---|---:|---|",
+          ]
+          for item in archived:
+              readme.append(f"| {item['seed']} | {item['shard']} | `{item['file']}` | {item['bytes']} | `{item['sha256']}` |")
+          (archive_dir / "README.md").write_text("\n".join(readme) + "\n", encoding="utf-8")
+          print(f"Archived and SHA-256 verified {len(archived)} raw seed JSON files to {archive_dir}")
+          PY
+
       - name: Upload validated PCA 80/20 aggregate metadata
         if: always()
         uses: actions/upload-artifact@v4.3.6
@@ -4350,13 +4416,14 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Commit and push aggregate metadata only
+      - name: Commit and push raw seed archive plus aggregate metadata
         if: success()
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
+          git add -f "${TARGET}/runs/run_${{ github.event.inputs.aggregate_run_id }}"
           git add -f \
             "${TARGET}/exp1_pca_8020_seeds_summary_run${{ github.event.inputs.aggregate_run_id }}.json" \
             "${TARGET}/pca_8020_seed_aggregate_manifest_run${{ github.event.inputs.aggregate_run_id }}.json" \
@@ -4422,6 +4489,72 @@ jobs:
             --run-id "${{ github.run_id }}" \
             --source-commit "${{ github.sha }}"
 
+      - name: Archive exact validated PCA 80/20 raw seed files
+        env:
+          ARCHIVE_RUN_ID: ${{ github.event.inputs.aggregate_run_id || github.run_id }}
+          RAW_ARCHIVE_DIR: ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/runs/run_${{ github.event.inputs.aggregate_run_id || github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          artifacts_dir = Path(os.environ["PCA_ARTIFACTS_DIR"])
+          archive_dir = Path(os.environ["RAW_ARCHIVE_DIR"])
+          run_id = os.environ["ARCHIVE_RUN_ID"]
+          metadata_dir = Path(os.environ["OUT_BASE"]) / os.environ["RESULT_SUBDIR"]
+          manifest_path = metadata_dir / f"pca_8020_seed_aggregate_manifest_run{run_id}.json"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          entries = manifest.get("source_files", [])
+          if len(entries) != 5:
+              raise SystemExit(f"Expected five validated raw seed entries in {manifest_path}, found {len(entries)}")
+
+          archive_dir.mkdir(parents=True, exist_ok=True)
+          archived = []
+          for entry in entries:
+              source = artifacts_dir / entry["artifact_result_path"]
+              destination = archive_dir / entry["result_file"]
+              expected = entry["sha256"]
+              if not source.is_file():
+                  raise SystemExit(f"Missing validated worker result: {source}")
+              actual = hashlib.sha256(source.read_bytes()).hexdigest()
+              if actual != expected:
+                  raise SystemExit(f"SHA-256 mismatch for source {source}: {actual} != {expected}")
+              if destination.exists():
+                  existing = hashlib.sha256(destination.read_bytes()).hexdigest()
+                  if existing != expected:
+                      raise SystemExit(f"Refusing to overwrite conflicting archive file: {destination}")
+              else:
+                  destination.write_bytes(source.read_bytes())
+              archived.append({
+                  "seed": entry["seed"],
+                  "shard": entry["shard"],
+                  "file": destination.name,
+                  "sha256": expected,
+                  "bytes": destination.stat().st_size,
+              })
+
+          readme = [
+              f"# PCA 80/20 raw results — run {run_id}",
+              "",
+              "These are the exact raw per-seed JSON files downloaded from this workflow run's worker artifacts.",
+              "They were copied only after the five-seed aggregate validator passed; each file is SHA-256 checked against the validated aggregate manifest.",
+              "",
+              f"- Workflow run: https://github.com/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{run_id}",
+              f"- Source commit: {manifest.get('source_commit_sha', 'unknown')}",
+              f"- Protocol: {manifest.get('protocol', 'unknown')}",
+              "",
+              "| Seed | Shard | File | Bytes | SHA-256 |",
+              "|---:|---:|---|---:|---|",
+          ]
+          for item in archived:
+              readme.append(f"| {item['seed']} | {item['shard']} | `{item['file']}` | {item['bytes']} | `{item['sha256']}` |")
+          (archive_dir / "README.md").write_text("\n".join(readme) + "\n", encoding="utf-8")
+          print(f"Archived and SHA-256 verified {len(archived)} raw seed JSON files to {archive_dir}")
+          PY
+
       - name: Upload fresh PCA 80/20 aggregate metadata
         if: always()
         uses: actions/upload-artifact@v4.3.6
@@ -4434,13 +4567,14 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
-      - name: Commit and push fresh aggregate metadata only
+      - name: Commit and push fresh raw seed archive plus aggregate metadata
         if: success()
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
+          git add -f "${TARGET}/runs/run_${{ github.run_id }}"
           git add -f \
             "${TARGET}/exp1_pca_8020_seeds_summary_run${{ github.run_id }}.json" \
             "${TARGET}/pca_8020_seed_aggregate_manifest_run${{ github.run_id }}.json" \
