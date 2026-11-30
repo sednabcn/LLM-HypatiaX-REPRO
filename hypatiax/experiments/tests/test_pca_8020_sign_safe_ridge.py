@@ -25,9 +25,10 @@ def test_signed_physics_features_cover_ratios_and_negative_inputs():
 
     assert features.shape == (3, 12)
     assert np.isfinite(features).all()
-    # The x0/x1 ratio is the first ratio feature for a two-input matrix.
-    np.testing.assert_allclose(features[:2, 10], [2.0, 2.0])
-    assert features[2, 10] > 1e7  # zero denominator is safely bounded
+    # Feature order is X, signed-log, signed-sqrt, then per-column
+    # reciprocal/product/ratio blocks. For two inputs, x0/x1 is column 9.
+    np.testing.assert_allclose(features[:2, 9], [2.0, 2.0])
+    assert features[2, 9] > 1e7  # zero denominator is safely bounded
 
 
 def test_signed_polynomial_ridge_is_selected_on_training_edge_only(monkeypatch):
