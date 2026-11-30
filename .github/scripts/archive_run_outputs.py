@@ -51,7 +51,11 @@ def main() -> int:
 
     changed = git_paths("diff", "--name-only", "-z", "HEAD")
     changed |= git_paths("ls-files", "--others", "-z")  # include ignored result files; results are explicitly force-added
-    run_key = f"run_{args.run_id}_attempt{args.run_attempt}_{args.commit[:12]}"
+    # Each matrix shard/job must have its own archive directory. A run-level
+    # directory is shared across concurrent workers; later shards would then
+    # rewrite its README/manifest and trip the commit isolation guard.
+    job_key = re.sub(r"[^A-Za-z0-9_.-]+", "-", args.job).strip("-") or "experiment"
+    run_key = f"run_{args.run_id}_attempt{args.run_attempt}_{args.commit[:12]}_{job_key}"
     grouped: dict[Path, list[dict]] = defaultdict(list)
 
     for item in sorted(changed):
@@ -89,7 +93,6 @@ def main() -> int:
         print("No new or modified result files detected; no _isolated directory created.")
         return 0
 
-    job_key = re.sub(r"[^A-Za-z0-9_.-]+", "-", args.job).strip("-") or "experiment"
     for isolated_dir, entries in grouped.items():
         manifest = {
             "workflow_run_id": args.run_id,
