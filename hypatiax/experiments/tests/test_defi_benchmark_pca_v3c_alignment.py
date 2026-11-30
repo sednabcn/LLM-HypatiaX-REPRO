@@ -25,11 +25,20 @@ def _function_names(tree):
     }
 
 
-def test_pca_runner_tracks_every_current_v3c_function_except_outer_split_adapter():
+def test_pca_runner_tracks_v3c_functions_plus_explicit_4060_model_extensions():
     _, pca_tree = _source_and_tree()
     v3c_source = V3C_RUNNER.read_text(encoding="utf-8")
     v3c_tree = ast.parse(v3c_source, filename=str(V3C_RUNNER))
-    assert _function_names(pca_tree) - {"_pca_directed_split_40_60", "_json_default", "_json_safe"} == (
+    pca_only_adapters_and_extensions = {
+        "_pca_directed_split_40_60",
+        "_json_default",
+        "_json_safe",
+        "_signed_polynomial_features",
+        "_signed_physics_features",
+        "_equation_specific_candidate",
+        "col",  # local feature-column resolver inside equation-specific candidate
+    }
+    assert _function_names(pca_tree) - pca_only_adapters_and_extensions == (
         _function_names(v3c_tree) - {"_random_split_80_20"}
     )
 

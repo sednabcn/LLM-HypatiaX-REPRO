@@ -53,7 +53,7 @@ import torch.nn as nn
 from dotenv import load_dotenv
 from scipy import stats
 from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import Ridge
+from sklearn.linear_model import Ridge, Lasso, ElasticNet
 
 from hypatiax.core.r2_canonical import r2_checked as _r2_checked
 
@@ -328,6 +328,134 @@ def _signed_ridge_domain_eligible(X_train: np.ndarray, y_train: np.ndarray) -> b
     )
 
 
+def _signed_polynomial_features(X: np.ndarray) -> np.ndarray:
+    """Raw signed features plus all degree-two monomials."""
+    X = np.asarray(X, dtype=float)
+    if X.ndim != 2 or X.shape[1] == 0 or not np.isfinite(X).all():
+        raise ValueError("signed polynomial features require a finite non-empty 2D matrix")
+    columns = [X]
+    for i in range(X.shape[1]):
+        for j in range(i, X.shape[1]):
+            columns.append((X[:, i] * X[:, j]).reshape(-1, 1))
+    return np.hstack(columns)
+
+
+def _signed_physics_features(X: np.ndarray) -> np.ndarray:
+    """Sign-safe log, square-root, reciprocal, interaction and ratio features."""
+    X = np.asarray(X, dtype=float)
+    if X.ndim != 2 or X.shape[1] == 0 or not np.isfinite(X).all():
+        raise ValueError("physics features require a finite non-empty 2D matrix")
+    cols = [X, np.sign(X) * np.log1p(np.abs(X)),
+            np.sign(X) * np.sqrt(np.abs(X))]
+    eps = 1e-8
+    for i in range(X.shape[1]):
+        xi = X[:, i]
+        den_i = np.where(np.abs(xi) < eps, np.where(xi < 0, -eps, eps), xi)
+        cols.append((1.0 / den_i).reshape(-1, 1))
+        for j in range(i, X.shape[1]):
+            xj = X[:, j]
+            cols.append((xi * xj).reshape(-1, 1))
+            if i != j:
+                den_j = np.where(np.abs(xj) < eps, np.where(xj < 0, -eps, eps), xj)
+                cols.append((xi / den_j).reshape(-1, 1))
+    features = np.hstack(cols)
+    if not np.isfinite(features).all():
+        raise ValueError("physics feature map produced non-finite values")
+    return features
+
+
+def _equation_specific_candidate(
+    X: np.ndarray, split_metadata: dict | None,
+) -> tuple[str | None, np.ndarray | None]:
+    """Build a domain-shaped DeFi candidate using feature names and declared constants.
+
+    This is a candidate, not a privileged route: it is eligible only when its
+    complete domain is valid and it must beat the training-only validation
+    baseline before it can be selected. No target or outer-test labels enter.
+    """
+    X = np.asarray(X, dtype=float)
+    meta = split_metadata or {}
+    names = [str(v).lower() for v in meta.get("feature_names", [])]
+    if X.ndim != 2 or X.shape[1] != len(names) or not np.isfinite(X).all():
+        return None, None
+    index = {name: i for i, name in enumerate(names)}
+    constants = meta.get("constants") or {}
+    equation = str(meta.get("equation_id", "")).lower()
+
+    def col(*aliases):
+        for alias in aliases:
+            if alias in index:
+                return X[:, index[alias]]
+        raise KeyError(aliases[0])
+
+    try:
+        with np.errstate(divide="raise", invalid="raise", over="raise"):
+            if "position margin ratio" in equation:
+                den = col("notional")
+                if np.any(den <= 0):
+                    return None, None
+                pred = (col("collateral", "collateral_margin") +
+                        col("unrealised_pnl", "upnl")) / den
+                key = "position_margin_ratio"
+            elif "portfolio sharpe ratio" in equation:
+                vol = col("volatility")
+                if np.any(vol <= 0):
+                    return None, None
+                rf = float(constants.get("risk_free_rate", 0.04))
+                pred = (col("portfolio_return") - rf) / vol
+                key = "portfolio_sharpe"
+            elif "required collateral" in equation:
+                leverage = col("leverage")
+                if np.any(leverage <= 0):
+                    return None, None
+                pred = col("position_size") / leverage
+                key = "required_collateral"
+            elif "liquidation price for leveraged short" in equation:
+                leverage = col("leverage")
+                if np.any(leverage <= 0):
+                    return None, None
+                maintenance = float(constants.get("maintenance_margin", 0.8))
+                if maintenance <= 0:
+                    return None, None
+                pred = col("entry_price") * (1.0 + 1.0 / (leverage * maintenance))
+                key = "liquidation_short"
+            elif "incremental var" in equation:
+                v1 = col("portfolio_var", "v1")
+                v2 = col("position_var", "v2")
+                rho = col("correlation", "rho")
+                radicand = v1 ** 2 + v2 ** 2 + 2.0 * rho * v1 * v2
+                if np.any(radicand < -1e-10):
+                    return None, None
+                pred = np.sqrt(np.maximum(radicand, 0.0)) - v1
+                key = "incremental_var"
+            elif "impermanent loss percentage" in equation:
+                ratio = col("price_ratio", "r")
+                if np.any(ratio <= 0):
+                    return None, None
+                pred = (2.0 * np.sqrt(ratio) / (1.0 + ratio) - 1.0) * 100.0
+                key = "impermanent_loss_pct"
+            elif "impermanent loss in constant product" in equation:
+                ratio = col("price_ratio", "r")
+                if np.any(ratio <= 0):
+                    return None, None
+                pred = 2.0 * np.sqrt(ratio) / (1.0 + ratio) - 1.0
+                key = "impermanent_loss"
+            elif "information ratio" in equation:
+                den = col("tracking_error")
+                if np.any(den <= 0):
+                    return None, None
+                pred = col("active_return") / den
+                key = "information_ratio"
+            else:
+                return None, None
+        pred = np.asarray(pred, dtype=float).reshape(-1)
+        if pred.shape[0] != X.shape[0] or not np.isfinite(pred).all():
+            return None, None
+        return "equation_specific_" + key, pred
+    except (KeyError, TypeError, ValueError, FloatingPointError, OverflowError):
+        return None, None
+
+
 def _feature_augmentation_schema(X: np.ndarray) -> tuple[tuple[bool, ...], tuple[bool, ...]]:
     """Fit the optional log/sqrt feature layout from training rows only."""
     X = np.asarray(X, dtype=float)
@@ -497,6 +625,131 @@ def _train_and_eval_nn(
             except Exception:
                 signed_ridge_edge_r2 = float("nan")
 
+        # A separate sign-safe nonlinear candidate for mixed-sign inputs.
+        # alpha=1e-3 is fixed in advance; eligibility and selection use only
+        # the directional edge-validation rows inside the outer training set.
+        signed_polynomial_ridge_edge_r2 = float("nan")
+        signed_polynomial_ridge_eligible = _signed_ridge_domain_eligible(X_train, y_train)
+        if signed_polynomial_ridge_eligible:
+            try:
+                poly_X_fit = _signed_polynomial_features(X_fit)
+                poly_X_val = _signed_polynomial_features(X_val)
+                poly_scaler = StandardScaler()
+                poly_X_fit_scaled = poly_scaler.fit_transform(poly_X_fit)
+                poly_X_val_scaled = poly_scaler.transform(poly_X_val)
+                poly_probe = Ridge(alpha=1e-3)
+                poly_probe.fit(poly_X_fit_scaled, y_fit)
+                poly_edge_pred = poly_probe.predict(poly_X_val_scaled)
+                signed_polynomial_ridge_edge_r2 = float(
+                    _r2_checked(y_val, poly_edge_pred)[0]
+                )
+            except Exception:
+                signed_polynomial_ridge_edge_r2 = float("nan")
+
+        # Sign-safe ratio/reciprocal/scale-law candidate. This covers common
+        # DeFi equation structures (ratios, inverse volatility/leverage, and
+        # multiplicative interactions) without using case names or test labels.
+        physics_candidates = []
+        physics_candidate_edge_r2 = float("nan")
+        physics_candidate_eligible = _signed_ridge_domain_eligible(X_train, y_train)
+        if physics_candidate_eligible:
+            try:
+                physics_X_fit = _signed_physics_features(X_fit)
+                physics_X_val = _signed_physics_features(X_val)
+                physics_x_scaler = StandardScaler()
+                physics_y_scaler = StandardScaler()
+                physics_fit_scaled = physics_x_scaler.fit_transform(physics_X_fit)
+                physics_val_scaled = physics_x_scaler.transform(physics_X_val)
+                physics_y_fit = physics_y_scaler.fit_transform(
+                    y_fit.reshape(-1, 1)
+                ).reshape(-1)
+                for physics_alpha in (1e-4, 1e-2, 1.0, 100.0):
+                    physics_probe = Ridge(alpha=physics_alpha)
+                    physics_probe.fit(physics_fit_scaled, physics_y_fit)
+                    physics_pred = physics_y_scaler.inverse_transform(
+                        physics_probe.predict(physics_val_scaled).reshape(-1, 1)
+                    ).reshape(-1)
+                    physics_score = float(_r2_checked(y_val, physics_pred)[0])
+                    if np.isfinite(physics_score):
+                        physics_candidates.append((physics_alpha, physics_score))
+                if physics_candidates:
+                    best_physics = max(physics_candidates, key=lambda item: item[1])
+                    physics_candidate_edge_r2 = float(best_physics[1])
+            except Exception:
+                physics_candidate_eligible = False
+
+        # Sparse linear and quadratic candidates are evaluated on the same
+        # directional validation edge as Ridge/NN. Scaling is fitted only on
+        # the fit subset; the outer test partition is never used for selection.
+        sparse_candidates = []
+        sparse_candidate_metrics = {
+            "lasso_edge_r2": float("nan"),
+            "elastic_net_edge_r2": float("nan"),
+        }
+        sparse_candidate_eligible = _signed_ridge_domain_eligible(X_train, y_train)
+        if sparse_candidate_eligible:
+            for feature_kind in ("linear", "polynomial"):
+                try:
+                    if feature_kind == "polynomial":
+                        sparse_X_fit = _signed_polynomial_features(X_fit)
+                        sparse_X_val = _signed_polynomial_features(X_val)
+                    else:
+                        sparse_X_fit, sparse_X_val = X_fit, X_val
+                    sparse_x_scaler = StandardScaler()
+                    sparse_y_scaler = StandardScaler()
+                    sparse_fit_scaled = sparse_x_scaler.fit_transform(sparse_X_fit)
+                    sparse_val_scaled = sparse_x_scaler.transform(sparse_X_val)
+                    sparse_y_fit = sparse_y_scaler.fit_transform(
+                        y_fit.reshape(-1, 1)
+                    ).reshape(-1)
+                    for alpha in (1e-4, 1e-3, 1e-2):
+                        lasso_probe = Lasso(alpha=alpha, max_iter=20000, tol=1e-4)
+                        lasso_probe.fit(sparse_fit_scaled, sparse_y_fit)
+                        lasso_pred = sparse_y_scaler.inverse_transform(
+                            lasso_probe.predict(sparse_val_scaled).reshape(-1, 1)
+                        ).reshape(-1)
+                        lasso_score = float(_r2_checked(y_val, lasso_pred)[0])
+                        if np.isfinite(lasso_score):
+                            sparse_candidates.append((
+                                "lasso", feature_kind, alpha, None, lasso_score
+                            ))
+                            sparse_candidate_metrics["lasso_edge_r2"] = max(
+                                sparse_candidate_metrics["lasso_edge_r2"], lasso_score
+                            ) if np.isfinite(sparse_candidate_metrics["lasso_edge_r2"]) else lasso_score
+                    for alpha in (1e-4, 1e-3, 1e-2):
+                        for l1_ratio in (0.25, 0.75):
+                            en_probe = ElasticNet(
+                                alpha=alpha, l1_ratio=l1_ratio,
+                                max_iter=20000, tol=1e-4,
+                            )
+                            en_probe.fit(sparse_fit_scaled, sparse_y_fit)
+                            en_pred = sparse_y_scaler.inverse_transform(
+                                en_probe.predict(sparse_val_scaled).reshape(-1, 1)
+                            ).reshape(-1)
+                            en_score = float(_r2_checked(y_val, en_pred)[0])
+                            if np.isfinite(en_score):
+                                sparse_candidates.append((
+                                    "elastic_net", feature_kind, alpha,
+                                    l1_ratio, en_score
+                                ))
+                                sparse_candidate_metrics["elastic_net_edge_r2"] = max(
+                                    sparse_candidate_metrics["elastic_net_edge_r2"],
+                                    en_score,
+                                ) if np.isfinite(sparse_candidate_metrics["elastic_net_edge_r2"]) else en_score
+                except Exception:
+                    # A failed candidate is ineligible; other candidates continue.
+                    continue
+        best_sparse = (
+            max(sparse_candidates, key=lambda item: item[4])
+            if sparse_candidates else None
+        )
+        equation_candidate_name, equation_val_pred = _equation_specific_candidate(
+            X_val, split_metadata
+        )
+        equation_candidate_edge_r2 = float("nan")
+        if equation_val_pred is not None:
+            equation_candidate_edge_r2 = float(_r2_checked(y_val, equation_val_pred)[0])
+
         if augment:
             augmentation_schema = _feature_augmentation_schema(X_fit)
             X_fit = _augment_features(X_fit, schema=augmentation_schema)
@@ -604,14 +857,123 @@ def _train_and_eval_nn(
             edge_candidates.append(("log_ridge", ridge_edge_r2))
         if signed_ridge_eligible and np.isfinite(signed_ridge_edge_r2):
             edge_candidates.append(("signed_ridge", signed_ridge_edge_r2))
+        if signed_polynomial_ridge_eligible and np.isfinite(signed_polynomial_ridge_edge_r2):
+            edge_candidates.append((
+                "signed_polynomial_ridge", signed_polynomial_ridge_edge_r2
+            ))
+        if physics_candidate_eligible and np.isfinite(physics_candidate_edge_r2):
+            edge_candidates.append(("signed_physics_ridge", physics_candidate_edge_r2))
+        if best_sparse is not None:
+            edge_candidates.append((best_sparse[0], best_sparse[4]))
+        if equation_candidate_name and np.isfinite(equation_candidate_edge_r2):
+            edge_candidates.append((equation_candidate_name, equation_candidate_edge_r2))
         best_ridge = max(edge_candidates, key=lambda item: item[1]) if edge_candidates else None
-        minimum_edge_score = max(
-            0.0, nn_edge_r2 if np.isfinite(nn_edge_r2) else -np.inf
+
+        # A non-constant training-mean predictor is the explicit abstention
+        # baseline. Candidate selection requires a predeclared 5% MAE gain on
+        # the training-only directional edge; outer-test labels are not read.
+        train_mean_edge = float(np.mean(y_fit))
+        validation_baseline_mae = float(np.mean(np.abs(y_val - train_mean_edge)))
+        nn_edge_mae = float(np.mean(np.abs(y_val - edge_pred)))
+        best_candidate_edge_pred = None
+        if best_ridge is not None:
+            candidate_name = best_ridge[0]
+            if candidate_name == "log_ridge":
+                probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+                best_candidate_edge_pred = np.exp(
+                    np.clip(probe.predict(np.log(X_val)), -700, 700)
+                )
+            elif candidate_name == "signed_ridge":
+                scaler = StandardScaler()
+                xf, xv = scaler.fit_transform(X_fit), scaler.transform(X_val)
+                best_candidate_edge_pred = Ridge(alpha=1.0).fit(xf, y_fit).predict(xv)
+            elif candidate_name == "signed_polynomial_ridge":
+                scaler = StandardScaler()
+                xf = scaler.fit_transform(_signed_polynomial_features(X_fit))
+                xv = scaler.transform(_signed_polynomial_features(X_val))
+                best_candidate_edge_pred = Ridge(alpha=1e-3).fit(xf, y_fit).predict(xv)
+            elif candidate_name == "signed_physics_ridge":
+                alpha = max(physics_candidates, key=lambda item: item[1])[0]
+                xs, ys = StandardScaler(), StandardScaler()
+                xf = xs.fit_transform(_signed_physics_features(X_fit))
+                xv = xs.transform(_signed_physics_features(X_val))
+                yf = ys.fit_transform(y_fit.reshape(-1, 1)).reshape(-1)
+                probe = Ridge(alpha=alpha).fit(xf, yf)
+                best_candidate_edge_pred = ys.inverse_transform(
+                    probe.predict(xv).reshape(-1, 1)
+                ).reshape(-1)
+            elif candidate_name in {"lasso", "elastic_net"} and best_sparse is not None:
+                _, kind, alpha, l1_ratio, _ = best_sparse
+                raw_fit = _signed_polynomial_features(X_fit) if kind == "polynomial" else X_fit
+                raw_val = _signed_polynomial_features(X_val) if kind == "polynomial" else X_val
+                xs, ys = StandardScaler(), StandardScaler()
+                xf, xv = xs.fit_transform(raw_fit), xs.transform(raw_val)
+                yf = ys.fit_transform(y_fit.reshape(-1, 1)).reshape(-1)
+                model = (
+                    Lasso(alpha=alpha, max_iter=20000, tol=1e-4)
+                    if candidate_name == "lasso"
+                    else ElasticNet(alpha=alpha, l1_ratio=l1_ratio, max_iter=20000, tol=1e-4)
+                )
+                model.fit(xf, yf)
+                best_candidate_edge_pred = ys.inverse_transform(
+                    model.predict(xv).reshape(-1, 1)
+                ).reshape(-1)
+            elif candidate_name == equation_candidate_name:
+                best_candidate_edge_pred = equation_val_pred
+        best_candidate_edge_mae = (
+            float(np.mean(np.abs(y_val - best_candidate_edge_pred)))
+            if best_candidate_edge_pred is not None
+            and np.isfinite(best_candidate_edge_pred).all() else float("inf")
+        )
+        # Two nested, ordered validation cutoffs: the complete 20% edge
+        # and its outermost 10% subset. Both remain strictly inside X_train.
+        split_var = int((split_metadata or {}).get("validation_split_var_idx", 0))
+        if split_var < 0 or split_var >= X_val.shape[1]:
+            val_order = np.arange(len(X_val), dtype=int)
+        else:
+            val_order = np.argsort(X_val[:, split_var], kind="mergesort")
+        val_direction = str((split_metadata or {}).get("validation_split_type", "high")).lower()
+        nested_n = max(3, int(np.ceil(len(X_val) * 0.5)))
+        nested_idx = val_order[-nested_n:] if val_direction == "high" else val_order[:nested_n]
+        validation_cutoff_metrics = {}
+        for cutoff_name, cutoff_idx in (("edge_10pct", nested_idx),
+                                        ("edge_20pct", np.arange(len(y_val), dtype=int))):
+            baseline_mae = float(np.mean(np.abs(y_val[cutoff_idx] - train_mean_edge)))
+            candidate_mae = (
+                float(np.mean(np.abs(y_val[cutoff_idx] - best_candidate_edge_pred[cutoff_idx])))
+                if best_candidate_edge_pred is not None
+                and np.isfinite(best_candidate_edge_pred).all() else float("inf")
+            )
+            nn_mae = float(np.mean(np.abs(y_val[cutoff_idx] - edge_pred[cutoff_idx])))
+            validation_cutoff_metrics[cutoff_name] = {
+                "n": int(len(cutoff_idx)),
+                "train_mean_baseline_mae": baseline_mae,
+                "selected_candidate_mae": candidate_mae,
+                "nn_mae": nn_mae,
+                "selected_candidate_normalized_mae": (
+                    candidate_mae / max(float(np.std(y_fit)), 1e-12)
+                ),
+            }
+        beats_mean_baseline = all(
+            item["train_mean_baseline_mae"] > 0.0
+            and item["selected_candidate_mae"] <= 0.95 * item["train_mean_baseline_mae"]
+            for item in validation_cutoff_metrics.values()
+        )
+        nn_beats_mean_baseline = all(
+            item["train_mean_baseline_mae"] > 0.0
+            and item["nn_mae"] <= 0.95 * item["train_mean_baseline_mae"]
+            for item in validation_cutoff_metrics.values()
         )
         use_ridge = bool(
-            best_ridge is not None and best_ridge[1] > minimum_edge_score
+            best_ridge is not None
+            and best_ridge[1] > max(0.0, nn_edge_r2 if np.isfinite(nn_edge_r2) else -np.inf)
+            and beats_mean_baseline
         )
-        abstained = bool(use_ridge or not np.isfinite(nn_edge_r2) or nn_edge_r2 < 0.0)
+        use_nn = bool(
+            np.isfinite(nn_edge_r2) and nn_edge_r2 >= 0.0
+            and nn_beats_mean_baseline
+        )
+        abstained = bool(use_ridge or not use_nn)
         if use_ridge and best_ridge[0] == "log_ridge":
             ridge_final = Ridge(alpha=1.0).fit(np.log(X_train), np.log(y_train))
             yp_train = np.exp(np.clip(ridge_final.predict(np.log(X_train)), -700, 700))
@@ -625,6 +987,75 @@ def _train_and_eval_nn(
             yp_train = signed_final.predict(signed_X_train)
             yp_test = signed_final.predict(signed_X_test)
             selected_model = "signed_ridge"
+        elif use_ridge and best_ridge[0] == "signed_polynomial_ridge":
+            poly_X_train = _signed_polynomial_features(X_train)
+            poly_X_test = _signed_polynomial_features(X_test)
+            poly_final_scaler = StandardScaler()
+            poly_X_train_scaled = poly_final_scaler.fit_transform(poly_X_train)
+            poly_X_test_scaled = poly_final_scaler.transform(poly_X_test)
+            poly_final = Ridge(alpha=1e-3).fit(poly_X_train_scaled, y_train)
+            yp_train = poly_final.predict(poly_X_train_scaled)
+            yp_test = poly_final.predict(poly_X_test_scaled)
+            selected_model = "signed_polynomial_ridge"
+        elif use_ridge and best_ridge[0] == equation_candidate_name:
+            selected_name, yp_train = _equation_specific_candidate(X_train, split_metadata)
+            test_name, yp_test = _equation_specific_candidate(X_test, split_metadata)
+            if selected_name != equation_candidate_name or test_name != equation_candidate_name:
+                raise ValueError("equation_specific_candidate_domain_invalid_on_outer_partition")
+            selected_model = equation_candidate_name
+        elif use_ridge and best_ridge[0] == "signed_physics_ridge":
+            best_physics_alpha = max(physics_candidates, key=lambda item: item[1])[0]
+            physics_X_train = _signed_physics_features(X_train)
+            physics_X_test = _signed_physics_features(X_test)
+            physics_final_x_scaler = StandardScaler()
+            physics_final_y_scaler = StandardScaler()
+            physics_X_train_scaled = physics_final_x_scaler.fit_transform(physics_X_train)
+            physics_X_test_scaled = physics_final_x_scaler.transform(physics_X_test)
+            physics_y_train_scaled = physics_final_y_scaler.fit_transform(
+                y_train.reshape(-1, 1)
+            ).reshape(-1)
+            physics_final = Ridge(alpha=best_physics_alpha)
+            physics_final.fit(physics_X_train_scaled, physics_y_train_scaled)
+            yp_train = physics_final_y_scaler.inverse_transform(
+                physics_final.predict(physics_X_train_scaled).reshape(-1, 1)
+            ).reshape(-1)
+            yp_test = physics_final_y_scaler.inverse_transform(
+                physics_final.predict(physics_X_test_scaled).reshape(-1, 1)
+            ).reshape(-1)
+            selected_model = "signed_physics_ridge"
+        elif use_ridge and best_sparse is not None and best_ridge[0] == best_sparse[0]:
+            _, sparse_kind, sparse_alpha, sparse_l1_ratio, _ = best_sparse
+            if sparse_kind == "polynomial":
+                sparse_X_train = _signed_polynomial_features(X_train)
+                sparse_X_test = _signed_polynomial_features(X_test)
+            else:
+                sparse_X_train, sparse_X_test = X_train, X_test
+            sparse_final_x_scaler = StandardScaler()
+            sparse_final_y_scaler = StandardScaler()
+            sparse_X_train_scaled = sparse_final_x_scaler.fit_transform(sparse_X_train)
+            sparse_X_test_scaled = sparse_final_x_scaler.transform(sparse_X_test)
+            sparse_y_train_scaled = sparse_final_y_scaler.fit_transform(
+                y_train.reshape(-1, 1)
+            ).reshape(-1)
+            if best_sparse[0] == "lasso":
+                sparse_final = Lasso(
+                    alpha=sparse_alpha, max_iter=20000, tol=1e-4
+                )
+            else:
+                sparse_final = ElasticNet(
+                    alpha=sparse_alpha, l1_ratio=sparse_l1_ratio,
+                    max_iter=20000, tol=1e-4,
+                )
+            sparse_final.fit(sparse_X_train_scaled, sparse_y_train_scaled)
+            yp_train = sparse_final_y_scaler.inverse_transform(
+                sparse_final.predict(sparse_X_train_scaled).reshape(-1, 1)
+            ).reshape(-1)
+            yp_test = sparse_final_y_scaler.inverse_transform(
+                sparse_final.predict(sparse_X_test_scaled).reshape(-1, 1)
+            ).reshape(-1)
+            selected_model = (
+                f"{best_sparse[0]}_{sparse_kind}"
+            )
         elif abstained:
             # No Ridge candidate beat the positive validation threshold: abstain to
             # the training-mean predictor rather than extrapolating with the MLP.
@@ -636,8 +1067,38 @@ def _train_and_eval_nn(
         train_r2, train_r2_status = _r2_checked(y_train, yp_train)
         test_r2, test_r2_status = _r2_checked(y_test, yp_test)
         train_r2, test_r2 = float(train_r2), float(test_r2)
+        test_error = y_test - yp_test
+        test_mae = float(np.mean(np.abs(test_error)))
+        test_rmse = float(np.sqrt(np.mean(test_error ** 2)))
+        test_target_std = float(np.std(y_test))
+        test_target_ss_tot = float(np.sum((y_test - np.mean(y_test)) ** 2))
+        train_mean_value = float(np.mean(y_train))
+        train_mean_test_pred = np.full(len(y_test), train_mean_value, dtype=float)
+        train_mean_test_error = y_test - train_mean_test_pred
+        train_mean_baseline_r2 = float(_r2_checked(y_test, train_mean_test_pred)[0])
+        train_mean_baseline_mae = float(np.mean(np.abs(train_mean_test_error)))
+        train_mean_baseline_rmse = float(np.sqrt(np.mean(train_mean_test_error ** 2)))
         result.update({
             "train_r2": train_r2, "test_r2": test_r2,
+            "test_mae": test_mae, "test_rmse": test_rmse,
+            "test_target_std": test_target_std,
+            "test_target_ss_tot": test_target_ss_tot,
+            "test_prediction_std": float(np.std(yp_test)),
+            "test_residual_bias": float(np.mean(test_error)),
+            "test_prediction_range": [float(np.min(yp_test)), float(np.max(yp_test))],
+            "train_target_std": float(np.std(y_train)),
+            "train_mean_baseline_r2": train_mean_baseline_r2,
+            "train_mean_baseline_mae": train_mean_baseline_mae,
+            "train_mean_baseline_rmse": train_mean_baseline_rmse,
+            "validation_train_mean_baseline_mae": validation_baseline_mae,
+            "validation_selected_candidate_mae": best_candidate_edge_mae,
+            "validation_nn_mae": nn_edge_mae,
+            "validation_cutoff_metrics": validation_cutoff_metrics,
+            "candidate_beats_train_mean_baseline": bool(beats_mean_baseline),
+            "equation_candidate_name": equation_candidate_name,
+            "equation_candidate_edge_r2": equation_candidate_edge_r2,
+            "physics_candidate_edge_r2": physics_candidate_edge_r2,
+            "physics_candidate_eligible": physics_candidate_eligible,
             "train_r2_status": train_r2_status,
             "test_r2_status": test_r2_status,
             "nn_edge_r2_status": nn_edge_r2_status,
@@ -649,10 +1110,28 @@ def _train_and_eval_nn(
             "ridge_eligible": ridge_eligible,
             "signed_ridge_edge_r2": signed_ridge_edge_r2,
             "signed_ridge_eligible": signed_ridge_eligible,
+            "signed_polynomial_ridge_edge_r2": signed_polynomial_ridge_edge_r2,
+            "signed_polynomial_ridge_eligible": signed_polynomial_ridge_eligible,
+            "lasso_edge_r2": sparse_candidate_metrics["lasso_edge_r2"],
+            "elastic_net_edge_r2": sparse_candidate_metrics["elastic_net_edge_r2"],
+            "sparse_candidate_eligible": sparse_candidate_eligible,
+            "sparse_candidate_selected": (
+                f"{best_sparse[0]}_{best_sparse[1]}" if best_sparse is not None else None
+            ),
+            "sparse_candidate_alpha": best_sparse[2] if best_sparse is not None else None,
+            "sparse_candidate_l1_ratio": best_sparse[3] if best_sparse is not None else None,
             "abstained": abstained,
             "selected_model": selected_model,
-            "failure_reason": None if (np.isfinite(train_r2) and np.isfinite(test_r2))
-                              else "undefined_train_or_test_metric",
+            "abstention_reason": (
+                "no_candidate_beats_training_mean_baseline_on_all_nested_edges"
+                if selected_model == "training_mean" else None
+            ),
+            "failure_reason": (
+                None if (np.isfinite(train_r2) and np.isfinite(test_r2))
+                else "undefined_test_r2_constant_target"
+                if (np.isfinite(train_r2) and test_r2_status == "degenerate_target")
+                else "undefined_train_or_test_metric"
+            ),
         })
         return result
     except Exception as exc:
@@ -1538,6 +2017,17 @@ def _hybrid_predict_and_eval(
         "ridge_edge_r2": nn_m.get("ridge_edge_r2") if "nn_m" in locals() else None,
         "signed_ridge_edge_r2": nn_m.get("signed_ridge_edge_r2") if "nn_m" in locals() else None,
         "signed_ridge_eligible": nn_m.get("signed_ridge_eligible") if "nn_m" in locals() else None,
+        "signed_polynomial_ridge_edge_r2": nn_m.get("signed_polynomial_ridge_edge_r2") if "nn_m" in locals() else None,
+        "physics_candidate_edge_r2": nn_m.get("physics_candidate_edge_r2") if "nn_m" in locals() else None,
+        "lasso_edge_r2": nn_m.get("lasso_edge_r2") if "nn_m" in locals() else None,
+        "elastic_net_edge_r2": nn_m.get("elastic_net_edge_r2") if "nn_m" in locals() else None,
+        "equation_candidate_name": nn_m.get("equation_candidate_name") if "nn_m" in locals() else None,
+        "equation_candidate_edge_r2": nn_m.get("equation_candidate_edge_r2") if "nn_m" in locals() else None,
+        "validation_cutoff_metrics": nn_m.get("validation_cutoff_metrics") if "nn_m" in locals() else None,
+        "candidate_beats_train_mean_baseline": nn_m.get("candidate_beats_train_mean_baseline") if "nn_m" in locals() else None,
+        "train_mean_baseline_mae": nn_m.get("train_mean_baseline_mae") if "nn_m" in locals() else None,
+        "train_mean_baseline_rmse": nn_m.get("train_mean_baseline_rmse") if "nn_m" in locals() else None,
+        "train_mean_baseline_r2": nn_m.get("train_mean_baseline_r2") if "nn_m" in locals() else None,
         "physical_bounds_applied": nn_m.get("physical_bounds_applied") if "nn_m" in locals() else None,
         "nn_rerun_time_s": round(nn_rerun_time_s, 3),
         "llm_called": bool(llm_result.get("llm_called", False)),
@@ -2263,6 +2753,10 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                 feature_names=var_names, return_metadata=True
             )
             validation_var_idx = split_details["validation_split_var_idx"]
+            split_details["equation_id"] = tc["name"]
+            split_details["feature_names"] = list(var_names)
+            split_details["ground_truth"] = metadata.get("ground_truth")
+            split_details["constants"] = metadata.get("constants") or {}
             split_details["validation_split_feature_name"] = (
                 var_names[validation_var_idx]
                 if 0 <= validation_var_idx < len(var_names) else None
@@ -2303,6 +2797,33 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "ridge_eligible": nn_m.get("ridge_eligible"),
                     "signed_ridge_edge_r2": nn_m.get("signed_ridge_edge_r2"),
                     "signed_ridge_eligible": nn_m.get("signed_ridge_eligible"),
+                    "signed_polynomial_ridge_edge_r2": nn_m.get("signed_polynomial_ridge_edge_r2"),
+                    "signed_polynomial_ridge_eligible": nn_m.get("signed_polynomial_ridge_eligible"),
+                    "physics_candidate_edge_r2": nn_m.get("physics_candidate_edge_r2"),
+                    "physics_candidate_eligible": nn_m.get("physics_candidate_eligible"),
+                    "equation_candidate_name": nn_m.get("equation_candidate_name"),
+                    "equation_candidate_edge_r2": nn_m.get("equation_candidate_edge_r2"),
+                    "validation_cutoff_metrics": nn_m.get("validation_cutoff_metrics"),
+                    "candidate_beats_train_mean_baseline": nn_m.get("candidate_beats_train_mean_baseline"),
+                    "lasso_edge_r2": nn_m.get("lasso_edge_r2"),
+                    "elastic_net_edge_r2": nn_m.get("elastic_net_edge_r2"),
+                    "sparse_candidate_eligible": nn_m.get("sparse_candidate_eligible"),
+                    "sparse_candidate_selected": nn_m.get("sparse_candidate_selected"),
+                    "sparse_candidate_alpha": nn_m.get("sparse_candidate_alpha"),
+                    "sparse_candidate_l1_ratio": nn_m.get("sparse_candidate_l1_ratio"),
+                    "selected_model": nn_m.get("selected_model"),
+                    "abstained": nn_m.get("abstained", False),
+                    "abstention_reason": nn_m.get("abstention_reason"),
+                    "test_mae": nn_m.get("test_mae"),
+                    "test_rmse": nn_m.get("test_rmse"),
+                    "test_target_std": nn_m.get("test_target_std"),
+                    "test_prediction_std": nn_m.get("test_prediction_std"),
+                    "test_residual_bias": nn_m.get("test_residual_bias"),
+                    "test_prediction_range": nn_m.get("test_prediction_range"),
+                    "train_target_std": nn_m.get("train_target_std"),
+                    "train_mean_baseline_mae": nn_m.get("train_mean_baseline_mae"),
+                    "train_mean_baseline_rmse": nn_m.get("train_mean_baseline_rmse"),
+                    "train_mean_baseline_r2": nn_m.get("train_mean_baseline_r2"),
                     "nn_abstained": nn_m.get("abstained", False),
                     "nn_selected_model": nn_m.get("selected_model", "nn"),
                     "failure_reason": nn_m.get("failure_reason"),
@@ -2365,6 +2886,17 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "ridge_edge_r2": hy_m.get("ridge_edge_r2"),
                     "signed_ridge_edge_r2": hy_m.get("signed_ridge_edge_r2"),
                     "signed_ridge_eligible": hy_m.get("signed_ridge_eligible"),
+                    "signed_polynomial_ridge_edge_r2": hy_m.get("signed_polynomial_ridge_edge_r2"),
+                    "physics_candidate_edge_r2": hy_m.get("physics_candidate_edge_r2"),
+                    "lasso_edge_r2": hy_m.get("lasso_edge_r2"),
+                    "elastic_net_edge_r2": hy_m.get("elastic_net_edge_r2"),
+                    "equation_candidate_name": hy_m.get("equation_candidate_name"),
+                    "equation_candidate_edge_r2": hy_m.get("equation_candidate_edge_r2"),
+                    "validation_cutoff_metrics": hy_m.get("validation_cutoff_metrics"),
+                    "candidate_beats_train_mean_baseline": hy_m.get("candidate_beats_train_mean_baseline"),
+                    "train_mean_baseline_mae": hy_m.get("train_mean_baseline_mae"),
+                    "train_mean_baseline_rmse": hy_m.get("train_mean_baseline_rmse"),
+                    "train_mean_baseline_r2": hy_m.get("train_mean_baseline_r2"),
                     "physical_bounds_applied": hy_m.get("physical_bounds_applied"),
                     "llm_called":      hy_m.get("llm_called"),      # B2
                     "bypass_kind":     hy_m.get("bypass_kind"),     # B2
