@@ -1,0 +1,15 @@
+{
+  "archived_file_count": 1,
+  "files": [
+    {
+      "bytes": 3236071,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/_isolated/run_46490788859_attempt1_19276803fa55_worker-1/hypatiax_defi_benchmark_pca_results_seed123.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/hypatiax_defi_benchmark_pca_results_seed123.json",
+      "sha256": "fb609b594e5574a5f70de10e57cd0d81e48067fd19f11ca4c47d3572e959b13f"
+    }
+  ],
+  "job": "worker-1",
+  "run_attempt": "1",
+  "source_commit": "19276803fa559fb428b4ada4057a9efa0546432c",
+  "workflow_run_id": "46490788859"
+}
