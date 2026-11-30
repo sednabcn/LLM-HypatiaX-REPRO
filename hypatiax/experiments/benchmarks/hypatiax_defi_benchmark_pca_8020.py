@@ -1817,6 +1817,12 @@ def _hybrid_predict_and_eval(
             selected_test_error_metrics.update({
                 "test_mae": float(np.mean(np.abs(selected_error))),
                 "test_rmse": float(np.sqrt(np.mean(selected_error ** 2))),
+                "test_prediction_std": float(np.std(selected_test_predictions)),
+                "test_residual_bias": float(np.mean(selected_error)),
+                "test_prediction_range": [
+                    float(np.min(selected_test_predictions)),
+                    float(np.max(selected_test_predictions)),
+                ],
             })
     return {
         "train_r2": float(selected_train_r2), "test_r2": float(test_r2),
