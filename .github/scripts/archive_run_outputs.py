@@ -50,7 +50,7 @@ def main() -> int:
         raise SystemExit(f"Results root must be inside the checkout: {results_root}")
 
     changed = git_paths("diff", "--name-only", "-z", "HEAD")
-    changed |= git_paths("ls-files", "--others", "--exclude-standard", "-z")
+    changed |= git_paths("ls-files", "--others", "-z")  # include ignored result files; results are explicitly force-added
     run_key = f"run_{args.run_id}_attempt{args.run_attempt}_{args.commit[:12]}"
     grouped: dict[Path, list[dict]] = defaultdict(list)
 
