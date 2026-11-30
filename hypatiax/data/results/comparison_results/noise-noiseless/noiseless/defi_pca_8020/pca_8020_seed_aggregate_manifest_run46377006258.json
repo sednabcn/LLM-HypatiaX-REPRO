@@ -1,0 +1,307 @@
+{
+  "experiment_id": "exp1_pca_8020_seeds",
+  "status": "passed",
+  "workflow_run_id": 46377006258,
+  "source_commit_sha": "289abd70b503f7b06788ff2c6f536aae8a142f2d",
+  "protocol": "pca_80_20_pc1",
+  "train_fraction": 0.8,
+  "test_fraction": 0.2,
+  "expected_seeds": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "validated_seeds": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "expected_cases_per_seed": 74,
+  "validated_case_records": 370,
+  "source_files": [
+    {
+      "seed": 42,
+      "shard": 0,
+      "artifact": "results-exp1_pca_8020_seeds-shard0",
+      "artifact_result_path": "results-exp1_pca_8020_seeds-shard0/hypatiax_defi_benchmark_pca_8020_results_seed42.json",
+      "result_file": "hypatiax_defi_benchmark_pca_8020_results_seed42.json",
+      "committed_result_file": "hypatiax_defi_benchmark_pca_8020_results_seed42.json",
+      "sha256": "9e08dbdf4ff10171663721a32dfa06c9cf5702fb12ce618dbf49b52d77484ee2",
+      "n_records": 74,
+      "n_standard_records": 73,
+      "n_intractable_records": 1,
+      "hybrid_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "constant_target": 1
+        },
+        "n_negative_test_r2": 7,
+        "mean_test_r2_raw": -6.235569538940015,
+        "min_test_r2_raw": -446.6800702088022,
+        "median_test_r2_clipped": 0.999032542264553,
+        "mean_test_r2_clipped": 0.27648852220815373,
+        "n_test_r2_gt_0_90": 55,
+        "pct_test_r2_gt_0_90_fixed_denominator": 75.34246575342466,
+        "n_test_r2_gt_0_99": 47,
+        "pct_test_r2_gt_0_99_fixed_denominator": 64.38356164383562,
+        "n_catastrophic_test_r2_lt_minus_10": 2,
+        "fixed_percentage_denominator": 73
+      },
+      "neural_network_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "degenerate_target": 1
+        },
+        "n_negative_test_r2": 12,
+        "mean_test_r2_raw": -6.977665354592296,
+        "min_test_r2_raw": -446.6800702088022,
+        "median_test_r2_clipped": 0.9964332152284909,
+        "mean_test_r2_clipped": -0.3413788423079752,
+        "n_test_r2_gt_0_90": 51,
+        "pct_test_r2_gt_0_90_fixed_denominator": 69.86301369863014,
+        "n_test_r2_gt_0_99": 41,
+        "pct_test_r2_gt_0_99_fixed_denominator": 56.16438356164384,
+        "n_catastrophic_test_r2_lt_minus_10": 5,
+        "fixed_percentage_denominator": 73
+      },
+      "hybrid_intractable_test_r2": 0.9999999999783313,
+      "neural_network_intractable_test_r2": -8.143126616548706,
+      "n_finite_hybrid_all_74": 73,
+      "n_finite_neural_network_all_74": 73
+    },
+    {
+      "seed": 99,
+      "shard": 1,
+      "artifact": "results-exp1_pca_8020_seeds-shard1",
+      "artifact_result_path": "results-exp1_pca_8020_seeds-shard1/hypatiax_defi_benchmark_pca_8020_results_seed99.json",
+      "result_file": "hypatiax_defi_benchmark_pca_8020_results_seed99.json",
+      "committed_result_file": "hypatiax_defi_benchmark_pca_8020_results_seed99.json",
+      "sha256": "2a891ba6e13f1d22f0316d2d862ec2d4cb282a9840d136ec22a69466fa5fdef4",
+      "n_records": 74,
+      "n_standard_records": 73,
+      "n_intractable_records": 1,
+      "hybrid_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "constant_target": 1
+        },
+        "n_negative_test_r2": 9,
+        "mean_test_r2_raw": -76.64786628720627,
+        "min_test_r2_raw": -4442.860037176232,
+        "median_test_r2_clipped": 0.9987084064980356,
+        "mean_test_r2_clipped": 0.01026414679762671,
+        "n_test_r2_gt_0_90": 57,
+        "pct_test_r2_gt_0_90_fixed_denominator": 78.08219178082192,
+        "n_test_r2_gt_0_99": 46,
+        "pct_test_r2_gt_0_99_fixed_denominator": 63.013698630136986,
+        "n_catastrophic_test_r2_lt_minus_10": 5,
+        "fixed_percentage_denominator": 73
+      },
+      "neural_network_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "degenerate_target": 1
+        },
+        "n_negative_test_r2": 12,
+        "mean_test_r2_raw": -76.91621635400968,
+        "min_test_r2_raw": -4442.860037176232,
+        "median_test_r2_clipped": 0.9952867344848801,
+        "mean_test_r2_clipped": -0.257585777457942,
+        "n_test_r2_gt_0_90": 54,
+        "pct_test_r2_gt_0_90_fixed_denominator": 73.97260273972603,
+        "n_test_r2_gt_0_99": 43,
+        "pct_test_r2_gt_0_99_fixed_denominator": 58.9041095890411,
+        "n_catastrophic_test_r2_lt_minus_10": 6,
+        "fixed_percentage_denominator": 73
+      },
+      "hybrid_intractable_test_r2": -4442.859758683657,
+      "neural_network_intractable_test_r2": -4442.859758683657,
+      "n_finite_hybrid_all_74": 73,
+      "n_finite_neural_network_all_74": 73
+    },
+    {
+      "seed": 123,
+      "shard": 2,
+      "artifact": "results-exp1_pca_8020_seeds-shard2",
+      "artifact_result_path": "results-exp1_pca_8020_seeds-shard2/hypatiax_defi_benchmark_pca_8020_results_seed123.json",
+      "result_file": "hypatiax_defi_benchmark_pca_8020_results_seed123.json",
+      "committed_result_file": "hypatiax_defi_benchmark_pca_8020_results_seed123.json",
+      "sha256": "afd61e32bc03a7f04f21150a9f3c5f047958e4f86f28adbfedb9ff980b6c0941",
+      "n_records": 74,
+      "n_standard_records": 73,
+      "n_intractable_records": 1,
+      "hybrid_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "constant_target": 1
+        },
+        "n_negative_test_r2": 9,
+        "mean_test_r2_raw": -15.644070087815564,
+        "min_test_r2_raw": -615.7927528868528,
+        "median_test_r2_clipped": 0.9983607405096939,
+        "mean_test_r2_clipped": -0.018705556865135965,
+        "n_test_r2_gt_0_90": 53,
+        "pct_test_r2_gt_0_90_fixed_denominator": 72.6027397260274,
+        "n_test_r2_gt_0_99": 44,
+        "pct_test_r2_gt_0_99_fixed_denominator": 60.273972602739725,
+        "n_catastrophic_test_r2_lt_minus_10": 5,
+        "fixed_percentage_denominator": 73
+      },
+      "neural_network_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "degenerate_target": 1
+        },
+        "n_negative_test_r2": 12,
+        "mean_test_r2_raw": -16.177307373595507,
+        "min_test_r2_raw": -615.7927528868528,
+        "median_test_r2_clipped": 0.9943826619627026,
+        "mean_test_r2_clipped": -0.33768201380784507,
+        "n_test_r2_gt_0_90": 51,
+        "pct_test_r2_gt_0_90_fixed_denominator": 69.86301369863014,
+        "n_test_r2_gt_0_99": 41,
+        "pct_test_r2_gt_0_99_fixed_denominator": 56.16438356164384,
+        "n_catastrophic_test_r2_lt_minus_10": 7,
+        "fixed_percentage_denominator": 73
+      },
+      "hybrid_intractable_test_r2": -4442.859758683657,
+      "neural_network_intractable_test_r2": -4442.859758683657,
+      "n_finite_hybrid_all_74": 73,
+      "n_finite_neural_network_all_74": 73
+    },
+    {
+      "seed": 777,
+      "shard": 3,
+      "artifact": "results-exp1_pca_8020_seeds-shard3",
+      "artifact_result_path": "results-exp1_pca_8020_seeds-shard3/hypatiax_defi_benchmark_pca_8020_results_seed777.json",
+      "result_file": "hypatiax_defi_benchmark_pca_8020_results_seed777.json",
+      "committed_result_file": "hypatiax_defi_benchmark_pca_8020_results_seed777.json",
+      "sha256": "f98ad6d7cebc46a7d05029197a7f9aa2da50a36d0f2d69a71d7b834f08d165d0",
+      "n_records": 74,
+      "n_standard_records": 73,
+      "n_intractable_records": 1,
+      "hybrid_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "constant_target": 1
+        },
+        "n_negative_test_r2": 6,
+        "mean_test_r2_raw": -6.395420531205185,
+        "min_test_r2_raw": -446.6800702088022,
+        "median_test_r2_clipped": 0.9991575491950117,
+        "mean_test_r2_clipped": 0.281421151922534,
+        "n_test_r2_gt_0_90": 56,
+        "pct_test_r2_gt_0_90_fixed_denominator": 76.71232876712328,
+        "n_test_r2_gt_0_99": 47,
+        "pct_test_r2_gt_0_99_fixed_denominator": 64.38356164383562,
+        "n_catastrophic_test_r2_lt_minus_10": 3,
+        "fixed_percentage_denominator": 73
+      },
+      "neural_network_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "degenerate_target": 1
+        },
+        "n_negative_test_r2": 11,
+        "mean_test_r2_raw": -6.858213503577878,
+        "min_test_r2_raw": -446.6800702088022,
+        "median_test_r2_clipped": 0.9944562060199937,
+        "mean_test_r2_clipped": -0.15386154722532328,
+        "n_test_r2_gt_0_90": 51,
+        "pct_test_r2_gt_0_90_fixed_denominator": 69.86301369863014,
+        "n_test_r2_gt_0_99": 40,
+        "pct_test_r2_gt_0_99_fixed_denominator": 54.794520547945204,
+        "n_catastrophic_test_r2_lt_minus_10": 4,
+        "fixed_percentage_denominator": 73
+      },
+      "hybrid_intractable_test_r2": 0.9999999999783313,
+      "neural_network_intractable_test_r2": -8.543306611304812,
+      "n_finite_hybrid_all_74": 73,
+      "n_finite_neural_network_all_74": 73
+    },
+    {
+      "seed": 2024,
+      "shard": 4,
+      "artifact": "results-exp1_pca_8020_seeds-shard4",
+      "artifact_result_path": "results-exp1_pca_8020_seeds-shard4/hypatiax_defi_benchmark_pca_8020_results_seed2024.json",
+      "result_file": "hypatiax_defi_benchmark_pca_8020_results_seed2024.json",
+      "committed_result_file": "hypatiax_defi_benchmark_pca_8020_results_seed2024.json",
+      "sha256": "5d4c8c34501375abf5833eba34def26dfeb41c416df220bd6fc0ac926d5a859e",
+      "n_records": 74,
+      "n_standard_records": 73,
+      "n_intractable_records": 1,
+      "hybrid_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "constant_target": 1
+        },
+        "n_negative_test_r2": 8,
+        "mean_test_r2_raw": -14.705000260744097,
+        "min_test_r2_raw": -615.7927528868528,
+        "median_test_r2_clipped": 0.9987084064980356,
+        "mean_test_r2_clipped": 0.22084603494369465,
+        "n_test_r2_gt_0_90": 55,
+        "pct_test_r2_gt_0_90_fixed_denominator": 75.34246575342466,
+        "n_test_r2_gt_0_99": 45,
+        "pct_test_r2_gt_0_99_fixed_denominator": 61.64383561643836,
+        "n_catastrophic_test_r2_lt_minus_10": 3,
+        "fixed_percentage_denominator": 73
+      },
+      "neural_network_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "degenerate_target": 1
+        },
+        "n_negative_test_r2": 12,
+        "mean_test_r2_raw": -15.064234441067013,
+        "min_test_r2_raw": -615.7927528868528,
+        "median_test_r2_clipped": 0.9943439793999787,
+        "mean_test_r2_clipped": -0.13572010050795588,
+        "n_test_r2_gt_0_90": 52,
+        "pct_test_r2_gt_0_90_fixed_denominator": 71.23287671232876,
+        "n_test_r2_gt_0_99": 40,
+        "pct_test_r2_gt_0_99_fixed_denominator": 54.794520547945204,
+        "n_catastrophic_test_r2_lt_minus_10": 4,
+        "fixed_percentage_denominator": 73
+      },
+      "hybrid_intractable_test_r2": -4442.859758683657,
+      "neural_network_intractable_test_r2": -4442.859758683657,
+      "n_finite_hybrid_all_74": 73,
+      "n_finite_neural_network_all_74": 73
+    }
+  ],
+  "metadata_warnings": [],
+  "validation_contract": [
+    "exactly five seed-specific worker artifacts",
+    "74 unique equation IDs per seed and identical equation coverage across seeds",
+    "record seed stamps match the assigned seed",
+    "all records carry pca_80_20_pc1 split metadata and valid 80/20 row counts",
+    "exactly 73 standard and one explicitly intractable case per seed",
+    "per-case protocol fields and train/test partition sizes are identical across seeds",
+    "seed-dependent PCA loadings, explained variance, feature summaries and score extrema are retained as diagnostics and are not required to match"
+  ]
+}
