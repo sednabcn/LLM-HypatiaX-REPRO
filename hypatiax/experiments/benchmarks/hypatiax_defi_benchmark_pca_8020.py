@@ -2038,7 +2038,8 @@ _DIAGNOSTIC_FIELDS = (
 )
 _ALLOWED_NN_MODELS = {
     "nn", "log_ridge", "signed_ridge", "signed_polynomial_ridge",
-    "signed_physics_ridge", "training_mean",
+    "signed_physics_ridge", "lasso_linear", "lasso_polynomial",
+    "elastic_net_linear", "elastic_net_polynomial", "training_mean",
 }
 
 
