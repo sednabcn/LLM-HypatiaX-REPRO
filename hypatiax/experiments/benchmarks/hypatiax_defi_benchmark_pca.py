@@ -743,6 +743,12 @@ def _train_and_eval_nn(
             max(sparse_candidates, key=lambda item: item[4])
             if sparse_candidates else None
         )
+        equation_candidate_name, equation_val_pred = _equation_specific_candidate(
+            X_val, split_metadata
+        )
+        equation_candidate_edge_r2 = float("nan")
+        if equation_val_pred is not None:
+            equation_candidate_edge_r2 = float(_r2_checked(y_val, equation_val_pred)[0])
 
         if augment:
             augmentation_schema = _feature_augmentation_schema(X_fit)
@@ -859,14 +865,84 @@ def _train_and_eval_nn(
             edge_candidates.append(("signed_physics_ridge", physics_candidate_edge_r2))
         if best_sparse is not None:
             edge_candidates.append((best_sparse[0], best_sparse[4]))
+        if equation_candidate_name and np.isfinite(equation_candidate_edge_r2):
+            edge_candidates.append((equation_candidate_name, equation_candidate_edge_r2))
         best_ridge = max(edge_candidates, key=lambda item: item[1]) if edge_candidates else None
-        minimum_edge_score = max(
-            0.0, nn_edge_r2 if np.isfinite(nn_edge_r2) else -np.inf
+
+        # A non-constant training-mean predictor is the explicit abstention
+        # baseline. Candidate selection requires a predeclared 5% MAE gain on
+        # the training-only directional edge; outer-test labels are not read.
+        train_mean_edge = float(np.mean(y_fit))
+        validation_baseline_mae = float(np.mean(np.abs(y_val - train_mean_edge)))
+        nn_edge_mae = float(np.mean(np.abs(y_val - edge_pred)))
+        best_candidate_edge_pred = None
+        if best_ridge is not None:
+            candidate_name = best_ridge[0]
+            if candidate_name == "log_ridge":
+                probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+                best_candidate_edge_pred = np.exp(
+                    np.clip(probe.predict(np.log(X_val)), -700, 700)
+                )
+            elif candidate_name == "signed_ridge":
+                scaler = StandardScaler()
+                xf, xv = scaler.fit_transform(X_fit), scaler.transform(X_val)
+                best_candidate_edge_pred = Ridge(alpha=1.0).fit(xf, y_fit).predict(xv)
+            elif candidate_name == "signed_polynomial_ridge":
+                scaler = StandardScaler()
+                xf = scaler.fit_transform(_signed_polynomial_features(X_fit))
+                xv = scaler.transform(_signed_polynomial_features(X_val))
+                best_candidate_edge_pred = Ridge(alpha=1e-3).fit(xf, y_fit).predict(xv)
+            elif candidate_name == "signed_physics_ridge":
+                alpha = max(physics_candidates, key=lambda item: item[1])[0]
+                xs, ys = StandardScaler(), StandardScaler()
+                xf = xs.fit_transform(_signed_physics_features(X_fit))
+                xv = xs.transform(_signed_physics_features(X_val))
+                yf = ys.fit_transform(y_fit.reshape(-1, 1)).reshape(-1)
+                probe = Ridge(alpha=alpha).fit(xf, yf)
+                best_candidate_edge_pred = ys.inverse_transform(
+                    probe.predict(xv).reshape(-1, 1)
+                ).reshape(-1)
+            elif candidate_name in {"lasso", "elastic_net"} and best_sparse is not None:
+                _, kind, alpha, l1_ratio, _ = best_sparse
+                raw_fit = _signed_polynomial_features(X_fit) if kind == "polynomial" else X_fit
+                raw_val = _signed_polynomial_features(X_val) if kind == "polynomial" else X_val
+                xs, ys = StandardScaler(), StandardScaler()
+                xf, xv = xs.fit_transform(raw_fit), xs.transform(raw_val)
+                yf = ys.fit_transform(y_fit.reshape(-1, 1)).reshape(-1)
+                model = (
+                    Lasso(alpha=alpha, max_iter=20000, tol=1e-4)
+                    if candidate_name == "lasso"
+                    else ElasticNet(alpha=alpha, l1_ratio=l1_ratio, max_iter=20000, tol=1e-4)
+                )
+                model.fit(xf, yf)
+                best_candidate_edge_pred = ys.inverse_transform(
+                    model.predict(xv).reshape(-1, 1)
+                ).reshape(-1)
+            elif candidate_name == equation_candidate_name:
+                best_candidate_edge_pred = equation_val_pred
+        best_candidate_edge_mae = (
+            float(np.mean(np.abs(y_val - best_candidate_edge_pred)))
+            if best_candidate_edge_pred is not None
+            and np.isfinite(best_candidate_edge_pred).all() else float("inf")
+        )
+        beats_mean_baseline = (
+            validation_baseline_mae > 0.0
+            and best_candidate_edge_mae <= 0.95 * validation_baseline_mae
+        )
+        nn_beats_mean_baseline = (
+            validation_baseline_mae > 0.0
+            and nn_edge_mae <= 0.95 * validation_baseline_mae
         )
         use_ridge = bool(
-            best_ridge is not None and best_ridge[1] > minimum_edge_score
+            best_ridge is not None
+            and best_ridge[1] > max(0.0, nn_edge_r2 if np.isfinite(nn_edge_r2) else -np.inf)
+            and beats_mean_baseline
         )
-        abstained = bool(use_ridge or not np.isfinite(nn_edge_r2) or nn_edge_r2 < 0.0)
+        use_nn = bool(
+            np.isfinite(nn_edge_r2) and nn_edge_r2 >= 0.0
+            and nn_beats_mean_baseline
+        )
+        abstained = bool(use_ridge or not use_nn)
         if use_ridge and best_ridge[0] == "log_ridge":
             ridge_final = Ridge(alpha=1.0).fit(np.log(X_train), np.log(y_train))
             yp_train = np.exp(np.clip(ridge_final.predict(np.log(X_train)), -700, 700))
@@ -890,6 +966,12 @@ def _train_and_eval_nn(
             yp_train = poly_final.predict(poly_X_train_scaled)
             yp_test = poly_final.predict(poly_X_test_scaled)
             selected_model = "signed_polynomial_ridge"
+        elif use_ridge and best_ridge[0] == equation_candidate_name:
+            selected_name, yp_train = _equation_specific_candidate(X_train, split_metadata)
+            test_name, yp_test = _equation_specific_candidate(X_test, split_metadata)
+            if selected_name != equation_candidate_name or test_name != equation_candidate_name:
+                raise ValueError("equation_specific_candidate_domain_invalid_on_outer_partition")
+            selected_model = equation_candidate_name
         elif use_ridge and best_ridge[0] == "signed_physics_ridge":
             best_physics_alpha = max(physics_candidates, key=lambda item: item[1])[0]
             physics_X_train = _signed_physics_features(X_train)
@@ -959,6 +1041,12 @@ def _train_and_eval_nn(
         test_rmse = float(np.sqrt(np.mean(test_error ** 2)))
         test_target_std = float(np.std(y_test))
         test_target_ss_tot = float(np.sum((y_test - np.mean(y_test)) ** 2))
+        train_mean_value = float(np.mean(y_train))
+        train_mean_test_pred = np.full(len(y_test), train_mean_value, dtype=float)
+        train_mean_test_error = y_test - train_mean_test_pred
+        train_mean_baseline_r2 = float(_r2_checked(y_test, train_mean_test_pred)[0])
+        train_mean_baseline_mae = float(np.mean(np.abs(train_mean_test_error)))
+        train_mean_baseline_rmse = float(np.sqrt(np.mean(train_mean_test_error ** 2)))
         result.update({
             "train_r2": train_r2, "test_r2": test_r2,
             "test_mae": test_mae, "test_rmse": test_rmse,
@@ -968,6 +1056,15 @@ def _train_and_eval_nn(
             "test_residual_bias": float(np.mean(test_error)),
             "test_prediction_range": [float(np.min(yp_test)), float(np.max(yp_test))],
             "train_target_std": float(np.std(y_train)),
+            "train_mean_baseline_r2": train_mean_baseline_r2,
+            "train_mean_baseline_mae": train_mean_baseline_mae,
+            "train_mean_baseline_rmse": train_mean_baseline_rmse,
+            "validation_train_mean_baseline_mae": validation_baseline_mae,
+            "validation_selected_candidate_mae": best_candidate_edge_mae,
+            "validation_nn_mae": nn_edge_mae,
+            "candidate_beats_train_mean_baseline": bool(beats_mean_baseline),
+            "equation_candidate_name": equation_candidate_name,
+            "equation_candidate_edge_r2": equation_candidate_edge_r2,
             "physics_candidate_edge_r2": physics_candidate_edge_r2,
             "physics_candidate_eligible": physics_candidate_eligible,
             "train_r2_status": train_r2_status,
