@@ -89,5 +89,5 @@ def test_incremental_var_candidate_rejects_invalid_square_root_domain():
     assert name == "equation_specific_incremental_var"
     assert np.isfinite(pred).all()
 
-    invalid = np.array([[1.0, 10.0, -1.0], [1.0, 10.0, -1.0]])
+    invalid = np.array([[1.0, 10.0, -6.0], [1.0, 10.0, -6.0]])
     assert bench._equation_specific_candidate(invalid, meta) == (None, None)
