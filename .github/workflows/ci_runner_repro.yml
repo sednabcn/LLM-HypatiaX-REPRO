@@ -4549,6 +4549,7 @@ jobs:
             --source-commit "${{ github.sha }}"
 
       - name: Archive exact validated PCA 80/20 raw seed files
+        if: ${{ inputs.archive_isolated == true }}
         env:
           ARCHIVE_RUN_ID: ${{ github.event.inputs.aggregate_run_id || github.run_id }}
           RAW_ARCHIVE_DIR: ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/_isolated/run_${{ github.event.inputs.aggregate_run_id || github.run_id }}_${{ github.sha }}
