@@ -364,6 +364,33 @@ def _signed_physics_features(X: np.ndarray) -> np.ndarray:
     return features
 
 
+def _pca_validation_axis_scores(X: np.ndarray, split_metadata: dict | None) -> np.ndarray | None:
+    """Project rows onto the frozen outer-split PC1 for inner validation.
+
+    The outer PCA split is built from raw, unstandardized features. Reuse its
+    oriented loadings here rather than silently substituting one raw feature.
+    This uses covariates only and does not refit PCA or inspect target values.
+    """
+    X = np.asarray(X, dtype=float)
+    meta = split_metadata or {}
+    loadings = meta.get("pc1_loadings")
+    names = meta.get("feature_names")
+    if X.ndim != 2 or not isinstance(loadings, dict) or not isinstance(names, (list, tuple)):
+        return None
+    if len(names) != X.shape[1] or not np.isfinite(X).all():
+        return None
+    try:
+        weights = np.asarray([float(loadings[name]) for name in names], dtype=float)
+    except (KeyError, TypeError, ValueError):
+        return None
+    if weights.shape != (X.shape[1],) or not np.isfinite(weights).all():
+        return None
+    if float(np.linalg.norm(weights)) <= np.finfo(float).eps:
+        return None
+    scores = X @ weights
+    return scores if np.isfinite(scores).all() else None
+
+
 def _equation_specific_candidate(
     X: np.ndarray, split_metadata: dict | None,
 ) -> tuple[str | None, np.ndarray | None]:
@@ -569,14 +596,17 @@ def _train_and_eval_nn(
             )
         )
         validation_split_fallback_reason = None
-        if realized_method == "row_index_fallback":
+        # Prefer the exact oriented PC1 used by the frozen outer PCA split.
+        # Fall back to legacy feature/row ordering only for non-PCA callers or
+        # stale metadata, and record which direction was actually used.
+        pc1_scores = _pca_validation_axis_scores(X_train, split_metadata)
+        if pc1_scores is not None:
+            order = np.argsort(pc1_scores, kind="mergesort")
+            validation_split_realized_method = "outer_pca_pc1_projection"
+        elif realized_method == "row_index_fallback":
             order = np.arange(len(X_train), dtype=int)
             validation_split_realized_method = "row_index_fallback"
         elif split_var_idx < 0 or split_var_idx >= X_train.shape[1]:
-            # Metadata can become stale when a protocol changes its feature
-            # layout. Keep validation strictly inside X_train and use the
-            # protocol's documented row-order fallback rather than failing the
-            # entire NN arm. Record the fallback so it is visible in results.
             order = np.arange(len(X_train), dtype=int)
             validation_split_realized_method = "row_index_fallback"
             validation_split_fallback_reason = (
@@ -927,11 +957,15 @@ def _train_and_eval_nn(
         )
         # Two nested, ordered validation cutoffs: the complete 20% edge
         # and its outermost 10% subset. Both remain strictly inside X_train.
-        split_var = int((split_metadata or {}).get("validation_split_var_idx", 0))
-        if split_var < 0 or split_var >= X_val.shape[1]:
-            val_order = np.arange(len(X_val), dtype=int)
+        val_pc1_scores = _pca_validation_axis_scores(X_val, split_metadata)
+        if val_pc1_scores is not None:
+            val_order = np.argsort(val_pc1_scores, kind="mergesort")
         else:
-            val_order = np.argsort(X_val[:, split_var], kind="mergesort")
+            split_var = int((split_metadata or {}).get("validation_split_var_idx", 0))
+            if split_var < 0 or split_var >= X_val.shape[1]:
+                val_order = np.arange(len(X_val), dtype=int)
+            else:
+                val_order = np.argsort(X_val[:, split_var], kind="mergesort")
         val_direction = str((split_metadata or {}).get("validation_split_type", "high")).lower()
         nested_n = max(3, int(np.ceil(len(X_val) * 0.5)))
         nested_idx = val_order[-nested_n:] if val_direction == "high" else val_order[:nested_n]
@@ -2086,7 +2120,8 @@ def _pca_directed_split_40_60(
         # This describes only the NN's inner validation split within X_train.
         "validation_split_var_idx": 0,
         "validation_split_type": "high",
-        "validation_split_realized_method": "primary_feature_percentile",
+        "validation_split_axis": "outer_pca_pc1",
+        "validation_split_realized_method": "outer_pca_pc1_projection",
         "train_size": int(len(X_train)),
         "test_size": int(len(X_test)),
     }

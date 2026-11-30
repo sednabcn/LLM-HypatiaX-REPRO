@@ -31,6 +31,7 @@ def test_pca_runner_tracks_v3c_functions_plus_explicit_4060_model_extensions():
     v3c_tree = ast.parse(v3c_source, filename=str(V3C_RUNNER))
     pca_only_adapters_and_extensions = {
         "_pca_directed_split_40_60",
+        "_pca_validation_axis_scores",
         "_json_default",
         "_json_safe",
         "_signed_polynomial_features",
@@ -97,6 +98,8 @@ def test_pca_outer_split_remains_pc1_40_60_and_is_not_v3c_random_80_20():
     assert "split_is_transductive" in source
     assert "validation_split_var_idx" in source
     assert "validation_split_type" in source
+    assert "pc1_loadings" in source
+    assert "outer_pca_pc1_projection" in source
 
 
 def test_pca_runner_uses_shared_v3c_nn_hybrid_arms_not_standalone_llm_arm():
