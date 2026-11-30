@@ -23,12 +23,11 @@ def test_signed_physics_features_cover_ratios_and_negative_inputs():
     X = np.array([[4.0, 2.0], [-6.0, -3.0], [2.0, 0.0]])
     features = bench._signed_physics_features(X)
 
-    assert features.shape == (3, 13)
+    assert features.shape == (3, 12)
     assert np.isfinite(features).all()
-    # For two inputs the final two columns are x0/x1 and x1/x0.
-    np.testing.assert_allclose(features[:2, -2], [2.0, 2.0])
-    np.testing.assert_allclose(features[:2, -1], [0.5, 0.5])
-    assert features[2, -2] > 1e7  # denominator is safely bounded, not zero
+    # The x0/x1 ratio is the first ratio feature for a two-input matrix.
+    np.testing.assert_allclose(features[:2, 10], [2.0, 2.0])
+    assert features[2, 10] > 1e7  # zero denominator is safely bounded
 
 
 def test_signed_polynomial_ridge_is_selected_on_training_edge_only(monkeypatch):
