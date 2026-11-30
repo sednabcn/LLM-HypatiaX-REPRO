@@ -91,3 +91,29 @@ def test_incremental_var_candidate_rejects_invalid_square_root_domain():
 
     invalid = np.array([[1.0, 10.0, -6.0], [1.0, 10.0, -6.0]])
     assert bench._equation_specific_candidate(invalid, meta) == (None, None)
+
+
+
+def test_result_validator_model_allowlist_covers_all_pca_fallback_candidates():
+    expected = {
+        "nn",
+        "log_ridge",
+        "signed_ridge",
+        "signed_polynomial_ridge",
+        "signed_physics_ridge",
+        "lasso_linear",
+        "lasso_polynomial",
+        "elastic_net_linear",
+        "elastic_net_polynomial",
+        "equation_specific_position_margin_ratio",
+        "equation_specific_portfolio_sharpe",
+        "equation_specific_required_collateral",
+        "equation_specific_liquidation_short",
+        "equation_specific_incremental_var",
+        "equation_specific_impermanent_loss",
+        "equation_specific_impermanent_loss_pct",
+        "equation_specific_information_ratio",
+        "training_mean",
+    }
+    assert expected <= bench._ALLOWED_NN_MODELS
+    assert "unknown_candidate" not in bench._ALLOWED_NN_MODELS
