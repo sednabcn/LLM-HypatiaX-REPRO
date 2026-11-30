@@ -85,6 +85,9 @@ def test_polynomial_candidate_selection_does_not_depend_on_outer_test_labels(mon
 
     assert first["selected_model"] == changed["selected_model"]
     assert first["signed_polynomial_ridge_edge_r2"] == changed["signed_polynomial_ridge_edge_r2"]
+    assert first["lasso_edge_r2"] == changed["lasso_edge_r2"]
+    assert first["elastic_net_edge_r2"] == changed["elastic_net_edge_r2"]
+    assert first["sparse_candidate_selected"] == changed["sparse_candidate_selected"]
     assert first["signed_polynomial_ridge_edge_r2"] > 0.99
 
 
