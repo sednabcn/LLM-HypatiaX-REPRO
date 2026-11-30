@@ -1123,7 +1123,7 @@ def _train_and_eval_nn(
             "abstained": abstained,
             "selected_model": selected_model,
             "abstention_reason": (
-                "no_candidate_beats_nonnegative_inner_edge_r2"
+                "no_candidate_beats_training_mean_baseline_on_all_nested_edges"
                 if selected_model == "training_mean" else None
             ),
             "failure_reason": (
