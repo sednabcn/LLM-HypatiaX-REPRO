@@ -2194,7 +2194,29 @@ def _get_test_cases() -> list[dict]:
 _DIAGNOSTIC_FIELDS = (
     "nn_selected_model", "nn_abstained", "nn_edge_r2", "ridge_edge_r2",
 )
-_ALLOWED_NN_MODELS = {"nn", "log_ridge", "signed_ridge", "training_mean"}
+# Keep this serialization contract aligned with every candidate emitted by
+# _train_and_eval_nn. These names are persisted in result records and validated
+# again before the benchmark output is written.
+_ALLOWED_NN_MODELS = {
+    "nn",
+    "log_ridge",
+    "signed_ridge",
+    "signed_polynomial_ridge",
+    "signed_physics_ridge",
+    "lasso_linear",
+    "lasso_polynomial",
+    "elastic_net_linear",
+    "elastic_net_polynomial",
+    "equation_specific_position_margin_ratio",
+    "equation_specific_portfolio_sharpe",
+    "equation_specific_required_collateral",
+    "equation_specific_liquidation_short",
+    "equation_specific_incremental_var",
+    "equation_specific_impermanent_loss",
+    "equation_specific_impermanent_loss_pct",
+    "equation_specific_information_ratio",
+    "training_mean",
+}
 
 
 def _is_intractable_case(test_case: dict) -> bool:
