@@ -86,7 +86,7 @@ def aggregate_seed_artifacts(
         validated.append((shard, seed, result_path, len(records)))
 
     if errors:
-        raise ValueError("PCA four-seed aggregate rejected; no files promoted:\\n- " + "\\n- ".join(errors))
+        raise ValueError("PCA four-seed aggregate rejected; no files promoted:\n- " + "\n- ".join(errors))
     if len(validated) != len(EXPECTED_SEEDS):
         raise ValueError("PCA four-seed aggregate rejected: not all four workers validated")
 
@@ -112,7 +112,7 @@ def aggregate_seed_artifacts(
         ],
     }
     (output_dir / "pca_seed_aggregate_manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
     return manifest
 
