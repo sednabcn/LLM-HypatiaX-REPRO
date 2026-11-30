@@ -364,6 +364,98 @@ def _signed_physics_features(X: np.ndarray) -> np.ndarray:
     return features
 
 
+def _equation_specific_candidate(
+    X: np.ndarray, split_metadata: dict | None,
+) -> tuple[str | None, np.ndarray | None]:
+    """Build a domain-shaped DeFi candidate using feature names and declared constants.
+
+    This is a candidate, not a privileged route: it is eligible only when its
+    complete domain is valid and it must beat the training-only validation
+    baseline before it can be selected. No target or outer-test labels enter.
+    """
+    X = np.asarray(X, dtype=float)
+    meta = split_metadata or {}
+    names = [str(v).lower() for v in meta.get("feature_names", [])]
+    if X.ndim != 2 or X.shape[1] != len(names) or not np.isfinite(X).all():
+        return None, None
+    index = {name: i for i, name in enumerate(names)}
+    constants = meta.get("constants") or {}
+    equation = str(meta.get("equation_id", "")).lower()
+
+    def col(*aliases):
+        for alias in aliases:
+            if alias in index:
+                return X[:, index[alias]]
+        raise KeyError(aliases[0])
+
+    try:
+        with np.errstate(divide="raise", invalid="raise", over="raise"):
+            if "position margin ratio" in equation:
+                den = col("notional")
+                if np.any(den <= 0):
+                    return None, None
+                pred = (col("collateral", "collateral_margin") +
+                        col("unrealised_pnl", "upnl")) / den
+                key = "position_margin_ratio"
+            elif "portfolio sharpe ratio" in equation:
+                vol = col("volatility")
+                if np.any(vol <= 0):
+                    return None, None
+                rf = float(constants.get("risk_free_rate", 0.04))
+                pred = (col("portfolio_return") - rf) / vol
+                key = "portfolio_sharpe"
+            elif "required collateral" in equation:
+                leverage = col("leverage")
+                if np.any(leverage <= 0):
+                    return None, None
+                pred = col("position_size") / leverage
+                key = "required_collateral"
+            elif "liquidation price for leveraged short" in equation:
+                leverage = col("leverage")
+                if np.any(leverage <= 0):
+                    return None, None
+                maintenance = float(constants.get("maintenance_margin", 0.8))
+                if maintenance <= 0:
+                    return None, None
+                pred = col("entry_price") * (1.0 + 1.0 / (leverage * maintenance))
+                key = "liquidation_short"
+            elif "incremental var" in equation:
+                v1 = col("portfolio_var", "v1")
+                v2 = col("position_var", "v2")
+                rho = col("correlation", "rho")
+                radicand = v1 ** 2 + v2 ** 2 + 2.0 * rho * v1 * v2
+                if np.any(radicand < -1e-10):
+                    return None, None
+                pred = np.sqrt(np.maximum(radicand, 0.0)) - v1
+                key = "incremental_var"
+            elif "impermanent loss percentage" in equation:
+                ratio = col("price_ratio", "r")
+                if np.any(ratio <= 0):
+                    return None, None
+                pred = (2.0 * np.sqrt(ratio) / (1.0 + ratio) - 1.0) * 100.0
+                key = "impermanent_loss_pct"
+            elif "impermanent loss in constant product" in equation:
+                ratio = col("price_ratio", "r")
+                if np.any(ratio <= 0):
+                    return None, None
+                pred = 2.0 * np.sqrt(ratio) / (1.0 + ratio) - 1.0
+                key = "impermanent_loss"
+            elif "information ratio" in equation:
+                den = col("tracking_error")
+                if np.any(den <= 0):
+                    return None, None
+                pred = col("active_return") / den
+                key = "information_ratio"
+            else:
+                return None, None
+        pred = np.asarray(pred, dtype=float).reshape(-1)
+        if pred.shape[0] != X.shape[0] or not np.isfinite(pred).all():
+            return None, None
+        return "equation_specific_" + key, pred
+    except (KeyError, TypeError, ValueError, FloatingPointError, OverflowError):
+        return None, None
+
+
 def _feature_augmentation_schema(X: np.ndarray) -> tuple[tuple[bool, ...], tuple[bool, ...]]:
     """Fit the optional log/sqrt feature layout from training rows only."""
     X = np.asarray(X, dtype=float)
