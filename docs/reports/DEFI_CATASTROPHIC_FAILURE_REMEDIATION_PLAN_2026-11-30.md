@@ -99,20 +99,23 @@ A remediation is not accepted because pooled median R² increases. For each of t
 6. The positive-control Information Ratio result does not regress.
 7. All 74 case records remain present per seed, including the separately labelled intractable case.
 
-## What is implemented versus still pending
+## Implementation status (updated 2026-11-30)
 
-- **Implemented earlier:** sign-safe Ridge fallback, undefined-R² diagnostics (PR #473); Lasso/ElasticNet candidates with validation-only selection (PR #474).
-- **Not yet demonstrated:** whether PR #474 fixes any of these eight cases. The available catastrophic diagnostic predates the Lasso/ElasticNet merge.
-- **Not yet implemented by this report:** the domain-shaped candidate families and fallback observability/abstention guard described above.
-- **Not executed in this review:** a new five-seed benchmark or PCA 80/20 aggregate-only recovery. The GitHub Actions connection available to this review exposes repository read/write and rerun actions, but no workflow-dispatch action; the existing recovery script explicitly requires the archived five worker artifacts in its runner workspace. Do not infer that recovery or a post-PR #474 benchmark passed.
+- **Implemented earlier:** sign-safe Ridge fallback and undefined-R² diagnostics (PR #473); Lasso/ElasticNet candidates with validation-only selection (PR #474).
+- **Newly implemented in the PCA 80/20 runner:** a sign-safe physics feature candidate with raw, signed-log, signed-square-root, reciprocal, pairwise-product and ratio features. It is fitted on the inner fit rows, scored on the existing directional validation edge, and refitted on the full outer training partition only after selection. The outer PCA split and test labels are unchanged.
+- **Newly persisted diagnostics:** physics-candidate eligibility/edge R², selected model ID, abstention reason, test MAE/RMSE, target and prediction spread, residual bias, and prediction range. The saved-record model allowlist now includes physics, Lasso and ElasticNet candidate IDs.
+- **Regression tests added:** mixed-sign/zero-denominator feature behavior, selected-model compatibility, and test-label independence for candidate selection.
+- **Still incomplete:** the current feature map is generic, not the eight separate exact equation candidates proposed above; multi-cutoff robust validation, explicit domain rejection for each equation, and train-mean baseline comparison are not yet implemented.
+- **Empirical status:** the push triggered the repository runner-smoke and R2-policy/full-test workflows. They were still running at the time of this update. No post-change five-seed DeFi benchmark has completed, so no reduction in catastrophic test failures is claimed.
+- **Recovery limitation:** the available GitHub Actions connection has no workflow-dispatch action; the existing recovery script requires archived worker artifacts in its runner workspace. Do not infer that aggregate recovery or a fresh benchmark passed.
 
 ## Immediate next execution sequence
 
-1. Run the existing aggregate-only recovery workflow for run `46292067701`; it validates archived worker artifacts against the already committed seed files and writes run-pinned metadata without modifying raw seed outputs. Preserve its metadata warning for the stale nested 40/60 label.
-2. Run the five-seed PCA 80/20 benchmark from the post-PR #474 source revision.
-3. Implement P0/P1 candidate and diagnostics changes on a feature branch, with unit tests for each equation transformation and for test-label independence.
-4. Run the same five seeds and compare per-case outcomes against the pre-change baseline.
-5. Only then publish claims about reductions in catastrophic failures.
+1. Confirm the runner-smoke and full-test workflow results for the implementation commit.
+2. Run the five-seed PCA 80/20 benchmark from the updated source and compare per-case outcomes against run `46377006258`.
+3. If the generic physics candidate helps without regressions, add the eight equation-specific candidates with explicit denominator/radicand checks and nested ordered validation cutoffs.
+4. Preserve the original PCA split, test-label isolation, all 74 case records per seed, and raw metrics.
+5. Only publish claims about reductions in catastrophic failures after the fresh five-seed run is complete.
 
 ## Source evidence
 
