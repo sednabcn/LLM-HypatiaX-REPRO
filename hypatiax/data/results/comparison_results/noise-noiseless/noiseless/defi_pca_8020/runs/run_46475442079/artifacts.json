@@ -1,0 +1,43 @@
+{
+  "run_id": 46475442079,
+  "workflow_url": "https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/46475442079",
+  "note": "Raw per-seed JSON outputs are in these immutable Actions artifacts. Download before expiry and commit them into this run directory if long-term in-repository retention is required.",
+  "artifacts": [
+    {
+      "name": "results-exp1_pca_8020_seeds-shard0",
+      "artifact_id": 15405466565,
+      "sha256": "f582f40f18271d2d097de88d02203c59dc03de2c26c7f42765a44b506d952b09",
+      "expires": "2026-12-30"
+    },
+    {
+      "name": "results-exp1_pca_8020_seeds-shard1",
+      "artifact_id": 15405616596,
+      "sha256": "22c34294b0d114e398984f226d7f39f5110ac06a92308091fcfa53ffda00c970",
+      "expires": "2026-12-30"
+    },
+    {
+      "name": "results-exp1_pca_8020_seeds-shard2",
+      "artifact_id": 15405955953,
+      "sha256": "b669fbab97702fa3ae8ec756d919a2f08790429ca2e86ba18b2e3fa1e9ef0850",
+      "expires": "2026-12-30"
+    },
+    {
+      "name": "results-exp1_pca_8020_seeds-shard3",
+      "artifact_id": 15406615182,
+      "sha256": "17c443b0219320fd36a61aa9b9dc168543fe298d6ce71289737d20cc08031e44",
+      "expires": "2026-12-30"
+    },
+    {
+      "name": "results-exp1_pca_8020_seeds-shard4",
+      "artifact_id": 15405597016,
+      "sha256": "728f361e78db2042fe438a87d35ff0f238f01973b949a5d54b05387c34922822",
+      "expires": "2026-12-30"
+    },
+    {
+      "name": "results-exp1_pca_8020_seeds-aggregate-run46475442079",
+      "artifact_id": 15403504794,
+      "sha256": "9d0db95eb4bfa2c6e2d1c96a607ac198843411aa5b142376e7fb0d71e8821cdd",
+      "expires": "2027-02-28"
+    }
+  ]
+}
