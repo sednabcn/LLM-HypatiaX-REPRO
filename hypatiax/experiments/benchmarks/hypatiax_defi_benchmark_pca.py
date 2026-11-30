@@ -2521,6 +2521,10 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                 feature_names=var_names, return_metadata=True
             )
             validation_var_idx = split_details["validation_split_var_idx"]
+            split_details["equation_id"] = tc["name"]
+            split_details["feature_names"] = list(var_names)
+            split_details["ground_truth"] = metadata.get("ground_truth")
+            split_details["constants"] = metadata.get("constants") or {}
             split_details["validation_split_feature_name"] = (
                 var_names[validation_var_idx]
                 if 0 <= validation_var_idx < len(var_names) else None
@@ -2561,6 +2565,29 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "ridge_eligible": nn_m.get("ridge_eligible"),
                     "signed_ridge_edge_r2": nn_m.get("signed_ridge_edge_r2"),
                     "signed_ridge_eligible": nn_m.get("signed_ridge_eligible"),
+                    "signed_polynomial_ridge_edge_r2": nn_m.get("signed_polynomial_ridge_edge_r2"),
+                    "signed_polynomial_ridge_eligible": nn_m.get("signed_polynomial_ridge_eligible"),
+                    "physics_candidate_edge_r2": nn_m.get("physics_candidate_edge_r2"),
+                    "physics_candidate_eligible": nn_m.get("physics_candidate_eligible"),
+                    "lasso_edge_r2": nn_m.get("lasso_edge_r2"),
+                    "elastic_net_edge_r2": nn_m.get("elastic_net_edge_r2"),
+                    "sparse_candidate_eligible": nn_m.get("sparse_candidate_eligible"),
+                    "sparse_candidate_selected": nn_m.get("sparse_candidate_selected"),
+                    "sparse_candidate_alpha": nn_m.get("sparse_candidate_alpha"),
+                    "sparse_candidate_l1_ratio": nn_m.get("sparse_candidate_l1_ratio"),
+                    "selected_model": nn_m.get("selected_model"),
+                    "abstained": nn_m.get("abstained", False),
+                    "abstention_reason": nn_m.get("abstention_reason"),
+                    "test_mae": nn_m.get("test_mae"),
+                    "test_rmse": nn_m.get("test_rmse"),
+                    "test_target_std": nn_m.get("test_target_std"),
+                    "test_prediction_std": nn_m.get("test_prediction_std"),
+                    "test_residual_bias": nn_m.get("test_residual_bias"),
+                    "test_prediction_range": nn_m.get("test_prediction_range"),
+                    "train_target_std": nn_m.get("train_target_std"),
+                    "train_mean_baseline_mae": nn_m.get("train_mean_baseline_mae"),
+                    "train_mean_baseline_rmse": nn_m.get("train_mean_baseline_rmse"),
+                    "train_mean_baseline_r2": nn_m.get("train_mean_baseline_r2"),
                     "nn_abstained": nn_m.get("abstained", False),
                     "nn_selected_model": nn_m.get("selected_model", "nn"),
                     "failure_reason": nn_m.get("failure_reason"),
