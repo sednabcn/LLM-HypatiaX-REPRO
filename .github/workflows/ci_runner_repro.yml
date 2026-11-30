@@ -4228,6 +4228,96 @@ jobs:
 
 
 
+  exp1_pca_seeds_aggregate:
+    name: "Aggregate - exp1_pca_seeds (validate four non-baseline seed workers)"
+    needs: [plan, worker]
+    if: ${{ always() && github.event.inputs.dry_run != 'true' && github.event.inputs.experiment == 'exp1_pca_seeds' && needs.plan.outputs.exp_id == 'exp1_pca_seeds' && needs.worker.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OUT_BASE: ${{ github.workspace }}/hypatiax/data/results
+      RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+          fetch-depth: 1
+
+      - name: Download all four isolated PCA seed artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: results-exp1_pca_seeds-shard*
+          path: ${{ github.workspace }}/pca_seed_artifacts
+          merge-multiple: false
+
+      - name: Validate all four seed results and promote canonical files
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/aggregate_exp1_pca_seeds_four.py \\
+            --artifacts-dir "${{ github.workspace }}/pca_seed_artifacts" \\
+            --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \\
+            --run-id "${{ github.run_id }}" \\
+            --commit "${{ github.sha }}"
+
+      - name: Upload validated four-seed PCA aggregate
+        if: always()
+        uses: actions/upload-artifact@v4.3.6
+        with:
+          name: results-exp1_pca_seeds-merged
+          path: |
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed99.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed123.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed777.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed2024.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/pca_seed_aggregate_manifest.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Commit and push validated four-seed PCA results
+        if: success()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+            python3 .github/scripts/archive_run_outputs.py \\
+              --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \\
+              --run-id "${{ github.run_id }}" \\
+              --run-attempt "${{ github.run_attempt }}" \\
+              --commit "${{ github.sha }}" \\
+              --job "${{ github.job }}"
+          else
+            echo "Isolated output copies disabled (archive_isolated=false). Canonical result files are unchanged."
+          fi
+          TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
+          for seed in 99 123 777 2024; do
+            git add -f "${TARGET}/hypatiax_defi_benchmark_pca_results_seed${seed}.json"
+          done
+          git add -f "${TARGET}/pca_seed_aggregate_manifest.json"
+          if git diff --cached --quiet; then
+            echo "Validated four-seed PCA aggregate is already committed."
+            exit 0
+          fi
+          git commit -m "ci: validated exp1_pca_seeds four-seed results - run ${{ github.run_id }}"
+          PUSHED=false
+          for attempt in 1 2 3 4 5; do
+            git rebase --abort 2>/dev/null || true
+            if git pull --rebase --autostash origin "${{ github.ref_name }}" && \\
+               git push origin HEAD:"${{ github.ref_name }}"; then
+              PUSHED=true
+              break
+            fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((5 * attempt))
+          done
+          if [[ "${PUSHED}" != "true" ]]; then
+            echo "::error::Failed to push validated exp1_pca_seeds aggregate after 5 attempts."
+            exit 1
+          fi
+
+
   exp1_pca_seed_aggregate:
     name: "Aggregate - exp1_pca (validate five isolated seed workers)"
     needs: [plan, worker]
