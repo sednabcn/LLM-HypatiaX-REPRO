@@ -4228,6 +4228,191 @@ jobs:
 
 
 
+  exp1_pca_seeds_aggregate:
+    name: "Aggregate - exp1_pca_seeds (validate four non-baseline seed workers)"
+    needs: [plan, worker]
+    if: ${{ always() && github.event.inputs.dry_run != 'true' && github.event.inputs.experiment == 'exp1_pca_seeds' && needs.plan.outputs.exp_id == 'exp1_pca_seeds' && needs.worker.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OUT_BASE: ${{ github.workspace }}/hypatiax/data/results
+      RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+          fetch-depth: 1
+
+      - name: Download all four isolated PCA seed artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: results-exp1_pca_seeds-shard*
+          path: ${{ github.workspace }}/pca_seed_artifacts
+          merge-multiple: false
+
+      - name: Validate all four seed results and promote canonical files
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/aggregate_exp1_pca_seeds_four.py \
+            --artifacts-dir "${{ github.workspace }}/pca_seed_artifacts" \
+            --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \
+            --run-id "${{ github.run_id }}" \
+            --commit "${{ github.sha }}"
+
+      - name: Upload validated four-seed PCA aggregate
+        if: always()
+        uses: actions/upload-artifact@v4.3.6
+        with:
+          name: results-exp1_pca_seeds-merged
+          path: |
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed99.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed123.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed777.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed2024.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/pca_seed_aggregate_manifest.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Commit and push validated four-seed PCA results
+        if: success()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+            python3 .github/scripts/archive_run_outputs.py \
+              --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
+              --run-id "${{ github.run_id }}" \
+              --run-attempt "${{ github.run_attempt }}" \
+              --commit "${{ github.sha }}" \
+              --job "${{ github.job }}"
+          else
+            echo "Isolated output copies disabled (archive_isolated=false). Canonical result files are unchanged."
+          fi
+          TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
+          for seed in 99 123 777 2024; do
+            git add -f "${TARGET}/hypatiax_defi_benchmark_pca_results_seed${seed}.json"
+          done
+          git add -f "${TARGET}/pca_seed_aggregate_manifest.json"
+          if git diff --cached --quiet; then
+            echo "Validated four-seed PCA aggregate is already committed."
+            exit 0
+          fi
+          git commit -m "ci: validated exp1_pca_seeds four-seed results - run ${{ github.run_id }}"
+          PUSHED=false
+          for attempt in 1 2 3 4 5; do
+            git rebase --abort 2>/dev/null || true
+            if git pull --rebase --autostash origin "${{ github.ref_name }}" && \
+               git push origin HEAD:"${{ github.ref_name }}"; then
+              PUSHED=true
+              break
+            fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((5 * attempt))
+          done
+          if [[ "${PUSHED}" != "true" ]]; then
+            echo "::error::Failed to push validated exp1_pca_seeds aggregate after 5 attempts."
+            exit 1
+          fi
+
+
+  exp1_pca_seeds_recovery_aggregate:
+    name: "Recovery - exp1_pca_seeds (aggregate archived four-worker run)"
+    if: ${{ github.event.inputs.experiment == 'exp1_pca_seeds' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.dry_run != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OUT_BASE: ${{ github.workspace }}/hypatiax/data/results
+      RESULT_SUBDIR: comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds
+      PCA_ARTIFACTS_DIR: ${{ github.workspace }}/pca_seed_artifacts
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+          fetch-depth: 1
+
+      - name: Validate source four-seed PCA workflow run
+        id: source
+        uses: actions/github-script@v7
+        env:
+          SOURCE_RUN_ID: ${{ github.event.inputs.aggregate_run_id }}
+        with:
+          script: |
+            const runId = Number(process.env.SOURCE_RUN_ID);
+            if (!Number.isSafeInteger(runId) || runId <= 0) {
+              throw new Error("aggregate_run_id must be a positive workflow run ID");
+            }
+            const { data: run } = await github.rest.actions.getWorkflowRun({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: runId,
+            });
+            if (run.path !== ".github/workflows/ci_runner_repro.yml" ||
+                run.event !== "workflow_dispatch" ||
+                !String(run.name || "").includes("exp1_pca_seeds") ||
+                run.status !== "completed" ||
+                run.conclusion !== "success") {
+              throw new Error("Source run " + runId + " is not a successful completed exp1_pca_seeds dispatch");
+            }
+            core.setOutput("commit", run.head_sha);
+            core.info("Recovering four PCA seed worker artifacts from run " + runId + ", source commit " + run.head_sha);
+
+      - name: Download archived four-seed worker artifacts
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.inputs.aggregate_run_id }}
+          pattern: results-exp1_pca_seeds-shard*
+          path: ${{ env.PCA_ARTIFACTS_DIR }}
+          merge-multiple: false
+
+      - name: Validate four PCA seed artifacts and write aggregate metadata
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/aggregate_exp1_pca_seeds_four.py \
+            --artifacts-dir "${PCA_ARTIFACTS_DIR}" \
+            --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \
+            --run-id "${{ github.event.inputs.aggregate_run_id }}" \
+            --commit "${{ steps.source.outputs.commit }}"
+
+      - name: Upload recovered four-seed PCA aggregate
+        if: always()
+        uses: actions/upload-artifact@v4.3.6
+        with:
+          name: results-exp1_pca_seeds-recovered
+          path: |
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed99.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed123.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed777.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed2024.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/pca_seed_aggregate_manifest.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Commit and push recovered four-seed PCA results
+        if: success()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
+          for seed in 99 123 777 2024; do
+            git add -f "${TARGET}/hypatiax_defi_benchmark_pca_results_seed${seed}.json"
+          done
+          git add -f "${TARGET}/pca_seed_aggregate_manifest.json"
+          if git diff --cached --quiet; then
+            echo "Recovered four-seed PCA aggregate is already committed."
+            exit 0
+          fi
+          git commit -m "ci: recover exp1_pca_seeds four-seed results from run ${{ github.event.inputs.aggregate_run_id }}"
+          git pull --rebase --autostash origin "${{ github.ref_name }}"
+          git push origin HEAD:"${{ github.ref_name }}"
+
+
   exp1_pca_seed_aggregate:
     name: "Aggregate - exp1_pca (validate five isolated seed workers)"
     needs: [plan, worker]
