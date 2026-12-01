@@ -24,6 +24,9 @@ def load_seed(root, split, seed):
 def validate(payloads, expected_equations):
     errors, rows = [], []
     expected = {(eq, arm) for eq in expected_equations for arm in ARMS}
+    environment_signatures = {json.dumps(p.get("environment", {}), sort_keys=True) for p in payloads}
+    if len(environment_signatures) != 1:
+        errors.append("environment provenance differs across seed workers")
     for payload in payloads:
         seed = int(payload["seed"])
         items = payload.get("records", [])
@@ -48,6 +51,9 @@ def validate(payloads, expected_equations):
                 errors.append(f"seed {seed}/{eq}: completed Hypatia without LLM-call evidence")
         for eq, group in by_eq.items():
             if set(group) != set(ARMS): continue
+            configs = {json.dumps(group[a].get("model_config", {}), sort_keys=True) for a in ARMS}
+            if len(configs) != 1:
+                errors.append(f"seed {seed}/{eq}: model configuration differs across arms")
             for field in ("dataset_hash","feature_hash","target_hash","train_index_hash",
                           "validation_fit_index_hash","validation_index_hash","test_index_hash"):
                 values = {group[a].get(field) for a in ARMS}
