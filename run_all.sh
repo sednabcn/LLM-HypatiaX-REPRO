@@ -4357,6 +4357,9 @@ run exp1_hypatiax_stats_defi "Matched DeFi PCA three-arm statistical benchmark" 
   if [[ "${DEFI_STATS_MODE:-smoke}" == "smoke" ]]; then
     args+=(--case "${DEFI_STATS_SMOKE_CASE:-Value at Risk at 95%}")
   fi
+  if [[ "${DEFI_STATS_FAMILY:-all}" != "all" ]]; then
+    args+=(--family "${DEFI_STATS_FAMILY}")
+  fi
   python hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py "${args[@]}"
 '
 log "Done. See individual *_run.log files in ${RESULTS_DIR}/ for per-step output."
