@@ -142,7 +142,7 @@ jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
 julia==0.6.2
 juliacall==0.9.28
-juliapkg==0.1.22
+juliapkg==0.1.28
 jupyter==1.1.1
 jupyter-console==6.6.3
 jupyter-events==0.12.0
