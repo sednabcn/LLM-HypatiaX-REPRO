@@ -13,7 +13,7 @@ appdirs==1.4.4
 argon2-cffi==25.1.0
 argon2-cffi-bindings==25.1.0
 arrow==1.4.0
-asgiref==3.10.0
+asgiref==3.13.0
 astroid==4.0.4
 asttokens==3.0.0
 async-lru==2.0.5
