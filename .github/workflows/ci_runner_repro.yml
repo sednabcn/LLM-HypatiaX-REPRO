@@ -7179,7 +7179,7 @@ jobs:
           set -euo pipefail
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install "pandas==2.2.3" numpy scipy sympy scikit-learn python-dotenv "anthropic==0.73.0" pytest "pysr==2.0.0a1"
+          python -m pip install "pandas==2.2.3" numpy scipy sympy scikit-learn python-dotenv pyyaml "anthropic==0.73.0" pytest "pysr==2.0.0a1"
       - name: Install Julia SymbolicRegression environment
         run: |
           set -euo pipefail
