@@ -158,3 +158,26 @@ def test_pca_json_serializer_is_module_scoped_for_final_disclosure():
     assert "default=_default" not in source
     assert "split_protocol_disclosure.json" in source
     assert "Not serialisable:" in ast.get_source_segment(source, serializer)
+
+
+def test_pca_runners_offer_generator_exact_candidates_under_training_only_selection():
+    source_4060 = RUNNER.read_text(encoding="utf-8")
+    runner_8020 = ROOT / "hypatiax" / "experiments" / "benchmarks" / "hypatiax_defi_benchmark_pca_8020.py"
+    source_8020 = runner_8020.read_text(encoding="utf-8")
+    expected = {
+        "effective_leverage", "options_delta_proxy", "option_gamma",
+        "option_theta", "funding_cost_extended", "funding_cost",
+        "amm_spot_price_after_trade",
+    }
+    for source in (source_4060, source_8020):
+        assert "def _equation_specific_candidate(" in source
+        for key in expected:
+            assert f'key = "{key}"' in source
+        assert "equation_candidate_edge_r2" in source
+        assert "equation_specific_candidate_domain_invalid_on_outer_partition" in source
+        assert "equation_specific_effective_leverage" in source
+        assert "equation_specific_options_delta_proxy" in source
+    # The benchmark's clipped linear Delta proxy is preserved; do not silently
+    # substitute a Black-Scholes Delta and thereby change the target definition.
+    assert "np.clip(" in source_4060 and "0.5 + moneyness" in source_4060
+    assert "np.clip(" in source_8020 and "0.5 + moneyness" in source_8020
