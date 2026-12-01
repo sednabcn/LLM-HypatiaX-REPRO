@@ -23,6 +23,10 @@ import numpy as np
 from sklearn.decomposition import PCA
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
+from hypatiax.experiments.benchmarks.defi_stats_families import (
+    FAMILIES, cases_for_family, manifest_sha256,
+)
+
 ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -311,7 +315,7 @@ def _run_arm(arm, X_fit, y_fit, X_val, y_val, X_test, y_test, variable_names,
 
 def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         niterations=DEFAULT_NITERATIONS, populations=DEFAULT_POPULATIONS,
-        timeout=DEFAULT_TIMEOUT):
+        timeout=DEFAULT_TIMEOUT, family="all"):
     if split not in {"4060", "8020"}:
         raise ValueError("split must be 4060 or 8020")
     if seed not in SEEDS:
@@ -325,7 +329,15 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         raise ValueError("LLM_TEMPERATURE must be between 0 and 1")
     benchmark, Protocol, PySRRegressor, engine, evaluate_expression = _load_dependencies()
     protocol = Protocol()
-    cases = benchmark._get_test_cases()
+    all_cases = benchmark._get_test_cases()
+    family = str(family).upper() if str(family).lower() != "all" else "all"
+    if family != "all":
+        if family not in FAMILIES:
+            raise ValueError(f"family must be all or one of {FAMILIES}")
+        cases = cases_for_family(all_cases, family)
+    else:
+        cases = all_cases
+    family_hash = manifest_sha256(all_cases)
     if cases_filter:
         wanted = {str(x).lower() for x in cases_filter}
         cases = [c for c in cases if c["name"].lower() in wanted]
@@ -429,6 +441,9 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         "arms": list(ARMS),
         "equation_count": len(cases),
         "record_count": len(records),
+        "family": family,
+        "family_case_names": [str(case["name"]) for case in cases],
+        "family_manifest_sha256": family_hash,
         "environment": {
             "python": platform.python_version(),
             "numpy": np.__version__,
@@ -453,13 +468,15 @@ def main():
     parser.add_argument("--seed", type=int, choices=SEEDS, required=True)
     parser.add_argument("--output-dir", type=Path, default=None)
     parser.add_argument("--case", action="append", dest="cases")
+    parser.add_argument("--family", choices=("all", *FAMILIES), default="all",
+                        help="Run all cases or one deterministic DeFi-74 family A-D.")
     parser.add_argument("--niterations", type=int, default=DEFAULT_NITERATIONS)
     parser.add_argument("--populations", type=int, default=DEFAULT_POPULATIONS)
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     args = parser.parse_args()
     default_root = ROOT / "hypatiax/data/results/ablation" / f"exp1_hypatiax_stats_{args.split}_seeds" / f"seed{args.seed}"
     run(args.split, args.seed, args.output_dir or default_root, args.cases,
-        args.niterations, args.populations, args.timeout)
+        args.niterations, args.populations, args.timeout, args.family)
 
 
 if __name__ == "__main__":
