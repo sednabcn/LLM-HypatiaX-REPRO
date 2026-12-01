@@ -4374,7 +4374,7 @@ jobs:
       - name: Validate five PCA seed artifacts and write aggregate metadata
         run: |
           set -euo pipefail
-          python3 scripts/ci/aggregate_exp1_pca_seeds_four.py \
+          python3 scripts/ci/aggregate_exp1_pca_seeds_five.py \
             --artifacts-dir "${PCA_ARTIFACTS_DIR}" \
             --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \
             --run-id "${{ github.event.inputs.aggregate_run_id }}" \
@@ -4454,7 +4454,6 @@ jobs:
         with:
           name: results-exp1_pca-merged
           path: |
-            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed42.json
             ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed42.json
             ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed99.json
             ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed123.json
