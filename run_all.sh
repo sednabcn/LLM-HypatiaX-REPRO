@@ -289,8 +289,8 @@ ONLY_STEP=""
 FROM_STEP=""
 DRY_RUN=false
 
-_STEP_ORDER="env_check gt_leak_guard exp1 exp1b portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1_ablation exp1_ablation_seeds exp1_llm_sens exp1_ablation_aggregate exp1_four_way_matched exp1_four_way_matched_aggregate exp1_five exp1_pca exp1b_pca exp1_4060_seeds exp1_8020_seeds extrap hybrid_all_domains instability exp2_regression_tests exp2_feynman exp2_feynman_pca_4060 exp2_feynman_extrap exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2_protocol30_random_8020_aggregate exp2_protocol30_pca_4060_aggregate exp2 exp2_all_domains_pca_4060 exp2_five exp3 exp3b suppA suppB suppB_sc validate qualify audit_paper audit_setup audit_nb01 audit_nb02 audit_nb03 audit_nb04 audit_nb05 audit_nb06_fixc3_disclosure audit_nb06_fixc3_rerun audit_guard audit_print_verify audit_print_findings audit_figures_tables audit_final_gate"
-_DEFERRED_STEPS="instability exp2_all_domains_pca_4060 exp1_four_way_matched_aggregate exp2_protocol30_random_8020_aggregate exp2_protocol30_pca_4060_aggregate"
+_STEP_ORDER="exp1_hypatiax_stats_defi env_check gt_leak_guard exp1 exp1b portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1_ablation exp1_ablation_seeds exp1_llm_sens exp1_ablation_aggregate exp1_four_way_matched exp1_four_way_matched_aggregate exp1_five exp1_pca exp1b_pca exp1_4060_seeds exp1_8020_seeds extrap hybrid_all_domains instability exp2_regression_tests exp2_feynman exp2_feynman_pca_4060 exp2_feynman_extrap exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2_protocol30_random_8020_aggregate exp2_protocol30_pca_4060_aggregate exp2 exp2_all_domains_pca_4060 exp2_five exp3 exp3b suppA suppB suppB_sc validate qualify audit_paper audit_setup audit_nb01 audit_nb02 audit_nb03 audit_nb04 audit_nb05 audit_nb06_fixc3_disclosure audit_nb06_fixc3_rerun audit_guard audit_print_verify audit_print_findings audit_figures_tables audit_final_gate"
+_DEFERRED_STEPS="exp1_hypatiax_stats_defi instability exp2_all_domains_pca_4060 exp1_four_way_matched_aggregate exp2_protocol30_random_8020_aggregate exp2_protocol30_pca_4060_aggregate"
 RUN_DEFERRED="${RUN_DEFERRED:-0}"
 
 while [[ $# -gt 0 ]]; do
@@ -4347,4 +4347,16 @@ echo ""
 echo "  To rebuild the paper PDF:"
 echo "    cd ${REPO_ROOT} && pdflatex jmlr_paper_main.tex"
 echo ""
+run exp1_hypatiax_stats_defi "Matched DeFi PCA three-arm statistical benchmark" bash -c '
+  set -euo pipefail
+  args=(--split "${DEFI_STATS_SPLIT:?}" --seed "${DEFI_STATS_SEED:?}"
+        --output-dir "${DEFI_STATS_OUTPUT_DIR:?}"
+        --niterations "${DEFI_STATS_NITERATIONS:-100}"
+        --populations "${DEFI_STATS_POPULATIONS:-20}"
+        --timeout "${DEFI_STATS_TIMEOUT:-300}")
+  if [[ "${DEFI_STATS_MODE:-smoke}" == "smoke" ]]; then
+    args+=(--case "${DEFI_STATS_SMOKE_CASE:-Value at Risk at 95%}")
+  fi
+  python hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py "${args[@]}"
+'
 log "Done. See individual *_run.log files in ${RESULTS_DIR}/ for per-step output."
