@@ -1,6 +1,6 @@
 # EXP1 DeFi matched HypatiaX statistical ablation
 
-Status: **runner, strict aggregator, regression tests, and dedicated five-seed workflow implemented; smoke/full execution still pending**
+Status: **runner, strict aggregator, regression tests, and jobs integrated into `ci_runner_repro.yml`; smoke/full execution still pending**
 
 ## Canonical experiment IDs
 
@@ -100,7 +100,7 @@ Secondary analysis:
 
 ## Workflow and artifact layout
 
-Use one independent five-worker run per experiment ID, following the seed-isolated worker and strict aggregate pattern of `exp1_pca_seeds`. The Core-15 gather/aggregate implementation is a design reference for three-arm provenance, not a benchmark script to reuse unchanged.
+Dispatch either experiment ID through the existing `.github/workflows/ci_runner_repro.yml`. Its `defi_stats_mode` input selects one-equation `smoke` or full-registry `full`; five seed workers run in parallel and the aggregate job runs only in full mode. The Core-15 gather/aggregate implementation is a design reference for three-arm provenance, not a benchmark script to reuse unchanged.
 
 Proposed output roots:
 
@@ -127,9 +127,9 @@ Per-seed raw outputs, prediction files, logs, and provenance must remain in sepa
 Do not launch the full benchmark merely because the workflow dispatch IDs exist. Before full runs:
 
 1. Implement a DeFi runner that exposes the three arms over a shared generated dataset and shared PCA split. Do not retrofit the existing two-arm result file by relabeling its records.
-2. Add the two workflow dispatch IDs, five isolated seed workers per experiment, artifact uploads, and aggregate validation.
+2. Add the two experiment IDs and their five isolated seed workers, artifact uploads, and aggregate validation to the existing `ci_runner_repro.yml` workflow; do not create a separate workflow file.
 3. Add tests proving the shared row indices/data hashes, LLM toggle semantics, no exact-formula shortcut, failure retention, and strict aggregate rejection of mismatched arms.
 4. Run a one-equation smoke test for each split and inspect all three arms' provenance and predictions.
 5. Run the full five-seed 40/60 and 80/20 experiments only after those gates pass.
 
-The dedicated runner is implemented in `hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py`. It uses the canonical 74-case DeFi catalogue and protocol matcher, creates a single raw-feature PC1 split per equation/seed, then shares the same fit/validation/test row IDs and hashes across PySR-only, Hypatia, and Hypatia-no-LLM. A common validation rule chooses the discovered expression only when its validation R² is at least the training-mean fallback; outer test labels are used only for final scoring. The exact-formula shortcut is not imported or invoked. The strict five-seed validator and equation-family clustered bootstrap/sign-flip analysis are in `scripts/ci/aggregate_exp1_hypatiax_stats_defi.py`. The dedicated workflow is `.github/workflows/ci_exp1_hypatiax_stats_defi.yml`; it defaults to one-equation smoke mode and requires an explicit `full` selection for the 74-case run. Implementation and CI checks do not substitute for running and inspecting the smoke experiment before launching full runs.
+The runner is implemented in `hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py`. It uses the canonical 74-case DeFi catalogue and protocol matcher, creates a single raw-feature PC1 split per equation/seed, then shares the same fit/validation/test row IDs and hashes across PySR-only, Hypatia, and Hypatia-no-LLM. A common validation rule chooses the discovered expression only when its validation R² is at least the training-mean fallback; outer test labels are used only for final scoring. The exact-formula shortcut is not imported or invoked. The strict five-seed validator and equation-family clustered bootstrap/sign-flip analysis are in `scripts/ci/aggregate_exp1_hypatiax_stats_defi.py`. Both experiment IDs, five-seed workers, smoke/full mode, and the aggregate job are integrated into `.github/workflows/ci_runner_repro.yml`; there is no separate workflow file. Implementation and CI checks do not substitute for running and inspecting the smoke experiment before launching full runs.
