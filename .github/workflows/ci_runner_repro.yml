@@ -7146,21 +7146,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4.2.2
-      - name: Checkout cumulative DeFi checkpoint code
-        if: inputs.defi_stats_family != 'all' && inputs.defi_stats_family != 'A'
-        env:
-          RUN_ID: "${{ inputs.defi_stats_run_id }}"
-          EXPERIMENT: "${{ inputs.experiment }}"
-        run: |
-          set -euo pipefail
-          if [[ ! "${RUN_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$ ]]; then
-            echo "::error::A-D runs require defi_stats_run_id with 1-48 safe characters."
-            exit 1
-          fi
-          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
-          BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
-          git fetch origin "${BRANCH}"
-          git checkout --detach FETCH_HEAD
       - name: Set up Python
         uses: actions/setup-python@v5.3.0
         with:
@@ -7195,6 +7180,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4.2.2
+      - name: Checkout cumulative DeFi checkpoint code
+        if: inputs.defi_stats_family != 'all' && inputs.defi_stats_family != 'A'
+        env:
+          RUN_ID: "${{ inputs.defi_stats_run_id }}"
+          EXPERIMENT: "${{ inputs.experiment }}"
+        run: |
+          set -euo pipefail
+          if [[ ! "${RUN_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$ ]]; then
+            echo "::error::A-D runs require defi_stats_run_id with 1-48 safe characters."
+            exit 1
+          fi
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
+          git fetch origin "${BRANCH}"
+          git checkout --detach FETCH_HEAD
       - name: Set up Python
         uses: actions/setup-python@v5.3.0
         with:
