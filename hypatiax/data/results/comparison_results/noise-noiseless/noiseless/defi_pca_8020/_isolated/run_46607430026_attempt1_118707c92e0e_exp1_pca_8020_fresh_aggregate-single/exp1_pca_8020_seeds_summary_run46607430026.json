@@ -1,0 +1,626 @@
+{
+  "experiment_id": "exp1_pca_8020_seeds",
+  "workflow_run_id": 46607430026,
+  "source_commit_sha": "118707c92e0e3293fcfaf720ec892d9579f8dc48",
+  "split_protocol": "pca_80_20_pc1",
+  "split_method": "PCA(n_components=1) on raw, unstandardized features; stable oriented-PC1 order",
+  "split_is_transductive": true,
+  "targets_used_to_construct_split": false,
+  "train_fraction": 0.8,
+  "test_fraction": 0.2,
+  "seeds_observed": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "n_seeds_observed": 5,
+  "expected_cases_per_seed": 74,
+  "validated_case_records": 370,
+  "standard_case_records": 365,
+  "intractable_case_records": 5,
+  "metric_estimand": "pooled case-level predictive test R2; standard cases only unless explicitly labelled otherwise",
+  "clipping": {
+    "lower": -10.0,
+    "upper": 1.0,
+    "applies_to": [
+      "median_test_r2_clipped",
+      "mean_test_r2_clipped"
+    ]
+  },
+  "percentage_denominator_policy": "fixed 73 standard cases per seed; undefined/nonfinite scores count as zero in threshold percentages",
+  "thresholds": [
+    0.9,
+    0.99
+  ],
+  "pooled_standard_case_metrics": {
+    "hybrid_standard": {
+      "n_records": 365,
+      "n_finite_test_r2": 360,
+      "n_undefined_or_nonfinite_test_r2": 5,
+      "undefined_or_nonfinite_test_r2_reasons": {
+        "constant_target": 5
+      },
+      "n_negative_test_r2": 5,
+      "mean_test_r2_raw": 0.9651294451814276,
+      "min_test_r2_raw": -1.078050263934478,
+      "median_test_r2_clipped": 0.9999989471604247,
+      "mean_test_r2_clipped": 0.9651294451814276,
+      "n_test_r2_gt_0_90": 346,
+      "pct_test_r2_gt_0_90_fixed_denominator": 94.79452054794521,
+      "n_test_r2_gt_0_99": 327,
+      "pct_test_r2_gt_0_99_fixed_denominator": 89.58904109589041,
+      "n_catastrophic_test_r2_lt_minus_10": 0,
+      "fixed_percentage_denominator": 365
+    },
+    "neural_network_standard": {
+      "n_records": 365,
+      "n_finite_test_r2": 360,
+      "n_undefined_or_nonfinite_test_r2": 5,
+      "undefined_or_nonfinite_test_r2_reasons": {
+        "degenerate_target": 5
+      },
+      "n_negative_test_r2": 5,
+      "mean_test_r2_raw": 0.9647436760492463,
+      "min_test_r2_raw": -1.078050263934478,
+      "median_test_r2_clipped": 0.9999989471604247,
+      "mean_test_r2_clipped": 0.9647436760492463,
+      "n_test_r2_gt_0_90": 346,
+      "pct_test_r2_gt_0_90_fixed_denominator": 94.79452054794521,
+      "n_test_r2_gt_0_99": 325,
+      "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+      "n_catastrophic_test_r2_lt_minus_10": 0,
+      "fixed_percentage_denominator": 365
+    }
+  },
+  "per_seed": {
+    "42": {
+      "seed": 42,
+      "shard": 0,
+      "artifact": "results-exp1_pca_8020_seeds-shard0",
+      "artifact_result_path": "results-exp1_pca_8020_seeds-shard0/hypatiax_defi_benchmark_pca_8020_results_seed42.json",
+      "result_file": "hypatiax_defi_benchmark_pca_8020_results_seed42.json",
+      "committed_result_file": "hypatiax_defi_benchmark_pca_8020_results_seed42.json",
+      "sha256": "72b059a871f4f44266f124e7b0b74da55a15533b465859fa593f437cdfdde31d",
+      "n_records": 74,
+      "n_standard_records": 73,
+      "n_intractable_records": 1,
+      "hybrid_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "constant_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9648234678896856,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604247,
+        "mean_test_r2_clipped": 0.9648234678896856,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "neural_network_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "degenerate_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.964809854712745,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604247,
+        "mean_test_r2_clipped": 0.964809854712745,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "hybrid_intractable_test_r2": 0.999985409292362,
+      "neural_network_intractable_test_r2": 0.999985409292362,
+      "n_finite_hybrid_all_74": 73,
+      "n_finite_neural_network_all_74": 73
+    },
+    "99": {
+      "seed": 99,
+      "shard": 1,
+      "artifact": "results-exp1_pca_8020_seeds-shard1",
+      "artifact_result_path": "results-exp1_pca_8020_seeds-shard1/hypatiax_defi_benchmark_pca_8020_results_seed99.json",
+      "result_file": "hypatiax_defi_benchmark_pca_8020_results_seed99.json",
+      "committed_result_file": "hypatiax_defi_benchmark_pca_8020_results_seed99.json",
+      "sha256": "665e7935d87c8f7d7c1bab60c7a9a011dc4d625990b975ec3e0f23d773c8bd7f",
+      "n_records": 74,
+      "n_standard_records": 73,
+      "n_intractable_records": 1,
+      "hybrid_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "constant_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9660700333086978,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604247,
+        "mean_test_r2_clipped": 0.9660700333086978,
+        "n_test_r2_gt_0_90": 70,
+        "pct_test_r2_gt_0_90_fixed_denominator": 95.89041095890411,
+        "n_test_r2_gt_0_99": 66,
+        "pct_test_r2_gt_0_99_fixed_denominator": 90.41095890410959,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "neural_network_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "degenerate_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.965289922510012,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604247,
+        "mean_test_r2_clipped": 0.965289922510012,
+        "n_test_r2_gt_0_90": 70,
+        "pct_test_r2_gt_0_90_fixed_denominator": 95.89041095890411,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "hybrid_intractable_test_r2": 0.999985409292362,
+      "neural_network_intractable_test_r2": 0.999985409292362,
+      "n_finite_hybrid_all_74": 73,
+      "n_finite_neural_network_all_74": 73
+    },
+    "123": {
+      "seed": 123,
+      "shard": 2,
+      "artifact": "results-exp1_pca_8020_seeds-shard2",
+      "artifact_result_path": "results-exp1_pca_8020_seeds-shard2/hypatiax_defi_benchmark_pca_8020_results_seed123.json",
+      "result_file": "hypatiax_defi_benchmark_pca_8020_results_seed123.json",
+      "committed_result_file": "hypatiax_defi_benchmark_pca_8020_results_seed123.json",
+      "sha256": "4d622d01f083857bbc13f5d6cfb7cfaebe22fb2ac51cf2ad1187754d70e3fa99",
+      "n_records": 74,
+      "n_standard_records": 73,
+      "n_intractable_records": 1,
+      "hybrid_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "constant_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9646662040974516,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604247,
+        "mean_test_r2_clipped": 0.9646662040974516,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "neural_network_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "degenerate_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9646131494140082,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604247,
+        "mean_test_r2_clipped": 0.9646131494140082,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "hybrid_intractable_test_r2": 0.999985409292362,
+      "neural_network_intractable_test_r2": 0.999985409292362,
+      "n_finite_hybrid_all_74": 73,
+      "n_finite_neural_network_all_74": 73
+    },
+    "777": {
+      "seed": 777,
+      "shard": 3,
+      "artifact": "results-exp1_pca_8020_seeds-shard3",
+      "artifact_result_path": "results-exp1_pca_8020_seeds-shard3/hypatiax_defi_benchmark_pca_8020_results_seed777.json",
+      "result_file": "hypatiax_defi_benchmark_pca_8020_results_seed777.json",
+      "committed_result_file": "hypatiax_defi_benchmark_pca_8020_results_seed777.json",
+      "sha256": "80bfa793e4571df5f67247aa54f5a3423f7888b45dc301c8f8c4c264e65b8b51",
+      "n_records": 74,
+      "n_standard_records": 73,
+      "n_intractable_records": 1,
+      "hybrid_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "constant_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9650981757578347,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604249,
+        "mean_test_r2_clipped": 0.9650981757578347,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 66,
+        "pct_test_r2_gt_0_99_fixed_denominator": 90.41095890410959,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "neural_network_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "degenerate_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9640544263165318,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604249,
+        "mean_test_r2_clipped": 0.9640544263165318,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "hybrid_intractable_test_r2": 0.9999854092920725,
+      "neural_network_intractable_test_r2": 0.9999854092920725,
+      "n_finite_hybrid_all_74": 73,
+      "n_finite_neural_network_all_74": 73
+    },
+    "2024": {
+      "seed": 2024,
+      "shard": 4,
+      "artifact": "results-exp1_pca_8020_seeds-shard4",
+      "artifact_result_path": "results-exp1_pca_8020_seeds-shard4/hypatiax_defi_benchmark_pca_8020_results_seed2024.json",
+      "result_file": "hypatiax_defi_benchmark_pca_8020_results_seed2024.json",
+      "committed_result_file": "hypatiax_defi_benchmark_pca_8020_results_seed2024.json",
+      "sha256": "c2209e7b65a2ed22450c57462139442ddf1c96aab8636320e908f72e7dfaedbc",
+      "n_records": 74,
+      "n_standard_records": 73,
+      "n_intractable_records": 1,
+      "hybrid_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "constant_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9649893448534687,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604249,
+        "mean_test_r2_clipped": 0.9649893448534687,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "neural_network_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "degenerate_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9649510272929339,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604249,
+        "mean_test_r2_clipped": 0.9649510272929339,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "hybrid_intractable_test_r2": 0.9999854092920725,
+      "neural_network_intractable_test_r2": 0.9999854092920725,
+      "n_finite_hybrid_all_74": 73,
+      "n_finite_neural_network_all_74": 73
+    }
+  },
+  "n_finite_hybrid_all_370": 365,
+  "n_undefined_hybrid_all_370": 5,
+  "n_finite_neural_network_all_370": 365,
+  "n_undefined_neural_network_all_370": 5,
+  "source_artifacts": [
+    {
+      "seed": 42,
+      "shard": 0,
+      "artifact": "results-exp1_pca_8020_seeds-shard0",
+      "artifact_result_path": "results-exp1_pca_8020_seeds-shard0/hypatiax_defi_benchmark_pca_8020_results_seed42.json",
+      "result_file": "hypatiax_defi_benchmark_pca_8020_results_seed42.json",
+      "committed_result_file": "hypatiax_defi_benchmark_pca_8020_results_seed42.json",
+      "sha256": "72b059a871f4f44266f124e7b0b74da55a15533b465859fa593f437cdfdde31d",
+      "n_records": 74,
+      "n_standard_records": 73,
+      "n_intractable_records": 1,
+      "hybrid_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "constant_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9648234678896856,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604247,
+        "mean_test_r2_clipped": 0.9648234678896856,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "neural_network_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "degenerate_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.964809854712745,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604247,
+        "mean_test_r2_clipped": 0.964809854712745,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "hybrid_intractable_test_r2": 0.999985409292362,
+      "neural_network_intractable_test_r2": 0.999985409292362,
+      "n_finite_hybrid_all_74": 73,
+      "n_finite_neural_network_all_74": 73
+    },
+    {
+      "seed": 99,
+      "shard": 1,
+      "artifact": "results-exp1_pca_8020_seeds-shard1",
+      "artifact_result_path": "results-exp1_pca_8020_seeds-shard1/hypatiax_defi_benchmark_pca_8020_results_seed99.json",
+      "result_file": "hypatiax_defi_benchmark_pca_8020_results_seed99.json",
+      "committed_result_file": "hypatiax_defi_benchmark_pca_8020_results_seed99.json",
+      "sha256": "665e7935d87c8f7d7c1bab60c7a9a011dc4d625990b975ec3e0f23d773c8bd7f",
+      "n_records": 74,
+      "n_standard_records": 73,
+      "n_intractable_records": 1,
+      "hybrid_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "constant_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9660700333086978,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604247,
+        "mean_test_r2_clipped": 0.9660700333086978,
+        "n_test_r2_gt_0_90": 70,
+        "pct_test_r2_gt_0_90_fixed_denominator": 95.89041095890411,
+        "n_test_r2_gt_0_99": 66,
+        "pct_test_r2_gt_0_99_fixed_denominator": 90.41095890410959,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "neural_network_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "degenerate_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.965289922510012,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604247,
+        "mean_test_r2_clipped": 0.965289922510012,
+        "n_test_r2_gt_0_90": 70,
+        "pct_test_r2_gt_0_90_fixed_denominator": 95.89041095890411,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "hybrid_intractable_test_r2": 0.999985409292362,
+      "neural_network_intractable_test_r2": 0.999985409292362,
+      "n_finite_hybrid_all_74": 73,
+      "n_finite_neural_network_all_74": 73
+    },
+    {
+      "seed": 123,
+      "shard": 2,
+      "artifact": "results-exp1_pca_8020_seeds-shard2",
+      "artifact_result_path": "results-exp1_pca_8020_seeds-shard2/hypatiax_defi_benchmark_pca_8020_results_seed123.json",
+      "result_file": "hypatiax_defi_benchmark_pca_8020_results_seed123.json",
+      "committed_result_file": "hypatiax_defi_benchmark_pca_8020_results_seed123.json",
+      "sha256": "4d622d01f083857bbc13f5d6cfb7cfaebe22fb2ac51cf2ad1187754d70e3fa99",
+      "n_records": 74,
+      "n_standard_records": 73,
+      "n_intractable_records": 1,
+      "hybrid_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "constant_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9646662040974516,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604247,
+        "mean_test_r2_clipped": 0.9646662040974516,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "neural_network_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "degenerate_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9646131494140082,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604247,
+        "mean_test_r2_clipped": 0.9646131494140082,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "hybrid_intractable_test_r2": 0.999985409292362,
+      "neural_network_intractable_test_r2": 0.999985409292362,
+      "n_finite_hybrid_all_74": 73,
+      "n_finite_neural_network_all_74": 73
+    },
+    {
+      "seed": 777,
+      "shard": 3,
+      "artifact": "results-exp1_pca_8020_seeds-shard3",
+      "artifact_result_path": "results-exp1_pca_8020_seeds-shard3/hypatiax_defi_benchmark_pca_8020_results_seed777.json",
+      "result_file": "hypatiax_defi_benchmark_pca_8020_results_seed777.json",
+      "committed_result_file": "hypatiax_defi_benchmark_pca_8020_results_seed777.json",
+      "sha256": "80bfa793e4571df5f67247aa54f5a3423f7888b45dc301c8f8c4c264e65b8b51",
+      "n_records": 74,
+      "n_standard_records": 73,
+      "n_intractable_records": 1,
+      "hybrid_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "constant_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9650981757578347,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604249,
+        "mean_test_r2_clipped": 0.9650981757578347,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 66,
+        "pct_test_r2_gt_0_99_fixed_denominator": 90.41095890410959,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "neural_network_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "degenerate_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9640544263165318,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604249,
+        "mean_test_r2_clipped": 0.9640544263165318,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "hybrid_intractable_test_r2": 0.9999854092920725,
+      "neural_network_intractable_test_r2": 0.9999854092920725,
+      "n_finite_hybrid_all_74": 73,
+      "n_finite_neural_network_all_74": 73
+    },
+    {
+      "seed": 2024,
+      "shard": 4,
+      "artifact": "results-exp1_pca_8020_seeds-shard4",
+      "artifact_result_path": "results-exp1_pca_8020_seeds-shard4/hypatiax_defi_benchmark_pca_8020_results_seed2024.json",
+      "result_file": "hypatiax_defi_benchmark_pca_8020_results_seed2024.json",
+      "committed_result_file": "hypatiax_defi_benchmark_pca_8020_results_seed2024.json",
+      "sha256": "c2209e7b65a2ed22450c57462139442ddf1c96aab8636320e908f72e7dfaedbc",
+      "n_records": 74,
+      "n_standard_records": 73,
+      "n_intractable_records": 1,
+      "hybrid_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "constant_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9649893448534687,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604249,
+        "mean_test_r2_clipped": 0.9649893448534687,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "neural_network_standard": {
+        "n_records": 73,
+        "n_finite_test_r2": 72,
+        "n_undefined_or_nonfinite_test_r2": 1,
+        "undefined_or_nonfinite_test_r2_reasons": {
+          "degenerate_target": 1
+        },
+        "n_negative_test_r2": 1,
+        "mean_test_r2_raw": 0.9649510272929339,
+        "min_test_r2_raw": -1.078050263934478,
+        "median_test_r2_clipped": 0.9999989471604249,
+        "mean_test_r2_clipped": 0.9649510272929339,
+        "n_test_r2_gt_0_90": 69,
+        "pct_test_r2_gt_0_90_fixed_denominator": 94.52054794520548,
+        "n_test_r2_gt_0_99": 65,
+        "pct_test_r2_gt_0_99_fixed_denominator": 89.04109589041096,
+        "n_catastrophic_test_r2_lt_minus_10": 0,
+        "fixed_percentage_denominator": 73
+      },
+      "hybrid_intractable_test_r2": 0.9999854092920725,
+      "neural_network_intractable_test_r2": 0.9999854092920725,
+      "n_finite_hybrid_all_74": 73,
+      "n_finite_neural_network_all_74": 73
+    }
+  ],
+  "metadata_warnings": []
+}
