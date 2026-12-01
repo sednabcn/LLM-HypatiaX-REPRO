@@ -193,6 +193,7 @@ def _run_arm(arm, X_fit, y_fit, X_val, y_val, X_test, y_test, variable_names,
         "arm": arm, "status": "failed", "failure_category": None,
         "llm_enabled": arm == "hypatia", "llm_called": None,
         "equation_specific_candidate_shortcut": False,
+        "llm_attempted": False,
         "train_r2": None, "validation_r2": None, "test_r2": None, "test_mae": None, "test_rmse": None,
         "elapsed_seconds": None, "expression": None, "selected_predictor": None,
     }
@@ -262,7 +263,15 @@ def _run_arm(arm, X_fit, y_fit, X_val, y_val, X_test, y_test, variable_names,
                 else:
                     os.environ["HYPATIAX_ENGINE_SEED"] = prior
             expr = str(result.get("formula") or result.get("expression") or "")
-            record["llm_called"] = result.get("llm_called")
+            attempts = result.get("llm_attempt_info") or []
+            record["llm_called"] = bool(
+                result.get("llm_called") is True
+                or any(isinstance(item, dict) and item.get("llm_called") is True for item in attempts)
+            ) if arm == "hypatia" else False
+            record["llm_attempted"] = bool(
+                result.get("llm_attempted") is True
+                or any(isinstance(item, dict) and item.get("llm_attempted") is True for item in attempts)
+            ) if arm == "hypatia" else False
             record["llm_source"] = result.get("llm_source")
             record["llm_input_tokens"] = result.get("llm_input_tokens")
             record["llm_output_tokens"] = result.get("llm_output_tokens")
@@ -286,6 +295,8 @@ def _run_arm(arm, X_fit, y_fit, X_val, y_val, X_test, y_test, variable_names,
         if pred.shape != y_test.shape or not np.isfinite(pred).all():
             raise ValueError("invalid outer-test predictions")
         record.update(_metrics(y_test, pred))
+        record["test_predictions"] = np.asarray(pred, dtype=float).tolist()
+        record["validation_predictions"] = np.asarray(val_pred, dtype=float).tolist()
         record["expression"] = _restore_expression(expr, reverse)
         record["status"] = "completed"
     except Exception as exc:
