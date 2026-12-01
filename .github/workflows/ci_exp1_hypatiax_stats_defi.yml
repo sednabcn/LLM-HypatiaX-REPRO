@@ -65,7 +65,7 @@ jobs:
 
   worker:
     if: github.event_name == 'workflow_dispatch'
-    name: "Worker - \${{ inputs.experiment }} seed \${{ matrix.seed }}"
+    name: "Worker - ${{ inputs.experiment }} seed ${{ matrix.seed }}"
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
@@ -74,10 +74,10 @@ jobs:
         seed: [42, 99, 123, 777, 2024]
     env:
       JULIA_NUM_THREADS: "1"
-      PYSR_SEED: "\${{ matrix.seed }}"
-      EXPERIMENT_SEED: "\${{ matrix.seed }}"
-      HYPATIAX_ENGINE_SEED: "\${{ matrix.seed }}"
-      ANTHROPIC_API_KEY: "\${{ secrets.ANTHROPIC_API_KEY }}"
+      PYSR_SEED: "${{ matrix.seed }}"
+      EXPERIMENT_SEED: "${{ matrix.seed }}"
+      HYPATIAX_ENGINE_SEED: "${{ matrix.seed }}"
+      ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}"
       LLM_MODEL: "claude-sonnet-4-6"
       LLM_TEMPERATURE: "0.25"
     steps:
@@ -139,7 +139,7 @@ jobs:
 
       - name: Verify live LLM credential
         run: |
-          if [[ -z "\${ANTHROPIC_API_KEY}" ]]; then
+          if [[ -z "${ANTHROPIC_API_KEY}" ]]; then
             echo "::error::ANTHROPIC_API_KEY secret is required for the full Hypatia arm."
             exit 1
           fi
@@ -152,35 +152,35 @@ jobs:
 
       - name: Run DeFi three-arm benchmark
         env:
-          EXPERIMENT: "\${{ inputs.experiment }}"
-          MODE: "\${{ inputs.mode }}"
-          SMOKE_CASE: "\${{ inputs.smoke_case }}"
-          NITERATIONS: "\${{ inputs.niterations }}"
-          POPULATIONS: "\${{ inputs.populations }}"
-          PYSR_TIMEOUT: "\${{ inputs.timeout }}"
+          EXPERIMENT: "${{ inputs.experiment }}"
+          MODE: "${{ inputs.mode }}"
+          SMOKE_CASE: "${{ inputs.smoke_case }}"
+          NITERATIONS: "${{ inputs.niterations }}"
+          POPULATIONS: "${{ inputs.populations }}"
+          PYSR_TIMEOUT: "${{ inputs.timeout }}"
         run: |
           set -euo pipefail
-          if [[ "\${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
-          OUT="hypatiax/data/results/ablation/\${EXPERIMENT}"
-          mkdir -p "\${OUT}/seed\${PYSR_SEED}"
-          ARGS=(--split "\${SPLIT}" --seed "\${PYSR_SEED}" --output-dir "\${OUT}/seed\${PYSR_SEED}"
-                --niterations "\${NITERATIONS}" --populations "\${POPULATIONS}" --timeout "\${PYSR_TIMEOUT}")
-          if [[ "\${MODE}" == "smoke" ]]; then ARGS+=(--case "\${SMOKE_CASE}"); fi
-          python hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py "\${ARGS[@]}"
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          OUT="hypatiax/data/results/ablation/${EXPERIMENT}"
+          mkdir -p "${OUT}/seed${PYSR_SEED}"
+          ARGS=(--split "${SPLIT}" --seed "${PYSR_SEED}" --output-dir "${OUT}/seed${PYSR_SEED}"
+                --niterations "${NITERATIONS}" --populations "${POPULATIONS}" --timeout "${PYSR_TIMEOUT}")
+          if [[ "${MODE}" == "smoke" ]]; then ARGS+=(--case "${SMOKE_CASE}"); fi
+          python hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py "${ARGS[@]}"
 
       - name: Upload seed result
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: "defi-stats-\${{ inputs.experiment }}-seed-\${{ matrix.seed }}"
-          path: "hypatiax/data/results/ablation/\${{ inputs.experiment }}"
+          name: "defi-stats-${{ inputs.experiment }}-seed-${{ matrix.seed }}"
+          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
           if-no-files-found: warn
           retention-days: 30
 
   aggregate:
     name: "Validate and analyze five-seed DeFi ablation"
     needs: worker
-    if: \${{ inputs.mode == 'full' }}
+    if: ${{ inputs.mode == 'full' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -200,24 +200,24 @@ jobs:
       - name: Download all five seed artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: "defi-stats-\${{ inputs.experiment }}-seed-*"
-          path: "hypatiax/data/results/ablation/\${{ inputs.experiment }}"
+          pattern: "defi-stats-${{ inputs.experiment }}-seed-*"
+          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
           merge-multiple: true
 
       - name: Strict aggregate and clustered statistical analysis
         env:
-          EXPERIMENT: "\${{ inputs.experiment }}"
+          EXPERIMENT: "${{ inputs.experiment }}"
         run: |
           set -euo pipefail
-          if [[ "\${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           python scripts/ci/aggregate_exp1_hypatiax_stats_defi.py \
-            --split "\${SPLIT}" \
-            --results-root "hypatiax/data/results/ablation/\${EXPERIMENT}"
+            --split "${SPLIT}" \
+            --results-root "hypatiax/data/results/ablation/${EXPERIMENT}"
 
       - name: Upload validated aggregate report
         uses: actions/upload-artifact@v4
         with:
-          name: "defi-stats-\${{ inputs.experiment }}-aggregate"
-          path: "hypatiax/data/results/ablation/\${{ inputs.experiment }}"
+          name: "defi-stats-${{ inputs.experiment }}-aggregate"
+          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
           if-no-files-found: error
           retention-days: 90
