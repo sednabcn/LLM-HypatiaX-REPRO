@@ -7185,8 +7185,8 @@ jobs:
           fi
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
-          git fetch origin "${BRANCH}"
-          git checkout --detach FETCH_HEAD
+          git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
+          git checkout --detach "refs/remotes/origin/${BRANCH}"
       - name: Set up Python
         uses: actions/setup-python@v5.3.0
         with:
@@ -7344,15 +7344,15 @@ jobs:
                 git checkout -B "${BRANCH}" "${GH_SHA}"
                 PUSH_FORCE=true
               else
-                git fetch origin "${BRANCH}"
-                git checkout -B "${BRANCH}" FETCH_HEAD
+                git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
+                git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
               fi
             else
               git checkout -b "${BRANCH}" "${GH_SHA}"
             fi
           else
-            git fetch origin "${BRANCH}"
-            git checkout -B "${BRANCH}" FETCH_HEAD
+            git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
+            git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
           fi
           MERGE_ARGS=()
           if [[ "${FORCE_RERUN}" == "true" ]]; then MERGE_ARGS+=(--force-rerun); fi
