@@ -185,7 +185,7 @@ def _metrics(y_true, y_pred):
     }
 
 
-def _run_arm(arm, X_train, y_train, X_test, y_test, variable_names,
+def _run_arm(arm, X_fit, y_fit, X_val, y_val, X_test, y_test, variable_names,
              equation_name, domain, seed, evaluate_expression, engine, PySRRegressor,
              niterations, populations, timeout):
     started = time.perf_counter()
@@ -193,8 +193,8 @@ def _run_arm(arm, X_train, y_train, X_test, y_test, variable_names,
         "arm": arm, "status": "failed", "failure_category": None,
         "llm_enabled": arm == "hypatia", "llm_called": None,
         "equation_specific_candidate_shortcut": False,
-        "train_r2": None, "test_r2": None, "test_mae": None, "test_rmse": None,
-        "elapsed_seconds": None, "expression": None,
+        "train_r2": None, "validation_r2": None, "test_r2": None, "test_mae": None, "test_rmse": None,
+        "elapsed_seconds": None, "expression": None, "selected_predictor": None,
     }
     safe_names, reverse = _sanitize_names(variable_names)
     try:
@@ -207,8 +207,9 @@ def _run_arm(arm, X_train, y_train, X_test, y_test, variable_names,
                 random_state=int(seed), verbosity=0, progress=False,
                 parallelism="serial", timeout_in_seconds=timeout,
             )
-            model.fit(X_train, y_train, variable_names=safe_names)
-            pred = np.asarray(model.predict(X_test), dtype=float).reshape(-1)
+            model.fit(X_fit, y_fit, variable_names=safe_names)
+            val_pred = np.asarray(model.predict(X_val), dtype=float).reshape(-1)
+            pred_candidate = np.asarray(model.predict(X_test), dtype=float).reshape(-1)
             expr = str(model.sympy())
             record["llm_called"] = False
         else:
@@ -235,7 +236,7 @@ def _run_arm(arm, X_train, y_train, X_test, y_test, variable_names,
             os.environ["HYPATIAX_ENGINE_SEED"] = str(seed)
             try:
                 result = hybrid.discover(
-                    X_train, y_train, var_names=safe_names,
+                    X_fit, y_fit, var_names=safe_names,
                     description=equation_name,
                     metadata={
                         "equation_name": equation_name,
@@ -267,8 +268,21 @@ def _run_arm(arm, X_train, y_train, X_test, y_test, variable_names,
             record["llm_output_tokens"] = result.get("llm_output_tokens")
             if not expr or expr in {"N/A", "None"}:
                 raise RuntimeError("hybrid_discovery_returned_no_formula")
-            pred = _predict_expression(expr, X_test, variable_names, evaluate_expression)
+            val_pred = _predict_expression(expr, X_val, variable_names, evaluate_expression)
+            pred_candidate = _predict_expression(expr, X_test, variable_names, evaluate_expression)
             record["train_r2"] = result.get("r2")
+        if val_pred.shape != y_val.shape or not np.isfinite(val_pred).all():
+            raise ValueError("invalid training-only validation predictions")
+        validation_r2 = float(r2_score(y_val, val_pred))
+        baseline_pred = np.full(len(y_val), float(np.mean(y_fit)))
+        baseline_r2 = float(r2_score(y_val, baseline_pred))
+        if validation_r2 >= baseline_r2:
+            pred = pred_candidate
+            record["selected_predictor"] = "discovered_expression"
+        else:
+            pred = np.full(len(y_test), float(np.mean(y_fit)))
+            record["selected_predictor"] = "training_mean_fallback"
+        record["validation_r2"] = validation_r2
         if pred.shape != y_test.shape or not np.isfinite(pred).all():
             raise ValueError("invalid outer-test predictions")
         record.update(_metrics(y_test, pred))
@@ -326,13 +340,17 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
             }
             X_train, y_train = X[train_idx], y[train_idx]
             X_test, y_test = X[test_idx], y[test_idx]
+            fit_mask = np.isin(train_idx, val_fit_idx)
+            val_mask = np.isin(train_idx, val_idx)
+            X_fit, y_fit = X_train[fit_mask], y_train[fit_mask]
+            X_val, y_val = X_train[val_mask], y_train[val_mask]
             safe_names, _ = _sanitize_names(variable_names)
             for arm in ARMS:
                 arm_seed = int(seed + ordinal * 1009)
                 random.seed(arm_seed)
                 np.random.seed(arm_seed % (2**32))
                 record = _run_arm(
-                    arm, X_train.copy(), y_train.copy(), X_test.copy(), y_test.copy(),
+                    arm, X_fit.copy(), y_fit.copy(), X_val.copy(), y_val.copy(), X_test.copy(), y_test.copy(),
                     variable_names, tc["name"], tc["domain"], arm_seed,
                     evaluate_expression, engine, PySRRegressor,
                     niterations, populations, timeout,
