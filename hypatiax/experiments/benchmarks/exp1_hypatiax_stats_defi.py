@@ -338,6 +338,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
     else:
         cases = all_cases
     family_hash = manifest_sha256(all_cases)
+    canonical_ordinals = {str(case["name"]): index + 1 for index, case in enumerate(all_cases)}
     if cases_filter:
         wanted = {str(x).lower() for x in cases_filter}
         cases = [c for c in cases if c["name"].lower() in wanted]
@@ -347,7 +348,9 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
     split_name = f"pca_{split}_pc1"
     output_dir.mkdir(parents=True, exist_ok=True)
     records = []
-    for ordinal, tc in enumerate(cases, 1):
+    for position, tc in enumerate(cases, 1):
+        # Keep per-case random seeds identical to an uninterrupted 74-case run.
+        ordinal = canonical_ordinals[str(tc["name"])]
         case_start = time.perf_counter()
         try:
             protocol_cases = protocol.load_test_data(tc["domain"], num_samples=tc["num_samples"])
@@ -412,7 +415,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                     **hashes,
                     **record,
                 })
-            print(f"[{ordinal}/{len(cases)}] {tc['name']} complete in {time.perf_counter()-case_start:.1f}s", flush=True)
+            print(f"[{position}/{len(cases)}] {tc['name']} complete in {time.perf_counter()-case_start:.1f}s", flush=True)
         except Exception as exc:
             # Retain a terminal failure record for each arm; never silently omit a case.
             failure = f"{type(exc).__name__}:{exc}"
