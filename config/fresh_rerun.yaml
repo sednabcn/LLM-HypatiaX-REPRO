@@ -210,7 +210,7 @@ ci_runner:
   seeds:
     pipeline_default:        [42, 99, 123, 777, 2024]
     exp1b_seeds_default:     [99, 123, 777, 2024]    # 42 is exp1; one runner per seed
-    exp1_pca_seeds_default:  [99, 123, 777, 2024]
+    exp1_pca_seeds_default:  [42, 99, 123, 777, 2024]
     exp1_ablation:
       one_seed_per_dispatch: true
       canonical_seed:        42
@@ -225,7 +225,7 @@ ci_runner:
     portfolio: 5
     exp1_ablation: 5
     exp1b_seeds: 4
-    exp1_pca_seeds: 4
+    exp1_pca_seeds: 5
     exp3b_min: 4
     suppB: 5
     suppB_sc: 6
