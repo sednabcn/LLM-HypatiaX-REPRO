@@ -32,8 +32,10 @@ ARMS = ("pysr_only", "hypatia", "hypatia_nollm")
 DEFAULT_NITERATIONS = int(os.getenv("N_ITERATIONS", "100"))
 DEFAULT_POPULATIONS = int(os.getenv("POPULATIONS", "20"))
 DEFAULT_TIMEOUT = int(os.getenv("PYSR_TIMEOUT", "300"))
-LLM_MODEL = os.environ["LLM_MODEL"]
-LLM_TEMPERATURE = float(os.environ["LLM_TEMPERATURE"])
+# Keep module import safe for pytest collection and offline tooling. The actual
+# experiment validates these protocol-exported values in run() before work starts.
+LLM_MODEL = os.getenv("LLM_MODEL")
+LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.25"))
 
 
 def _load_module(name: str, path: Path):
@@ -314,6 +316,11 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         raise ValueError("split must be 4060 or 8020")
     if seed not in SEEDS:
         raise ValueError(f"seed must be one of {SEEDS}")
+    if not LLM_MODEL:
+        raise RuntimeError(
+            "LLM_MODEL is required to run this experiment; invoke it through "
+            "run_all.sh so config/repro.yaml supplies the protocol-owned value"
+        )
     if not 0.0 <= LLM_TEMPERATURE <= 1.0:
         raise ValueError("LLM_TEMPERATURE must be between 0 and 1")
     benchmark, Protocol, PySRRegressor, engine, evaluate_expression = _load_dependencies()
