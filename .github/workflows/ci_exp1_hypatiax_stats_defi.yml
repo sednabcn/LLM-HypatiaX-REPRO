@@ -64,6 +64,7 @@ jobs:
         run: python -m pytest -q hypatiax/experiments/tests/test_exp1_hypatiax_stats_defi.py hypatiax/experiments/tests/test_exp1_hypatiax_stats_aggregate.py
 
   worker:
+    if: github.event_name == 'workflow_dispatch'
     name: "Worker - \${{ inputs.experiment }} seed \${{ matrix.seed }}"
     runs-on: ubuntu-latest
     timeout-minutes: 360
