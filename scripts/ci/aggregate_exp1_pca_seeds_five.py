@@ -1,4 +1,4 @@
-"""Validate and promote the four non-baseline Exp1 PCA seed worker artifacts."""
+"""Validate and promote the all five Exp1 PCA seed worker artifacts."""
 from __future__ import annotations
 
 import argparse
@@ -6,7 +6,7 @@ import json
 import shutil
 from pathlib import Path
 
-EXPECTED_SEEDS = {0: 99, 1: 123, 2: 777, 3: 2024}
+EXPECTED_SEEDS = {0: 42, 1: 99, 2: 123, 3: 777, 4: 2024}
 RESULT_PREFIX = "hypatiax_defi_benchmark_pca_results_seed"
 
 
@@ -29,7 +29,7 @@ def aggregate_seed_artifacts(
     run_id: str | None = None,
     commit: str | None = None,
 ) -> dict:
-    """Require all four seed-stamped 74-case results before promoting any file."""
+    """Require all five seed-stamped 74-case results before promoting any file."""
     artifacts_dir, output_dir = Path(artifacts_dir), Path(output_dir)
     validated: list[tuple[int, int, Path, int]] = []
     errors: list[str] = []
@@ -86,9 +86,9 @@ def aggregate_seed_artifacts(
         validated.append((shard, seed, result_path, len(records)))
 
     if errors:
-        raise ValueError("PCA four-seed aggregate rejected; no files promoted:\n- " + "\n- ".join(errors))
+        raise ValueError("PCA five-seed aggregate rejected; no files promoted:\n- " + "\n- ".join(errors))
     if len(validated) != len(EXPECTED_SEEDS):
-        raise ValueError("PCA four-seed aggregate rejected: not all four workers validated")
+        raise ValueError("PCA five-seed aggregate rejected: not all five workers validated")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     for _, seed, source, _ in validated:
@@ -128,7 +128,7 @@ def main() -> None:
         args.artifacts_dir, args.output_dir, run_id=args.run_id, commit=args.commit
     )
     print(
-        "PASS: validated four PCA seed workers ("
+        "PASS: validated five PCA seed workers ("
         + ", ".join(map(str, manifest["validated_seeds"]))
         + "); "
         + str(manifest["validated_case_records"])
