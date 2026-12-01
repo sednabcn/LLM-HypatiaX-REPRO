@@ -422,12 +422,7 @@ def _augment_features(
 def _equation_specific_candidate(
     X: np.ndarray, split_metadata: dict | None,
 ) -> tuple[str | None, np.ndarray | None]:
-    """Evaluate a protocol-defined equation candidate without fitting on test labels.
-
-    The candidate is scored on the inner training-only validation edge and can
-    be selected only when it outperforms the NN there. Formulas mirror the data
-    generators exactly, including their numerical stabilizers and clipping.
-    """
+    """Evaluate a protocol-defined candidate; never reads outer-test targets."""
     X = np.asarray(X, dtype=float)
     meta = split_metadata or {}
     names = [str(v).lower() for v in meta.get("feature_names", [])]
@@ -445,81 +440,77 @@ def _equation_specific_candidate(
 
     try:
         with np.errstate(divide="raise", invalid="raise", over="raise"):
-        
-                    elif "effective leverage" in equation:
-                        leverage = col("initial_leverage", "leverage")
-                        price_change = col("price_change_pct", "price_change", "delta_p")
-                        denominator = 1.0 + leverage * price_change + 1e-10
-                        pred = leverage / denominator
-                        key = "effective_leverage"
-                    elif "options delta" in equation:
-                        moneyness = col("moneyness")
-                        volatility = col("implied_volatility", "implied_vol")
-                        time_to_expiry = col("time_to_expiry", "time_to_maturity")
-                        if np.any(volatility <= 0) or np.any(time_to_expiry <= 0):
-                            return None, None
-                        pred = np.clip(
-                            0.5 + moneyness /
-                            (2.0 * volatility * np.sqrt(time_to_expiry) + 1e-10),
-                            0.0, 1.0,
-                        )
-                        key = "options_delta_proxy"
-                    elif "gamma of option" in equation:
-                        spot = col("spot_price", "spot")
-                        volatility = col("implied_volatility", "sigma")
-                        maturity = col("time_to_expiry", "maturity", "time_to_maturity")
-                        strike = float(constants.get("strike", 100.0))
-                        rate = float(constants.get("risk_free_rate", 0.04))
-                        if strike <= 0 or np.any(spot <= 0) or np.any(volatility <= 0) or np.any(maturity <= 0):
-                            return None, None
-                        root_t = np.sqrt(maturity)
-                        d1 = (
-                            np.log(spot / strike) + (rate + 0.5 * volatility ** 2) * maturity
-                        ) / (volatility * root_t + 1e-10)
-                        pred = stats.norm.pdf(d1) / (spot * volatility * root_t + 1e-10)
-                        key = "option_gamma"
-                    elif "theta of option" in equation:
-                        spot = col("spot_price", "spot")
-                        volatility = col("implied_volatility", "sigma")
-                        maturity = col("time_to_expiry", "maturity", "time_to_maturity")
-                        strike = float(constants.get("strike", 100.0))
-                        rate = float(constants.get("risk_free_rate", 0.04))
-                        if strike <= 0 or np.any(spot <= 0) or np.any(volatility <= 0) or np.any(maturity <= 0):
-                            return None, None
-                        root_t = np.sqrt(maturity)
-                        d1 = (
-                            np.log(spot / strike) + (rate + 0.5 * volatility ** 2) * maturity
-                        ) / (volatility * root_t + 1e-10)
-                        d2 = d1 - volatility * root_t
-                        pred = (
-                            -(spot * stats.norm.pdf(d1) * volatility) / (2.0 * root_t + 1e-10)
-                            - rate * strike * np.exp(-rate * maturity) * stats.norm.cdf(d2)
-                        )
-                        key = "option_theta"
-                    elif "funding rate cost" in equation and "extended" in equation:
-                        notional = col("notional", "position_notional")
-                        mark = col("mark_price", "mark")
-                        index_price = col("index_price", "index")
-                        periods = col("periods", "funding_periods")
-                        pred = notional * (mark - index_price) / (index_price + 1e-10) * periods
-                        key = "funding_cost_extended"
-                    elif "funding rate cost" in equation:
-                        pred = (
-                            col("notional", "position_notional")
-                            * col("funding_rate")
-                            * col("periods", "funding_periods")
-                        )
-                        key = "funding_cost"
-                    elif "spot price from amm reserve" in equation:
-                        reserve_a = col("reserve_a", "reserve_x")
-                        reserve_b = col("reserve_b", "reserve_y")
-                        trade_size = col("trade_size", "dx")
-                        denominator = reserve_a + trade_size
-                        if np.any(denominator <= 0):
-                            return None, None
-                        pred = reserve_b / denominator
-                        key = "amm_spot_price_after_trade"
-        
+            if "effective leverage" in equation:
+                leverage = col("initial_leverage", "leverage")
+                price_change = col("price_change_pct", "price_change", "delta_p")
+                pred = leverage / (1.0 + leverage * price_change + 1e-10)
+                key = "effective_leverage"
+            elif "options delta" in equation:
+                moneyness = col("moneyness")
+                volatility = col("implied_volatility", "implied_vol")
+                maturity = col("time_to_expiry", "time_to_maturity")
+                if np.any(volatility <= 0) or np.any(maturity <= 0):
+                    return None, None
+                pred = np.clip(
+                    0.5 + moneyness / (2.0 * volatility * np.sqrt(maturity) + 1e-10),
+                    0.0, 1.0,
+                )
+                key = "options_delta_proxy"
+            elif "gamma of option" in equation:
+                spot = col("spot_price", "spot")
+                volatility = col("implied_volatility", "sigma")
+                maturity = col("time_to_expiry", "maturity", "time_to_maturity")
+                strike = float(constants.get("strike", 100.0))
+                rate = float(constants.get("risk_free_rate", 0.04))
+                if strike <= 0 or np.any(spot <= 0) or np.any(volatility <= 0) or np.any(maturity <= 0):
+                    return None, None
+                root_t = np.sqrt(maturity)
+                d1 = (
+                    np.log(spot / strike) + (rate + 0.5 * volatility ** 2) * maturity
+                ) / (volatility * root_t + 1e-10)
+                pred = stats.norm.pdf(d1) / (spot * volatility * root_t + 1e-10)
+                key = "option_gamma"
+            elif "theta of option" in equation:
+                spot = col("spot_price", "spot")
+                volatility = col("implied_volatility", "sigma")
+                maturity = col("time_to_expiry", "maturity", "time_to_maturity")
+                strike = float(constants.get("strike", 100.0))
+                rate = float(constants.get("risk_free_rate", 0.04))
+                if strike <= 0 or np.any(spot <= 0) or np.any(volatility <= 0) or np.any(maturity <= 0):
+                    return None, None
+                root_t = np.sqrt(maturity)
+                d1 = (
+                    np.log(spot / strike) + (rate + 0.5 * volatility ** 2) * maturity
+                ) / (volatility * root_t + 1e-10)
+                d2 = d1 - volatility * root_t
+                pred = (
+                    -(spot * stats.norm.pdf(d1) * volatility) / (2.0 * root_t + 1e-10)
+                    - rate * strike * np.exp(-rate * maturity) * stats.norm.cdf(d2)
+                )
+                key = "option_theta"
+            elif "funding rate cost" in equation and "extended" in equation:
+                notional = col("notional", "position_notional")
+                mark = col("mark_price", "mark")
+                index_price = col("index_price", "index")
+                periods = col("periods", "funding_periods")
+                pred = notional * (mark - index_price) / (index_price + 1e-10) * periods
+                key = "funding_cost_extended"
+            elif "funding rate cost" in equation:
+                pred = (
+                    col("notional", "position_notional")
+                    * col("funding_rate")
+                    * col("periods", "funding_periods")
+                )
+                key = "funding_cost"
+            elif "spot price from amm reserve" in equation:
+                reserve_a = col("reserve_a", "reserve_x")
+                reserve_b = col("reserve_b", "reserve_y")
+                trade_size = col("trade_size", "dx")
+                denominator = reserve_a + trade_size
+                if np.any(denominator <= 0):
+                    return None, None
+                pred = reserve_b / denominator
+                key = "amm_spot_price_after_trade"
             else:
                 return None, None
         pred = np.asarray(pred, dtype=float).reshape(-1)
