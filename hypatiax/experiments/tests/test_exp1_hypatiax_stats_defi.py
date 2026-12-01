@@ -104,7 +104,8 @@ def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
 
     workflow_path = ROOT / ".github/workflows/ci_runner_repro.yml"
     workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
-    inputs = workflow["on"]["workflow_dispatch"]["inputs"]
+    trigger = workflow.get("on", workflow.get(True, {}))
+    inputs = trigger["workflow_dispatch"]["inputs"]
     assert inputs["defi_stats_family"]["options"] == ["all", "A", "B", "C", "D"]
     assert "defi_stats_run_id" in inputs
     worker = workflow["jobs"]["defi_stats_worker"]
