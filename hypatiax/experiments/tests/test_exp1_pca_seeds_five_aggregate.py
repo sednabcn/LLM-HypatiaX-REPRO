@@ -41,7 +41,7 @@ def test_five_seed_aggregate_validates_and_promotes_all_workers(tmp_path):
     manifest = aggregate_seed_artifacts(artifacts, output, run_id="1234", commit="abc")
 
     assert manifest["validated_seeds"] == [42, 99, 123, 777, 2024]
-    assert manifest["validated_case_records"] == 296
+    assert manifest["validated_case_records"] == 370
     assert manifest["baseline_seed"] == 42
     assert len(list(output.glob(f"{PREFIX}*.json"))) == 5
     saved = json.loads((output / "pca_seed_aggregate_manifest.json").read_text())
