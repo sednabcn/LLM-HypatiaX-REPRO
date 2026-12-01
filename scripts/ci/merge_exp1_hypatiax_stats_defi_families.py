@@ -54,6 +54,14 @@ def _record_keys(payload):
     return {(str(row.get("equation_id")), str(row.get("arm"))) for row in payload.get("records", [])}
 
 
+def _config_signatures(records):
+    return {
+        json.dumps(row["model_config"], sort_keys=True)
+        for row in records
+        if isinstance(row.get("model_config"), dict) and row.get("model_config")
+    }
+
+
 def _validate_payload(payload, expected_cases, seed, split, label, aggregate):
     if payload.get("seed") != seed:
         raise ValueError(f"{label}: seed metadata mismatch")
@@ -99,10 +107,7 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
         if current.get("family_manifest_sha256") != expected_hash:
             raise ValueError(f"{current_path}: family manifest hash mismatch")
         _validate_payload(current, expected_current, seed, split, "new family payload", aggregate)
-        current_config = {
-            json.dumps(row.get("model_config", {}), sort_keys=True)
-            for row in current.get("records", [])
-        }
+        current_config = _config_signatures(current.get("records", []))
         if len(current_config) != 1:
             raise ValueError(f"seed {seed}: model configuration differs within family {family}")
 
@@ -140,11 +145,10 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
             environment = previous.get("environment", {})
             if json.dumps(environment, sort_keys=True) != json.dumps(current.get("environment", {}), sort_keys=True):
                 raise ValueError(f"seed {seed}: environment provenance changed between families")
-            previous_config = {
-                json.dumps(row.get("model_config", {}), sort_keys=True)
-                for row in previous.get("records", [])
+            previous_config = _config_signatures([
+                row for row in previous.get("records", [])
                 if str(row.get("equation_id")) in set(expected_prior)
-            }
+            ])
             if previous_config and previous_config != current_config:
                 raise ValueError(f"seed {seed}: model configuration changed between families")
             retained = set(expected_prior)
@@ -200,10 +204,9 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
     cross_seed_errors, _ = aggregate.validate(cumulative_payloads, expected_cumulative)
     if cross_seed_errors:
         raise ValueError("cross-seed cumulative validation failed: " + "; ".join(cross_seed_errors[:20]))
-    config_signatures = {
-        json.dumps(row.get("model_config", {}), sort_keys=True)
-        for payload in cumulative_payloads for row in payload.get("records", [])
-    }
+    config_signatures = _config_signatures([
+        row for payload in cumulative_payloads for row in payload.get("records", [])
+    ])
     if len(config_signatures) != 1:
         raise ValueError("model configuration differs across seed workers or family stages")
     if any(payload.get("defi_stats_run_id") != run_id for payload in cumulative_payloads):
