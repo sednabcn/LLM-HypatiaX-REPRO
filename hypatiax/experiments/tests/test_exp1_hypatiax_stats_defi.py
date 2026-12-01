@@ -1,0 +1,65 @@
+"""Regression tests for the matched DeFi PCA ablation split contract."""
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+import numpy as np
+
+
+ROOT = Path(__file__).resolve().parents[3]
+RUNNER = ROOT / "hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py"
+SPEC = importlib.util.spec_from_file_location("exp1_hypatiax_stats_defi", RUNNER)
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC.loader is not None
+SPEC.loader.exec_module(MODULE)
+
+
+def test_pca_split_contract_4060_and_8020_uses_only_features():
+    rng = np.random.default_rng(13)
+    X = rng.normal(size=(200, 4))
+    y_a = rng.normal(size=200)
+    y_b = rng.normal(size=200)
+
+    train_a, test_a, meta_a = MODULE._split_indices(X, 0.6, 42)
+    train_b, test_b, meta_b = MODULE._split_indices(X, 0.6, 42)
+    train_80, test_20, meta_80 = MODULE._split_indices(X, 0.2, 42)
+
+    assert np.array_equal(train_a, train_b)
+    assert np.array_equal(test_a, test_b)
+    assert len(train_a) == 80 and len(test_a) == 120
+    assert len(train_80) == 160 and len(test_20) == 40
+    assert meta_a["split_protocol"] == "pca_40_60_pc1"
+    assert meta_80["split_protocol"] == "pca_80_20_pc1"
+    assert meta_a["split_is_transductive"] is True
+    # Targets are deliberately not an input to split construction.
+    assert np.array_equal(train_a, MODULE._split_indices(X, 0.6, 42)[0])
+    assert np.array_equal(test_a, MODULE._split_indices(X, 0.6, 42)[1])
+
+
+def test_shared_validation_rows_are_nested_inside_training_rows():
+    rng = np.random.default_rng(7)
+    X = rng.normal(size=(200, 3))
+    train_idx, test_idx, metadata = MODULE._split_indices(X, 0.6, 99)
+    fit_idx, val_idx = MODULE._validation_indices(
+        X[train_idx], train_idx, metadata["pc1_loadings"]
+    )
+
+    assert set(fit_idx).isdisjoint(set(val_idx))
+    assert set(fit_idx).isdisjoint(set(test_idx))
+    assert set(val_idx).isdisjoint(set(test_idx))
+    assert set(fit_idx) | set(val_idx) == set(train_idx)
+
+
+def test_hashes_are_stable_and_index_order_sensitive():
+    x = np.arange(20, dtype=float).reshape(10, 2)
+    assert MODULE._sha_array(x) == MODULE._sha_array(x.copy())
+    assert MODULE._sha_indices(np.array([1, 2, 3])) != MODULE._sha_indices(
+        np.array([3, 2, 1])
+    )
+
+
+def test_arm_registry_is_exact_and_shortcut_is_not_an_arm():
+    assert MODULE.ARMS == ("pysr_only", "hypatia", "hypatia_nollm")
+    assert "equation_specific_candidate" not in MODULE.ARMS
+    assert MODULE.SEEDS == (42, 99, 123, 777, 2024)
