@@ -236,7 +236,7 @@ py-serializable==2.1.0
 pyasn1==0.6.5
 pyasn1_modules==0.4.2
 pycodestyle==2.14.0
-pycparser==2.23
+pycparser==3.12
 pycryptodome==3.23.0
 pydantic==2.12.4
 pydantic_core==2.41.5
