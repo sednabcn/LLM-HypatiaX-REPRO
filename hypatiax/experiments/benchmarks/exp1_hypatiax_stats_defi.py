@@ -23,13 +23,13 @@ import numpy as np
 from sklearn.decomposition import PCA
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
-from hypatiax.experiments.benchmarks.defi_stats_families import (
-    FAMILIES, cases_for_family, manifest_sha256,
-)
-
 ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+from hypatiax.experiments.benchmarks.defi_stats_families import (
+    FAMILIES, cases_for_family, manifest_sha256,
+)
 
 SEEDS = (42, 99, 123, 777, 2024)
 ARMS = ("pysr_only", "hypatia", "hypatia_nollm")
