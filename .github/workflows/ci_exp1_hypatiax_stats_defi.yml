@@ -1,6 +1,12 @@
 name: "HypatiaX - DeFi matched statistical ablation"
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/ci_exp1_hypatiax_stats_defi.yml"
+      - "hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py"
+      - "scripts/ci/aggregate_exp1_hypatiax_stats_defi.py"
+      - "hypatiax/experiments/tests/test_exp1_hypatiax_stats_*.py"
   workflow_dispatch:
     inputs:
       experiment:
@@ -38,6 +44,25 @@ permissions:
   actions: write
 
 jobs:
+  contract-tests:
+    name: "DeFi ablation contract tests"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+      - name: Set up Python
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: python -m pip install numpy scipy scikit-learn pytest pyyaml
+      - name: Compile runner and aggregator
+        run: python -m py_compile hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py scripts/ci/aggregate_exp1_hypatiax_stats_defi.py
+      - name: Run contract regression tests
+        run: python -m pytest -q hypatiax/experiments/tests/test_exp1_hypatiax_stats_defi.py hypatiax/experiments/tests/test_exp1_hypatiax_stats_aggregate.py
+
   worker:
     name: "Worker - \${{ inputs.experiment }} seed \${{ matrix.seed }}"
     runs-on: ubuntu-latest
