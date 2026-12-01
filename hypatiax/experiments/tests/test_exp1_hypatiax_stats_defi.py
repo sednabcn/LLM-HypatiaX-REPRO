@@ -83,3 +83,31 @@ def test_dedicated_defi_workers_follow_the_exp1_ablation_seed_runtime_contract()
     run_all = (ROOT / "run_all.sh").read_text(encoding="utf-8")
     assert 'if [[ "${EXP1_ABLATION_SEED_IN_DIR:-0}" == "1" || -n "${ABLATION_SUBDIR:-}" ]]; then' in run_all
     assert 'bash ./run_all.sh --step exp1_hypatiax_stats_defi' in workflow_path.read_text(encoding="utf-8")
+
+
+
+def test_four_family_partition_is_complete_disjoint_and_balanced():
+    from hypatiax.experiments.benchmarks.defi_stats_families import (
+        FAMILIES, cases_for_family,
+    )
+
+    cases = [{"name": f"case-{index}"} for index in range(74)]
+    groups = {family: cases_for_family(cases, family) for family in FAMILIES}
+    flattened = [case["name"] for family in FAMILIES for case in groups[family]]
+    assert sorted(flattened) == sorted(case["name"] for case in cases)
+    assert len(flattened) == len(set(flattened)) == 74
+    assert sorted(len(group) for group in groups.values()) == [18, 18, 19, 19]
+
+
+def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
+    import yaml
+
+    workflow_path = ROOT / ".github/workflows/ci_runner_repro.yml"
+    workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
+    inputs = workflow["on"]["workflow_dispatch"]["inputs"]
+    assert inputs["defi_stats_family"]["options"] == ["all", "A", "B", "C", "D"]
+    assert "defi_stats_run_id" in inputs
+    worker = workflow["jobs"]["defi_stats_worker"]
+    assert any(step.get("name") == "Checkout cumulative DeFi checkpoint code" for step in worker["steps"])
+    aggregate = workflow["jobs"]["defi_stats_aggregate"]
+    assert any(step.get("name") == "Validate and commit cumulative family checkpoint" for step in aggregate["steps"])
