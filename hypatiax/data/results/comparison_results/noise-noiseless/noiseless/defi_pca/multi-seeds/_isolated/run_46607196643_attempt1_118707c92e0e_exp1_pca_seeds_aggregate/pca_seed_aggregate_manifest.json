@@ -1,0 +1,50 @@
+{
+  "experiment_id": "exp1_pca_seeds",
+  "status": "passed",
+  "protocol": "pca_40_60_pc1",
+  "train_fraction": 0.4,
+  "test_fraction": 0.6,
+  "baseline_seed": 42,
+  "expected_seeds": [
+    99,
+    123,
+    777,
+    2024
+  ],
+  "validated_seeds": [
+    99,
+    123,
+    777,
+    2024
+  ],
+  "expected_cases_per_seed": 74,
+  "validated_case_records": 296,
+  "workflow_run_id": "46607196643",
+  "commit_sha": "118707c92e0e3293fcfaf720ec892d9579f8dc48",
+  "shards": [
+    {
+      "shard": 0,
+      "seed": 99,
+      "result_file": "hypatiax_defi_benchmark_pca_results_seed99.json",
+      "case_count": 74
+    },
+    {
+      "shard": 1,
+      "seed": 123,
+      "result_file": "hypatiax_defi_benchmark_pca_results_seed123.json",
+      "case_count": 74
+    },
+    {
+      "shard": 2,
+      "seed": 777,
+      "result_file": "hypatiax_defi_benchmark_pca_results_seed777.json",
+      "case_count": 74
+    },
+    {
+      "shard": 3,
+      "seed": 2024,
+      "result_file": "hypatiax_defi_benchmark_pca_results_seed2024.json",
+      "case_count": 74
+    }
+  ]
+}

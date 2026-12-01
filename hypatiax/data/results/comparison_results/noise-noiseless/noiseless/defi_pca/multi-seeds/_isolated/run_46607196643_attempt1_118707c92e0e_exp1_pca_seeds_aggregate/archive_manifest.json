@@ -1,0 +1,39 @@
+{
+  "archived_file_count": 5,
+  "files": [
+    {
+      "bytes": 3509208,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/_isolated/run_46607196643_attempt1_118707c92e0e_exp1_pca_seeds_aggregate/hypatiax_defi_benchmark_pca_results_seed123.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/hypatiax_defi_benchmark_pca_results_seed123.json",
+      "sha256": "4003f1c404b94a8ff3dba5b516d2b93f6b35adff23c4f714cfe622bd1131de25"
+    },
+    {
+      "bytes": 3505834,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/_isolated/run_46607196643_attempt1_118707c92e0e_exp1_pca_seeds_aggregate/hypatiax_defi_benchmark_pca_results_seed2024.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/hypatiax_defi_benchmark_pca_results_seed2024.json",
+      "sha256": "2d95f32c9bad09813a6d5bcb38fc6dacbe763c549b4f7bc45cf2fa135a6963b2"
+    },
+    {
+      "bytes": 3507677,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/_isolated/run_46607196643_attempt1_118707c92e0e_exp1_pca_seeds_aggregate/hypatiax_defi_benchmark_pca_results_seed777.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/hypatiax_defi_benchmark_pca_results_seed777.json",
+      "sha256": "46013755a52034b3ac5946d9547d813d25e1e9062e098f4338c4cb22c78a10f0"
+    },
+    {
+      "bytes": 3505944,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/_isolated/run_46607196643_attempt1_118707c92e0e_exp1_pca_seeds_aggregate/hypatiax_defi_benchmark_pca_results_seed99.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/hypatiax_defi_benchmark_pca_results_seed99.json",
+      "sha256": "2e9feadad39c54679e495e8a69ee05afee6a6e5c638b50c9a8a8585dfea72a23"
+    },
+    {
+      "bytes": 1054,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/_isolated/run_46607196643_attempt1_118707c92e0e_exp1_pca_seeds_aggregate/pca_seed_aggregate_manifest.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/pca_seed_aggregate_manifest.json",
+      "sha256": "c4bf19f2ed2b58da355e9bfbb178a7b2e17e451f0a9f613aa895bac489032aae"
+    }
+  ],
+  "job": "exp1_pca_seeds_aggregate",
+  "run_attempt": "1",
+  "source_commit": "118707c92e0e3293fcfaf720ec892d9579f8dc48",
+  "workflow_run_id": "46607196643"
+}
