@@ -1,6 +1,6 @@
 # EXP1 DeFi matched HypatiaX statistical ablation
 
-Status: **preregistered implementation specification; benchmark runner not yet wired**
+Status: **runner, strict aggregator, regression tests, and dedicated five-seed workflow implemented; smoke/full execution still pending**
 
 ## Canonical experiment IDs
 
@@ -132,4 +132,4 @@ Do not launch the full benchmark merely because the workflow dispatch IDs exist.
 4. Run a one-equation smoke test for each split and inspect all three arms' provenance and predictions.
 5. Run the full five-seed 40/60 and 80/20 experiments only after those gates pass.
 
-This specification intentionally does not claim that either experiment is executable yet. The existing PCA benchmark currently emits NN/Hybrid comparisons, while the Core-15 ablation uses a different equation registry and benchmark implementation. A dedicated matched DeFi three-arm runner is required to make the scientific comparison valid.
+The dedicated runner is implemented in `hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py`. It uses the canonical 74-case DeFi catalogue and protocol matcher, creates a single raw-feature PC1 split per equation/seed, then shares the same fit/validation/test row IDs and hashes across PySR-only, Hypatia, and Hypatia-no-LLM. A common validation rule chooses the discovered expression only when its validation R² is at least the training-mean fallback; outer test labels are used only for final scoring. The exact-formula shortcut is not imported or invoked. The strict five-seed validator and equation-family clustered bootstrap/sign-flip analysis are in `scripts/ci/aggregate_exp1_hypatiax_stats_defi.py`. The dedicated workflow is `.github/workflows/ci_exp1_hypatiax_stats_defi.yml`; it defaults to one-equation smoke mode and requires an explicit `full` selection for the 74-case run. Implementation and CI checks do not substitute for running and inspecting the smoke experiment before launching full runs.
