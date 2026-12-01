@@ -1,0 +1,21 @@
+{
+  "archived_file_count": 2,
+  "files": [
+    {
+      "bytes": 715,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/_isolated/run_46625307412_attempt1_bbf4dada69f6_worker-single/_checkpoint_shard0.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/_checkpoint_shard0.json",
+      "sha256": "62d2cf8e4bf9a58d1a384d48d196fba22dc7e076460ea065e7f301722e24128f"
+    },
+    {
+      "bytes": 3506610,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/_isolated/run_46625307412_attempt1_bbf4dada69f6_worker-single/hypatiax_defi_benchmark_pca_results_seed42.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds/hypatiax_defi_benchmark_pca_results_seed42.json",
+      "sha256": "aebd188b3cb7d76171bf908e5daca32cbea54cfdfad36b1407bb193a7690dba7"
+    }
+  ],
+  "job": "worker-single",
+  "run_attempt": "1",
+  "source_commit": "bbf4dada69f6abb12bf25d8bb66ed0887a024c01",
+  "workflow_run_id": "46625307412"
+}
