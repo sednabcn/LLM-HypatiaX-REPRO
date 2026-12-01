@@ -1317,6 +1317,8 @@ jobs:
               # seed-major order so the block partition gives exactly one seed per shard
               "exp1b_seeds":       [f"{d}_seed{s}" for s in SEEDS for d in DEFI_TASKS],
               "exp1_pca_seeds":   [f"{d}_seed{s}" for s in SEEDS for d in DEFI_TASKS],
+              "exp1_hypatiax_stats_4060_seeds": [f"{d}_seed{s}" for s in SEEDS for d in DEFI_TASKS],
+              "exp1_hypatiax_stats_8020_seeds": [f"{d}_seed{s}" for s in SEEDS for d in DEFI_TASKS],
               "exp1c":             [f"seed{s}" for s in SEEDS],
               "exp1_ablation":     ABLATION_DOMAINS,
               "exp1_ablation_seeds": [f"{d}_seed{s}" for s in SEEDS for d in ABLATION_DOMAINS],
@@ -1394,7 +1396,7 @@ jobs:
           # Core-15 has its own per-equation resumable checkpoints in isolated shard
           # directories. The planner checkpoint is not authoritative for this protocol;
           # dispatch all 15 equation IDs so the aggregate can prove full coverage.
-          if EXP in ("exp1_four_way_matched", "exp2_protocol30_random_8020", "exp2_protocol30_pca_4060", "exp2_protocol30_smoke_random_8020", "exp2_protocol30_smoke_pca_4060", "exp1_4060_seeds", "exp1_8020_seeds", "exp1_pca_8020_seeds"):
+          if EXP in ("exp1_four_way_matched", "exp2_protocol30_random_8020", "exp2_protocol30_pca_4060", "exp2_protocol30_smoke_random_8020", "exp2_protocol30_smoke_pca_4060", "exp1_4060_seeds", "exp1_8020_seeds", "exp1_pca_8020_seeds", "exp1_hypatiax_stats_4060_seeds", "exp1_hypatiax_stats_8020_seeds"):
               # These protocols have no resumable per-equation checkpoint contract in this
               # workflow. Every dispatch must execute the full assigned registry exactly.
               done = set()
