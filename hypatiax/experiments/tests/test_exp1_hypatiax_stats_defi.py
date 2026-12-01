@@ -106,9 +106,9 @@ def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
     workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
     trigger = workflow.get("on", workflow.get(True, {}))
     inputs = trigger["workflow_dispatch"]["inputs"]
-    assert "family" in inputs["defi_stats_config"]["description"]
-    assert "aggregate_run_id" in inputs
-    assert "25" not in inputs["defi_stats_config"]["description"]
+    assert "[:family]" in inputs["defi_stats_config"]["description"]
+    assert "DeFi A-D campaigns" in inputs["aggregate_run_id"]["description"]
+    assert len(inputs) <= 25
     worker = workflow["jobs"]["defi_stats_worker"]
     assert any(step.get("name") == "Checkout cumulative DeFi checkpoint code" for step in worker["steps"])
     aggregate = workflow["jobs"]["defi_stats_aggregate"]
