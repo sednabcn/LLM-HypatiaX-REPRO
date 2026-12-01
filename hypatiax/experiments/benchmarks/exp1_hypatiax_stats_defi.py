@@ -32,8 +32,8 @@ ARMS = ("pysr_only", "hypatia", "hypatia_nollm")
 DEFAULT_NITERATIONS = int(os.getenv("N_ITERATIONS", "100"))
 DEFAULT_POPULATIONS = int(os.getenv("POPULATIONS", "20"))
 DEFAULT_TIMEOUT = int(os.getenv("PYSR_TIMEOUT", "300"))
-LLM_MODEL = os.getenv("LLM_MODEL", "claude-sonnet-4-6")
-LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.25"))
+LLM_MODEL = os.environ["LLM_MODEL"]
+LLM_TEMPERATURE = float(os.environ["LLM_TEMPERATURE"])
 
 
 def _load_module(name: str, path: Path):
