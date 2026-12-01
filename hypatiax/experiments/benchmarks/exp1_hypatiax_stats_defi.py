@@ -209,6 +209,7 @@ def _run_arm(arm, X_fit, y_fit, X_val, y_val, X_test, y_test, variable_names,
                 parallelism="serial", timeout_in_seconds=timeout,
             )
             model.fit(X_fit, y_fit, variable_names=safe_names)
+            record["train_r2"] = float(r2_score(y_fit, model.predict(X_fit)))
             val_pred = np.asarray(model.predict(X_val), dtype=float).reshape(-1)
             pred_candidate = np.asarray(model.predict(X_test), dtype=float).reshape(-1)
             expr = str(model.sympy())
@@ -380,6 +381,14 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                     "n_validation_fit": int(len(val_fit_idx)),
                     "n_validation": int(len(val_idx)),
                     "feature_names": list(variable_names),
+                    "model_config": {
+                        "niterations": int(niterations), "populations": int(populations),
+                        "pysr_timeout_seconds": int(timeout), "llm_model": LLM_MODEL,
+                        "llm_temperature": float(LLM_TEMPERATURE),
+                        "hypatia_max_retries": int(os.getenv("HYPATIA_MAX_RETRIES", "2")),
+                        "llm_n_candidates": int(os.getenv("LLM_N_CANDIDATES", "3")),
+                        "equation_specific_candidate_shortcut": False,
+                    },
                     "pca_metadata": split_meta,
                     **hashes,
                     **record,
@@ -400,6 +409,10 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                     "equation_specific_candidate_shortcut": False,
                     "elapsed_seconds": float(time.perf_counter()-case_start),
                 })
+    import importlib.metadata
+    import platform
+    import pysr
+    engine_file = ROOT / "hypatiax/tools/symbolic/hybrid_system_v50_2.py"
     payload = {
         "schema_version": 1,
         "experiment_id": f"exp1_hypatiax_stats_{split}_seeds",
@@ -409,6 +422,16 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         "arms": list(ARMS),
         "equation_count": len(cases),
         "record_count": len(records),
+        "environment": {
+            "python": platform.python_version(),
+            "numpy": np.__version__,
+            "scikit_learn": __import__("sklearn").__version__,
+            "pysr": getattr(pysr, "__version__", importlib.metadata.version("pysr")),
+            "hybrid_engine_sha256": hashlib.sha256(engine_file.read_bytes()).hexdigest(),
+            "llm_model": LLM_MODEL,
+            "llm_temperature": float(LLM_TEMPERATURE),
+            "dataset_generation": "canonical DeFiExperimentProtocol catalogue; generated once per equation and seed; shared across arms",
+        },
         "records": records,
     }
     path = output_dir / f"exp1_hypatiax_stats_{split}_seed{seed}.json"
