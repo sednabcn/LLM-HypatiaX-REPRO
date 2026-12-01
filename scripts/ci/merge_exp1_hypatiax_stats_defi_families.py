@@ -177,6 +177,13 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
     (checkpoint_root / f"checkpoint_manifest_{split}.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
+    cumulative_payloads = [
+        _read(checkpoint_root / f"seed{seed}" / FILENAME.format(split=split, seed=seed))
+        for seed in SEEDS
+    ]
+    cross_seed_errors, _ = aggregate.validate(cumulative_payloads, expected_cumulative)
+    if cross_seed_errors:
+        raise ValueError("cross-seed cumulative validation failed: " + "; ".join(cross_seed_errors[:20]))
     return manifest
 
 
