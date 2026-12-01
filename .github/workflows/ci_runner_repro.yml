@@ -36,6 +36,8 @@ on:
           - exp1_8020_seeds
           - exp1_pca_seeds
           - exp1_pca_8020_seeds
+          - exp1_hypatiax_stats_4060_seeds
+          - exp1_hypatiax_stats_8020_seeds
 #         - exp1c_pca
           - exp2_feynman_pca
           - exp2_feynman
@@ -132,6 +134,35 @@ on:
           - "false"
           - "true"
         default: "false"
+
+      defi_stats_mode:
+        description: "DeFi matched three-arm ablation: smoke runs one equation per seed; full runs the 74-case registry."
+        required: false
+        type: choice
+        options:
+          - smoke
+          - full
+        default: smoke
+
+      defi_stats_smoke_case:
+        description: "Exact DeFi catalogue case name for smoke mode."
+        required: false
+        default: "Value at Risk at 95%"
+
+      defi_stats_niterations:
+        description: "PySR iterations per arm for the DeFi matched ablation."
+        required: false
+        default: "100"
+
+      defi_stats_populations:
+        description: "PySR populations per arm for the DeFi matched ablation."
+        required: false
+        default: "20"
+
+      defi_stats_timeout:
+        description: "PySR timeout in seconds per attempt for the DeFi matched ablation."
+        required: false
+        default: "300"
 
       four_way_smoke_case:
         description: "Core-15 one-case smoke equation ID (0-14). Default 3 = Allometric Scaling, a simple one-variable power law."
@@ -7105,3 +7136,166 @@ jobs:
               exit 1
             fi
           fi
+  
+  # DeFi matched three-arm PCA ablation. These jobs live in the canonical
+  # reproducibility workflow so dispatch, artifacts, and CI remain centralized.
+  defi_stats_contract_tests:
+    name: "DeFi matched ablation contract tests"
+    if: inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+      - name: Set up Python
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+      - name: Install contract-test dependencies
+        run: python -m pip install numpy scipy scikit-learn pytest pyyaml
+      - name: Validate canonical workflow YAML
+        run: python -c "import yaml; yaml.safe_load(open('.github/workflows/ci_runner_repro.yml', encoding='utf-8'))"
+      - name: Compile DeFi runner and aggregator
+        run: python -m py_compile hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py scripts/ci/aggregate_exp1_hypatiax_stats_defi.py
+      - name: Run DeFi contract regression tests
+        run: python -m pytest -q hypatiax/experiments/tests/test_exp1_hypatiax_stats_defi.py hypatiax/experiments/tests/test_exp1_hypatiax_stats_aggregate.py
+
+  defi_stats_worker:
+    name: "DeFi matched ablation worker"
+    needs: [defi_stats_contract_tests]
+    if: inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [42, 99, 123, 777, 2024]
+    env:
+      JULIA_NUM_THREADS: "1"
+      PYSR_SEED: "${{ matrix.seed }}"
+      EXPERIMENT_SEED: "${{ matrix.seed }}"
+      HYPATIAX_ENGINE_SEED: "${{ matrix.seed }}"
+      ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}"
+      LLM_MODEL: "claude-sonnet-4-6"
+      LLM_TEMPERATURE: "0.25"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+      - name: Set up Python
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+      - name: Set up Julia 1.11
+        uses: julia-actions/setup-julia@v2.6.1
+        with:
+          version: "1.11"
+      - name: Configure PythonCall interpreter
+        run: |
+          set -euo pipefail
+          PYTHON_EXECUTABLE="$(command -v python)"
+          PYTHON_LIB="$(python -c 'import pathlib,sysconfig; p=pathlib.Path(sysconfig.get_config_var("LIBDIR") or "")/(sysconfig.get_config_var("LDLIBRARY") or ""); print(p.resolve() if p.is_file() else "")')"
+          if [[ -z "${PYTHON_LIB}" ]]; then echo "::error::Python shared library not found"; exit 1; fi
+          {
+            echo "JULIA_PYTHONCALL_EXE=${PYTHON_EXECUTABLE}"
+            echo "JULIA_PYTHONCALL_LIB=${PYTHON_LIB}"
+            echo "JULIA_CONDAPKG_BACKEND=Null"
+          } >> "${GITHUB_ENV}"
+      - name: Install Python dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "pandas==2.2.3" numpy scipy sympy scikit-learn python-dotenv "anthropic==0.73.0" pytest "pysr==2.0.0a1"
+      - name: Install Julia SymbolicRegression environment
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pysr
+          pysr.install()
+          print("PySR Julia environment installed")
+          PY
+      - name: Verify Python, JuliaCall and PySR
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import numpy as np
+          import pysr
+          from juliacall import Main as jl
+          jl.seval('using PythonCall; println("PythonCall bridge ready")')
+          X = np.random.default_rng(42).normal(size=(20, 1))
+          y = 2.0 * X[:, 0] + 1.0
+          model = pysr.PySRRegressor(niterations=5, populations=1, verbosity=0, progress=False)
+          model.fit(X, y)
+          print("PySR warmup passed")
+          PY
+      - name: Verify live LLM credential
+        run: |
+          if [[ -z "${ANTHROPIC_API_KEY}" ]]; then
+            echo "::error::ANTHROPIC_API_KEY secret is required for the full Hypatia arm."
+            exit 1
+          fi
+      - name: Run DeFi three-arm benchmark
+        env:
+          EXPERIMENT: "${{ inputs.experiment }}"
+          MODE: "${{ inputs.defi_stats_mode }}"
+          SMOKE_CASE: "${{ inputs.defi_stats_smoke_case }}"
+          NITERATIONS: "${{ inputs.defi_stats_niterations }}"
+          POPULATIONS: "${{ inputs.defi_stats_populations }}"
+          PYSR_TIMEOUT: "${{ inputs.defi_stats_timeout }}"
+        run: |
+          set -euo pipefail
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          OUT="hypatiax/data/results/ablation/${EXPERIMENT}"
+          mkdir -p "${OUT}/seed${PYSR_SEED}"
+          ARGS=(--split "${SPLIT}" --seed "${PYSR_SEED}" --output-dir "${OUT}/seed${PYSR_SEED}"
+                --niterations "${NITERATIONS}" --populations "${POPULATIONS}" --timeout "${PYSR_TIMEOUT}")
+          if [[ "${MODE}" == "smoke" ]]; then ARGS+=(--case "${SMOKE_CASE}"); fi
+          python hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py "${ARGS[@]}"
+      - name: Upload seed result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: "defi-stats-${{ inputs.experiment }}-seed-${{ matrix.seed }}"
+          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+          if-no-files-found: warn
+          retention-days: 30
+
+  defi_stats_aggregate:
+    name: "Validate and analyze five-seed DeFi ablation"
+    needs: [defi_stats_worker]
+    if: inputs.mode == 'workflow_dispatch' && inputs.defi_stats_mode == 'full' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+      - name: Set up Python
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+      - name: Install analysis dependencies
+        run: |
+          python -m pip install numpy scipy scikit-learn python-dotenv
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Download all five seed artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "defi-stats-${{ inputs.experiment }}-seed-*"
+          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+          merge-multiple: true
+      - name: Strict aggregate and clustered statistical analysis
+        env:
+          EXPERIMENT: "${{ inputs.experiment }}"
+        run: |
+          set -euo pipefail
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          python scripts/ci/aggregate_exp1_hypatiax_stats_defi.py \
+            --split "${SPLIT}" \
+            --results-root "hypatiax/data/results/ablation/${EXPERIMENT}"
+      - name: Upload validated aggregate report
+        uses: actions/upload-artifact@v4
+        with:
+          name: "defi-stats-${{ inputs.experiment }}-aggregate"
+          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+          if-no-files-found: error
+          retention-days: 90
