@@ -135,34 +135,10 @@ on:
           - "true"
         default: "false"
 
-      defi_stats_mode:
-        description: "DeFi matched three-arm ablation: smoke runs one equation per seed; full runs the 74-case registry."
+      defi_stats_config:
+        description: "DeFi matched ablation config: mode:case:iterations:populations:timeout. Use 'smoke:Value at Risk at 95%:100:20:300' for smoke or 'full:::100:20:300' for the 74-case run."
         required: false
-        type: choice
-        options:
-          - smoke
-          - full
-        default: smoke
-
-      defi_stats_smoke_case:
-        description: "Exact DeFi catalogue case name for smoke mode."
-        required: false
-        default: "Value at Risk at 95%"
-
-      defi_stats_niterations:
-        description: "PySR iterations per arm for the DeFi matched ablation."
-        required: false
-        default: "100"
-
-      defi_stats_populations:
-        description: "PySR populations per arm for the DeFi matched ablation."
-        required: false
-        default: "20"
-
-      defi_stats_timeout:
-        description: "PySR timeout in seconds per attempt for the DeFi matched ablation."
-        required: false
-        default: "300"
+        default: "smoke:Value at Risk at 95%:100:20:300"
 
       four_way_smoke_case:
         description: "Core-15 one-case smoke equation ID (0-14). Default 3 = Allometric Scaling, a simple one-variable power law."
@@ -7237,13 +7213,19 @@ jobs:
       - name: Run DeFi three-arm benchmark
         env:
           EXPERIMENT: "${{ inputs.experiment }}"
-          MODE: "${{ inputs.defi_stats_mode }}"
-          SMOKE_CASE: "${{ inputs.defi_stats_smoke_case }}"
-          NITERATIONS: "${{ inputs.defi_stats_niterations }}"
-          POPULATIONS: "${{ inputs.defi_stats_populations }}"
-          PYSR_TIMEOUT: "${{ inputs.defi_stats_timeout }}"
+          DEFI_STATS_CONFIG: "${{ inputs.defi_stats_config || 'smoke:Value at Risk at 95%:100:20:300' }}"
         run: |
           set -euo pipefail
+          IFS=':' read -r MODE SMOKE_CASE NITERATIONS POPULATIONS PYSR_TIMEOUT <<< "${DEFI_STATS_CONFIG}"
+          MODE="${MODE:-smoke}"
+          SMOKE_CASE="${SMOKE_CASE:-Value at Risk at 95%}"
+          NITERATIONS="${NITERATIONS:-100}"
+          POPULATIONS="${POPULATIONS:-20}"
+          PYSR_TIMEOUT="${PYSR_TIMEOUT:-300}"
+          if [[ "${MODE}" != "smoke" && "${MODE}" != "full" ]]; then
+            echo "::error::Invalid defi_stats_config mode '${MODE}'. Use smoke or full."
+            exit 1
+          fi
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           OUT="hypatiax/data/results/ablation/${EXPERIMENT}"
           mkdir -p "${OUT}/seed${PYSR_SEED}"
@@ -7263,7 +7245,7 @@ jobs:
   defi_stats_aggregate:
     name: "Validate and analyze five-seed DeFi ablation"
     needs: [defi_stats_worker]
-    if: inputs.defi_stats_mode == 'full' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds')
+    if: startsWith(inputs.defi_stats_config, 'full:') && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
