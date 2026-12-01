@@ -60,7 +60,7 @@ on:
         default: ""
 
       aggregate_run_id:
-        description: "Aggregate-only recovery: exp1_ablation, Core-15 four-way, or exp1_pca_8020_seeds downloads and validates archived worker artifacts. No model workers or benchmarks are launched."
+        description: "Aggregate-only recovery run ID for supported recovery workflows. For DeFi A-D campaigns, use this as the shared safe campaign ID (e.g. defi74-4060-001); it is not a GitHub workflow run number."
         required: false
         default: ""
 
@@ -142,26 +142,10 @@ on:
         default: false
 
       defi_stats_config:
-        description: "DeFi matched ablation tuning: case:iterations:populations:timeout. Example: 'Value at Risk at 95%:100:20:300'. The full/smoke mode is controlled by defi_stats_full_run."
+        description: "DeFi tuning and optional family: case:iterations:populations:timeout[:family]. Example full run: 'Value at Risk at 95%:100:20:300'; family A-D: append ':A', ':B', ':C', or ':D'. Omit family for the original all-74 run."
         required: false
         default: "Value at Risk at 95%:100:20:300"
 
-      defi_stats_family:
-        description: "DeFi full-run family: all preserves the original 74-case run; A-D run four deterministic, interleaved subsets with cumulative Git checkpoints."
-        required: false
-        type: choice
-        options:
-          - all
-          - A
-          - B
-          - C
-          - D
-        default: all
-
-      defi_stats_run_id:
-        description: "Shared safe identifier for the A-D checkpoint campaign. Use exactly the same value for every family dispatch, e.g. defi74-4060-001."
-        required: false
-        default: ""
 
       four_way_smoke_case:
         description: "Core-15 one-case smoke equation ID (0-14). Default 3 = Allometric Scaling, a simple one-variable power law."
@@ -7181,14 +7165,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4.2.2
       - name: Checkout cumulative DeFi checkpoint code
-        if: inputs.defi_stats_family != 'all' && inputs.defi_stats_family != 'A'
+        if: inputs.aggregate_run_id != ''
         env:
-          RUN_ID: "${{ inputs.defi_stats_run_id }}"
+          RUN_ID: "${{ inputs.aggregate_run_id }}"
+          CONFIG: "${{ inputs.defi_stats_config }}"
           EXPERIMENT: "${{ inputs.experiment }}"
         run: |
           set -euo pipefail
+          IFS=':' read -r _ _ _ _ FAMILY <<< "${CONFIG}"
+          FAMILY="${FAMILY:-all}"
+          if [[ "${FAMILY}" == "A" ]]; then exit 0; fi
+          if [[ "${FAMILY}" != "B" && "${FAMILY}" != "C" && "${FAMILY}" != "D" ]]; then
+            echo "::error::aggregate_run_id is reserved here for DeFi family B, C, or D; append the family to defi_stats_config."
+            exit 1
+          fi
           if [[ ! "${RUN_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$ ]]; then
-            echo "::error::A-D runs require defi_stats_run_id with 1-48 safe characters."
+            echo "::error::A-D runs require aggregate_run_id with 1-48 safe characters."
             exit 1
           fi
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
@@ -7253,19 +7245,22 @@ jobs:
           EXPERIMENT: "${{ inputs.experiment }}"
           DEFI_STATS_FULL_RUN: "${{ inputs.defi_stats_full_run }}"
           DEFI_STATS_CONFIG: "${{ inputs.defi_stats_config || 'Value at Risk at 95%:100:20:300' }}"
-          DEFI_STATS_FAMILY: "${{ inputs.defi_stats_family || 'all' }}"
-          DEFI_STATS_RUN_ID: "${{ inputs.defi_stats_run_id || '' }}"
+          DEFI_STATS_RUN_ID: "${{ inputs.aggregate_run_id || '' }}"
         run: |
           set -euo pipefail
-          IFS=':' read -r SMOKE_CASE NITERATIONS POPULATIONS PYSR_TIMEOUT <<< "${DEFI_STATS_CONFIG}"
+          IFS=':' read -r SMOKE_CASE NITERATIONS POPULATIONS PYSR_TIMEOUT FAMILY <<< "${DEFI_STATS_CONFIG}"
           if [[ "${DEFI_STATS_FULL_RUN}" == "true" ]]; then MODE="full"; else MODE="smoke"; fi
-          FAMILY="${DEFI_STATS_FAMILY:-all}"
+          FAMILY="${FAMILY:-all}"
           if [[ "${FAMILY}" != "all" && "${MODE}" != "full" ]]; then
             echo "::error::DeFi families A-D require defi_stats_full_run=true."
             exit 1
           fi
+          if [[ "${FAMILY}" != "all" && "${FAMILY}" != "A" && "${FAMILY}" != "B" && "${FAMILY}" != "C" && "${FAMILY}" != "D" ]]; then
+            echo "::error::The optional fifth defi_stats_config field must be A, B, C, or D."
+            exit 1
+          fi
           if [[ "${FAMILY}" != "all" && ! "${DEFI_STATS_RUN_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$ ]]; then
-            echo "::error::A-D runs require a safe defi_stats_run_id (1-48 characters)."
+            echo "::error::A-D runs require aggregate_run_id with 1-48 safe characters."
             exit 1
           fi
           SMOKE_CASE="${SMOKE_CASE:-Value at Risk at 95%}"
@@ -7289,7 +7284,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: "defi-stats-${{ inputs.experiment }}-${{ inputs.defi_stats_family || 'all' }}-seed-${{ matrix.seed }}"
+          name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id || 'all' }}-seed-${{ matrix.seed }}"
           path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
           if-no-files-found: warn
           retention-days: 30
@@ -7314,21 +7309,27 @@ jobs:
       - name: Download all five seed artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: "defi-stats-${{ inputs.experiment }}-${{ inputs.defi_stats_family || 'all' }}-seed-*"
+          pattern: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id || 'all' }}-seed-*"
           path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
           merge-multiple: true
       - name: Validate and commit cumulative family checkpoint
-        if: inputs.defi_stats_family != 'all'
+        if: inputs.aggregate_run_id != ''
         env:
           EXPERIMENT: "${{ inputs.experiment }}"
-          FAMILY: "${{ inputs.defi_stats_family }}"
-          RUN_ID: "${{ inputs.defi_stats_run_id }}"
+          CONFIG: "${{ inputs.defi_stats_config }}"
+          RUN_ID: "${{ inputs.aggregate_run_id }}"
           FORCE_RERUN: "${{ inputs.force_rerun }}"
           GH_SHA: "${{ github.sha }}"
         run: |
           set -euo pipefail
+          IFS=':' read -r _ _ _ _ FAMILY <<< "${CONFIG}"
+          FAMILY="${FAMILY:-all}"
+          if [[ "${FAMILY}" != "A" && "${FAMILY}" != "B" && "${FAMILY}" != "C" && "${FAMILY}" != "D" ]]; then
+            echo "::error::A-D checkpoint run requires the fifth defi_stats_config field to be A, B, C, or D."
+            exit 1
+          fi
           if [[ ! "${RUN_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$ ]]; then
-            echo "::error::Invalid defi_stats_run_id."
+            echo "::error::Invalid aggregate_run_id campaign identifier."
             exit 1
           fi
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
@@ -7373,7 +7374,7 @@ jobs:
             git push origin "HEAD:refs/heads/${BRANCH}"
           fi
       - name: Strict aggregate and clustered statistical analysis
-        if: inputs.defi_stats_family == 'all'
+        if: inputs.aggregate_run_id == ''
         env:
           EXPERIMENT: "${{ inputs.experiment }}"
         run: |
@@ -7383,7 +7384,7 @@ jobs:
             --split "${SPLIT}" \
             --results-root "hypatiax/data/results/ablation/${EXPERIMENT}"
       - name: Upload validated aggregate report
-        if: inputs.defi_stats_family == 'all'
+        if: inputs.aggregate_run_id == ''
         uses: actions/upload-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-aggregate"
@@ -7391,10 +7392,10 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Upload cumulative family checkpoint
-        if: inputs.defi_stats_family != 'all'
+        if: inputs.aggregate_run_id != ''
         uses: actions/upload-artifact@v4
         with:
-          name: "defi-stats-${{ inputs.experiment }}-${{ inputs.defi_stats_run_id }}-family-${{ inputs.defi_stats_family }}-checkpoint"
-          path: "defi_stats_checkpoints/${{ inputs.defi_stats_run_id }}/${{ inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020' }}"
+          name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-family-checkpoint"
+          path: "defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/${{ inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020' }}"
           if-no-files-found: error
           retention-days: 90
