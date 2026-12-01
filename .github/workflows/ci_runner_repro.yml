@@ -868,14 +868,14 @@ jobs:
               ;;
 
             exp1_pca_seeds)
-              # exp1_pca's 74-task DeFi benchmark (PCA-directed 40/60 split) re-run for the
-              # OTHER seeds (exp1_pca = seed 42), exactly as exp1b_seeds is exp1 for the other
-              # seeds. One seed per shard/runner. NEEDS_JULIA=true because the pca_run_exp1 /
+              # exp1_pca's 74-task DeFi benchmark (PCA-directed 40/60 split), all five seeds.
+              # One seed per shard/runner so the PCA 40/60 run matches the five-seed protocol.
+              # NEEDS_JULIA=true because the pca_run_exp1 /
               # pca_run_exp1b jobs install Julia + PySR for this same script.
               SCRIPT="hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py"
               NEEDS_JULIA=true
               RESULT_SUBDIR="comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds"
-              DEFAULT_SEEDS="${SEEDS_IN:-99,123,777,2024}"
+              DEFAULT_SEEDS="${SEEDS_IN:-42,99,123,777,2024}"
               ;;
 
             exp1_4060_seeds)
@@ -1166,7 +1166,7 @@ jobs:
               "portfolio_feature_ranking": 1, # one descriptive diagnostic report
               "portfolio_pca_tail_error": 1, # one NN tail-error diagnostic report
               "exp1b_seeds":        4,   # documented default; enforced below as one shard per seed
-              "exp1_pca_seeds":    4,   # same rule as exp1b_seeds (PCA 40/60 variant)
+              "exp1_pca_seeds":    5,   # PCA 40/60: all five seeds, one seed per worker
               "exp1c":              5,
               "exp1_ablation":      5,   # one domain shard for one seed
               "exp1_ablation_seeds": 5,   # one independent worker per fixed seed
@@ -1232,16 +1232,16 @@ jobs:
               # Anything else means several seeds share one 330-min job.
               _is_pca = EXP == "exp1_pca_seeds"
               _base_exp, _base_dir = ("exp1_pca", "defi_pca") if _is_pca else ("exp1", "defi")
-              _normal = "99,123,777,2024"
+              _normal = "42,99,123,777,2024"
               if N_SHARDS_RAW != len(SEEDS):
                   print(f"::notice::{EXP}: n_shards={N_SHARDS_RAW} input ignored — "
                         f"using one shard per seed ({len(SEEDS)}).")
               N_SHARDS = max(1, len(SEEDS))
-              if "42" in SEEDS and os.environ.get("ORIG_EXP") not in ("exp1_pca", "exp1_pca_8020_seeds"):
+              if "42" in SEEDS and os.environ.get("ORIG_EXP") not in ("exp1_pca", "exp1_pca_seeds", "exp1_pca_8020_seeds"):
                   print(f"::warning::{EXP}: seed 42 belongs to {_base_exp} ({_base_dir}/). Including it here "
                         f"writes a duplicate seed-42 run into {_base_dir}/multi-seeds/.")
-              if N_SHARDS != 4:
-                  print(f"::notice::{EXP} is normally 4 seeds ({_normal}) -> 4 shards; "
+              if N_SHARDS != 5:
+                  print(f"::notice::{EXP} is normally 5 seeds ({_normal}) -> 5 shards; "
                         f"this dispatch has {N_SHARDS}.")
 
           FEYNMAN_DOMAINS = [
@@ -4229,7 +4229,7 @@ jobs:
 
 
   exp1_pca_seeds_aggregate:
-    name: "Aggregate - exp1_pca_seeds (validate four non-baseline seed workers)"
+    name: "Aggregate - exp1_pca_seeds (validate all five PCA 40/60 seed workers)"
     needs: [plan, worker]
     if: ${{ always() && github.event.inputs.dry_run != 'true' && github.event.inputs.experiment == 'exp1_pca_seeds' && needs.plan.outputs.exp_id == 'exp1_pca_seeds' && needs.worker.result == 'success' }}
     runs-on: ubuntu-latest
@@ -4245,28 +4245,29 @@ jobs:
           token: ${{ secrets.PAT_TOKEN }}
           fetch-depth: 1
 
-      - name: Download all four isolated PCA seed artifacts
+      - name: Download all five isolated PCA seed artifacts
         uses: actions/download-artifact@v4
         with:
           pattern: results-exp1_pca_seeds-shard*
           path: ${{ github.workspace }}/pca_seed_artifacts
           merge-multiple: false
 
-      - name: Validate all four seed results and promote canonical files
+      - name: Validate all five seed results and promote canonical files
         run: |
           set -euo pipefail
-          python3 scripts/ci/aggregate_exp1_pca_seeds_four.py \
+          python3 scripts/ci/aggregate_exp1_pca_seeds_five.py \
             --artifacts-dir "${{ github.workspace }}/pca_seed_artifacts" \
             --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \
             --run-id "${{ github.run_id }}" \
             --commit "${{ github.sha }}"
 
-      - name: Upload validated four-seed PCA aggregate
+      - name: Upload validated five-seed PCA aggregate
         if: always()
         uses: actions/upload-artifact@v4.3.6
         with:
           name: results-exp1_pca_seeds-merged
           path: |
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed42.json
             ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed99.json
             ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed123.json
             ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed777.json
@@ -4275,7 +4276,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Commit and push validated four-seed PCA results
+      - name: Commit and push validated five-seed PCA results
         if: success()
         run: |
           set -euo pipefail
@@ -4292,15 +4293,15 @@ jobs:
             echo "Isolated output copies disabled (archive_isolated=false). Canonical result files are unchanged."
           fi
           TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
-          for seed in 99 123 777 2024; do
+          for seed in 42 99 123 777 2024; do
             git add -f "${TARGET}/hypatiax_defi_benchmark_pca_results_seed${seed}.json"
           done
           git add -f "${TARGET}/pca_seed_aggregate_manifest.json"
           if git diff --cached --quiet; then
-            echo "Validated four-seed PCA aggregate is already committed."
+            echo "Validated five-seed PCA aggregate is already committed."
             exit 0
           fi
-          git commit -m "ci: validated exp1_pca_seeds four-seed results - run ${{ github.run_id }}"
+          git commit -m "ci: validated exp1_pca_seeds five-seed results - run ${{ github.run_id }}"
           PUSHED=false
           for attempt in 1 2 3 4 5; do
             git rebase --abort 2>/dev/null || true
@@ -4319,7 +4320,7 @@ jobs:
 
 
   exp1_pca_seeds_recovery_aggregate:
-    name: "Recovery - exp1_pca_seeds (aggregate archived four-worker run)"
+    name: "Recovery - exp1_pca_seeds (aggregate archived five-worker run)"
     if: ${{ github.event.inputs.experiment == 'exp1_pca_seeds' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.dry_run != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -4335,7 +4336,7 @@ jobs:
           token: ${{ secrets.PAT_TOKEN }}
           fetch-depth: 1
 
-      - name: Validate source four-seed PCA workflow run
+      - name: Validate source five-seed PCA workflow run
         id: source
         uses: actions/github-script@v7
         env:
@@ -4359,9 +4360,9 @@ jobs:
               throw new Error("Source run " + runId + " is not a successful completed exp1_pca_seeds dispatch");
             }
             core.setOutput("commit", run.head_sha);
-            core.info("Recovering four PCA seed worker artifacts from run " + runId + ", source commit " + run.head_sha);
+            core.info("Recovering five PCA seed worker artifacts from run " + runId + ", source commit " + run.head_sha);
 
-      - name: Download archived four-seed worker artifacts
+      - name: Download archived five-seed worker artifacts
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -4370,7 +4371,7 @@ jobs:
           path: ${{ env.PCA_ARTIFACTS_DIR }}
           merge-multiple: false
 
-      - name: Validate four PCA seed artifacts and write aggregate metadata
+      - name: Validate five PCA seed artifacts and write aggregate metadata
         run: |
           set -euo pipefail
           python3 scripts/ci/aggregate_exp1_pca_seeds_four.py \
@@ -4379,12 +4380,13 @@ jobs:
             --run-id "${{ github.event.inputs.aggregate_run_id }}" \
             --commit "${{ steps.source.outputs.commit }}"
 
-      - name: Upload recovered four-seed PCA aggregate
+      - name: Upload recovered five-seed PCA aggregate
         if: always()
         uses: actions/upload-artifact@v4.3.6
         with:
           name: results-exp1_pca_seeds-recovered
           path: |
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed42.json
             ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed99.json
             ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed123.json
             ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed777.json
@@ -4393,22 +4395,22 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Commit and push recovered four-seed PCA results
+      - name: Commit and push recovered five-seed PCA results
         if: success()
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
-          for seed in 99 123 777 2024; do
+          for seed in 42 99 123 777 2024; do
             git add -f "${TARGET}/hypatiax_defi_benchmark_pca_results_seed${seed}.json"
           done
           git add -f "${TARGET}/pca_seed_aggregate_manifest.json"
           if git diff --cached --quiet; then
-            echo "Recovered four-seed PCA aggregate is already committed."
+            echo "Recovered five-seed PCA aggregate is already committed."
             exit 0
           fi
-          git commit -m "ci: recover exp1_pca_seeds four-seed results from run ${{ github.event.inputs.aggregate_run_id }}"
+          git commit -m "ci: recover exp1_pca_seeds five-seed results from run ${{ github.event.inputs.aggregate_run_id }}"
           git pull --rebase --autostash origin "${{ github.ref_name }}"
           git push origin HEAD:"${{ github.ref_name }}"
 
@@ -4452,6 +4454,7 @@ jobs:
         with:
           name: results-exp1_pca-merged
           path: |
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed42.json
             ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed42.json
             ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed99.json
             ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/hypatiax_defi_benchmark_pca_results_seed123.json
