@@ -48,7 +48,6 @@ jobs:
         seed: [42, 99, 123, 777, 2024]
     env:
       JULIA_NUM_THREADS: "1"
-      JULIA_PYTHONCALL_EXE: python
       PYSR_SEED: "\${{ matrix.seed }}"
       EXPERIMENT_SEED: "\${{ matrix.seed }}"
       HYPATIAX_ENGINE_SEED: "\${{ matrix.seed }}"
@@ -68,6 +67,18 @@ jobs:
         uses: julia-actions/setup-julia@v2.6.1
         with:
           version: "1.11"
+
+      - name: Configure PythonCall interpreter
+        run: |
+          set -euo pipefail
+          PYTHON_EXECUTABLE="$(command -v python)"
+          PYTHON_LIB="$(python -c 'import pathlib,sysconfig; p=pathlib.Path(sysconfig.get_config_var("LIBDIR") or "")/(sysconfig.get_config_var("LDLIBRARY") or ""); print(p.resolve() if p.is_file() else "")')"
+          if [[ -z "${PYTHON_LIB}" ]]; then echo "::error::Python shared library not found"; exit 1; fi
+          {
+            echo "JULIA_PYTHONCALL_EXE=${PYTHON_EXECUTABLE}"
+            echo "JULIA_PYTHONCALL_LIB=${PYTHON_LIB}"
+            echo "JULIA_CONDAPKG_BACKEND=Null"
+          } >> "${GITHUB_ENV}"
 
       - name: Install Python dependencies
         run: |
