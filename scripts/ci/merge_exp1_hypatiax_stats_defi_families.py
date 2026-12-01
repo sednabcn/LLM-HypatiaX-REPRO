@@ -149,7 +149,7 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
                 row for row in previous.get("records", [])
                 if str(row.get("equation_id")) in set(expected_prior)
             ])
-            if previous_config and previous_config != current_config:
+            if previous_config and current_config and previous_config != current_config:
                 raise ValueError(f"seed {seed}: model configuration changed between families")
             retained = set(expected_prior)
             base_records = [
