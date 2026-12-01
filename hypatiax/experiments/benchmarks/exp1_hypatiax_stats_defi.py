@@ -1,0 +1,407 @@
+#!/usr/bin/env python3
+"""Matched three-arm DeFi PCA ablation (40/60 and 80/20).
+
+This runner deliberately reuses the canonical 74-case DeFi catalogue and its
+protocol data matcher, but does not reuse the PCA benchmark's NN/Hybrid arms or
+its equation-specific candidate dispatcher. All three symbolic-regression arms
+see identical generated arrays and identical PCA-directed row indices.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+import random
+import sys
+import time
+import traceback
+from pathlib import Path
+
+import numpy as np
+from sklearn.decomposition import PCA
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+ROOT = Path(__file__).resolve().parents[3]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+SEEDS = (42, 99, 123, 777, 2024)
+ARMS = ("pysr_only", "hypatia", "hypatia_nollm")
+DEFAULT_NITERATIONS = int(os.getenv("N_ITERATIONS", "100"))
+DEFAULT_POPULATIONS = int(os.getenv("POPULATIONS", "20"))
+DEFAULT_TIMEOUT = int(os.getenv("PYSR_TIMEOUT", "300"))
+LLM_MODEL = os.getenv("LLM_MODEL", "claude-sonnet-4-6")
+LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.25"))
+
+
+def _load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {name} from {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _load_dependencies():
+    benchmark = _load_module(
+        "hypatiax_defi_benchmark_pca_stats_source",
+        ROOT / "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py",
+    )
+    from hypatiax.protocols.experiment_protocol_defi import DeFiExperimentProtocol
+    from pysr import PySRRegressor
+    engine_path = ROOT / "hypatiax/tools/symbolic/hybrid_system_v50_2.py"
+    engine = _load_module("hypatiax_stats_hybrid_engine", engine_path)
+    from hypatiax.safe_formula import evaluate_expression
+    return benchmark, DeFiExperimentProtocol, PySRRegressor, engine, evaluate_expression
+
+
+def _sha_array(value: np.ndarray) -> str:
+    arr = np.ascontiguousarray(np.asarray(value))
+    h = hashlib.sha256()
+    h.update(str(arr.dtype).encode())
+    h.update(json.dumps(arr.shape).encode())
+    h.update(arr.tobytes())
+    return h.hexdigest()
+
+
+def _sha_indices(value: np.ndarray) -> str:
+    return _sha_array(np.asarray(value, dtype=np.int64))
+
+
+def _safe_json(value):
+    if isinstance(value, dict):
+        return {str(k): _safe_json(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_safe_json(v) for v in value]
+    if isinstance(value, np.ndarray):
+        return _safe_json(value.tolist())
+    if isinstance(value, (np.integer,)):
+        return int(value)
+    if isinstance(value, (np.floating, float)):
+        x = float(value)
+        return x if np.isfinite(x) else None
+    if isinstance(value, (np.bool_,)):
+        return bool(value)
+    return value
+
+
+def _split_indices(X: np.ndarray, test_size: float, seed: int):
+    """Exact pca_split_utils contract plus the row indices needed for audit."""
+    X = np.asarray(X, dtype=float)
+    if X.ndim != 2 or len(X) < 2 or not np.isfinite(X).all():
+        raise ValueError("invalid feature matrix for PCA split")
+    pca = PCA(n_components=1, random_state=seed)
+    scores = pca.fit_transform(X).ravel()
+    loadings = pca.components_[0].copy()
+    anchor = int(np.argmax(np.abs(loadings)))
+    if loadings[anchor] < 0:
+        scores = -scores
+        loadings = -loadings
+    order = np.lexsort((np.arange(len(X)), scores))
+    cut = max(1, min(int(len(X) * (1.0 - test_size)), len(X) - 1))
+    return order[:cut].astype(np.int64), order[cut:].astype(np.int64), {
+        "split_protocol": f"pca_{int(round((1-test_size)*100))}_{int(round(test_size*100))}_pc1",
+        "split_method": "PCA(n_components=1) on raw, unstandardized features",
+        "feature_scaling": "none",
+        "n_samples": int(len(X)),
+        "n_train": int(cut),
+        "n_test": int(len(X)-cut),
+        "test_size": float(test_size),
+        "random_state": int(seed),
+        "split_is_transductive": True,
+        "pc1_loadings": {str(i): float(v) for i, v in enumerate(loadings)},
+        "pc1_explained_variance_ratio": float(pca.explained_variance_ratio_[0]),
+    }
+
+
+def _validation_indices(X_train: np.ndarray, train_row_ids: np.ndarray, loadings: dict):
+    weights = np.asarray([loadings[str(i)] for i in range(X_train.shape[1])], dtype=float)
+    scores = X_train @ weights
+    order = np.argsort(scores, kind="mergesort")
+    n_val = max(5, int(np.ceil(len(X_train) * 0.20)))
+    if len(X_train) - n_val < 8 or n_val >= len(X_train):
+        raise ValueError("insufficient training rows for inner validation")
+    fit_local = order[:-n_val]
+    val_local = order[-n_val:]
+    return train_row_ids[fit_local], train_row_ids[val_local]
+
+
+def _sanitize_names(names):
+    reserved = {"S", "N", "C", "D", "E", "I", "O"}
+    mapping = {}
+    safe = []
+    for name in names:
+        value = str(name)
+        if value in reserved:
+            replacement = "var_" + value
+            suffix = 1
+            while replacement in names or replacement in safe:
+                replacement = f"var_{value}{suffix}"
+                suffix += 1
+            mapping[replacement] = value
+            safe.append(replacement)
+        else:
+            safe.append(value)
+    return safe, mapping
+
+
+def _restore_expression(expression: str, reverse: dict[str, str]) -> str:
+    result = str(expression)
+    for safe in sorted(reverse, key=len, reverse=True):
+        import re
+        result = re.sub(r"\b" + re.escape(safe) + r"\b", reverse[safe], result)
+    return result
+
+
+def _predict_expression(expression, X, variable_names, evaluate_expression):
+    safe_names, reverse = _sanitize_names(variable_names)
+    # Engine expressions use the sanitized names supplied to discover().
+    namespace = {
+        "np": np, "pi": np.pi, "e": np.e,
+        "exp": np.exp, "log": np.log, "log10": np.log10,
+        "sqrt": np.sqrt, "sin": np.sin, "cos": np.cos, "tan": np.tan,
+        "abs": np.abs, "sign": np.sign, "minimum": np.minimum,
+        "maximum": np.maximum, "clip": np.clip, "power": np.power,
+    }
+    namespace.update({name: X[:, i] for i, name in enumerate(safe_names)})
+    pred = np.asarray(evaluate_expression(str(expression), namespace), dtype=float)
+    if pred.ndim == 0:
+        pred = np.full(len(X), float(pred))
+    pred = pred.reshape(-1)
+    if pred.shape != (len(X),) or not np.isfinite(pred).all():
+        raise ValueError("candidate produced invalid/non-finite predictions")
+    return pred
+
+
+def _metrics(y_true, y_pred):
+    return {
+        "test_r2": float(r2_score(y_true, y_pred)),
+        "test_mae": float(mean_absolute_error(y_true, y_pred)),
+        "test_rmse": float(np.sqrt(mean_squared_error(y_true, y_pred))),
+    }
+
+
+def _run_arm(arm, X_train, y_train, X_test, y_test, variable_names,
+             equation_name, domain, seed, evaluate_expression, engine, PySRRegressor,
+             niterations, populations, timeout):
+    started = time.perf_counter()
+    record = {
+        "arm": arm, "status": "failed", "failure_category": None,
+        "llm_enabled": arm == "hypatia", "llm_called": None,
+        "equation_specific_candidate_shortcut": False,
+        "train_r2": None, "test_r2": None, "test_mae": None, "test_rmse": None,
+        "elapsed_seconds": None, "expression": None,
+    }
+    safe_names, reverse = _sanitize_names(variable_names)
+    try:
+        if arm == "pysr_only":
+            model = PySRRegressor(
+                niterations=niterations, populations=populations,
+                population_size=50, maxsize=15, parsimony=0.02,
+                binary_operators=["+", "-", "*", "/"],
+                unary_operators=["exp", "log", "sin", "cos", "sqrt"],
+                random_state=int(seed), verbosity=0, progress=False,
+                parallelism="serial", timeout_in_seconds=timeout,
+            )
+            model.fit(X_train, y_train, variable_names=safe_names)
+            pred = np.asarray(model.predict(X_test), dtype=float).reshape(-1)
+            expr = str(model.sympy())
+            record["llm_called"] = False
+        else:
+            api_key = os.getenv("ANTHROPIC_API_KEY", "")
+            if arm == "hypatia" and not api_key.startswith("sk-"):
+                raise RuntimeError("missing_valid_anthropic_api_key")
+            config = engine.DiscoveryConfig(
+                niterations=niterations,
+                enable_auto_configuration=True,
+                pysr_timeout=timeout,
+            )
+            hybrid = engine.HybridDiscoverySystem(
+                domain=str(domain).lower().replace(" ", "_"),
+                discovery_config=config,
+                max_retries=int(os.getenv("HYPATIA_MAX_RETRIES", "2")),
+                use_llm=(arm == "hypatia"),
+                llm_mode=("hybrid" if arm == "hypatia" else "none"),
+                llm_n_candidates=int(os.getenv("LLM_N_CANDIDATES", "3")),
+                llm_temperature=LLM_TEMPERATURE,
+                enable_physics_fallback=False,
+                allow_nondeterministic=False,
+            )
+            prior = os.environ.get("HYPATIAX_ENGINE_SEED")
+            os.environ["HYPATIAX_ENGINE_SEED"] = str(seed)
+            try:
+                result = hybrid.discover(
+                    X_train, y_train, var_names=safe_names,
+                    description=equation_name,
+                    metadata={
+                        "equation_name": equation_name,
+                        "random_seed": int(seed),
+                        "variable_descriptions": {s: str(v) for s, v in zip(safe_names, variable_names)},
+                        "variable_units": {s: "" for s in safe_names},
+                        "domain": str(domain),
+                        "training_only_search_validation": {
+                            "n_splits": 2, "validation_fraction": 0.2,
+                            "minimum_valid_folds": 2,
+                            "minimum_candidate_pool_size": 1,
+                            "coefficient_max_nfev": 500,
+                            "fold_strategy": "repeated_random",
+                            "select_search_configuration": False,
+                        },
+                        "split_protocol": "matched_defi_pca",
+                        "held_out_targets_available_to_selector": False,
+                    },
+                )
+            finally:
+                if prior is None:
+                    os.environ.pop("HYPATIAX_ENGINE_SEED", None)
+                else:
+                    os.environ["HYPATIAX_ENGINE_SEED"] = prior
+            expr = str(result.get("formula") or result.get("expression") or "")
+            record["llm_called"] = result.get("llm_called")
+            record["llm_source"] = result.get("llm_source")
+            record["llm_input_tokens"] = result.get("llm_input_tokens")
+            record["llm_output_tokens"] = result.get("llm_output_tokens")
+            if not expr or expr in {"N/A", "None"}:
+                raise RuntimeError("hybrid_discovery_returned_no_formula")
+            pred = _predict_expression(expr, X_test, variable_names, evaluate_expression)
+            record["train_r2"] = result.get("r2")
+        if pred.shape != y_test.shape or not np.isfinite(pred).all():
+            raise ValueError("invalid outer-test predictions")
+        record.update(_metrics(y_test, pred))
+        record["expression"] = _restore_expression(expr, reverse)
+        record["status"] = "completed"
+    except Exception as exc:
+        record["failure_category"] = f"{type(exc).__name__}:{exc}"
+        record["traceback"] = traceback.format_exc(limit=8)
+    record["elapsed_seconds"] = float(time.perf_counter() - started)
+    return _safe_json(record)
+
+
+def run(split: str, seed: int, output_dir: Path, cases_filter=None,
+        niterations=DEFAULT_NITERATIONS, populations=DEFAULT_POPULATIONS,
+        timeout=DEFAULT_TIMEOUT):
+    if split not in {"4060", "8020"}:
+        raise ValueError("split must be 4060 or 8020")
+    if seed not in SEEDS:
+        raise ValueError(f"seed must be one of {SEEDS}")
+    if not 0.0 <= LLM_TEMPERATURE <= 1.0:
+        raise ValueError("LLM_TEMPERATURE must be between 0 and 1")
+    benchmark, Protocol, PySRRegressor, engine, evaluate_expression = _load_dependencies()
+    protocol = Protocol()
+    cases = benchmark._get_test_cases()
+    if cases_filter:
+        wanted = {str(x).lower() for x in cases_filter}
+        cases = [c for c in cases if c["name"].lower() in wanted]
+        if not cases:
+            raise ValueError(f"no DeFi cases matched {sorted(wanted)}")
+    test_size = 0.6 if split == "4060" else 0.2
+    split_name = f"pca_{split}_pc1"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    records = []
+    for ordinal, tc in enumerate(cases, 1):
+        case_start = time.perf_counter()
+        try:
+            protocol_cases = protocol.load_test_data(tc["domain"], num_samples=tc["num_samples"])
+            description, X, y, variable_names, metadata = benchmark._match_defi_protocol_case(tc["name"], protocol_cases)
+            X = np.asarray(X, dtype=float)
+            y = np.asarray(y, dtype=float).reshape(-1)
+            if X.ndim != 2 or len(X) != len(y) or not np.isfinite(X).all() or not np.isfinite(y).all():
+                raise ValueError("invalid generated DeFi dataset")
+            train_idx, test_idx, split_meta = _split_indices(X, test_size, seed)
+            val_fit_idx, val_idx = _validation_indices(
+                X[train_idx], train_idx, split_meta["pc1_loadings"]
+            )
+            hashes = {
+                "dataset_hash": _sha_array(np.column_stack([X, y])),
+                "feature_hash": _sha_array(X),
+                "target_hash": _sha_array(y),
+                "train_index_hash": _sha_indices(train_idx),
+                "validation_fit_index_hash": _sha_indices(val_fit_idx),
+                "validation_index_hash": _sha_indices(val_idx),
+                "test_index_hash": _sha_indices(test_idx),
+            }
+            X_train, y_train = X[train_idx], y[train_idx]
+            X_test, y_test = X[test_idx], y[test_idx]
+            safe_names, _ = _sanitize_names(variable_names)
+            for arm in ARMS:
+                arm_seed = int(seed + ordinal * 1009)
+                random.seed(arm_seed)
+                np.random.seed(arm_seed % (2**32))
+                record = _run_arm(
+                    arm, X_train.copy(), y_train.copy(), X_test.copy(), y_test.copy(),
+                    variable_names, tc["name"], tc["domain"], arm_seed,
+                    evaluate_expression, engine, PySRRegressor,
+                    niterations, populations, timeout,
+                )
+                records.append({
+                    "experiment_id": f"exp1_hypatiax_stats_{split}_seeds",
+                    "split_protocol": split_name,
+                    "equation_id": tc["name"],
+                    "equation_name": tc["name"],
+                    "domain": tc["domain"],
+                    "seed": int(seed),
+                    "arm": arm,
+                    "n_samples": int(len(X)),
+                    "n_train": int(len(train_idx)),
+                    "n_test": int(len(test_idx)),
+                    "n_validation_fit": int(len(val_fit_idx)),
+                    "n_validation": int(len(val_idx)),
+                    "feature_names": list(variable_names),
+                    "pca_metadata": split_meta,
+                    **hashes,
+                    **record,
+                })
+            print(f"[{ordinal}/{len(cases)}] {tc['name']} complete in {time.perf_counter()-case_start:.1f}s", flush=True)
+        except Exception as exc:
+            # Retain a terminal failure record for each arm; never silently omit a case.
+            failure = f"{type(exc).__name__}:{exc}"
+            for arm in ARMS:
+                records.append({
+                    "experiment_id": f"exp1_hypatiax_stats_{split}_seeds",
+                    "split_protocol": split_name, "equation_id": tc["name"],
+                    "equation_name": tc["name"], "domain": tc["domain"],
+                    "seed": int(seed), "arm": arm, "status": "failed",
+                    "failure_category": "dataset_or_split:" + failure,
+                    "llm_enabled": arm == "hypatia",
+                    "llm_called": False if arm != "hypatia" else None,
+                    "equation_specific_candidate_shortcut": False,
+                    "elapsed_seconds": float(time.perf_counter()-case_start),
+                })
+    payload = {
+        "schema_version": 1,
+        "experiment_id": f"exp1_hypatiax_stats_{split}_seeds",
+        "split_protocol": split_name,
+        "seed": int(seed),
+        "expected_seeds": list(SEEDS),
+        "arms": list(ARMS),
+        "equation_count": len(cases),
+        "record_count": len(records),
+        "records": records,
+    }
+    path = output_dir / f"exp1_hypatiax_stats_{split}_seed{seed}.json"
+    path.write_text(json.dumps(_safe_json(payload), indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    print(f"Wrote {path} ({len(records)} arm records)", flush=True)
+    return path
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--split", choices=("4060", "8020"), required=True)
+    parser.add_argument("--seed", type=int, choices=SEEDS, required=True)
+    parser.add_argument("--output-dir", type=Path, default=None)
+    parser.add_argument("--case", action="append", dest="cases")
+    parser.add_argument("--niterations", type=int, default=DEFAULT_NITERATIONS)
+    parser.add_argument("--populations", type=int, default=DEFAULT_POPULATIONS)
+    parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
+    args = parser.parse_args()
+    default_root = ROOT / "hypatiax/data/results/ablation" / f"exp1_hypatiax_stats_{args.split}_seeds" / f"seed{args.seed}"
+    run(args.split, args.seed, args.output_dir or default_root, args.cases,
+        args.niterations, args.populations, args.timeout)
+
+
+if __name__ == "__main__":
+    main()
