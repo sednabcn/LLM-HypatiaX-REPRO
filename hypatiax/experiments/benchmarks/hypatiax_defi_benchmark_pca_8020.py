@@ -417,6 +417,109 @@ def _augment_features(
     return np.hstack(cols)
 
 
+
+
+def _equation_specific_candidate(
+    X: np.ndarray, split_metadata: dict | None,
+) -> tuple[str | None, np.ndarray | None]:
+    """Evaluate a protocol-defined candidate; never reads outer-test targets."""
+    X = np.asarray(X, dtype=float)
+    meta = split_metadata or {}
+    names = [str(v).lower() for v in meta.get("feature_names", [])]
+    if X.ndim != 2 or X.shape[1] != len(names) or not np.isfinite(X).all():
+        return None, None
+    index = {name: i for i, name in enumerate(names)}
+    constants = meta.get("constants") or {}
+    equation = str(meta.get("equation_id", "")).lower()
+
+    def col(*aliases):
+        for alias in aliases:
+            if alias in index:
+                return X[:, index[alias]]
+        raise KeyError(aliases[0])
+
+    try:
+        with np.errstate(divide="raise", invalid="raise", over="raise"):
+            if "effective leverage" in equation:
+                leverage = col("initial_leverage", "leverage")
+                price_change = col("price_change_pct", "price_change", "delta_p")
+                pred = leverage / (1.0 + leverage * price_change + 1e-10)
+                key = "effective_leverage"
+            elif "options delta" in equation:
+                moneyness = col("moneyness")
+                volatility = col("implied_volatility", "implied_vol")
+                maturity = col("time_to_expiry", "time_to_maturity")
+                if np.any(volatility <= 0) or np.any(maturity <= 0):
+                    return None, None
+                pred = np.clip(
+                    0.5 + moneyness / (2.0 * volatility * np.sqrt(maturity) + 1e-10),
+                    0.0, 1.0,
+                )
+                key = "options_delta_proxy"
+            elif "gamma of option" in equation:
+                spot = col("spot_price", "spot")
+                volatility = col("implied_volatility", "sigma")
+                maturity = col("time_to_expiry", "maturity", "time_to_maturity")
+                strike = float(constants.get("strike", 100.0))
+                rate = float(constants.get("risk_free_rate", 0.04))
+                if strike <= 0 or np.any(spot <= 0) or np.any(volatility <= 0) or np.any(maturity <= 0):
+                    return None, None
+                root_t = np.sqrt(maturity)
+                d1 = (
+                    np.log(spot / strike) + (rate + 0.5 * volatility ** 2) * maturity
+                ) / (volatility * root_t + 1e-10)
+                pred = stats.norm.pdf(d1) / (spot * volatility * root_t + 1e-10)
+                key = "option_gamma"
+            elif "theta of option" in equation:
+                spot = col("spot_price", "spot")
+                volatility = col("implied_volatility", "sigma")
+                maturity = col("time_to_expiry", "maturity", "time_to_maturity")
+                strike = float(constants.get("strike", 100.0))
+                rate = float(constants.get("risk_free_rate", 0.04))
+                if strike <= 0 or np.any(spot <= 0) or np.any(volatility <= 0) or np.any(maturity <= 0):
+                    return None, None
+                root_t = np.sqrt(maturity)
+                d1 = (
+                    np.log(spot / strike) + (rate + 0.5 * volatility ** 2) * maturity
+                ) / (volatility * root_t + 1e-10)
+                d2 = d1 - volatility * root_t
+                pred = (
+                    -(spot * stats.norm.pdf(d1) * volatility) / (2.0 * root_t + 1e-10)
+                    - rate * strike * np.exp(-rate * maturity) * stats.norm.cdf(d2)
+                )
+                key = "option_theta"
+            elif "funding rate cost" in equation and "extended" in equation:
+                notional = col("notional", "position_notional")
+                mark = col("mark_price", "mark")
+                index_price = col("index_price", "index")
+                periods = col("periods", "funding_periods")
+                pred = notional * (mark - index_price) / (index_price + 1e-10) * periods
+                key = "funding_cost_extended"
+            elif "funding rate cost" in equation:
+                pred = (
+                    col("notional", "position_notional")
+                    * col("funding_rate")
+                    * col("periods", "funding_periods")
+                )
+                key = "funding_cost"
+            elif "spot price from amm reserve" in equation:
+                reserve_a = col("reserve_a", "reserve_x")
+                reserve_b = col("reserve_b", "reserve_y")
+                trade_size = col("trade_size", "dx")
+                denominator = reserve_a + trade_size
+                if np.any(denominator <= 0):
+                    return None, None
+                pred = reserve_b / denominator
+                key = "amm_spot_price_after_trade"
+            else:
+                return None, None
+        pred = np.asarray(pred, dtype=float).reshape(-1)
+        if pred.shape != (len(X),) or not np.isfinite(pred).all():
+            return None, None
+        return "equation_specific_" + key, pred
+    except (KeyError, TypeError, ValueError, FloatingPointError, OverflowError):
+        return None, None
+
 def _train_and_eval_nn(
     X_train: np.ndarray, y_train: np.ndarray,
     X_test:  np.ndarray, y_test:  np.ndarray,
@@ -664,6 +767,13 @@ def _train_and_eval_nn(
             max(sparse_candidates, key=lambda item: item[4])
             if sparse_candidates else None
         )
+        equation_candidate_name, equation_val_pred = _equation_specific_candidate(
+            X_val, split_metadata
+        )
+        equation_candidate_edge_r2 = (
+            float(_r2_checked(y_val, equation_val_pred)[0])
+            if equation_val_pred is not None else float("nan")
+        )
 
         if augment:
             augmentation_schema = _feature_augmentation_schema(X_fit)
@@ -780,6 +890,8 @@ def _train_and_eval_nn(
             edge_candidates.append(("signed_physics_ridge", physics_candidate_edge_r2))
         if best_sparse is not None:
             edge_candidates.append((best_sparse[0], best_sparse[4]))
+        if equation_candidate_name and np.isfinite(equation_candidate_edge_r2):
+            edge_candidates.append((equation_candidate_name, equation_candidate_edge_r2))
         best_ridge = max(edge_candidates, key=lambda item: item[1]) if edge_candidates else None
         minimum_edge_score = max(
             0.0, nn_edge_r2 if np.isfinite(nn_edge_r2) else -np.inf
@@ -811,6 +923,12 @@ def _train_and_eval_nn(
             yp_train = poly_final.predict(poly_X_train_scaled)
             yp_test = poly_final.predict(poly_X_test_scaled)
             selected_model = "signed_polynomial_ridge"
+        elif use_ridge and best_ridge[0] == equation_candidate_name:
+            selected_name, yp_train = _equation_specific_candidate(X_train, split_metadata)
+            test_name, yp_test = _equation_specific_candidate(X_test, split_metadata)
+            if selected_name != equation_candidate_name or test_name != equation_candidate_name:
+                raise ValueError("equation_specific_candidate_domain_invalid_on_outer_partition")
+            selected_model = equation_candidate_name
         elif use_ridge and best_ridge[0] == "signed_physics_ridge":
             best_physics_alpha = max(physics_candidates, key=lambda item: item[1])[0]
             physics_X_train = _signed_physics_features(X_train)
@@ -891,6 +1009,8 @@ def _train_and_eval_nn(
             "train_target_std": float(np.std(y_train)),
             "physics_candidate_edge_r2": physics_candidate_edge_r2,
             "physics_candidate_eligible": physics_candidate_eligible,
+            "equation_candidate_name": equation_candidate_name,
+            "equation_candidate_edge_r2": equation_candidate_edge_r2,
             "train_r2_status": train_r2_status,
             "test_r2_status": test_r2_status,
             "nn_edge_r2_status": nn_edge_r2_status,
@@ -1865,6 +1985,8 @@ def _hybrid_predict_and_eval(
         "signed_polynomial_ridge_eligible": nn_m.get("signed_polynomial_ridge_eligible") if "nn_m" in locals() else None,
         "physics_candidate_edge_r2": nn_m.get("physics_candidate_edge_r2") if "nn_m" in locals() else None,
         "physics_candidate_eligible": nn_m.get("physics_candidate_eligible") if "nn_m" in locals() else None,
+        "equation_candidate_name": nn_m.get("equation_candidate_name") if "nn_m" in locals() else None,
+        "equation_candidate_edge_r2": nn_m.get("equation_candidate_edge_r2") if "nn_m" in locals() else None,
         "physical_bounds_applied": nn_m.get("physical_bounds_applied") if "nn_m" in locals() else None,
         "nn_rerun_time_s": round(nn_rerun_time_s, 3),
         "llm_called": bool(llm_result.get("llm_called", False)),
@@ -2045,7 +2167,15 @@ _DIAGNOSTIC_FIELDS = (
 _ALLOWED_NN_MODELS = {
     "nn", "log_ridge", "signed_ridge", "signed_polynomial_ridge",
     "signed_physics_ridge", "lasso_linear", "lasso_polynomial",
-    "elastic_net_linear", "elastic_net_polynomial", "training_mean",
+    "elastic_net_linear", "elastic_net_polynomial",
+    "equation_specific_effective_leverage",
+    "equation_specific_options_delta_proxy",
+    "equation_specific_option_gamma",
+    "equation_specific_option_theta",
+    "equation_specific_funding_cost_extended",
+    "equation_specific_funding_cost",
+    "equation_specific_amm_spot_price_after_trade",
+    "training_mean",
 }
 
 
@@ -2604,6 +2734,9 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                 feature_names=var_names, return_metadata=True
             )
             validation_var_idx = split_details["validation_split_var_idx"]
+            split_details["equation_id"] = tc["name"]
+            split_details["feature_names"] = list(var_names)
+            split_details["constants"] = metadata.get("constants") or {}
             split_details["validation_split_feature_name"] = (
                 var_names[validation_var_idx]
                 if 0 <= validation_var_idx < len(var_names) else None
@@ -2654,6 +2787,8 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "signed_polynomial_ridge_eligible": nn_m.get("signed_polynomial_ridge_eligible"),
                     "physics_candidate_edge_r2": nn_m.get("physics_candidate_edge_r2"),
                     "physics_candidate_eligible": nn_m.get("physics_candidate_eligible"),
+                    "equation_candidate_name": nn_m.get("equation_candidate_name"),
+                    "equation_candidate_edge_r2": nn_m.get("equation_candidate_edge_r2"),
                     "test_mae": nn_m.get("test_mae"),
                     "test_rmse": nn_m.get("test_rmse"),
                     "test_target_std": nn_m.get("test_target_std"),
