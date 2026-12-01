@@ -1,0 +1,135 @@
+# EXP1 DeFi matched HypatiaX statistical ablation
+
+Status: **preregistered implementation specification; benchmark runner not yet wired**
+
+## Canonical experiment IDs
+
+| ID | Protocol | Benchmark source |
+|---|---|---|
+| `exp1_hypatiax_stats_4060_seeds` | PCA-directed 40/60 | `hypatiax_defi_benchmark_pca.py` split contract |
+| `exp1_hypatiax_stats_8020_seeds` | PCA-directed 80/20 | `hypatiax_defi_benchmark_pca_8020.py` split contract |
+
+The five-seed set and order are fixed: `42,99,123,777,2024`.
+
+These experiments are the DeFi-protocol counterpart of `exp1_ablation_seeds`. They must remain separate from the historical Core-15 ablation and from the ordinary two-arm PCA benchmark outputs.
+
+## Scientific question
+
+Estimate the incremental effect of enabling LLM proposals inside HypatiaX on held-out DeFi generalization, while holding the equation, generated dataset, seed, outer split, training data, evaluation rows, and non-LLM search configuration constant.
+
+The primary estimand is the paired held-out score difference:
+
+`delta_R2(e,s) = R2_hypatia(e,s) - R2_hypatia_nollm(e,s)`
+
+where `e` is a DeFi equation and `s` is one of the five fixed seeds.
+
+## Arms
+
+Each equation-seed-split unit must contain exactly these arms:
+
+1. `pysr_only`: PySR-only symbolic-regression baseline.
+2. `hypatia`: full HypatiaX pipeline with LLM proposal generation enabled.
+3. `hypatia_nollm`: the same HypatiaX pipeline with LLM proposal generation disabled.
+
+The primary contrast is `hypatia - hypatia_nollm`. Secondary contrasts are `hypatia - pysr_only` and `hypatia_nollm - pysr_only`.
+
+The no-LLM arm must not be implemented as a different model family or a different fallback policy. It must use the same HypatiaX stages, gates, budgets, and non-LLM candidate sources as the full arm; only the LLM proposal path is disabled. The PySR-only arm is a separate baseline.
+
+## Matching and leakage controls
+
+For each equation and seed, generate the data once and persist a content hash. Construct the outer PCA split once and share its exact row indices across all arms.
+
+- 40/60: fit one-component PCA on raw, unstandardized feature rows; use the existing stable oriented-PC1 ordering; train on the lowest 40% and test on the highest 60%.
+- 80/20: use the 80/20 PCA runner's corresponding raw-feature PC1 contract; train on the lowest 80% and test on the highest 20%.
+- PCA may inspect all feature rows only for transductive split construction. Targets must not influence split construction.
+- Model fitting, candidate selection, early stopping, hyperparameter selection, and trust gates must use training data and training-only validation partitions. The outer test labels must remain inaccessible until final scoring.
+- All arms receive identical train, validation, and test row IDs. Persist hashes of each ordered index array.
+- Disable the equation-specific exact-formula candidate shortcut used in the existing PCA benchmark. It would otherwise inject known ground-truth structure and invalidate an LLM contribution comparison. The shortcut must be disabled for all three arms, with an explicit recorded flag.
+- Do not change DeFi target equations, clipping, numerical stabilizers, or generated constants as part of this experiment.
+- Record prompt/model identifier, temperature, proposal counts, cache policy, engine version, PySR version and budgets, and all feature/target/data hashes. Use a fresh isolated output/checkpoint directory for every experiment-seed run.
+
+## Expected size
+
+The DeFi registry currently contains 74 cases. With five seeds and three arms, each split protocol has 370 equation-seed units and 1,110 arm evaluations. The aggregate must validate the actual registry IDs rather than trusting this expected count alone.
+
+## Record contract
+
+One terminal record per (experiment ID, split protocol, equation ID, seed, arm) is required, including failed attempts. At minimum each record stores:
+
+- experiment ID, split protocol, equation ID/name, seed, arm;
+- dataset, target, train-index, validation-index, and test-index hashes;
+- split sizes and PCA split metadata;
+- model/config/provenance fields and LLM-enabled state;
+- status/failure category and elapsed time;
+- held-out R2, MAE, RMSE, and prediction artifact reference when scoring completed.
+
+Never omit failed/non-finite arm records. Coverage and failure rates are outcomes and must be reported alongside successful-case metrics.
+
+## Aggregate validation
+
+The five-seed aggregator must fail closed unless:
+
+- the exact ordered seed set is present once;
+- every registered equation is represented for every seed and all three arms;
+- each equation-seed unit has one shared dataset hash and identical ordered split hashes across arms;
+- all three arms have matching split protocol, row counts, and target hash;
+- arm labels and LLM-enabled flags agree (`hypatia` enabled; the other two disabled for proposal generation);
+- the exact-formula candidate shortcut is disabled for all arms;
+- provenance/configuration is consistent across seeds, apart from the seed itself;
+- duplicate terminal records are absent.
+
+A partial manifest should still be written on failure, but no incomplete collection may be promoted as a completed aggregate.
+
+## Statistical analysis plan
+
+Analyze 40/60 and 80/20 independently.
+
+Primary analysis:
+- Compute paired `hypatia - hypatia_nollm` differences within equation and seed.
+- Use an equation-family-clustered bootstrap: resample equation IDs, retaining all five seed pairs for each sampled equation.
+- Report the mean paired difference, median, two-sided 95% cluster-bootstrap confidence interval, and a paired cluster-level sign-flip/permutation p-value.
+- Report the number of complete equation families and the number of matched equation-seed pairs used.
+
+Secondary analysis:
+- Repeat for `hypatia - pysr_only` and `hypatia_nollm - pysr_only`.
+- Apply Holm correction across the two secondary contrasts.
+- Report test MAE/RMSE, runtime, arm coverage, failure categories, and negative-R2 frequency.
+- Provide both complete-pair estimates and all-attempt coverage tables. Do not silently drop failed arms or treat missing scores as zero.
+- Treat seeds as repeated measurements nested within equation families, not as 5 independent equation populations.
+- Do not pool the two split protocols or compare their raw R2 means as if they were paired observations.
+
+## Workflow and artifact layout
+
+Use one independent five-worker run per experiment ID, following the seed-isolated worker and strict aggregate pattern of `exp1_pca_seeds`. The Core-15 gather/aggregate implementation is a design reference for three-arm provenance, not a benchmark script to reuse unchanged.
+
+Proposed output roots:
+
+```text
+hypatiax/data/results/ablation/
+├── exp1_hypatiax_stats_4060_seeds/
+│   ├── exp1_hypatiax_stats_4060_seeds_manifest.json
+│   └── exp1_hypatiax_stats_4060_multiseed/
+│       ├── summary.json
+│       ├── case_seed_records.csv
+│       └── report.md
+└── exp1_hypatiax_stats_8020_seeds/
+    ├── exp1_hypatiax_stats_8020_seeds_manifest.json
+    └── exp1_hypatiax_stats_8020_multiseed/
+        ├── summary.json
+        ├── case_seed_records.csv
+        └── report.md
+```
+
+Per-seed raw outputs, prediction files, logs, and provenance must remain in separate seed-specific directories under the corresponding experiment root.
+
+## Implementation gates
+
+Do not launch the full benchmark merely because the workflow dispatch IDs exist. Before full runs:
+
+1. Implement a DeFi runner that exposes the three arms over a shared generated dataset and shared PCA split. Do not retrofit the existing two-arm result file by relabeling its records.
+2. Add the two workflow dispatch IDs, five isolated seed workers per experiment, artifact uploads, and aggregate validation.
+3. Add tests proving the shared row indices/data hashes, LLM toggle semantics, no exact-formula shortcut, failure retention, and strict aggregate rejection of mismatched arms.
+4. Run a one-equation smoke test for each split and inspect all three arms' provenance and predictions.
+5. Run the full five-seed 40/60 and 80/20 experiments only after those gates pass.
+
+This specification intentionally does not claim that either experiment is executable yet. The existing PCA benchmark currently emits NN/Hybrid comparisons, while the Core-15 ablation uses a different equation registry and benchmark implementation. A dedicated matched DeFi three-arm runner is required to make the scientific comparison valid.
