@@ -7263,7 +7263,7 @@ jobs:
   defi_stats_aggregate:
     name: "Validate and analyze five-seed DeFi ablation"
     needs: [defi_stats_worker]
-    if: inputs.mode == 'workflow_dispatch' && inputs.defi_stats_mode == 'full' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds')
+    if: inputs.defi_stats_mode == 'full' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
