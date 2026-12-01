@@ -902,6 +902,15 @@ jobs:
               DEFAULT_SEEDS="42,99,123,777,2024"
               ;;
 
+            exp1_hypatiax_stats_4060_seeds|exp1_hypatiax_stats_8020_seeds)
+              # Dedicated matched three-arm DeFi runner; the plan job still needs
+              # canonical metadata for this workflow-dispatch experiment.
+              SCRIPT="hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py"
+              NEEDS_JULIA=true
+              RESULT_SUBDIR="ablation/${EXP}"
+              DEFAULT_SEEDS="${SEEDS_IN:-42,99,123,777,2024}"
+              ;;
+ 
             exp1_pca_8020_seeds)
               # PCA-directed 80/20 counterpart of exp1_pca (40/60), all five seeds, one seed per
               # shard/runner. Runs through the exp1_pca_seeds worker path (exp_id is aliased below)
@@ -1174,6 +1183,8 @@ jobs:
               "portfolio_pca_tail_error": 1, # one NN tail-error diagnostic report
               "exp1b_seeds":        4,   # documented default; enforced below as one shard per seed
               "exp1_pca_seeds":    5,   # PCA 40/60: all five seeds, one seed per worker
+              "exp1_hypatiax_stats_4060_seeds": 5, # matched DeFi PCA 40/60, five fixed seed workers
+              "exp1_hypatiax_stats_8020_seeds": 5, # matched DeFi PCA 80/20, five fixed seed workers
               "exp1c":              5,
               "exp1_ablation":      5,   # one domain shard for one seed
               "exp1_ablation_seeds": 5,   # one independent worker per fixed seed
@@ -1228,7 +1239,7 @@ jobs:
           SEEDS        = [s.strip() for s in os.environ["EFFECTIVE_SEEDS"].split(",") if s.strip()]
           NOISE_LEVELS = [l.strip() for l in os.environ["NOISE_LEVELS"].split(",") if l.strip()]
 
-          if EXP in ("exp1-provenance", "exp1_ablation_seeds"):
+          if EXP in ("exp1-provenance", "exp1_ablation_seeds", "exp1_hypatiax_stats_4060_seeds", "exp1_hypatiax_stats_8020_seeds"):
               required_seeds = ["42", "99", "123", "777", "2024"]
               if SEEDS != required_seeds:
                   print(f"ERROR: {EXP} requires the fixed seed set {required_seeds}; got {SEEDS}", file=sys.stderr)
@@ -7235,7 +7246,7 @@ jobs:
           export DEFI_STATS_NITERATIONS="${NITERATIONS}"
           export DEFI_STATS_POPULATIONS="${POPULATIONS}"
           export DEFI_STATS_TIMEOUT="${PYSR_TIMEOUT}"
-          ./run_all.sh --step exp1_hypatiax_stats_defi
+          bash ./run_all.sh --step exp1_hypatiax_stats_defi
       - name: Upload seed result
         if: always()
         uses: actions/upload-artifact@v4
