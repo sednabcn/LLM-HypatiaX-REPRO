@@ -6,6 +6,7 @@ import argparse
 import importlib.util
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -166,6 +167,16 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
         destination.write_text(json.dumps(combined, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         print(f"seed {seed}: committed-stage payload {len(expected_cumulative)}/{len(cases)} cases")
 
+    if family != "D":
+        # A/B/C checkpoints must not retain a stale all-74 aggregate from an
+        # earlier D stage after force-rerunning an upstream family.
+        stale_manifest = checkpoint_root / f"exp1_hypatiax_stats_{split}_manifest.json"
+        stale_report = checkpoint_root / f"exp1_hypatiax_stats_{split}_multiseed"
+        if stale_manifest.exists():
+            stale_manifest.unlink()
+        if stale_report.exists():
+            shutil.rmtree(stale_report)
+
     manifest = {
         "schema_version": 1,
         "experiment_id": f"exp1_hypatiax_stats_{split}_seeds",
@@ -189,6 +200,16 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
     cross_seed_errors, _ = aggregate.validate(cumulative_payloads, expected_cumulative)
     if cross_seed_errors:
         raise ValueError("cross-seed cumulative validation failed: " + "; ".join(cross_seed_errors[:20]))
+    config_signatures = {
+        json.dumps(row.get("model_config", {}), sort_keys=True)
+        for payload in cumulative_payloads for row in payload.get("records", [])
+    }
+    if len(config_signatures) != 1:
+        raise ValueError("model configuration differs across seed workers or family stages")
+    if any(payload.get("defi_stats_run_id") != run_id for payload in cumulative_payloads):
+        raise ValueError("run_id differs across cumulative seed checkpoints")
+    if any(payload.get("families_completed") != cumulative_families for payload in cumulative_payloads):
+        raise ValueError("family progress differs across cumulative seed checkpoints")
     return manifest
 
 
