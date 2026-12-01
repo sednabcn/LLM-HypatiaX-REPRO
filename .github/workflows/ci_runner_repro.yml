@@ -7152,8 +7152,6 @@ jobs:
       EXPERIMENT_SEED: "${{ matrix.seed }}"
       HYPATIAX_ENGINE_SEED: "${{ matrix.seed }}"
       ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}"
-      LLM_MODEL: "claude-sonnet-4-6"
-      LLM_TEMPERATURE: "0.25"
     steps:
       - name: Checkout
         uses: actions/checkout@v4.2.2
@@ -7229,10 +7227,15 @@ jobs:
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           OUT="hypatiax/data/results/ablation/${EXPERIMENT}"
           mkdir -p "${OUT}/seed${PYSR_SEED}"
-          ARGS=(--split "${SPLIT}" --seed "${PYSR_SEED}" --output-dir "${OUT}/seed${PYSR_SEED}"
-                --niterations "${NITERATIONS}" --populations "${POPULATIONS}" --timeout "${PYSR_TIMEOUT}")
-          if [[ "${MODE}" == "smoke" ]]; then ARGS+=(--case "${SMOKE_CASE}"); fi
-          python hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py "${ARGS[@]}"
+          export DEFI_STATS_SPLIT="${SPLIT}"
+          export DEFI_STATS_SEED="${PYSR_SEED}"
+          export DEFI_STATS_OUTPUT_DIR="${OUT}/seed${PYSR_SEED}"
+          export DEFI_STATS_MODE="${MODE}"
+          export DEFI_STATS_SMOKE_CASE="${SMOKE_CASE}"
+          export DEFI_STATS_NITERATIONS="${NITERATIONS}"
+          export DEFI_STATS_POPULATIONS="${POPULATIONS}"
+          export DEFI_STATS_TIMEOUT="${PYSR_TIMEOUT}"
+          ./run_all.sh --step exp1_hypatiax_stats_defi
       - name: Upload seed result
         if: always()
         uses: actions/upload-artifact@v4
