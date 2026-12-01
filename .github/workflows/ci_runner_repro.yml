@@ -7154,8 +7154,8 @@ jobs:
         run: python -m pip install numpy scipy scikit-learn pytest pyyaml
       - name: Validate canonical workflow YAML
         run: python -c "import yaml; yaml.safe_load(open('.github/workflows/ci_runner_repro.yml', encoding='utf-8'))"
-      - name: Compile DeFi runner and aggregator
-        run: python -m py_compile hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py scripts/ci/aggregate_exp1_hypatiax_stats_defi.py
+      - name: Compile DeFi runner, family merger, and helpers
+        run: python -m py_compile hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py hypatiax/experiments/benchmarks/defi_stats_families.py scripts/ci/aggregate_exp1_hypatiax_stats_defi.py scripts/ci/merge_exp1_hypatiax_stats_defi_families.py
       - name: Run DeFi contract regression tests
         run: python -m pytest -q hypatiax/experiments/tests/test_exp1_hypatiax_stats_defi.py hypatiax/experiments/tests/test_exp1_hypatiax_stats_aggregate.py
 
@@ -7335,10 +7335,13 @@ jobs:
           BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
           CHECKPOINT_ROOT="defi_stats_checkpoints/${RUN_ID}/${SPLIT}"
           FAMILY_ROOT="hypatiax/data/results/ablation/${EXPERIMENT}"
+          PUSH_FORCE=false
           if [[ "${FAMILY}" == "A" ]]; then
             if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null 2>&1; then
               if [[ "${FORCE_RERUN}" == "true" ]]; then
+                git fetch origin "${BRANCH}"
                 git checkout -B "${BRANCH}" "${GH_SHA}"
+                PUSH_FORCE=true
               else
                 git fetch origin "${BRANCH}"
                 git checkout -B "${BRANCH}" FETCH_HEAD
@@ -7364,7 +7367,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: checkpoint DeFi ${RUN_ID} family ${FAMILY} (${SPLIT})"
-          git push origin "HEAD:refs/heads/${BRANCH}"
+          if [[ "${PUSH_FORCE}" == "true" ]]; then
+            git push --force-with-lease origin "HEAD:refs/heads/${BRANCH}"
+          else
+            git push origin "HEAD:refs/heads/${BRANCH}"
+          fi
       - name: Strict aggregate and clustered statistical analysis
         if: inputs.defi_stats_family == 'all'
         env:
