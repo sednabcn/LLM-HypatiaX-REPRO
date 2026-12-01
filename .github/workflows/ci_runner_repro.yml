@@ -7147,10 +7147,12 @@ jobs:
       matrix:
         seed: [42, 99, 123, 777, 2024]
     env:
-      JULIA_NUM_THREADS: "1"
+      # Match config/repro.yaml; the per-worker seed override is explicit below.
+      JULIA_NUM_THREADS: "4"
       PYSR_SEED: "${{ matrix.seed }}"
       EXPERIMENT_SEED: "${{ matrix.seed }}"
       HYPATIAX_ENGINE_SEED: "${{ matrix.seed }}"
+      EXP1_ABLATION_SEED_IN_DIR: "1"
       ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}"
     steps:
       - name: Checkout

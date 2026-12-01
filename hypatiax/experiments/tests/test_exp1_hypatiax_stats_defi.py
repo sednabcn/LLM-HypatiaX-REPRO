@@ -63,3 +63,23 @@ def test_arm_registry_is_exact_and_shortcut_is_not_an_arm():
     assert MODULE.ARMS == ("pysr_only", "hypatia", "hypatia_nollm")
     assert "equation_specific_candidate" not in MODULE.ARMS
     assert MODULE.SEEDS == (42, 99, 123, 777, 2024)
+
+
+def test_dedicated_defi_workers_follow_the_exp1_ablation_seed_runtime_contract():
+    import yaml
+
+    workflow_path = ROOT / ".github/workflows/ci_runner_repro.yml"
+    workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
+    worker = workflow["jobs"]["defi_stats_worker"]
+
+    assert worker["strategy"]["fail-fast"] is False
+    assert worker["strategy"]["matrix"]["seed"] == [42, 99, 123, 777, 2024]
+    assert worker["env"]["JULIA_NUM_THREADS"] == "4"
+    assert worker["env"]["EXP1_ABLATION_SEED_IN_DIR"] == "1"
+    assert worker["env"]["PYSR_SEED"] == "${{ matrix.seed }}"
+    assert worker["env"]["EXPERIMENT_SEED"] == "${{ matrix.seed }}"
+    assert worker["env"]["HYPATIAX_ENGINE_SEED"] == "${{ matrix.seed }}"
+
+    run_all = (ROOT / "run_all.sh").read_text(encoding="utf-8")
+    assert 'if [[ "${EXP1_ABLATION_SEED_IN_DIR:-0}" == "1" || -n "${ABLATION_SUBDIR:-}" ]]; then' in run_all
+    assert 'bash ./run_all.sh --step exp1_hypatiax_stats_defi' in workflow_path.read_text(encoding="utf-8")
