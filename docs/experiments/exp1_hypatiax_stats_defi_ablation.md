@@ -171,11 +171,16 @@ restarts the campaign; rerunning B, C, or D preserves predecessor families and
 invalidates the selected family and all later families. Rerunning an upstream
 family also removes stale final aggregate outputs until D succeeds again.
 
-A family is committed only after all five seed workers finish and the cumulative
-validator passes. If a worker times out before producing its family JSON, that
-family is not committed; rerun that family while the earlier completed-family
-checkpoint remains safe. This implementation checkpoints between families, not
-after every individual case inside a family.
+Each seed worker now pushes a separate, uniquely named case JSON checkpoint to its
+own campaign/seed Git branch immediately after each case reaches a terminal
+result (including explicit failed-arm records). On restart, the runner validates
+and restores completed cases and continues with the first missing case. This
+means a six-hour worker timeout no longer discards the cases completed earlier
+in that family. Once all five workers finish, the aggregate job validates and
+commits the cumulative per-seed JSON to the shared campaign checkpoint branch.
+The per-seed branches avoid concurrent push races between workers. A forced
+rerun removes the selected family and downstream case checkpoints for that
+seed while preserving predecessor families.
 
 The original all-74 mode remains available by leaving the fifth
 `defi_stats_config` field empty and leaving `aggregate_run_id` empty.
