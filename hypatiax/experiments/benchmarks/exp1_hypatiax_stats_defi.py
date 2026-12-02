@@ -419,6 +419,24 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
     records = []
     checkpoint_dir_value = os.getenv("DEFI_STATS_CASE_CHECKPOINT_DIR", "")
     checkpoint_dir = Path(checkpoint_dir_value) if checkpoint_dir_value else None
+    if checkpoint_dir is not None and family != "all" and os.getenv("DEFI_STATS_FORCE_RERUN", "false").lower() == "true":
+        import subprocess
+        checkpoint_dir.mkdir(parents=True, exist_ok=True)
+        family_index = FAMILIES.index(family)
+        removed = []
+        for saved_path in checkpoint_dir.glob("*.json"):
+            saved = json.loads(saved_path.read_text(encoding="utf-8"))
+            saved_family = saved.get("family")
+            if saved_family in FAMILIES and FAMILIES.index(saved_family) >= family_index:
+                saved_path.unlink()
+                removed.append(saved_path)
+        if removed and os.getenv("DEFI_STATS_GIT_CHECKPOINT", "0") == "1":
+            subprocess.run(["git", "add", "-A", str(checkpoint_dir)], check=True)
+            staged = subprocess.run(["git", "diff", "--cached", "--quiet"])
+            if staged.returncode != 0:
+                subprocess.run(["git", "commit", "-m", f"invalidate DeFi {family}-and-later case checkpoints seed {seed}"], check=True)
+                branch = os.environ["DEFI_STATS_CHECKPOINT_BRANCH"]
+                subprocess.run(["git", "push", "origin", f"HEAD:refs/heads/{branch}"], check=True)
     for position, tc in enumerate(cases, 1):
         if checkpoint_dir is not None:
             cached = _load_case_checkpoint(
