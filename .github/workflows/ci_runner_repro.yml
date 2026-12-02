@@ -60,7 +60,7 @@ on:
         default: ""
 
       aggregate_run_id:
-        description: "Optional recovery/campaign ID. Leave blank for an automatic DeFi A-D campaign; the workflow generates one shared safe ID and reuses it across all four families."
+        description: "Optional recovery/campaign ID. Leave blank for automatic DeFi A-D campaigns; the workflow generates one shared safe ID and reuses it across all four families."
         required: false
         default: ""
 
