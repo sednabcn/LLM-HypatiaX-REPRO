@@ -7175,11 +7175,11 @@ jobs:
           RUN_ID="defi74-auto-${SPLIT}-${SOURCE_RUN_ID}"
           CONFIG="${CASE}:${NITERATIONS}:${POPULATIONS}:${TIMEOUT}:A"
           echo "::notice::Starting DeFi family A with campaign ${RUN_ID}; families B-D will be chained after successful checkpoints."
-          gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \\
-            -f experiment="${EXPERIMENT}" \\
-            -f aggregate_run_id="${RUN_ID}" \\
-            -f defi_stats_full_run=true \\
-            -f defi_stats_config="${CONFIG}" \\
+          gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \
+            -f experiment="${EXPERIMENT}" \
+            -f aggregate_run_id="${RUN_ID}" \
+            -f defi_stats_full_run=true \
+            -f defi_stats_config="${CONFIG}" \
             -f force_rerun="${FORCE_RERUN}"
 
   defi_stats_worker:
@@ -7482,9 +7482,9 @@ jobs:
           esac
           NEXT_CONFIG="${CASE}:${NITERATIONS}:${POPULATIONS}:${TIMEOUT}:${NEXT_FAMILY}"
           echo "::notice::Dispatching DeFi family ${NEXT_FAMILY} with shared campaign ${RUN_ID}."
-          gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \\
-            -f experiment="${EXPERIMENT}" \\
-            -f aggregate_run_id="${RUN_ID}" \\
-            -f defi_stats_full_run=true \\
-            -f defi_stats_config="${NEXT_CONFIG}" \\
+          gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \
+            -f experiment="${EXPERIMENT}" \
+            -f aggregate_run_id="${RUN_ID}" \
+            -f defi_stats_full_run=true \
+            -f defi_stats_config="${NEXT_CONFIG}" \
             -f force_rerun="${FORCE_RERUN}"
