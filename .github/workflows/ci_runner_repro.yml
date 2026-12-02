@@ -7260,7 +7260,8 @@ jobs:
           DEFI_STATS_FULL_RUN: "${{ inputs.defi_stats_full_run }}"
           DEFI_STATS_CONFIG: "${{ inputs.defi_stats_config || 'Value at Risk at 95%:100:20:300' }}"
           DEFI_STATS_RUN_ID: "${{ inputs.aggregate_run_id || '' }}"
-          DEFI_STATS_CASE_CHECKPOINT_DIR: "defi_stats_case_checkpoints/${{ inputs.aggregate_run_id }}/${{ inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020' }}/seed${{ matrix.seed }}"
+          DEFI_STATS_FORCE_RERUN: "${{ inputs.force_rerun }}"
+          DEFI_STATS_CASE_CHECKPOINT_DIR: "${ inputs.aggregate_run_id != '' && format('defi_stats_case_checkpoints/{0}/{1}/seed{2}', inputs.aggregate_run_id, inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020', matrix.seed) || '' }}"
           DEFI_STATS_GIT_CHECKPOINT: "${{ inputs.aggregate_run_id != '' && '1' || '0' }}"
           DEFI_STATS_CHECKPOINT_BRANCH: "benchmark/defi-stats/${{ inputs.aggregate_run_id }}-${{ inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020' }}-seed-${{ matrix.seed }}"
         run: |
@@ -7294,6 +7295,7 @@ jobs:
           export DEFI_STATS_FAMILY="${FAMILY}"
           export DEFI_STATS_CASE_CHECKPOINT_DIR="${DEFI_STATS_CASE_CHECKPOINT_DIR:-}"
           export DEFI_STATS_GIT_CHECKPOINT="${DEFI_STATS_GIT_CHECKPOINT:-0}"
+          export DEFI_STATS_FORCE_RERUN="${DEFI_STATS_FORCE_RERUN:-false}"
           export DEFI_STATS_CHECKPOINT_BRANCH="${DEFI_STATS_CHECKPOINT_BRANCH:-}"
           export DEFI_STATS_SMOKE_CASE="${SMOKE_CASE}"
           export DEFI_STATS_NITERATIONS="${NITERATIONS}"
