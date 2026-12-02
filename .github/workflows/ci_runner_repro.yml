@@ -7162,7 +7162,7 @@ jobs:
       EXP1_ABLATION_SEED_IN_DIR: "1"
       ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}"
     steps:
-      - name: Checkout
+      - name: Checkout cumulative DeFi checkpoint code
         uses: actions/checkout@v4.2.2
       - name: Prepare per-seed Git case checkpoint branch
         if: inputs.aggregate_run_id != ''
