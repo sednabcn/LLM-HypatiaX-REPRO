@@ -107,9 +107,12 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
         if current.get("family_manifest_sha256") != expected_hash:
             raise ValueError(f"{current_path}: family manifest hash mismatch")
         _validate_payload(current, expected_current, seed, split, "new family payload", aggregate)
-        current_config = _config_signatures(current.get("records", []))
-        if len(current_config) != 1:
-            raise ValueError(f"seed {seed}: model configuration differs within family {family}")
+        current_config = json.dumps(current.get("run_config", {}), sort_keys=True)
+        if not current.get("run_config"):
+            raise ValueError(f"{current_path}: missing run_config provenance")
+        record_configs = _config_signatures(current.get("records", []))
+        if record_configs and record_configs != {current_config}:
+            raise ValueError(f"seed {seed}: record configuration differs from family run_config")
 
         destination = checkpoint_root / f"seed{seed}" / FILENAME.format(split=split, seed=seed)
         previous = _read(destination) if destination.is_file() else None
@@ -145,11 +148,10 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
             environment = previous.get("environment", {})
             if json.dumps(environment, sort_keys=True) != json.dumps(current.get("environment", {}), sort_keys=True):
                 raise ValueError(f"seed {seed}: environment provenance changed between families")
-            previous_config = _config_signatures([
-                row for row in previous.get("records", [])
-                if str(row.get("equation_id")) in set(expected_prior)
-            ])
-            if previous_config and current_config and previous_config != current_config:
+            previous_config = json.dumps(previous.get("run_config", {}), sort_keys=True)
+            if not previous.get("run_config"):
+                raise ValueError(f"seed {seed}: previous checkpoint is missing run_config provenance")
+            if previous_config != current_config:
                 raise ValueError(f"seed {seed}: model configuration changed between families")
             retained = set(expected_prior)
             base_records = [
@@ -204,11 +206,12 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
     cross_seed_errors, _ = aggregate.validate(cumulative_payloads, expected_cumulative)
     if cross_seed_errors:
         raise ValueError("cross-seed cumulative validation failed: " + "; ".join(cross_seed_errors[:20]))
-    config_signatures = _config_signatures([
-        row for payload in cumulative_payloads for row in payload.get("records", [])
-    ])
-    if len(config_signatures) != 1:
-        raise ValueError("model configuration differs across seed workers or family stages")
+    config_signatures = {
+        json.dumps(payload.get("run_config", {}), sort_keys=True)
+        for payload in cumulative_payloads
+    }
+    if len(config_signatures) != 1 or "[]" in config_signatures or "{}" in config_signatures:
+        raise ValueError("run_config differs across seed workers or is missing")
     if any(payload.get("defi_stats_run_id") != run_id for payload in cumulative_payloads):
         raise ValueError("run_id differs across cumulative seed checkpoints")
     if any(payload.get("families_completed") != cumulative_families for payload in cumulative_payloads):
