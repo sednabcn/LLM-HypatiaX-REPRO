@@ -7365,7 +7365,7 @@ jobs:
           python-version: "3.12"
       - name: Install analysis dependencies
         run: |
-          python -m pip install numpy scipy scikit-learn python-dotenv
+          python -m pip install numpy scipy scikit-learn python-dotenv pandas==2.2.3
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Download all five seed artifacts
         uses: actions/download-artifact@v4
