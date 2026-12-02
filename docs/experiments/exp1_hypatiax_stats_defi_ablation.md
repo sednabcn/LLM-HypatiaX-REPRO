@@ -171,5 +171,11 @@ restarts the campaign; rerunning B, C, or D preserves predecessor families and
 invalidates the selected family and all later families. Rerunning an upstream
 family also removes stale final aggregate outputs until D succeeds again.
 
+A family is committed only after all five seed workers finish and the cumulative
+validator passes. If a worker times out before producing its family JSON, that
+family is not committed; rerun that family while the earlier completed-family
+checkpoint remains safe. This implementation checkpoints between families, not
+after every individual case inside a family.
+
 The original all-74 mode remains available by leaving the fifth
 `defi_stats_config` field empty and leaving `aggregate_run_id` empty.
