@@ -7164,19 +7164,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4.2.2
-      - name: Checkout cumulative DeFi checkpoint code
+      - name: Prepare per-seed Git case checkpoint branch
         if: inputs.aggregate_run_id != ''
         env:
-          RUN_ID: "${{ inputs.aggregate_run_id }}"
-          CONFIG: "${{ inputs.defi_stats_config }}"
-          EXPERIMENT: "${{ inputs.experiment }}"
+          RUN_ID: "${ inputs.aggregate_run_id }}"
+          CONFIG: "${ inputs.defi_stats_config }}"
+          EXPERIMENT: "${ inputs.experiment }}"
+          SEED: "${ matrix.seed }}"
+          FORCE_RERUN: "${ inputs.force_rerun }}"
         run: |
           set -euo pipefail
           IFS=':' read -r _ _ _ _ FAMILY <<< "${CONFIG}"
           FAMILY="${FAMILY:-all}"
-          if [[ "${FAMILY}" == "A" ]]; then exit 0; fi
-          if [[ "${FAMILY}" != "B" && "${FAMILY}" != "C" && "${FAMILY}" != "D" ]]; then
-            echo "::error::aggregate_run_id is reserved here for DeFi family B, C, or D; append the family to defi_stats_config."
+          if [[ "${FAMILY}" != "A" && "${FAMILY}" != "B" && "${FAMILY}" != "C" && "${FAMILY}" != "D" ]]; then
+            echo "::error::Git case checkpoints require family A, B, C, or D."
             exit 1
           fi
           if [[ ! "${RUN_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$ ]]; then
@@ -7184,9 +7185,22 @@ jobs:
             exit 1
           fi
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
-          BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
-          git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
-          git checkout --detach "refs/remotes/origin/${BRANCH}"
+          BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}-seed-${SEED}"
+          if [[ "${FAMILY}" == "A" ]]; then
+            if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null 2>&1; then
+              if [[ "${FORCE_RERUN}" != "true" ]]; then
+                echo "::error::Seed checkpoint branch already exists. Use force_rerun=true to restart family A."
+                exit 1
+              fi
+              git fetch origin "${BRANCH}"
+              git checkout -B "${BRANCH}" "${GITHUB_SHA}"
+            else
+              git checkout -b "${BRANCH}" "${GITHUB_SHA}"
+            fi
+          else
+            git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
+            git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
+          fi
       - name: Set up Python
         uses: actions/setup-python@v5.3.0
         with:
