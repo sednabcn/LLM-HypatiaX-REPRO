@@ -7159,7 +7159,7 @@ jobs:
           EXPERIMENT: ${{ inputs.experiment }}
           CONFIG_IN: ${{ inputs.defi_stats_config || 'Value at Risk at 95%:100:20:300' }}
           FORCE_RERUN: ${{ inputs.force_rerun }}
-          GITHUB_RUN_ID: ${{ github.run_id }}
+          SOURCE_RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
@@ -7172,7 +7172,7 @@ jobs:
             echo "::error::Leave the optional family field blank; the automatic campaign controls A-D."
             exit 1
           fi
-          RUN_ID="defi74-auto-${SPLIT}-${GITHUB_RUN_ID}"
+          RUN_ID="defi74-auto-${SPLIT}-${SOURCE_RUN_ID}"
           CONFIG="${CASE}:${NITERATIONS}:${POPULATIONS}:${TIMEOUT}:A"
           echo "::notice::Starting DeFi family A with campaign ${RUN_ID}; families B-D will be chained after successful checkpoints."
           gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \\
