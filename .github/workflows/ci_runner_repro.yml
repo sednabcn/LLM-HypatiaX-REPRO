@@ -7188,12 +7188,12 @@ jobs:
           BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}-seed-${SEED}"
           if [[ "${FAMILY}" == "A" ]]; then
             if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null 2>&1; then
-              if [[ "${FORCE_RERUN}" != "true" ]]; then
-                echo "::error::Seed checkpoint branch already exists. Use force_rerun=true to restart family A."
-                exit 1
+              if [[ "${FORCE_RERUN}" == "true" ]]; then
+                git checkout -B "${BRANCH}" "${GITHUB_SHA}"
+              else
+                git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
+                git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
               fi
-              git fetch origin "${BRANCH}"
-              git checkout -B "${BRANCH}" "${GITHUB_SHA}"
             else
               git checkout -b "${BRANCH}" "${GITHUB_SHA}"
             fi
