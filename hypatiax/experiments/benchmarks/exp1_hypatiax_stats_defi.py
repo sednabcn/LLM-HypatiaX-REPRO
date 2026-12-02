@@ -95,6 +95,75 @@ def _safe_json(value):
     return value
 
 
+
+def _case_checkpoint_path(checkpoint_dir: Path, case_name: str) -> Path:
+    digest = hashlib.sha256(str(case_name).encode("utf-8")).hexdigest()[:20]
+    return checkpoint_dir / f"{digest}.json"
+
+
+def _persist_case_checkpoint(checkpoint_dir: Path, case_name: str, seed: int,
+                             split: str, family: str, family_hash: str, rows):
+    """Atomically persist one completed case and push it to this seed's Git branch."""
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "schema_version": 1, "case_name": str(case_name), "seed": int(seed),
+        "split": str(split), "family": str(family),
+        "family_manifest_sha256": str(family_hash), "records": _safe_json(rows),
+    }
+    path = _case_checkpoint_path(checkpoint_dir, case_name)
+    temporary = path.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    temporary.replace(path)
+    if os.getenv("DEFI_STATS_GIT_CHECKPOINT", "0") != "1":
+        return
+    import subprocess
+    branch = os.environ.get("DEFI_STATS_CHECKPOINT_BRANCH", "")
+    if not branch:
+        raise RuntimeError("DEFI_STATS_CHECKPOINT_BRANCH is required for Git case checkpointing")
+    subprocess.run(["git", "add", str(path)], check=True)
+    staged = subprocess.run(["git", "diff", "--cached", "--quiet"])
+    if staged.returncode == 0:
+        return
+    subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
+    subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
+    subprocess.run(["git", "commit", "-m", f"checkpoint DeFi case {case_name} seed {seed}"], check=True)
+    # Each seed has its own branch, so pushes are not contending across workers.
+    for attempt in range(4):
+        result = subprocess.run(
+            ["git", "push", "origin", f"HEAD:refs/heads/{branch}"],
+            text=True, capture_output=True,
+        )
+        if result.returncode == 0:
+            return
+        if attempt == 3:
+            raise RuntimeError(f"failed to push case checkpoint after retries: {result.stderr[-2000:]}")
+        subprocess.run(["git", "fetch", "origin", branch], check=True)
+        subprocess.run(["git", "rebase", f"origin/{branch}"], check=True)
+
+
+def _load_case_checkpoint(checkpoint_dir: Path, case_name: str, seed: int,
+                          split: str, family: str, family_hash: str):
+    path = _case_checkpoint_path(checkpoint_dir, case_name)
+    if not path.is_file():
+        return None
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    expected = {
+        "case_name": str(case_name), "seed": int(seed), "split": str(split),
+        "family": str(family), "family_manifest_sha256": str(family_hash),
+    }
+    for key, value in expected.items():
+        if payload.get(key) != value:
+            raise ValueError(f"case checkpoint {path} has mismatched {key}")
+    rows = payload.get("records")
+    if not isinstance(rows, list) or len(rows) != len(ARMS):
+        raise ValueError(f"case checkpoint {path} must contain exactly {len(ARMS)} arm records")
+    keys = {(str(row.get("equation_id")), str(row.get("arm"))) for row in rows}
+    wanted = {(str(case_name), arm) for arm in ARMS}
+    if keys != wanted:
+        raise ValueError(f"case checkpoint {path} has missing or duplicate arm records")
+    return rows
+
+
 def _split_indices(X: np.ndarray, test_size: float, seed: int):
     """Exact pca_split_utils contract plus the row indices needed for audit."""
     X = np.asarray(X, dtype=float)
@@ -348,7 +417,18 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
     split_name = f"pca_{split}_pc1"
     output_dir.mkdir(parents=True, exist_ok=True)
     records = []
+    checkpoint_dir_value = os.getenv("DEFI_STATS_CASE_CHECKPOINT_DIR", "")
+    checkpoint_dir = Path(checkpoint_dir_value) if checkpoint_dir_value else None
     for position, tc in enumerate(cases, 1):
+        if checkpoint_dir is not None:
+            cached = _load_case_checkpoint(
+                checkpoint_dir, tc["name"], seed, split, family, family_hash
+            )
+            if cached is not None:
+                records.extend(cached)
+                print(f"[{position}/{len(cases)}] {tc['name']} restored from Git case checkpoint", flush=True)
+                continue
+        case_record_start = len(records)
         # Keep per-case random seeds identical to an uninterrupted 74-case run.
         ordinal = canonical_ordinals[str(tc["name"])]
         case_start = time.perf_counter()
@@ -431,6 +511,12 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                     "equation_specific_candidate_shortcut": False,
                     "elapsed_seconds": float(time.perf_counter()-case_start),
                 })
+        if checkpoint_dir is not None:
+            _persist_case_checkpoint(
+                checkpoint_dir, tc["name"], seed, split, family, family_hash,
+                records[case_record_start:],
+            )
+            print(f"[checkpoint] {tc['name']} persisted to Git", flush=True)
     import importlib.metadata
     import platform
     import pysr
