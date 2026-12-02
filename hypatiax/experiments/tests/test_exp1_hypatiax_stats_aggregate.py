@@ -61,3 +61,70 @@ def test_cluster_inference_is_deterministic_and_uses_equation_families():
     assert a == b
     assert a["n_equation_families"] == 3
     assert a["n_pairs"] == 9
+
+
+
+def test_family_merger_builds_cumulative_a_then_b_checkpoint(tmp_path, monkeypatch):
+    from scripts.ci import merge_exp1_hypatiax_stats_defi_families as merger
+    from hypatiax.experiments.benchmarks.defi_stats_families import (
+        FAMILIES, cases_for_family, manifest_sha256,
+    )
+
+    cases = [{"name": f"case-{index}"} for index in range(4)]
+    monkeypatch.setattr(merger, "_catalogue", lambda: cases)
+    family_results = tmp_path / "family-results"
+    checkpoint = tmp_path / "checkpoint"
+    split = "4060"
+    run_id = "test-cumulative-001"
+    digest = manifest_sha256(cases)
+
+    def make_payload(family, seed):
+        names = [item["name"] for item in cases_for_family(cases, family)]
+        records = []
+        for equation in names:
+            for arm in MODULE.ARMS:
+                row = _row(equation, arm, seed=seed)
+                row["model_config"] = {
+                    "niterations": 100, "populations": 20, "pysr_timeout_seconds": 300,
+                    "llm_model": "test", "llm_temperature": 0.25,
+                    "hypatia_max_retries": 2, "llm_n_candidates": 3,
+                    "equation_specific_candidate_shortcut": False,
+                }
+                records.append(row)
+        return {
+            "schema_version": 1,
+            "experiment_id": f"exp1_hypatiax_stats_{split}_seeds",
+            "split_protocol": f"pca_{split}_pc1",
+            "seed": seed,
+            "expected_seeds": list(MODULE.SEEDS),
+            "arms": list(MODULE.ARMS),
+            "family": family,
+            "family_manifest_sha256": digest,
+            "run_config": {
+                "niterations": 100, "populations": 20, "pysr_timeout_seconds": 300,
+                "llm_model": "test", "llm_temperature": 0.25,
+                "hypatia_max_retries": 2, "llm_n_candidates": 3,
+                "equation_specific_candidate_shortcut": False,
+            },
+            "environment": {"python": "3.12", "llm_model": "test"},
+            "records": records,
+            "equation_count": len(names),
+            "record_count": len(records),
+        }
+
+    for family in ("A", "B"):
+        for seed in MODULE.SEEDS:
+            out = family_results / f"seed{seed}" / f"exp1_hypatiax_stats_{split}_seed{seed}.json"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(__import__("json").dumps(make_payload(family, seed)))
+        manifest = merger.merge_family(
+            family_results, checkpoint, family, split, run_id, force_rerun=False
+        )
+        assert manifest["families_completed"] == list(FAMILIES[: FAMILIES.index(family) + 1])
+
+    saved = __import__("json").loads(
+        (checkpoint / "seed42" / f"exp1_hypatiax_stats_{split}_seed42.json").read_text()
+    )
+    assert saved["families_completed"] == ["A", "B"]
+    assert saved["equation_count"] == 2
+    assert saved["record_count"] == 2 * len(MODULE.ARMS)

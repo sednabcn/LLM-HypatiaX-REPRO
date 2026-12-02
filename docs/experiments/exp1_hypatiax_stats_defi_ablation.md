@@ -133,3 +133,54 @@ Do not launch the full benchmark merely because the workflow dispatch IDs exist.
 5. Run the full five-seed 40/60 and 80/20 experiments only after those gates pass.
 
 The runner is implemented in `hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py`. It uses the canonical 74-case DeFi catalogue and protocol matcher, creates a single raw-feature PC1 split per equation/seed, then shares the same fit/validation/test row IDs and hashes across PySR-only, Hypatia, and Hypatia-no-LLM. A common validation rule chooses the discovered expression only when its validation R² is at least the training-mean fallback; outer test labels are used only for final scoring. The exact-formula shortcut is not imported or invoked. The strict five-seed validator and equation-family clustered bootstrap/sign-flip analysis are in `scripts/ci/aggregate_exp1_hypatiax_stats_defi.py`. Both experiment IDs, five-seed workers, smoke/full mode, and the aggregate job are integrated into `.github/workflows/ci_runner_repro.yml`; there is no separate workflow file. To stay within GitHub's 25-input `workflow_dispatch` limit, DeFi settings are passed through the single `defi_stats_config` input: `smoke:Value at Risk at 95%:100:20:300` for smoke or `full:::100:20:300` for the 74-case run (fields are mode, case, PySR iterations, populations, timeout seconds). Implementation and CI checks do not substitute for running and inspecting the smoke experiment before launching full runs.
+
+
+## Four-family resumable full runs
+
+The full 74-case run can be dispatched as four sequential families (A, B, C, D).
+The canonical case registry is interleaved round-robin across the four families,
+so the family sizes are 19, 19, 18, and 18 cases while preserving the original
+registry order within each family. The runner retains each case's canonical
+74-case ordinal when deriving its arm seed; family execution therefore does
+not change the per-case seed schedule.
+
+For each family dispatch:
+
+- Select the existing DeFi experiment ID for the desired split:
+  `exp1_hypatiax_stats_4060_seeds` or `exp1_hypatiax_stats_8020_seeds`.
+- Set `defi_stats_full_run=true`.
+- Append the family as the fifth `defi_stats_config` field:
+  `Value at Risk at 95%:100:20:300:A`, then `...:B`, `...:C`, and `...:D`.
+- Use the same safe `aggregate_run_id` for all four dispatches, for example
+  `defi74-4060-001`. This identifier is the campaign key, not an Actions run
+  number. The split is added to the checkpoint branch name automatically.
+- Run A, wait for its five seed workers and checkpoint commit to succeed, then
+  dispatch B, C, and D in order. Each stage rejects a missing predecessor.
+- Family D validates the cumulative 74-case, five-seed, three-arm payloads and
+  produces the normal statistical aggregate on the checkpoint branch.
+
+Checkpoint JSON is committed under
+`defi_stats_checkpoints/<run-id>/<split>/` on
+`benchmark/defi-stats/<run-id>-<split>`. B, C, and D load the preceding
+cumulative JSON from that branch; no artifact is required as the persistence
+mechanism. Per-family worker artifacts remain available for run-local
+diagnostics.
+
+For a rerun, set `force_rerun=true` for the selected family. Rerunning A
+restarts the campaign; rerunning B, C, or D preserves predecessor families and
+invalidates the selected family and all later families. Rerunning an upstream
+family also removes stale final aggregate outputs until D succeeds again.
+
+Each seed worker now pushes a separate, uniquely named case JSON checkpoint to its
+own campaign/seed Git branch immediately after each case reaches a terminal
+result (including explicit failed-arm records). On restart, the runner validates
+and restores completed cases and continues with the first missing case. This
+means a six-hour worker timeout no longer discards the cases completed earlier
+in that family. Once all five workers finish, the aggregate job validates and
+commits the cumulative per-seed JSON to the shared campaign checkpoint branch.
+The per-seed branches avoid concurrent push races between workers. A forced
+rerun removes the selected family and downstream case checkpoints for that
+seed while preserving predecessor families.
+
+The original all-74 mode remains available by leaving the fifth
+`defi_stats_config` field empty and leaving `aggregate_run_id` empty.
