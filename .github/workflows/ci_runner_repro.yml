@@ -1,6 +1,6 @@
 
 name: "HypatiaX - runner (repro)"
-run-name: "HypatiaX - runner (repro) · ${{ inputs.experiment }}${{ inputs.experiment == 'exp1_ablation' && format(' · seed={0}', inputs.seeds || '42') || '' }}"
+run-name: "HypatiaX - runner (repro) · ${{ inputs.experiment }}${{ inputs.experiment == 'exp1_ablation' && format(' · seed={0}', inputs.seeds || '42') || '' }}${{ inputs.aggregate_run_id != '' && format(' · campaign={0}', inputs.aggregate_run_id) || '' }}"
 
 on:
   workflow_dispatch:
@@ -60,7 +60,7 @@ on:
         default: ""
 
       aggregate_run_id:
-        description: "Aggregate-only recovery run ID for supported recovery workflows. For DeFi A-D campaigns, use this as the shared safe campaign ID (e.g. defi74-4060-001); it is not a GitHub workflow run number."
+        description: "Optional recovery/campaign ID. Leave blank for automatic DeFi A-D campaigns; the workflow generates one shared safe ID and reuses it across all four families."
         required: false
         default: ""
 
@@ -142,7 +142,7 @@ on:
         default: false
 
       defi_stats_config:
-        description: "DeFi tuning and optional family: case:iterations:populations:timeout[:family]. Example full run: 'Value at Risk at 95%:100:20:300'; family A-D: append ':A', ':B', ':C', or ':D'. Omit family for the original all-74 run."
+        description: "Optional DeFi tuning: case:iterations:populations:timeout[:family]. Omit [:family] for the automatic A-D campaign; use A, B, C, or D to select one family manually. Append ':all' only to request the legacy monolithic all-74 run."
         required: false
         default: "Value at Risk at 95%:100:20:300"
 
@@ -7143,10 +7143,49 @@ jobs:
       - name: Run DeFi contract regression tests
         run: python -m pytest -q hypatiax/experiments/tests/test_exp1_hypatiax_stats_defi.py hypatiax/experiments/tests/test_exp1_hypatiax_stats_aggregate.py
 
+  # A blank campaign ID on a full DeFi run starts the automatic A-D chain.
+  # Family A starts here; each successful family aggregate dispatches the next family.
+  defi_stats_auto_family_start:
+    name: "Start automatic DeFi A-D campaign"
+    if: inputs.defi_stats_full_run && inputs.aggregate_run_id == '' && !endsWith(inputs.defi_stats_config, ':all') && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Generate campaign ID and dispatch family A
+        env:
+          GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref_name }}
+          EXPERIMENT: ${{ inputs.experiment }}
+          CONFIG_IN: ${{ inputs.defi_stats_config || 'Value at Risk at 95%:100:20:300' }}
+          FORCE_RERUN: ${{ inputs.force_rerun }}
+          SOURCE_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          IFS=':' read -r CASE NITERATIONS POPULATIONS TIMEOUT FAMILY <<< "${CONFIG_IN}"
+          CASE="${CASE:-Value at Risk at 95%}"
+          NITERATIONS="${NITERATIONS:-100}"
+          POPULATIONS="${POPULATIONS:-20}"
+          TIMEOUT="${TIMEOUT:-300}"
+          if [[ -n "${FAMILY:-}" ]]; then
+            echo "::error::Leave the optional family field blank; the automatic campaign controls A-D."
+            exit 1
+          fi
+          RUN_ID="defi74-auto-${SPLIT}-${SOURCE_RUN_ID}"
+          CONFIG="${CASE}:${NITERATIONS}:${POPULATIONS}:${TIMEOUT}:A"
+          echo "::notice::Starting DeFi family A with campaign ${RUN_ID}; families B-D will be chained after successful checkpoints."
+          gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \
+            -f experiment="${EXPERIMENT}" \
+            -f aggregate_run_id="${RUN_ID}" \
+            -f defi_stats_full_run=true \
+            -f defi_stats_config="${CONFIG}" \
+            -f force_rerun="${FORCE_RERUN}"
+
   defi_stats_worker:
     name: "DeFi matched ablation worker"
     needs: [defi_stats_contract_tests]
-    if: inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds'
+    if: (inputs.aggregate_run_id != '' || !inputs.defi_stats_full_run || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds')
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
@@ -7314,7 +7353,7 @@ jobs:
   defi_stats_aggregate:
     name: "Validate and analyze five-seed DeFi ablation"
     needs: [defi_stats_worker]
-    if: inputs.defi_stats_full_run && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds')
+    if: inputs.defi_stats_full_run && (inputs.aggregate_run_id != '' || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -7421,3 +7460,31 @@ jobs:
           path: "defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/${{ inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020' }}"
           if-no-files-found: error
           retention-days: 90
+      - name: Dispatch next family in automatic A-D campaign
+        if: success() && startsWith(inputs.aggregate_run_id, 'defi74-auto-')
+        env:
+          GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref_name }}
+          EXPERIMENT: ${{ inputs.experiment }}
+          RUN_ID: ${{ inputs.aggregate_run_id }}
+          CONFIG_IN: ${{ inputs.defi_stats_config }}
+          FORCE_RERUN: ${{ inputs.force_rerun }}
+        run: |
+          set -euo pipefail
+          IFS=':' read -r CASE NITERATIONS POPULATIONS TIMEOUT FAMILY <<< "${CONFIG_IN}"
+          case "${FAMILY}" in
+            A) NEXT_FAMILY=B ;;
+            B) NEXT_FAMILY=C ;;
+            C) NEXT_FAMILY=D ;;
+            D) echo "::notice::Family D completed; automatic DeFi campaign ${RUN_ID} is finished."; exit 0 ;;
+            *) echo "::error::Unexpected family '${FAMILY}' in automatic campaign."; exit 1 ;;
+          esac
+          NEXT_CONFIG="${CASE}:${NITERATIONS}:${POPULATIONS}:${TIMEOUT}:${NEXT_FAMILY}"
+          echo "::notice::Dispatching DeFi family ${NEXT_FAMILY} with shared campaign ${RUN_ID}."
+          gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \
+            -f experiment="${EXPERIMENT}" \
+            -f aggregate_run_id="${RUN_ID}" \
+            -f defi_stats_full_run=true \
+            -f defi_stats_config="${NEXT_CONFIG}" \
+            -f force_rerun="${FORCE_RERUN}"
