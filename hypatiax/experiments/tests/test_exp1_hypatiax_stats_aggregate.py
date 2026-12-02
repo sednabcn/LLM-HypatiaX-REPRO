@@ -95,6 +95,12 @@ def test_family_merger_builds_cumulative_a_then_b_checkpoint(tmp_path, monkeypat
             "arms": list(MODULE.ARMS),
             "family": family,
             "family_manifest_sha256": digest,
+            "run_config": {
+                "niterations": 100, "populations": 20, "pysr_timeout_seconds": 300,
+                "llm_model": "test", "llm_temperature": 0.25,
+                "hypatia_max_retries": 2, "llm_n_candidates": 3,
+                "equation_specific_candidate_shortcut": False,
+            },
             "environment": {"python": "3.12", "llm_model": "test"},
             "records": records,
             "equation_count": len(names),
