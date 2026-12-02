@@ -113,3 +113,26 @@ def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
     assert any(step.get("name") == "Checkout cumulative DeFi checkpoint code" for step in worker["steps"])
     aggregate = workflow["jobs"]["defi_stats_aggregate"]
     assert any(step.get("name") == "Validate and commit cumulative family checkpoint" for step in aggregate["steps"])
+
+
+def test_case_checkpoints_round_trip_and_reject_wrong_family(tmp_path, monkeypatch):
+    monkeypatch.setenv("DEFI_STATS_GIT_CHECKPOINT", "0")
+    rows = [
+        {"equation_id": "case-1", "arm": arm, "seed": 42}
+        for arm in MODULE.ARMS
+    ]
+    MODULE._persist_case_checkpoint(
+        tmp_path, "case-1", 42, "4060", "A", "manifest-sha", rows
+    )
+    restored = MODULE._load_case_checkpoint(
+        tmp_path, "case-1", 42, "4060", "A", "manifest-sha"
+    )
+    assert restored == rows
+    try:
+        MODULE._load_case_checkpoint(
+            tmp_path, "case-1", 42, "4060", "B", "manifest-sha"
+        )
+    except ValueError as exc:
+        assert "family" in str(exc)
+    else:
+        raise AssertionError("checkpoint family mismatch was accepted")
