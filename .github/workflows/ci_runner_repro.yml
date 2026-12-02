@@ -142,7 +142,7 @@ on:
         default: false
 
       defi_stats_config:
-        description: "Optional DeFi tuning: case:iterations:populations:timeout. Leave the fifth family field off for the automatic A-D campaign. Append ':all' only to request the legacy monolithic all-74 run."
+        description: "Optional DeFi tuning: case:iterations:populations:timeout[:family]. Omit [:family] for the automatic A-D campaign; use A, B, C, or D to select one family manually. Append ':all' only to request the legacy monolithic all-74 run."
         required: false
         default: "Value at Risk at 95%:100:20:300"
 
