@@ -7206,11 +7206,11 @@ jobs:
       - name: Prepare per-seed Git case checkpoint branch
         if: inputs.aggregate_run_id != ''
         env:
-          RUN_ID: "${ inputs.aggregate_run_id }}"
-          CONFIG: "${ inputs.defi_stats_config }}"
-          EXPERIMENT: "${ inputs.experiment }}"
-          SEED: "${ matrix.seed }}"
-          FORCE_RERUN: "${ inputs.force_rerun }}"
+          RUN_ID: "${{ inputs.aggregate_run_id }}"
+          CONFIG: "${{ inputs.defi_stats_config }}"
+          EXPERIMENT: "${{ inputs.experiment }}"
+          SEED: "${{ matrix.seed }}"
+          FORCE_RERUN: "${{ inputs.force_rerun }}"
         run: |
           set -euo pipefail
           IFS=':' read -r _ _ _ _ FAMILY <<< "${CONFIG}"
@@ -7300,7 +7300,7 @@ jobs:
           DEFI_STATS_CONFIG: "${{ inputs.defi_stats_config || 'Value at Risk at 95%:100:20:300' }}"
           DEFI_STATS_RUN_ID: "${{ inputs.aggregate_run_id || '' }}"
           DEFI_STATS_FORCE_RERUN: "${{ inputs.force_rerun }}"
-          DEFI_STATS_CASE_CHECKPOINT_DIR: "${ inputs.aggregate_run_id != '' && format('defi_stats_case_checkpoints/{0}/{1}/seed{2}', inputs.aggregate_run_id, inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020', matrix.seed) || '' }}"
+          DEFI_STATS_CASE_CHECKPOINT_DIR: "${{ inputs.aggregate_run_id != '' && format('defi_stats_case_checkpoints/{0}/{1}/seed{2}', inputs.aggregate_run_id, inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020', matrix.seed) || '' }}"
           DEFI_STATS_GIT_CHECKPOINT: "${{ inputs.aggregate_run_id != '' && '1' || '0' }}"
           DEFI_STATS_CHECKPOINT_BRANCH: "benchmark/defi-stats/${{ inputs.aggregate_run_id }}-${{ inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020' }}-seed-${{ matrix.seed }}"
         run: |
