@@ -7424,35 +7424,37 @@ jobs:
         run: |
           set -euo pipefail
           FAMILY="${CONFIG##*:}"
-          [[ "${FAMILY}" == "A" || "${FAMILY}" == "B" ]] || { echo "::error::Archived artifact recovery supports Family A or B only; config must end in :A or :B."; exit 1; }
+          [[ "${FAMILY}" == "A" || "${FAMILY}" == "B" || "${FAMILY}" == "C" ]] || { echo "::error::Archived artifact recovery supports Family A, B, or C only; config must end in :A, :B, or :C."; exit 1; }
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" ]]; then
             SPLIT="8020"
-            if [[ "${FAMILY}" == "A" ]]; then
-              EXPECTED_CAMPAIGN="defi74-auto-8020-46926042467"
-              EXPECTED_SOURCE_RUN="46926075873"
-            else
-              EXPECTED_CAMPAIGN="defi74-auto-8020-46926042467"
-              EXPECTED_SOURCE_RUN="47109179612"
-            fi
+            EXPECTED_CAMPAIGN="defi74-auto-8020-46926042467"
+            case "${FAMILY}" in
+              A) EXPECTED_SOURCE_RUN="46926075873" ;;
+              B) EXPECTED_SOURCE_RUN="47109179612" ;;
+              C) EXPECTED_SOURCE_RUN="" ;;
+            esac
           elif [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then
             SPLIT="4060"
-            if [[ "${FAMILY}" == "A" ]]; then
-              EXPECTED_CAMPAIGN="defi74-auto-4060-46923978994"
-              EXPECTED_SOURCE_RUN="46923992011"
-            else
-              EXPECTED_CAMPAIGN="defi74-auto-4060-46923978994"
-              EXPECTED_SOURCE_RUN="47108905654"
-            fi
+            EXPECTED_CAMPAIGN="defi74-auto-4060-46923978994"
+            case "${FAMILY}" in
+              A) EXPECTED_SOURCE_RUN="46923992011" ;;
+              B) EXPECTED_SOURCE_RUN="47108905654" ;;
+              C) EXPECTED_SOURCE_RUN="" ;;
+            esac
           else
             echo "::error::Aggregate-only recovery supports only the archived DeFi 40/60 and 80/20 campaigns."; exit 1
           fi
           [[ "${CAMPAIGN_ID}" == "${EXPECTED_CAMPAIGN}" ]] || { echo "::error::Unexpected campaign ID for ${EXPERIMENT}."; exit 1; }
-          jq -e --arg source "${EXPECTED_SOURCE_RUN}" '
-            .source_run_id == $source and
+          jq -e --arg expected "${EXPECTED_SOURCE_RUN}" --arg family "${FAMILY}" '
+            (.source_run_id | tostring | test("^[0-9]+$")) and
+            (($expected == "") or (.source_run_id == $expected)) and
             .success_seeds == "42,99,123,777,2024" and
             .retry_seeds == [] and
             .aggregate_only == true
-          ' <<< "${EXPERIMENTS_JSON}" >/dev/null || { echo "::error::Recovery metadata must reference source run ${EXPECTED_SOURCE_RUN} and all five existing seed artifacts, with no retries."; exit 1; }
+          ' <<< "${EXPERIMENTS_JSON}" >/dev/null || { echo "::error::Recovery metadata must reference a numeric source run (pinned for A/B), all five existing seed artifacts, and no retries."; exit 1; }
+          if [[ "${FAMILY}" == "C" ]]; then
+            echo "::notice::Family C source run is supplied explicitly; the merge step will verify its payload metadata and require the committed A+B checkpoint."
+          fi
       - name: Set up Python
         uses: actions/setup-python@v5.3.0
         with:
