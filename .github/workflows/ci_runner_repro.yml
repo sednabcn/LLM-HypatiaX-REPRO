@@ -7136,23 +7136,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4.2.2
-      - name: Validate aggregate-only recovery request
-        if: inputs.defi_stats_aggregate_only
-        env:
-          EXPERIMENT: ${{ inputs.experiment }}
-          CAMPAIGN_ID: ${{ inputs.aggregate_run_id }}
-          CONFIG: ${{ inputs.defi_stats_config }}
-          EXPERIMENTS_JSON: ${{ inputs.experiments }}
-        run: |
-          set -euo pipefail
-          [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" ]] || { echo "::error::This recovery dispatch is scoped to the archived 80/20 campaign."; exit 1; }
-          [[ "${CAMPAIGN_ID}" == "defi74-auto-8020-46926042467" ]] || { echo "::error::Unexpected campaign ID."; exit 1; }
-          [[ "${CONFIG}" == *":A" ]] || { echo "::error::Archived artifacts contain Family A; config must end in :A."; exit 1; }
-          jq -e '
-            .source_run_id == "46926075873" and
-            .success_seeds == "42,99,123,777,2024" and
-            .retry_seeds == []
-          ' <<< "${EXPERIMENTS_JSON}" >/dev/null || { echo "::error::Recovery metadata must reference source run 46926075873 and all five existing seed artifacts, with no retries."; exit 1; }
       - name: Set up Python
         uses: actions/setup-python@v5.3.0
         with:
@@ -7437,6 +7420,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4.2.2
+      - name: Validate aggregate-only recovery request
+        if: inputs.defi_stats_aggregate_only
+        env:
+          EXPERIMENT: ${{ inputs.experiment }}
+          CAMPAIGN_ID: ${{ inputs.aggregate_run_id }}
+          CONFIG: ${{ inputs.defi_stats_config }}
+          EXPERIMENTS_JSON: ${{ inputs.experiments }}
+        run: |
+          set -euo pipefail
+          [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" ]] || { echo "::error::This recovery dispatch is scoped to the archived 80/20 campaign."; exit 1; }
+          [[ "${CAMPAIGN_ID}" == "defi74-auto-8020-46926042467" ]] || { echo "::error::Unexpected campaign ID."; exit 1; }
+          [[ "${CONFIG}" == *":A" ]] || { echo "::error::Archived artifacts contain Family A; config must end in :A."; exit 1; }
+          jq -e '
+            .source_run_id == "46926075873" and
+            .success_seeds == "42,99,123,777,2024" and
+            .retry_seeds == []
+          ' <<< "${EXPERIMENTS_JSON}" >/dev/null || { echo "::error::Recovery metadata must reference source run 46926075873 and all five existing seed artifacts, with no retries."; exit 1; }
       - name: Set up Python
         uses: actions/setup-python@v5.3.0
         with:
