@@ -7429,7 +7429,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-99"
-          run-id: ${{ inputs.defi_stats_recovery_source_run_id }}
+          run-id: ${{ fromJSON(inputs.experiments || '{}').source_run_id }}
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
       - name: Download successful seed 123 artifact from source run
@@ -7437,7 +7437,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-123"
-          run-id: ${{ inputs.defi_stats_recovery_source_run_id }}
+          run-id: ${{ fromJSON(inputs.experiments || '{}').source_run_id }}
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
       - name: Download successful seed 777 artifact from source run
@@ -7445,7 +7445,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-777"
-          run-id: ${{ inputs.defi_stats_recovery_source_run_id }}
+          run-id: ${{ fromJSON(inputs.experiments || '{}').source_run_id }}
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
       - name: Download successful seed 2024 artifact from source run
@@ -7453,7 +7453,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-2024"
-          run-id: ${{ inputs.defi_stats_recovery_source_run_id }}
+          run-id: ${{ fromJSON(inputs.experiments || '{}').source_run_id }}
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
       - name: Download retried seed artifacts from this run
@@ -7464,7 +7464,7 @@ jobs:
           path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
           merge-multiple: true
       - name: Download all five seed artifacts
-        if: !startsWith(inputs.experiments, '{')
+        if: startsWith(inputs.experiments, '{') == false
         uses: actions/download-artifact@v4
         with:
           pattern: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id || 'all' }}-seed-*"
