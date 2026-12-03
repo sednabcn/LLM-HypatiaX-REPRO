@@ -84,6 +84,11 @@ def test_dedicated_defi_workers_follow_the_exp1_ablation_seed_runtime_contract()
     assert worker["env"]["PYSR_SEED"] == "${{ matrix.seed }}"
     assert worker["env"]["EXPERIMENT_SEED"] == "${{ matrix.seed }}"
     assert worker["env"]["HYPATIAX_ENGINE_SEED"] == "${{ matrix.seed }}"
+    install_step = next(step for step in worker["steps"] if step.get("name") == "Install Python dependencies")
+    assert 'python3 -m pip install "pandas==2.2.3"' in install_step["run"]
+    verify_step = next(step for step in worker["steps"] if step.get("name") == "Verify Python, JuliaCall and PySR")
+    assert "import pandas as pd" in verify_step["run"]
+    assert "pd.__version__" in verify_step["run"]
 
     run_all = (ROOT / "run_all.sh").read_text(encoding="utf-8")
     assert 'if [[ "${EXP1_ABLATION_SEED_IN_DIR:-0}" == "1" || -n "${ABLATION_SUBDIR:-}" ]]; then' in run_all
