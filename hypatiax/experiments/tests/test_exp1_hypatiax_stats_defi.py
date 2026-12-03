@@ -125,9 +125,16 @@ def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
     aggregate = workflow["jobs"]["defi_stats_aggregate"]
     assert "aggregate_only == true" in aggregate["if"]
     validation = next(step for step in aggregate["steps"] if step.get("name") == "Validate aggregate-only recovery request")
-    assert "46926075873" in validation["run"]
-    assert "defi74-auto-8020-46926042467" in validation["run"]
-    assert ".aggregate_only == true" in validation["run"]
+    validation_run = validation["run"]
+    assert "46926075873" in validation_run
+    assert "46923992011" in validation_run
+    assert "47109179612" in validation_run
+    assert "47108905654" in validation_run
+    assert "defi74-auto-8020-46926042467" in validation_run
+    assert "defi74-auto-4060-46923978994" in validation_run
+    assert 'FAMILY}" == "A"' in validation_run
+    assert 'FAMILY}" == "B"' in validation_run
+    assert ".aggregate_only == true" in validation_run
     retry_download = next(step for step in aggregate["steps"] if step.get("name") == "Download retried seed artifacts from this run")
     assert "retry_seeds[0] != null" in retry_download["if"]
     next_family = next(step for step in aggregate["steps"] if step.get("name") == "Dispatch next family in automatic A-D campaign")
