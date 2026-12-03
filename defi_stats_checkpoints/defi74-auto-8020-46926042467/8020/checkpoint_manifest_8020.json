@@ -4,7 +4,8 @@
   "defi_stats_run_id": "defi74-auto-8020-46926042467",
   "split_protocol": "pca_8020_pc1",
   "families_completed": [
-    "A"
+    "A",
+    "B"
   ],
   "family_case_names": {
     "A": [
@@ -27,9 +28,30 @@
       "Liquidation price for leveraged short",
       "Portfolio Expected Shortfall for correlated",
       "Uniswap V3 virtual"
+    ],
+    "B": [
+      "Value at Risk at 99%",
+      "Loan-to-Value",
+      "Short position unrealized PnL",
+      "Protocol reserve accumulation",
+      "LP fee earnings",
+      "Incremental VaR",
+      "Liquidation Price Short",
+      "Compounding Staking Returns",
+      "AMM output amount",
+      "Borrow APY from utilization",
+      "Options Delta",
+      "Expected Shortfall at 95%",
+      "Portfolio VaR for two correlated",
+      "Black-Scholes Call Price",
+      "Vega of option",
+      "Constant product formula (multivariate)",
+      "Maximum safe leverage",
+      "Call option intrinsic",
+      "Theta of option"
     ]
   },
-  "expected_case_count": 19,
+  "expected_case_count": 38,
   "expected_total_cases": 74,
   "expected_seeds": [
     42,
