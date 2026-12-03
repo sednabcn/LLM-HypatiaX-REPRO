@@ -7423,15 +7423,23 @@ jobs:
           EXPERIMENTS_JSON: ${{ inputs.experiments }}
         run: |
           set -euo pipefail
-          [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" ]] || { echo "::error::This recovery dispatch is scoped to the archived 80/20 campaign."; exit 1; }
-          [[ "${CAMPAIGN_ID}" == "defi74-auto-8020-46926042467" ]] || { echo "::error::Unexpected campaign ID."; exit 1; }
           [[ "${CONFIG}" == *":A" ]] || { echo "::error::Archived artifacts contain Family A; config must end in :A."; exit 1; }
-          jq -e '
-            .source_run_id == "46926075873" and
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" ]]; then
+            EXPECTED_CAMPAIGN="defi74-auto-8020-46926042467"
+            EXPECTED_SOURCE_RUN="46926075873"
+          elif [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then
+            EXPECTED_CAMPAIGN="defi74-auto-4060-46923978994"
+            EXPECTED_SOURCE_RUN="46923992011"
+          else
+            echo "::error::Aggregate-only recovery supports only the archived DeFi 40/60 and 80/20 campaigns."; exit 1
+          fi
+          [[ "${CAMPAIGN_ID}" == "${EXPECTED_CAMPAIGN}" ]] || { echo "::error::Unexpected campaign ID for ${EXPERIMENT}."; exit 1; }
+          jq -e --arg source "${EXPECTED_SOURCE_RUN}" '
+            .source_run_id == $source and
             .success_seeds == "42,99,123,777,2024" and
             .retry_seeds == [] and
             .aggregate_only == true
-          ' <<< "${EXPERIMENTS_JSON}" >/dev/null || { echo "::error::Recovery metadata must reference source run 46926075873 and all five existing seed artifacts, with no retries."; exit 1; }
+          ' <<< "${EXPERIMENTS_JSON}" >/dev/null || { echo "::error::Recovery metadata must reference source run ${EXPECTED_SOURCE_RUN} and all five existing seed artifacts, with no retries."; exit 1; }
       - name: Set up Python
         uses: actions/setup-python@v5.3.0
         with:
