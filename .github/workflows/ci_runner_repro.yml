@@ -141,6 +141,12 @@ on:
         type: boolean
         default: false
 
+      defi_stats_aggregate_only:
+        description: "Aggregate existing DeFi seed artifacts only. Requires aggregate_run_id, a family config, and experiments JSON with source_run_id and success_seeds. Does not run workers or dispatch later families."
+        required: false
+        type: boolean
+        default: false
+
       defi_stats_config:
         description: "Optional DeFi tuning: case:iterations:populations:timeout[:family]. Omit [:family] for the automatic A-D campaign; use A, B, C, or D to select one family manually. Append ':all' only to request the legacy monolithic all-74 run."
         required: false
@@ -7130,6 +7136,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4.2.2
+      - name: Validate aggregate-only recovery request
+        if: inputs.defi_stats_aggregate_only
+        env:
+          EXPERIMENT: ${{ inputs.experiment }}
+          CAMPAIGN_ID: ${{ inputs.aggregate_run_id }}
+          CONFIG: ${{ inputs.defi_stats_config }}
+          EXPERIMENTS_JSON: ${{ inputs.experiments }}
+        run: |
+          set -euo pipefail
+          [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" ]] || { echo "::error::This recovery dispatch is scoped to the archived 80/20 campaign."; exit 1; }
+          [[ "${CAMPAIGN_ID}" == "defi74-auto-8020-46926042467" ]] || { echo "::error::Unexpected campaign ID."; exit 1; }
+          [[ "${CONFIG}" == *":A" ]] || { echo "::error::Archived artifacts contain Family A; config must end in :A."; exit 1; }
+          jq -e '
+            .source_run_id == "46926075873" and
+            .success_seeds == "42,99,123,777,2024" and
+            .retry_seeds == []
+          ' <<< "${EXPERIMENTS_JSON}" >/dev/null || { echo "::error::Recovery metadata must reference source run 46926075873 and all five existing seed artifacts, with no retries."; exit 1; }
       - name: Set up Python
         uses: actions/setup-python@v5.3.0
         with:
@@ -7185,7 +7208,7 @@ jobs:
   defi_stats_worker:
     name: "DeFi matched ablation worker"
     needs: [defi_stats_contract_tests]
-    if: (inputs.aggregate_run_id != '' || !inputs.defi_stats_full_run || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds')
+    if: (inputs.aggregate_run_id != '' || !inputs.defi_stats_full_run || endsWith(inputs.defi_stats_config, ':all')) && !inputs.defi_stats_aggregate_only && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds')
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
@@ -7408,7 +7431,7 @@ jobs:
   defi_stats_aggregate:
     name: "Validate and analyze five-seed DeFi ablation"
     needs: [defi_stats_worker, defi_stats_worker_recovery_dispatch]
-    if: ${{ always() && inputs.defi_stats_full_run && (inputs.aggregate_run_id != '' || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds') && needs.defi_stats_worker.result == 'success' && (inputs.experiments == '' || startsWith(inputs.experiments, '{')) }}
+    if: ${{ always() && inputs.defi_stats_full_run && (inputs.aggregate_run_id != '' || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds') && (needs.defi_stats_worker.result == 'success' || inputs.defi_stats_aggregate_only) && (inputs.experiments == '' || startsWith(inputs.experiments, '{')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -7463,7 +7486,7 @@ jobs:
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
       - name: Download retried seed artifacts from this run
-        if: startsWith(inputs.experiments, '{')
+        if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).retry_seeds != '[]'
         uses: actions/download-artifact@v4
         with:
           pattern: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-*"
@@ -7564,7 +7587,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Dispatch next family in automatic A-D campaign
-        if: success() && startsWith(inputs.aggregate_run_id, 'defi74-auto-')
+        if: success() && startsWith(inputs.aggregate_run_id, 'defi74-auto-') && !inputs.defi_stats_aggregate_only
         env:
           GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
           REPO: ${{ github.repository }}
