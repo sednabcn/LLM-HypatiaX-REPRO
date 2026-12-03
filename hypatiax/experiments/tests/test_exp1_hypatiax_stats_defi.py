@@ -138,8 +138,13 @@ def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
     assert 'FAMILY}" == "A"' in validation_run
     assert 'FAMILY}" == "B"' in validation_run
     assert 'FAMILY}" == "C"' in validation_run
-    assert "Archived artifact recovery supports Family A, B, or C only" in validation_run
-    assert 'C) EXPECTED_SOURCE_RUN=""' in validation_run
+    assert "Archived artifact recovery supports Family A-D only" in validation_run
+    assert 'C|D) EXPECTED_SOURCE_RUN=""' in validation_run
+    source_verify = next(step for step in aggregate["steps"] if step.get("name") == "Verify archived DeFi source run and five seed artifacts")
+    assert "listWorkflowRunArtifacts" in source_verify["with"]["script"]
+    assert "listJobsForWorkflowRun" in source_verify["with"]["script"]
+    assert 'workerSeeds.get(seed) !== "success"' in source_verify["with"]["script"]
+    assert "[42, 99, 123, 777, 2024]" in source_verify["with"]["script"]
     assert 'test("^[0-9]+$")' in validation_run
     assert ".aggregate_only == true" in validation_run
     retry_download = next(step for step in aggregate["steps"] if step.get("name") == "Download retried seed artifacts from this run")

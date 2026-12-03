@@ -7424,14 +7424,14 @@ jobs:
         run: |
           set -euo pipefail
           FAMILY="${CONFIG##*:}"
-          [[ "${FAMILY}" == "A" || "${FAMILY}" == "B" || "${FAMILY}" == "C" ]] || { echo "::error::Archived artifact recovery supports Family A, B, or C only; config must end in :A, :B, or :C."; exit 1; }
+          [[ "${FAMILY}" == "A" || "${FAMILY}" == "B" || "${FAMILY}" == "C" || "${FAMILY}" == "D" ]] || { echo "::error::Archived artifact recovery supports Family A-D only; config must end in :A, :B, :C, or :D."; exit 1; }
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" ]]; then
             SPLIT="8020"
             EXPECTED_CAMPAIGN="defi74-auto-8020-46926042467"
             case "${FAMILY}" in
               A) EXPECTED_SOURCE_RUN="46926075873" ;;
               B) EXPECTED_SOURCE_RUN="47109179612" ;;
-              C) EXPECTED_SOURCE_RUN="" ;;
+              C|D) EXPECTED_SOURCE_RUN="" ;;
             esac
           elif [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then
             SPLIT="4060"
@@ -7439,7 +7439,7 @@ jobs:
             case "${FAMILY}" in
               A) EXPECTED_SOURCE_RUN="46923992011" ;;
               B) EXPECTED_SOURCE_RUN="47108905654" ;;
-              C) EXPECTED_SOURCE_RUN="" ;;
+              C|D) EXPECTED_SOURCE_RUN="" ;;
             esac
           else
             echo "::error::Aggregate-only recovery supports only the archived DeFi 40/60 and 80/20 campaigns."; exit 1
@@ -7452,9 +7452,40 @@ jobs:
             .retry_seeds == [] and
             .aggregate_only == true
           ' <<< "${EXPERIMENTS_JSON}" >/dev/null || { echo "::error::Recovery metadata must reference a numeric source run (pinned for A/B), all five existing seed artifacts, and no retries."; exit 1; }
-          if [[ "${FAMILY}" == "C" ]]; then
-            echo "::notice::Family C source run is supplied explicitly; the merge step will verify its payload metadata and require the committed A+B checkpoint."
+          if [[ "${FAMILY}" == "C" || "${FAMILY}" == "D" ]]; then
+            echo "::notice::Family ${FAMILY} source run is supplied explicitly; the merge step will verify exact case/arm coverage and require all predecessor checkpoints."
           fi
+      - name: Verify archived DeFi source run and five seed artifacts
+        if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true
+        uses: actions/github-script@v7
+        env:
+          SOURCE_RUN_ID: ${{ fromJSON(inputs.experiments).source_run_id }}
+          EXPERIMENT: ${{ inputs.experiment }}
+          CAMPAIGN_ID: ${{ inputs.aggregate_run_id }}
+        with:
+          script: |
+            const runId = Number(process.env.SOURCE_RUN_ID);
+            if (!Number.isSafeInteger(runId) || runId <= 0) throw new Error("source_run_id must be a positive workflow run ID");
+            const { data: run } = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: runId });
+            if (run.path !== ".github/workflows/ci_runner_repro.yml" || run.event !== "workflow_dispatch" || run.status !== "completed") {
+              throw new Error(`Source run ${runId} must be a completed ci_runner_repro.yml workflow_dispatch`);
+            }
+            if (!String(run.name || "").includes(process.env.EXPERIMENT) || !String(run.name || "").includes(process.env.CAMPAIGN_ID)) {
+              throw new Error(`Source run ${runId} does not identify the requested DeFi experiment and campaign`);
+            }
+            const workerJobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
+            const workerRows = workerJobs.filter(job => /^DeFi matched ablation worker \(\d+\)$/.test(job.name));
+            const workerSeeds = new Map(workerRows.map(job => [Number(job.name.match(/\((\d+)\)$/)[1]), job.conclusion]));
+            const expectedSeeds = [42, 99, 123, 777, 2024];
+            const badWorkers = expectedSeeds.filter(seed => workerSeeds.get(seed) !== "success");
+            if (badWorkers.length || workerRows.length !== expectedSeeds.length) throw new Error(`Source run ${runId} does not have five successful seed workers; invalid seeds: ${badWorkers.join(", ")}`);
+            const expected = expectedSeeds.map(seed => `defi-stats-${process.env.EXPERIMENT}-${process.env.CAMPAIGN_ID}-seed-${seed}`);
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
+            const available = new Set(artifacts.filter(a => !a.expired).map(a => a.name));
+            const missing = expected.filter(name => !available.has(name));
+            if (missing.length) throw new Error(`Source run ${runId} is missing non-expired seed artifacts: ${missing.join(", ")}`);
+            core.info(`Verified source run ${runId}: all five seed workers and non-expired artifacts are available (aggregate job outcome may be unsuccessful).`);
+
       - name: Set up Python
         uses: actions/setup-python@v5.3.0
         with:
