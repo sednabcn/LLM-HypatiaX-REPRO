@@ -7379,7 +7379,7 @@ jobs:
             SEED="${BASH_REMATCH[1]}"
             case "${CONCLUSION}" in
               success) SUCCEEDED+=("${SEED}") ;;
-              failure|cancelled|timed_out) FAILED+=("${SEED}") ;;
+              failure|cancelled|timed_out|startup_failure) FAILED+=("${SEED}") ;;
               *) echo "::error::Unexpected conclusion for seed ${SEED}: ${CONCLUSION}"; exit 1 ;;
             esac
           done < <(printf '%s\n' "${ROWS[@]}")
