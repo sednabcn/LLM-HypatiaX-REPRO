@@ -7408,7 +7408,7 @@ jobs:
   defi_stats_aggregate:
     name: "Validate and analyze five-seed DeFi ablation"
     needs: [defi_stats_worker, defi_stats_worker_recovery_dispatch]
-    if: ${{ always() && inputs.defi_stats_full_run && (inputs.aggregate_run_id != '' || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds') && (needs.defi_stats_worker.result == 'success' || (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)) && (inputs.experiments == '' || startsWith(inputs.experiments, '{')) }}
+    if: ${{ always() && (inputs.defi_stats_full_run || (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)) && (inputs.aggregate_run_id != '' || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds') && (needs.defi_stats_worker.result == 'success' || (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)) && (inputs.experiments == '' || startsWith(inputs.experiments, '{')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
