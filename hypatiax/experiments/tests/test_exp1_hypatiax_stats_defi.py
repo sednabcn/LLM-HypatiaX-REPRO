@@ -142,7 +142,8 @@ def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
     assert 'C|D) EXPECTED_SOURCE_RUN=""' in validation_run
     source_verify = next(step for step in aggregate["steps"] if step.get("name") == "Verify archived DeFi source run and five seed artifacts")
     assert "listWorkflowRunArtifacts" in source_verify["with"]["script"]
-    assert 'conclusion !== "success"' in source_verify["with"]["script"]
+    assert "listJobsForWorkflowRun" in source_verify["with"]["script"]
+    assert 'workerSeeds.get(seed) !== "success"' in source_verify["with"]["script"]
     assert "[42, 99, 123, 777, 2024]" in source_verify["with"]["script"]
     assert 'test("^[0-9]+$")' in validation_run
     assert ".aggregate_only == true" in validation_run
