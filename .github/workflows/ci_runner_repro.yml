@@ -7563,6 +7563,81 @@ jobs:
           else
             git push origin "HEAD:refs/heads/${BRANCH}"
           fi
+      - name: Verify completed DeFi family checkpoint before advancing
+        if: inputs.aggregate_run_id != ''
+        env:
+          CONFIG: ${{ inputs.defi_stats_config }}
+          RUN_ID: ${{ inputs.aggregate_run_id }}
+          EXPERIMENT: ${{ inputs.experiment }}
+          CHECKPOINT_ROOT: defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/${{ inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020' }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          seeds = [42, 99, 123, 777, 2024]
+          arms = ("pysr_only", "hypatia", "hypatia_nollm")
+          config = os.environ["CONFIG"]
+          fields = config.split(":")
+          if len(fields) != 5 or fields[4] not in {"A", "B", "C", "D"}:
+              raise SystemExit(f"invalid family config; expected case:iterations:populations:timeout:A-D, got {config!r}")
+          family = fields[4]
+          expected_progress = ["A", "B", "C", "D"][:ord(family) - ord("A") + 1]
+          split = "4060" if os.environ["EXPERIMENT"] == "exp1_hypatiax_stats_4060_seeds" else "8020"
+          root = Path(os.environ["CHECKPOINT_ROOT"])
+          manifest_path = root / f"checkpoint_manifest_{split}.json"
+          if not manifest_path.is_file():
+              raise SystemExit(f"missing family checkpoint manifest: {manifest_path}")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          if manifest.get("validated") is not True:
+              raise SystemExit("checkpoint manifest is not marked validated")
+          if manifest.get("defi_stats_run_id") != os.environ["RUN_ID"]:
+              raise SystemExit("checkpoint manifest campaign ID mismatch")
+          if manifest.get("split_protocol") != f"pca_{split}_pc1":
+              raise SystemExit("checkpoint manifest split mismatch")
+          if manifest.get("expected_seeds") != seeds:
+              raise SystemExit(f"checkpoint manifest seed list mismatch: {manifest.get('expected_seeds')}")
+          if manifest.get("families_completed") != expected_progress:
+              raise SystemExit(f"checkpoint family progress mismatch: expected {expected_progress}, got {manifest.get('families_completed')}")
+          case_map = manifest.get("family_case_names")
+          if not isinstance(case_map, dict) or list(case_map) != expected_progress:
+              raise SystemExit(f"checkpoint family case map does not match completed stages: {case_map}")
+          expected_cases = [case for key in expected_progress for case in case_map[key]]
+          if len(expected_cases) != manifest.get("expected_case_count") or len(expected_cases) != len(set(expected_cases)):
+              raise SystemExit("checkpoint manifest case count is inconsistent or contains duplicate cases")
+          if manifest.get("expected_total_cases") != 74:
+              raise SystemExit("checkpoint manifest does not declare the 74-case catalogue")
+          expected_pairs = {(case, arm) for case in expected_cases for arm in arms}
+          for seed in seeds:
+              path = root / f"seed{seed}" / f"exp1_hypatiax_stats_{split}_seed{seed}.json"
+              if not path.is_file():
+                  raise SystemExit(f"missing cumulative checkpoint for seed {seed}: {path}")
+              payload = json.loads(path.read_text(encoding="utf-8"))
+              if payload.get("seed") != seed or payload.get("split_protocol") != f"pca_{split}_pc1":
+                  raise SystemExit(f"seed {seed}: seed/split metadata mismatch")
+              if payload.get("family") != family or payload.get("families_completed") != expected_progress:
+                  raise SystemExit(f"seed {seed}: family metadata mismatch")
+              if payload.get("family_case_names") != case_map:
+                  raise SystemExit(f"seed {seed}: family case manifest differs from campaign manifest")
+              if payload.get("defi_stats_run_id") != os.environ["RUN_ID"]:
+                  raise SystemExit(f"seed {seed}: campaign ID mismatch")
+              if payload.get("family_manifest_sha256") != manifest.get("family_manifest_sha256"):
+                  raise SystemExit(f"seed {seed}: catalogue manifest hash mismatch")
+              if tuple(payload.get("arms", ())) != arms:
+                  raise SystemExit(f"seed {seed}: arm registry mismatch")
+              records = payload.get("records", [])
+              pairs = [(str(row.get("equation_id")), row.get("arm")) for row in records]
+              if len(pairs) != len(set(pairs)) or set(pairs) != expected_pairs:
+                  missing = sorted(expected_pairs - set(pairs))[:5]
+                  extra = sorted(set(pairs) - expected_pairs)[:5]
+                  raise SystemExit(f"seed {seed}: record coverage mismatch; missing={missing}, extra={extra}")
+              if payload.get("equation_count") != len(expected_cases) or payload.get("record_count") != len(expected_pairs):
+                  raise SystemExit(f"seed {seed}: recorded case/arm counts are inconsistent")
+              print(f"Verified seed {seed}: family {family}, {len(expected_cases)} cases x {len(arms)} arms")
+          print(f"Family {family} checkpoint verified across all five seeds; automatic campaign may advance.")
+          PY
       - name: Strict aggregate and clustered statistical analysis
         if: inputs.aggregate_run_id == ''
         env:

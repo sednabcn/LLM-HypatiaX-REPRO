@@ -132,6 +132,12 @@ def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
     assert "retry_seeds[0] != null" in retry_download["if"]
     next_family = next(step for step in aggregate["steps"] if step.get("name") == "Dispatch next family in automatic A-D campaign")
     assert "!(startsWith(inputs.experiments" in next_family["if"]
+    verify_family = next(step for step in aggregate["steps"] if step.get("name") == "Verify completed DeFi family checkpoint before advancing")
+    assert verify_family["if"] == "inputs.aggregate_run_id != ''"
+    assert "checkpoint_manifest_" in verify_family["run"]
+    assert "expected_pairs" in verify_family["run"]
+    assert "families_completed" in verify_family["run"]
+    assert aggregate["steps"].index(verify_family) < aggregate["steps"].index(next_family)
 
 
 def test_case_checkpoints_round_trip_and_reject_wrong_family(tmp_path, monkeypatch):
