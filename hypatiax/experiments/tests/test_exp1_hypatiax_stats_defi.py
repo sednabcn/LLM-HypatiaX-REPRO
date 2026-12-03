@@ -120,9 +120,18 @@ def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
     assert "DeFi A-D campaigns" in inputs["aggregate_run_id"]["description"]
     assert len(inputs) <= 25
     worker = workflow["jobs"]["defi_stats_worker"]
+    assert "!(startsWith(inputs.experiments" in worker["if"]
     assert any(step.get("name") == "Checkout cumulative DeFi checkpoint code" for step in worker["steps"])
     aggregate = workflow["jobs"]["defi_stats_aggregate"]
-    assert any(step.get("name") == "Validate and commit cumulative family checkpoint" for step in aggregate["steps"])
+    assert "aggregate_only == true" in aggregate["if"]
+    validation = next(step for step in aggregate["steps"] if step.get("name") == "Validate aggregate-only recovery request")
+    assert "46926075873" in validation["run"]
+    assert "defi74-auto-8020-46926042467" in validation["run"]
+    assert ".aggregate_only == true" in validation["run"]
+    retry_download = next(step for step in aggregate["steps"] if step.get("name") == "Download retried seed artifacts from this run")
+    assert "retry_seeds[0] != null" in retry_download["if"]
+    next_family = next(step for step in aggregate["steps"] if step.get("name") == "Dispatch next family in automatic A-D campaign")
+    assert "!(startsWith(inputs.experiments" in next_family["if"]
 
 
 def test_case_checkpoints_round_trip_and_reject_wrong_family(tmp_path, monkeypatch):
