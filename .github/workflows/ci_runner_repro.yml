@@ -7386,146 +7386,10 @@ jobs:
           set -euo pipefail
           test -n "${GH_TOKEN}" || { echo "::error::DISPATCH_PAT is required for recovery."; exit 1; }
           JOBS="$(gh api "repos/${REPO}/actions/runs/${SOURCE_RUN_ID}/jobs?per_page=100")"
-          mapfile -t ROWS < <(jq -r '.jobs[] | select(.name | startswith("DeFi matched ablation worker (")) | [.name, (.conclusion // "")] | @tsv' <<< "${JOBS}")
+          mapfile -t ROWS < <(jq -r '.jobs[] | select(.name | startswith("DeFi matched ablation worker (")) | "(.name)|(.conclusion // "")"' <<< "${JOBS}")
           FAILED=()
           SUCCEEDED=()
-          for ROW in "${ROWS[@]}"; do
-            IFS=
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4.2.2
-      - name: Set up Python
-        uses: actions/setup-python@v5.3.0
-        with:
-          python-version: "3.12"
-      - name: Install analysis dependencies
-        run: |
-          python -m pip install numpy scipy scikit-learn python-dotenv pandas==2.2.3
-          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - name: Download all five seed artifacts
-        uses: actions/download-artifact@v4
-        with:
-          pattern: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id || 'all' }}-seed-*"
-          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
-          merge-multiple: true
-      - name: Validate and commit cumulative family checkpoint
-        if: inputs.aggregate_run_id != ''
-        env:
-          EXPERIMENT: "${{ inputs.experiment }}"
-          CONFIG: "${{ inputs.defi_stats_config }}"
-          RUN_ID: "${{ inputs.aggregate_run_id }}"
-          FORCE_RERUN: "${{ inputs.force_rerun }}"
-          GH_SHA: "${{ github.sha }}"
-        run: |
-          set -euo pipefail
-          IFS=':' read -r _ _ _ _ FAMILY <<< "${CONFIG}"
-          FAMILY="${FAMILY:-all}"
-          if [[ "${FAMILY}" != "A" && "${FAMILY}" != "B" && "${FAMILY}" != "C" && "${FAMILY}" != "D" ]]; then
-            echo "::error::A-D checkpoint run requires the fifth defi_stats_config field to be A, B, C, or D."
-            exit 1
-          fi
-          if [[ ! "${RUN_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$ ]]; then
-            echo "::error::Invalid aggregate_run_id campaign identifier."
-            exit 1
-          fi
-          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
-          BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
-          CHECKPOINT_ROOT="defi_stats_checkpoints/${RUN_ID}/${SPLIT}"
-          FAMILY_ROOT="hypatiax/data/results/ablation/${EXPERIMENT}"
-          PUSH_FORCE=false
-          if [[ "${FAMILY}" == "A" ]]; then
-            if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null 2>&1; then
-              if [[ "${FORCE_RERUN}" == "true" ]]; then
-                git fetch origin "${BRANCH}"
-                git checkout -B "${BRANCH}" "${GH_SHA}"
-                PUSH_FORCE=true
-              else
-                git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
-                git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
-              fi
-            else
-              git checkout -b "${BRANCH}" "${GH_SHA}"
-            fi
-          else
-            git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
-            git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
-          fi
-          MERGE_ARGS=()
-          if [[ "${FORCE_RERUN}" == "true" ]]; then MERGE_ARGS+=(--force-rerun); fi
-          python scripts/ci/merge_exp1_hypatiax_stats_defi_families.py \
-            --family-results-root "${FAMILY_ROOT}" \
-            --checkpoint-root "${CHECKPOINT_ROOT}" \
-            --family "${FAMILY}" --split "${SPLIT}" --run-id "${RUN_ID}" "${MERGE_ARGS[@]}"
-          if [[ "${FAMILY}" == "D" ]]; then
-            python scripts/ci/aggregate_exp1_hypatiax_stats_defi.py \
-              --split "${SPLIT}" --results-root "${CHECKPOINT_ROOT}"
-          fi
-          git add "${CHECKPOINT_ROOT}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: checkpoint DeFi ${RUN_ID} family ${FAMILY} (${SPLIT})"
-          if [[ "${PUSH_FORCE}" == "true" ]]; then
-            git push --force-with-lease origin "HEAD:refs/heads/${BRANCH}"
-          else
-            git push origin "HEAD:refs/heads/${BRANCH}"
-          fi
-      - name: Strict aggregate and clustered statistical analysis
-        if: inputs.aggregate_run_id == ''
-        env:
-          EXPERIMENT: "${{ inputs.experiment }}"
-        run: |
-          set -euo pipefail
-          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
-          python scripts/ci/aggregate_exp1_hypatiax_stats_defi.py \
-            --split "${SPLIT}" \
-            --results-root "hypatiax/data/results/ablation/${EXPERIMENT}"
-      - name: Upload validated aggregate report
-        if: inputs.aggregate_run_id == ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: "defi-stats-${{ inputs.experiment }}-aggregate"
-          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
-          if-no-files-found: error
-          retention-days: 90
-      - name: Upload cumulative family checkpoint
-        if: inputs.aggregate_run_id != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-family-checkpoint"
-          path: "defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/${{ inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020' }}"
-          if-no-files-found: error
-          retention-days: 90
-      - name: Dispatch next family in automatic A-D campaign
-        if: success() && startsWith(inputs.aggregate_run_id, 'defi74-auto-')
-        env:
-          GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
-          REPO: ${{ github.repository }}
-          REF: ${{ github.ref_name }}
-          EXPERIMENT: ${{ inputs.experiment }}
-          RUN_ID: ${{ inputs.aggregate_run_id }}
-          CONFIG_IN: ${{ inputs.defi_stats_config }}
-          FORCE_RERUN: ${{ inputs.force_rerun }}
-        run: |
-          set -euo pipefail
-          IFS=':' read -r CASE NITERATIONS POPULATIONS TIMEOUT FAMILY <<< "${CONFIG_IN}"
-          case "${FAMILY}" in
-            A) NEXT_FAMILY=B ;;
-            B) NEXT_FAMILY=C ;;
-            C) NEXT_FAMILY=D ;;
-            D) echo "::notice::Family D completed; automatic DeFi campaign ${RUN_ID} is finished."; exit 0 ;;
-            *) echo "::error::Unexpected family '${FAMILY}' in automatic campaign."; exit 1 ;;
-          esac
-          NEXT_CONFIG="${CASE}:${NITERATIONS}:${POPULATIONS}:${TIMEOUT}:${NEXT_FAMILY}"
-          echo "::notice::Dispatching DeFi family ${NEXT_FAMILY} with shared campaign ${RUN_ID}."
-          gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \
-            -f experiment="${EXPERIMENT}" \
-            -f aggregate_run_id="${RUN_ID}" \
-            -f defi_stats_full_run=true \
-            -f defi_stats_config="${NEXT_CONFIG}" \
-            -f force_rerun="${FORCE_RERUN}"
-\t' read -r JOB_NAME CONCLUSION <<< "${ROW}"
+          while IFS='|' read -r JOB_NAME CONCLUSION; do
             [[ "${JOB_NAME}" =~ \(([0-9]+)\)$ ]] || continue
             SEED="${BASH_REMATCH[1]}"
             case "${CONCLUSION}" in
@@ -7533,7 +7397,7 @@ jobs:
               failure|cancelled|timed_out) FAILED+=("${SEED}") ;;
               *) echo "::error::Unexpected conclusion for seed ${SEED}: ${CONCLUSION}"; exit 1 ;;
             esac
-          done
+          done < <(printf '%s\n' "${ROWS[@]}")
           if (( ${#FAILED[@]} == 0 )); then
             echo "::error::No failed seed worker was found although the matrix failed."
             exit 1
