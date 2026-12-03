@@ -146,21 +146,6 @@ on:
         required: false
         default: "Value at Risk at 95%:100:20:300"
 
-      defi_stats_retry_seeds:
-        description: "Internal recovery input: JSON array of failed seed IDs to retry; blank runs the standard five-seed matrix."
-        required: false
-        default: ""
-
-      defi_stats_recovery_source_run_id:
-        description: "Internal recovery input: source run holding artifacts for workers that already succeeded."
-        required: false
-        default: ""
-
-      defi_stats_recovery_success_seeds:
-        description: "Internal recovery input: comma-separated successful seeds to carry into the retry run."
-        required: false
-        default: ""
-
       four_way_smoke_case:
         description: "Core-15 one-case smoke equation ID (0-14). Default 3 = Allometric Scaling, a simple one-variable power law."
         required: false
@@ -7205,7 +7190,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: ${{ fromJSON(inputs.defi_stats_retry_seeds != '' && inputs.defi_stats_retry_seeds || '[42,99,123,777,2024]') }}
+        seed: ${{ inputs.experiments != '' && startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).retry_seeds || fromJSON('[42,99,123,777,2024]') }}
     env:
       # Match config/repro.yaml; the per-worker seed override is explicit below.
       JULIA_NUM_THREADS: "4"
@@ -7369,7 +7354,7 @@ jobs:
   defi_stats_worker_recovery_dispatch:
     name: "Inspect DeFi workers and dispatch failed-seed recovery"
     needs: [defi_stats_worker]
-    if: ${{ always() && needs.defi_stats_worker.result == 'failure' && inputs.defi_stats_full_run && inputs.aggregate_run_id != '' && inputs.defi_stats_recovery_source_run_id == '' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds') }}
+    if: ${{ always() && needs.defi_stats_worker.result == 'failure' && inputs.defi_stats_full_run && inputs.aggregate_run_id != '' && inputs.experiments == '' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -7404,21 +7389,20 @@ jobs:
           fi
           RETRY_JSON="$(printf '%s\n' "${FAILED[@]}" | jq -R . | jq -s -c .)"
           SUCCESS_CSV="$(IFS=,; echo "${SUCCEEDED[*]}")"
+          RECOVERY_JSON="$(jq -cn --argjson retry "${RETRY_JSON}" --arg source "${SOURCE_RUN_ID}" --arg success "${SUCCESS_CSV}" '{retry_seeds:$retry,source_run_id:$source,success_seeds:$success}')"
           echo "::notice::Retrying only ${RETRY_JSON}; retaining successful seeds ${SUCCESS_CSV}."
           gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \
             -f experiment="${EXPERIMENT}" \
             -f aggregate_run_id="${CAMPAIGN_ID}" \
             -f defi_stats_full_run=true \
             -f defi_stats_config="${CONFIG}" \
-            -f defi_stats_retry_seeds="${RETRY_JSON}" \
-            -f defi_stats_recovery_source_run_id="${SOURCE_RUN_ID}" \
-            -f defi_stats_recovery_success_seeds="${SUCCESS_CSV}" \
+            -f experiments="${RECOVERY_JSON}" \
             -f force_rerun=false
 
   defi_stats_aggregate:
     name: "Validate and analyze five-seed DeFi ablation"
     needs: [defi_stats_worker, defi_stats_worker_recovery_dispatch]
-    if: ${{ always() && inputs.defi_stats_full_run && (inputs.aggregate_run_id != '' || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds') && needs.defi_stats_worker.result == 'success' && (inputs.defi_stats_recovery_source_run_id == '' || inputs.defi_stats_retry_seeds != '') }}
+    if: ${{ always() && inputs.defi_stats_full_run && (inputs.aggregate_run_id != '' || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds') && needs.defi_stats_worker.result == 'success' && (inputs.experiments == '' || startsWith(inputs.experiments, '{')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -7433,15 +7417,15 @@ jobs:
           python -m pip install numpy scipy scikit-learn python-dotenv pandas==2.2.3
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Download successful seed 42 artifact from source run
-        if: inputs.defi_stats_recovery_source_run_id != '' && contains(format(',{0},', inputs.defi_stats_recovery_success_seeds), ',42,')
+        if: startsWith(inputs.experiments, '{') && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',42,')
         uses: actions/download-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-42"
-          run-id: ${{ inputs.defi_stats_recovery_source_run_id }}
+          run-id: ${{ fromJSON(inputs.experiments || '{}').source_run_id }}
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
       - name: Download successful seed 99 artifact from source run
-        if: inputs.defi_stats_recovery_source_run_id != '' && contains(format(',{0},', inputs.defi_stats_recovery_success_seeds), ',99,')
+        if: startsWith(inputs.experiments, '{') && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',99,')
         uses: actions/download-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-99"
@@ -7449,7 +7433,7 @@ jobs:
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
       - name: Download successful seed 123 artifact from source run
-        if: inputs.defi_stats_recovery_source_run_id != '' && contains(format(',{0},', inputs.defi_stats_recovery_success_seeds), ',123,')
+        if: startsWith(inputs.experiments, '{') && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',123,')
         uses: actions/download-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-123"
@@ -7457,7 +7441,7 @@ jobs:
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
       - name: Download successful seed 777 artifact from source run
-        if: inputs.defi_stats_recovery_source_run_id != '' && contains(format(',{0},', inputs.defi_stats_recovery_success_seeds), ',777,')
+        if: startsWith(inputs.experiments, '{') && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',777,')
         uses: actions/download-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-777"
@@ -7465,7 +7449,7 @@ jobs:
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
       - name: Download successful seed 2024 artifact from source run
-        if: inputs.defi_stats_recovery_source_run_id != '' && contains(format(',{0},', inputs.defi_stats_recovery_success_seeds), ',2024,')
+        if: startsWith(inputs.experiments, '{') && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',2024,')
         uses: actions/download-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-2024"
@@ -7473,14 +7457,14 @@ jobs:
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
       - name: Download retried seed artifacts from this run
-        if: inputs.defi_stats_recovery_source_run_id != ''
+        if: startsWith(inputs.experiments, '{')
         uses: actions/download-artifact@v4
         with:
           pattern: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-*"
           path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
           merge-multiple: true
       - name: Download all five seed artifacts
-        if: inputs.defi_stats_recovery_source_run_id == ''
+        if: !startsWith(inputs.experiments, '{')
         uses: actions/download-artifact@v4
         with:
           pattern: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id || 'all' }}-seed-*"
