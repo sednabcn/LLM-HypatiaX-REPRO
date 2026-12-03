@@ -147,17 +147,17 @@ on:
         default: "Value at Risk at 95%:100:20:300"
 
       defi_stats_retry_seeds:
-        description: "Internal recovery input: JSON array of failed seed IDs to retry; leave blank for the standard five-seed matrix."
+        description: "Internal recovery input: JSON array of failed seed IDs to retry; blank runs the standard five-seed matrix."
         required: false
         default: ""
 
       defi_stats_recovery_source_run_id:
-        description: "Internal recovery input: source workflow run containing artifacts from successful seed workers."
+        description: "Internal recovery input: source run holding artifacts for workers that already succeeded."
         required: false
         default: ""
 
       defi_stats_recovery_success_seeds:
-        description: "Internal recovery input: comma-separated successful seeds whose artifacts should be carried into the retry run."
+        description: "Internal recovery input: comma-separated successful seeds to carry into the retry run."
         required: false
         default: ""
 
@@ -7364,9 +7364,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  # Inspect every matrix worker. If any seed failed, launch one recovery workflow
-  # containing only failed seeds; that workflow imports successful seed artifacts
-  # from this run and performs aggregation after the retries succeed.
+  # Inspect matrix worker conclusions and dispatch one recovery run for failed seeds only.
+  # The retry run imports artifacts for successful seeds from the original run.
   defi_stats_worker_recovery_dispatch:
     name: "Inspect DeFi workers and dispatch failed-seed recovery"
     needs: [defi_stats_worker]
@@ -7374,26 +7373,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Inspect worker conclusions and dispatch one retry round
+      - name: Inspect each worker and dispatch one retry round
         env:
           GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
           REPO: ${{ github.repository }}
           REF: ${{ github.ref_name }}
           EXPERIMENT: ${{ inputs.experiment }}
           CONFIG: ${{ inputs.defi_stats_config }}
-          RUN_ID: ${{ inputs.aggregate_run_id }}
+          CAMPAIGN_ID: ${{ inputs.aggregate_run_id }}
           SOURCE_RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
-          if [[ -z "${GH_TOKEN}" ]]; then
-            echo "::error::DISPATCH_PAT is required for failed-seed recovery."
-            exit 1
-          fi
+          test -n "${GH_TOKEN}" || { echo "::error::DISPATCH_PAT is required for recovery."; exit 1; }
           JOBS="$(gh api "repos/${REPO}/actions/runs/${SOURCE_RUN_ID}/jobs?per_page=100")"
-          mapfile -t WORKER_ROWS < <(jq -r '.jobs[] | select(.name | startswith("DeFi matched ablation worker (")) | [.name, (.conclusion // .status // "")] | @tsv' <<< "${JOBS}")
-          FAILED_SEEDS=()
-          SUCCESS_SEEDS=()
-          for ROW in "${WORKER_ROWS[@]}"; do
+          mapfile -t ROWS < <(jq -r '.jobs[] | select(.name | startswith("DeFi matched ablation worker (")) | [.name, (.conclusion // "")] | @tsv' <<< "${JOBS}")
+          FAILED=()
+          SUCCEEDED=()
+          for ROW in "${ROWS[@]}"; do
             IFS=
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -7530,25 +7526,24 @@ jobs:
             -f defi_stats_config="${NEXT_CONFIG}" \
             -f force_rerun="${FORCE_RERUN}"
 \t' read -r JOB_NAME CONCLUSION <<< "${ROW}"
-            if [[ "${JOB_NAME}" =~ \(([0-9]+)\)$ ]]; then
-              SEED="${BASH_REMATCH[1]}"
-              case "${CONCLUSION}" in
-                success) SUCCESS_SEEDS+=("${SEED}") ;;
-                failure|cancelled|timed_out) FAILED_SEEDS+=("${SEED}") ;;
-                *) echo "::error::Worker ${SEED} has unexpected conclusion '${CONCLUSION}'."; exit 1 ;;
-              esac
-            fi
+            [[ "${JOB_NAME}" =~ \(([0-9]+)\)$ ]] || continue
+            SEED="${BASH_REMATCH[1]}"
+            case "${CONCLUSION}" in
+              success) SUCCEEDED+=("${SEED}") ;;
+              failure|cancelled|timed_out) FAILED+=("${SEED}") ;;
+              *) echo "::error::Unexpected conclusion for seed ${SEED}: ${CONCLUSION}"; exit 1 ;;
+            esac
           done
-          if (( ${#FAILED_SEEDS[@]} == 0 )); then
-            echo "::error::Worker matrix reported failure, but no failed seed jobs were identified."
+          if (( ${#FAILED[@]} == 0 )); then
+            echo "::error::No failed seed worker was found although the matrix failed."
             exit 1
           fi
-          RETRY_JSON="$(printf '%s\n' "${FAILED_SEEDS[@]}" | jq -R . | jq -s -c .)"
-          SUCCESS_CSV="$(IFS=,; echo "${SUCCESS_SEEDS[*]}")"
-          echo "::notice::Retrying failed DeFi seeds: ${RETRY_JSON}; preserving successful seeds: ${SUCCESS_CSV}"
+          RETRY_JSON="$(printf '%s\n' "${FAILED[@]}" | jq -R . | jq -s -c .)"
+          SUCCESS_CSV="$(IFS=,; echo "${SUCCEEDED[*]}")"
+          echo "::notice::Retrying only ${RETRY_JSON}; retaining successful seeds ${SUCCESS_CSV}."
           gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \
             -f experiment="${EXPERIMENT}" \
-            -f aggregate_run_id="${RUN_ID}" \
+            -f aggregate_run_id="${CAMPAIGN_ID}" \
             -f defi_stats_full_run=true \
             -f defi_stats_config="${CONFIG}" \
             -f defi_stats_retry_seeds="${RETRY_JSON}" \
