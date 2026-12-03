@@ -7468,23 +7468,23 @@ jobs:
             if (!Number.isSafeInteger(runId) || runId <= 0) throw new Error("source_run_id must be a positive workflow run ID");
             const { data: run } = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: runId });
             if (run.path !== ".github/workflows/ci_runner_repro.yml" || run.event !== "workflow_dispatch" || run.status !== "completed") {
-              throw new Error(\`Source run \${runId} must be a completed ci_runner_repro.yml workflow_dispatch\`);
+              throw new Error(`Source run ${runId} must be a completed ci_runner_repro.yml workflow_dispatch`);
             }
             if (!String(run.name || "").includes(process.env.EXPERIMENT) || !String(run.name || "").includes(process.env.CAMPAIGN_ID)) {
-              throw new Error(\`Source run \${runId} does not identify the requested DeFi experiment and campaign\`);
+              throw new Error(`Source run ${runId} does not identify the requested DeFi experiment and campaign`);
             }
             const workerJobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
             const workerRows = workerJobs.filter(job => /^DeFi matched ablation worker \(\d+\)$/.test(job.name));
             const workerSeeds = new Map(workerRows.map(job => [Number(job.name.match(/\((\d+)\)$/)[1]), job.conclusion]));
             const expectedSeeds = [42, 99, 123, 777, 2024];
             const badWorkers = expectedSeeds.filter(seed => workerSeeds.get(seed) !== "success");
-            if (badWorkers.length || workerRows.length !== expectedSeeds.length) throw new Error(\`Source run \${runId} does not have five successful seed workers; invalid seeds: \${badWorkers.join(", ")}\`);
-            const expected = expectedSeeds.map(seed => \`defi-stats-\${process.env.EXPERIMENT}-\${process.env.CAMPAIGN_ID}-seed-\${seed}\`);
+            if (badWorkers.length || workerRows.length !== expectedSeeds.length) throw new Error(`Source run ${runId} does not have five successful seed workers; invalid seeds: ${badWorkers.join(", ")}`);
+            const expected = expectedSeeds.map(seed => `defi-stats-${process.env.EXPERIMENT}-${process.env.CAMPAIGN_ID}-seed-${seed}`);
             const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
             const available = new Set(artifacts.filter(a => !a.expired).map(a => a.name));
             const missing = expected.filter(name => !available.has(name));
-            if (missing.length) throw new Error(\`Source run \${runId} is missing non-expired seed artifacts: \${missing.join(", ")}\`);
-            core.info(\`Verified source run \${runId}: all five seed workers and non-expired artifacts are available (aggregate job outcome may be unsuccessful).\`);
+            if (missing.length) throw new Error(`Source run ${runId} is missing non-expired seed artifacts: ${missing.join(", ")}`);
+            core.info(`Verified source run ${runId}: all five seed workers and non-expired artifacts are available (aggregate job outcome may be unsuccessful).`);
 
       - name: Set up Python
         uses: actions/setup-python@v5.3.0
