@@ -7554,7 +7554,10 @@ jobs:
             python scripts/ci/aggregate_exp1_hypatiax_stats_defi.py \
               --split "${SPLIT}" --results-root "${CHECKPOINT_ROOT}"
           fi
-          git add "${CHECKPOINT_ROOT}"
+          # The per-seed payloads are named exp1_*.json and match the repo-wide
+          # ignore rule; force-add the validated checkpoint tree so A-D stages
+          # persist the five cumulative seed payloads as well as the manifest.
+          git add -f "${CHECKPOINT_ROOT}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: checkpoint DeFi ${RUN_ID} family ${FAMILY} (${SPLIT})"
