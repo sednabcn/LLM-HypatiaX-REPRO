@@ -7486,7 +7486,7 @@ jobs:
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
       - name: Download retried seed artifacts from this run
-        if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).retry_seeds != '[]'
+        if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).retry_seeds[0] != null
         uses: actions/download-artifact@v4
         with:
           pattern: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-*"
