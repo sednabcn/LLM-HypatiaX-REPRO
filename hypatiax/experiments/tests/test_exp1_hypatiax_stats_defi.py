@@ -137,6 +137,10 @@ def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
     assert "defi74-auto-4060-46923978994" in validation_run
     assert 'FAMILY}" == "A"' in validation_run
     assert 'FAMILY}" == "B"' in validation_run
+    assert 'FAMILY}" == "C"' in validation_run
+    assert "Archived artifact recovery supports Family A, B, or C only" in validation_run
+    assert 'C) EXPECTED_SOURCE_RUN=""' in validation_run
+    assert 'test("^[0-9]+$")' in validation_run
     assert ".aggregate_only == true" in validation_run
     retry_download = next(step for step in aggregate["steps"] if step.get("name") == "Download retried seed artifacts from this run")
     assert "retry_seeds[0] != null" in retry_download["if"]
