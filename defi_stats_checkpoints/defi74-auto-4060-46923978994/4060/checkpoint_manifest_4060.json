@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "experiment_id": "exp1_hypatiax_stats_4060_seeds",
+  "defi_stats_run_id": "defi74-auto-4060-46923978994",
+  "split_protocol": "pca_4060_pc1",
+  "families_completed": [
+    "A"
+  ],
+  "family_case_names": {
+    "A": [
+      "Value at Risk at 95%",
+      "Simple Staking APY",
+      "Long position unrealized PnL",
+      "Slashing penalty",
+      "Realized PnL for long",
+      "Annualised Portfolio tracking error",
+      "Liquidation Price Long",
+      "Borrowing Interest",
+      "Capital efficiency",
+      "Utilization rate of DeFi",
+      "Impermanent loss percentage",
+      "Staking reward for fixed lock-up",
+      "Concentrated liquidity position width",
+      "Spot price from AMM reserve",
+      "Gamma of option",
+      "Impermanent loss in constant product",
+      "Liquidation price for leveraged short",
+      "Portfolio Expected Shortfall for correlated",
+      "Uniswap V3 virtual"
+    ]
+  },
+  "expected_case_count": 19,
+  "expected_total_cases": 74,
+  "expected_seeds": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "family_manifest_sha256": "fcac99ece3db99aae8d81bb6ac87d286b0b50287f8ff60677e93af25c5f5d6aa",
+  "validated": true
+}
