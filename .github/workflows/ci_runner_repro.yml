@@ -146,6 +146,20 @@ on:
         required: false
         default: "Value at Risk at 95%:100:20:300"
 
+      defi_stats_retry_seeds:
+        description: "Internal recovery input: JSON array of failed seed IDs to retry; leave blank for the standard five-seed matrix."
+        required: false
+        default: ""
+
+      defi_stats_recovery_source_run_id:
+        description: "Internal recovery input: source workflow run containing artifacts from successful seed workers."
+        required: false
+        default: ""
+
+      defi_stats_recovery_success_seeds:
+        description: "Internal recovery input: comma-separated successful seeds whose artifacts should be carried into the retry run."
+        required: false
+        default: ""
 
       four_way_smoke_case:
         description: "Core-15 one-case smoke equation ID (0-14). Default 3 = Allometric Scaling, a simple one-variable power law."
@@ -7191,7 +7205,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [42, 99, 123, 777, 2024]
+        seed: ${{ fromJSON(inputs.defi_stats_retry_seeds != '' && inputs.defi_stats_retry_seeds || '[42,99,123,777,2024]') }}
     env:
       # Match config/repro.yaml; the per-worker seed override is explicit below.
       JULIA_NUM_THREADS: "4"
@@ -7350,10 +7364,37 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  defi_stats_aggregate:
-    name: "Validate and analyze five-seed DeFi ablation"
+  # Inspect every matrix worker. If any seed failed, launch one recovery workflow
+  # containing only failed seeds; that workflow imports successful seed artifacts
+  # from this run and performs aggregation after the retries succeed.
+  defi_stats_worker_recovery_dispatch:
+    name: "Inspect DeFi workers and dispatch failed-seed recovery"
     needs: [defi_stats_worker]
-    if: inputs.defi_stats_full_run && (inputs.aggregate_run_id != '' || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds')
+    if: ${{ always() && needs.defi_stats_worker.result == 'failure' && inputs.defi_stats_full_run && inputs.aggregate_run_id != '' && inputs.defi_stats_recovery_source_run_id == '' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Inspect worker conclusions and dispatch one retry round
+        env:
+          GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref_name }}
+          EXPERIMENT: ${{ inputs.experiment }}
+          CONFIG: ${{ inputs.defi_stats_config }}
+          RUN_ID: ${{ inputs.aggregate_run_id }}
+          SOURCE_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${GH_TOKEN}" ]]; then
+            echo "::error::DISPATCH_PAT is required for failed-seed recovery."
+            exit 1
+          fi
+          JOBS="$(gh api "repos/${REPO}/actions/runs/${SOURCE_RUN_ID}/jobs?per_page=100")"
+          mapfile -t WORKER_ROWS < <(jq -r '.jobs[] | select(.name | startswith("DeFi matched ablation worker (")) | [.name, (.conclusion // .status // "")] | @tsv' <<< "${JOBS}")
+          FAILED_SEEDS=()
+          SUCCESS_SEEDS=()
+          for ROW in "${WORKER_ROWS[@]}"; do
+            IFS=
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -7368,6 +7409,219 @@ jobs:
           python -m pip install numpy scipy scikit-learn python-dotenv pandas==2.2.3
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Download all five seed artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id || 'all' }}-seed-*"
+          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+          merge-multiple: true
+      - name: Validate and commit cumulative family checkpoint
+        if: inputs.aggregate_run_id != ''
+        env:
+          EXPERIMENT: "${{ inputs.experiment }}"
+          CONFIG: "${{ inputs.defi_stats_config }}"
+          RUN_ID: "${{ inputs.aggregate_run_id }}"
+          FORCE_RERUN: "${{ inputs.force_rerun }}"
+          GH_SHA: "${{ github.sha }}"
+        run: |
+          set -euo pipefail
+          IFS=':' read -r _ _ _ _ FAMILY <<< "${CONFIG}"
+          FAMILY="${FAMILY:-all}"
+          if [[ "${FAMILY}" != "A" && "${FAMILY}" != "B" && "${FAMILY}" != "C" && "${FAMILY}" != "D" ]]; then
+            echo "::error::A-D checkpoint run requires the fifth defi_stats_config field to be A, B, C, or D."
+            exit 1
+          fi
+          if [[ ! "${RUN_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$ ]]; then
+            echo "::error::Invalid aggregate_run_id campaign identifier."
+            exit 1
+          fi
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
+          CHECKPOINT_ROOT="defi_stats_checkpoints/${RUN_ID}/${SPLIT}"
+          FAMILY_ROOT="hypatiax/data/results/ablation/${EXPERIMENT}"
+          PUSH_FORCE=false
+          if [[ "${FAMILY}" == "A" ]]; then
+            if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null 2>&1; then
+              if [[ "${FORCE_RERUN}" == "true" ]]; then
+                git fetch origin "${BRANCH}"
+                git checkout -B "${BRANCH}" "${GH_SHA}"
+                PUSH_FORCE=true
+              else
+                git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
+                git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
+              fi
+            else
+              git checkout -b "${BRANCH}" "${GH_SHA}"
+            fi
+          else
+            git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
+            git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
+          fi
+          MERGE_ARGS=()
+          if [[ "${FORCE_RERUN}" == "true" ]]; then MERGE_ARGS+=(--force-rerun); fi
+          python scripts/ci/merge_exp1_hypatiax_stats_defi_families.py \
+            --family-results-root "${FAMILY_ROOT}" \
+            --checkpoint-root "${CHECKPOINT_ROOT}" \
+            --family "${FAMILY}" --split "${SPLIT}" --run-id "${RUN_ID}" "${MERGE_ARGS[@]}"
+          if [[ "${FAMILY}" == "D" ]]; then
+            python scripts/ci/aggregate_exp1_hypatiax_stats_defi.py \
+              --split "${SPLIT}" --results-root "${CHECKPOINT_ROOT}"
+          fi
+          git add "${CHECKPOINT_ROOT}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: checkpoint DeFi ${RUN_ID} family ${FAMILY} (${SPLIT})"
+          if [[ "${PUSH_FORCE}" == "true" ]]; then
+            git push --force-with-lease origin "HEAD:refs/heads/${BRANCH}"
+          else
+            git push origin "HEAD:refs/heads/${BRANCH}"
+          fi
+      - name: Strict aggregate and clustered statistical analysis
+        if: inputs.aggregate_run_id == ''
+        env:
+          EXPERIMENT: "${{ inputs.experiment }}"
+        run: |
+          set -euo pipefail
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          python scripts/ci/aggregate_exp1_hypatiax_stats_defi.py \
+            --split "${SPLIT}" \
+            --results-root "hypatiax/data/results/ablation/${EXPERIMENT}"
+      - name: Upload validated aggregate report
+        if: inputs.aggregate_run_id == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: "defi-stats-${{ inputs.experiment }}-aggregate"
+          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload cumulative family checkpoint
+        if: inputs.aggregate_run_id != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-family-checkpoint"
+          path: "defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/${{ inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020' }}"
+          if-no-files-found: error
+          retention-days: 90
+      - name: Dispatch next family in automatic A-D campaign
+        if: success() && startsWith(inputs.aggregate_run_id, 'defi74-auto-')
+        env:
+          GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref_name }}
+          EXPERIMENT: ${{ inputs.experiment }}
+          RUN_ID: ${{ inputs.aggregate_run_id }}
+          CONFIG_IN: ${{ inputs.defi_stats_config }}
+          FORCE_RERUN: ${{ inputs.force_rerun }}
+        run: |
+          set -euo pipefail
+          IFS=':' read -r CASE NITERATIONS POPULATIONS TIMEOUT FAMILY <<< "${CONFIG_IN}"
+          case "${FAMILY}" in
+            A) NEXT_FAMILY=B ;;
+            B) NEXT_FAMILY=C ;;
+            C) NEXT_FAMILY=D ;;
+            D) echo "::notice::Family D completed; automatic DeFi campaign ${RUN_ID} is finished."; exit 0 ;;
+            *) echo "::error::Unexpected family '${FAMILY}' in automatic campaign."; exit 1 ;;
+          esac
+          NEXT_CONFIG="${CASE}:${NITERATIONS}:${POPULATIONS}:${TIMEOUT}:${NEXT_FAMILY}"
+          echo "::notice::Dispatching DeFi family ${NEXT_FAMILY} with shared campaign ${RUN_ID}."
+          gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \
+            -f experiment="${EXPERIMENT}" \
+            -f aggregate_run_id="${RUN_ID}" \
+            -f defi_stats_full_run=true \
+            -f defi_stats_config="${NEXT_CONFIG}" \
+            -f force_rerun="${FORCE_RERUN}"
+\t' read -r JOB_NAME CONCLUSION <<< "${ROW}"
+            if [[ "${JOB_NAME}" =~ \(([0-9]+)\)$ ]]; then
+              SEED="${BASH_REMATCH[1]}"
+              case "${CONCLUSION}" in
+                success) SUCCESS_SEEDS+=("${SEED}") ;;
+                failure|cancelled|timed_out) FAILED_SEEDS+=("${SEED}") ;;
+                *) echo "::error::Worker ${SEED} has unexpected conclusion '${CONCLUSION}'."; exit 1 ;;
+              esac
+            fi
+          done
+          if (( ${#FAILED_SEEDS[@]} == 0 )); then
+            echo "::error::Worker matrix reported failure, but no failed seed jobs were identified."
+            exit 1
+          fi
+          RETRY_JSON="$(printf '%s\n' "${FAILED_SEEDS[@]}" | jq -R . | jq -s -c .)"
+          SUCCESS_CSV="$(IFS=,; echo "${SUCCESS_SEEDS[*]}")"
+          echo "::notice::Retrying failed DeFi seeds: ${RETRY_JSON}; preserving successful seeds: ${SUCCESS_CSV}"
+          gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \
+            -f experiment="${EXPERIMENT}" \
+            -f aggregate_run_id="${RUN_ID}" \
+            -f defi_stats_full_run=true \
+            -f defi_stats_config="${CONFIG}" \
+            -f defi_stats_retry_seeds="${RETRY_JSON}" \
+            -f defi_stats_recovery_source_run_id="${SOURCE_RUN_ID}" \
+            -f defi_stats_recovery_success_seeds="${SUCCESS_CSV}" \
+            -f force_rerun=false
+
+  defi_stats_aggregate:
+    name: "Validate and analyze five-seed DeFi ablation"
+    needs: [defi_stats_worker, defi_stats_worker_recovery_dispatch]
+    if: ${{ always() && inputs.defi_stats_full_run && (inputs.aggregate_run_id != '' || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds') && needs.defi_stats_worker.result == 'success' && (inputs.defi_stats_recovery_source_run_id == '' || inputs.defi_stats_retry_seeds != '') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+      - name: Set up Python
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+      - name: Install analysis dependencies
+        run: |
+          python -m pip install numpy scipy scikit-learn python-dotenv pandas==2.2.3
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Download successful seed 42 artifact from source run
+        if: inputs.defi_stats_recovery_source_run_id != '' && contains(format(',{0},', inputs.defi_stats_recovery_success_seeds), ',42,')
+        uses: actions/download-artifact@v4
+        with:
+          name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-42"
+          run-id: ${{ inputs.defi_stats_recovery_source_run_id }}
+          github-token: ${{ secrets.DISPATCH_PAT }}
+          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+      - name: Download successful seed 99 artifact from source run
+        if: inputs.defi_stats_recovery_source_run_id != '' && contains(format(',{0},', inputs.defi_stats_recovery_success_seeds), ',99,')
+        uses: actions/download-artifact@v4
+        with:
+          name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-99"
+          run-id: ${{ inputs.defi_stats_recovery_source_run_id }}
+          github-token: ${{ secrets.DISPATCH_PAT }}
+          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+      - name: Download successful seed 123 artifact from source run
+        if: inputs.defi_stats_recovery_source_run_id != '' && contains(format(',{0},', inputs.defi_stats_recovery_success_seeds), ',123,')
+        uses: actions/download-artifact@v4
+        with:
+          name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-123"
+          run-id: ${{ inputs.defi_stats_recovery_source_run_id }}
+          github-token: ${{ secrets.DISPATCH_PAT }}
+          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+      - name: Download successful seed 777 artifact from source run
+        if: inputs.defi_stats_recovery_source_run_id != '' && contains(format(',{0},', inputs.defi_stats_recovery_success_seeds), ',777,')
+        uses: actions/download-artifact@v4
+        with:
+          name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-777"
+          run-id: ${{ inputs.defi_stats_recovery_source_run_id }}
+          github-token: ${{ secrets.DISPATCH_PAT }}
+          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+      - name: Download successful seed 2024 artifact from source run
+        if: inputs.defi_stats_recovery_source_run_id != '' && contains(format(',{0},', inputs.defi_stats_recovery_success_seeds), ',2024,')
+        uses: actions/download-artifact@v4
+        with:
+          name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-2024"
+          run-id: ${{ inputs.defi_stats_recovery_source_run_id }}
+          github-token: ${{ secrets.DISPATCH_PAT }}
+          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+      - name: Download retried seed artifacts from this run
+        if: inputs.defi_stats_recovery_source_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-*"
+          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+          merge-multiple: true
+      - name: Download all five seed artifacts
+        if: inputs.defi_stats_recovery_source_run_id == ''
         uses: actions/download-artifact@v4
         with:
           pattern: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id || 'all' }}-seed-*"
