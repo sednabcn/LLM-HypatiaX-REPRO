@@ -7423,13 +7423,26 @@ jobs:
           EXPERIMENTS_JSON: ${{ inputs.experiments }}
         run: |
           set -euo pipefail
-          [[ "${CONFIG}" == *":A" ]] || { echo "::error::Archived artifacts contain Family A; config must end in :A."; exit 1; }
+          FAMILY="${CONFIG##*:}"
+          [[ "${FAMILY}" == "A" || "${FAMILY}" == "B" ]] || { echo "::error::Archived artifact recovery supports Family A or B only; config must end in :A or :B."; exit 1; }
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" ]]; then
-            EXPECTED_CAMPAIGN="defi74-auto-8020-46926042467"
-            EXPECTED_SOURCE_RUN="46926075873"
+            SPLIT="8020"
+            if [[ "${FAMILY}" == "A" ]]; then
+              EXPECTED_CAMPAIGN="defi74-auto-8020-46926042467"
+              EXPECTED_SOURCE_RUN="46926075873"
+            else
+              EXPECTED_CAMPAIGN="defi74-auto-8020-46926042467"
+              EXPECTED_SOURCE_RUN="47109179612"
+            fi
           elif [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then
-            EXPECTED_CAMPAIGN="defi74-auto-4060-46923978994"
-            EXPECTED_SOURCE_RUN="46923992011"
+            SPLIT="4060"
+            if [[ "${FAMILY}" == "A" ]]; then
+              EXPECTED_CAMPAIGN="defi74-auto-4060-46923978994"
+              EXPECTED_SOURCE_RUN="46923992011"
+            else
+              EXPECTED_CAMPAIGN="defi74-auto-4060-46923978994"
+              EXPECTED_SOURCE_RUN="47108905654"
+            fi
           else
             echo "::error::Aggregate-only recovery supports only the archived DeFi 40/60 and 80/20 campaigns."; exit 1
           fi
