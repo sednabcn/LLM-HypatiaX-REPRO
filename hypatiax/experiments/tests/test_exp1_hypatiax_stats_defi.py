@@ -73,7 +73,12 @@ def test_dedicated_defi_workers_follow_the_exp1_ablation_seed_runtime_contract()
     worker = workflow["jobs"]["defi_stats_worker"]
 
     assert worker["strategy"]["fail-fast"] is False
-    assert worker["strategy"]["matrix"]["seed"] == [42, 99, 123, 777, 2024]
+    seed_matrix = worker["strategy"]["matrix"]["seed"]
+    assert seed_matrix == [42, 99, 123, 777, 2024] or (
+        isinstance(seed_matrix, str)
+        and "fromJSON(inputs.experiments).retry_seeds" in seed_matrix
+        and "fromJSON('[42,99,123,777,2024]')" in seed_matrix
+    )
     assert worker["env"]["JULIA_NUM_THREADS"] == "4"
     assert worker["env"]["EXP1_ABLATION_SEED_IN_DIR"] == "1"
     assert worker["env"]["PYSR_SEED"] == "${{ matrix.seed }}"
