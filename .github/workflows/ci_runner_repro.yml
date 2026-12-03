@@ -7386,7 +7386,7 @@ jobs:
           set -euo pipefail
           test -n "${GH_TOKEN}" || { echo "::error::DISPATCH_PAT is required for recovery."; exit 1; }
           JOBS="$(gh api "repos/${REPO}/actions/runs/${SOURCE_RUN_ID}/jobs?per_page=100")"
-          mapfile -t ROWS < <(jq -r '.jobs[] | select(.name | startswith("DeFi matched ablation worker (")) | "(.name)|(.conclusion // "")"' <<< "${JOBS}")
+          mapfile -t ROWS < <(jq -r '.jobs[] | select(.name | startswith("DeFi matched ablation worker (")) | [.name, (.conclusion // "")] | join("|")' <<< "${JOBS}")
           FAILED=()
           SUCCEEDED=()
           while IFS='|' read -r JOB_NAME CONCLUSION; do
