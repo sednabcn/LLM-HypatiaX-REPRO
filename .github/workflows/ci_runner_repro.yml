@@ -7475,10 +7475,11 @@ jobs:
               run.event === "workflow_dispatch" &&
               run.status === "completed" &&
               String(run.name || "").includes(process.env.EXPERIMENT) &&
-              String(run.name || "").includes(process.env.CAMPAIGN_ID) &&
-              String(run.name || "").includes(`family=${family}`);
-            const inspect = async run => {
-              if (!matchesRequest(run)) return null;
+              String(run.name || "").includes(process.env.CAMPAIGN_ID);
+            const matchesTaggedFamily = run =>
+              matchesRequest(run) && String(run.name || "").includes(`family=${family}`);
+            const inspect = async (run, requireFamilyTag = true) => {
+              if (!matchesRequest(run) || (requireFamilyTag && !matchesTaggedFamily(run))) return null;
               const workerJobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
                 owner, repo, run_id: run.id, per_page: 100
               });
@@ -7501,7 +7502,7 @@ jobs:
               if (!Number.isSafeInteger(runId) || runId <= 0) throw new Error("source_run_id must be a positive workflow run ID");
               const { data: run } = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: runId });
               if (!matchesRequest(run)) throw new Error(`Source run ${runId} does not match experiment, campaign, family, or completed workflow requirements`);
-              sourceRun = await inspect(run);
+              sourceRun = await inspect(run, false);
               if (!sourceRun) throw new Error(`Source run ${runId} lacks five successful seed workers or non-expired seed artifacts`);
             } else {
               if (family !== "C" && family !== "D") throw new Error("Automatic source-run discovery is supported only for Family C/D");
@@ -7510,7 +7511,7 @@ jobs:
                 status: "completed", per_page: 100
               });
               const candidates = runs.workflow_runs
-                .filter(matchesRequest)
+                .filter(matchesTaggedFamily)
                 .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
               for (const candidate of candidates) {
                 sourceRun = await inspect(candidate);
