@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "experiment_id": "exp1_hypatiax_stats_8020_seeds",
+  "split_protocol": "pca_8020_pc1",
+  "expected_seeds": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "expected_equations": 74,
+  "expected_arm_records": 1110,
+  "observed_arm_records": 1110,
+  "validation_errors": [],
+  "validated": true,
+  "coverage": {
+    "pysr_only": {
+      "attempts": 370,
+      "completed": 370,
+      "failed": 0,
+      "negative_r2": 24,
+      "mean_test_r2_complete": -0.5944692509088678
+    },
+    "hypatia": {
+      "attempts": 370,
+      "completed": 217,
+      "failed": 153,
+      "negative_r2": 17,
+      "mean_test_r2_complete": -29.026635043782505
+    },
+    "hypatia_nollm": {
+      "attempts": 370,
+      "completed": 203,
+      "failed": 167,
+      "negative_r2": 21,
+      "mean_test_r2_complete": -33.08373618392896
+    }
+  },
+  "contrasts": {
+    "hypatia_minus_hypatia_nollm": {
+      "n_equation_families": 43,
+      "n_pairs": 193,
+      "mean": 1.875885004096783,
+      "median": 0.0,
+      "ci95": [
+        -0.0647349707556614,
+        5.69238998370309
+      ],
+      "sign_flip_p": 0.4970751462426879
+    },
+    "hypatia_minus_pysr_only": {
+      "n_equation_families": 47,
+      "n_pairs": 217,
+      "mean": -26.99526986723902,
+      "median": 0.0,
+      "ci95": [
+        -80.1835736469834,
+        1.05262916333959
+      ],
+      "sign_flip_p": 0.2585870706464677,
+      "holm_adjusted_p": 0.5171741412929354
+    },
+    "hypatia_nollm_minus_pysr_only": {
+      "n_equation_families": 45,
+      "n_pairs": 203,
+      "mean": -29.987389497055606,
+      "median": 0.0,
+      "ci95": [
+        -86.29474737546656,
+        0.18359033841645092
+      ],
+      "sign_flip_p": 0.135893205339733,
+      "holm_adjusted_p": 0.5171741412929354
+    }
+  },
+  "inference": {
+    "bootstrap": "equation-family cluster bootstrap, retaining all seed pairs",
+    "test": "two-sided equation-family sign-flip permutation",
+    "n_bootstrap": 10000,
+    "n_permutations": 20000,
+    "failed_attempts": "retained in coverage; never imputed as numeric R2"
+  }
+}
