@@ -141,6 +141,7 @@ def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
     assert "Archived artifact recovery supports Family A-D only" in validation_run
     assert 'C|D) EXPECTED_SOURCE_RUN=""' in validation_run
     source_verify = next(step for step in aggregate["steps"] if step.get("name") == "Verify archived DeFi source run and five seed artifacts")
+    assert "fromJSON(inputs.experiments || '{}').source_run_id" in source_verify["env"]["SOURCE_RUN_ID"]
     assert "listWorkflowRunArtifacts" in source_verify["with"]["script"]
     assert "listJobsForWorkflowRun" in source_verify["with"]["script"]
     assert 'workerSeeds.get(seed) !== "success"' in source_verify["with"]["script"]
