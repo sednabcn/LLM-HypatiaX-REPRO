@@ -1333,19 +1333,32 @@ def _hybrid_predict_and_eval(
             train_r2 = _metric(_compute_metrics(
                 np.asarray(y_train, dtype=float).reshape(-1), pred_train
             ).get("r2"))
-            test_r2 = _metric(_compute_metrics(
-                np.asarray(y_test, dtype=float).reshape(-1), pred_test
-            ).get("r2"))
+            # Held-out targets are used only to report the final test metric.
+            # They must never decide whether a component prediction is valid
+            # or whether the router accepts that component.
+            try:
+                test_r2 = _metric(_compute_metrics(
+                    np.asarray(y_test, dtype=float).reshape(-1), pred_test
+                ).get("r2"))
+            except (TypeError, ValueError, OverflowError):
+                test_r2 = float("nan")
             candidate["train_r2"] = train_r2
             candidate["test_r2"] = test_r2
-            valid_metrics = bool(np.isfinite(train_r2) and np.isfinite(test_r2))
+            valid_predictions = bool(np.isfinite(train_r2))
             nn_prediction_validation.update({
-                "status": "valid_predictions_metrics_recomputed" if valid_metrics else "undefined_recomputed_metrics",
+                "status": (
+                    "valid_predictions_metrics_recomputed"
+                    if valid_predictions and np.isfinite(test_r2)
+                    else "valid_predictions_test_metric_undefined"
+                    if valid_predictions else "undefined_training_metric"
+                ),
                 "metrics_recomputed": True,
+                "prediction_valid": valid_predictions,
+                "test_metric_defined": bool(np.isfinite(test_r2)),
                 "recomputed_train_r2": train_r2 if np.isfinite(train_r2) else None,
                 "recomputed_test_r2": test_r2 if np.isfinite(test_r2) else None,
             })
-            return valid_metrics
+            return valid_predictions
         except (TypeError, ValueError, OverflowError):
             nn_prediction_validation["status"] = "prediction_conversion_failed"
             return False
@@ -1403,12 +1416,26 @@ def _hybrid_predict_and_eval(
         llm_test_preds_for_metric = _execute_formula(
             llm_code, X_test, constants=constants
         )
-        ok = llm_test_preds_for_metric is not None
-        test_r2 = (
-            _metric(_compute_metrics(y_test, llm_test_preds_for_metric).get("r2"))
-            if ok else float("nan")
-        )
-        if not np.isfinite(test_r2):
+        if llm_test_preds_for_metric is not None:
+            llm_test_preds_for_metric = np.asarray(
+                llm_test_preds_for_metric, dtype=float
+            ).reshape(-1)
+            ok = (
+                llm_test_preds_for_metric.shape == (len(X_test),)
+                and np.isfinite(llm_test_preds_for_metric).all()
+            )
+        else:
+            ok = False
+        if ok:
+            try:
+                test_r2 = _metric(
+                    _compute_metrics(y_test, llm_test_preds_for_metric).get("r2")
+                )
+            except (TypeError, ValueError, OverflowError):
+                test_r2 = float("nan")
+        else:
+            test_r2 = float("nan")
+        if not ok:
             nn_m = _raw_nn()
             _use_nn_fallback(
                 nn_m, "hybrid_llm_evaluation_failed_nn_fallback"
@@ -1416,7 +1443,10 @@ def _hybrid_predict_and_eval(
                 else "hybrid_llm_evaluation_and_nn_fallback_failed",
             )
         else:
-            route_execution_status = "llm_executed"
+            route_execution_status = (
+                "llm_executed" if np.isfinite(test_r2)
+                else "llm_executed_metrics_undefined"
+            )
 
     elif decision == "ensemble" and has_formula:
         llm_test_preds = _execute_formula(llm_code, X_test, constants=constants)
