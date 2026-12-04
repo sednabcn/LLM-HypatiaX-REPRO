@@ -117,3 +117,49 @@ source/config provenance gaps, identify it with the separate
 PCA-directed collection, or complete the four-cell random/PCA by 40/60/80/20
 comparison. The seed-42 historical DeFi table remains a distinct result and
 is not replaced by the five-seed analysis.
+
+
+---
+
+## 7. Central scientific question and contribution claim (2026-12-04)
+
+### Research question the Exp1 results must answer
+
+**How do the LLM and neural network contribute differently to extrapolation, and when/how does the Hybrid combine their strengths while controlling their failure modes, given the regularisation applied to the NN and the selection/validation applied by the Hybrid?**
+
+The paper should answer this directly in the Results and return to it in the Discussion. It should not make the reader infer the contribution from separate tables.
+
+### Evidence-backed answer for the five-seed random 40/60 DeFi collection
+
+The retrospective component reconstruction for `exp1_4060_seeds` (seeds 42, 99, 123, 777, 2024; 370 case-seed records) supports the following bounded interpretation:
+
+- **LLM component — high structural/predictive upside, high tail risk.** Of 322 paired finite LLM/NN cases, the LLM scores higher in 247 and lower in 75. Its median test R² is 1.000, but its raw mean is -180,898.938 and 21 finite scores are below -10. Its median paired advantage (+0.001751) therefore does not imply robust mean superiority; the raw mean paired difference is -180,899.731. The LLM prompt path documented in the source-level audit is description/domain/variable/known-constant driven; it does not consume the current split's labelled training examples or NN predictions. Do not claim that the LLM learned from the 40% training rows unless another audited path establishes that.
+- **NN component — regularised, comparatively stable predictive baseline.** Across 370 records its mean test R² is 0.79712 and median is 0.99580. In the current DeFi NN implementation, AdamW uses weight decay 1e-4; the network uses LayerNorm and SiLU, with no dropout; training uses a cosine-warm-restart learning-rate schedule and early stopping/best-validation-model tracking. The outer 40/60 split is followed by an internal NN validation holdout of approximately 20% of the outer training partition (subject to the minimum-five-row rule), so the approximate proportions are 32% NN fit / 8% NN validation / 60% test. These controls regularise the NN fit; they do not establish that the NN has learned the true symbolic law or that it will extrapolate reliably under every split.
+- **Hybrid — conditional complementarity, not universal LLM correction.** The selected Hybrid has mean test R² 0.81513 and paired mean ΔR² +0.018012 versus NN (family-cluster 95% interval [+0.007710, +0.031184]). Its benefit is concentrated in 60 ensemble-routed cases (18 equation families), with mean selected-Hybrid ΔR² +0.111053 versus NN. The 62 NN route cases contribute +0.0000189 on average and the 248 NN-abstention-fallback cases preserve the NN score (ΔR² 0). In the 60 ensemble cases, all saved LLM formula scores are 1.0; the reconstructed blend mean is 0.987025 (median 0.997723), versus NN mean about 0.87597. Blending therefore trades a little of the LLM's perfect score for a selected predictor that remains strong, while routing/fallback avoids trusting the LLM indiscriminately. The gain is modest in the full cohort because most cases retain the NN-side predictor.
+
+### What “regularisation” means here — and what it does not mean
+
+Keep three mechanisms conceptually separate in the manuscript:
+
+1. **NN parameter regularisation and training control:** AdamW weight decay (1e-4 in the audited DeFi hybrid NN path), LayerNorm, validation-based best-model selection/early stopping, and learning-rate scheduling. The implementation explicitly omits dropout for this small-data configuration. This constrains NN fitting and helps manage variance/overfitting; it is not a guarantee of far-OOD correctness.
+2. **LLM formula constraints and Hybrid trust/routing controls:** restricted formula/AST validation, candidate checks, diagnostics, trust gates, abstention, and selection of the NN/LLM/blended output. These are structural and decision-level controls, not L2/L1 regularisation of LLM parameters. The component-reconstruction report is retrospective and does not isolate the causal effect of each gate.
+3. **Ensemble blending:** per-query saved blend weights combine NN and LLM predictions on the ensemble route. This is a prediction-combination mechanism, not NN weight decay and not proof of symbolic equivalence. In the 60 reconstructed ensemble cases it reduces the mean from the LLM's 1.0 to 0.9870 while remaining above the NN mean for that subset.
+
+The current five-seed random 40/60 reconstruction did **not** run a regularisation ablation (for example, alternative weight-decay strengths, dropout, architectures, or no-regularisation control). Therefore it supports a description of the regularisation configuration used, and an interpretation of how the Hybrid's routing/blending interacts with the regularised NN baseline; it does **not** support a causal claim that weight decay itself produced the Hybrid gain or that the Hybrid's gain is statistically attributable to regularisation. A controlled regularisation factorial study, tuned on nested training/validation data and evaluated on untouched common test/FAR-OO points, is required for that claim.
+
+### Required manuscript narrative
+
+- **§6 Benchmark Design / §9 Experimental Setup:** state the exact outer split and the NN's internal validation split; distinguish NN fitting rows from validation and test rows. Identify the LLM input path and whether it sees labels, training examples, or NN outputs. State the actual NN regularisation configuration (and no-dropout choice) without presenting it as an experimentally optimised treatment unless the tuning evidence exists.
+- **§7–§8 Method/architecture:** distinguish LLM formula proposal, NN fitting, formula validation/trust gates, routing/abstention, and per-query blending. Explicitly label which decisions depend on NN outputs.
+- **§10 Results:** present LLM-only, NN-only, and selected-Hybrid metrics on matched cases, with finite-score denominators and the LLM catastrophic tail. Then show route-stratified paired ΔR² and uncertainty. The 60-case ensemble subset must be described as selected by the Hybrid route, not as an unbiased estimate of LLM performance on all tasks.
+- **Discussion/conclusion:** state the contribution as conditional exploitation of complementary LLM signal under failure-aware selection with a regularised NN fallback. Do not claim general LLM superiority, universal Hybrid improvement, elimination of catastrophic failures, symbolic recovery, or a causal benefit from NN regularisation based on this reconstruction alone.
+
+### Evidence boundary and scope
+
+The numeric statements above are specific to the retrospective random 40/60 reconstruction report `research/reports/exp1-4060-component-reconstruction-2026-12-04.md`. They must not be transferred to the historical seed-42 table, PCA-directed 40/60, either 80/20 collection, Core-15, Protocol-30, or the 40-task interpolation study. The PCA report's separate results and provenance must be analysed independently. The four-cell random/PCA × 40/60/80/20 comparison remains incomplete and must not be implied by this component reconstruction.
+
+### Source pointers
+
+- Component results and uncertainty: `research/reports/exp1-4060-component-reconstruction-2026-12-04.md`.
+- Split, NN validation, LLM prompt inputs, and hybrid dependency audit: `docs/research/REPORT_4060_PCA_SMALL_DATA_AND_SYMBOLIC_RECOVERY.md`.
+- DeFi NN training/regularisation: `hypatiax/core/generation/hybrid_defi_system/hybrid_system_nn_defi_domain.py` and `hypatiax/core/training/baseline_neural_network_defi_improved.py`.
