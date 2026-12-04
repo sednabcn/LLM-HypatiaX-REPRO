@@ -1,0 +1,75 @@
+equation_name,4060_hypatia_completed,4060_hypatia_failed,4060_hypatia_binop_fail,4060_hypatia_nonfinite_fail,4060_hypatia_unknown_name_fail,4060_hypatia_mean_fallback,4060_hypatia_nollm_completed,4060_hypatia_nollm_failed,4060_hypatia_nollm_binop_fail,4060_hypatia_nollm_nonfinite_fail,4060_hypatia_nollm_unknown_name_fail,4060_hypatia_nollm_mean_fallback,8020_hypatia_completed,8020_hypatia_failed,8020_hypatia_binop_fail,8020_hypatia_nonfinite_fail,8020_hypatia_unknown_name_fail,8020_hypatia_mean_fallback,8020_hypatia_nollm_completed,8020_hypatia_nollm_failed,8020_hypatia_nollm_binop_fail,8020_hypatia_nollm_nonfinite_fail,8020_hypatia_nollm_unknown_name_fail,8020_hypatia_nollm_mean_fallback
+AMM output amount,5,0,0,0,0,0,5,0,0,0,0,0,0,5,0,5,0,0,0,5,5,0,0,0
+APY calculation,0,5,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0
+Annualised Portfolio tracking error,4,1,1,0,0,0,4,1,1,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Black-Scholes Call Price,0,5,5,0,0,0,0,5,5,0,0,0,4,1,1,0,0,4,4,1,1,0,0,4
+Black-Scholes Put Price,3,2,2,0,0,0,3,2,2,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Borrow APY from utilization,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Borrowing Interest,5,0,0,0,0,0,2,3,3,0,0,0,5,0,0,0,0,0,0,5,5,0,0,0
+Call option intrinsic,4,1,1,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0
+Capital efficiency,4,1,1,0,0,0,4,1,1,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Collateral ratio,0,5,0,5,0,0,0,5,5,0,0,0,0,5,0,5,0,0,0,5,5,0,0,0
+Component ES,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Compounding Staking Returns,5,0,0,0,0,0,2,3,3,0,0,0,5,0,0,0,0,0,0,5,5,0,0,0
+Concentrated liquidity position width,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Concentrated liquidity position width (v2),4,1,1,0,0,0,4,1,1,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Constant Product Price Impact,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Constant product formula,0,5,0,5,0,0,0,5,1,0,4,0,0,5,0,5,0,0,0,5,4,0,1,0
+Constant product formula (multivariate),0,5,0,5,0,0,0,5,4,0,1,0,0,5,0,5,0,0,0,5,2,0,3,0
+Convexity Adjustment,5,0,0,0,0,0,5,0,0,0,0,3,5,0,0,0,0,0,5,0,0,0,0,4
+Correlated Portfolio VaR,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Cross-margin available balance,5,0,0,0,0,0,4,1,1,0,0,0,0,5,4,1,0,0,0,5,4,1,0,0
+ES scaling for multi-day,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Effective Leverage,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Expected Shortfall at 95%,0,5,0,5,0,0,0,5,5,0,0,0,0,5,4,1,0,0,0,5,5,0,0,0
+Expected Shortfall at 99%,0,5,0,5,0,0,2,3,3,0,0,0,0,5,0,5,0,0,4,1,1,0,0
+Forward price for derivative,5,0,0,0,0,0,2,3,3,0,0,0,5,0,0,0,0,0,0,5,5,0,0,0
+Funding rate cost,0,5,0,5,0,0,5,0,0,0,0,0,0,5,0,5,0,0,5,0,0,0,0
+Funding rate cost (extended),5,0,0,0,0,0,5,0,0,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0
+Gamma of option,0,5,5,0,0,0,0,5,5,0,0,0,1,4,4,0,0,0,1,4,4,0,0,0
+Health factor,0,5,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0
+Impermanent loss breakeven fee rate,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Impermanent loss in constant product,0,5,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0
+Impermanent loss percentage,1,4,4,0,0,0,1,4,4,0,0,0,1,4,4,0,0,1,1,4,4,0,0,1
+Incremental VaR,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,3,5,0,0,0,0,3
+Information ratio,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+LP fee earnings,0,5,0,5,0,0,0,5,5,0,0,0,0,5,0,5,0,0,0,5,5,0,0,0
+LP share percentage,0,5,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0
+Leveraged position notional,5,0,0,0,0,0,4,1,1,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Liquidation Price Long,5,0,0,0,0,0,5,0,0,0,0,0,4,1,1,0,0,0,4,1,1,0,0,0
+Liquidation Price Short,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Liquidation price for leveraged long,5,0,0,0,0,0,5,0,0,0,0,0,4,1,1,0,0,0,5,0,0,0,0,0
+Liquidation price for leveraged short,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Loan-to-Value,5,0,0,0,0,5,0,5,5,0,0,0,0,5,0,5,0,0,0,5,5,0,0,0
+Long position unrealized PnL,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Maximum safe leverage,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Multi-Collateral LTV,0,5,1,0,4,0,0,5,1,0,4,0,0,5,1,0,4,0,0,5,1,0,4,0
+Multi-day Value at Risk,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,4,1,1,0,0,0
+Optimal LP Position (Kelly),0,5,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0
+Options Delta,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0,0,0,5,0,0,0,0,0
+Partial liquidation amount,4,1,1,0,0,0,4,1,1,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Portfolio Expected Shortfall for correlated,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Portfolio Sharpe Ratio,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Portfolio VaR for two correlated,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Position margin ratio,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Price slippage percentage,0,5,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0
+Protocol reserve accumulation,0,5,5,0,0,0,0,5,5,0,0,0,0,5,4,1,0,0,0,5,4,1,0,0
+Put-call parity,4,1,1,0,0,0,4,1,1,0,0,0,4,1,1,0,0,0,3,2,2,0,0,0
+Realized PnL for long,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Required collateral,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Reserve ratio,0,5,0,0,5,0,0,5,0,0,5,0,0,5,1,0,4,0,0,5,1,0,4,0
+Short position unrealized PnL,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Simple Staking APY,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Simple options moneyness,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Slashing penalty,5,0,0,0,0,0,5,0,0,0,0,0,2,3,3,0,0,0,2,3,3,0,0,0
+Spot price from AMM,5,0,0,0,0,0,0,5,0,0,5,0,0,5,5,0,0,0,0,5,5,0,0,0
+Spot price from AMM reserve,0,5,5,0,0,0,0,5,5,0,0,0,0,5,0,0,5,0,0,5,0,0,5,0
+Staking reward for fixed lock-up,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,3,2,0,0,2,0
+Supply APY from borrow,5,0,0,0,0,0,4,1,1,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Theta of option,1,4,4,0,0,1,1,4,4,0,0,1,0,5,5,0,0,0,0,5,5,0,0,0
+Uniswap V3 virtual,3,2,0,0,2,0,0,5,0,0,5,0,5,0,0,0,0,0,0,5,0,0,5,0
+Utilization rate of DeFi,0,5,0,5,0,0,0,5,5,0,0,0,0,5,0,5,0,0,0,5,5,0,0,0
+Validator commission adjusted,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0,5,0,0,0,0,0
+Value at Risk at 95%,0,5,0,5,0,0,0,5,3,0,2,0,0,5,0,5,0,0,0,5,4,1,0,0
+Value at Risk at 99%,3,2,2,0,0,0,3,2,2,0,0,0,2,3,3,0,0,0,2,3,3,0,0,0
+Vega of option,0,5,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0,0,5,5,0,0,0
