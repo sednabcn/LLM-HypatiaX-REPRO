@@ -146,7 +146,7 @@ def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
     assert "listJobsForWorkflowRun" in source_verify["with"]["script"]
     assert 'workerSeeds.get(seed) !== "success"' in source_verify["with"]["script"]
     assert "[42, 99, 123, 777, 2024]" in source_verify["with"]["script"]
-    assert 'id: verify-source' in source_verify
+    assert source_verify.get("id") == "verify-source"
     assert "listWorkflowRuns" in source_verify["with"]["script"]
     assert "matchesTaggedFamily" in source_verify["with"]["script"]
     assert 'core.setOutput("source_run_id"' in source_verify["with"]["script"]
