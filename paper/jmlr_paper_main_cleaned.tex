@@ -1308,6 +1308,120 @@ part of the uncorroborated-success set, not a corroborated result. The catastrop
 failures are therefore \emph{masked by the same attribution bug that
 inflates the near-perfect rate, not eliminated by the routing mechanism.}
 
+
+\subsubsection{Five-seed random 40/60 component reconstruction}
+\label{subsubsec:exp1-random4060-components}
+\label{sec:exp1-random4060-components}
+
+The seed-42 results above are the historical single-seed reference. We
+separately audited the five-seed random 40/60 collection
+(\texttt{exp1\_4060\_seeds}; seeds $42,99,123,777,2024$; 74 tasks per seed).
+This retrospective analysis reconstructs the saved LLM formula predictions
+from the recorded test covariates and rebuilds the ensemble-routed predictions
+from the saved neural predictions and per-query blend weights. It does not
+rerun the benchmark, fit models, or call an LLM. The reconstructed LLM test
+scores match all 322 comparable stored scores within $10^{-8}$; all 60
+ensemble-routed predictions and their test scores are also reconstructed and
+match within $10^{-8}$.
+
+Table~\ref{tab:exp1-random4060-components} reports the component scores.
+The means are raw, unclipped test $R^2$ values; in particular, the LLM mean
+must not be interpreted without its heavy-tailed failure distribution.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Retrospective component reconstruction on the five-seed random
+40/60 DeFi collection (370 case-seed records). Means and medians use finite
+scores only and are not clipped. The LLM component has 322 finite scores;
+48 records have no finite comparable LLM test score.}
+\label{tab:exp1-random4060-components}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+Predictor & $n$ & Mean $R^2$ & Median $R^2$ & Min.\ $R^2$ \\
+\midrule
+Neural-network baseline & 370 & 0.7971 & 0.9958 & $-1.0713$ \\
+LLM formula & 322 & $-180898.9381$ & 1.0000 & $-12236791.0519$ \\
+Reconstructed ensemble & 60 & 0.9870 & 0.9977 & 0.7441 \\
+Selected Hybrid predictor & 370 & 0.8151 & 0.9972 & $-1.0713$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The LLM formula beats the neural baseline on 247 of the 322 paired finite
+cases and loses on 75; its median paired difference is positive
+($+0.00175$), but its mean paired difference is $-180899.731$ because 21
+finite LLM scores are below $-10$. The family-cluster bootstrap mean for
+LLM minus NN is $-179229.918$ (95\,\% percentile interval
+$[-490364.140,-0.843]$; 65 equation families). Thus, a positive median and
+a majority of paired wins do not establish robust average LLM superiority.
+
+For the selected Hybrid predictor, the mean paired difference from the NN
+baseline is $+0.01801$ (median $0$); it is higher on 65 cases, tied on 305,
+and lower on none. The equation-family cluster bootstrap interval is
+$[+0.00771,+0.03118]$ around a mean difference of $+0.01801$ (74 families,
+10\,000 replicates). This modest aggregate improvement is concentrated in
+the ensemble route rather than distributed across all cases.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Route-specific selected-Hybrid difference from the neural baseline
+in the random 40/60 collection. LLM finite counts describe the formula
+component even when the route ultimately selects a neural-side predictor.}
+\label{tab:exp1-random4060-routes}
+\begin{tabular}{lrrr}
+\toprule
+Selected route & Cases & Finite LLM scores & Mean $\Delta R^2$ vs.\ NN \\
+\midrule
+Ensemble & 60 & 60 & $+0.11105$ \\
+NN route & 62 & 30 & $+0.00002$ \\
+NN abstention fallback & 248 & 232 & $0.00000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\small
+\textbf{Selected route across 370 case-seed records}\\[0.5ex]
+\noindent
+\colorbox{black!25}{\rule{0pt}{1.3ex}\hspace{1.95cm}}%
+\colorbox{black!50}{\rule{0pt}{1.3ex}\hspace{2.01cm}}%
+\colorbox{black!75}{\rule{0pt}{1.3ex}\hspace{8.04cm}}\\[0.8ex]
+\footnotesize
+\begin{tabular}{l}
+\colorbox{black!25}{\rule{1em}{1em}} Ensemble: 60 (16.2\%), mean $\Delta R^2=+0.11105$\\
+\colorbox{black!50}{\rule{1em}{1em}} NN: 62 (16.8\%), mean $\Delta R^2=+0.00002$\\
+\colorbox{black!75}{\rule{1em}{1em}} NN abstention fallback: 248 (67.0\%), mean $\Delta R^2=0$
+\end{tabular}
+\caption{Composition of the selected Hybrid routes in the five-seed random
+40/60 collection. The aggregate gain is associated with the 60 ensemble
+cases; the remaining routes preserve the NN-side score on average.}
+\label{fig:exp1-random4060-route-composition}
+\end{figure}
+
+Taken together, these results support a bounded conclusion: the LLM contains
+substantial complementary predictive information for a selected subset, and
+the current routing/blending mechanism converts that information into an
+improvement on those cases while falling back to neural-side predictors
+elsewhere. They do not show that the standalone LLM is a reliable general
+extrapolator or that it improves the mean score across the full collection.
+Predictive accuracy is also distinct from symbolic equivalence: the score
+reconstruction does not by itself validate the generated expressions as
+symbolically identical to the ground-truth equations. This five-seed random
+40/60 audit is not pooled with the historical seed-42 table above, the
+PCA-directed collection, the separate \texttt{exp1-provenance} artifacts, or
+the Core-15 ablation.
+
+The analysis is reproducible from
+\path{scripts/analysis/reconstruct_exp1_4060_components.py}; the
+summary, case-level CSV, input hashes, and execution record are archived in
+the \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/47418635008}{retrospective audit workflow}
+and the repository report
+\path{research/reports/exp1-4060-component-reconstruction-2026-12-04.md}.
+
 \paragraph{Statistical significance (Core-15 benchmark).}
 We compare far-extrapolation $\Rsq$ between \textsc{HypatiaX} and \textsc{PySR}-only
 on the 15 equations of Table~\ref{tab:llm_ablation} (two-sided Mann-Whitney $U$,

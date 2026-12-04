@@ -95,3 +95,25 @@ This crosswalk establishes where the existing manuscript uses Exp1-related evide
 ### Runner-source clarification (2026-11-29)
 
 The canonical CI experiment ID for the PCA-directed 80/20 DeFi runner is `exp1_pca_8020_seeds`, not `exp_pca_8929_seeds`. The workflow maps it to `hypatiax_defi_benchmark_pca_8020.py` and the `defi_pca_8020/` output directory. Its split is explicitly transductive raw-feature PC1 80/20. The random 80/20 collection is a separate v3c-native random split with a committed five-seed summary. Until the reported alias is linked to the workflow dispatch and PCA outputs are located, keep the PCA 80/20 cell marked runner-defined rather than completed.
+
+
+### Component-reconstruction addendum (2026-12-04)
+
+The five-seed random 40/60 collection \texttt{exp1\_4060\_seeds} now has a
+successful retrospective component reconstruction (GitHub Actions workflow
+run [#33](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/47418635008)).
+The manuscript's existing DeFi results section
+(\S\ref{sec:results_defi}) now includes the component-level results,
+paired comparisons, route table, and route-composition figure under
+\S\ref{sec:exp1-random4060-components}. The analysis re-executes saved
+formulae and reconstructs all saved ensemble cases; all 322 comparable LLM
+scores and all 60 ensemble scores match the stored scores within
+$10^{-8}$.
+
+This closes the **predictive-component reconstruction** item for this
+specific random 40/60 collection. It does not close the collection's full
+source/config provenance gaps, identify it with the separate
+\texttt{exp1-provenance} collection, establish comparability with the
+PCA-directed collection, or complete the four-cell random/PCA by 40/60/80/20
+comparison. The seed-42 historical DeFi table remains a distinct result and
+is not replaced by the five-seed analysis.

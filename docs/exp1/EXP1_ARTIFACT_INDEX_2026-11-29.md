@@ -37,7 +37,7 @@ This index points to canonical candidate artifacts and labels their current role
 - Split disclosure: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_4060/split_protocol_disclosure.json`
 - Raw JSONs: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_4060/hypatiax_defi_benchmark_v3c_4060_results{,_seed99,_seed123,_seed777,_seed2024}.json`
 - Per-seed logs: `exp1_4060_seed{42,99,123,777,2024}_run.log` in the same directory.
-- Status: 370 records across five seeds. The committed summary counts thresholded finite R², not mean R².
+- Status: 370 records across five seeds. Retrospective component reconstruction completed in workflow [#33](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/47418635008): 322/322 comparable LLM formula scores and 60/60 ensemble scores reconstructed within 1e-8. Report: `research/reports/exp1-4060-component-reconstruction-2026-12-04.md`; case-level CSV and summary JSON are archived as workflow artifacts. Original benchmark workflow/source/config provenance remains incomplete.
 
 ### `exp1_pca` — historical single-artifact PCA reference
 - Summary: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/exp1_pca_summary.json`
