@@ -198,8 +198,8 @@ This paper makes the following contributions:
     OOD weighting, and route selection---evaluated on the DeFi benchmark. The
     audited 40/60 runner does not supply a calibrated LLM degradation value and
     therefore fails closed to ensemble rather than selecting a pure-LLM route.
-    This mechanism accompanies a corrected near-perfect success rate of
-    a \textbf{59.5\,\%} corrected near-perfect success rate ($\Rsq>0.99$) across
+    The corrected near-perfect success rate is
+    \textbf{59.5\,\%} ($\Rsq>0.99$) across
     all 74 tasks (44/74; the pipeline's own uncorrected figure is 90.5\,\%, 67/74,
     before removing 23 uncorroborated successes --- see Table~\ref{tab:hybrid-bug-breakdown}
     and \S\ref{sec:hybrid-attribution-bug})
@@ -781,7 +781,7 @@ or LLM--NN ensemble when a neural prediction is available}}
 \caption{\textbf{Algorithm~1 --- LLM--neural routing policy.}
 The five stages correspond to the implemented trust check, exact structural-risk
 guard, degradation-gated route decision, training-fitted KDE weighting, and
-prediction selection in \texttt{select\_hypatiax\_route} and its helper functions.
+prediction selection in \texttt{select\_hypatiax\_route}, \texttt{route\_decision\_from\_diagnostics}, and their helper functions.
 The degradation value and threshold are caller-supplied; when either is
 unavailable, the policy routes to the ensemble rather than assuming a safe
 LLM-only decision. OOD weights use covariates only and do not use held-out
@@ -2302,7 +2302,7 @@ Based on our findings across 74 DeFi tasks and 30 Protocol-30 equations, we prop
 \subsection{Comparison with Related Work}\label{subsec:comparison-with-related-work}
 \label{sec:disc_related}
 
-HypatiaX builds on three lines of prior work. AI Feynman~\citep{udrescu2020ai} uses neural networks to identify symmetries and simplifications before symbolic regression, achieving strong performance on physics equations. Physics-informed neural networks~\citep{raissi2019physics,karniadakis2021physics} offer an alternative by embedding physical constraints directly into the network architecture; our approach differs by targeting financial and biochemical domains where such constraints are unavailable, and by recovering interpretable closed-form expressions rather than learned surrogates. DSR~\citep{petersen2021deep,landajuela2022unified} uses reinforcement learning and risk-seeking policy gradients to guide symbolic search; LLM-derived operator bias and optional expression seeding provide a complementary candidate-generation strategy ; the installed PySR API determines whether expression seeding is active. MCTS-based SR methods~\citep{sun2022symbolic} explore expression trees more systematically than evolutionary search; HypatiaX's LLM-guided proposal/refinement path is a different search strategy; no lower-overhead claim is made here. Our Protocol-30 results (\S\ref{sec:feynman30}) are not directly comparable to published AI Feynman results, which use a different protocol. The DeFi benchmark is, to our knowledge, the first symbolic regression evaluation on post-2020 financial mathematics.
+HypatiaX builds on three lines of prior work. AI Feynman~\citep{udrescu2020ai} uses neural networks to identify symmetries and simplifications before symbolic regression, achieving strong performance on physics equations. Physics-informed neural networks~\citep{raissi2019physics,karniadakis2021physics} offer an alternative by embedding physical constraints directly into the network architecture; our approach differs by targeting financial and biochemical domains where such constraints are unavailable, and by recovering interpretable closed-form expressions rather than learned surrogates. DSR~\citep{petersen2021deep,landajuela2022unified} uses reinforcement learning and risk-seeking policy gradients to guide symbolic search; LLM-derived operator bias and optional expression seeding provide a complementary candidate-generation strategy; the installed PySR API determines whether expression seeding is active. MCTS-based SR methods~\citep{sun2022symbolic} explore expression trees more systematically than evolutionary search; HypatiaX's LLM-guided proposal/refinement path is a different search strategy; no lower-overhead claim is made here. Our Protocol-30 results (\S\ref{sec:feynman30}) are not directly comparable to published AI Feynman results, which use a different protocol. The DeFi benchmark is, to our knowledge, the first symbolic regression evaluation on post-2020 financial mathematics.
 
 \subsection{Ethical Considerations}\label{subsec:ethical-considerations}
 \label{sec:disc_ethics}
