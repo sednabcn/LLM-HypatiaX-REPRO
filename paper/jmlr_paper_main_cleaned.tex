@@ -748,20 +748,25 @@ formula captures the correct functional form but has parameter errors.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.82\linewidth]{hypatiax_algorithm1_routing_cascade_v2}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{c}
+\fbox{\parbox{0.78\linewidth}{\centering\textbf{Stage 1: Cold-start symbolic search}\\PySR generates and validates an initial Pareto set}}\\[3pt]
+$\Downarrow$\\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering\textbf{Stage 2: LLM proposal}\\The LLM proposes a symbolic prior for the task}}\\[3pt]
+$\Downarrow$\\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering\textbf{Stage 3: Candidate filtering}\\Pareto de-duplication and scale-compatibility check}}\\[3pt]
+$\Downarrow$\\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering\textbf{Stage 4: Stability assessment}\\Compute the Instability Index and apply routing diagnostics}}\\[3pt]
+$\Downarrow$\\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering\textbf{Stage 5: Warm-start refinement and selection}\\Continue symbolic search with accepted candidates; select the output formula}}
+\end{tabular}
 \caption{\textbf{Algorithm~1 --- HypatiaX routing cascade.}
-Coloured regions indicate the originating system, using the System~1/2/3
-ablation-variant numbering defined in Section~\ref{sec:arch_variants}
-(\emph{not} the module names used in Figure~\ref{fig:architecture}, which
-is a different, figure-local numbering --- see that figure's caption):
-amber marks System~1 (Hybrid~v50\_2, the full pipeline --- here, its
-extrapolation-detection and warm-restart phases); green marks System~2
-(symbolic-only with validation, i.e.\ the cold-start PySR phase); purple
-marks System~3 (LLM with symbolic fallback, i.e.\ the LLM query phase); blue
-marks steps that are original to HypatiaX (Pareto de-duplication, the
-scale-compatibility check and the Instability Index).
-All decision paths converge to a single output formula (green terminal
-node). The convergence lock badge confirms Proposition~\ref{prop:convergence}.}
+The routing cascade proceeds from cold-start symbolic search and an LLM
+proposal through candidate de-duplication, scale-compatibility and stability
+checks, then warm-start refinement and final formula selection. The stages
+are shown in procedural order; the diagram is a schematic summary rather
+than a claim that every task follows an identical internal route.}
 \label{fig:routing_cascade}
 \end{figure}
 
