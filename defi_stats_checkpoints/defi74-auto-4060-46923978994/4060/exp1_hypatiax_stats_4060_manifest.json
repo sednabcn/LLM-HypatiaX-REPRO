@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "experiment_id": "exp1_hypatiax_stats_4060_seeds",
+  "split_protocol": "pca_4060_pc1",
+  "expected_seeds": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "expected_equations": 74,
+  "expected_arm_records": 1110,
+  "observed_arm_records": 1110,
+  "validation_errors": [],
+  "validated": true
+}
