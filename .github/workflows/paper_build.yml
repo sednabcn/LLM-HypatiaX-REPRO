@@ -36,7 +36,8 @@ jobs:
             texlive-science \
             texlive-publishers \
             texlive-bibtex-extra \
-            texlive-fonts-recommended
+            texlive-fonts-recommended \
+            poppler-utils
       - name: Compile the complete manuscript and bibliography
         working-directory: paper
         env:
