@@ -666,26 +666,23 @@ fall back entirely to the neural network.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\linewidth]{hypatiax_three_systems}
-\caption{\textbf{HypatiaX architecture: three internal modules plus a
-router.} The \emph{PySR module} (symbolic regression) and the \emph{LLM
-module} (symbolic prior) each propose a candidate formula from the
-training data $(X,y)$; the \emph{Hybrid Fusion module} combines them. The
-Router/Stability Check is a separate, fourth component that selects one
-of four outcomes based on training-set diagnostics only (no test
-information is used at decision time): accept the PySR fit directly, fall
-back on low PySR confidence, accept the LLM prior directly, or take the
-combined hybrid path --- returning the best symbolic expression and its
-$R^2$. \textbf{Note on terminology:} this figure's underlying graphic
-labels these three modules ``System~1'', ``System~2'', and ``System~3''
-respectively. That local numbering is specific to this figure only and
-must not be confused with the paper's System~1/2/3 \emph{ablation
-variants} (Section~\ref{sec:arch_variants}: System~1 = Hybrid~v50\_2, the
-full pipeline; System~2 = symbolic-only with validation; System~3 = LLM
-with symbolic fallback), which is the numbering used in
-Figure~\ref{fig:routing_cascade}, Table~\ref{tab:five_systems_full}, and
-throughout the rest of the paper. To avoid the collision, this caption
-refers to the three modules above by name rather than by number.}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{c c c c c c c}
+\fbox{\parbox[c][1.35cm][c]{0.18\linewidth}{\centering\textbf{PySR}\newline Symbolic regression\newline candidate}} &
+$\longrightarrow$ &
+\fbox{\parbox[c][1.35cm][c]{0.18\linewidth}{\centering\textbf{LLM}\newline Symbolic prior\newline candidate}} &
+$\longrightarrow$ &
+\fbox{\parbox[c][1.35cm][c]{0.18\linewidth}{\centering\textbf{Hybrid Fusion}\newline Candidate combination\newline and scoring}} &
+$\longrightarrow$ &
+\fbox{\parbox[c][1.35cm][c]{0.18\linewidth}{\centering\textbf{Router / Stability Check}\newline Training-only diagnostics\newline Select output path}}
+\end{tabular}
+\caption{\textbf{HypatiaX architecture: symbolic proposals, fusion, and routing.}
+PySR and the LLM propose candidate expressions from the task and training
+data. The Hybrid Fusion module evaluates a combined candidate. The separate
+Router/Stability Check selects among direct PySR acceptance, neural fallback,
+direct LLM acceptance, and the combined hybrid path using training-set
+diagnostics only; no test information is used at decision time.}
 \label{fig:architecture}
 \end{figure}
 
