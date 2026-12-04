@@ -224,3 +224,53 @@ def test_trust_gate_pass_with_missing_degradation_tau_fails_closed_to_ensemble()
     )
     assert route["decision"] == "ensemble"
     assert route["route_reason"] == "degradation_probe_or_tau_unavailable"
+
+
+def test_manuscript_routing_figure_matches_implemented_policy():
+    """Keep the manuscript routing schematic tied to the shared route code."""
+    from pathlib import Path
+
+    repo_root = Path(__file__).resolve().parents[3]
+    manuscript = (repo_root / "paper" / "jmlr_paper_main_cleaned.tex").read_text()
+    routing_source = (repo_root / "hypatiax" / "core" / "routing.py").read_text()
+
+    start = manuscript.index(r"\subsection{Component 3:")
+    end = manuscript.index(r"\subsection{", start + 20)
+    section = manuscript[start:end]
+    figure_start = section.index(r"\begin{figure}")
+    figure_end = section.index(r"\end{figure}", figure_start) + len(r"\end{figure}")
+    figure = section[figure_start:figure_end]
+
+    for label in (
+        "Stage 1: Trust and prediction validity",
+        "Stage 2: Structural-risk precedence",
+        "Stage 3: Degradation guard",
+        "Stage 4: Training-fitted OOD weighting",
+        "Stage 5: Route and combine predictions",
+        r"\texttt{select\_hypatiax\_route}",
+        r"\texttt{route\_decision\_from\_diagnostics}",
+    ):
+        assert label in figure
+
+    for symbol in (
+        "def structural_risk_tokens(",
+        "def route_decision_from_diagnostics(",
+        "def kde_ood_probability(",
+        "def manuscript_blend_weights(",
+        "def select_hypatiax_route(",
+        '"degradation_probe_or_tau_unavailable"',
+        '"structural_risk_precedence"',
+        '"trusted_high_fit_low_degradation"',
+    ):
+        assert symbol in routing_source
+
+    for stale_claim in (
+        "Cold-start symbolic search",
+        "Pareto de-duplication",
+        "scale-compatibility check",
+        "Warm-start refinement",
+        "Routing Cascade Convergence",
+        "prop:convergence",
+    ):
+        assert stale_claim not in figure
+        assert stale_claim not in section
