@@ -188,7 +188,7 @@ def test_constant_test_target_does_not_force_valid_llm_route_to_nn(monkeypatch):
     )
 
     assert result["decision"] == "llm"
-    assert result["route_execution_status"] == "llm_executed_metrics_undefined_constant_target"
+    assert result["route_execution_status"] == "llm_executed_metrics_undefined"
     assert result["test_r2_status"] == "constant_target"
     assert np.isnan(result["test_r2"])
     assert result["test_mae"] == 0.5
