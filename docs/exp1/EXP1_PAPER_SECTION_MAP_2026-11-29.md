@@ -117,3 +117,162 @@ source/config provenance gaps, identify it with the separate
 PCA-directed collection, or complete the four-cell random/PCA by 40/60/80/20
 comparison. The seed-42 historical DeFi table remains a distinct result and
 is not replaced by the five-seed analysis.
+
+
+---
+
+## 7. Central scientific question and contribution claim (2026-12-04)
+
+### Research question the Exp1 results must answer
+
+**How do the LLM and neural network contribute differently to extrapolation, and when/how does the Hybrid combine their strengths while controlling their failure modes, given the regularisation applied to the NN and the selection/validation applied by the Hybrid?**
+
+The paper should answer this directly in the Results and return to it in the Discussion. It should not make the reader infer the contribution from separate tables.
+
+### Evidence-backed answer for the five-seed random 40/60 DeFi collection
+
+The retrospective component reconstruction for `exp1_4060_seeds` (seeds 42, 99, 123, 777, 2024; 370 case-seed records) supports the following bounded interpretation:
+
+- **LLM component — high structural/predictive upside, high tail risk.** Of 322 paired finite LLM/NN cases, the LLM scores higher in 247 and lower in 75. Its median test R² is 1.000, but its raw mean is -180,898.938 and 21 finite scores are below -10. Its median paired advantage (+0.001751) therefore does not imply robust mean superiority; the raw mean paired difference is -180,899.731. The LLM prompt path documented in the source-level audit is description/domain/variable/known-constant driven; it does not consume the current split's labelled training examples or NN predictions. Do not claim that the LLM learned from the 40% training rows unless another audited path establishes that.
+- **NN component — regularised, comparatively stable predictive baseline.** Across 370 records its mean test R² is 0.79712 and median is 0.99580. In the current DeFi NN implementation, AdamW uses weight decay 1e-4; the network uses LayerNorm and SiLU, with no dropout; training uses a cosine-warm-restart learning-rate schedule and early stopping/best-validation-model tracking. The outer 40/60 split is followed by an internal NN validation holdout of approximately 20% of the outer training partition (subject to the minimum-five-row rule), so the approximate proportions are 32% NN fit / 8% NN validation / 60% test. These controls regularise the NN fit; they do not establish that the NN has learned the true symbolic law or that it will extrapolate reliably under every split.
+- **Hybrid — conditional complementarity, not universal LLM correction.** The selected Hybrid has mean test R² 0.81513 and paired mean ΔR² +0.018012 versus NN (family-cluster 95% interval [+0.007710, +0.031184]). Its benefit is concentrated in 60 ensemble-routed cases (18 equation families), with mean selected-Hybrid ΔR² +0.111053 versus NN. The 62 NN route cases contribute +0.0000189 on average and the 248 NN-abstention-fallback cases preserve the NN score (ΔR² 0). In the 60 ensemble cases, all saved LLM formula scores are 1.0; the reconstructed blend mean is 0.987025 (median 0.997723), versus NN mean about 0.87597. Blending therefore trades a little of the LLM's perfect score for a selected predictor that remains strong, while routing/fallback avoids trusting the LLM indiscriminately. The gain is modest in the full cohort because most cases retain the NN-side predictor.
+
+### What “regularisation” means here — and what it does not mean
+
+Keep three mechanisms conceptually separate in the manuscript:
+
+1. **NN parameter regularisation and training control:** AdamW weight decay (1e-4 in the audited DeFi hybrid NN path), LayerNorm, validation-based best-model selection/early stopping, and learning-rate scheduling. The implementation explicitly omits dropout for this small-data configuration. This constrains NN fitting and helps manage variance/overfitting; it is not a guarantee of far-OOD correctness.
+2. **LLM formula constraints and Hybrid trust/routing controls:** restricted formula/AST validation, candidate checks, diagnostics, trust gates, abstention, and selection of the NN/LLM/blended output. These are structural and decision-level controls, not L2/L1 regularisation of LLM parameters. The component-reconstruction report is retrospective and does not isolate the causal effect of each gate.
+3. **Ensemble blending:** per-query saved blend weights combine NN and LLM predictions on the ensemble route. This is a prediction-combination mechanism, not NN weight decay and not proof of symbolic equivalence. In the 60 reconstructed ensemble cases it reduces the mean from the LLM's 1.0 to 0.9870 while remaining above the NN mean for that subset.
+
+The current five-seed random 40/60 reconstruction did **not** run a regularisation ablation (for example, alternative weight-decay strengths, dropout, architectures, or no-regularisation control). Therefore it supports a description of the regularisation configuration used, and an interpretation of how the Hybrid's routing/blending interacts with the regularised NN baseline; it does **not** support a causal claim that weight decay itself produced the Hybrid gain or that the Hybrid's gain is statistically attributable to regularisation. A controlled regularisation factorial study, tuned on nested training/validation data and evaluated on untouched common test/FAR-OO points, is required for that claim.
+
+### Required manuscript narrative
+
+- **§6 Benchmark Design / §9 Experimental Setup:** state the exact outer split and the NN's internal validation split; distinguish NN fitting rows from validation and test rows. Identify the LLM input path and whether it sees labels, training examples, or NN outputs. State the actual NN regularisation configuration (and no-dropout choice) without presenting it as an experimentally optimised treatment unless the tuning evidence exists.
+- **§7–§8 Method/architecture:** distinguish LLM formula proposal, NN fitting, formula validation/trust gates, routing/abstention, and per-query blending. Explicitly label which decisions depend on NN outputs.
+- **§10 Results:** present LLM-only, NN-only, and selected-Hybrid metrics on matched cases, with finite-score denominators and the LLM catastrophic tail. Then show route-stratified paired ΔR² and uncertainty. The 60-case ensemble subset must be described as selected by the Hybrid route, not as an unbiased estimate of LLM performance on all tasks.
+- **Discussion/conclusion:** state the contribution as conditional exploitation of complementary LLM signal under failure-aware selection with a regularised NN fallback. Do not claim general LLM superiority, universal Hybrid improvement, elimination of catastrophic failures, symbolic recovery, or a causal benefit from NN regularisation based on this reconstruction alone.
+
+### Evidence boundary and scope
+
+The numeric statements above are specific to the retrospective random 40/60 reconstruction report `research/reports/exp1-4060-component-reconstruction-2026-12-04.md`. They must not be transferred to the historical seed-42 table, PCA-directed 40/60, either 80/20 collection, Core-15, Protocol-30, or the 40-task interpolation study. The PCA report's separate results and provenance must be analysed independently. The four-cell random/PCA × 40/60/80/20 comparison remains incomplete and must not be implied by this component reconstruction.
+
+### Source pointers
+
+- Component results and uncertainty: `research/reports/exp1-4060-component-reconstruction-2026-12-04.md`.
+- Split, NN validation, LLM prompt inputs, and hybrid dependency audit: `docs/research/REPORT_4060_PCA_SMALL_DATA_AND_SYMBOLIC_RECOVERY.md`.
+- DeFi NN training/regularisation: `hypatiax/core/generation/hybrid_defi_system/hybrid_system_nn_defi_domain.py` and `hypatiax/core/training/baseline_neural_network_defi_improved.py`.
+
+
+### Ablation evidence — required alongside the four split protocols
+
+Exp1 must report ablation as a distinct evidence axis, not as a footnote to the random/PCA split comparison. The current repository contains **two different ablation collections** with different task populations and estimands. They must not be pooled.
+
+#### A. Core-15 three-arm ablation (15 equation families × 5 seeds)
+
+The five-seed Core-15 collection has 75 equation-seed units and 225 arm records:
+- `pysr_only`: PySR-only baseline.
+- `hypatia`: full Hypatia pipeline.
+- `hypatia_nollm`: Hypatia with LLM contribution disabled.
+
+The retrospective five-seed analysis reports near-identical typical test-R² medians across arms (PySR 0.996999, Hypatia 0.996966, noLLM 0.996992), but a worse far-OOD catastrophic count for both Hypatia arms (11/75 each) than PySR (4/75). Hypatia and noLLM select identical final expressions in 34/75 matched equation-seed cases, and test R² is identical to numerical tolerance in 37/75. The descriptive seed-level mean far-OOD contrast Hypatia minus noLLM is -1.2804 (sample SD 2.8677); this is not an inferentially established effect. The arm success populations differ in some analyses, so failures and missing far-OOD outcomes must remain visible.
+
+This ablation does not support a general claim that the LLM improves extrapolation. It shows that LLM activation often does not change the selected expression or score and that the full Hypatia arm has substantial far-OOD tail risk. The Core-15 tasks are not the 74-case DeFi benchmark and cannot be used as a direct decomposition of the DeFi PCA Hybrid-versus-NN result.
+
+Sources: `docs/reports/exp1_ablation_five_seed_deep_investigation.md` and `docs/reports/hypatiax_hybrid_vs_neural_network_statistical_evaluation.md`.
+
+#### B. DeFi matched LLM-proposal ablation (74 cases × 5 seeds × two random split fractions)
+
+A separate, validated DeFi matched ablation compares:
+- `hypatia`: the HypatiaX pipeline with LLM proposal generation enabled.
+- `hypatia_nollm`: the same pipeline with LLM proposal generation disabled.
+- `pysr_only`: external symbolic-regression reference.
+
+It has separate five-seed aggregates for random 40/60 and random 80/20, each with 1,110 terminal arm records (370 attempts per arm). The primary contrast is Hypatia minus noLLM, estimating the incremental LLM-proposal contribution conditional on the rest of the HypatiaX pipeline. It is **not** an LLM-only versus NN-only comparison; noLLM is not a standalone NN arm.
+
+| Split | Matched equation families | Matched seed pairs | Mean paired ΔR² | Median ΔR² | 95% family-cluster CI | Family sign-flip p |
+|---|---:|---:|---:|---:|---:|---:|
+| Random 40/60 | 48 | 211 | +0.1282 | 0.0000 | [-0.0125, +0.4013] | 0.9262 |
+| Random 80/20 | 43 | 193 | +1.8759 | 0.0000 | [-0.0647, +5.6924] | 0.4971 |
+
+Both confidence intervals include zero; both medians are zero; neither family-level test is significant. LLM-enabled completion is modestly higher (+6.0 percentage points at 40/60; +3.8 points at 80/20), but absolute completion remains low (64.9% and 58.6%, respectively). Completion and predictive quality must be reported as separate outcome families. Completed-run mean R² is sensitive to extreme negative outcomes and is conditional on completion; it must not be treated as an all-attempt unbiased comparison.
+
+Sources: `docs/reports/hypatiax_hybrid_vs_neural_network_statistical_evaluation.md`, including its updated DeFi matched-ablation section, and the run-pinned validated aggregates cited there.
+
+#### C. Relationship to the four-way split comparison
+
+The four-way benchmark (random 40/60, random 80/20, PCA 40/60, PCA 80/20) answers how split geometry and training fraction affect the predictive behaviour of the benchmarked tracks. The DeFi matched ablation currently supplies an LLM-on versus LLM-off contrast for **random 40/60 and random 80/20 only**. It does not yet provide the same validated LLM-on/off ablation under PCA 40/60 and PCA 80/20. Therefore:
+- Report the four split conditions and the ablation evidence in adjacent but distinct analyses.
+- Do not imply that the LLM ablation has been performed across all four split conditions.
+- Do not infer that PCA-specific Hybrid gains or failures are caused by the LLM without a matched PCA LLM-on/off ablation.
+- Do not conflate the Core-15 ablation with the 74-case DeFi ablation.
+
+#### D. Regularisation and gate ablations are different questions
+
+The existing LLM-on/off ablations do not constitute an NN regularisation ablation. They do not isolate AdamW weight decay, LayerNorm, dropout, early stopping, or the internal validation policy. Likewise, the LLM-on/off toggle is not automatically a gate-specific ablation unless the implementation confirms that only that gate changes.
+
+To make causal claims about the NN regularisation process, a separate controlled comparison is needed: hold architecture, data, splits, seeds, training budget, and model-selection protocol fixed while varying the pre-specified regularisation treatment(s), with tuning confined to nested training/validation data and evaluation on the same untouched test/FAR-OOD rows. To make causal claims about individual Hybrid gates, use one gate-on/gate-off contrast at a time with all other stages fixed, then test interactions in a final factorial or integrated-system analysis.
+
+#### Required manuscript narrative and limits
+
+- **Methods / Experimental design:** describe the four split protocols, then define each ablation collection, its arms, task population, seed structure, matching rule, and primary estimand. State explicitly that the Core-15 and DeFi ablations are separate.
+- **Results:** report the four-way split results separately from the Core-15 and DeFi ablations. For ablations, include matched-pair coverage, completion/failure counts, family-cluster uncertainty, median paired differences, and extrapolation-tail metrics. Keep far-OOD separate from ordinary test metrics.
+- **Discussion:** current ablation evidence does not establish a statistically reliable incremental LLM predictive benefit in the DeFi random-split study; the Core-15 results likewise do not show general LLM extrapolation superiority. The modest completion-rate differences are a separate reliability observation.
+- **Regularisation claim:** describe the NN regularisation actually used, but do not attribute Hybrid gains to it. No controlled NN regularisation ablation has been established in these results.
+- **PCA causal claim:** no matched LLM-on/off DeFi ablation under both PCA splits is established here. The causal contribution of the LLM to PCA-specific outcomes remains open.
+
+The overall contribution claim must therefore be bounded: HypatiaX combines LLM proposal generation, a regularised NN component, and failure-aware selection/routing, but current evidence shows protocol- and task-dependent outcomes; it does not yet establish general LLM predictive superiority, a causal benefit from NN regularisation, or the independent causal value of each gate.
+
+
+### Provenance contract for every Exp1 table and figure
+
+Every reported number must have a reproducible lineage:
+
+`paper table/figure cell → versioned aggregate → raw case-seed records → per-seed result files → run manifest and archived workflow artifact → exact workflow/run ID and source commit → runner/script blob and SHA-256 → configuration, data identity and split/index hashes`.
+
+A manifest validates identity and coverage; it does not establish predictive quality. A successful workflow establishes execution, not scientific superiority. Unknown provenance remains explicitly unknown; never infer run identity from a filename, directory, neighbouring workflow or similar experiment label. Preserve historical artifacts and write corrected summaries as new versioned outputs.
+
+#### Current four-way DeFi provenance status
+
+Use the canonical inventory in `docs/exp1/EXP1_PROVENANCE_MATRIX_2026-11-29.md`, `docs/exp1/EXP1_ARTIFACT_INDEX_2026-11-29.md`, and `docs/exp1/EXP1_MASTER_EXPERIMENT_MANIFEST_2026-11-29.json`. The present status is not uniformly closed:
+
+| Cell | Current provenance position | Publication requirement |
+|---|---|---|
+| Random 40/60 (`exp1_4060_seeds`) | Five raw input files and hashes, reconstruction workflow #33 / run 47418635008, and reconstructed component scores are recorded. Original benchmark run ID, source revision, script hash and original data/config hashes remain unresolved. | Cite the retrospective reconstruction separately from the original benchmark provenance; do not present reconstruction workflow as the model-generation run. |
+| Random 80/20 (`exp1_8020_seeds`) | Five-seed raw results, runner path and split workflow are documented; exact workflow/run, source revision, script SHA-256 and data/config hashes remain unresolved in the provenance matrix. | Recompute tables from raw per-seed files and close run/source/config identity before treating as fully reproducible. |
+| PCA 40/60 (`exp1b_pca`) | Five-seed collection and 370 records/365 finite Hybrid scores are indexed; exact workflow, source revision and script SHA-256 remain unresolved in the provenance matrix. Do not substitute the stale single-seed `exp1_pca` artifact. | Reconcile per-seed files and pooled summary; pin run, code and configuration. |
+| PCA 80/20 (`exp1_pca_8020_seeds`) | Five worker artifacts and per-seed files are linked to run #387 / 46292067701, attempt 1, source revision `19cc7e24d4f0eef17927a8a9ee17dba20b8f321e`; aggregate recovery was pending in the inventory. The nested shared-utility metadata contains a stale 40/60 label although the explicit split name/test fraction indicate PCA 80/20. | Validate archived artifact bytes against committed files; generate run-pinned aggregate manifest/summary/disclosure; explicitly flag and explain the stale nested metadata field. |
+
+The two 80/20 runners are not automatically a split-only comparison: they use separate benchmark files and different runtime requirements (PCA requests Julia; random does not). Confirm task/data identity, code parity, package/runtime versions, configuration and per-record split hashes before making a causal split-strategy comparison. PCA 80/20 is transductive raw-feature PC1 ordering: all X rows inform the boundary, but y does not construct the split. Describe this accurately.
+
+#### Ablation provenance and estimand correction
+
+The Core-15 ablation and DeFi statistical ablation are separate collections. Core-15 has a verified five-seed parent gather run 46172874606, source revision `a0a437d7708bbcb61cfbafb8bc772bebc72b74c9`, and benchmark SHA-256 `2718378ec71adf04e01d113121b0434a55fbdd5625133471f1daba4820999d4e`; data hash/split detail still require explicit disclosure.
+
+The DeFi statistical ablation has stronger artifact-level provenance: source revision `3903fbd92e861a80018aacd3b163e2fdbb94d962`, runner `hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py`, and archived validated artifacts:
+- Random 40/60 run 47379608877, artifact 15863576639.
+- Random 80/20 run 47379653394, artifact 15863446774.
+
+The close-out audit `docs/reports/DEFI_HYBRID_D0_ARTIFACT_PROVENANCE_CLOSEOUT_2026-12-04.md` establishes a critical semantic correction: these DeFi statistical-ablation arms are **not an LLM-versus-NN or learned LLM–NN blend experiment**. Both `hypatia` and `hypatia_nollm` call the symbolic `HybridDiscoverySystem.discover()` path; the treatment enables/disables LLM proposal generation. The runner does not train or score an independent NN. It selects a valid discovered expression or a training-mean predictor using inner validation. Therefore its primary estimand is the incremental effect of enabling LLM proposals within that symbolic-discovery pipeline, conditional on completion. It cannot estimate NN contribution or LLM–NN complementarity. The earlier statistical-ablation summary must not be described as evidence about an NN-only comparator.
+
+The close-out audit also verifies identical dataset/features/target/train/validation/test hashes across arms for all 370 equation-seed units in each split, and records the shared runner configuration and engine hash. Preserve the distinction between this statistical-ablation architecture and the separate actual LLM–NN Hybrid benchmark used in the random 40/60 component reconstruction.
+
+#### Table reproduction package
+
+For each table row/cell, retain at minimum:
+- collection ID, split protocol, seed, equation ID and arm/predictor identity;
+- attempted/completed/failed status and explicit failure category;
+- raw per-seed result filename and SHA-256;
+- aggregate script path, source commit, script SHA-256 and exact command/config;
+- workflow run ID, attempt number, artifact ID and artifact digest;
+- data/feature/target hashes and ordered outer train, inner fit, validation and test index hashes;
+- metric implementation/version and denominator (including matched-pair denominator);
+- aggregation/statistical procedure, bootstrap unit, random seed and confidence interval method;
+- generated table source path and a machine-readable provenance sidecar.
+
+For the actual LLM–NN component tables, the 40/60 reconstruction report is a retrospective recomputation, not a fresh benchmark. The archived statistical-ablation records cannot be repurposed to reconstruct independent NN or raw LLM predictions: they do not contain those predictions, raw failed LLM candidate text, blend weights or component traces. Future confirmatory runs must persist component-level predictions, routing decisions, weights, validation selection and failure records before aggregation.
+
+#### Release gate
+
+Do not mark the Exp1 tables publication-reproducible until (1) all four split cells have run-pinned manifests and source/config/data identity, (2) every table value is regenerated from raw case-seed records by a versioned script, (3) denominators and failures reconcile to manifests, (4) statistical intervals are independently reproducible, and (5) table sources/sidecars point to exact artifact IDs and code revisions. Until then, label cells as verified, reconstructed, descriptive, or provenance-incomplete rather than presenting a single blanket reproducibility claim.

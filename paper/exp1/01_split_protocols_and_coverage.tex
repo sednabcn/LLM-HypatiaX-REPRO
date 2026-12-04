@@ -1,0 +1,107 @@
+% Exp1 — split protocols and evidence coverage.
+% Display order: first establish the four benchmark conditions and their limits.
+
+\subsubsection{Exp1: Four DeFi extrapolation split protocols}
+\label{subsubsec:exp1-four-splits}
+
+Exp1 examines four five-seed DeFi collections drawn from the same
+74-task benchmark catalogue, under distinct outer split protocols:
+seeded random 40/60, seeded random 80/20, PCA-directed 40/60, and
+PCA-directed 80/20. Each collection uses seeds
+($42,99,123,777,2024$), giving 370 expected task--seed records per
+condition. The collections are not yet a fully harmonised factorial
+comparison: their runners, provenance status, and available summary
+metrics differ, and component-level metrics have not been recomputed
+consistently across all four conditions.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Coverage and available predictive-threshold summaries for the
+four Exp1 DeFi split collections. A pass is a finite held-out Hybrid
+$R^2 \geq 0.999999$. This common threshold is a predictive-score
+criterion, not symbolic equivalence; the denominators differ when a
+metric is undefined.}
+\label{tab:exp1-four-split-coverage}
+\begin{tabular}{p{2.2cm}p{1.65cm}rrrrp{2.5cm}}
+\toprule
+Split protocol & Collection & Seeds & Records & Finite Hybrid $R^2$ & Threshold passes & Evidence status \\
+\midrule
+Random 40/60 & \texttt{exp1\_4060\_seeds} & 5 & 370 & 370 & 0/370 (0\%) & Summary validated; component reconstruction available \\
+Random 80/20 & \texttt{exp1\_8020\_seeds} & 5 & 370 & 369 & 0/369 (0\%) & Descriptive summary; raw recomputation required \\
+PCA 40/60 & \texttt{exp1b\_pca} & 5 & 370 & 365 & 33/365 (9.04\%) & Descriptive pooled summary; five constant-target cases undefined \\
+PCA 80/20 & \texttt{exp1\_pca\_8020\_seeds} & 5 & 370 & 365 & 180/365 (49.32\%) & Validated five-seed aggregate; five standard cases undefined \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For random 40/60 and random 80/20, the committed summaries report no
+finite Hybrid test score meeting the $0.999999$ threshold (0/370 and
+0/369, respectively). The random 80/20 collection contains 370
+validated task--seed records, but one held-out Hybrid $R^2$ is
+non-finite. For PCA 40/60, 33 of 365 defined Hybrid scores meet the
+same numerical threshold (9.04\%); the remaining five records are
+undefined because the target is constant. These counts describe the
+collections' committed threshold summaries. They do not measure
+symbolic identity, and they should not be interpreted as a calibrated
+estimate of the probability of recovering an equation.
+
+The per-seed PCA 40/60 counts are 7/73, 6/73, 5/73, 6/73, and 9/73
+for seeds 42, 99, 123, 777, and 2024, respectively. For random 80/20,
+the finite-score counts by the same seed order are 74, 73, 74, 74, and
+74; none of the finite scores passes the threshold. These per-seed
+counts make the missing/undefined outcomes explicit, but they do not
+remove differences in split geometry or establish a paired causal
+contrast between protocols.
+
+The PCA 80/20 collection now has a validated five-seed aggregate.
+Workflow run 46607430026 completed successfully and its aggregate job
+validated all five seed artifacts (74 task records per seed; 370
+records total), archived the exact raw seed files, and wrote a
+run-pinned summary and manifest. The manifest records protocol
+\texttt{pca\_80\_20\_pc1}, an 80/20 train/test fraction, all five
+expected seeds, 370 validated records, and no metadata warnings; it
+also checks 73 standard plus one explicitly intractable case per seed
+and valid 160/40 row counts. The source revision is
+\texttt{118707c92e0e3293fcfaf720ec892d9579f8dc48}. This validated
+run supersedes the earlier archived run 46292067701, whose nested
+split label was stale.
+
+Among the 365 standard task--seed records, 360 Hybrid test scores are
+finite and five are undefined because the target is constant. The
+finite-score raw mean is 0.9651; the median after clipping to
+$[-10,1]$ is 0.999998947. With a fixed denominator of 365 standard
+cases, 346 (94.79\%) exceed $R^2=0.90$ and 327 (89.59\%) exceed
+$R^2=0.99$. Of the 360 finite standard-case scores, 180 (50\%) meet
+$R^2\geq0.999999$. The table's finite-score denominator of 365 also
+includes the five explicitly intractable records; these are reported
+separately and are excluded from the standard-case summaries. The
+corresponding NN standard-case raw mean is 0.9647, with the same
+clipped median and 346/365 above 0.90. Across the 360 standard cases
+with finite scores from both methods, the mean paired Hybrid--NN
+$\Delta R^2$ is +0.000386 and the median is zero (353 exact ties,
+seven positive differences, and no negative differences). This small
+descriptive difference does not establish an LLM-specific effect.
+
+The split geometries also differ substantively. Random splits use
+seeded permutations. PCA-directed splits order observations by the
+first principal component of the raw feature matrix. For PCA 80/20,
+all feature rows contribute to the PC1 ordering, while target labels do
+not construct the split; this is a transductive feature-informed split,
+not a strictly inductive unseen-feature protocol. The PCA 40/60 and
+PCA 80/20 collections are distinct runs and their available summary
+metrics are not interchangeable. The two 80/20 runners also use
+different benchmark scripts and runtime requirements. Consequently,
+the four conditions describe performance under four protocols; they
+do not, by themselves, isolate a causal effect of split geometry.
+
+The 40/60 random and PCA collections also use different summary
+outcomes and denominators. In particular, the PCA 40/60 threshold
+summary is not a substitute for the separate component reconstruction
+on random 40/60. Component-level LLM/NN/Hybrid attribution is currently
+reported only for random 40/60 in the following subsection. The
+matched DeFi LLM-proposal ablation is available for random 40/60 and
+random 80/20, but not for either PCA protocol; it therefore cannot
+explain PCA-specific outcomes. The historical seed-42 table earlier
+in this section is retained as a legacy single-run reference and is
+not pooled with these five-seed collections.
