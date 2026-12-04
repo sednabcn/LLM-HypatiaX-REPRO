@@ -7642,11 +7642,15 @@ jobs:
           git add -f "${CHECKPOINT_ROOT}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: checkpoint DeFi ${RUN_ID} family ${FAMILY} (${SPLIT})"
-          if [[ "${PUSH_FORCE}" == "true" ]]; then
-            git push --force-with-lease origin "HEAD:refs/heads/${BRANCH}"
+          if git diff --cached --quiet; then
+            echo "::notice::Validated DeFi ${RUN_ID} family ${FAMILY} (${SPLIT}) checkpoint is already committed; continuing without an empty commit."
           else
-            git push origin "HEAD:refs/heads/${BRANCH}"
+            git commit -m "chore: checkpoint DeFi ${RUN_ID} family ${FAMILY} (${SPLIT})"
+            if [[ "${PUSH_FORCE}" == "true" ]]; then
+              git push --force-with-lease origin "HEAD:refs/heads/${BRANCH}"
+            else
+              git push origin "HEAD:refs/heads/${BRANCH}"
+            fi
           fi
       - name: Verify completed DeFi family checkpoint before advancing
         if: inputs.aggregate_run_id != ''
