@@ -108,3 +108,77 @@ The ablation's `hypatia_nollm` arm is the relevant comparison for estimating the
 - The next step is a matched, complete-case and failure-aware paired analysis of the Core-15 records, followed by a DeFi-specific ablation if the goal is to identify the source of the PCA DeFi improvement.
 
 **Overall research position:** promising in-distribution benchmark performance, but no established general statistical superiority of the hybrid or incremental benefit of the LLM component. Further matched and cluster-aware evaluation is required.
+
+
+## 6. Updated DeFi matched ablation: 74 cases, five seeds, two split protocols (2026-12-04)
+
+This section adds the completed DeFi matched ablation and updates the research decision. It does not replace or pool the earlier Core-15 or 71-family PCA experiments; they are distinct populations and protocols.
+
+### 6.1 Scope and integrity
+
+Two independently validated DeFi aggregates were evaluated:
+
+- 40/60: [GitHub Actions run 47379608877](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/47379608877), artifact 15863576639.
+- 80/20: [GitHub Actions run 47379653394](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/47379653394), artifact 15863446774.
+
+Each split contains 74 DeFi equations, five fixed seeds (42, 99, 123, 777, 2024), and three arms: 370 attempts per arm and 1,110 terminal arm records overall. Both manifests report `validated: true`, 1,110 observed records, and no validation errors. This establishes record coverage and aggregate integrity; it does not establish model quality.
+
+The primary contrast is `hypatia - hypatia_nollm`. Under the experiment contract, these arms use the same HypatiaX stages, gates, budgets, and non-LLM candidate sources; only LLM proposal generation is enabled in `hypatia`. Thus this is the closest available estimate of the incremental contribution of LLM proposals within the HypatiaX pipeline. **`hypatia_nollm` is not a standalone neural-network-only arm, and `hypatia` is not a standalone LLM-only arm.** This experiment therefore does not independently estimate the value of an NN versus an LLM, nor does it isolate Gate 1 unless Gate 1 is exactly the LLM proposal toggle and all other stages remain unchanged.
+
+### 6.2 Completion and reliability
+
+| Split | Arm | Completed / attempts | Completion |
+|---|---|---:|---:|
+| 40/60 | PySR only | 370 / 370 | 100.0% |
+| 40/60 | Hypatia (LLM proposals) | 240 / 370 | 64.9% |
+| 40/60 | Hypatia no-LLM | 218 / 370 | 58.9% |
+| 80/20 | PySR only | 370 / 370 | 100.0% |
+| 80/20 | Hypatia (LLM proposals) | 217 / 370 | 58.6% |
+| 80/20 | Hypatia no-LLM | 203 / 370 | 54.9% |
+
+The LLM-enabled arm has a modestly higher completion rate than the no-LLM arm in both splits (+6.0 and +3.8 percentage points respectively). However, both Hypatia variants fail on a large fraction of attempts, while PySR completes all attempts. This is a reliability signal, not proof of better predictive performance. Failures are retained as outcomes and are not assigned fabricated R² values.
+
+### 6.3 Primary LLM incremental-effect analysis
+
+| Split | Matched equation families | Matched seed pairs | Mean paired ΔR² | Median ΔR² | 95% family-cluster CI | Sign-flip p |
+|---|---:|---:|---:|---:|---:|---:|
+| 40/60 | 48 | 211 | +0.1282 | 0.0000 | [-0.0125, +0.4013] | 0.9262 |
+| 80/20 | 43 | 193 | +1.8759 | 0.0000 | [-0.0647, +5.6924] | 0.4971 |
+
+The point estimates favour the LLM-enabled arm, but both confidence intervals include zero, both medians are zero, and neither sign-flip test provides evidence of a reliable positive effect. The large difference between the 40/60 and 80/20 point estimates, alongside wide intervals, also cautions against interpreting the mean alone. Pair counts are smaller than the full 370 because inference requires both Hypatia arms to complete for a given equation/seed; the separate completion table must therefore accompany every quality estimate.
+
+### 6.4 Secondary comparisons and predictive-quality caveats
+
+The secondary Hypatia-versus-PySR and Hypatia-noLLM-versus-PySR contrasts are also inconclusive: their cluster-bootstrap intervals include zero in both splits, and Holm-adjusted p-values are 1.000 (40/60) and 0.517 (80/20). PySR is useful as an external reference, but it is not the primary scientific comparator for the LLM contribution.
+
+Completed-run mean test R² is highly sensitive to extreme negative outcomes, particularly in the 80/20 split. For example, completed-run mean R² is -29.03 for Hypatia and -33.08 for Hypatia-noLLM, despite medians being near 1 for many cases. These means are conditional on completion and use different successful subsets; they must not be read as unbiased all-attempt comparisons. Report completion, matched-pair metrics, medians, MAE/RMSE, negative-R² frequency, and tail outcomes together.
+
+The failure audit identifies unsupported expression AST `BinOp` nodes as the dominant failure category, with additional invalid/non-finite predictions and feature-name/namespace mismatches. This is a material reliability limitation, not a cosmetic implementation detail. It should be addressed enough to make the next controlled comparison interpretable, but the project should avoid an open-ended parser-rewrite detour before testing the remaining gates.
+
+The split protocol uses raw-feature PC1 to construct the ordering and is explicitly transductive: PCA can inspect the feature rows used to define the split, while target labels remain reserved for model fitting/validation and final scoring. This is not target-label leakage under the documented contract, but conclusions should be described as transductive split performance rather than strict inductive generalization to wholly unseen feature distributions.
+
+### 6.5 Updated scientific conclusion
+
+The completed DeFi experiment supports three conclusions:
+
+1. **No demonstrated predictive benefit from enabling LLM proposals yet.** The primary paired point estimates are positive in both splits, but their medians are zero, confidence intervals include zero, and the family-level sign-flip tests are not significant. The evidence is compatible with no incremental effect and does not justify claiming that the LLM improves predictive accuracy.
+2. **A possible reliability benefit is visible, but remains modest.** The LLM-enabled arm completes more attempts than the no-LLM arm in both splits. This is worth investigating as a separate outcome, but the absolute completion rates remain too low for a strong system-level claim.
+3. **The experiment does not establish that HypatiaX beats an NN-only model or that Gate 1 is independently beneficial.** The current no-LLM arm is the same HypatiaX pipeline with LLM proposal generation disabled; it is not an NN-only comparator. A Gate-specific causal claim requires a gate-on/gate-off contrast with all other settings held fixed.
+
+**Primary conclusion for the report:** the infrastructure and data validation are now reproducible, but the scientific evidence for an incremental LLM predictive advantage is inconclusive. HypatiaX's main current weakness is execution reliability. PySR is a useful external baseline, but the decisive next question is the contribution of the LLM and the individual HypatiaX gates, not simply whether the system beats PySR.
+
+### 6.6 Recommended research path: investigate the LLM/NN contribution now, without over-investing in minor repairs
+
+I recommend the second path: move to a focused LLM/NN and gate-contribution evaluation now, while making only the technical corrections necessary to preserve validity. Do not spend an open-ended period polishing every parser edge case before progressing to the remaining gates.
+
+The next work should be staged:
+
+1. **Freeze this DeFi result as the baseline.** Preserve both validated aggregates and their raw records; do not overwrite them with repaired reruns.
+2. **Run a focused Gate 1 ablation.** Compare the same base pipeline with Gate 1 disabled and enabled, holding data, splits, seeds, budgets, candidate sources, and all other gates constant. If Gate 1 is the LLM proposal mechanism, explicitly verify that the only treatment difference is the LLM proposal path.
+3. **Make the comparator semantics explicit.** If the research question is LLM versus NN, include a genuine NN-only arm and, if meaningful for the architecture, an LLM-only arm. Do not relabel `hypatia_nollm` as NN-only without confirming its implementation.
+4. **Use two co-primary outcome families:** (a) completion/reliability, with failure categories and runtime; and (b) predictive quality on matched completed pairs, with R², MAE, RMSE, medians, tail metrics, and equation-family-clustered uncertainty. Never hide failed attempts or impute a numeric score for them.
+5. **Fix only validity-blocking defects.** Prioritize the unsupported `BinOp` evaluator, non-finite prediction handling, and feature namespace mismatches where they prevent a fair Gate 1 comparison. Avoid unrelated refactoring or broad tuning during this stage.
+6. **Then evaluate the remaining gates one at a time.** Keep a common benchmark protocol and add one controlled gate-on/gate-off contrast per stage. After the six-gate evaluation, run a final integrated-system comparison to test interactions and cumulative value.
+
+This plan balances scientific rigor with project progress: it does not treat current inconclusive results as success, but it also avoids delaying the remaining gate evaluations for a potentially endless sequence of low-impact repairs.
+
