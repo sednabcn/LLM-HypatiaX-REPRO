@@ -13,7 +13,7 @@ Two comparisons are kept separate:
 1. `hypatia` minus `pysr_only`: complete HypatiaX arm relative to PySR.
 2. `hypatia` minus `hypatia_nollm`: incremental contribution associated with enabling LLM proposal generation within the HypatiaX pipeline. This is not an LLM-only versus NN-only comparison.
 
-For each equation, split and comparison, the matrix reports matched-seed differences in test R², mean and median difference, seed wins/losses/ties, matched pair count, completion counts, a paired t-based 95% confidence interval (descriptive and unadjusted), a two-sided exact sign-flip p-value, and Holm-adjusted p-value across the 74 equations.
+For each equation, split and comparison, the matrix reports matched-seed differences in test R², mean and median difference, seed wins/losses/ties, matched pair count, a paired t-based 95% confidence interval (descriptive and unadjusted), a two-sided exact sign-flip p-value, and Holm-adjusted p-value across the 74 equations.
 
 `ΔR² = R²(Hypatia) − R²(comparator)`. Positive values favour Hypatia. Pairing is by equation ID and seed; only seeds where both compared arms completed with finite test R² contribute to the paired quality comparison. Completion counts are shown separately to expose this conditioning.
 
@@ -32,10 +32,12 @@ No equation has a statistically significant paired exact sign-flip result, even 
 
 This is not evidence that the methods are equivalent. It reflects the low resolution of inference with only five seeds: the smallest attainable two-sided exact sign-flip p-value with five non-zero paired differences is 0.0625. These data therefore cannot establish equation-specific significance at the conventional 0.05 threshold using this test, even in the most consistently positive five-seed case.
 
-Across equation-level mean differences:
+Coverage is incomplete: the number of equations with at least one matched pair is 52/74 for Hypatia vs PySR and 48/74 for Hypatia vs noLLM in 40/60; in 80/20 it is 47/74 and 43/74, respectively. A zero-pair equation is untested for predictive difference, not a tie or a win.
 
-- Hypatia vs PySR: positive means for 17/74 equations in 40/60 and 15/74 in 80/20; negative means for 19 and 16, respectively. Remaining equations have zero or undefined means.
-- Hypatia vs noLLM: positive means for 12/74 in 40/60 and 10/74 in 80/20; negative means for 5 and 1, respectively. Remaining equations have zero or undefined means.
+Across equation-level mean differences, after treating absolute differences below 1e-10 as numerical zero:
+
+- Hypatia vs PySR: positive means for 12/74 equations in 40/60 and 9/74 in 80/20; negative means for 11 and 12, respectively. The remaining equations have zero or undefined means.
+- Hypatia vs noLLM: positive means for 4/74 equations in 40/60 and 3/74 in 80/20; negative means for 5 and 1, respectively. The remaining equations have zero or undefined means.
 
 These counts are descriptive, not evidence of a population-wide advantage.
 
@@ -54,9 +56,10 @@ These counts are descriptive, not evidence of a population-wide advantage.
 5. **Split protocols are not conventional independent replications.** They use different train/test proportions but the same underlying benchmark cases and seed set. Consistency across them is sensitivity evidence, not two independent studies.
 6. **The PCA protocol is transductive.** Benchmark metadata says PCA was fitted on raw, unstandardized features before splitting. Results should not be described as strict inductive generalization.
 7. **A positive ΔR² is not automatically practically meaningful.** The scale and distribution of differences vary substantially by equation; define a practically meaningful effect threshold before confirmatory replication.
+8. **Tiny floating-point differences should not be interpreted as wins.** Some raw values differ only at machine precision; these are numerical ties for practical interpretation.
 
 ## Recommended next experiment
 
 Do not declare equation winners from this matrix. Pre-register a small replication set based on scientific interest and observed directional consistency, not solely the largest mean ΔR². Include promising and unfavourable/control equations. Increase the number of independent seeds (for example, 20–30 if computationally feasible), freeze the evaluation protocol and budgets, retain all failures, and report completion and predictive quality jointly. Keep a confirmatory seed set separate from exploratory seeds. Correct for the number of pre-specified equation-level hypotheses.
 
-The accompanying analysis output is a 74-row CSV matrix with one row per equation and split/comparison-specific evidence. A/B/C/D are not used as scientific groupings.
+The repository CSV `hypatiax_74_equation_evidence_matrix.csv` is a compact 74-row summary containing matched-pair counts, mean/median ΔR², wins/losses/ties, exact p-values and Holm-adjusted p-values for both comparisons and both splits. The full 58-column analysis export, including completion counts, confidence intervals and descriptive labels, is supplied separately as a downloadable companion file. A/B/C/D are not used as scientific groupings.
