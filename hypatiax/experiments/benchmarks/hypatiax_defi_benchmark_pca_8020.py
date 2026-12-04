@@ -1746,10 +1746,6 @@ def _hybrid_predict_and_eval(
             _metric(_compute_metrics(y_test, llm_test_preds_for_metric).get("r2"))
             if ok else float("nan")
         )
-        _, llm_test_target_status = _r2_checked(
-            np.asarray(y_test, dtype=float).reshape(-1),
-            np.asarray(y_test, dtype=float).reshape(-1),
-        )
         if not ok:
             nn_m = _raw_nn()
             _use_nn_fallback(
