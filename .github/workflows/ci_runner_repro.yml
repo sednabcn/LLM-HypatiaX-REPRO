@@ -7459,7 +7459,7 @@ jobs:
         if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true
         uses: actions/github-script@v7
         env:
-          SOURCE_RUN_ID: ${{ fromJSON(inputs.experiments).source_run_id }}
+          SOURCE_RUN_ID: ${{ fromJSON(inputs.experiments || '{}').source_run_id }}
           EXPERIMENT: ${{ inputs.experiment }}
           CAMPAIGN_ID: ${{ inputs.aggregate_run_id }}
         with:
