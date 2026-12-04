@@ -232,6 +232,23 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "min": float(np.min(vals)) if len(vals) else None,
             "max": float(np.max(vals)) if len(vals) else None,
         }
+    paired = [
+        (float(r["reconstructed_llm_test_r2"]), float(r["nn_test_r2_saved"]))
+        for r in rows
+        if finite_number(r.get("reconstructed_llm_test_r2"))
+        and finite_number(r.get("nn_test_r2_saved"))
+    ]
+    paired_delta = np.asarray([llm - nn for llm, nn in paired], dtype=float)
+    summaries["llm_vs_nn_paired"] = {
+        "n_paired": int(len(paired_delta)),
+        "llm_better": int(np.sum(paired_delta > 1e-12)),
+        "tied_within_1e-12": int(np.sum(np.abs(paired_delta) <= 1e-12)),
+        "llm_worse": int(np.sum(paired_delta < -1e-12)),
+        "mean_delta_raw": float(np.mean(paired_delta)) if len(paired_delta) else None,
+        "median_delta": float(np.median(paired_delta)) if len(paired_delta) else None,
+        "mean_delta_clipped_to_minus10_plus1": float(np.mean(np.clip(paired_delta, -10.0, 1.0))) if len(paired_delta) else None,
+        "catastrophic_llm_scores_below_minus10": int(sum(llm < -10.0 for llm, _ in paired)),
+    }
     summaries["llm_minus_nn_cluster_bootstrap"] = cluster_bootstrap(rows, "llm_minus_nn_test_r2")
     summaries["hybrid_minus_nn_cluster_bootstrap"] = cluster_bootstrap(rows, "hybrid_minus_nn_test_r2")
     summaries["reconstruction_checks"] = {
@@ -245,6 +262,12 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "ensemble_score_comparable_n": sum(finite_number(r.get("ensemble_test_r2_abs_error")) for r in rows),
         "ensemble_reconstructed": sum(r["ensemble_reconstruction_status"] == "ok" for r in rows),
     }
+    if summaries["reconstruction_checks"]["llm_score_matches_saved_within_1e-8"] != summaries["reconstruction_checks"]["llm_score_comparable_n"]:
+        raise AssertionError("Reconstructed LLM scores do not match every comparable stored score")
+    if summaries["reconstruction_checks"]["ensemble_score_matches_saved_within_1e-8"] != summaries["reconstruction_checks"]["ensemble_score_comparable_n"]:
+        raise AssertionError("Reconstructed ensemble scores do not match every comparable stored score")
+    if summaries["reconstruction_checks"]["ensemble_reconstructed"] != 60:
+        raise AssertionError("Expected all 60 ensemble-routed records to reconstruct")
     routes: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
         routes[str(row.get("route") or "missing")].append(row)
