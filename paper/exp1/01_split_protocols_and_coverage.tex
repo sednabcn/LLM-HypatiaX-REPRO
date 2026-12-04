@@ -17,47 +17,77 @@ consistently across all four conditions.
 \begin{table}[htbp]
 \centering
 \small
-\caption{Coverage and status of the four Exp1 DeFi split collections.
-The threshold columns reproduce each collection's committed summary
-definition; they should not be interpreted as a common cross-protocol
-comparison unless the underlying metric definitions are harmonised.}
+\caption{Coverage and available predictive-threshold summaries for the
+four Exp1 DeFi split collections. A pass is a finite held-out Hybrid
+$R^2 \geq 0.999999$. This common threshold is a predictive-score
+criterion, not symbolic equivalence; the denominators differ when a
+metric is undefined.}
 \label{tab:exp1-four-split-coverage}
-\begin{tabular}{p{2.5cm}p{1.7cm}rrrrp{3.0cm}}
+\begin{tabular}{p{2.2cm}p{1.65cm}rrrrp{2.5cm}}
 \toprule
-Split protocol & Collection & Seeds & Records & Finite Hybrid $R^2$ & Summary threshold passes & Status \\
+Split protocol & Collection & Seeds & Records & Finite Hybrid $R^2$ & Threshold passes & Evidence status \\
 \midrule
-Random 40/60 & \texttt{exp1\_4060\_seeds} & 5 & 370 & 370 & 0/370 & Summary validated; component reconstruction available \\
-Random 80/20 & \texttt{exp1\_8020\_seeds} & 5 & 370 & 369 & 0/369 & Descriptive summary; raw recomputation required \\
-PCA 40/60 & \texttt{exp1b\_pca} & 5 & 370 & 365 & 33/365 & Descriptive pooled summary; five constant-target cases undefined \\
-PCA 80/20 & \texttt{exp1\_pca\_8020\_seeds} & 5 & 370 expected & Not yet pooled & Not reported & Per-seed artifacts verified; aggregate recovery pending \\
+Random 40/60 & \texttt{exp1\_4060\_seeds} & 5 & 370 & 370 & 0/370 (0\%) & Summary validated; component reconstruction available \\
+Random 80/20 & \texttt{exp1\_8020\_seeds} & 5 & 370 & 369 & 0/369 (0\%) & Descriptive summary; raw recomputation required \\
+PCA 40/60 & \texttt{exp1b\_pca} & 5 & 370 & 365 & 33/365 (9.04\%) & Descriptive pooled summary; five constant-target cases undefined \\
+PCA 80/20 & \texttt{exp1\_pca\_8020\_seeds} & 5 & 370 expected & Not pooled & Not reported & Per-seed artifacts verified; aggregate recovery pending \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-For the random 40/60 and random 80/20 summaries, a pass is a finite
-held-out Hybrid $R^2 \geq 0.999999$; this is a predictive-score threshold,
-not symbolic equivalence. The PCA 40/60 summary reports 33 passes among
-365 defined Hybrid scores and leaves the five constant-target cases
-undefined. The PCA 80/20 per-seed artifacts are associated with workflow
-run 46292067701 and source revision
-\texttt{19cc7e24d4f0eef17927a8a9ee17dba20b8f321e}, but the aggregate
-job was skipped and no validated pooled summary is available in the
-repository. We therefore report its coverage and provenance state without
-inventing a pooled score.
+For random 40/60 and random 80/20, the committed summaries report no
+finite Hybrid test score meeting the $0.999999$ threshold (0/370 and
+0/369, respectively). The random 80/20 collection contains 370
+validated task--seed records, but one held-out Hybrid $R^2$ is
+non-finite. For PCA 40/60, 33 of 365 defined Hybrid scores meet the
+same numerical threshold (9.04\%); the remaining five records are
+undefined because the target is constant. These counts describe the
+collections' committed threshold summaries. They do not measure
+symbolic identity, and they should not be interpreted as a calibrated
+estimate of the probability of recovering an equation.
 
-The split geometries also differ substantively. Random splits use seeded
-permutations. PCA-directed splits order observations by the first principal
-component of the raw feature matrix. For PCA 80/20, all feature rows
-contribute to the PC1 ordering, while target labels do not construct the
-split; this is a transductive feature-informed split, not a strictly
-inductive unseen-feature protocol. The two 80/20 runners also use different
-benchmark scripts and runtime requirements. Consequently, the four
-conditions describe performance under four protocols; they do not, by
-themselves, isolate a causal effect of split geometry.
+The per-seed PCA 40/60 counts are 7/73, 6/73, 5/73, 6/73, and 9/73
+for seeds 42, 99, 123, 777, and 2024, respectively. For random 80/20,
+the finite-score counts by the same seed order are 74, 73, 74, 74, and
+74; none of the finite scores passes the threshold. These per-seed
+counts make the missing/undefined outcomes explicit, but they do not
+remove differences in split geometry or establish a paired causal
+contrast between protocols.
 
-The 40/60 random and PCA collections also use different summary outcomes
-and denominators. The random 40/60 threshold summary is not a replacement
-for the separate five-seed component reconstruction below. Similarly,
-the historical seed-42 table earlier in this section is retained as a
-legacy single-run reference and is not pooled with these five-seed
-collections.
+The PCA 80/20 collection must be treated separately from the other
+three in quantitative summaries. Its five per-seed result files and
+worker artifacts are associated with workflow run 46292067701 and
+source revision
+\texttt{19cc7e24d4f0eef17927a8a9ee17dba20b8f321e}. The aggregate job
+was skipped, however, and no validated pooled summary is available.
+The per-case metadata records \texttt{name=pca\_80\_20\_pc1},
+\texttt{test\_fraction=0.2}, and explicit train/test sizes, while a
+nested shared-utility field retains a stale
+\texttt{split\_protocol=pca\_40\_60\_pc1} label. Until an aggregate
+recovery validates the archived bytes against the committed files and
+resolves or explicitly flags that metadata mismatch, we report
+coverage and provenance only; we do not report a pooled PCA 80/20
+performance estimate.
+
+The split geometries also differ substantively. Random splits use
+seeded permutations. PCA-directed splits order observations by the
+first principal component of the raw feature matrix. For PCA 80/20,
+all feature rows contribute to the PC1 ordering, while target labels do
+not construct the split; this is a transductive feature-informed split,
+not a strictly inductive unseen-feature protocol. The PCA 40/60 and
+PCA 80/20 collections are distinct runs and their available summary
+metrics are not interchangeable. The two 80/20 runners also use
+different benchmark scripts and runtime requirements. Consequently,
+the four conditions describe performance under four protocols; they
+do not, by themselves, isolate a causal effect of split geometry.
+
+The 40/60 random and PCA collections also use different summary
+outcomes and denominators. In particular, the PCA 40/60 threshold
+summary is not a substitute for the separate component reconstruction
+on random 40/60. Component-level LLM/NN/Hybrid attribution is currently
+reported only for random 40/60 in the following subsection. The
+matched DeFi LLM-proposal ablation is available for random 40/60 and
+random 80/20, but not for either PCA protocol; it therefore cannot
+explain PCA-specific outcomes. The historical seed-42 table earlier
+in this section is retained as a legacy single-run reference and is
+not pooled with these five-seed collections.
