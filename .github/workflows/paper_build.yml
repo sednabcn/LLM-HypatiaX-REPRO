@@ -1,0 +1,65 @@
+name: Full JMLR manuscript build
+
+on:
+  pull_request:
+    paths:
+      - "paper/**"
+      - "figures/**"
+      - "hypatiax/data/results/figures/**"
+      - ".github/workflows/paper_build.yml"
+  push:
+    branches: [master]
+    paths:
+      - "paper/**"
+      - "figures/**"
+      - "hypatiax/data/results/figures/**"
+      - ".github/workflows/paper_build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-main-manuscript:
+    name: Compile complete cleaned JMLR manuscript
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install TeX Live toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            latexmk \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-science \
+            texlive-publishers \
+            texlive-bibtex-extra \
+            texlive-fonts-recommended \
+            poppler-utils
+      - name: Compile the complete manuscript and bibliography
+        working-directory: paper
+        env:
+          TEXINPUTS: ".:..:"
+          BIBINPUTS: ".:..:"
+        run: |
+          mkdir -p ../build/paper
+          latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
+            -outdir=../build/paper jmlr_paper_main_cleaned.tex
+          test -s ../build/paper/jmlr_paper_main_cleaned.pdf
+          pdfinfo ../build/paper/jmlr_paper_main_cleaned.pdf | tee ../build/paper/pdfinfo.txt
+          pdftotext ../build/paper/jmlr_paper_main_cleaned.pdf ../build/paper/manuscript.txt
+          test -s ../build/paper/manuscript.txt
+      - name: Upload compiled manuscript and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmlr-main-manuscript-pdf
+          path: |
+            build/paper/jmlr_paper_main_cleaned.pdf
+            build/paper/pdfinfo.txt
+            build/paper/manuscript.txt
+            build/paper/jmlr_paper_main_cleaned.log
+          if-no-files-found: warn
+          retention-days: 30

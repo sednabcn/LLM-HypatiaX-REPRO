@@ -666,26 +666,23 @@ fall back entirely to the neural network.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\linewidth]{hypatiax_three_systems}
-\caption{\textbf{HypatiaX architecture: three internal modules plus a
-router.} The \emph{PySR module} (symbolic regression) and the \emph{LLM
-module} (symbolic prior) each propose a candidate formula from the
-training data $(X,y)$; the \emph{Hybrid Fusion module} combines them. The
-Router/Stability Check is a separate, fourth component that selects one
-of four outcomes based on training-set diagnostics only (no test
-information is used at decision time): accept the PySR fit directly, fall
-back on low PySR confidence, accept the LLM prior directly, or take the
-combined hybrid path --- returning the best symbolic expression and its
-$R^2$. \textbf{Note on terminology:} this figure's underlying graphic
-labels these three modules ``System~1'', ``System~2'', and ``System~3''
-respectively. That local numbering is specific to this figure only and
-must not be confused with the paper's System~1/2/3 \emph{ablation
-variants} (Section~\ref{sec:arch_variants}: System~1 = Hybrid~v50\_2, the
-full pipeline; System~2 = symbolic-only with validation; System~3 = LLM
-with symbolic fallback), which is the numbering used in
-Figure~\ref{fig:routing_cascade}, Table~\ref{tab:five_systems_full}, and
-throughout the rest of the paper. To avoid the collision, this caption
-refers to the three modules above by name rather than by number.}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{c c c c c c c}
+\fbox{\parbox[c][1.35cm][c]{0.18\linewidth}{\centering\textbf{PySR}\newline Symbolic regression\newline candidate}} &
+$\longrightarrow$ &
+\fbox{\parbox[c][1.35cm][c]{0.18\linewidth}{\centering\textbf{LLM}\newline Symbolic prior\newline candidate}} &
+$\longrightarrow$ &
+\fbox{\parbox[c][1.35cm][c]{0.18\linewidth}{\centering\textbf{Hybrid Fusion}\newline Candidate combination\newline and scoring}} &
+$\longrightarrow$ &
+\fbox{\parbox[c][1.35cm][c]{0.18\linewidth}{\centering\textbf{Router / Stability Check}\newline Training-only diagnostics\newline Select output path}}
+\end{tabular}
+\caption{\textbf{HypatiaX architecture: symbolic proposals, fusion, and routing.}
+PySR and the LLM propose candidate expressions from the task and training
+data. The Hybrid Fusion module evaluates a combined candidate. The separate
+Router/Stability Check selects among direct PySR acceptance, neural fallback,
+direct LLM acceptance, and the combined hybrid path using training-set
+diagnostics only; no test information is used at decision time.}
 \label{fig:architecture}
 \end{figure}
 
@@ -751,20 +748,25 @@ formula captures the correct functional form but has parameter errors.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.82\linewidth]{hypatiax_algorithm1_routing_cascade_v2}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{c}
+\fbox{\parbox{0.78\linewidth}{\centering\textbf{Stage 1: Cold-start symbolic search}\\PySR generates and validates an initial Pareto set}}\\[3pt]
+$\Downarrow$\\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering\textbf{Stage 2: LLM proposal}\\The LLM proposes a symbolic prior for the task}}\\[3pt]
+$\Downarrow$\\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering\textbf{Stage 3: Candidate filtering}\\Pareto de-duplication and scale-compatibility check}}\\[3pt]
+$\Downarrow$\\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering\textbf{Stage 4: Stability assessment}\\Compute the Instability Index and apply routing diagnostics}}\\[3pt]
+$\Downarrow$\\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering\textbf{Stage 5: Warm-start refinement and selection}\\Continue symbolic search with accepted candidates; select the output formula}}
+\end{tabular}
 \caption{\textbf{Algorithm~1 --- HypatiaX routing cascade.}
-Coloured regions indicate the originating system, using the System~1/2/3
-ablation-variant numbering defined in Section~\ref{sec:arch_variants}
-(\emph{not} the module names used in Figure~\ref{fig:architecture}, which
-is a different, figure-local numbering --- see that figure's caption):
-amber marks System~1 (Hybrid~v50\_2, the full pipeline --- here, its
-extrapolation-detection and warm-restart phases); green marks System~2
-(symbolic-only with validation, i.e.\ the cold-start PySR phase); purple
-marks System~3 (LLM with symbolic fallback, i.e.\ the LLM query phase); blue
-marks steps that are original to HypatiaX (Pareto de-duplication, the
-scale-compatibility check and the Instability Index).
-All decision paths converge to a single output formula (green terminal
-node). The convergence lock badge confirms Proposition~\ref{prop:convergence}.}
+The routing cascade proceeds from cold-start symbolic search and an LLM
+proposal through candidate de-duplication, scale-compatibility and stability
+checks, then warm-start refinement and final formula selection. The stages
+are shown in procedural order; the diagram is a schematic summary rather
+than a claim that every task follows an identical internal route.}
 \label{fig:routing_cascade}
 \end{figure}
 
@@ -1707,17 +1709,27 @@ Mean         & $-31.953$ & $-6.261$  &           & \multicolumn{2}{l}{H: 4/5 win
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{fig1_seed_sweep}
-\caption{Portfolio Variance seed sweep: Near, Medium, and Far $\Rsq$ for PySR-only
-and HypatiaX across five random seeds. HypatiaX recovers exact
-formulae on seeds~777 and~2024 (Far $\Rsq = 1.00$). On seeds~42 and~123, both
-methods perform poorly at far extrapolation, though HypatiaX is somewhat
-higher (seed~42: $\approx 0$ vs.\ $\approx -21$; seed~123: $\approx -18$ vs.\
-$\approx -18.5$, a marginal gap). PySR-only's far-$\Rsq$ ranges from
-$\approx -118$ (seed~2024) to $\approx -0.4$ (seed~777) --- not uniformly
-``large negative'' across seeds. Seed~99 is the single case where HypatiaX
-underperforms PySR-only at far extrapolation ($\approx -15$ vs.\ $\approx
--1.2$).}
+\small
+\begin{tabular}{llrrr}
+\toprule
+Seed & Method & Near $R^2$ & Medium $R^2$ & Far $R^2$ \\
+\midrule
+42   & PySR-only & $-0.7811$ & $0.9268$ & $-21.0040$ \\
+42   & HypatiaX  & $0.9478$  & $0.8552$ & $-0.0232$ \\
+99   & PySR-only & $0.0715$  & $0.8659$ & $-1.2264$ \\
+99   & HypatiaX  & $0.1572$  & $0.9228$ & $-15.1913$ \\
+123  & PySR-only & $0.2342$  & $0.9472$ & $-18.6505$ \\
+123  & HypatiaX  & $0.7276$  & $0.6530$ & $-18.0895$ \\
+777  & PySR-only & $0.9999$  & $0.8005$ & $-0.4378$ \\
+777  & HypatiaX  & $1.0000$  & $1.0000$ & $1.0000$ \\
+2024 & PySR-only & $0.8865$  & $0.9493$ & $-118.4482$ \\
+2024 & HypatiaX  & $1.0000$  & $1.0000$ & $1.0000$ \\
+\bottomrule
+\end{tabular}
+\caption{Portfolio Variance seed sweep: Near, Medium, and Far $R^2$ for PySR-only
+and HypatiaX across five random seeds. HypatiaX recovers the exact closed-form
+formula on seeds~777 and~2024. The table reports the saved per-seed scores
+directly; it is a compact numeric rendering of the seed-sweep comparison.}
 \label{fig:portfolio_seed_sweep}
 \end{figure}
 
@@ -1769,17 +1781,29 @@ the corresponding figure in Supplementary~B, Section~``Material Relocated from t
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{fig18_r2_heatmap_improved}
-\caption{Mean far-extrapolation ($5\times$) $\Rsq$ by formula domain and
-difficulty tier (Easy/Med/Hard), Core-15 benchmark, generated from the values in
-Table~\ref{tab:llm_ablation}. Dashes: no equation exists for that
-domain--difficulty combination. Grey hatched cells (\textit{nan}): HypatiaX never completed the
-evaluation (Biology and Chemistry, Med). HypatiaX is not uniformly better than PySR-only: it
-improves on Chemistry (Easy: $0.90$ vs.\ $-12.55$) but returns $-\infty$ --- a genuine evaluation
-crash, not merely a poor fit --- on Physics (Hard; Gravitational Force), where PySR-only scores
-$1.00$, and a mean of $\approx-2.6\times10^{4}$ on DeFi AMM (Hard; Constant Product
-$-4.46\times10^{4}$, Impermanent Loss $-8259$) against $-30.96$ for PySR-only. A cell mean is
-\textit{nan} or $-\infty$ if any equation in it is.}
+\small
+\begin{tabular}{llrr}
+\toprule
+Domain & Tier & PySR-only mean Far $R^2$ & HypatiaX mean Far $R^2$ \\
+\midrule
+Biology   & Medium & $-403.3619$ & \textit{nan} \\
+Biology   & Hard   & $1.0000$    & $-0.7001$ \\
+Chemistry & Easy   & $-12.5548$  & $0.9028$ \\
+Chemistry & Medium & $-5.4592$   & \textit{nan} \\
+DeFi AMM  & Easy   & $1.0000$    & $1.0000$ \\
+DeFi AMM  & Hard   & $-30.9619$ & $-26424.4500$ \\
+DeFi Risk & Easy   & $0.99997$   & $1.0000$ \\
+Physics   & Easy   & $1.0000$    & $0.99965$ \\
+Physics   & Hard   & $1.0000$    & $-\infty$ \\
+\bottomrule
+\end{tabular}
+\caption{Mean far-extrapolation ($5\times$) $R^2$ by formula domain and
+difficulty tier (Easy/Med/Hard), Core-15 benchmark, aggregated from the values in
+Table~\ref{tab:llm_ablation}. Dashes for domain--tier combinations with no equation
+are omitted. \textit{nan} indicates that at least one HypatiaX evaluation in the
+cell did not complete; $-\infty$ indicates an evaluation crash. The table is a
+numeric rendering of the domain-by-difficulty summary; no failed value is
+silently dropped or replaced by zero.}
 \label{fig:r2_heatmap_clipped}
 \end{figure}
 
