@@ -1089,15 +1089,16 @@ must not be interpreted without its heavy-tailed failure distribution.
 
 \begin{table}[htbp]
 \centering
-\small
+\scriptsize
 \caption{Retrospective component reconstruction on the five-seed random
 40/60 DeFi collection (370 case-seed records). Means and medians use finite
 scores only and are not clipped. The LLM component has 322 finite scores;
 48 records have no finite comparable LLM test score.}
 \label{tab:exp1-random4060-components}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lrrrr}
 \toprule
-Predictor & Finite $n$ & Mean test $R^2$ & Median test $R^2$ & Minimum \\
+Predictor & $n$ & Mean $R^2$ & Median $R^2$ & Min.\ $R^2$ \\
 \midrule
 Neural-network baseline & 370 & 0.7971 & 0.9958 & $-1.0713$ \\
 LLM formula & 322 & $-180898.9381$ & 1.0000 & $-12236791.0519$ \\
@@ -1145,9 +1146,10 @@ NN abstention fallback & 248 & 232 & $0.00000$ \\
 \small
 \textbf{Selected route across 370 case-seed records}\\[0.5ex]
 \noindent
-\colorbox{black!25}{\rule{0pt}{1.3ex}\hspace{2.27cm}}%
-\colorbox{black!50}{\rule{0pt}{1.3ex}\hspace{2.34cm}}%
-\colorbox{black!75}{\rule{0pt}{1.3ex}\hspace{9.39cm}}\\[0.8ex]
+\colorbox{black!25}{\rule{0pt}{1.3ex}\hspace{1.95cm}}%
+\colorbox{black!50}{\rule{0pt}{1.3ex}\hspace{2.01cm}}%
+\colorbox{black!75}{\rule{0pt}{1.3ex}\hspace{8.04cm}}\\[0.8ex]
+\footnotesize
 \begin{tabular}{l}
 \colorbox{black!25}{\rule{1em}{1em}} Ensemble: 60 (16.2\%), mean $\Delta R^2=+0.11105$\\
 \colorbox{black!50}{\rule{1em}{1em}} NN: 62 (16.8\%), mean $\Delta R^2=+0.00002$\\
@@ -1173,11 +1175,11 @@ PCA-directed collection, the separate \texttt{exp1-provenance} artifacts, or
 the Core-15 ablation.
 
 The analysis is reproducible from
-\texttt{scripts/analysis/reconstruct\_exp1\_4060\_components.py}; the
+\path{scripts/analysis/reconstruct_exp1_4060_components.py}; the
 summary, case-level CSV, input hashes, and execution record are archived in
 the \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/47418635008}{retrospective audit workflow}
 and the repository report
-\texttt{research/reports/exp1-4060-component-reconstruction-2026-12-04.md}.
+\path{research/reports/exp1-4060-component-reconstruction-2026-12-04.md}.
 
 \paragraph{Statistical significance (Core-15 benchmark).}
 We compare far-extrapolation $\Rsq$ between \textsc{HypatiaX} and \textsc{PySR}-only
