@@ -1651,40 +1651,34 @@ def _hybrid_predict_and_eval(
             train_r2 = _metric(_compute_metrics(
                 np.asarray(y_train, dtype=float).reshape(-1), pred_train
             ).get("r2"))
-            test_r2 = _metric(_compute_metrics(
-                np.asarray(y_test, dtype=float).reshape(-1), pred_test
-            ).get("r2"))
+            # Test labels are for reporting only; prediction validity is
+            # determined from shape, finiteness and training-side diagnostics.
+            try:
+                test_r2 = _metric(_compute_metrics(
+                    np.asarray(y_test, dtype=float).reshape(-1), pred_test
+                ).get("r2"))
+            except (TypeError, ValueError, OverflowError):
+                test_r2 = float("nan")
             candidate["train_r2"] = train_r2
             candidate["test_r2"] = test_r2
-            _, test_target_status = _r2_checked(
-                np.asarray(y_test, dtype=float).reshape(-1), pred_test
-            )
-            # A constant held-out target makes R² undefined, not the
-            # predictions invalid. Keep finite predictions and their RMSE/MAE
-            # usable while preserving the explicit undefined-R² status.
-            constant_target_only = (
-                not np.isfinite(test_r2) and test_target_status == "degenerate_target"
-            )
-            valid_metrics = bool(
-                np.isfinite(train_r2) and (np.isfinite(test_r2) or constant_target_only)
-            )
+            valid_predictions = bool(np.isfinite(train_r2))
             candidate["test_r2_status"] = (
-                "constant_target" if constant_target_only
-                else "defined" if np.isfinite(test_r2)
-                else "nonfinite_metric_or_prediction"
+                "defined" if np.isfinite(test_r2) else "undefined"
             )
             nn_prediction_validation.update({
                 "status": (
-                    "valid_predictions_test_r2_undefined_constant_target"
-                    if constant_target_only else
-                    "valid_predictions_metrics_recomputed" if valid_metrics else
-                    "undefined_recomputed_metrics"
+                    "valid_predictions_metrics_recomputed"
+                    if valid_predictions and np.isfinite(test_r2)
+                    else "valid_predictions_test_metric_undefined"
+                    if valid_predictions else "undefined_training_metric"
                 ),
                 "metrics_recomputed": True,
+                "prediction_valid": valid_predictions,
+                "test_metric_defined": bool(np.isfinite(test_r2)),
                 "recomputed_train_r2": train_r2 if np.isfinite(train_r2) else None,
                 "recomputed_test_r2": test_r2 if np.isfinite(test_r2) else None,
             })
-            return valid_metrics
+            return valid_predictions
         except (TypeError, ValueError, OverflowError):
             nn_prediction_validation["status"] = "prediction_conversion_failed"
             return False
@@ -1752,15 +1746,7 @@ def _hybrid_predict_and_eval(
             _metric(_compute_metrics(y_test, llm_test_preds_for_metric).get("r2"))
             if ok else float("nan")
         )
-        _, llm_test_target_status = _r2_checked(
-            np.asarray(y_test, dtype=float).reshape(-1),
-            np.asarray(y_test, dtype=float).reshape(-1),
-        )
-        valid_prediction_with_constant_target = bool(
-            ok and not np.isfinite(test_r2)
-            and llm_test_target_status == "degenerate_target"
-        )
-        if not np.isfinite(test_r2) and not valid_prediction_with_constant_target:
+        if not ok:
             nn_m = _raw_nn()
             _use_nn_fallback(
                 nn_m, "hybrid_llm_evaluation_failed_nn_fallback"
@@ -1770,8 +1756,8 @@ def _hybrid_predict_and_eval(
         else:
             selected_test_predictions = np.asarray(llm_test_preds_for_metric, dtype=float).reshape(-1)
             route_execution_status = (
-                "llm_executed_metrics_undefined_constant_target"
-                if valid_prediction_with_constant_target else "llm_executed"
+                "llm_executed" if np.isfinite(test_r2)
+                else "llm_executed_metrics_undefined"
             )
 
     elif decision == "ensemble" and has_formula:

@@ -169,6 +169,52 @@ def test_exp1_constant_test_target_is_explicitly_undefined(monkeypatch):
     assert result["test_r2_status"] == "constant_target"
     assert np.isnan(result["test_r2"])
     assert result["success"] is False
+    # A degenerate held-out target makes R² undefined, but must not invalidate
+    # finite NN predictions or change the route selected without test labels.
+    assert result["route_execution_status"] == "nn_executed"
+    assert result["nn_prediction_validation"]["prediction_valid"] is True
+    assert result["nn_prediction_validation"]["test_metric_defined"] is False
+
+
+
+
+def test_exp1_llm_route_is_not_replaced_when_test_r2_is_undefined(monkeypatch):
+    _common(monkeypatch, "llm")
+    Xtr, ytr, Xte, _ = _inputs()
+    yte = np.ones(10, dtype=float)
+
+    result = bench._hybrid_predict_and_eval(
+        "fixture", "defi", Xtr, ytr, Xte, yte, ["x"], {}
+    )
+
+    assert result["decision"] == "llm"
+    assert result["train_r2_source"] == "llm_formula"
+    assert result["route_execution_status"] == "llm_executed_metrics_undefined"
+    assert result["test_r2_status"] == "constant_target"
+    assert np.isnan(result["test_r2"])
+
+
+def test_exp1_ensemble_route_is_not_replaced_when_test_r2_is_undefined(monkeypatch):
+    _common(monkeypatch, "ensemble")
+    Xtr, ytr, Xte, _ = _inputs()
+    yte = np.ones(10, dtype=float)
+    nn_result = {
+        "train_r2": 0.5, "test_r2": 0.25, "success": True,
+        "y_pred_train": np.full(len(ytr), 0.4),
+        "y_pred_test": np.full(len(yte), 0.4),
+    }
+
+    result = bench._hybrid_predict_and_eval(
+        "fixture", "defi", Xtr, ytr, Xte, yte, ["x"], {},
+        nn_result=nn_result,
+    )
+
+    assert result["decision"] == "ensemble"
+    assert result["train_r2_source"] == "ensemble_training_residual_blend"
+    assert result["route_execution_status"] == "ensemble_metrics_undefined"
+    assert result["test_r2_status"] == "constant_target"
+    assert np.isnan(result["test_r2"])
+    assert result["nn_prediction_validation"]["prediction_valid"] is True
 
 
 def test_exp1_option_protocol_exposes_stochastic_inputs_and_constants():
