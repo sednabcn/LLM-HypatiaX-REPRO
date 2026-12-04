@@ -67,6 +67,26 @@ NN abstention fallback & 248 & 232 & $0.00000$ \\
 \end{tabular}
 \end{table}
 
+\begin{figure}[htbp]
+\centering
+\small
+\textbf{Selected route across 370 case--seed records}\\[0.5ex]
+\noindent
+\colorbox{black!25}{\rule{0pt}{1.3ex}\hspace{1.95cm}}%
+\colorbox{black!50}{\rule{0pt}{1.3ex}\hspace{2.01cm}}%
+\colorbox{black!75}{\rule{0pt}{1.3ex}\hspace{8.04cm}}\\[0.8ex]
+\footnotesize
+\begin{tabular}{l}
+\colorbox{black!25}{\rule{1em}{1em}} Ensemble: 60 (16.2\%), mean $\Delta R^2=+0.11105$\\
+\colorbox{black!50}{\rule{1em}{1em}} NN: 62 (16.8\%), mean $\Delta R^2=+0.00002$\\
+\colorbox{black!75}{\rule{1em}{1em}} NN abstention fallback: 248 (67.0\%), mean $\Delta R^2=0$
+\end{tabular}
+\caption{Composition of the selected Hybrid routes in the five-seed random
+40/60 collection. The aggregate gain is associated with the 60 ensemble
+cases; the remaining routes preserve the NN-side score on average.}
+\label{fig:exp1-random4060-route-composition}
+\end{figure}
+
 The ensemble subset comprises 60 cases from 18 equation families. All
 saved LLM formula scores in this subset are 1.0; the reconstructed blend
 has mean $R^2=0.987025$ and median $0.997723$, compared with an NN mean
