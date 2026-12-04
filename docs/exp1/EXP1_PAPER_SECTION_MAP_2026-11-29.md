@@ -163,3 +163,63 @@ The numeric statements above are specific to the retrospective random 40/60 reco
 - Component results and uncertainty: `research/reports/exp1-4060-component-reconstruction-2026-12-04.md`.
 - Split, NN validation, LLM prompt inputs, and hybrid dependency audit: `docs/research/REPORT_4060_PCA_SMALL_DATA_AND_SYMBOLIC_RECOVERY.md`.
 - DeFi NN training/regularisation: `hypatiax/core/generation/hybrid_defi_system/hybrid_system_nn_defi_domain.py` and `hypatiax/core/training/baseline_neural_network_defi_improved.py`.
+
+
+### Ablation evidence — required alongside the four split protocols
+
+Exp1 must report ablation as a distinct evidence axis, not as a footnote to the random/PCA split comparison. The current repository contains **two different ablation collections** with different task populations and estimands. They must not be pooled.
+
+#### A. Core-15 three-arm ablation (15 equation families × 5 seeds)
+
+The five-seed Core-15 collection has 75 equation-seed units and 225 arm records:
+- `pysr_only`: PySR-only baseline.
+- `hypatia`: full Hypatia pipeline.
+- `hypatia_nollm`: Hypatia with LLM contribution disabled.
+
+The retrospective five-seed analysis reports near-identical typical test-R² medians across arms (PySR 0.996999, Hypatia 0.996966, noLLM 0.996992), but a worse far-OOD catastrophic count for both Hypatia arms (11/75 each) than PySR (4/75). Hypatia and noLLM select identical final expressions in 34/75 matched equation-seed cases, and test R² is identical to numerical tolerance in 37/75. The descriptive seed-level mean far-OOD contrast Hypatia minus noLLM is -1.2804 (sample SD 2.8677); this is not an inferentially established effect. The arm success populations differ in some analyses, so failures and missing far-OOD outcomes must remain visible.
+
+This ablation does not support a general claim that the LLM improves extrapolation. It shows that LLM activation often does not change the selected expression or score and that the full Hypatia arm has substantial far-OOD tail risk. The Core-15 tasks are not the 74-case DeFi benchmark and cannot be used as a direct decomposition of the DeFi PCA Hybrid-versus-NN result.
+
+Sources: `docs/reports/exp1_ablation_five_seed_deep_investigation.md` and `docs/reports/hypatiax_hybrid_vs_neural_network_statistical_evaluation.md`.
+
+#### B. DeFi matched LLM-proposal ablation (74 cases × 5 seeds × two random split fractions)
+
+A separate, validated DeFi matched ablation compares:
+- `hypatia`: the HypatiaX pipeline with LLM proposal generation enabled.
+- `hypatia_nollm`: the same pipeline with LLM proposal generation disabled.
+- `pysr_only`: external symbolic-regression reference.
+
+It has separate five-seed aggregates for random 40/60 and random 80/20, each with 1,110 terminal arm records (370 attempts per arm). The primary contrast is Hypatia minus noLLM, estimating the incremental LLM-proposal contribution conditional on the rest of the HypatiaX pipeline. It is **not** an LLM-only versus NN-only comparison; noLLM is not a standalone NN arm.
+
+| Split | Matched equation families | Matched seed pairs | Mean paired ΔR² | Median ΔR² | 95% family-cluster CI | Family sign-flip p |
+|---|---:|---:|---:|---:|---:|---:|
+| Random 40/60 | 48 | 211 | +0.1282 | 0.0000 | [-0.0125, +0.4013] | 0.9262 |
+| Random 80/20 | 43 | 193 | +1.8759 | 0.0000 | [-0.0647, +5.6924] | 0.4971 |
+
+Both confidence intervals include zero; both medians are zero; neither family-level test is significant. LLM-enabled completion is modestly higher (+6.0 percentage points at 40/60; +3.8 points at 80/20), but absolute completion remains low (64.9% and 58.6%, respectively). Completion and predictive quality must be reported as separate outcome families. Completed-run mean R² is sensitive to extreme negative outcomes and is conditional on completion; it must not be treated as an all-attempt unbiased comparison.
+
+Sources: `docs/reports/hypatiax_hybrid_vs_neural_network_statistical_evaluation.md`, including its updated DeFi matched-ablation section, and the run-pinned validated aggregates cited there.
+
+#### C. Relationship to the four-way split comparison
+
+The four-way benchmark (random 40/60, random 80/20, PCA 40/60, PCA 80/20) answers how split geometry and training fraction affect the predictive behaviour of the benchmarked tracks. The DeFi matched ablation currently supplies an LLM-on versus LLM-off contrast for **random 40/60 and random 80/20 only**. It does not yet provide the same validated LLM-on/off ablation under PCA 40/60 and PCA 80/20. Therefore:
+- Report the four split conditions and the ablation evidence in adjacent but distinct analyses.
+- Do not imply that the LLM ablation has been performed across all four split conditions.
+- Do not infer that PCA-specific Hybrid gains or failures are caused by the LLM without a matched PCA LLM-on/off ablation.
+- Do not conflate the Core-15 ablation with the 74-case DeFi ablation.
+
+#### D. Regularisation and gate ablations are different questions
+
+The existing LLM-on/off ablations do not constitute an NN regularisation ablation. They do not isolate AdamW weight decay, LayerNorm, dropout, early stopping, or the internal validation policy. Likewise, the LLM-on/off toggle is not automatically a gate-specific ablation unless the implementation confirms that only that gate changes.
+
+To make causal claims about the NN regularisation process, a separate controlled comparison is needed: hold architecture, data, splits, seeds, training budget, and model-selection protocol fixed while varying the pre-specified regularisation treatment(s), with tuning confined to nested training/validation data and evaluation on the same untouched test/FAR-OOD rows. To make causal claims about individual Hybrid gates, use one gate-on/gate-off contrast at a time with all other stages fixed, then test interactions in a final factorial or integrated-system analysis.
+
+#### Required manuscript narrative and limits
+
+- **Methods / Experimental design:** describe the four split protocols, then define each ablation collection, its arms, task population, seed structure, matching rule, and primary estimand. State explicitly that the Core-15 and DeFi ablations are separate.
+- **Results:** report the four-way split results separately from the Core-15 and DeFi ablations. For ablations, include matched-pair coverage, completion/failure counts, family-cluster uncertainty, median paired differences, and extrapolation-tail metrics. Keep far-OOD separate from ordinary test metrics.
+- **Discussion:** current ablation evidence does not establish a statistically reliable incremental LLM predictive benefit in the DeFi random-split study; the Core-15 results likewise do not show general LLM extrapolation superiority. The modest completion-rate differences are a separate reliability observation.
+- **Regularisation claim:** describe the NN regularisation actually used, but do not attribute Hybrid gains to it. No controlled NN regularisation ablation has been established in these results.
+- **PCA causal claim:** no matched LLM-on/off DeFi ablation under both PCA splits is established here. The causal contribution of the LLM to PCA-specific outcomes remains open.
+
+The overall contribution claim must therefore be bounded: HypatiaX combines LLM proposal generation, a regularised NN component, and failure-aware selection/routing, but current evidence shows protocol- and task-dependent outcomes; it does not yet establish general LLM predictive superiority, a causal benefit from NN regularisation, or the independent causal value of each gate.
