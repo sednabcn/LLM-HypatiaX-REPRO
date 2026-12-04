@@ -18,8 +18,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from sklearn.metrics import r2_score
-
+from hypatiax.core.r2_canonical import r2_checked
 from hypatiax.safe_formula import parse_formula
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,10 +42,8 @@ def safe_r2(y: np.ndarray, pred: np.ndarray) -> float | None:
     pred = np.asarray(pred, dtype=float).reshape(-1)
     if y.shape != pred.shape or y.size < 2 or not np.isfinite(y).all() or not np.isfinite(pred).all():
         return None
-    if float(np.sum((y - np.mean(y)) ** 2)) <= np.finfo(float).eps * max(1.0, float(np.sum(y * y))):
-        return None
-    value = float(r2_score(y, pred))
-    return value if math.isfinite(value) else None
+    value, status = r2_checked(y, pred)
+    return float(value) if status == "ok" and math.isfinite(float(value)) else None
 
 
 def execute_saved_formula(code: Any, X: Any, constants: Any) -> tuple[np.ndarray | None, str]:
