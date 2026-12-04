@@ -1709,17 +1709,27 @@ Mean         & $-31.953$ & $-6.261$  &           & \multicolumn{2}{l}{H: 4/5 win
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{fig1_seed_sweep}
-\caption{Portfolio Variance seed sweep: Near, Medium, and Far $\Rsq$ for PySR-only
-and HypatiaX across five random seeds. HypatiaX recovers exact
-formulae on seeds~777 and~2024 (Far $\Rsq = 1.00$). On seeds~42 and~123, both
-methods perform poorly at far extrapolation, though HypatiaX is somewhat
-higher (seed~42: $\approx 0$ vs.\ $\approx -21$; seed~123: $\approx -18$ vs.\
-$\approx -18.5$, a marginal gap). PySR-only's far-$\Rsq$ ranges from
-$\approx -118$ (seed~2024) to $\approx -0.4$ (seed~777) --- not uniformly
-``large negative'' across seeds. Seed~99 is the single case where HypatiaX
-underperforms PySR-only at far extrapolation ($\approx -15$ vs.\ $\approx
--1.2$).}
+\small
+\begin{tabular}{llrrr}
+\toprule
+Seed & Method & Near $R^2$ & Medium $R^2$ & Far $R^2$ \\
+\midrule
+42   & PySR-only & $-0.7811$ & $0.9268$ & $-21.0040$ \\
+42   & HypatiaX  & $0.9478$  & $0.8552$ & $-0.0232$ \\
+99   & PySR-only & $0.0715$  & $0.8659$ & $-1.2264$ \\
+99   & HypatiaX  & $0.1572$  & $0.9228$ & $-15.1913$ \\
+123  & PySR-only & $0.2342$  & $0.9472$ & $-18.6505$ \\
+123  & HypatiaX  & $0.7276$  & $0.6530$ & $-18.0895$ \\
+777  & PySR-only & $0.9999$  & $0.8005$ & $-0.4378$ \\
+777  & HypatiaX  & $1.0000$  & $1.0000$ & $1.0000$ \\
+2024 & PySR-only & $0.8865$  & $0.9493$ & $-118.4482$ \\
+2024 & HypatiaX  & $1.0000$  & $1.0000$ & $1.0000$ \\
+\bottomrule
+\end{tabular}
+\caption{Portfolio Variance seed sweep: Near, Medium, and Far $R^2$ for PySR-only
+and HypatiaX across five random seeds. HypatiaX recovers the exact closed-form
+formula on seeds~777 and~2024. The table reports the saved per-seed scores
+directly; it is a compact numeric rendering of the seed-sweep comparison.}
 \label{fig:portfolio_seed_sweep}
 \end{figure}
 
@@ -1771,17 +1781,29 @@ the corresponding figure in Supplementary~B, Section~``Material Relocated from t
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{fig18_r2_heatmap_improved}
-\caption{Mean far-extrapolation ($5\times$) $\Rsq$ by formula domain and
-difficulty tier (Easy/Med/Hard), Core-15 benchmark, generated from the values in
-Table~\ref{tab:llm_ablation}. Dashes: no equation exists for that
-domain--difficulty combination. Grey hatched cells (\textit{nan}): HypatiaX never completed the
-evaluation (Biology and Chemistry, Med). HypatiaX is not uniformly better than PySR-only: it
-improves on Chemistry (Easy: $0.90$ vs.\ $-12.55$) but returns $-\infty$ --- a genuine evaluation
-crash, not merely a poor fit --- on Physics (Hard; Gravitational Force), where PySR-only scores
-$1.00$, and a mean of $\approx-2.6\times10^{4}$ on DeFi AMM (Hard; Constant Product
-$-4.46\times10^{4}$, Impermanent Loss $-8259$) against $-30.96$ for PySR-only. A cell mean is
-\textit{nan} or $-\infty$ if any equation in it is.}
+\small
+\begin{tabular}{llrr}
+\toprule
+Domain & Tier & PySR-only mean Far $R^2$ & HypatiaX mean Far $R^2$ \\
+\midrule
+Biology   & Medium & $-403.3619$ & \textit{nan} \\
+Biology   & Hard   & $1.0000$    & $-0.7001$ \\
+Chemistry & Easy   & $-12.5548$  & $0.9028$ \\
+Chemistry & Medium & $-5.4592$   & \textit{nan} \\
+DeFi AMM  & Easy   & $1.0000$    & $1.0000$ \\
+DeFi AMM  & Hard   & $-30.9619$ & $-26424.4500$ \\
+DeFi Risk & Easy   & $0.99997$   & $1.0000$ \\
+Physics   & Easy   & $1.0000$    & $0.99965$ \\
+Physics   & Hard   & $1.0000$    & $-\infty$ \\
+\bottomrule
+\end{tabular}
+\caption{Mean far-extrapolation ($5\\times$) $R^2$ by formula domain and
+difficulty tier (Easy/Med/Hard), Core-15 benchmark, aggregated from the values in
+Table~\ref{tab:llm_ablation}. Dashes for domain--tier combinations with no equation
+are omitted. \textit{nan} indicates that at least one HypatiaX evaluation in the
+cell did not complete; $-\infty$ indicates an evaluation crash. The table is a
+numeric rendering of the domain-by-difficulty summary; no failed value is
+silently dropped or replaced by zero.}
 \label{fig:r2_heatmap_clipped}
 \end{figure}
 
