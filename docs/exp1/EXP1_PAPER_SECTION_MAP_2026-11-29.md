@@ -223,3 +223,56 @@ To make causal claims about the NN regularisation process, a separate controlled
 - **PCA causal claim:** no matched LLM-on/off DeFi ablation under both PCA splits is established here. The causal contribution of the LLM to PCA-specific outcomes remains open.
 
 The overall contribution claim must therefore be bounded: HypatiaX combines LLM proposal generation, a regularised NN component, and failure-aware selection/routing, but current evidence shows protocol- and task-dependent outcomes; it does not yet establish general LLM predictive superiority, a causal benefit from NN regularisation, or the independent causal value of each gate.
+
+
+### Provenance contract for every Exp1 table and figure
+
+Every reported number must have a reproducible lineage:
+
+`paper table/figure cell → versioned aggregate → raw case-seed records → per-seed result files → run manifest and archived workflow artifact → exact workflow/run ID and source commit → runner/script blob and SHA-256 → configuration, data identity and split/index hashes`.
+
+A manifest validates identity and coverage; it does not establish predictive quality. A successful workflow establishes execution, not scientific superiority. Unknown provenance remains explicitly unknown; never infer run identity from a filename, directory, neighbouring workflow or similar experiment label. Preserve historical artifacts and write corrected summaries as new versioned outputs.
+
+#### Current four-way DeFi provenance status
+
+Use the canonical inventory in `docs/exp1/EXP1_PROVENANCE_MATRIX_2026-11-29.md`, `docs/exp1/EXP1_ARTIFACT_INDEX_2026-11-29.md`, and `docs/exp1/EXP1_MASTER_EXPERIMENT_MANIFEST_2026-11-29.json`. The present status is not uniformly closed:
+
+| Cell | Current provenance position | Publication requirement |
+|---|---|---|
+| Random 40/60 (`exp1_4060_seeds`) | Five raw input files and hashes, reconstruction workflow #33 / run 47418635008, and reconstructed component scores are recorded. Original benchmark run ID, source revision, script hash and original data/config hashes remain unresolved. | Cite the retrospective reconstruction separately from the original benchmark provenance; do not present reconstruction workflow as the model-generation run. |
+| Random 80/20 (`exp1_8020_seeds`) | Five-seed raw results, runner path and split workflow are documented; exact workflow/run, source revision, script SHA-256 and data/config hashes remain unresolved in the provenance matrix. | Recompute tables from raw per-seed files and close run/source/config identity before treating as fully reproducible. |
+| PCA 40/60 (`exp1b_pca`) | Five-seed collection and 370 records/365 finite Hybrid scores are indexed; exact workflow, source revision and script SHA-256 remain unresolved in the provenance matrix. Do not substitute the stale single-seed `exp1_pca` artifact. | Reconcile per-seed files and pooled summary; pin run, code and configuration. |
+| PCA 80/20 (`exp1_pca_8020_seeds`) | Five worker artifacts and per-seed files are linked to run #387 / 46292067701, attempt 1, source revision `19cc7e24d4f0eef17927a8a9ee17dba20b8f321e`; aggregate recovery was pending in the inventory. The nested shared-utility metadata contains a stale 40/60 label although the explicit split name/test fraction indicate PCA 80/20. | Validate archived artifact bytes against committed files; generate run-pinned aggregate manifest/summary/disclosure; explicitly flag and explain the stale nested metadata field. |
+
+The two 80/20 runners are not automatically a split-only comparison: they use separate benchmark files and different runtime requirements (PCA requests Julia; random does not). Confirm task/data identity, code parity, package/runtime versions, configuration and per-record split hashes before making a causal split-strategy comparison. PCA 80/20 is transductive raw-feature PC1 ordering: all X rows inform the boundary, but y does not construct the split. Describe this accurately.
+
+#### Ablation provenance and estimand correction
+
+The Core-15 ablation and DeFi statistical ablation are separate collections. Core-15 has a verified five-seed parent gather run 46172874606, source revision `a0a437d7708bbcb61cfbafb8bc772bebc72b74c9`, and benchmark SHA-256 `2718378ec71adf04e01d113121b0434a55fbdd5625133471f1daba4820999d4e`; data hash/split detail still require explicit disclosure.
+
+The DeFi statistical ablation has stronger artifact-level provenance: source revision `3903fbd92e861a80018aacd3b163e2fdbb94d962`, runner `hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py`, and archived validated artifacts:
+- Random 40/60 run 47379608877, artifact 15863576639.
+- Random 80/20 run 47379653394, artifact 15863446774.
+
+The close-out audit `docs/reports/DEFI_HYBRID_D0_ARTIFACT_PROVENANCE_CLOSEOUT_2026-12-04.md` establishes a critical semantic correction: these DeFi statistical-ablation arms are **not an LLM-versus-NN or learned LLM–NN blend experiment**. Both `hypatia` and `hypatia_nollm` call the symbolic `HybridDiscoverySystem.discover()` path; the treatment enables/disables LLM proposal generation. The runner does not train or score an independent NN. It selects a valid discovered expression or a training-mean predictor using inner validation. Therefore its primary estimand is the incremental effect of enabling LLM proposals within that symbolic-discovery pipeline, conditional on completion. It cannot estimate NN contribution or LLM–NN complementarity. The earlier statistical-ablation summary must not be described as evidence about an NN-only comparator.
+
+The close-out audit also verifies identical dataset/features/target/train/validation/test hashes across arms for all 370 equation-seed units in each split, and records the shared runner configuration and engine hash. Preserve the distinction between this statistical-ablation architecture and the separate actual LLM–NN Hybrid benchmark used in the random 40/60 component reconstruction.
+
+#### Table reproduction package
+
+For each table row/cell, retain at minimum:
+- collection ID, split protocol, seed, equation ID and arm/predictor identity;
+- attempted/completed/failed status and explicit failure category;
+- raw per-seed result filename and SHA-256;
+- aggregate script path, source commit, script SHA-256 and exact command/config;
+- workflow run ID, attempt number, artifact ID and artifact digest;
+- data/feature/target hashes and ordered outer train, inner fit, validation and test index hashes;
+- metric implementation/version and denominator (including matched-pair denominator);
+- aggregation/statistical procedure, bootstrap unit, random seed and confidence interval method;
+- generated table source path and a machine-readable provenance sidecar.
+
+For the actual LLM–NN component tables, the 40/60 reconstruction report is a retrospective recomputation, not a fresh benchmark. The archived statistical-ablation records cannot be repurposed to reconstruct independent NN or raw LLM predictions: they do not contain those predictions, raw failed LLM candidate text, blend weights or component traces. Future confirmatory runs must persist component-level predictions, routing decisions, weights, validation selection and failure records before aggregation.
+
+#### Release gate
+
+Do not mark the Exp1 tables publication-reproducible until (1) all four split cells have run-pinned manifests and source/config/data identity, (2) every table value is regenerated from raw case-seed records by a versioned script, (3) denominators and failures reconcile to manifests, (4) statistical intervals are independently reproducible, and (5) table sources/sidecars point to exact artifact IDs and code revisions. Until then, label cells as verified, reconstructed, descriptive, or provenance-incomplete rather than presenting a single blanket reproducibility claim.
