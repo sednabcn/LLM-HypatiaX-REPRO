@@ -146,6 +146,13 @@ def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
     assert "listJobsForWorkflowRun" in source_verify["with"]["script"]
     assert 'workerSeeds.get(seed) !== "success"' in source_verify["with"]["script"]
     assert "[42, 99, 123, 777, 2024]" in source_verify["with"]["script"]
+    assert 'id: verify-source' in source_verify
+    assert "listWorkflowRuns" in source_verify["with"]["script"]
+    assert "matchesTaggedFamily" in source_verify["with"]["script"]
+    assert 'core.setOutput("source_run_id"' in source_verify["with"]["script"]
+    assert "steps.verify-source.outputs.source_run_id" in workflow_path.read_text(encoding="utf-8")
+    assert "optional for auto-discovered C/D" in validation_run
+    assert "family=D" in workflow_path.read_text(encoding="utf-8")
     assert 'test("^[0-9]+$")' in validation_run
     assert ".aggregate_only == true" in validation_run
     retry_download = next(step for step in aggregate["steps"] if step.get("name") == "Download retried seed artifacts from this run")
