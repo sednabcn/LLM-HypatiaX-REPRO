@@ -7510,7 +7510,7 @@ jobs:
                 owner, repo, workflow_id: "ci_runner_repro.yml", event: "workflow_dispatch",
                 status: "completed", per_page: 100
               });
-              const candidates = runs.workflow_runs
+              const candidates = runs
                 .filter(matchesTaggedFamily)
                 .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
               for (const candidate of candidates) {
