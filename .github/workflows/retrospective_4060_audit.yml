@@ -5,6 +5,7 @@ on:
     paths:
       - "scripts/analysis/audit_4060_reusable.py"
       - "scripts/analysis/diagnose_4060_symbolic_gaps.py"
+      - "scripts/analysis/reconstruct_exp1_4060_components.py"
       - "tests/test_4060_artifact_integrity.py"
       - "research/reports/defi-4060-retrospective-audit-2026-11-28.md"
       - ".github/workflows/retrospective_4060_audit.yml"
@@ -39,6 +40,12 @@ jobs:
             --output-json /tmp/defi-4060-retrospective-audit.json \
             --output-md /tmp/defi-4060-retrospective-audit.md
           cat /tmp/defi-4060-retrospective-audit.md
+      - name: Reconstruct predictive components for random 40/60
+        run: |
+          set -euo pipefail
+          PYTHONPATH=. python scripts/analysis/reconstruct_exp1_4060_components.py \
+            --output-dir /tmp/exp1-4060-component-reconstruction
+          cat /tmp/exp1-4060-component-reconstruction/exp1_4060_component_reconstruction.json
       - name: Run read-only symbolic-gap diagnostics
         run: |
           set -euo pipefail
@@ -53,6 +60,15 @@ jobs:
           path: |
             /tmp/defi-4060-retrospective-audit.json
             /tmp/defi-4060-retrospective-audit.md
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload predictive-component reconstruction
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp1-4060-component-reconstruction
+          path: |
+            /tmp/exp1-4060-component-reconstruction/exp1_4060_component_reconstruction.json
+            /tmp/exp1-4060-component-reconstruction/exp1_4060_component_reconstruction_cases.csv
           if-no-files-found: error
           retention-days: 30
       - name: Upload symbolic-gap diagnostics
