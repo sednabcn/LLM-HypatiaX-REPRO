@@ -1,0 +1,112 @@
+% Exp1 — retrospective LLM/NN/Hybrid component reconstruction.
+% This follows the four-protocol coverage section in the Results sequence.
+
+\subsubsection{Exp1: Component contribution on random 40/60}
+\label{subsubsec:exp1-random4060-components}
+\label{sec:exp1-random4060-components}
+
+The four-protocol comparison above describes split-level benchmark
+coverage. Component attribution is currently available for the five-seed
+random 40/60 collection only. This analysis is a retrospective
+reconstruction of saved predictions for 74 tasks and five seeds
+($n=370$ case--seed records); it does not rerun the benchmark, fit models,
+or call an LLM. Reconstructed LLM scores match all 322 comparable stored
+scores within $10^{-8}$, and all 60 ensemble-routed predictions and scores
+match within the same tolerance. The remaining 48 records do not have a
+finite comparable LLM test score.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Retrospective component reconstruction on random 40/60
+($n=370$ case--seed records). Means and medians use finite, unclipped
+scores; the LLM denominator is 322, not 370.}
+\label{tab:exp1-random4060-components}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+Predictor & $n$ & Mean test $R^2$ & Median test $R^2$ & Minimum test $R^2$ \\
+\midrule
+Neural-network baseline & 370 & 0.7971 & 0.9958 & $-1.0713$ \\
+LLM formula & 322 & $-180898.9381$ & 1.0000 & $-12236791.0519$ \\
+Reconstructed ensemble & 60 & 0.9870 & 0.9977 & 0.7441 \\
+Selected Hybrid predictor & 370 & 0.8151 & 0.9972 & $-1.0713$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The LLM formula exceeds the NN score on 247 of 322 paired finite cases
+and is lower on 75. Its median paired difference is $+0.00175$, but the
+mean paired difference is $-180899.731$ because 21 finite LLM scores are
+below $-10$. The family-cluster bootstrap mean for LLM minus NN is
+$-179229.918$ (95\% percentile interval
+$[-490364.140,-0.843]$; 65 equation families). Thus, the majority of
+paired wins and the positive median do not imply robust average LLM
+superiority.
+
+The selected Hybrid predictor has a mean paired difference of $+0.01801$
+from NN (median $0$): it is higher on 65 records, tied on 305, and lower
+on none. The equation-family cluster bootstrap interval is
+$[+0.00771,+0.03118]$ (74 families; 10,000 replicates). This modest
+aggregate difference is concentrated in the ensemble route.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Selected-Hybrid route composition and mean difference from the
+NN baseline in random 40/60.}
+\label{tab:exp1-random4060-routes}
+\begin{tabular}{lrrr}
+\toprule
+Selected route & Cases & Finite LLM scores & Mean $\Delta R^2$ vs.\ NN \\
+\midrule
+Ensemble & 60 & 60 & $+0.11105$ \\
+NN route & 62 & 30 & $+0.00002$ \\
+NN abstention fallback & 248 & 232 & $0.00000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ensemble subset comprises 60 cases from 18 equation families. All
+saved LLM formula scores in this subset are 1.0; the reconstructed blend
+has mean $R^2=0.987025$ and median $0.997723$, compared with an NN mean
+of approximately $0.87597$ on the same subset. The 62 NN-route cases
+contribute almost no mean change, while the 248 NN-abstention fallback
+cases preserve the NN score. The result is therefore evidence of
+conditional complementarity under the selected ensemble route, not
+evidence that the LLM improves all tasks.
+
+The LLM prompt path is description-, domain-, variable-, and known-
+constant-driven. In this audited path it does not consume the current
+split's labelled training examples or NN predictions. The NN, by
+contrast, is fitted to the training partition and uses an internal
+validation holdout for model selection. Its audited DeFi configuration
+uses AdamW weight decay $10^{-4}$, LayerNorm, SiLU activations,
+cosine-warm-restart learning-rate scheduling, and validation-based
+early stopping/best-model tracking; dropout is not used. With an outer
+40/60 split and an approximately 20\% holdout of the outer training
+partition, the approximate proportions are 32\% NN fitting, 8\%
+validation, and 60\% test, subject to the minimum-five-row rule.
+
+Three mechanisms must not be conflated. AdamW weight decay and the
+validation procedure are NN fitting controls. Restricted AST checks,
+candidate validation, trust gates, abstention, and routing are structural
+or decision-level controls on generated formulas and selected outputs.
+Per-query ensemble weights combine predictions; they are not parameter
+regularisation and do not establish symbolic equivalence.
+
+No controlled NN regularisation ablation is present in this reconstruction.
+It therefore supports describing the NN configuration, but not claiming
+that weight decay caused the Hybrid difference. Nor does the reconstruction
+establish symbolic identity of the generated formulas. These component
+numbers apply only to random 40/60 and must not be transferred to random
+80/20, either PCA protocol, Core-15, Protocol-30, or the interpolation
+benchmark.
+
+The reconstruction script is
+\path{scripts/analysis/reconstruct_exp1_4060_components.py}; its
+summary, case-level CSV, input hashes, and execution record are archived
+under workflow run
+\href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/47418635008}{47418635008}.
+The source report is
+\path{research/reports/exp1-4060-component-reconstruction-2026-12-04.md}.
