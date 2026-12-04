@@ -585,26 +585,23 @@ fall back entirely to the neural network.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\linewidth]{hypatiax_three_systems}
-\caption{\textbf{HypatiaX architecture: three internal modules plus a
-router.} The \emph{PySR module} (symbolic regression) and the \emph{LLM
-module} (symbolic prior) each propose a candidate formula from the
-training data $(X,y)$; the \emph{Hybrid Fusion module} combines them. The
-Router/Stability Check is a separate, fourth component that selects one
-of four outcomes based on training-set diagnostics only (no test
-information is used at decision time): accept the PySR fit directly, fall
-back on low PySR confidence, accept the LLM prior directly, or take the
-combined hybrid path --- returning the best symbolic expression and its
-$R^2$. \textbf{Note on terminology:} this figure's underlying graphic
-labels these three modules ``System~1'', ``System~2'', and ``System~3''
-respectively. That local numbering is specific to this figure only and
-must not be confused with the paper's System~1/2/3 \emph{ablation
-variants} (Section~\ref{sec:arch_variants}: System~1 = Hybrid~v50\_2, the
-full pipeline; System~2 = symbolic-only with validation; System~3 = LLM
-with symbolic fallback), which is the numbering used in
-Figure~\ref{fig:routing_cascade} and
-throughout the rest of the paper. To avoid the collision, this caption
-refers to the three modules above by name rather than by number.}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{c c c c c c c}
+\fbox{\parbox[c][1.35cm][c]{0.18\linewidth}{\centering\textbf{PySR}\newline Symbolic regression\newline candidate}} &
+$\longrightarrow$ &
+\fbox{\parbox[c][1.35cm][c]{0.18\linewidth}{\centering\textbf{LLM}\newline Symbolic prior\newline candidate}} &
+$\longrightarrow$ &
+\fbox{\parbox[c][1.35cm][c]{0.18\linewidth}{\centering\textbf{Hybrid Fusion}\newline Candidate combination\newline and scoring}} &
+$\longrightarrow$ &
+\fbox{\parbox[c][1.35cm][c]{0.18\linewidth}{\centering\textbf{Router / Stability Check}\newline Training-only diagnostics\newline Select output path}}
+\end{tabular}
+\caption{\textbf{HypatiaX architecture: symbolic proposals, fusion, and routing.}
+PySR and the LLM propose candidate expressions from the task and training
+data. The Hybrid Fusion module evaluates a combined candidate. The separate
+Router/Stability Check selects among direct PySR acceptance, neural fallback,
+direct LLM acceptance, and the combined hybrid path using training-set
+diagnostics only; no test information is used at decision time.}
 \label{fig:architecture}
 \end{figure}
 
@@ -665,117 +662,134 @@ corrections to an imperfect symbolic formula rather than learning the function
 from scratch, which substantially reduces the extrapolation burden when the LLM
 formula captures the correct functional form but has parameter errors.
 
-\subsection{Component 3: Five-Stage Routing and Ensembling}\label{subsec:component-3-fivestage-routing-and-ensemb}
+\subsection{Component 3: Five-Stage LLM--Neural Routing and Ensembling}\label{subsec:component-3-fivestage-routing-and-ensemb}
 \label{sec:routing}
+
+Figure~\ref{fig:routing_cascade} summarises the shared LLM--neural routing
+policy implemented in \texttt{hypatiax.core.routing}. It is distinct from
+the LLM--PySR symbolic-discovery procedure: the former selects between an
+LLM-derived predictor, a neural predictor, and their ensemble; the latter
+proposes and refines symbolic expressions.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.82\linewidth]{hypatiax_algorithm1_routing_cascade_v2}
-\caption{\textbf{Algorithm~1 --- HypatiaX routing cascade.}
-Coloured regions indicate the originating system, using the System~1/2/3
-ablation-variant numbering defined in Section~\ref{sec:arch_variants}
-(\emph{not} the module names used in Figure~\ref{fig:architecture}, which
-is a different, figure-local numbering --- see that figure's caption):
-amber marks System~1 (Hybrid~v50\_2, the full pipeline --- here, its
-extrapolation-detection and warm-restart phases); green marks System~2
-(symbolic-only with validation, i.e.\ the cold-start PySR phase); purple
-marks System~3 (LLM with symbolic fallback, i.e.\ the LLM query phase); blue
-marks steps that are original to HypatiaX (Pareto de-duplication and the
-scale-compatibility check).
-All decision paths converge to a single output formula (green terminal
-node). The convergence lock badge confirms Proposition~\ref{prop:convergence}.}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{c}
+\fbox{\parbox{0.84\linewidth}{\centering\textbf{Stage 1: Trust and prediction validity}\\
+Require finite LLM training predictions and $R^2_{\mathrm{train}}\geq 0.5$}}\\[3pt]
+$\Downarrow$\\[3pt]
+\fbox{\parbox{0.84\linewidth}{\centering\textbf{Stage 2: Structural-risk precedence}\\
+Detect exact flagged function calls; structural risk prevents an LLM-only route}}\\[3pt]
+$\Downarrow$\\[3pt]
+\fbox{\parbox{0.84\linewidth}{\centering\textbf{Stage 3: Degradation guard}\\
+LLM-only requires $R^2_{\mathrm{train}}\geq 0.95$ and calibrated $\Delta\leq\tau$;
+missing $\Delta$ or $\tau$ fails closed to ensemble}}\\[3pt]
+$\Downarrow$\\[3pt]
+\fbox{\parbox{0.84\linewidth}{\centering\textbf{Stage 4: Training-fitted OOD weighting}\\
+Fit one-dimensional PCA/KDE on training covariates; score query covariates
+without query labels}}\\[3pt]
+$\Downarrow$\\[3pt]
+\fbox{\parbox{0.84\linewidth}{\centering\textbf{Stage 5: Route and combine predictions}\\
+NN fallback if trust fails; otherwise fitted LLM when all gates pass,
+or LLM--NN ensemble when a neural prediction is available}}
+\end{tabular}
+\caption{\textbf{Algorithm~1 --- LLM--neural routing policy.}
+The five stages correspond to the implemented trust check, exact structural-risk
+guard, degradation-gated route decision, training-fitted KDE weighting, and
+prediction selection in \texttt{select\_hypatiax\_route}, \texttt{route\_decision\_from\_diagnostics}, and their helper functions.
+The degradation value and threshold are caller-supplied; when either is
+unavailable, the policy routes to the ensemble rather than assuming a safe
+LLM-only decision. OOD weights use covariates only and do not use held-out
+target labels. This figure describes the LLM--neural predictor route, not the
+separate LLM--PySR symbolic-discovery path.}
 \label{fig:routing_cascade}
 \end{figure}
 
-\begin{proposition}[Routing Cascade Convergence]
-\label{prop:convergence}
-Let $h^*_1 = \arg\max_{h \in \mathrm{HOF}_1} R^2(h, D)$ and
-$h^*_2 = \arg\max_{h \in \mathrm{HOF}_2} R^2(h, D)$.
-If the scale-compatibility guard (Stage~3) does not reject the LLM
-prior $c^*$, or $S$ is non-empty after suppression, then
-$$\mathbb{E}\bigl[R^2(h^*_2)\bigr] \geq \mathbb{E}\bigl[R^2(h^*_1)\bigr].$$
-\end{proposition}
-
-\begin{proof}[Proof sketch]
-Phase~2 initialises PySR with $\mathrm{HOF}_1 \cup S \supseteq \mathrm{HOF}_1$.
-Since evolutionary search is a monotone improvement operator over any
-initial population dominating the current Pareto front, the warm-start
-population is a strict superset of the cold-start population.
-By the Pareto dominance argument, $R^2(h^*_2) \geq R^2(h^*_1)$
-for a fixed random seed; in expectation over seeds, the inequality is
-preserved when $S$ contains at least one expression structurally
-distinct from $\mathrm{HOF}_1$.
-\end{proof}
-
-The routing logic implements five diagnostic stages in sequence.
+The routing policy is implemented as five diagnostic stages. An unavailable
+degradation diagnostic or calibration threshold does not authorize an
+LLM-only route.
 
 \paragraph{Stage 1 --- Trust Gate.}
-Accept the LLM formula only if it passes two criteria:
+The LLM predictor must provide a non-empty, finite prediction vector and
+meet the configured training-fit threshold:
 \begin{equation}
-  \text{Trust}_i^{\mathrm{LLM}} = \mathbf{1}\!\left[{R^{2,\mathrm{LLM}}_{\mathrm{train}}} \ge 0.5\right]
-  \;\land\; \mathbf{1}\!\left[\hat{f}^{\mathrm{LLM}}_i \text{ has no pathological outputs}\right].
+  \text{Trust}_i^{\mathrm{LLM}} =
+  \mathbf{1}\!\left[R^{2,\mathrm{LLM}}_{\mathrm{train}}\geq 0.5\right]
+  \land \mathbf{1}\!\left[\hat f_i^{\mathrm{LLM}}(X_{\mathrm{train}})
+  \text{ is finite}\right].
   \label{eq:trust}
 \end{equation}
-Pathological outputs include: NaN values, infinite predictions, and division-by-zero
-exceptions.  If the trust gate fails, the task is immediately routed to pure neural
-fallback.
+The caller also validates generated formula code before prediction. If the
+trust gate fails, the route selects the neural fallback when a valid neural
+prediction is available.
 
-\paragraph{Stage 2 --- Transcendental Token Detection.}
-Flag the formula if it contains any transcendental token from the set
-$\{\exp, \log, \Phi, \sin, \cos, \mathrm{erf}\}$, indicating elevated structural
-complexity.  Transcendental tokens trigger ensemble mode rather than pure LLM
-routing.
+\paragraph{Stage 2 --- Structural-Risk Guard.}
+The implementation detects exact function calls from
+$\{\exp,\log,\Phi,\sin,\cos,\mathrm{erf}\}$ using syntax-aware inspection.
+A flagged function prevents pure-LLM acceptance and takes precedence over
+the high-fit route, sending the case to ensemble mode when the neural
+prediction is available. This is a structural policy guard, not an estimate
+of the probability of failure.
 
-\paragraph{Stage 3 --- Neural Degradation Probe.}
-Compute the extrapolation degradation:
+\paragraph{Stage 3 --- Degradation Guard.}
+The route policy accepts a caller-supplied degradation diagnostic $\Delta_i$
+and calibration threshold $\tau$. A fitted-LLM route requires both
+$R^{2,\mathrm{LLM}}_{\mathrm{train}}\geq 0.95$ and
+$\Delta_i\leq\tau$, in addition to passing the trust and structural-risk
+checks. If either value is missing, invalid, or uncalibrated, the policy
+fails closed to ensemble mode. The repository also provides a training-only
+PCA edge split for an NN degradation probe; that NN diagnostic is not, by
+itself, an LLM-formula degradation estimate. In the audited DeFi 40/60
+benchmark runner, the LLM-specific degradation value is explicitly marked
+\texttt{not\_calibrated}; consequently, that runner cannot select a pure-LLM
+route on the basis of this missing quantity.
+
+\paragraph{Stage 4 --- Out-of-Distribution Weighting.}
+The OOD helper standardises training covariates, projects them onto a
+training-fitted first principal component, and fits a one-dimensional KDE.
+Query covariates are scored against the training reference distribution;
+query target labels are not inputs to this calculation. For each query
+with a valid OOD score, the weighting rule is
 \begin{equation}
-  \Delta_i = {R^{2,\mathrm{LLM}}_{\mathrm{train}}} - {R^{2,\mathrm{LLM}}_{\mathrm{edge}}}.
-  \label{eq:degradation}
+  w_{\mathrm{LLM},j} = \alpha + (1-\alpha)p_{\mathrm{OOD},j},
+  \qquad
+  w_{\mathrm{NN},j}=1-w_{\mathrm{LLM},j},
+  \label{eq:wllm}
 \end{equation}
-A large $\Delta_i$ (above a threshold $\tau$, calibrated per domain category)
-indicates that the LLM formula degrades rapidly near the training boundary,
-suggesting it will fail further into the extrapolation region.  When $\Delta_i > \tau$,
-ensemble mode is activated regardless of Stage 2 outcome.
+where $\alpha\in[0,1]$ is the base LLM weight (set to $\alpha=0.3$
+in the benchmark configuration). Larger estimated OOD scores increase
+the LLM share of the query-specific blend.
 
-\paragraph{Stage 4 --- Out-of-Distribution Detection.}
-Estimate whether the test inputs are likely to be out of the training distribution:
+\paragraph{Stage 5 --- Routing Decision and Prediction.}
+The decision order is:
 \begin{equation}
-  p_{\mathrm{OOD}} = \hat{\Pr}\!\left(X^{\mathrm{test}} \notin \mathrm{range}(X^{\mathrm{train}})\right),
-  \label{eq:ood}
-\end{equation}
-computed using a kernel-density estimator fitted to the training projections $z^{(j)}$.
-High $p_{\mathrm{OOD}}$ upweights the LLM formula (which generalises structurally) in
-the ensemble.
-
-\paragraph{Stage 5 --- Routing Decision and Ensemble Weights.}
-The full routing decision is:
-\begin{equation}
-  \mathrm{decision}_i = \begin{cases}
-    \text{Neural Fallback} & \text{if Trust}_i^{\mathrm{LLM}} = 0 \\
-    \text{Pure LLM}        & \text{if } {R^{2,\mathrm{LLM}}_{\mathrm{train}}} \ge 0.95 \;\land\; \Delta_i < \tau \\
-    \text{Ensemble}        & \text{if } {R^{2,\mathrm{LLM}}_{\mathrm{train}}} \ge 0.5 \\
-    \text{Neural Fallback} & \text{otherwise}
+  \mathrm{decision}_i =
+  \begin{cases}
+    \text{Neural fallback} & \text{if the trust gate fails},\\
+    \text{Ensemble} & \text{if structural risk is flagged},\\
+    \text{Fitted LLM} &
+      \text{if } R^{2,\mathrm{LLM}}_{\mathrm{train}}\geq0.95
+      \text{ and } \Delta_i\leq\tau,\\
+    \text{Ensemble} & \text{otherwise, if the neural prediction is valid}.
   \end{cases}
   \label{eq:routing}
 \end{equation}
-
-When in ensemble mode, the distance-aware weight assigned to the LLM formula is:
+If the neural prediction is unavailable, an ensemble prediction cannot be
+formed. The query-specific blend is
 \begin{equation}
-  \wLLM = \alpha + (1 - \alpha)\cdot p_{\mathrm{OOD}},
-  \label{eq:wllm}
-\end{equation}
-with $\wNN = 1 - \wLLM$ and $\alpha \in [0,1]$ a base weight (set to $\alpha=0.3$
-throughout).  The final ensemble prediction is:
-\begin{equation}
-  \hat{y} = \wLLM \cdot \hat{f}^{\mathrm{LLM}}_i(x) + \wNN \cdot f^{\mathrm{NN}}_i(x').
+  \hat y_j =
+  w_{\mathrm{LLM},j}\hat f_i^{\mathrm{LLM}}(x_j)
+  +w_{\mathrm{NN},j}f_i^{\mathrm{NN}}(x_j).
   \label{eq:ensemble}
 \end{equation}
 
-\begin{remark}[On ensemble weights]
-The weights in~\eqref{eq:wllm} are derived from $p_{\mathrm{OOD}}$, which is
-estimated entirely from the training data.  This ensures that no test information
-leaks into the prediction, addressing the data-leakage correction described in
-Section~\ref{sec:corrections}.
+\begin{remark}[On training-only routing diagnostics]
+The trust score, structural-risk flag, and degradation inputs are computed
+or supplied before held-out evaluation. The KDE is fitted on training
+covariates and scores query covariates without their target labels. This
+target-label isolation does not imply that every benchmark runner has a
+calibrated degradation input.
 \end{remark}
 
 \subsection{Unified Formula Executor}\label{subsec:unified-formula-executor}
@@ -804,6 +818,8 @@ $\Rsq$ values depending on the evaluation backend.
 \begin{enumerate}
 \item \textbf{Symbolic methods for discovery:} Evolutionary search with domain
   constraints finds mathematically valid expressions \citep{cranmer2023pysr}.
+\item \textbf{Multi-layer validation:} Dimensional analysis, domain constraints,
+  numerical stability, and extrapolation testing.
 \item \textbf{LLMs as interfaces:} Natural language interpretation and optional
   warm-starting \citep{kambhampati2024llms}.
 \item \textbf{Failure transparency:} Invalid expressions are explicitly rejected.
@@ -833,7 +849,7 @@ $\Rsq$ values depending on the evaluation backend.
 configurations:
 
 \paragraph{Hybrid v50\_2 --- System 1 (extrapolation-focused).}
-Integrates all five stages.
+Integrates all five stages. Its Core-15 extrapolation error is compared with System~2 in Section~\ref{sec:five_systems}, where System~2 (Symbolic), not Hybrid v50\_2, has the lower median and mean error (the 95\,\% CIs overlap, so the mean ordering is not statistically established).
 
 \paragraph{System 2 (pure symbolic with validation optimisation).}
 Symbolic discovery without LLM guidance.
@@ -871,7 +887,7 @@ following differences:
   pathological-output detection.
 \end{enumerate}
 
-All other components (PySR configuration, LLM model and
+All other components (PySR configuration, four-layer validation, LLM model and
 temperature) are identical to Hybrid~v50\_2.
 
 \subsection{Symbolic Discovery Core}\label{subsec:symbolic-discovery-core}
@@ -889,6 +905,34 @@ We employ PySR \citep{cranmer2023pysr} for multi-objective evolutionary search:
 \end{align}
 The algorithm maintains a Pareto front over prediction error and expression
 complexity.
+
+\subsection{Multi-Layer Validation Framework}\label{subsec:multilayer-validation-framework}
+\label{sec:validation_detail}
+
+The four validation layers target distinct failure modes:
+
+\begin{itemize}
+\item $V_1$ (12\% error detection): Dimensional consistency.
+\item $V_2$ (18\%): Domain constraint verification.
+\item $V_3$ (23\%): Numerical stability analysis.
+\item $V_4$ (47\%): Predictive accuracy under extrapolation.
+\end{itemize}
+
+\begin{remark}[Validation-layer point estimates]
+\label{rem:validation_ci}
+The error detection rates above are point estimates over the Core~15 benchmark
+($n=15$ equations).  Each rate carries an approximate $\pm$10--15\,pp
+uncertainty (Wilson score interval, $n=15$).  These figures should be
+interpreted as indicative of the relative contribution of each layer rather
+than as precisely calibrated detection rates.
+\end{remark}
+
+\begin{finding}[Empirical Error Reduction via Cascaded Validation]
+\label{prop:validation_reduction}
+On the evaluated benchmark, the proportion of incorrect expressions surviving
+all four layers is substantially lower than those surviving prediction-accuracy
+validation alone.  No incorrect expression passed all four layers.
+\end{finding}
 
 % =============================================================================
 \section{Experimental Setup}
