@@ -186,3 +186,36 @@ The next work should be staged:
 
 This plan balances scientific rigor with project progress: it does not treat current inconclusive results as success, but it also avoids delaying the remaining gate evaluations for a potentially endless sequence of low-impact repairs.
 
+
+### 6.7 Exploratory equation-by-equation results: do not assume A/B/C/D are homogeneous
+
+The A/B/C/D labels are workflow partitions used to dispatch or recover batches. They are **not validated scientific classes**, and this analysis makes no assumption that equations within any partition share behaviour. The unit of analysis here is the individual equation case (74 distinct `equation_id` values), not the A/B/C/D partition.
+
+For each split, we pivoted the raw `case_seed_records.csv` by equation ID and seed, retained only seed pairs where both compared arms completed, and calculated `ΔR² = R²(Hypatia) - R²(comparator)`. The equation-level summaries below are exploratory: five seeds provide very limited precision per equation, completion differs by arm, and selecting apparent winners after examining 74 cases creates a multiple-comparisons problem. These results identify candidates for replication; they do not establish statistically significant equation-specific superiority.
+
+**Coverage and direction across individual equation cases**
+
+| Contrast | Split | Cases with ≥1 matched seed | Matched seed pairs | Cases with positive mean ΔR² | Negative | Exactly zero |
+|---|---|---:|---:|---:|---:|---:|
+| Hypatia − PySR | 40/60 | 52 | 240 | 17 | 19 | 16 |
+| Hypatia − PySR | 80/20 | 47 | 217 | 15 | 16 | 16 |
+| Hypatia − no-LLM | 40/60 | 48 | 211 | 12 | 5 | 31 |
+| Hypatia − no-LLM | 80/20 | 43 | 193 | 10 | 1 | 32 |
+
+The overall median paired difference is zero in all four contrasts. The Hypatia-versus-PySR 80/20 mean (−28.19) is dominated by extreme negative outcomes and is not a good description of a typical equation. This is why family-level means must be read alongside medians, seed-level directions, and completion.
+
+**Most notable cross-split candidates**
+
+| Equation case | Contrast | 40/60 matched seeds; mean ΔR² (median) | 80/20 matched seeds; mean ΔR² (median) | Exploratory reading |
+|---|---|---:|---:|---|
+| Effective Leverage | Hypatia − PySR | 5; +18.778 (+21.316), 4/5 positive | 5; +43.153 (+0.00056), 4/5 positive | Strongest recurring Hypatia-vs-PySR candidate; 80/20 mean is outlier-sensitive and median gain is very small. Replicate before claiming an advantage. |
+| Convexity Adjustment | Hypatia − no-LLM | 5; +6.433 (+10.722), 3/5 positive | 5; +81.591 (+101.989), 4/5 positive | Strongest recurring candidate for an LLM-proposal contribution; direction is positive in both splits but seed variation and only five seeds preclude a firm conclusion. |
+| Call option intrinsic | Hypatia − PySR | 4; +0.968 (+0.940), 4/4 positive | No matched result in 80/20 | Promising in 40/60 only; not cross-split replicated. |
+| Black-Scholes Put Price | Hypatia − PySR | 3; −0.642 (−2.237), 1/3 positive | 5; +0.807 (−0.326), 2/5 positive | Split-sensitive; no consistent advantage. |
+
+Several other equations show positive differences that are extremely close to numerical zero (for example, correlated portfolio VaR and portfolio VaR for two correlated positions). These should be treated as ties in practical terms unless a domain-relevant tolerance is defined in advance; a positive floating-point difference alone is not a meaningful win.
+
+**What can and cannot be concluded.** There is an initial signal that performance is heterogeneous by equation: Effective Leverage is a candidate where Hypatia may outperform PySR, and Convexity Adjustment is a candidate where enabling LLM proposals may help relative to the no-LLM Hypatia pipeline. But these are post-hoc, small-sample findings, not confirmed family-specific wins. No equation should be labelled a proven winner from these five-seed results. Conversely, the aggregate non-superiority result does not imply that every equation behaves the same or that no equation can benefit.
+
+**Next analysis to validate heterogeneity.** Pre-register the candidate equations above plus the full 74-case set; rerun with more independent seeds and, if feasible, additional data-generating instances per equation. Keep both split protocols, the same arm budgets, and exact pairing. Report for every equation: attempted/completed seeds by arm, paired ΔR² values (not only their mean), median and robust spread, MAE/RMSE, negative-R² and catastrophic-tail frequency, and uncertainty. Apply a family-wise or false-discovery-rate correction across the 74 equation-level contrasts. Classify outcomes only after this analysis as replicated Hypatia advantage, replicated LLM-proposal advantage, PySR/no-LLM advantage, or inconclusive. Keep A/B/C/D solely as operational batch labels unless an independent scientific taxonomy is defined and validated.
+
