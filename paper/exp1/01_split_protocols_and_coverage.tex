@@ -30,7 +30,7 @@ Split protocol & Collection & Seeds & Records & Finite Hybrid $R^2$ & Threshold 
 Random 40/60 & \texttt{exp1\_4060\_seeds} & 5 & 370 & 370 & 0/370 (0\%) & Summary validated; component reconstruction available \\
 Random 80/20 & \texttt{exp1\_8020\_seeds} & 5 & 370 & 369 & 0/369 (0\%) & Descriptive summary; raw recomputation required \\
 PCA 40/60 & \texttt{exp1b\_pca} & 5 & 370 & 365 & 33/365 (9.04\%) & Descriptive pooled summary; five constant-target cases undefined \\
-PCA 80/20 & \texttt{exp1\_pca\_8020\_seeds} & 5 & 370 expected & Not pooled & Not reported & Per-seed artifacts verified; aggregate recovery pending \\
+PCA 80/20 & \texttt{exp1\_pca\_8020\_seeds} & 5 & 370 & 365 & 0/365 (0\%) & Validated five-seed aggregate; five standard cases undefined \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -54,20 +54,31 @@ counts make the missing/undefined outcomes explicit, but they do not
 remove differences in split geometry or establish a paired causal
 contrast between protocols.
 
-The PCA 80/20 collection must be treated separately from the other
-three in quantitative summaries. Its five per-seed result files and
-worker artifacts are associated with workflow run 46292067701 and
-source revision
-\texttt{19cc7e24d4f0eef17927a8a9ee17dba20b8f321e}. The aggregate job
-was skipped, however, and no validated pooled summary is available.
-The per-case metadata records \texttt{name=pca\_80\_20\_pc1},
-\texttt{test\_fraction=0.2}, and explicit train/test sizes, while a
-nested shared-utility field retains a stale
-\texttt{split\_protocol=pca\_40\_60\_pc1} label. Until an aggregate
-recovery validates the archived bytes against the committed files and
-resolves or explicitly flags that metadata mismatch, we report
-coverage and provenance only; we do not report a pooled PCA 80/20
-performance estimate.
+The PCA 80/20 collection now has a validated five-seed aggregate.
+Workflow run 46607430026 completed successfully and its aggregate job
+validated all five seed artifacts (74 task records per seed; 370
+records total), archived the exact raw seed files, and wrote a
+run-pinned summary and manifest. The manifest records protocol
+\texttt{pca\_80\_20\_pc1}, an 80/20 train/test fraction, all five
+expected seeds, 370 validated records, and no metadata warnings; it
+also checks 73 standard plus one explicitly intractable case per seed
+and valid 160/40 row counts. The source revision is
+\texttt{118707c92e0e3293fcfaf720ec892d9579f8dc48}. This validated
+run supersedes the earlier archived run 46292067701, whose nested
+split label was stale.
+
+Among the 365 standard task--seed records, 360 Hybrid test scores are
+finite and five are undefined because the target is constant. The
+finite-score raw mean is 0.9651 and the median after clipping to
+$[-10,1]$ is 1.0000 (0.999999 to six decimal places). Using the fixed
+denominator of 365 standard cases, 346 (94.79\%) exceed $R^2=0.90$
+and 327 (89.59\%) exceed $R^2=0.99$; none reaches the stricter
+$R^2\geq0.999999$ threshold used in the table. The five explicitly
+intractable records are reported separately and are not included in
+these standard-case summaries. The corresponding NN standard-case
+raw mean is 0.9647, with the same clipped median and 346/365 above
+0.90; the Hybrid--NN difference is therefore small descriptively and
+does not establish an LLM-specific effect.
 
 The split geometries also differ substantively. Random splits use
 seeded permutations. PCA-directed splits order observations by the
