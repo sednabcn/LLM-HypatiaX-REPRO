@@ -56,23 +56,14 @@ workflow run 47379653394 (artifact 15863446774), both at source revision
 \path{docs/reports/DEFI_HYBRID_D0_ARTIFACT_PROVENANCE_CLOSEOUT_2026-12-04.md}
 documents the runner semantics and matched data identity.
 
-\paragraph{Core-15 three-arm ablation.}
-The separate Core-15 collection contains 15 equation families, five
-seeds, and three arms (\texttt{pysr\_only}, \texttt{hypatia}, and
-\texttt{hypatia\_nollm}), for 75 equation--seed units and 225 arm
-records. Typical test-$R^2$ medians are near 0.997 in all three arms.
-Far-OOD catastrophic outcomes occur in 11/75 records for each Hypatia
-arm, compared with 4/75 for PySR-only. Hypatia and no-LLM select the
-same final expression in 34/75 cases, and their test $R^2$ values are
-identical to numerical tolerance in 37/75. The descriptive seed-level
-mean far-OOD difference (Hypatia minus no-LLM) is $-1.2804$ with sample
-standard deviation $2.8677$; this is not an inferentially established
-effect. Arm success populations differ, so failures and missing far-OOD
-outcomes remain part of the evidence.
-
-The Core-15 ablation does not establish a general LLM extrapolation
-benefit. It is not a decomposition of the 74-task DeFi PCA result and
-must not be combined with the DeFi matched proposal ablation.
+\paragraph{Relationship to the separate Core-15 ablation.}
+The Core-15 three-arm ablation is a distinct experiment on 15 Feynman
+equation families, not a DeFi split condition and not part of the matched
+74-task DeFi proposal ablation. Its full per-equation results and
+far-extrapolation analysis are reported separately in
+Section~\ref{sec:ablation_core15}. That study does not establish a
+general LLM extrapolation benefit and must not be pooled with the DeFi
+matched proposal ablation.
 
 \paragraph{Regularisation and gate attribution.}
 Neither ablation is an NN regularisation ablation. The DeFi toggle
