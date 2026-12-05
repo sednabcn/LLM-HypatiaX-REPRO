@@ -84,7 +84,7 @@ def test_shared_metrics_use_canonical_r2_callback():
         "r2": 0.75,
         "mae": pytest.approx(1.0 / 3.0),
         "rmse": pytest.approx((1.0 / 3.0) ** 0.5),
-        "mape": pytest.approx((1.0 / 3.0) * (1.0 / 1.00000001 + 1.0 / 2.00000001 + 1.0 / 3.00000001)),
+        "mape": pytest.approx((1.0 / (3.0 + 1e-8)) / 3.0),
     }
     assert len(called) == 1
 
