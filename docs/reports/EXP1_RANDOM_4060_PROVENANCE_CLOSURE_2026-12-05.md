@@ -51,7 +51,25 @@ The original run-output result blobs above are **not** the same as the blobs of 
 | 777 | `ee5a4516d10d254636a68b7777d7d52e1d1d06b9` | `fbe09f31f8fe823d7452c4acf5f4ced382147cd7` |
 | 2024 | `c79ace19f709b2d335f464057b51910c3aa14359` | `a4df7972438bd112a8bce93d694a5e145d3678fb` |
 
-A direct inspection of the seed-42 record confirms that the current canonical file contains later-added split-index metadata absent from the original run-commit file. The two versions must therefore be treated as separate artifact states until the intervening history is reconstructed. The SHA-256 values in the 2026-12-04 retrospective reconstruction report identify that audit's input files; they are not substituted here for the original run-output Git blob identities.
+The history contains **three distinct committed generations** of the five per-seed JSON result files. Fetching each file at each per-seed result commit establishes the following Git blob lineage:
+
+| Seed | Original run #354 blob (Nov 27 ~15:08–15:10 UTC) | Generation 2 blob (Nov 27 ~19:11–19:13 UTC) | Generation 3 blob (Nov 29 ~04:13–04:15 UTC; current canonical) |
+|---:|---|---|---|
+| 42 | `f5bb5c135c4b974fd7801389ad5935be4d22e614` | `402a0a5112322d8985a30c0a3365486371877245` | `7ace28f4a089c2c3a73d2c320bd1ed1ef097a41d` |
+| 99 | `772b90f44f7b76d05317645a15cfab0bd0b43d35` | `166bf0e15a013161d69e12af07be7a3cb6baef28` | `c5be22c7280ece44c8bb953cf848f319281b16ac` |
+| 123 | `c1458220371c992a1a750762b57bb42fe93a1d8a` | `f9617b3d609cbe7a0f71dda3d889ae4fc075ca32` | `011529bf3572cce086a274f4900868585cceb232` |
+| 777 | `ee5a4516d10d254636a68b7777d7d52e1d1d06b9` | `4b089b243c707920239a779d8240cdedc56838be` | `fbe09f31f8fe823d7452c4acf5f4ced382147cd7` |
+| 2024 | `c79ace19f709b2d335f464057b51910c3aa14359` | `8adf66ec8b893bedc8299ad8b9d08bdb72247057` | `a4df7972438bd112a8bce93d694a5e145d3678fb` |
+
+The per-seed commits are:
+
+- **Generation 1 (original run #354):** 42 `c141788e1ee2f17ab5efa6a25a3676404e3effe8`; 99 `248dd95dd4bf14a2f900923713cb7e32b54f0f1c`; 123 `d71dd73fbe73c6c90998c6dd951ea0d43184a5ea`; 777 `9c9374cd7057eb818392f84adc600003e8f63460`; 2024 `27833f1eb6962cda70b0464524834b9b38382a40`. Aggregate commit: `fd199f4a81a4b53ec9dedac2bfc37d843ca487fd`.
+- **Generation 2 (later commits, Nov 27 evening):** 42 `10906e95cc7807792569b581bae7ff176debaa2b`; 99 `cef7f1a0325ef386799280fd331e5efc8194e15c`; 123 `af6f360ba8fe7d865575f68126d12cdf2b874788`; 777 `4ac39dfc2bcb45c33287d11af18ac0fb1c97876a`; 2024 `fb8750ca79d359f4e4bbdd3ef5e9836e2ad0ea39`. Aggregate commit: `1eb268092c21bd5113919e9d38490fcc1bbb82d0`.
+- **Generation 3 (later commits, Nov 29 early UTC):** 42 `66ee630688f11405d344e6178c629bf1c153558a`; 99 `35d8dbcc45fc25b2d0067ca2bd03e0786c7d9425`; 123 `091357cd7747ca9a8d1cd7964fc9bc36ba9f65ed`; 777 `89cb3ede6a95c7c31bf70762a19488949811bca1`; 2024 `65390778f108c0abd2018f65c892e0f561f2534e`. Aggregate commit: `ab8c6f44ae863f165546a6e6689b8edb813ddf4c`.
+
+A record-level comparison of all five JSON arrays (74 records each) found **74/74 records differ between generations 1 and 2, and 74/74 differ between generations 2 and 3, for every seed**. The later generations therefore are not metadata-only additions or byte-preserving rewrites. The third generation's blob SHA for each seed exactly matches the current default-branch canonical file. This resolves the file lineage and identifies the canonical version as generation 3; it does not establish why the later generations were produced or their workflow run IDs. No evidence found in the retained commit records links generations 2 or 3 to a specific Actions run, so those run IDs remain unknown.
+
+The original run #354 output remains the historically attributable benchmark-generation set. The current canonical files are generation 3 and must not be retroactively attributed to run #354. The SHA-256 values in the 2026-12-04 retrospective reconstruction report identify that audit's input files; they are not substituted for any of these Git blob identities.
 
 ## Retrospective reconstruction remains separate
 
