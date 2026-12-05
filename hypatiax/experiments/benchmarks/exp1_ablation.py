@@ -1552,7 +1552,7 @@ def run_experiment():
     print("=" * 65)
     print("EXPERIMENT 1: LLM ABLATION  (§10.6 Core-15)")
     print(f"Engine      : hybrid_system_v50_2 (v5.1)")
-    print(f"Equations   : {_n_run}  |  Conditions: {CONDITIONS}")
+    print(f"Equations   : {len(_CORE_15_RUN)} assigned (Core-15 size {_n_run})  |  Conditions: {CONDITIONS}")
     print(f"populations : {POPULATIONS}  |  iterations: {NITERATIONS}  |  timeout: {TIMEOUT_SECS}s")
     print(f"Resuming    : {len(all_results)} checkpointed entries")
     print("=" * 65)
@@ -1631,10 +1631,13 @@ def run_experiment():
         1 for v in all_results.values()
         if isinstance(v, dict) and v.get("_protocol_signature") == protocol_signature
         and all(isinstance(v.get(name), dict) and v[name].get("success") is True
-                for name in ("pysr_only", "hypatia"))
+                for name in CONDITIONS)
     )
     print(f"\n✅ Results saved → {RESULTS_PATH}")
-    print(f"   Successful in this assignment: {n_done}/{len(_CORE_15_RUN)} equations (both primary conditions)")
+    print(
+        f"   Successful in this assignment: {n_done}/{len(_CORE_15_RUN)} equations "
+        f"(all active conditions: {', '.join(CONDITIONS)})"
+    )
     return all_results
 
 # =============================================================================
