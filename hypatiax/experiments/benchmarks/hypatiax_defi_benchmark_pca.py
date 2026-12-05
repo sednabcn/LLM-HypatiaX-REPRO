@@ -58,7 +58,6 @@ from sklearn.linear_model import Ridge, Lasso, ElasticNet
 from hypatiax.core.r2_canonical import r2_checked as _r2_checked
 from hypatiax.experiments.benchmarks.defi_benchmark_shared import (
     compute_metrics as _shared_compute_metrics,
-    random_outer_split as _shared_random_outer_split,
     pca_outer_split as _shared_pca_outer_split,
 )
 
