@@ -1,0 +1,21 @@
+{
+  "archived_file_count": 2,
+  "files": [
+    {
+      "bytes": 194051,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/15/_isolated/run_47507847369_attempt1_fa526d151a7c_worker-2/hypatiax_defi_benchmark_v3_results_seed123_shard2.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/15/hypatiax_defi_benchmark_v3_results_seed123_shard2.json",
+      "sha256": "58daa3d5314d3a6fed7c69c33a9b391f5feaada2e1761bc7328f7ae7f3807c62"
+    },
+    {
+      "bytes": 33124,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/15/_isolated/run_47507847369_attempt1_fa526d151a7c_worker-2/portfolio_variance_defi_seed_sweep_seed123_shard2.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/15/portfolio_variance_defi_seed_sweep_seed123_shard2.json",
+      "sha256": "2b66c5af509eef27bea40490f8cc3e194dc286e607d7a2067a32560a0c5c31c5"
+    }
+  ],
+  "job": "worker-2",
+  "run_attempt": "1",
+  "source_commit": "fa526d151a7c2546184c85f2a05332eae58db01b",
+  "workflow_run_id": "47507847369"
+}
