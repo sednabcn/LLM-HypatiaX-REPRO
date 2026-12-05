@@ -148,6 +148,11 @@ def finalize(args: argparse.Namespace) -> None:
         reason = item["reason"]
         undefined_reason_counts[reason] = undefined_reason_counts.get(reason, 0) + 1
 
+    nn_undefined_reason_counts: dict[str, int] = {}
+    for item in nn_undefined_metrics:
+        reason = item["reason"]
+        nn_undefined_reason_counts[reason] = nn_undefined_reason_counts.get(reason, 0) + 1
+
     summary = {
         "fixc3_step": "exp1b_pca",
         "description": "DeFi all-74 equation seed sweep — PCA-directed 40/60 split",
@@ -169,7 +174,7 @@ def finalize(args: argparse.Namespace) -> None:
             "reason_counts": undefined_reason_counts,
             "records": hybrid_undefined_metrics,
             "interpretation": (
-                "Undefined scores remain in the 370-case record count and are "
+                f"Undefined scores remain in the {scanned}-case record count and are "
                 "excluded only from the finite-score solve-rate denominator."
             ),
         },
@@ -181,6 +186,17 @@ def finalize(args: argparse.Namespace) -> None:
         "per_seed": per_seed,
         "source_files": source_files,
         "nn_undefined_metrics": nn_undefined_metrics,
+        "nn_undefined_accounting": {
+            "metric": "neural_network.test_r2",
+            "undefined_scores": len(nn_undefined_metrics),
+            "reason_counts": nn_undefined_reason_counts,
+            "records": nn_undefined_metrics,
+            "interpretation": (
+                "These are NN-arm undefined metrics on the same case-seed rows; "
+                "they are reported separately from Hybrid undefined scores and "
+                "are not additional case records."
+            ),
+        },
         "hybrid_undefined_metrics": hybrid_undefined_metrics,
         "nn_feature_mismatch_records": feature_mismatch_records,
         "timestamp": datetime.now(timezone.utc).isoformat(),
