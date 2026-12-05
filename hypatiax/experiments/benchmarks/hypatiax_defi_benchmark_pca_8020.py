@@ -58,6 +58,11 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import Ridge, Lasso, ElasticNet
 
 from hypatiax.core.r2_canonical import r2_checked as _r2_checked
+from hypatiax.experiments.benchmarks.defi_benchmark_shared import (
+    compute_metrics as _shared_compute_metrics,
+    random_outer_split as _shared_random_outer_split,
+    pca_outer_split as _shared_pca_outer_split,
+)
 
 from hypatiax.core.routing import (
     kde_ood_probability, route_decision_from_diagnostics, structural_risk_tokens,
@@ -1185,20 +1190,8 @@ def _execute_formula(llm_code: str, X: np.ndarray,
 
 
 def _compute_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
-    """
-    FIX 9: Robust metric suite beyond R² alone.
-    Returns r2, mae, rmse, mape.  All values are floats.
-    """
-    err  = y_true - y_pred
-    ss_r = np.sum(err ** 2)
-    ss_t = np.sum((y_true - y_true.mean()) ** 2)
-    r2   = float(_r2_checked(y_true, y_pred)[0])  # NaN for a degenerate target
-    return {
-        "r2":   r2,
-        "mae":  float(np.mean(np.abs(err))),
-        "rmse": float(np.sqrt(np.mean(err ** 2))),
-        "mape": float(np.mean(np.abs(err / (np.abs(y_true) + 1e-8)))),
-    }
+    """Delegate to the shared metric contract and canonical R² policy."""
+    return _shared_compute_metrics(y_true, y_pred, _r2_checked)
 
 
 def _eval_formula_r2(
@@ -1999,52 +1992,14 @@ def _pca_directed_split_80_20(
     feature_names: list[str] | None = None,
     return_metadata: bool = False,
 ):
-    """Return the v3c split tuple using the frozen PCA 80/20 outer protocol.
-
-    The PCA utility returns X_train, X_test, y_train, y_test; this adapter
-    preserves v3c's X_train, y_train, X_test, y_test contract and supplies
-    the training-only NN validation metadata expected by the v3c model code.
-    """
-    seed = int(SEED if random_state is None else random_state)
-    X_train, X_test, y_train, y_test, pca_metadata = pca_directed_split(
-        X,
-        y,
-        test_size=0.2,
-        random_state=seed,
-        feature_names=feature_names,
-        return_metadata=True,
+    """Protocol-specific wrapper over the shared PCA-PC1 split adapter."""
+    return _shared_pca_outer_split(
+        X, y, test_fraction=0.2,
+        random_state=SEED if random_state is None else random_state,
+        feature_names=feature_names, return_metadata=return_metadata,
+        validation_split_realized_method="primary_feature_percentile",
+        include_validation_axis=false, enforce_fraction=true,
     )
-    # Guard: fail loudly if the split utility did not honour test_size=0.2, so a silent
-    # fall-back to another fraction can never be published as an 80/20 result.
-    _n_tr, _n_te = len(X_train), len(X_test)
-    _frac = _n_te / max(1, _n_tr + _n_te)
-    if abs(_frac - 0.2) > 0.05:
-        raise ValueError(
-            f"PCA 80/20 split realized test fraction {_frac:.3f} (train={_n_tr}, test={_n_te}); "
-            "expected ~0.20 - pca_directed_split did not honour test_size=0.2"
-        )
-    result = (X_train, y_train, X_test, y_test)
-    if not return_metadata:
-        return result
-
-    metadata = {
-        **pca_metadata,
-        "requested_method": "pca_pc1_order",
-        "realized_method": "pca_pc1_order",
-        "random_state": seed,
-        "shuffle": False,
-        "test_fraction": 0.2,
-        "selection_rule": (
-            "stable ascending oriented PC1; lowest 80% train, highest 20% test"
-        ),
-        # This describes only the NN's inner validation split within X_train.
-        "validation_split_var_idx": 0,
-        "validation_split_type": "high",
-        "validation_split_realized_method": "primary_feature_percentile",
-        "train_size": int(len(X_train)),
-        "test_size": int(len(X_test)),
-    }
-    return (*result, metadata)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
