@@ -78,15 +78,42 @@
       "test_fraction": 0.6,
       "case_count_per_seed": 74,
       "total_case_records": 370,
-      "workflow_run_id": null,
-      "source_revision": null,
+      "workflow_run_id": "46021448210",
+      "source_revision": "0aff07d03c7332b2451cdc3eb51718bc91d8d27f",
       "benchmark_script": "hypatiax_defi_benchmark_v3c_4060.py",
       "benchmark_script_sha256": null,
       "data_version": null,
       "configuration": {
         "split_level": "outer_loop",
         "random_state_policy": "one seeded permutation per benchmark seed; reused across cases with matching row counts",
-        "force_fresh": true
+        "force_fresh": true,
+        "workflow_dispatch_experiment": "exp1_4060_seeds",
+        "python_version": "3.12.16",
+        "julia_version": "1.11.9",
+        "os": "Ubuntu 26.04.1",
+        "runner_image": "ubuntu-26.04",
+        "runner_image_version": "20261116.202.1",
+        "github_actions_runner_version": "2.338.2",
+        "llm_model": "claude-sonnet-4-6",
+        "pysr_generations": 1000,
+        "pysr_populations": 30,
+        "pysr_population_size": 33,
+        "method_timeout_seconds": 900,
+        "llm_method_timeout_seconds": 120,
+        "pysr_fit_wall_timeout_seconds": 1200,
+        "pysr_fit_grace_seconds": 120,
+        "julia_num_threads": 4,
+        "strict_mode": true,
+        "r2_sign_flip": false,
+        "disable_hardcoded_answers": true,
+        "disable_prompt_hints": true,
+        "holdout_metrics": true,
+        "requirements_txt_git_blob_sha": "9dbf37d7ec2042601994ebc670a3531ca34ca023",
+        "repro_yaml_git_blob_sha": "6e49486e11de67e98b43ee21fdda9359ca2dfde1",
+        "pyproject_toml_git_blob_sha": "4dbe5b7d943496bfde6a09e856ac5282cb2bdd8c",
+        "exact_installed_environment_lock": null,
+        "protocol_config_sha256": null,
+        "dataset_input_sha256": null
       },
       "primary_artifacts": [
         "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_4060/exp1_4060_seeds_summary.json",
@@ -101,13 +128,50 @@
       "summary_metric": "finite hybrid held-out R2 >= 0.999999",
       "summary_metric_count": 0,
       "summary_metric_denominator": 370,
-      "status_note": "The committed summary is a threshold-count summary, not a mean-R2 summary. Previously cited approximate per-seed mean R2 values reconstructed from rounded logs are not canonical raw-data statistics and must be recomputed.",
+      "status_note": "Original benchmark workflow run #354 (46021448210) is identified. All five fresh seed workers and the aggregate job succeeded. Every worker checked out source revision 0aff07d03c7332b2451cdc3eb51718bc91d8d27f; runner, workflow, helper and validator Git blobs are pinned. Per-seed result commits and their exact result-file Git blobs are recorded. The currently canonical raw JSON files have different Git blob SHAs from the original run-commit files; treat them as later-evolved artifacts, not byte-identical originals. Runtime details and pinned requirements are recorded, but the exact installed package environment, runner SHA-256, protocol-config SHA-256 and dataset-input hash remain unknown.",
       "open_gaps": [
-        "Recover exact workflow/run IDs",
-        "Recover source revision and script SHA-256",
-        "Record dataset/config hashes",
-        "Recompute continuous metrics from raw records"
-      ]
+        "Recover the benchmark runner's raw-file SHA-256 and a contemporaneous protocol/configuration hash; the Git blob pins the source bytes but is not a SHA-256 substitute.",
+        "Recover dataset/input identity and hash, including the generated row content or a stable dataset manifest.",
+        "Reconcile the current canonical result-file blobs with the original per-seed run-commit blobs; they differ, so do not claim byte identity until the intervening file lineage is established.",
+        "Recover the exact installed Python/Julia package environment (the requirements file is pinned by Git blob, but no complete run-time environment lock was retained).",
+        "Recompute continuous predictive metrics directly from the explicitly chosen raw artifact version; the committed summary is a threshold-count summary."
+      ],
+      "benchmark_script_git_blob_sha": "6299705f855686d295f27c09a3186936d67a478a",
+      "workflow_path": ".github/workflows/ci_runner_repro.yml",
+      "workflow_git_blob_sha": "d6f5639c5c38ad288c2536275b7dbe527fd7f410",
+      "runner_helper_git_blob_sha": "6ef6e47f4a8afdf17a6a389728b7ab7e477f719b",
+      "validator_git_blob_sha": "0fc7a2db9073db59cb403755825202c79fc61c79",
+      "workflow_job_ids_by_seed": {
+        "42": "140581947309",
+        "99": "140581947466",
+        "123": "140581947393",
+        "777": "140581947323",
+        "2024": "140581947411"
+      },
+      "result_commits_by_seed": {
+        "42": "c141788e1ee2f17ab5efa6a25a3676404e3effe8",
+        "99": "248dd95dd4bf14a2f900923713cb7e32b54f0f1c",
+        "123": "d71dd73fbe73c6c90998c6dd951ea0d43184a5ea",
+        "777": "9c9374cd7057eb818392f84adc600003e8f63460",
+        "2024": "27833f1eb6962cda70b0464524834b9b38382a40"
+      },
+      "run_output_git_blob_shas_by_seed": {
+        "42": "f5bb5c135c4b974fd7801389ad5935be4d22e614",
+        "99": "772b90f44f7b76d05317645a15cfab0bd0b43d35",
+        "123": "c1458220371c992a1a750762b57bb42fe93a1d8a",
+        "777": "ee5a4516d10d254636a68b7777d7d52e1d1d06b9",
+        "2024": "c79ace19f709b2d335f464057b51910c3aa14359"
+      },
+      "aggregate_commit": "fd199f4a81a4b53ec9dedac2bfc37d843ca487fd",
+      "aggregate_job_id": "140585643556",
+      "workflow_artifact_ids": [],
+      "current_canonical_git_blob_shas_at_audit": {
+        "42": "7ace28f4a089c2c3a73d2c320bd1ed1ef097a41d",
+        "99": "c5be22c7280ece44c8bb953cf848f319281b16ac",
+        "123": "011529bf3572cce086a274f4900868585cceb232",
+        "777": "fbe09f31f8fe823d7452c4acf5f4ced382147cd7",
+        "2024": "a4df7972438bd112a8bce93d694a5e145d3678fb"
+      }
     },
     {
       "id": "exp1_8020_seeds",
