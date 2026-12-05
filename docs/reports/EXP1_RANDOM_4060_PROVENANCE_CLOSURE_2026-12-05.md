@@ -1,0 +1,73 @@
+# Random DeFi 40/60 provenance closure — 2026-12-05
+
+## Scope
+
+This is a read-only provenance reconstruction for `exp1_4060_seeds` (five seeds, 74 DeFi cases per seed). It does not rerun a benchmark, call an LLM, dispatch a workflow, or alter historical result data.
+
+## Original benchmark workflow
+
+- Workflow: [run #354 / 46021448210](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/46021448210)
+- Workflow file: `.github/workflows/ci_runner_repro.yml`, Git blob `d6f5639c5c38ad288c2536275b7dbe527fd7f410`
+- Dispatch experiment: `exp1_4060_seeds`
+- Source revision checked out by all five workers: `0aff07d03c7332b2451cdc3eb51718bc91d8d27f`
+- Benchmark runner: `hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c_4060.py`
+- Runner Git blob: `6299705f855686d295f27c09a3186936d67a478a`
+- Isolated seed helper Git blob: `6ef6e47f4a8afdf17a6a389728b7ab7e477f719b`
+- Output validator/aggregator Git blob: `0fc7a2db9073db59cb403755825202c79fc61c79`
+
+The job logs independently show all five seed workers checked out the same source revision. Each ran all 74 cases in a fresh per-seed scratch directory, validated the seed and `random_40_60` split metadata, and pushed its result/log commit. The aggregate job then validated five-seed coverage and committed the summary and split disclosure.
+
+| Seed | Worker job | Result commit | Original result-file Git blob |
+|---:|---:|---|---|
+| 42 | `140581947309` | `c141788e1ee2f17ab5efa6a25a3676404e3effe8` | `f5bb5c135c4b974fd7801389ad5935be4d22e614` |
+| 99 | `140581947466` | `248dd95dd4bf14a2f900923713cb7e32b54f0f1c` | `772b90f44f7b76d05317645a15cfab0bd0b43d35` |
+| 123 | `140581947393` | `d71dd73fbe73c6c90998c6dd951ea0d43184a5ea` | `c1458220371c992a1a750762b57bb42fe93a1d8a` |
+| 777 | `140581947323` | `9c9374cd7057eb818392f84adc600003e8f63460` | `ee5a4516d10d254636a68b7777d7d52e1d1d06b9` |
+| 2024 | `140581947411` | `27833f1eb6962cda70b0464524834b9b38382a40` | `c79ace19f709b2d335f464057b51910c3aa14359` |
+
+- Aggregate job: `140585643556`, succeeded.
+- Aggregate commit: `fd199f4a81a4b53ec9dedac2bfc37d843ca487fd`.
+- The workflow retained no downloadable Actions artifacts for this run; the per-seed JSON and logs were committed to the repository.
+
+## Protocol and runtime evidence
+
+- Five seeds: 42, 99, 123, 777, 2024.
+- 74 cases per seed; 370 records total.
+- Outer split: seeded random permutation, 40% train / 60% test. Worker logs show 80 train / 120 test for the standard 200-row cases.
+- The disclosure records one seeded permutation per benchmark seed, reused across cases with matching row counts, and `force_fresh=true`.
+- Worker logs report Ubuntu 26.04.1, runner image `ubuntu-26.04` version `20261116.202.1`, Actions runner `2.338.2`, Python 3.12.16, and Julia 1.11.9.
+- The source pins the LLM model label `claude-sonnet-4-6`. Workflow environment includes strict mode, R² sign-flip disabled, hardcoded answers and prompt hints disabled, holdout metrics enabled, PySR generations 1000, populations 30, population size 33, method timeout 900 s, LLM method timeout 120 s, PySR fit wall timeout 1200 s, fit grace 120 s, and four Julia threads.
+- Relevant repository files are pinned by Git blob in the master manifest: workflow, runner helper, validator, `requirements.txt`, `config/repro.yaml`, and `pyproject.toml`.
+
+## Important result-lineage distinction
+
+The original run-output result blobs above are **not** the same as the blobs of the current canonical per-seed JSON files on the default branch at the time of this audit:
+
+| Seed | Original run-output blob | Current canonical blob |
+|---:|---|---|
+| 42 | `f5bb5c135c4b974fd7801389ad5935be4d22e614` | `7ace28f4a089c2c3a73d2c320bd1ed1ef097a41d` |
+| 99 | `772b90f44f7b76d05317645a15cfab0bd0b43d35` | `c5be22c7280ece44c8bb953cf848f319281b16ac` |
+| 123 | `c1458220371c992a1a750762b57bb42fe93a1d8a` | `011529bf3572cce086a274f4900868585cceb232` |
+| 777 | `ee5a4516d10d254636a68b7777d7d52e1d1d06b9` | `fbe09f31f8fe823d7452c4acf5f4ced382147cd7` |
+| 2024 | `c79ace19f709b2d335f464057b51910c3aa14359` | `a4df7972438bd112a8bce93d694a5e145d3678fb` |
+
+A direct inspection of the seed-42 record confirms that the current canonical file contains later-added split-index metadata absent from the original run-commit file. The two versions must therefore be treated as separate artifact states until the intervening history is reconstructed. The SHA-256 values in the 2026-12-04 retrospective reconstruction report identify that audit's input files; they are not substituted here for the original run-output Git blob identities.
+
+## Retrospective reconstruction remains separate
+
+The component reconstruction is workflow [#33 / 47418635008](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/47418635008), not the benchmark-generation workflow. It reconstructed 322/322 comparable LLM formula scores and 60/60 ensemble scores within 1e-8 using saved formulas/predictions. Its report and CSV remain distinct from the original run provenance.
+
+## Remaining open provenance gaps
+
+1. Runner raw-file SHA-256 and a contemporaneous protocol/configuration hash were not retained. The Git blob pins exact runner bytes, but is not represented as a SHA-256.
+2. Dataset/input identity and hash are not available as a stable manifest.
+3. The exact installed Python/Julia package environment was not captured; a pinned requirements file alone does not establish the full resolved runtime.
+4. The intervening commits that transformed the original run-output JSON blobs into the current canonical files must be identified before byte-identity claims or raw metric recomputation choose one version.
+5. Continuous predictive metrics should be recomputed from an explicitly selected artifact version; the aggregate summary is a threshold-count summary.
+
+## Evidence handling
+
+- Do not attribute retrospective workflow #33 to benchmark generation.
+- Do not use current canonical result-file hashes as if they were the original run-output hashes.
+- Do not infer dataset identity from matching case names, seeds, or filenames.
+- No benchmark, LLM, or workflow was launched for this audit.
