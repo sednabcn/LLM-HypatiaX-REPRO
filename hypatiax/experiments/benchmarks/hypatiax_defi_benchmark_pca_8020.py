@@ -1998,7 +1998,7 @@ def _pca_directed_split_80_20(
         random_state=SEED if random_state is None else random_state,
         feature_names=feature_names, return_metadata=return_metadata,
         validation_split_realized_method="primary_feature_percentile",
-        include_validation_axis=false, enforce_fraction=true,
+        include_validation_axis=False, enforce_fraction=True,
     )
 
 
