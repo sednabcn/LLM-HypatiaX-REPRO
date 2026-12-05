@@ -1,4 +1,4 @@
-name: Full JMLR manuscript build
+name: JMLR manuscript and populated skeleton build
 
 on:
   pull_request:
@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   build-main-manuscript:
-    name: Compile complete cleaned JMLR manuscript
+    name: Compile cleaned manuscript and populated paper skeleton
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -51,6 +51,18 @@ jobs:
           pdfinfo ../build/paper/jmlr_paper_main_cleaned.pdf | tee ../build/paper/pdfinfo.txt
           pdftotext ../build/paper/jmlr_paper_main_cleaned.pdf ../build/paper/manuscript.txt
           test -s ../build/paper/manuscript.txt
+      - name: Compile the populated paper skeleton and bibliography
+        working-directory: paper
+        env:
+          TEXINPUTS: ".:..:"
+          BIBINPUTS: ".:..:"
+        run: |
+          latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \\
+            -outdir=../build/paper jmlr_paper_main_skeleton.tex
+          test -s ../build/paper/jmlr_paper_main_skeleton.pdf
+          pdfinfo ../build/paper/jmlr_paper_main_skeleton.pdf | tee ../build/paper/skeleton-pdfinfo.txt
+          pdftotext ../build/paper/jmlr_paper_main_skeleton.pdf ../build/paper/skeleton-manuscript.txt
+          test -s ../build/paper/skeleton-manuscript.txt
       - name: Upload compiled manuscript and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
