@@ -80,7 +80,7 @@ The component reconstruction is workflow [#33 / 47418635008](https://github.com/
 1. Runner raw-file SHA-256 and a contemporaneous protocol/configuration hash were not retained. The Git blob pins exact runner bytes, but is not represented as a SHA-256.
 2. Dataset/input identity and hash are not available as a stable manifest.
 3. The exact installed Python/Julia package environment was not captured; a pinned requirements file alone does not establish the full resolved runtime.
-4. The intervening commits that transformed the original run-output JSON blobs into the current canonical files must be identified before byte-identity claims or raw metric recomputation choose one version.
+4. **Generation provenance remains incomplete:** the file-level lineage is now established through three committed generations (aggregate commits `fd199f4a`, `1eb26809`, and `ab8c6f44`), and generation 3 matches the current canonical files. What remains unknown is why generations 2 and 3 were produced, which workflow (if any) produced each, and their Actions run IDs. Do not describe the file-level intervening commits as unidentified; do not assign workflow/run provenance without new evidence.
 5. Continuous predictive metrics should be recomputed from an explicitly selected artifact version; the aggregate summary is a threshold-count summary.
 
 ## Evidence handling
