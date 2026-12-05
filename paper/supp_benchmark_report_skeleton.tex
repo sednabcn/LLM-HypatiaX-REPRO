@@ -1,0 +1,977 @@
+%% ============================================================
+%%  SUPPLEMENTARY MATERIAL B
+%%  HypatiaX: Noise Robustness, Sample Complexity, and Convergence
+%%  of Hybrid LLM–Neural Symbolic Regression on a Custom 30-Equation Benchmark
+%%
+%%  Companion to: jmlr_paper_main.tex
+%%  Sources: six-method noiseless comparison (clean report)  +
+%%           noise/sample-complexity sweep (v2, 16 March 2026)
+%%  Rewritten & restructured: March 2026
+%% ============================================================
+
+\documentclass[twoside,11pt]{article}
+
+%% ── JMLR house style ─────────────────────────────────────────────────────────
+\usepackage{jmlr2e}
+
+%% ── Core packages ────────────────────────────────────────────────────────────
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{longtable}% generated per-case tables (llm_detailed, defi_detailed)
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[expansion=false]{microtype}
+\usepackage{rotating}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{cleveref}
+% Cross-document references to the main paper are hard-coded (Table 17,
+% Sections 10.1 and 10.9; not to be confused with this document's own Table 17) because this file does not load xr. Re-check them if
+% the main paper's numbering changes.
+\usepackage{verbatim}
+\usepackage{listings}
+
+%% ── Code listings ────────────────────────────────────────────────────────────
+\definecolor{codeblue}{RGB}{0,90,170}
+\definecolor{codegray}{RGB}{100,100,100}
+\definecolor{codegreen}{RGB}{0,128,64}
+\definecolor{codered}{RGB}{180,30,30}
+\definecolor{backgray}{RGB}{248,248,248}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{codeblue}\bfseries,
+  commentstyle=\color{codegray}\itshape,
+  stringstyle=\color{codegreen},
+  backgroundcolor=\color{backgray},
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{black!20},
+  breaklines=true,
+  breakatwhitespace=true,
+  numbers=left,
+  numberstyle=\tiny\color{codegray},
+  numbersep=8pt,
+  xleftmargin=12pt,
+  tabsize=4,
+  showstringspaces=false,
+  captionpos=b
+}
+
+%% ── Colours ──────────────────────────────────────────────────────────────────
+\definecolor{passgreen}{RGB}{22,163,74}
+\definecolor{passgreenBg}{RGB}{220,252,231}
+\definecolor{failred}{RGB}{220,38,38}
+\definecolor{failredBg}{RGB}{254,226,226}
+\definecolor{warnAmber}{RGB}{217,119,6}
+\definecolor{warnAmberBg}{RGB}{254,243,199}
+\definecolor{headnavyBg}{RGB}{219,234,254}
+\definecolor{m3blue}{RGB}{31,119,180}
+\definecolor{m4red}{RGB}{214,39,40}
+\definecolor{tabhead}{RGB}{220,230,245}
+
+%% ── Column types ─────────────────────────────────────────────────────────────
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+%% ── Method macros ────────────────────────────────────────────────────────────
+\newcommand{\PureLLM}{\textsc{PureLLM}}
+\newcommand{\INN}{\textsc{ImpNN}}
+\newcommand{\EHD}{\textsc{EHSDeFi}}
+\newcommand{\HSL}{\textsc{HLLMNN}}
+\newcommand{\SEL}{\textsc{SymLLM}}
+\newcommand{\HDS}{\textsc{HDSv50\_2}}
+\newcommand{\Mthree}{{\color{m3blue}\textbf{\EHD}}}
+\newcommand{\Mfour}{{\color{m4red}\textbf{\HSL}}}
+
+%% ── Metric shorthand ─────────────────────────────────────────────────────────
+\newcommand{\Rsq}{R^{2}}
+\newcommand{\rmse}{\ensuremath{\mathrm{RMSE}}}
+\newcommand{\nrmse}{\ensuremath{\widetilde{\mathrm{RMSE}}}}
+\newcommand{\warn}{{\color{warnAmber}\textbf{!}}}
+
+%% ── Theorem-like environments ────────────────────────────────────────────────
+%% NOTE: amsthm is deliberately NOT loaded and `example` is NOT
+%% redeclared here. jmlr2e.sty already defines proof/theorem/lemma/
+%% proposition/remark/corollary/definition/example unconditionally
+%% via plain-LaTeX \newtheorem/\newenvironment. Loading amsthm here
+%% interferes with jmlr2e's optional-argument counter machinery
+%% (symptom: "No counter 'Definition' defined" elsewhere in the
+%% submission), and redeclaring `example` collides outright
+%% ("Command \theorem already defined"-class error). Neither
+%% needed — jmlr2e's `example` environment (shared, continuous
+%% numbering, not per-section) already supports the
+%% \begin{example}[Title] usage below.
+
+%% ============================================================
+\usepackage{xr-hyper}
+\externaldocument{jmlr_paper_main_50pp}
+\begin{document}
+
+\title{
+  Supplementary Material B\\[6pt]
+  HypatiaX: Noise Robustness, Sample Complexity, and Convergence\\
+  of Hybrid LLM--Neural Symbolic Regression on a Custom 30-Equation Benchmark
+}
+
+\author{Ruperto Pedro Bonet Chaple\\
+  \texttt{ruperto.bonet@modelphysmat.com}\\
+  Independent Researcher, London, United Kingdom
+}
+
+\maketitle
+
+\begin{abstract}
+
+\end{abstract}
+
+\begin{keywords}
+
+\end{keywords}
+
+\section{Introduction}
+\label{suppb:intro}
+
+\paragraph{Version note.}
+
+\section{Related Work}
+\label{suppb:related}
+
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Six-Method Benchmark Suite}
+\label{sec:methods:sixmethod}
+
+\begin{table}[ht]
+\centering
+\caption{Methods under evaluation: six-method noiseless benchmark.}
+\label{tab:methods}
+\small
+\begin{tabular}{L{2.1cm} L{1.3cm} L{8.0cm}}
+\toprule
+\textbf{Method} & \textbf{Type} & \textbf{Description} \\
+\midrule
+ &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sweep Evaluation Design (M3 vs.\ M4)}
+\label{sec:methods:sweep}
+
+\begin{table}[ht]
+\centering
+\caption{Sweep design.}
+\label{tab:sweeps}
+\footnotesize
+\begin{tabular}{L{2.5cm} L{4.3cm} L{2.5cm} C{2.0cm}}
+\toprule
+\textbf{Sweep} & \textbf{Axis varied} & \textbf{Fixed} & \textbf{Conditions}\\
+\midrule
+ &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Integrity Annotation: Hardcoded Results}
+\label{sec:integrity}
+
+\begin{table}[ht]
+\centering
+\caption{Equations for which \PureLLM{} bypassed the language model (flagged \texttt{is\_hardcoded=True}).
+  GT: the benchmark's ground-truth expression is returned; Fit: fixed form with least-squares parameters fitted to the data.
+  $\Rsq$ as recorded in the recount; every bypassed row passes.}
+\label{tab:hardcoded}
+\small
+\begin{tabular}{L{5.4cm} L{3.0cm} C{1.0cm} C{1.7cm}}
+\toprule
+\textbf{Equation} & \textbf{Domain} & \textbf{Type} & \textbf{$\Rsq$ (NL)} \\
+\midrule
+ &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Metrics}
+\label{sec:methods:metrics}
+
+\paragraph{Coefficient of determination ($\Rsq$).}
+
+\paragraph{Normalised RMSE ($\nrmse$).}
+
+\paragraph{Recovery rate.}
+
+\paragraph{Statistical tests.}
+
+\section{Algorithm}
+\label{sec:algorithm}
+
+\begin{algorithm}[ht]
+\caption{HypatiaX hybrid symbolic discovery (M3/M4 core loop)}
+\label{alg:hds}
+\end{algorithm}
+
+\section{Six-Method Noiseless Results}
+\label{sec:noiseless}
+
+\begin{table}[ht]
+\centering
+\caption{Six-method aggregate performance, noiseless protocol
+  ($\Rsq \geq 0.999999$, 30 equations).
+  \warn~\PureLLM{} pass rate includes 11/30 hardcoded results.
+  Source: \texttt{protocol\_core\_noiseless\_20260812\_170344.json} for all rows except the \PureLLM{} pass count. The \PureLLM{} row is a recount over the eleven per-domain \texttt{protocol\_core\_noiseless\_20260812\_*.json} files: 29/30 over all rows, of which 11 are bypassed rows (\Cref{tab:hardcoded}) that all pass, and 18/19 on the \emph{live} rows where the model was called; the 170344 file reports 30/30 (the one-test difference is Curie's law). This is a custom benchmark, not the Feynman-30 suite (\Cref{suppb:intro}); its 11 domains are biology, chemistry, electrochemistry, electromagnetism, electrostatics, magnetism, mechanics, optics, probability, quantum, and thermodynamics.}
+\label{tab:overall}
+\small
+\begin{tabular}{L{2.4cm} C{1.0cm}
+                C{1.8cm} C{1.3cm} C{1.4cm}}
+\toprule
+\textbf{Method} & \textbf{Type} &
+  \makecell{\textbf{Pass Rate}\\$(\Rsq \geq 0.999999)$} &
+  \makecell{\textbf{Mean} $\Rsq$\\(valid tests)} &
+  \makecell{\textbf{Avg}\\Runtime} \\
+\midrule
+ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Context Comparison with Published SR Systems}
+\label{sec:sota}
+
+\begin{table}[ht]
+\centering
+\caption{Performance of this work's methods on the 30-equation custom
+  noiseless benchmark (\textbf{not} a Feynman subset --- see
+  \Cref{suppb:intro} and the source-file note on \Cref{tab:overall}),
+  shown alongside published SR systems' figures on the unrelated,
+  standard 100-equation Feynman/SRBench suite for general context only.
+  \PureLLM{} excluded (Section~\ref{sec:integrity}).
+  \textbf{Note:} the published baselines (AI Feynman, NeSymReS, TPSR, DSR)
+  and this work's methods were \textbf{not} evaluated on the same
+  equation set; the ``vs AI Feynman'' deltas below are illustrative only
+  and should not be read as a head-to-head benchmark result.}
+\label{tab:sota}
+\small
+\begin{tabular}{L{4.2cm} L{2.0cm} C{1.5cm} L{3.5cm}}
+\toprule
+\textbf{System} & \textbf{Type} & \textbf{Pass Rate} & \textbf{Note} \\
+\midrule
+ &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scale-Invariant RMSE}
+\label{sec:noiseless:nrmse}
+
+\begin{table}[ht]
+\centering
+\caption{Raw RMSE vs.\ normalised RMSE ($\nrmse=\sqrt{1-\Rsq}$), 30 equations.
+Regenerated from the eleven per-domain \texttt{protocol\_core\_noiseless\_20260812\_*.json} files (not the 170344 file that supplies five rows of \Cref{tab:overall}; see its tablenote).}
+\label{tab:nrmse}
+\small
+\begin{tabular}{L{3.0cm} C{2.6cm} C{2.0cm} C{2.0cm}}
+\toprule
+\textbf{Method} & \textbf{Mean RMSE} & \textbf{Mean NRMSE} & \textbf{Max NRMSE} \\
+\midrule
+ &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Wilcoxon Significance Tests}
+\label{sec:noiseless:wilcoxon}
+
+\begin{table}[ht]
+\centering
+\caption{Wilcoxon signed-rank tests on noiseless $\Rsq$, all pairwise comparisons (two-sided,
+         30 equations; $n_{\mathrm{eff}}$ is the number of non-zero paired differences,
+         Bonferroni $\alpha^*=0.0033$).
+         **$\alpha^*$; *$\alpha=0.05$ only; n.s.~not significant.
+         Recomputed from the eleven per-domain noiseless files (the source of the \PureLLM{} recount in \Cref{tab:overall}; its other rows come from the 170344 file); invalid/\texttt{nan} $\Rsq$ values are treated as 0 for the paired test. $n_{\mathrm{eff}}$ is below 30 where methods tie.}
+\label{tab:wilcoxon}
+\small
+\begin{tabular}{llrrrl}
+\toprule
+\textbf{Method A} & \textbf{Method B} & \textbf{Statistic} & $\boldsymbol{n_{\mathrm{eff}}}$ &
+  \textbf{$p$-value} & \textbf{Sig.} \\
+\midrule
+ &  &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Sweep Results: Noise Robustness (M3 vs.\ M4)}
+\label{sec:noise}
+
+\begin{table}[H]
+\centering
+\caption{$\Rsq$ statistics per noise level ($n=200$, 30 equations).
+}
+\label{tab:r2_noise}
+\small
+\begin{tabular}{l r r r r r r}
+\toprule
+& \multicolumn{3}{c}{\textcolor{m3blue}{\textbf{\EHD{} (M3)}}}
+& \multicolumn{3}{c}{\textcolor{m4red}{\textbf{\HSL{} (M4)}}}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$\sigma$ & Median & Min & Std & Median & Min & Std\\
+\midrule
+ &  &  &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Key observations.}
+
+\begin{table}[H]
+\centering
+\caption{Recovery rate and catastrophic failure count per noise level ($n=200$).
+Recovery uses each shard's recorded threshold: $\Rsq\geq0.999999$ at
+$\sigma=0\%$, $\Rsq\geq0.995$ at $\sigma=0.05$, $0.1$ and $0.5\%$, and
+$\Rsq\geq0.99$ at $\sigma=1\%$, so rates are not on a single scale across
+rows.
+}
+\label{tab:rr_noise}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+$\sigma$ & M3 Recovery & M3 Catastrophic & M4 Recovery & M4 Catastrophic\\
+\midrule
+ &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Average per-equation computation time (seconds) per noise level.
+Every cell is the per-equation \texttt{time} field averaged across all 30 tests in the five matching raw runner logs: \texttt{protocol\_core\_noiseless\_20260812\_170344.json} ($\sigma=0\%$) and \texttt{protocol\_core\_noisy\_20260812\_173425.json} ($\sigma=0.05\%$), \texttt{...\_172958.json} ($\sigma=0.1\%$), \texttt{...\_173523.json} ($\sigma=0.5\%$), and \texttt{...\_175318.json} ($\sigma=1\%$). The maximum M3 value across all 150 equation-runs (5 files $\times$ 30 equations) is 7.77\,s.}
+\label{tab:time_noise}
+\small
+\begin{tabular}{lrrl}
+\toprule
+$\sigma$ & \textcolor{m3blue}{M3 avg (s)} & \textcolor{m4red}{M4 avg (s)} & Speedup\\
+\midrule
+ &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Note on M3 noiseless cost.}
+
+\section{Sweep Results: Sample Complexity (M3 vs.\ M4)}
+\label{sec:sc}
+
+\begin{table}[H]
+\centering
+\caption{$\Rsq$ and RMSE per sample size (noiseless, 30 equations;
+recovery thresholds used by the runner: $0.999$ at $n=50$, $0.9995$ at
+$n=100$, $0.9999$ at $n\geq200$).
+All six sample-size shards (\texttt{sample\_complexity\_20260812\_*\_nshards01--06.json}, $n=50$, $100$, $200$, $500$, $750$, $1000$, all \texttt{mode}: \texttt{noiseless}) were checked cell by cell against each shard's \texttt{per\_equation} data.}
+\label{tab:sc_metrics}
+\small
+\begin{tabular}{r r r r r r r}
+\toprule
+& \multicolumn{3}{c}{\textcolor{m3blue}{\textbf{\EHD{} (M3)}}}
+& \multicolumn{3}{c}{\textcolor{m4red}{\textbf{\HSL{} (M4)}}}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$n$ & Med $\Rsq$ & Min $\Rsq$ & Med RMSE & Med $\Rsq$ & Min $\Rsq$ & Med RMSE\\
+\midrule
+ &  &  &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Convergence Analysis}
+\label{sec:convergence}
+
+\paragraph{Convergence boundary.}
+
+\section{Win Rate and Architecture Analysis}
+\label{sec:winrate}
+
+\begin{table}[H]
+\centering
+\caption{Head-to-head win rates (M3 vs.\ M4) on $\Rsq$. Noise sweep: 150 paired
+comparisons (5 noise levels $\times$ 30 equations; pairs matched by shard and
+test description). Sample-complexity (SC) sweep: 180 paired comparisons (6 sample
+sizes $\times$ 30 equations; pairs matched by sample size and equation, from the
+six \texttt{sample\_complexity\_*.csv} shards). Regenerated with
+\texttt{compute\_winrate.py}. A pair is \emph{tied} if both systems have
+$\Rsq>0.9999$ (the paper's original tie rule); otherwise the higher $\Rsq$ wins.
+}
+\label{tab:winrate}
+\small
+\begin{tabular}{l r r}
+\toprule
+\textbf{Outcome} & \textbf{Noise sweep} & \textbf{SC sweep}\\
+\midrule
+ &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Sensitivity to the tie rule.}
+
+\begin{table}[H]
+\centering
+\caption{Internal routing statistics --- evidence that M3 and M4 are genuinely
+         distinct architectures. Regenerated by \texttt{generate\_tables.py}
+         (\texttt{arch.tex}) from the five \texttt{protocol\_core} result
+         files (one noiseless and four noisy runs,
+         $\sigma\in\{0,0.05,0.1,0.5,1\}\%$; $5$ noise levels $\times$ $30$
+         equations $= 150$ records per system). ``Ensemble-first'' (M3) and
+         ``LLM-first'' (M4) denote the share of records whose recorded
+         \texttt{metadata.decision} routed to that branch; this is a routing
+         share, not a solve rate, and the \texttt{success} flag is not used.
+         The pool mixes one noiseless run ($\sigma=0$) with four noisy runs.
+         These counts supersede the earlier $92.7\%$/$74.7\%$ figures
+         ($139/150$, $112/150$), which could not be reproduced from any
+         available result file under any routing, \texttt{nn\_applied}, or
+         $\Rsq$-threshold rule tried.}
+\label{tab:arch}
+\small
+\begin{tabular}{L{3.5cm} r r}
+\toprule
+\textbf{Decision path} & \textbf{M3 (\EHD)} & \textbf{M4 (\HSL)}\\
+\midrule
+ &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Routing by noise level (30 equations per level), same source as
+         \Cref{tab:arch} (\texttt{arch\_by\_noise.tex}). M3 routes identically at every level; M4 routes all
+         noiseless records to the LLM but $20$--$27\%$ of noisy records to the
+         ensemble.}
+\label{tab:arch_by_noise}
+\small
+\begin{tabular}{l r r r r}
+\toprule
+$\sigma$ (\%) & M3 ensemble & M3 NN & M4 LLM & M4 ensemble\\
+\midrule
+ &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{When to prefer M3 vs.\ M4.}
+
+\section{Root-Cause Analysis: Newton's Gravity Measurement Bug}
+\label{sec:bugfix}
+
+\subsection{Symptom}
+
+\subsection{Root Cause}
+
+\subsection{Fix Applied}
+
+\subsection{Additional Fixes in the Same Commit}
+
+\paragraph{General contribution.}
+
+\section{Discussion}
+\label{suppb:discussion}
+
+\subsection{Hardcoding and LLM Benchmark Integrity}
+
+\subsection{M3 vs.\ M4 Trade-off}
+
+\section{Limitations}
+\label{suppb:limitations}
+
+\section{JMLR Readiness Assessment}
+\label{sec:jmlr}
+
+\begin{table}[ht]
+\centering
+\caption{JMLR readiness assessment (v2 benchmark results, post bug-fix).
+  See note above for v3.0 DeFi results reported in the main paper.}
+\label{tab:jmlr}
+\small
+\begin{tabular}{l C{1.5cm} C{1.5cm} L{5.0cm}}
+\toprule
+\textbf{Criterion} & \textbf{M3} & \textbf{M4} & \textbf{Required action}\\
+\midrule
+ &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+\bibliography{references}
+
+\appendix
+
+\section{Reproducibility Figure Generation Inventory}
+\label{app:figures}
+
+\begin{table}[H]
+\centering
+\caption{Complete figure inventory; all files in \texttt{figures/}.
+  All 13 generated figures must be regenerated from v2 result JSONs.}
+\label{tab:figlist}
+\small
+\begin{tabular}{L{4.8cm} L{1.5cm} L{1.8cm} L{3.2cm}}
+\toprule
+\textbf{Filename} & \textbf{Sweep} & \textbf{Section} & \textbf{Content}\\
+\midrule
+ &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Method Abbreviations}
+\label{app:abbrev}
+
+\noindent
+\begin{tabular}{L{1.8cm} L{2.5cm} L{6.0cm}}
+\toprule
+\textbf{Short} & \textbf{Code} & \textbf{Full name}\\
+\midrule
+ &  & \\
+\bottomrule
+\end{tabular}
+
+\section{PureLLM Required Disclosure}
+\label{app:disclosure}
+
+\section{Benchmark Reproducibility Statement}
+\label{app:repro_statement}
+
+\subsection*{Code, Data, and Protocol}
+
+\subsection*{Exact Reproduction Commands}
+
+\paragraph{Phase~2 (noisy, $R^2>0.995$).}
+
+\paragraph{Phase~3 (noiseless, $R^2\geq0.999999$, Table~\ref{tab:overall}).}
+
+\subsection*{Random Seeds}
+
+\subsection*{Software Environment}
+
+\begin{table}[H]
+\centering
+\caption{Software and hardware environment for benchmark runs
+         (verified 18 March 2026 via \texttt{hardware\_info.py} and
+         \texttt{pip show}).}
+\label{tab:software_env}
+\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Component} & \textbf{Version / details} \\
+\midrule
+ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Measurement Correction (v1\,$\to$\,v2)}
+\label{sec:r2_measurement_bugfix}
+
+\subsection*{Per-Equation v2 Data}
+
+\subsection*{PureLLM Disclosure}
+
+\subsection*{Citation Key Corrections}
+
+\subsection*{SNIP Comparison Note}
+
+\section{Hyperparameter Settings}
+\label{app:hyperparameters}
+
+\begin{table}[H]
+\centering
+\caption{PySR Configuration for Symbolic Regression}
+\label{tab:hyperparameters}
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Complete Hyperparameter Specifications for All Methods}
+\label{tab:hyperparameters_complete}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Method} & \textbf{Parameter} & \textbf{Value} \\
+\midrule
+ &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Detailed Experimental Results}
+\label{app:detailed_results}
+
+\subsection{Pure LLM Baseline: Per-Case Results}
+
+\begin{longtable}{L{5.4cm}rr}
+\caption{Pure LLM performance by test case (pinned DeFi benchmark, seed 42). \texttt{---}: the result file holds no numeric $R^2$ for that case.}
+\label{tab:llm_detailed} \\
+\toprule
+\textbf{Case} & \textbf{$R^2$} & \textbf{Time (s)} \\
+\midrule
+ &  & \\
+\bottomrule
+\end{longtable}
+
+\subsection{DeFi-Optimized HypatiaX: Per-Case Results}
+
+\begin{longtable}{L{5.0cm}rrl}
+\caption{HypatiaX performance by test case (pinned DeFi benchmark, seed 42). $R^2$ is that of the sub-method named by the routing decision, not hybrid's self-reported value; \texttt{---}: that sub-method returned no numeric $R^2$. Decisions without an independent baseline (\texttt{ensemble}, \texttt{v4\_residual\_nn}) show hybrid's own value.}
+\label{tab:defi_detailed} \\
+\toprule
+\textbf{Case} & \textbf{$R^2$} & \textbf{Time (s)} & \textbf{Decision} \\
+\midrule
+ &  &  & \\
+\bottomrule
+\end{longtable}
+
+\subsection{Complete Test Suite Details}
+
+\begin{table}[H]
+\centering
+\caption{Ground Truth Formulas with Exact Constants}
+\label{tab:formulas_detailed}
+\begin{tabular}{lll}
+\toprule
+\textbf{Equation} & \textbf{Formula} & \textbf{Constants} \\
+\midrule
+ &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Statistical Test Details}
+\label{app:statistical_tests}
+
+\subsection*{Experiment 1 (exp1\_five, Core-15)}
+
+\subsection{Mann-Whitney U Test for Extrapolation Performance}
+
+\paragraph{Test Setup:}
+
+\paragraph{Descriptive Statistics:}
+
+\paragraph{Test Results:}
+
+\subsection{Effect Size Calculation (Cohen's $d$)}
+
+\paragraph{Conservative Estimate:}
+
+\paragraph{Alternative Calculation (Glass's $\Delta$):}
+
+\paragraph{Interpretation caveat.}
+
+\subsection*{Experiment 2 (exp2\_five, 10-domain suite)}
+
+\section{Discovered Expression Examples}
+\label{app:expressions}
+
+\subsection{Perfect Recoveries}
+
+\subsubsection{Kinetic Energy}
+
+\begin{example}[Kinetic Energy Discovery]
+\mbox{}
+\end{example}
+
+\subsubsection{Ideal Gas Law}
+
+\begin{example}[Ideal Gas Law Discovery]
+\mbox{}
+\end{example}
+
+\subsection{Near-Perfect Recoveries}
+
+\subsection{Failure Case Analysis}
+
+\subsubsection{Gravitational Force (Both Methods Failed)}
+
+\begin{example}[Gravitational Force Failure]
+\mbox{}
+\end{example}
+
+\subsubsection{Henderson-Hasselbalch (Pure LLM Failure)}
+
+\begin{example}[Henderson-Hasselbalch pH Calculation]
+\mbox{}
+\end{example}
+
+\subsection{Complete Discovered Expressions Code Listing}
+
+\begin{lstlisting}[caption=Discovered Symbolic Expressions (7 Perfect Recoveries), label=lst:discovered, language=Python]
+
+\end{lstlisting}
+
+\section{Supplementary Materials}
+\label{app:supplementary}
+
+\subsection{Supplementary Data Files}
+
+\begin{table}[H]
+\centering
+\caption{Supplementary Data Files}
+\label{tab:supplementary_files}
+\small
+\begin{tabular}{@{}lp{8cm}@{}}
+\toprule
+\textbf{File} & \textbf{Contents} \\
+\midrule
+ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reproducibility Materials}
+
+\subsection{Reproducibility Artifacts}
+
+\paragraph{Docker Images:}
+
+\paragraph{Source Code:}
+
+\paragraph{Jupyter Notebooks:}
+
+\paragraph{Step-by-Step Tutorials:}
+
+\section{Noise Sensitivity Analysis}
+\label{app:noise_sensitivity}
+
+\subsection{Protocol}
+
+\subsection{Results}
+
+\begin{table}[H]
+\centering
+\caption{Solved counts per noise level ($\Rsq\geq$ the run's own recorded
+  threshold; $n=30$ per cell). Regenerated from the five \texttt{protocol\_core}
+  files with \texttt{generate\_tables.py} (\texttt{noise\_sensitivity.tex});
+  columns give $\sigma$ in percent. \textbf{Thresholds differ per run}
+  ($0.999999$, $0.95$, $0.95$, $0.995$, $0.99$ for $\sigma=0$, $0.05$,
+  $0.1$, $0.5$, $1\%$; these are the thresholds written into each
+  \texttt{protocol\_core} file, and differ from the $0.995$ that
+  \Cref{tab:rr_noise} applies at $\sigma=0.05\%$ and $0.1\%$), so counts are \emph{not} comparable across noise
+  levels, and the pooled column adds counts taken under different thresholds.
+  \textbf{Source of the $\sigma=0$ column:} all six cells come from the noiseless run of the noise sweep, \texttt{protocol\_core\_noiseless\_20260812\_170344.json}; no cell is taken from \texttt{benchmark\_results.json} (see the tablenote on \Cref{tab:overall}).}
+\label{tab:noise_sensitivity}
+\small
+\begin{tabular}{@{}l c c c c c r@{}}
+\toprule
+\textbf{Method, $\sigma$ (\%)} & \textbf{0} & \textbf{0.05} & \textbf{0.1} & \textbf{0.5} & \textbf{1} & \textbf{Pooled}\\
+\midrule
+ &  &  &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Solved counts at a single fixed threshold, $\Rsq\geq0.99$, for every
+  run ($n=30$ per cell). Because the threshold is the same at all noise levels,
+  counts are comparable across levels and the pooled column is valid.
+  Regenerated with \texttt{generate\_tables.py --fixed-threshold 0.99}
+  (\texttt{noise\_sensitivity\_fixed\_0p99.tex}); columns give $\sigma$ in percent. The $\sigma=0$ column is read from \texttt{protocol\_core\_noiseless\_20260812\_170344.json}, as in \Cref{tab:noise_sensitivity}.}
+\label{tab:noise_sensitivity_fixed}
+\small
+\begin{tabular}{@{}l c c c c c r@{}}
+\toprule
+\textbf{Method, $\sigma$ (\%)} & \textbf{0} & \textbf{0.05} & \textbf{0.1} & \textbf{0.5} & \textbf{1} & \textbf{Pooled}\\
+\midrule
+ &  &  &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Key Findings}
+
+\paragraph{Ranking.}
+
+\paragraph{Threshold confound.}
+
+\paragraph{Scope.}
+
+\section{Material Relocated from the Main Paper (Benchmarks)}
+\label{sec:relocated_bench}
+
+\subsection{Protocol-30: per-equation results (random 80/20 and PCA 40/60 splits)}
+
+\begin{longtable}{p{1.9cm}p{4.3cm}cccccc}
+\caption{Random 80/20 split, run dated 2026-08-12, all 30 equations $\times$ six methods (method-reported $\Rsq$, \texttt{benchmark\_results.json}). \textbf{Bold}: pass ($\Rsq \geq 0.999999$). PL = PureLLM Baseline, NN = ImprovedNN, EH = EnhancedHybridSystemDeFi, LN = HybridSystemLLMNN all-domains, SE = SymbolicEngineWithLLM, HD = HybridDiscoverySystem v50\_2 (\textsc{HypatiaX}). The PureLLM entry for Curie's law is a recorded evaluation failure (no valid formula), shown as $0.000000$.}
+\label{tab:randomsplit} \\
+\toprule
+Domain & Equation & PL & NN & EH & LN & SE & HD \\
+\midrule
+ &  &  &  &  &  &  & \\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{p{1.9cm}p{4.3cm}cccccc}
+\caption{PCA-directed 40/60 split, run dated 2026-08-12, all 30 equations $\times$ six methods (method-reported $\Rsq$, \texttt{benchmark\_results\_pca\_4060.json}). \textbf{Bold}: pass ($\Rsq \geq 0.999999$). Column abbreviations as in Table~\ref{tab:randomsplit}. The PureLLM entry for the capacitor-energy equation is a recorded evaluation failure, shown as $0.000000$.}
+\label{tab:pcasplit} \\
+\toprule
+Domain & Equation & PL & NN & EH & LN & SE & HD \\
+\midrule
+ &  &  &  &  &  &  & \\
+\bottomrule
+\end{longtable}
+
+\subsection{Five-system comparison, Experiment 1: interpolation performance}
+
+\begin{table}[t]
+\centering
+\caption{Five-System Comparison -- Performance (Core-15, interpolation).
+  95\% CI computed from raw per-equation train $R^2$/RMSE at generation time.}
+\label{tab:five_systems_performance}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{System} & \textbf{n} & \textbf{Train $R^2$ Mean}
+  & \textbf{Train $R^2$ 95\% CI} & \textbf{Train RMSE Mean}
+  & \textbf{Design Focus} \\
+\midrule
+ &  &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Five-system comparison, Experiment 2 (exp2\_five)}
+
+\subsubsection{Experiment 2: Feynman 10-Domain Suite (exp2\_five)}
+
+\begin{table}[t]
+\centering
+\caption{Five-System Comparison (exp2\_five, Feynman 10-domain suite,
+  methods 1/2/4/5/6): Extrapolation Error vs.\ Interpolation $R^2$.
+  Same 95\% CI convention as Table~\ref{tab:five_systems_full}
+  ($\mathrm{mean} \pm t_{0.975,\,n-1} \cdot \mathrm{std}/\sqrt{n}$); a
+  separate table from tab:five\_systems\_full -- different equation suite
+  and sample sizes, not another view of the same data.}
+\label{tab:five_systems_full_exp2five}
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{System} & \textbf{n}
+  & \textbf{Extrap.\ Median (\%)} & \textbf{Extrap.\ Mean (\%)}
+  & \textbf{Train $R^2$ Mean} & \textbf{Std} & \textbf{95\% CI (\%)}
+  & \textbf{Design Focus} \\
+\midrule
+ &  &  &  &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Five-System Comparison (exp2\_five) -- Performance (Feynman suite,
+  interpolation). 95\% CI computed from raw per-domain train $R^2$ at
+  generation time.}
+\label{tab:five_systems_performance_exp2five}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{System} & \textbf{n} & \textbf{Train $R^2$ Mean}
+  & \textbf{Train $R^2$ 95\% CI} & \textbf{Design Focus} \\
+\midrule
+ &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Five-System Comparison (exp2\_five) -- Extrapolation (Feynman
+  suite). Median and IQR-clipped mean of per-domain extrapolation error \%.}
+\label{tab:five_systems_extrapolation_exp2five}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{System} & \textbf{n}
+  & \textbf{Extrap.\ Median (\%)} & \textbf{Extrap.\ Mean (\%)} \\
+\midrule
+ &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Nguyen-12: recoveries per equation across five seeds}
+
+\begin{table}[h]
+\centering
+\caption{Nguyen-12, recoveries per equation across the five seeds (42, 99, 123, 777, 2024) at $\Rsq\ge0.9999$. $H$ = HypatiaX, $P$ = PySR-only.}
+\label{tab:nguyen12_byeq}
+\begin{tabular}{lrr}
+\toprule
+Eq. & HypatiaX ($H$) & PySR-only ($P$) \\
+\midrule
+ &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Core-15 per-equation $R^2$ heatmap by extrapolation regime}
+
+\begin{figure}[htbp]
+\centering
+\fbox{\rule{0pt}{4cm}\rule{0.8\linewidth}{0pt}}
+\caption{$\Rsq$ heatmap by equation (rows) and extrapolation regime
+(columns: Train, Near $1.2\times$, Medium, Far $5\times$), Core-15
+benchmark, on a shared colour scale saturating outside $[-1.5, 1.0]$.
+\textbf{This figure is generated from the values in the Core-15 ablation table in the main paper} and the two
+agree. For five of fifteen equations HypatiaX Hybrid returns \texttt{nan} (Henderson-Hasselbalch,
+Logistic Growth, Michaelis-Menten, Rate Law; grey hatched) or $-\infty$ (Gravitational Force)
+beyond the Train column --- missing or crashed evaluations, not $\Rsq$ scores of zero, and not
+to be confused with a poor fit. Constant Product completes with finite but very large
+negative values ($-173$, $-246$, $-4.5\times10^{4}$ at Near, Medium, Far). PySR-only
+reports a value in every cell except Henderson-Hasselbalch Medium ($-\infty$); its most severe
+finite far values are Michaelis-Menten ($-808$), Impermanent Loss ($-63$), Henderson-Hasselbalch
+($-12$) and Arrhenius ($-12.55$). On Arrhenius, HypatiaX Hybrid's completed Far value ($+0.90$) is a \emph{success}
+(\S\ref{sec:arrhenius_failure}). Apart from Constant Product (Far $=-4.5\times10^{4}$), HypatiaX Hybrid's most severe
+completed value is Impermanent Loss (Far $=-8259$).}
+\label{fig:r2_heatmap_raw_s}
+\end{figure}
+
+\subsection{Full Benchmark Case Definitions}
+
+\subsubsection{Automated Market Makers}
+\label{subsec:automated-market-makers}
+\label{sec:bench_amm}
+
+\subsubsection{Lending Protocols}
+\label{subsec:lending-protocols}
+\label{sec:bench_lending}
+
+\subsubsection{Derivatives Pricing}
+\label{subsec:derivatives-pricing}
+\label{sec:bench_derivatives}
+
+\subsubsection{Risk and Portfolio Metrics}
+\label{subsec:risk-and-portfolio-metrics}
+\label{sec:bench_risk}
+
+\subsubsection{Staking and Protocol Mechanisms}
+\label{subsec:staking-and-protocol-mechanisms}
+\label{sec:bench_staking}
+
+\end{document}

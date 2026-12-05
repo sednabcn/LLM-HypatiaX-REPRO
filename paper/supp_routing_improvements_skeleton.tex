@@ -1,0 +1,391 @@
+%% ============================================================
+%%  SUPPLEMENTARY MATERIAL A
+%%  Routing Improvements for Hybrid LLM–Neural-Network Systems
+%%  Impact on Extrapolation Performance in the DeFi Benchmark
+%%
+%%  Companion to: jmlr_paper_main.tex
+%%  Rewritten & restructured: March 2026
+%% ============================================================
+
+\documentclass[twoside,11pt]{article}
+\usepackage[preprint]{jmlr2e}
+
+\usepackage{amsmath,amssymb}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+
+%% ── Code listings ────────────────────────────────────────────────────────────
+\definecolor{codeblue}{RGB}{0,90,170}
+\definecolor{codegray}{RGB}{100,100,100}
+\definecolor{codegreen}{RGB}{0,128,64}
+\definecolor{codered}{RGB}{180,30,30}
+\definecolor{backgray}{RGB}{248,248,248}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{codeblue}\bfseries,
+  commentstyle=\color{codegray}\itshape,
+  stringstyle=\color{codegreen},
+  backgroundcolor=\color{backgray},
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{black!20},
+  breaklines=true,
+  breakatwhitespace=true,
+  numbers=left,
+  numberstyle=\tiny\color{codegray},
+  numbersep=8pt,
+  xleftmargin=12pt,
+  tabsize=4,
+  showstringspaces=false,
+  captionpos=b
+}
+
+\newtheorem{observation}{Observation}
+\newtheorem{complexity}{Complexity Result}
+\providecommand{\qed}{\hfill\BlackBox}
+
+\jmlrheading{--}{2026}{1--18}{--}{--}{--}{Supplementary Material A}
+
+\ShortHeadings{Supplementary Material A: Routing Improvements}
+              {Routing Improvements for Hybrid LLM--Neural-Network Systems}
+
+\firstpageno{1}
+
+%% ============================================================
+\usepackage{xr-hyper}
+\externaldocument{jmlr_paper_main_50pp}
+\begin{document}
+
+\title{
+  Supplementary Material A:\\
+  Routing Improvements for the Hybrid LLM--Neural-Network System\\
+  \large Impact on DeFi Extrapolation Benchmark Performance
+}
+
+\author{\name Technical Note --- Hybrid System Development Log \email{} \\
+       \addr February--March 2026}
+
+\maketitle
+
+\tableofcontents
+
+\section{Background and Motivation}
+\label{sec:background}
+
+\begin{remark}[Development-set status]
+\mbox{}
+\end{remark}
+
+\begin{table}[h]
+\centering
+\caption{Baseline performance before routing improvements (standard cases,
+         intractable cases excluded; denominator $n{=}66$, pre-v3.0 historical). The Hybrid
+         $R^2>0.99$ figure is not reported: it could not be traced to a source file. The v3.0
+         benchmark uses $n=74$; its own $R^2>0.99$ figure is \textbf{59.5\,\%} (44/74,
+         decision-attribution-bug-corrected --- see main paper, \S~``The Hybrid
+         Decision-Attribution Bug'').}
+\label{tab:baseline}
+\begin{tabular}{lcccc}
+\toprule
+Method & Median $R^2$ & $R^2 > 0.9$ (\%) & $R^2 > 0.99$ (\%) & Catastrophic \\
+\midrule
+ &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data-Generation Fixes}
+\label{sec:data_fixes}
+
+\subsection{Reserve Ratio and Spot Price (Fix~0)}
+
+\begin{lstlisting}[caption={Buggy generator — identical linspace ranges.}]
+
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Fixed generator — independent log-uniform sampling (seed=7).}]
+
+\end{lstlisting}
+
+\subsection{Impermanent Loss Breakeven (Fix~0b)}
+
+\begin{lstlisting}[caption={Intractable flag added to IL Breakeven catalogue entry.}]
+
+\end{lstlisting}
+
+\section{Routing Improvements (Fixes~1--4)}
+\label{sec:routing_fixes}
+
+\subsection{Fix~1: Extrapolation Probe Degradation}
+
+\paragraph{Motivation.}
+
+\paragraph{Method.}
+
+\begin{lstlisting}[caption={Extrapolation probe core logic.}]
+
+\end{lstlisting}
+
+\paragraph{Measured gain.}
+
+\subsection{Fix~2: Formula Complexity Routing}
+
+\paragraph{Motivation.}
+
+\paragraph{Method.}
+
+\begin{lstlisting}[caption={Transcendental token list.}]
+
+\end{lstlisting}
+
+\paragraph{Measured gain.}
+
+\subsection{Fix~3: LLM Predictions as a Neural-Network Feature}
+
+\paragraph{Motivation.}
+
+\paragraph{Method.}
+
+\begin{lstlisting}[caption={LLM-feature augmentation.}]
+
+\end{lstlisting}
+
+\paragraph{Measured gain.}
+
+\subsection{Fix~4: Distance-Gated Blend Weights}
+
+\paragraph{Motivation.}
+
+\paragraph{Method.}
+
+\begin{lstlisting}[caption={Distance-gated blend weight.}]
+
+\end{lstlisting}
+
+\paragraph{Measured gain.}
+
+\section{Fix~5: Unified Formula Evaluator and Routing Guard}
+\label{sec:fix5}
+
+\subsection{Root Cause: Divergent Evaluation Paths}
+
+\subsection{Fix~5: Unified Evaluator}
+
+\begin{lstlisting}[caption={Unified formula evaluator (Fix~5).}]
+
+\end{lstlisting}
+
+\paragraph{Scoring guard used by the evaluator.}
+
+\subsection{Routing Override Guard (Fix~5b)}
+
+\begin{lstlisting}[caption={LLM-formula trustworthiness guard.}]
+
+\end{lstlisting}
+
+\section{Impact on the Leaderboard}
+\label{sec:leaderboard}
+
+\begin{table}[h]
+\centering
+\caption{Routing fixes in order of application. No per-fix percentage impact is reported:
+         the figures previously shown here could not be traced to a source file. The
+         decision-attribution-bug-corrected near-perfect rate on the DeFi benchmark is
+         \textbf{59.5\,\%} (44/74), reproduced by re-running the correction rule against the canonical
+         seed-42 file (md5 \texttt{cbf503d0b3985b4c1bccf7ed18e0316b}); the uncorrected rate is
+         \textbf{90.5\,\%} (67/74). See the main paper (\texttt{jmlr\_paper\_main.tex}).
+         Each fix below is a verified code change (\S~\ref{sec:changes}).}
+\label{tab:projected}
+\begin{tabular}{ll}
+\toprule
+\textbf{Fix} & \textbf{Description} \\
+\midrule
+ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Interaction Between Fixes}
+\label{sec:interactions}
+
+\section{Summary of Changes}
+\label{sec:changes}
+
+\begin{table}[h]
+\centering
+\caption{All changes applied across the two modified files.
+  Descriptive inventory of code changes only; it contains no performance
+  figures or estimates.}
+\label{tab:changes}
+\begin{tabular}{llll}
+\toprule
+\textbf{File} & \textbf{Fix} & \textbf{Location} & \textbf{Description} \\
+\midrule
+ &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\appendix
+
+\section{Complete Proof of the Main Paper's \emph{LLM Reproductive Behaviour} Finding}
+\label{app:proof}
+
+\paragraph{Step 1: Training concentrates probability mass.}
+
+\paragraph{Step 2: Novel tokens incur exponential penalty.}
+
+\paragraph{Step 3: Exponential decay.}
+
+\paragraph{Remark on rigour:}
+
+\section{Decision-Aligned Audit and Ablation Requirements}
+\label{sec:decision-aligned-audit}
+
+\section{Reproducibility Statement}
+\label{app:reproducibility}
+
+\subsection{Code Repository}
+
+\paragraph{Repository Structure (reproduction repository):}
+
+\subsection{Running Experiments}
+
+\paragraph{Quick Start (all v2-corrected commands):}
+
+\subsection{Hardware and Software}
+
+\begin{table}[H]
+\centering
+\caption{Software environment (verified 18 March 2026).}
+\label{tab:runtime_reproducibility}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Component} & \textbf{Version} & \textbf{Note} \\
+\midrule
+ &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Expected Wall-Clock Times (reference hardware):}
+
+\noindent
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Experiment} & \textbf{Tests} & \textbf{Wall Time} \\
+\midrule
+ &  & \\
+\bottomrule
+\end{tabular}
+
+\subsection{Random Seeds}
+
+\subsection{Measurement Correction (v1\,$\to$\,v2)}
+
+\subsection{Troubleshooting}
+
+\paragraph{PySR / Julia installation:}
+
+\paragraph{Arrhenius hang (Feynman test~4):}
+
+\paragraph{LLM API:}
+
+\paragraph{Memory on constrained hardware:}
+
+\subsection{Reproducibility Checklist}
+
+\subsection{Contact}
+
+\section{Computational Complexity Analysis}
+\label{app:complexity}
+
+\subsection{Theoretical Complexity}
+
+\begin{complexity}[HypatiaX Complexity]
+\mbox{}
+\end{complexity}
+
+\paragraph{Comparison with Neural Networks:}
+
+\subsection{Measured Runtime}
+
+\section{Extended Discussion}
+\label{app:extended_discussion}
+
+\subsection{Why LLMs Fail on Novel Domains}
+
+\paragraph{Training Data Coverage Hypothesis:}
+
+\paragraph{Coverage Hypothesis (illustrative estimates):}
+
+\begin{table}[H]
+\centering
+\caption{Equation Prevalence in Training Data (estimated)}
+\label{tab:equation_prevalence}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Equation} & \textbf{Domain} & \textbf{Approx. Occurrences} \\
+\midrule
+ &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Conceptual Complexity Comparison:}
+
+\begin{table}[H]
+\centering
+\caption{Conceptual Requirements Comparison.
+  \textbf{[Qualitative author assessment; not derived from measured data.]}}
+\label{tab:conceptual_complexity}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Requirement} & \textbf{Classical Physics} & \textbf{DeFi/Risk} \\
+\midrule
+ &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Example: VaR Calculation Failure}
+
+\subsection{Future Research Directions}
+\label{sec:future_work}
+
+\paragraph{Near-Term (1-2 years):}
+
+\paragraph{Medium-Term (3-5 years):}
+
+\paragraph{Long-Term (5-10 years):}
+
+\subsection{Final Thoughts}
+
+\providecommand{\Rsq}{R^{2}}
+
+\section{Material Relocated from the Main Paper (Provenance and Audit)}
+\label{sec:relocated_audit}
+
+\subsection{Data provenance note and prior-draft corrections}
+
+\subsection{Nguyen-12: reproducibility note on LLM model identity}
+
+\paragraph{Reproducibility note: LLM model identity (extends issue
+\texttt{FIX-N3}).}
+
+\subsection{Runtime Reproducibility Audit: Detailed Analysis}
+
+\subsection{Process and Credibility Notes}
+
+\bibliography{references}
+
+\end{document}
