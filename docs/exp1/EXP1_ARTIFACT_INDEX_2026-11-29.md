@@ -27,10 +27,16 @@ This index points to canonical candidate artifacts and labels their current role
 ## Primary collection artifacts
 
 ### `exp1` — historical feature-directed reference
-- `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi/exp1-provenance_case_seed_records.csv`
-- `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi/exp1-provenance_scientific_summary.json`
-- `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi/exp1-provenance_scientific_summary.md`
-- Status: exact seed-42 raw result and run linkage still to be confirmed.
+- **Workflow:** [run 44981019065](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/44981019065); successful `Plan - exp1` and `Worker - exp1 shard 0`.
+- **Source commit:** `4db10014cdacb3d7d74d7669d04586b6cfb23cf2`.
+- **Runner:** `hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py`; Git blob `70c29759341f0becffc085b2cca260c09945e27f`.
+- **Canonical raw JSON:** `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi/hypatiax_defi_benchmark_v3_results.json`.
+- **Result commit:** `3250e495f60e9f4aca4fd512b68624e7649dfbd7`; result Git blob `e71a3b252ccaecf775d33b87b78383a8b0798896`.
+- **Raw file SHA-256:** `74abc319e4e4a9fc78be1ab046c6f162293c0ab6e2f4204a803976d183e3d9c1`.
+- **Retained artifact:** ID `14738106391` (`results-exp1-shard0`); archive SHA-256 `2589b928e78b45d47f3e8c43c8ea9de0932d4b5d4943dd7dbe1e9f0c5cf72460`.
+- **Protocol check:** 74/74 seed-42 records report primary-feature percentile 40/60, 80 train / 120 test, and no row-index fallback.
+- **Status:** run, source revision, runner Git blob, canonical raw file, and feature-directed split are linked. Run-time runner SHA-256, protocol/config hash, and dataset hash remain unknown.
+- The adjacent `exp1-provenance_case_seed_records.csv` and scientific summaries contain 370 five-seed records and are not the historical single-seed raw artifact; do not use them as identity evidence.
 
 ### `exp1_4060_seeds` — random DeFi 40/60
 - Summary: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_4060/exp1_4060_seeds_summary.json`
