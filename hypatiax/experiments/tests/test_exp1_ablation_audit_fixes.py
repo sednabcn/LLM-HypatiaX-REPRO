@@ -45,6 +45,7 @@ def test_checkpoint_reuse_is_bound_to_source_and_protocol_fingerprint():
     assert '"search_profile": SEARCH_PROFILE' in SOURCE
     assert '"conditions": list(CONDITIONS)' in SOURCE
     assert '"holdout_fraction": 0.2' in SOURCE
+    assert '"HYPATIAX_HOLDOUT"' in SOURCE
 
 
 def test_failed_terminal_rows_can_only_be_retried_explicitly():
@@ -67,6 +68,10 @@ def test_paper_statistics_require_scientific_validation():
     assert 'p.get("scientific_status") == "pass"' in SOURCE
     assert 'h.get("scientific_status") == "pass"' in SOURCE
     assert 'arm.get("scientific_status") == "pass"' in SOURCE
+
+
+def test_timeout_rows_are_excluded_from_table_time_means():
+    assert 'if metric == "time" and d.get("excluded_from_timing", False):' in SOURCE
 
 
 def test_checkpoint_writes_flush_before_atomic_replace():
