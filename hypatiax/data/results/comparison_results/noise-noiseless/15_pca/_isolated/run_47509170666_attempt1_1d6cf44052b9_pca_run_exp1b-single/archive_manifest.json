@@ -1,0 +1,51 @@
+{
+  "archived_file_count": 7,
+  "files": [
+    {
+      "bytes": 7024,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/_isolated/run_47509170666_attempt1_1d6cf44052b9_pca_run_exp1b-single/exp1b_pca_summary.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/exp1b_pca_summary.json",
+      "sha256": "b177caee577c2db971b25269dc33d26389857f30b4bf5bc185c76002ea3311f9"
+    },
+    {
+      "bytes": 3514779,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/_isolated/run_47509170666_attempt1_1d6cf44052b9_pca_run_exp1b-single/hypatiax_defi_benchmark_pca_results_seed123.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/hypatiax_defi_benchmark_pca_results_seed123.json",
+      "sha256": "357f063a4166233b4a02914b74d4041260eeab10ce92100c8cadd758db58be66"
+    },
+    {
+      "bytes": 3514566,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/_isolated/run_47509170666_attempt1_1d6cf44052b9_pca_run_exp1b-single/hypatiax_defi_benchmark_pca_results_seed2024.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/hypatiax_defi_benchmark_pca_results_seed2024.json",
+      "sha256": "e4655d5b3a559b56f248d47c67224cd836199e5729bbe6c4d29d9107320256f0"
+    },
+    {
+      "bytes": 3514997,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/_isolated/run_47509170666_attempt1_1d6cf44052b9_pca_run_exp1b-single/hypatiax_defi_benchmark_pca_results_seed42.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/hypatiax_defi_benchmark_pca_results_seed42.json",
+      "sha256": "cd2eae62ebc6f86ca6b3c863fdac770a0d4450dc90bc0043a6d6d9cc20336226"
+    },
+    {
+      "bytes": 3514730,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/_isolated/run_47509170666_attempt1_1d6cf44052b9_pca_run_exp1b-single/hypatiax_defi_benchmark_pca_results_seed777.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/hypatiax_defi_benchmark_pca_results_seed777.json",
+      "sha256": "1ae2e496956e5a78ff27b6b759635d5e1b6461ba907fd6cfadcabca6e0af58f6"
+    },
+    {
+      "bytes": 3512935,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/_isolated/run_47509170666_attempt1_1d6cf44052b9_pca_run_exp1b-single/hypatiax_defi_benchmark_pca_results_seed99.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/hypatiax_defi_benchmark_pca_results_seed99.json",
+      "sha256": "fb880c55508582dafd702687d78d19201971e7d25145ff03e06797b96958c0bc"
+    },
+    {
+      "bytes": 517,
+      "isolated_path": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/_isolated/run_47509170666_attempt1_1d6cf44052b9_pca_run_exp1b-single/split_protocol_disclosure.json",
+      "original_path": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/split_protocol_disclosure.json",
+      "sha256": "e72515d9b0ac4a25ecbc7238f6c92074be738d1d593dfc8c92ed9f199d85a509"
+    }
+  ],
+  "job": "pca_run_exp1b-single",
+  "run_attempt": "1",
+  "source_commit": "1d6cf44052b9739f045120b4d5507f6f0f25e25f",
+  "workflow_run_id": "47509170666"
+}

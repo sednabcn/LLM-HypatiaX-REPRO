@@ -1,0 +1,2860 @@
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 6.432e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 5.540e-03, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py:986: RuntimeWarning: invalid value encountered in log
+  probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py:986: RuntimeWarning: invalid value encountered in log
+  probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py:986: RuntimeWarning: invalid value encountered in log
+  probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+🎲 SEED=42
+✅ Loaded experiment_protocol_defi.py
+📁 Output dir overridden via --output-dir: /home/runner/work/_temp/exp1b_pca_seed_workers/seed42
+
+  DEFI_SEEDS='42': will run seeds [42]
+================================================================================
+HypatiaX DeFi Benchmark — v3c-aligned PCA 40/60
+================================================================================
+Cases: 74 | Fresh run
+Seed      : 42  (NN seed 2024)
+Checkpoint: /home/runner/work/_temp/exp1b_pca_seed_workers/seed42/hypatiax_defi_benchmark_pca_checkpoint.json
+Output    : /home/runner/work/_temp/exp1b_pca_seed_workers/seed42/hypatiax_defi_benchmark_pca_results.json
+================================================================================
+
+[01/74] Value at Risk at 95%  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (1/74)
+
+[02/74] Value at Risk at 99%  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (2/74)
+
+[03/74] Partial liquidation amount  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (3/74)
+
+[04/74] Constant product formula  (EASY)
+  Split → train=80, test=120
+  neural_network : train=0.9979, test=0.9966
+  hybrid         : train=0.9979, test=0.9966 [nn_abstention_fallback]
+  💾 Checkpoint saved (4/74)
+
+[05/74] Simple Staking APY  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (5/74)
+
+[06/74] Loan-to-Value  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (6/74)
+
+[07/74] Spot price from AMM  (EASY)
+  Split → train=80, test=120
+  neural_network : train=0.9968, test=0.9969
+  hybrid         : train=0.9968, test=0.9969 [nn_abstention_fallback]
+  💾 Checkpoint saved (7/74)
+
+[08/74] LP share percentage  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (8/74)
+
+[09/74] Long position unrealized PnL  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (9/74)
+
+[10/74] Short position unrealized PnL  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (10/74)
+
+[11/74] Funding rate cost  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (11/74)
+
+[12/74] Validator commission adjusted  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (12/74)
+
+[13/74] Slashing penalty  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (13/74)
+
+[14/74] Protocol reserve accumulation  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (14/74)
+
+[15/74] Leveraged position notional  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (15/74)
+
+[16/74] Cross-margin available balance  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (16/74)
+
+[17/74] Realized PnL for long  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (17/74)
+
+[18/74] LP fee earnings  (EASY)
+  Split → train=80, test=120
+  neural_network : train=0.9997, test=0.9010
+  hybrid         : train=1.0000, test=1.0000 [ensemble]
+  💾 Checkpoint saved (18/74)
+
+[19/74] Multi-day Value at Risk  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9997
+  hybrid         : train=1.0000, test=0.9997 [nn_abstention_fallback]
+  💾 Checkpoint saved (19/74)
+
+[20/74] ES scaling for multi-day  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9999
+  hybrid         : train=1.0000, test=0.9999 [nn_abstention_fallback]
+  💾 Checkpoint saved (20/74)
+
+[21/74] Annualised Portfolio tracking error  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (21/74)
+
+[22/74] Incremental VaR  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (22/74)
+
+[23/74] Reserve ratio  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (23/74)
+
+[24/74] Impermanent loss breakeven fee rate  (EASY — INTRACTABLE)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9976
+  hybrid         : train=1.0000, test=0.9976 [nn_abstention_fallback]
+  💾 Checkpoint saved (24/74)
+
+[25/74] Liquidation Price Long  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9983
+  hybrid         : train=1.0000, test=0.9983 [nn_abstention_fallback]
+  💾 Checkpoint saved (25/74)
+
+[26/74] Liquidation Price Short  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9983
+  hybrid         : train=1.0000, test=0.9983 [nn_abstention_fallback]
+  💾 Checkpoint saved (26/74)
+
+[27/74] Constant Product Price Impact  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9999, test=0.9911
+  hybrid         : train=1.0000, test=1.0000 [ensemble]
+  💾 Checkpoint saved (27/74)
+
+[28/74] Effective Leverage  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (28/74)
+
+[29/74] Borrowing Interest  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=   nan, test=   nan
+    NN failure: ValueError: Input X contains NaN.
+Ridge does not accept missing values encoded as NaN natively. For supervised learning, you might want to consider sklearn.ensemble.HistGradientBoostingClassifier and Regressor which accept missing values encoded as NaNs natively. Alternatively, it is possible to preprocess the data, for instance by using an imputer transformer in a pipeline or drop samples with missing values. See https://scikit-learn.org/stable/modules/impute.html You can find a list of all estimators that handle NaN values at the following page: https://scikit-learn.org/stable/modules/impute.html#estimators-that-handle-nan-values
+  hybrid         : train=   nan, test=   nan [nn_unavailable]
+  💾 Checkpoint saved (29/74)
+
+[30/74] Compounding Staking Returns  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9993
+  hybrid         : train=1.0000, test=0.9993 [nn_abstention_fallback]
+  💾 Checkpoint saved (30/74)
+
+[31/74] Portfolio Sharpe Ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (31/74)
+
+[32/74] APY calculation  (MEDIUM)/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 2.082e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.425e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.887e+00, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.081e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.452e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.022e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 4.523e+00, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.277e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.083e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.356e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.407e+00, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 9.797e+00, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.340e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.203e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 2.047e+00, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.369e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.241e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.342e+00, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 4.388e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.659e-01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 5.373e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.304e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.512e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.056e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.035e-02, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 4.745e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.290e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 6.092e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9991
+  hybrid         : train=1.0000, test=0.9991 [nn_abstention_fallback]
+  💾 Checkpoint saved (32/74)
+
+[33/74] Capital efficiency  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (33/74)
+
+[34/74] AMM output amount  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9998
+  hybrid         : train=1.0000, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (34/74)
+
+[35/74] Price slippage percentage  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9978, test=0.9980
+  hybrid         : train=0.9978, test=0.9980 [nn_abstention_fallback]
+  💾 Checkpoint saved (35/74)
+
+[36/74] Information ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (36/74)
+
+[37/74] Utilization rate of DeFi  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (37/74)
+
+[38/74] Borrow APY from utilization  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (38/74)
+
+[39/74] Supply APY from borrow  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (39/74)
+
+[40/74] Health factor  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (40/74)
+
+[41/74] Impermanent loss percentage  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (41/74)
+
+[42/74] Options Delta  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (42/74)
+
+[43/74] Collateral ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (43/74)
+
+[44/74] Funding rate cost (extended)  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (44/74)
+
+[45/74] Staking reward for fixed lock-up  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9965, test=0.8430
+  hybrid         : train=0.9965, test=0.8430 [nn_abstention_fallback]
+  💾 Checkpoint saved (45/74)
+
+[46/74] Expected Shortfall at 95%  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (46/74)
+
+[47/74] Expected Shortfall at 99%  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (47/74)
+
+[48/74] Optimal LP Position (Kelly)  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.0000, test=   nan
+    NN failure: undefined_test_r2_constant_target
+  hybrid         : train=0.0000, test=   nan [nn_abstention_fallback]
+  💾 Checkpoint saved (48/74)
+
+[49/74] Concentrated liquidity position width  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9970, test=0.7199
+  hybrid         : train=0.9970, test=0.7199 [nn_abstention_fallback]
+  💾 Checkpoint saved (49/74)
+
+[50/74] Portfolio VaR for two correlated  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9884
+  hybrid         : train=1.0000, test=0.9884 [nn_abstention_fallback]
+  💾 Checkpoint saved (50/74)
+
+[51/74] Position margin ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (51/74)
+
+[52/74] Concentrated liquidity position width (v2)  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9997
+  hybrid         : train=1.0000, test=0.9997 [nn_abstention_fallback]
+  💾 Checkpoint saved (52/74)
+
+[53/74] Spot price from AMM reserve  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (53/74)
+
+[54/74] Black-Scholes Call Price  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9994, test=0.8005
+  hybrid         : train=0.9994, test=0.8005 [nn_abstention_fallback]
+  💾 Checkpoint saved (54/74)
+
+[55/74] Black-Scholes Put Price  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9996, test=0.6011
+  hybrid         : train=0.9996, test=0.6011 [nn_abstention_fallback]
+  💾 Checkpoint saved (55/74)
+
+[56/74] Component ES  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9993, test=0.2222
+  hybrid         : train=0.9993, test=0.2222 [nn_abstention_fallback]
+  💾 Checkpoint saved (56/74)
+
+[57/74] Gamma of option  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (57/74)
+
+[58/74] Vega of option  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9991, test=0.4636
+  hybrid         : train=0.9991, test=0.4636 [nn]
+  💾 Checkpoint saved (58/74)
+
+[59/74] Multi-Collateral LTV  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9981, test=0.9998
+  hybrid         : train=0.9981, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (59/74)
+
+[60/74] Correlated Portfolio VaR  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9884
+  hybrid         : train=1.0000, test=0.9884 [nn_abstention_fallback]
+  💾 Checkpoint saved (60/74)
+
+[61/74] Impermanent loss in constant product  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (61/74)
+
+[62/74] Constant product formula (multivariate)  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9910, test=0.9891
+  hybrid         : train=0.9910, test=0.9891 [nn_abstention_fallback]
+  💾 Checkpoint saved (62/74)
+
+[63/74] Convexity Adjustment  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (63/74)
+
+[64/74] Liquidation price for leveraged long  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9999
+  hybrid         : train=1.0000, test=0.9999 [nn_abstention_fallback]
+  💾 Checkpoint saved (64/74)
+
+[65/74] Liquidation price for leveraged short  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (65/74)
+
+[66/74] Maximum safe leverage  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9998
+  hybrid         : train=1.0000, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (66/74)
+
+[67/74] Required collateral  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (67/74)
+
+[68/74] Forward price for derivative  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9906
+  hybrid         : train=1.0000, test=0.9906 [nn_abstention_fallback]
+  💾 Checkpoint saved (68/74)
+
+[69/74] Portfolio Expected Shortfall for correlated  (HARD)/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.273e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 6.043e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.904e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.386e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.287e-01, tolerance: 8.000e-03
+  model = cd_fast.enet_coordinate_descent(
+
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (69/74)
+
+[70/74] Call option intrinsic  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9080, test=0.7004
+  hybrid         : train=0.9080, test=0.7004 [nn_abstention_fallback]
+  💾 Checkpoint saved (70/74)
+
+[71/74] Put-call parity  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (71/74)
+
+[72/74] Simple options moneyness  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (72/74)
+
+[73/74] Uniswap V3 virtual  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9750, test=0.8600
+  hybrid         : train=0.9750, test=0.8600 [nn_abstention_fallback]
+  💾 Checkpoint saved (73/74)
+
+[74/74] Theta of option  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (74/74)
+
+================================================================================
+STATISTICAL REPORT — HypatiaX DeFi Benchmark v3.0
+================================================================================
+Total cases run : 74
+  Standard      : 73  (used in aggregate, denominator = 73)
+  Intractable   : 1  (reported separately, excluded from aggregate)
+
+NOTE: All percentages use FIXED denominator (standard cases only).
+      NaN / failure counts as 0 toward the denominator.\n
+  Neural Network: median=1.0000, mean(clip-10)=0.9584, >0.9: 86.3%, >0.99: 80.8%  (catastrophic R²<-10.0: 0)
+  Hybrid: median=1.0000, mean(clip-10)=0.9599, >0.9: 86.3%, >0.99: 82.2%  (catastrophic R²<-10.0: 0)
+
+── Intractable cases (1) ─────────────────────────────────────
+  Impermanent loss breakeven fee rate         Neural Network=0.9976 | Hybrid=0.9976
+
+── By difficulty ─────────────────────────────────────────────────────────
+  easy   | neural_network: median=1.0000, >0.99: 95.7%  (n=23)
+  easy   | hybrid        : median=1.0000, >0.99: 100.0%  (n=23)
+  medium | neural_network: median=1.0000, >0.99: 82.8%  (n=29)
+  medium | hybrid        : median=1.0000, >0.99: 82.8%  (n=29)
+  hard   | neural_network: median=0.9998, >0.99: 61.9%  (n=21)
+  hard   | hybrid        : median=0.9998, >0.99: 61.9%  (n=21)
+
+── Timing summary (per-case wall time) ──────────────────────────────────
+  Neural Network: total=32.621s, mean=0.441s, median=0.551s (n=74)
+  Hybrid        : total=142.959s, mean=1.932s, median=1.448s (n=74)
+  Hybrid end-to-end components: NN=32.621s, LLM/routing/evaluation=110.338s
+  Hybrid provider request: total=96.066s, mean=1.298s, median=0.762s (n=74)
+  Hybrid LLM token usage: input=12193 (n=74), output=5487 (n=74)
+
+================================================================================
+
+✅ Final results saved → /home/runner/work/_temp/exp1b_pca_seed_workers/seed42/hypatiax_defi_benchmark_pca_results.json
+📋 PCA split disclosure written → /home/runner/work/_temp/exp1b_pca_seed_workers/seed42/split_protocol_disclosure.json
+🗑️  Checkpoint removed (run complete)
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 6.432e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 5.540e-03, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py:986: RuntimeWarning: invalid value encountered in log
+  probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py:986: RuntimeWarning: invalid value encountered in log
+  probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py:986: RuntimeWarning: invalid value encountered in log
+  probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+🎲 SEED=99  (output tag '_seed99')
+✅ Loaded experiment_protocol_defi.py
+📁 Output dir overridden via --output-dir: /home/runner/work/_temp/exp1b_pca_seed_workers/seed99
+
+  DEFI_SEEDS='99': will run seeds [99]
+================================================================================
+HypatiaX DeFi Benchmark — v3c-aligned PCA 40/60
+================================================================================
+Cases: 74 | Fresh run
+Seed      : 99  (NN seed 2081)
+Checkpoint: /home/runner/work/_temp/exp1b_pca_seed_workers/seed99/hypatiax_defi_benchmark_pca_checkpoint_seed99.json
+Output    : /home/runner/work/_temp/exp1b_pca_seed_workers/seed99/hypatiax_defi_benchmark_pca_results_seed99.json
+================================================================================
+
+[01/74] Value at Risk at 95%  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (1/74)
+
+[02/74] Value at Risk at 99%  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (2/74)
+
+[03/74] Partial liquidation amount  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (3/74)
+
+[04/74] Constant product formula  (EASY)
+  Split → train=80, test=120
+  neural_network : train=0.9979, test=0.9966
+  hybrid         : train=0.9979, test=0.9966 [nn_abstention_fallback]
+  💾 Checkpoint saved (4/74)
+
+[05/74] Simple Staking APY  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (5/74)
+
+[06/74] Loan-to-Value  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (6/74)
+
+[07/74] Spot price from AMM  (EASY)
+  Split → train=80, test=120
+  neural_network : train=0.9968, test=0.9969
+  hybrid         : train=0.9968, test=0.9969 [nn_abstention_fallback]
+  💾 Checkpoint saved (7/74)
+
+[08/74] LP share percentage  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (8/74)
+
+[09/74] Long position unrealized PnL  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (9/74)
+
+[10/74] Short position unrealized PnL  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (10/74)
+
+[11/74] Funding rate cost  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (11/74)
+
+[12/74] Validator commission adjusted  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (12/74)
+
+[13/74] Slashing penalty  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (13/74)
+
+[14/74] Protocol reserve accumulation  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (14/74)
+
+[15/74] Leveraged position notional  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (15/74)
+
+[16/74] Cross-margin available balance  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (16/74)
+
+[17/74] Realized PnL for long  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (17/74)
+
+[18/74] LP fee earnings  (EASY)
+  Split → train=80, test=120
+  neural_network : train=0.9994, test=0.8695
+  hybrid         : train=1.0000, test=0.9999 [ensemble]
+  💾 Checkpoint saved (18/74)
+
+[19/74] Multi-day Value at Risk  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9997
+  hybrid         : train=1.0000, test=0.9997 [nn_abstention_fallback]
+  💾 Checkpoint saved (19/74)
+
+[20/74] ES scaling for multi-day  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9999
+  hybrid         : train=1.0000, test=0.9999 [nn_abstention_fallback]
+  💾 Checkpoint saved (20/74)
+
+[21/74] Annualised Portfolio tracking error  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (21/74)
+
+[22/74] Incremental VaR  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (22/74)
+
+[23/74] Reserve ratio  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (23/74)
+
+[24/74] Impermanent loss breakeven fee rate  (EASY — INTRACTABLE)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9976
+  hybrid         : train=1.0000, test=0.9976 [nn_abstention_fallback]
+  💾 Checkpoint saved (24/74)
+
+[25/74] Liquidation Price Long  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9983
+  hybrid         : train=1.0000, test=0.9983 [nn_abstention_fallback]
+  💾 Checkpoint saved (25/74)
+
+[26/74] Liquidation Price Short  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9983
+  hybrid         : train=1.0000, test=0.9983 [nn_abstention_fallback]
+  💾 Checkpoint saved (26/74)
+
+[27/74] Constant Product Price Impact  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9998, test=0.9827
+  hybrid         : train=1.0000, test=0.9999 [ensemble]
+  💾 Checkpoint saved (27/74)
+
+[28/74] Effective Leverage  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (28/74)
+
+[29/74] Borrowing Interest  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=   nan, test=   nan
+    NN failure: ValueError: Input X contains NaN.
+Ridge does not accept missing values encoded as NaN natively. For supervised learning, you might want to consider sklearn.ensemble.HistGradientBoostingClassifier and Regressor which accept missing values encoded as NaNs natively. Alternatively, it is possible to preprocess the data, for instance by using an imputer transformer in a pipeline or drop samples with missing values. See https://scikit-learn.org/stable/modules/impute.html You can find a list of all estimators that handle NaN values at the following page: https://scikit-learn.org/stable/modules/impute.html#estimators-that-handle-nan-values
+  hybrid         : train=   nan, test=   nan [nn_unavailable]
+  💾 Checkpoint saved (29/74)
+
+[30/74] Compounding Staking Returns  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9993
+  hybrid         : train=1.0000, test=0.9993 [nn_abstention_fallback]
+  💾 Checkpoint saved (30/74)
+
+[31/74] Portfolio Sharpe Ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (31/74)/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 2.082e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.425e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.887e+00, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.081e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.452e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.022e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 4.523e+00, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.277e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.083e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.356e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.407e+00, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 9.797e+00, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.340e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.203e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 2.047e+00, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.369e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.241e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.342e+00, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 4.388e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.659e-01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 5.373e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.304e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.512e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.056e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.035e-02, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 4.745e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.290e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 6.092e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+
+
+[32/74] APY calculation  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9991
+  hybrid         : train=1.0000, test=0.9991 [nn_abstention_fallback]
+  💾 Checkpoint saved (32/74)
+
+[33/74] Capital efficiency  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (33/74)
+
+[34/74] AMM output amount  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9998
+  hybrid         : train=1.0000, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (34/74)
+
+[35/74] Price slippage percentage  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9999, test=0.9376
+  hybrid         : train=0.9999, test=0.9376 [nn]
+  💾 Checkpoint saved (35/74)
+
+[36/74] Information ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (36/74)
+
+[37/74] Utilization rate of DeFi  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (37/74)
+
+[38/74] Borrow APY from utilization  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (38/74)
+
+[39/74] Supply APY from borrow  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (39/74)
+
+[40/74] Health factor  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (40/74)
+
+[41/74] Impermanent loss percentage  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (41/74)
+
+[42/74] Options Delta  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (42/74)
+
+[43/74] Collateral ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (43/74)
+
+[44/74] Funding rate cost (extended)  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (44/74)
+
+[45/74] Staking reward for fixed lock-up  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9965, test=0.8430
+  hybrid         : train=0.9965, test=0.8430 [nn_abstention_fallback]
+  💾 Checkpoint saved (45/74)
+
+[46/74] Expected Shortfall at 95%  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (46/74)
+
+[47/74] Expected Shortfall at 99%  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (47/74)
+
+[48/74] Optimal LP Position (Kelly)  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.0000, test=   nan
+    NN failure: undefined_test_r2_constant_target
+  hybrid         : train=0.0000, test=   nan [nn_abstention_fallback]
+  💾 Checkpoint saved (48/74)
+
+[49/74] Concentrated liquidity position width  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9970, test=0.7199
+  hybrid         : train=0.9970, test=0.7199 [nn_abstention_fallback]
+  💾 Checkpoint saved (49/74)
+
+[50/74] Portfolio VaR for two correlated  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9884
+  hybrid         : train=1.0000, test=0.9884 [nn_abstention_fallback]
+  💾 Checkpoint saved (50/74)
+
+[51/74] Position margin ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (51/74)
+
+[52/74] Concentrated liquidity position width (v2)  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9997
+  hybrid         : train=1.0000, test=0.9997 [nn_abstention_fallback]
+  💾 Checkpoint saved (52/74)
+
+[53/74] Spot price from AMM reserve  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (53/74)
+
+[54/74] Black-Scholes Call Price  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9994, test=0.8005
+  hybrid         : train=0.9994, test=0.8005 [nn_abstention_fallback]
+  💾 Checkpoint saved (54/74)
+
+[55/74] Black-Scholes Put Price  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9996, test=0.6011
+  hybrid         : train=0.9996, test=0.6011 [nn_abstention_fallback]
+  💾 Checkpoint saved (55/74)
+
+[56/74] Component ES  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9993, test=0.2222
+  hybrid         : train=0.9993, test=0.2222 [nn_abstention_fallback]
+  💾 Checkpoint saved (56/74)
+
+[57/74] Gamma of option  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (57/74)
+
+[58/74] Vega of option  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9993, test=0.5219
+  hybrid         : train=0.9993, test=0.5219 [nn]
+  💾 Checkpoint saved (58/74)
+
+[59/74] Multi-Collateral LTV  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9981, test=0.9998
+  hybrid         : train=0.9981, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (59/74)
+
+[60/74] Correlated Portfolio VaR  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9884
+  hybrid         : train=1.0000, test=0.9884 [nn_abstention_fallback]
+  💾 Checkpoint saved (60/74)
+
+[61/74] Impermanent loss in constant product  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (61/74)
+
+[62/74] Constant product formula (multivariate)  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9910, test=0.9891
+  hybrid         : train=0.9910, test=0.9891 [nn_abstention_fallback]
+  💾 Checkpoint saved (62/74)
+
+[63/74] Convexity Adjustment  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (63/74)
+
+[64/74] Liquidation price for leveraged long  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9999
+  hybrid         : train=1.0000, test=0.9999 [nn_abstention_fallback]
+  💾 Checkpoint saved (64/74)
+
+[65/74] Liquidation price for leveraged short  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (65/74)
+
+[66/74] Maximum safe leverage  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9998
+  hybrid         : train=1.0000, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (66/74)
+
+[67/74] Required collateral  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (67/74)
+
+[68/74] Forward price for derivative  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9906
+  hybrid         : train=1.0000, test=0.9906 [nn_abstention_fallback]
+  💾 Checkpoint saved (68/74)/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.273e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 6.043e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.904e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.386e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.287e-01, tolerance: 8.000e-03
+  model = cd_fast.enet_coordinate_descent(
+
+
+[69/74] Portfolio Expected Shortfall for correlated  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (69/74)
+
+[70/74] Call option intrinsic  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9080, test=0.7004
+  hybrid         : train=0.9080, test=0.7004 [nn_abstention_fallback]
+  💾 Checkpoint saved (70/74)
+
+[71/74] Put-call parity  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (71/74)
+
+[72/74] Simple options moneyness  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (72/74)
+
+[73/74] Uniswap V3 virtual  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9750, test=0.8600
+  hybrid         : train=0.9750, test=0.8600 [nn_abstention_fallback]
+  💾 Checkpoint saved (73/74)
+
+[74/74] Theta of option  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (74/74)
+
+================================================================================
+STATISTICAL REPORT — HypatiaX DeFi Benchmark v3.0
+================================================================================
+Total cases run : 74
+  Standard      : 73  (used in aggregate, denominator = 73)
+  Intractable   : 1  (reported separately, excluded from aggregate)
+
+NOTE: All percentages use FIXED denominator (standard cases only).
+      NaN / failure counts as 0 toward the denominator.\n
+  Neural Network: median=1.0000, mean(clip-10)=0.9578, >0.9: 84.9%, >0.99: 78.1%  (catastrophic R²<-10.0: 0)
+  Hybrid: median=1.0000, mean(clip-10)=0.9599, >0.9: 86.3%, >0.99: 80.8%  (catastrophic R²<-10.0: 0)
+
+── Intractable cases (1) ─────────────────────────────────────
+  Impermanent loss breakeven fee rate         Neural Network=0.9976 | Hybrid=0.9976
+
+── By difficulty ─────────────────────────────────────────────────────────
+  easy   | neural_network: median=1.0000, >0.99: 95.7%  (n=23)
+  easy   | hybrid        : median=1.0000, >0.99: 100.0%  (n=23)
+  medium | neural_network: median=1.0000, >0.99: 75.9%  (n=29)
+  medium | hybrid        : median=1.0000, >0.99: 79.3%  (n=29)
+  hard   | neural_network: median=0.9998, >0.99: 61.9%  (n=21)
+  hard   | hybrid        : median=0.9998, >0.99: 61.9%  (n=21)
+
+── Timing summary (per-case wall time) ──────────────────────────────────
+  Neural Network: total=33.167s, mean=0.448s, median=0.555s (n=74)
+  Hybrid        : total=140.870s, mean=1.904s, median=1.438s (n=74)
+  Hybrid end-to-end components: NN=33.167s, LLM/routing/evaluation=107.703s
+  Hybrid provider request: total=93.423s, mean=1.262s, median=0.772s (n=74)
+  Hybrid LLM token usage: input=12193 (n=74), output=5658 (n=74)
+
+================================================================================
+
+✅ Final results saved → /home/runner/work/_temp/exp1b_pca_seed_workers/seed99/hypatiax_defi_benchmark_pca_results_seed99.json
+📋 PCA split disclosure written → /home/runner/work/_temp/exp1b_pca_seed_workers/seed99/split_protocol_disclosure.json
+🗑️  Checkpoint removed (run complete)
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 6.432e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 5.540e-03, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py:986: RuntimeWarning: invalid value encountered in log
+  probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py:986: RuntimeWarning: invalid value encountered in log
+  probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py:986: RuntimeWarning: invalid value encountered in log
+  probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+🎲 SEED=123  (output tag '_seed123')
+✅ Loaded experiment_protocol_defi.py
+📁 Output dir overridden via --output-dir: /home/runner/work/_temp/exp1b_pca_seed_workers/seed123
+
+  DEFI_SEEDS='123': will run seeds [123]
+================================================================================
+HypatiaX DeFi Benchmark — v3c-aligned PCA 40/60
+================================================================================
+Cases: 74 | Fresh run
+Seed      : 123  (NN seed 2105)
+Checkpoint: /home/runner/work/_temp/exp1b_pca_seed_workers/seed123/hypatiax_defi_benchmark_pca_checkpoint_seed123.json
+Output    : /home/runner/work/_temp/exp1b_pca_seed_workers/seed123/hypatiax_defi_benchmark_pca_results_seed123.json
+================================================================================
+
+[01/74] Value at Risk at 95%  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (1/74)
+
+[02/74] Value at Risk at 99%  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (2/74)
+
+[03/74] Partial liquidation amount  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (3/74)
+
+[04/74] Constant product formula  (EASY)
+  Split → train=80, test=120
+  neural_network : train=0.9979, test=0.9966
+  hybrid         : train=0.9979, test=0.9966 [nn_abstention_fallback]
+  💾 Checkpoint saved (4/74)
+
+[05/74] Simple Staking APY  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (5/74)
+
+[06/74] Loan-to-Value  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (6/74)
+
+[07/74] Spot price from AMM  (EASY)
+  Split → train=80, test=120
+  neural_network : train=0.9968, test=0.9969
+  hybrid         : train=0.9968, test=0.9969 [nn_abstention_fallback]
+  💾 Checkpoint saved (7/74)
+
+[08/74] LP share percentage  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (8/74)
+
+[09/74] Long position unrealized PnL  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (9/74)
+
+[10/74] Short position unrealized PnL  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (10/74)
+
+[11/74] Funding rate cost  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (11/74)
+
+[12/74] Validator commission adjusted  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (12/74)
+
+[13/74] Slashing penalty  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (13/74)
+
+[14/74] Protocol reserve accumulation  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (14/74)
+
+[15/74] Leveraged position notional  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (15/74)
+
+[16/74] Cross-margin available balance  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (16/74)
+
+[17/74] Realized PnL for long  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (17/74)
+
+[18/74] LP fee earnings  (EASY)
+  Split → train=80, test=120
+  neural_network : train=0.9895, test=0.9942
+  hybrid         : train=0.9895, test=0.9942 [nn_abstention_fallback]
+  💾 Checkpoint saved (18/74)
+
+[19/74] Multi-day Value at Risk  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9997
+  hybrid         : train=1.0000, test=0.9997 [nn_abstention_fallback]
+  💾 Checkpoint saved (19/74)
+
+[20/74] ES scaling for multi-day  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9999
+  hybrid         : train=1.0000, test=0.9999 [nn_abstention_fallback]
+  💾 Checkpoint saved (20/74)
+
+[21/74] Annualised Portfolio tracking error  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (21/74)
+
+[22/74] Incremental VaR  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (22/74)
+
+[23/74] Reserve ratio  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (23/74)
+
+[24/74] Impermanent loss breakeven fee rate  (EASY — INTRACTABLE)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9976
+  hybrid         : train=1.0000, test=0.9976 [nn_abstention_fallback]
+  💾 Checkpoint saved (24/74)
+
+[25/74] Liquidation Price Long  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9983
+  hybrid         : train=1.0000, test=0.9983 [nn_abstention_fallback]
+  💾 Checkpoint saved (25/74)
+
+[26/74] Liquidation Price Short  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9983
+  hybrid         : train=1.0000, test=0.9983 [nn_abstention_fallback]
+  💾 Checkpoint saved (26/74)
+
+[27/74] Constant Product Price Impact  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9995, test=0.9645
+  hybrid         : train=1.0000, test=0.9998 [ensemble]
+  💾 Checkpoint saved (27/74)
+
+[28/74] Effective Leverage  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (28/74)
+
+[29/74] Borrowing Interest  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=   nan, test=   nan
+    NN failure: ValueError: Input X contains NaN.
+Ridge does not accept missing values encoded as NaN natively. For supervised learning, you might want to consider sklearn.ensemble.HistGradientBoostingClassifier and Regressor which accept missing values encoded as NaNs natively. Alternatively, it is possible to preprocess the data, for instance by using an imputer transformer in a pipeline or drop samples with missing values. See https://scikit-learn.org/stable/modules/impute.html You can find a list of all estimators that handle NaN values at the following page: https://scikit-learn.org/stable/modules/impute.html#estimators-that-handle-nan-values
+  hybrid         : train=   nan, test=   nan [nn_unavailable]
+  💾 Checkpoint saved (29/74)
+
+[30/74] Compounding Staking Returns  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9993
+  hybrid         : train=1.0000, test=0.9993 [nn_abstention_fallback]
+  💾 Checkpoint saved (30/74)
+
+[31/74] Portfolio Sharpe Ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 2.082e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.425e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.887e+00, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.081e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.452e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.022e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 4.523e+00, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.277e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.083e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.356e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.407e+00, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 9.797e+00, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.340e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.203e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 2.047e+00, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.369e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.241e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.342e+00, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 4.388e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.659e-01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 5.373e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.304e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.512e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.056e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.035e-02, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 4.745e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.290e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 6.092e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+
+  💾 Checkpoint saved (31/74)
+
+[32/74] APY calculation  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9991
+  hybrid         : train=1.0000, test=0.9991 [nn_abstention_fallback]
+  💾 Checkpoint saved (32/74)
+
+[33/74] Capital efficiency  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (33/74)
+
+[34/74] AMM output amount  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9998
+  hybrid         : train=1.0000, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (34/74)
+
+[35/74] Price slippage percentage  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9978, test=0.9980
+  hybrid         : train=0.9978, test=0.9980 [nn_abstention_fallback]
+  💾 Checkpoint saved (35/74)
+
+[36/74] Information ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (36/74)
+
+[37/74] Utilization rate of DeFi  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (37/74)
+
+[38/74] Borrow APY from utilization  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (38/74)
+
+[39/74] Supply APY from borrow  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (39/74)
+
+[40/74] Health factor  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (40/74)
+
+[41/74] Impermanent loss percentage  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (41/74)
+
+[42/74] Options Delta  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (42/74)
+
+[43/74] Collateral ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (43/74)
+
+[44/74] Funding rate cost (extended)  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (44/74)
+
+[45/74] Staking reward for fixed lock-up  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9965, test=0.8430
+  hybrid         : train=0.9965, test=0.8430 [nn_abstention_fallback]
+  💾 Checkpoint saved (45/74)
+
+[46/74] Expected Shortfall at 95%  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (46/74)
+
+[47/74] Expected Shortfall at 99%  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (47/74)
+
+[48/74] Optimal LP Position (Kelly)  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.0000, test=   nan
+    NN failure: undefined_test_r2_constant_target
+  hybrid         : train=0.0000, test=   nan [nn_abstention_fallback]
+  💾 Checkpoint saved (48/74)
+
+[49/74] Concentrated liquidity position width  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9970, test=0.7199
+  hybrid         : train=0.9970, test=0.7199 [nn_abstention_fallback]
+  💾 Checkpoint saved (49/74)
+
+[50/74] Portfolio VaR for two correlated  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9884
+  hybrid         : train=1.0000, test=0.9884 [nn_abstention_fallback]
+  💾 Checkpoint saved (50/74)
+
+[51/74] Position margin ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (51/74)
+
+[52/74] Concentrated liquidity position width (v2)  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9997
+  hybrid         : train=1.0000, test=0.9997 [nn_abstention_fallback]
+  💾 Checkpoint saved (52/74)
+
+[53/74] Spot price from AMM reserve  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (53/74)
+
+[54/74] Black-Scholes Call Price  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9994, test=0.8005
+  hybrid         : train=0.9994, test=0.8005 [nn_abstention_fallback]
+  💾 Checkpoint saved (54/74)
+
+[55/74] Black-Scholes Put Price  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9996, test=0.6011
+  hybrid         : train=0.9996, test=0.6011 [nn_abstention_fallback]
+  💾 Checkpoint saved (55/74)
+
+[56/74] Component ES  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9993, test=0.2222
+  hybrid         : train=0.9993, test=0.2222 [nn_abstention_fallback]
+  💾 Checkpoint saved (56/74)
+
+[57/74] Gamma of option  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (57/74)
+
+[58/74] Vega of option  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9989, test=0.5674
+  hybrid         : train=0.9989, test=0.5674 [nn]
+  💾 Checkpoint saved (58/74)
+
+[59/74] Multi-Collateral LTV  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9981, test=0.9998
+  hybrid         : train=0.9981, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (59/74)
+
+[60/74] Correlated Portfolio VaR  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9884
+  hybrid         : train=1.0000, test=0.9884 [nn_abstention_fallback]
+  💾 Checkpoint saved (60/74)
+
+[61/74] Impermanent loss in constant product  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (61/74)
+
+[62/74] Constant product formula (multivariate)  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9910, test=0.9891
+  hybrid         : train=0.9910, test=0.9891 [nn_abstention_fallback]
+  💾 Checkpoint saved (62/74)
+
+[63/74] Convexity Adjustment  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (63/74)
+
+[64/74] Liquidation price for leveraged long  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9999
+  hybrid         : train=1.0000, test=0.9999 [nn_abstention_fallback]
+  💾 Checkpoint saved (64/74)
+
+[65/74] Liquidation price for leveraged short  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (65/74)
+
+[66/74] Maximum safe leverage  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9998
+  hybrid         : train=1.0000, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (66/74)
+
+[67/74] Required collateral  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (67/74)
+
+[68/74] Forward price for derivative  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9906
+  hybrid         : train=1.0000, test=0.9906 [nn_abstention_fallback]/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.273e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 6.043e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.904e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.386e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.287e-01, tolerance: 8.000e-03
+  model = cd_fast.enet_coordinate_descent(
+
+  💾 Checkpoint saved (68/74)
+
+[69/74] Portfolio Expected Shortfall for correlated  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (69/74)
+
+[70/74] Call option intrinsic  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9080, test=0.7004
+  hybrid         : train=0.9080, test=0.7004 [nn_abstention_fallback]
+  💾 Checkpoint saved (70/74)
+
+[71/74] Put-call parity  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (71/74)
+
+[72/74] Simple options moneyness  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (72/74)
+
+[73/74] Uniswap V3 virtual  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9750, test=0.8600
+  hybrid         : train=0.9750, test=0.8600 [nn_abstention_fallback]
+  💾 Checkpoint saved (73/74)
+
+[74/74] Theta of option  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (74/74)
+
+================================================================================
+STATISTICAL REPORT — HypatiaX DeFi Benchmark v3.0
+================================================================================
+Total cases run : 74
+  Standard      : 73  (used in aggregate, denominator = 73)
+  Intractable   : 1  (reported separately, excluded from aggregate)
+
+NOTE: All percentages use FIXED denominator (standard cases only).
+      NaN / failure counts as 0 toward the denominator.\n
+  Neural Network: median=1.0000, mean(clip-10)=0.9608, >0.9: 86.3%, >0.99: 80.8%  (catastrophic R²<-10.0: 0)
+  Hybrid: median=1.0000, mean(clip-10)=0.9613, >0.9: 86.3%, >0.99: 82.2%  (catastrophic R²<-10.0: 0)
+
+── Intractable cases (1) ─────────────────────────────────────
+  Impermanent loss breakeven fee rate         Neural Network=0.9976 | Hybrid=0.9976
+
+── By difficulty ─────────────────────────────────────────────────────────
+  easy   | neural_network: median=1.0000, >0.99: 100.0%  (n=23)
+  easy   | hybrid        : median=1.0000, >0.99: 100.0%  (n=23)
+  medium | neural_network: median=1.0000, >0.99: 79.3%  (n=29)
+  medium | hybrid        : median=1.0000, >0.99: 82.8%  (n=29)
+  hard   | neural_network: median=0.9998, >0.99: 61.9%  (n=21)
+  hard   | hybrid        : median=0.9998, >0.99: 61.9%  (n=21)
+
+── Timing summary (per-case wall time) ──────────────────────────────────
+  Neural Network: total=31.833s, mean=0.430s, median=0.550s (n=74)
+  Hybrid        : total=130.526s, mean=1.764s, median=1.426s (n=74)
+  Hybrid end-to-end components: NN=31.833s, LLM/routing/evaluation=98.693s
+  Hybrid provider request: total=86.051s, mean=1.163s, median=0.785s (n=74)
+  Hybrid LLM token usage: input=12193 (n=74), output=4672 (n=74)
+
+================================================================================
+
+✅ Final results saved → /home/runner/work/_temp/exp1b_pca_seed_workers/seed123/hypatiax_defi_benchmark_pca_results_seed123.json
+📋 PCA split disclosure written → /home/runner/work/_temp/exp1b_pca_seed_workers/seed123/split_protocol_disclosure.json
+🗑️  Checkpoint removed (run complete)
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 6.432e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 5.540e-03, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py:986: RuntimeWarning: invalid value encountered in log
+  probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py:986: RuntimeWarning: invalid value encountered in log
+  probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py:986: RuntimeWarning: invalid value encountered in log
+  probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+🎲 SEED=777  (output tag '_seed777')
+✅ Loaded experiment_protocol_defi.py
+📁 Output dir overridden via --output-dir: /home/runner/work/_temp/exp1b_pca_seed_workers/seed777
+
+  DEFI_SEEDS='777': will run seeds [777]
+================================================================================
+HypatiaX DeFi Benchmark — v3c-aligned PCA 40/60
+================================================================================
+Cases: 74 | Fresh run
+Seed      : 777  (NN seed 2759)
+Checkpoint: /home/runner/work/_temp/exp1b_pca_seed_workers/seed777/hypatiax_defi_benchmark_pca_checkpoint_seed777.json
+Output    : /home/runner/work/_temp/exp1b_pca_seed_workers/seed777/hypatiax_defi_benchmark_pca_results_seed777.json
+================================================================================
+
+[01/74] Value at Risk at 95%  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (1/74)
+
+[02/74] Value at Risk at 99%  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (2/74)
+
+[03/74] Partial liquidation amount  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (3/74)
+
+[04/74] Constant product formula  (EASY)
+  Split → train=80, test=120
+  neural_network : train=0.9979, test=0.9966
+  hybrid         : train=0.9979, test=0.9966 [nn_abstention_fallback]
+  💾 Checkpoint saved (4/74)
+
+[05/74] Simple Staking APY  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (5/74)
+
+[06/74] Loan-to-Value  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (6/74)
+
+[07/74] Spot price from AMM  (EASY)
+  Split → train=80, test=120
+  neural_network : train=0.9968, test=0.9969
+  hybrid         : train=0.9968, test=0.9969 [nn_abstention_fallback]
+  💾 Checkpoint saved (7/74)
+
+[08/74] LP share percentage  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (8/74)
+
+[09/74] Long position unrealized PnL  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (9/74)
+
+[10/74] Short position unrealized PnL  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (10/74)
+
+[11/74] Funding rate cost  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (11/74)
+
+[12/74] Validator commission adjusted  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (12/74)
+
+[13/74] Slashing penalty  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (13/74)
+
+[14/74] Protocol reserve accumulation  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (14/74)
+
+[15/74] Leveraged position notional  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (15/74)
+
+[16/74] Cross-margin available balance  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (16/74)
+
+[17/74] Realized PnL for long  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (17/74)
+
+[18/74] LP fee earnings  (EASY)
+  Split → train=80, test=120
+  neural_network : train=0.9997, test=0.8282
+  hybrid         : train=1.0000, test=1.0000 [ensemble]
+  💾 Checkpoint saved (18/74)
+
+[19/74] Multi-day Value at Risk  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9997
+  hybrid         : train=1.0000, test=0.9997 [nn_abstention_fallback]
+  💾 Checkpoint saved (19/74)
+
+[20/74] ES scaling for multi-day  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9999
+  hybrid         : train=1.0000, test=0.9999 [nn_abstention_fallback]
+  💾 Checkpoint saved (20/74)
+
+[21/74] Annualised Portfolio tracking error  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (21/74)
+
+[22/74] Incremental VaR  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (22/74)
+
+[23/74] Reserve ratio  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (23/74)
+
+[24/74] Impermanent loss breakeven fee rate  (EASY — INTRACTABLE)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9976
+  hybrid         : train=1.0000, test=0.9976 [nn_abstention_fallback]
+  💾 Checkpoint saved (24/74)
+
+[25/74] Liquidation Price Long  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9983
+  hybrid         : train=1.0000, test=0.9983 [nn_abstention_fallback]
+  💾 Checkpoint saved (25/74)
+
+[26/74] Liquidation Price Short  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9983
+  hybrid         : train=1.0000, test=0.9983 [nn_abstention_fallback]
+  💾 Checkpoint saved (26/74)
+
+[27/74] Constant Product Price Impact  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9963, test=0.9827
+  hybrid         : train=0.9963, test=0.9827 [nn_abstention_fallback]
+  💾 Checkpoint saved (27/74)
+
+[28/74] Effective Leverage  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (28/74)
+
+[29/74] Borrowing Interest  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=   nan, test=   nan
+    NN failure: ValueError: Input X contains NaN.
+Ridge does not accept missing values encoded as NaN natively. For supervised learning, you might want to consider sklearn.ensemble.HistGradientBoostingClassifier and Regressor which accept missing values encoded as NaNs natively. Alternatively, it is possible to preprocess the data, for instance by using an imputer transformer in a pipeline or drop samples with missing values. See https://scikit-learn.org/stable/modules/impute.html You can find a list of all estimators that handle NaN values at the following page: https://scikit-learn.org/stable/modules/impute.html#estimators-that-handle-nan-values
+  hybrid         : train=   nan, test=   nan [nn_unavailable]
+  💾 Checkpoint saved (29/74)
+
+[30/74] Compounding Staking Returns  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9993
+  hybrid         : train=1.0000, test=0.9993 [nn_abstention_fallback]
+  💾 Checkpoint saved (30/74)
+
+[31/74] Portfolio Sharpe Ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 2.082e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.425e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.887e+00, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.081e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.452e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.022e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 4.523e+00, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.277e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.083e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.356e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.407e+00, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 9.797e+00, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.340e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.203e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 2.047e+00, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.369e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.241e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.342e+00, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 4.388e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.659e-01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 5.373e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.304e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.512e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.056e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.035e-02, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 4.745e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.290e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 6.092e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+
+  💾 Checkpoint saved (31/74)
+
+[32/74] APY calculation  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9991
+  hybrid         : train=1.0000, test=0.9991 [nn_abstention_fallback]
+  💾 Checkpoint saved (32/74)
+
+[33/74] Capital efficiency  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (33/74)
+
+[34/74] AMM output amount  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9998
+  hybrid         : train=1.0000, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (34/74)
+
+[35/74] Price slippage percentage  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9999, test=0.9826
+  hybrid         : train=0.9999, test=0.9826 [nn]
+  💾 Checkpoint saved (35/74)
+
+[36/74] Information ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (36/74)
+
+[37/74] Utilization rate of DeFi  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (37/74)
+
+[38/74] Borrow APY from utilization  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (38/74)
+
+[39/74] Supply APY from borrow  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (39/74)
+
+[40/74] Health factor  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (40/74)
+
+[41/74] Impermanent loss percentage  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (41/74)
+
+[42/74] Options Delta  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (42/74)
+
+[43/74] Collateral ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (43/74)
+
+[44/74] Funding rate cost (extended)  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (44/74)
+
+[45/74] Staking reward for fixed lock-up  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9965, test=0.8430
+  hybrid         : train=0.9965, test=0.8430 [nn_abstention_fallback]
+  💾 Checkpoint saved (45/74)
+
+[46/74] Expected Shortfall at 95%  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (46/74)
+
+[47/74] Expected Shortfall at 99%  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (47/74)
+
+[48/74] Optimal LP Position (Kelly)  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.0000, test=   nan
+    NN failure: undefined_test_r2_constant_target
+  hybrid         : train=0.0000, test=   nan [nn_abstention_fallback]
+  💾 Checkpoint saved (48/74)
+
+[49/74] Concentrated liquidity position width  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9970, test=0.7199
+  hybrid         : train=0.9970, test=0.7199 [nn_abstention_fallback]
+  💾 Checkpoint saved (49/74)
+
+[50/74] Portfolio VaR for two correlated  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9884
+  hybrid         : train=1.0000, test=0.9884 [nn_abstention_fallback]
+  💾 Checkpoint saved (50/74)
+
+[51/74] Position margin ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (51/74)
+
+[52/74] Concentrated liquidity position width (v2)  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9997
+  hybrid         : train=1.0000, test=0.9997 [nn_abstention_fallback]
+  💾 Checkpoint saved (52/74)
+
+[53/74] Spot price from AMM reserve  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (53/74)
+
+[54/74] Black-Scholes Call Price  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9994, test=0.8005
+  hybrid         : train=0.9994, test=0.8005 [nn_abstention_fallback]
+  💾 Checkpoint saved (54/74)
+
+[55/74] Black-Scholes Put Price  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9996, test=0.6011
+  hybrid         : train=0.9996, test=0.6011 [nn_abstention_fallback]
+  💾 Checkpoint saved (55/74)
+
+[56/74] Component ES  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9993, test=0.2222
+  hybrid         : train=0.9993, test=0.2222 [nn_abstention_fallback]
+  💾 Checkpoint saved (56/74)
+
+[57/74] Gamma of option  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (57/74)
+
+[58/74] Vega of option  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9990, test=0.4899
+  hybrid         : train=0.9990, test=0.4899 [nn]
+  💾 Checkpoint saved (58/74)
+
+[59/74] Multi-Collateral LTV  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9981, test=0.9998
+  hybrid         : train=0.9981, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (59/74)
+
+[60/74] Correlated Portfolio VaR  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9884
+  hybrid         : train=1.0000, test=0.9884 [nn_abstention_fallback]
+  💾 Checkpoint saved (60/74)
+
+[61/74] Impermanent loss in constant product  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (61/74)
+
+[62/74] Constant product formula (multivariate)  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9910, test=0.9891
+  hybrid         : train=0.9910, test=0.9891 [nn_abstention_fallback]
+  💾 Checkpoint saved (62/74)
+
+[63/74] Convexity Adjustment  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (63/74)
+
+[64/74] Liquidation price for leveraged long  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9999
+  hybrid         : train=1.0000, test=0.9999 [nn_abstention_fallback]
+  💾 Checkpoint saved (64/74)
+
+[65/74] Liquidation price for leveraged short  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (65/74)
+
+[66/74] Maximum safe leverage  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9998
+  hybrid         : train=1.0000, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (66/74)
+
+[67/74] Required collateral  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (67/74)
+
+[68/74] Forward price for derivative  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9906
+  hybrid         : train=1.0000, test=0.9906 [nn_abstention_fallback]/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.273e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 6.043e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.904e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.386e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.287e-01, tolerance: 8.000e-03
+  model = cd_fast.enet_coordinate_descent(
+
+  💾 Checkpoint saved (68/74)
+
+[69/74] Portfolio Expected Shortfall for correlated  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (69/74)
+
+[70/74] Call option intrinsic  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9080, test=0.7004
+  hybrid         : train=0.9080, test=0.7004 [nn_abstention_fallback]
+  💾 Checkpoint saved (70/74)
+
+[71/74] Put-call parity  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (71/74)
+
+[72/74] Simple options moneyness  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (72/74)
+
+[73/74] Uniswap V3 virtual  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9750, test=0.8600
+  hybrid         : train=0.9750, test=0.8600 [nn_abstention_fallback]
+  💾 Checkpoint saved (73/74)
+
+[74/74] Theta of option  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (74/74)
+
+================================================================================
+STATISTICAL REPORT — HypatiaX DeFi Benchmark v3.0
+================================================================================
+Total cases run : 74
+  Standard      : 73  (used in aggregate, denominator = 73)
+  Intractable   : 1  (reported separately, excluded from aggregate)
+
+NOTE: All percentages use FIXED denominator (standard cases only).
+      NaN / failure counts as 0 toward the denominator.\n
+  Neural Network: median=1.0000, mean(clip-10)=0.9574, >0.9: 84.9%, >0.99: 78.1%  (catastrophic R²<-10.0: 0)
+  Hybrid: median=1.0000, mean(clip-10)=0.9598, >0.9: 86.3%, >0.99: 79.5%  (catastrophic R²<-10.0: 0)
+
+── Intractable cases (1) ─────────────────────────────────────
+  Impermanent loss breakeven fee rate         Neural Network=0.9976 | Hybrid=0.9976
+
+── By difficulty ─────────────────────────────────────────────────────────
+  easy   | neural_network: median=1.0000, >0.99: 95.7%  (n=23)
+  easy   | hybrid        : median=1.0000, >0.99: 100.0%  (n=23)
+  medium | neural_network: median=1.0000, >0.99: 75.9%  (n=29)
+  medium | hybrid        : median=1.0000, >0.99: 75.9%  (n=29)
+  hard   | neural_network: median=0.9998, >0.99: 61.9%  (n=21)
+  hard   | hybrid        : median=0.9998, >0.99: 61.9%  (n=21)
+
+── Timing summary (per-case wall time) ──────────────────────────────────
+  Neural Network: total=31.945s, mean=0.432s, median=0.549s (n=74)
+  Hybrid        : total=141.335s, mean=1.910s, median=1.428s (n=74)
+  Hybrid end-to-end components: NN=31.945s, LLM/routing/evaluation=109.389s
+  Hybrid provider request: total=95.171s, mean=1.286s, median=0.757s (n=74)
+  Hybrid LLM token usage: input=12193 (n=74), output=5773 (n=74)
+
+================================================================================
+
+✅ Final results saved → /home/runner/work/_temp/exp1b_pca_seed_workers/seed777/hypatiax_defi_benchmark_pca_results_seed777.json
+📋 PCA split disclosure written → /home/runner/work/_temp/exp1b_pca_seed_workers/seed777/split_protocol_disclosure.json
+🗑️  Checkpoint removed (run complete)
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 6.432e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 5.540e-03, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py:986: RuntimeWarning: invalid value encountered in log
+  probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py:986: RuntimeWarning: invalid value encountered in log
+  probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py:986: RuntimeWarning: invalid value encountered in log
+  probe = Ridge(alpha=1.0).fit(np.log(X_fit), np.log(y_fit))
+🎲 SEED=2024  (output tag '_seed2024')
+✅ Loaded experiment_protocol_defi.py
+📁 Output dir overridden via --output-dir: /home/runner/work/_temp/exp1b_pca_seed_workers/seed2024
+
+  DEFI_SEEDS='2024': will run seeds [2024]
+================================================================================
+HypatiaX DeFi Benchmark — v3c-aligned PCA 40/60
+================================================================================
+Cases: 74 | Fresh run
+Seed      : 2024  (NN seed 4006)
+Checkpoint: /home/runner/work/_temp/exp1b_pca_seed_workers/seed2024/hypatiax_defi_benchmark_pca_checkpoint_seed2024.json
+Output    : /home/runner/work/_temp/exp1b_pca_seed_workers/seed2024/hypatiax_defi_benchmark_pca_results_seed2024.json
+================================================================================
+
+[01/74] Value at Risk at 95%  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (1/74)
+
+[02/74] Value at Risk at 99%  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (2/74)
+
+[03/74] Partial liquidation amount  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (3/74)
+
+[04/74] Constant product formula  (EASY)
+  Split → train=80, test=120
+  neural_network : train=0.9979, test=0.9966
+  hybrid         : train=0.9979, test=0.9966 [nn_abstention_fallback]
+  💾 Checkpoint saved (4/74)
+
+[05/74] Simple Staking APY  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (5/74)
+
+[06/74] Loan-to-Value  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (6/74)
+
+[07/74] Spot price from AMM  (EASY)
+  Split → train=80, test=120
+  neural_network : train=0.9968, test=0.9969
+  hybrid         : train=0.9968, test=0.9969 [nn_abstention_fallback]
+  💾 Checkpoint saved (7/74)
+
+[08/74] LP share percentage  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (8/74)
+
+[09/74] Long position unrealized PnL  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (9/74)
+
+[10/74] Short position unrealized PnL  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (10/74)
+
+[11/74] Funding rate cost  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (11/74)
+
+[12/74] Validator commission adjusted  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (12/74)
+
+[13/74] Slashing penalty  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (13/74)
+
+[14/74] Protocol reserve accumulation  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (14/74)
+
+[15/74] Leveraged position notional  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (15/74)
+
+[16/74] Cross-margin available balance  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (16/74)
+
+[17/74] Realized PnL for long  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (17/74)
+
+[18/74] LP fee earnings  (EASY)
+  Split → train=80, test=120
+  neural_network : train=0.9997, test=0.8892
+  hybrid         : train=1.0000, test=1.0000 [ensemble]
+  💾 Checkpoint saved (18/74)
+
+[19/74] Multi-day Value at Risk  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9997
+  hybrid         : train=1.0000, test=0.9997 [nn_abstention_fallback]
+  💾 Checkpoint saved (19/74)
+
+[20/74] ES scaling for multi-day  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9999
+  hybrid         : train=1.0000, test=0.9999 [nn_abstention_fallback]
+  💾 Checkpoint saved (20/74)
+
+[21/74] Annualised Portfolio tracking error  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (21/74)
+
+[22/74] Incremental VaR  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (22/74)
+
+[23/74] Reserve ratio  (EASY)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (23/74)
+
+[24/74] Impermanent loss breakeven fee rate  (EASY — INTRACTABLE)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9976
+  hybrid         : train=1.0000, test=0.9976 [nn_abstention_fallback]
+  💾 Checkpoint saved (24/74)
+
+[25/74] Liquidation Price Long  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9983
+  hybrid         : train=1.0000, test=0.9983 [nn_abstention_fallback]
+  💾 Checkpoint saved (25/74)
+
+[26/74] Liquidation Price Short  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9983
+  hybrid         : train=1.0000, test=0.9983 [nn_abstention_fallback]
+  💾 Checkpoint saved (26/74)
+
+[27/74] Constant Product Price Impact  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9998, test=0.9769
+  hybrid         : train=1.0000, test=0.9999 [ensemble]
+  💾 Checkpoint saved (27/74)
+
+[28/74] Effective Leverage  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (28/74)
+
+[29/74] Borrowing Interest  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=   nan, test=   nan
+    NN failure: ValueError: Input X contains NaN.
+Ridge does not accept missing values encoded as NaN natively. For supervised learning, you might want to consider sklearn.ensemble.HistGradientBoostingClassifier and Regressor which accept missing values encoded as NaNs natively. Alternatively, it is possible to preprocess the data, for instance by using an imputer transformer in a pipeline or drop samples with missing values. See https://scikit-learn.org/stable/modules/impute.html You can find a list of all estimators that handle NaN values at the following page: https://scikit-learn.org/stable/modules/impute.html#estimators-that-handle-nan-values
+  hybrid         : train=   nan, test=   nan [nn_unavailable]
+  💾 Checkpoint saved (29/74)
+
+[30/74] Compounding Staking Returns  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9993
+  hybrid         : train=1.0000, test=0.9993 [nn_abstention_fallback]
+  💾 Checkpoint saved (30/74)
+
+[31/74] Portfolio Sharpe Ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 2.082e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.425e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.887e+00, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.081e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.452e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.022e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 4.523e+00, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.277e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.083e+01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.356e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.407e+00, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 9.797e+00, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.340e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.203e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 2.047e+00, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.369e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.241e+01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.342e+00, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 4.388e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.659e-01, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 5.373e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.304e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.512e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.056e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.035e-02, tolerance: 5.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 4.745e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.290e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 6.092e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+
+  💾 Checkpoint saved (31/74)
+
+[32/74] APY calculation  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9991
+  hybrid         : train=1.0000, test=0.9991 [nn_abstention_fallback]
+  💾 Checkpoint saved (32/74)
+
+[33/74] Capital efficiency  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (33/74)
+
+[34/74] AMM output amount  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9998
+  hybrid         : train=1.0000, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (34/74)
+
+[35/74] Price slippage percentage  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9999, test=0.9661
+  hybrid         : train=0.9999, test=0.9661 [nn]
+  💾 Checkpoint saved (35/74)
+
+[36/74] Information ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (36/74)
+
+[37/74] Utilization rate of DeFi  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (37/74)
+
+[38/74] Borrow APY from utilization  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (38/74)
+
+[39/74] Supply APY from borrow  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (39/74)
+
+[40/74] Health factor  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (40/74)
+
+[41/74] Impermanent loss percentage  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (41/74)
+
+[42/74] Options Delta  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (42/74)
+
+[43/74] Collateral ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (43/74)
+
+[44/74] Funding rate cost (extended)  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (44/74)
+
+[45/74] Staking reward for fixed lock-up  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9965, test=0.8430
+  hybrid         : train=0.9965, test=0.8430 [nn_abstention_fallback]
+  💾 Checkpoint saved (45/74)
+
+[46/74] Expected Shortfall at 95%  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (46/74)
+
+[47/74] Expected Shortfall at 99%  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (47/74)
+
+[48/74] Optimal LP Position (Kelly)  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.0000, test=   nan
+    NN failure: undefined_test_r2_constant_target
+  hybrid         : train=0.0000, test=   nan [nn_abstention_fallback]
+  💾 Checkpoint saved (48/74)
+
+[49/74] Concentrated liquidity position width  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=0.9970, test=0.7199
+  hybrid         : train=0.9970, test=0.7199 [nn_abstention_fallback]
+  💾 Checkpoint saved (49/74)
+
+[50/74] Portfolio VaR for two correlated  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9884
+  hybrid         : train=1.0000, test=0.9884 [nn_abstention_fallback]
+  💾 Checkpoint saved (50/74)
+
+[51/74] Position margin ratio  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (51/74)
+
+[52/74] Concentrated liquidity position width (v2)  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9997
+  hybrid         : train=1.0000, test=0.9997 [nn_abstention_fallback]
+  💾 Checkpoint saved (52/74)
+
+[53/74] Spot price from AMM reserve  (MEDIUM)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (53/74)
+
+[54/74] Black-Scholes Call Price  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9994, test=0.8005
+  hybrid         : train=0.9994, test=0.8005 [nn_abstention_fallback]
+  💾 Checkpoint saved (54/74)
+
+[55/74] Black-Scholes Put Price  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9996, test=0.6011
+  hybrid         : train=0.9996, test=0.6011 [nn_abstention_fallback]
+  💾 Checkpoint saved (55/74)
+
+[56/74] Component ES  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9993, test=0.2222
+  hybrid         : train=0.9993, test=0.2222 [nn_abstention_fallback]
+  💾 Checkpoint saved (56/74)
+
+[57/74] Gamma of option  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (57/74)
+
+[58/74] Vega of option  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9991, test=0.6011
+  hybrid         : train=0.9991, test=0.6011 [nn]
+  💾 Checkpoint saved (58/74)
+
+[59/74] Multi-Collateral LTV  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9981, test=0.9998
+  hybrid         : train=0.9981, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (59/74)
+
+[60/74] Correlated Portfolio VaR  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9884
+  hybrid         : train=1.0000, test=0.9884 [nn_abstention_fallback]
+  💾 Checkpoint saved (60/74)
+
+[61/74] Impermanent loss in constant product  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (61/74)
+
+[62/74] Constant product formula (multivariate)  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9910, test=0.9891
+  hybrid         : train=0.9910, test=0.9891 [nn_abstention_fallback]
+  💾 Checkpoint saved (62/74)
+
+[63/74] Convexity Adjustment  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (63/74)
+
+[64/74] Liquidation price for leveraged long  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9999
+  hybrid         : train=1.0000, test=0.9999 [nn_abstention_fallback]
+  💾 Checkpoint saved (64/74)
+
+[65/74] Liquidation price for leveraged short  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (65/74)
+
+[66/74] Maximum safe leverage  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9998
+  hybrid         : train=1.0000, test=0.9998 [nn_abstention_fallback]
+  💾 Checkpoint saved (66/74)
+
+[67/74] Required collateral  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (67/74)
+
+[68/74] Forward price for derivative  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=0.9906
+  hybrid         : train=1.0000, test=0.9906 [nn_abstention_fallback]/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.273e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 6.043e-02, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 1.904e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.386e-01, tolerance: 6.400e-03
+  model = cd_fast.enet_coordinate_descent(
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/linear_model/_coordinate_descent.py:695: ConvergenceWarning: Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 3.287e-01, tolerance: 8.000e-03
+  model = cd_fast.enet_coordinate_descent(
+
+  💾 Checkpoint saved (68/74)
+
+[69/74] Portfolio Expected Shortfall for correlated  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (69/74)
+
+[70/74] Call option intrinsic  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9080, test=0.7004
+  hybrid         : train=0.9080, test=0.7004 [nn_abstention_fallback]
+  💾 Checkpoint saved (70/74)
+
+[71/74] Put-call parity  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (71/74)
+
+[72/74] Simple options moneyness  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (72/74)
+
+[73/74] Uniswap V3 virtual  (HARD)
+  Split → train=80, test=120
+  neural_network : train=0.9750, test=0.8600
+  hybrid         : train=0.9750, test=0.8600 [nn_abstention_fallback]
+  💾 Checkpoint saved (73/74)
+
+[74/74] Theta of option  (HARD)
+  Split → train=80, test=120
+  neural_network : train=1.0000, test=1.0000
+  hybrid         : train=1.0000, test=1.0000 [nn_abstention_fallback]
+  💾 Checkpoint saved (74/74)
+
+================================================================================
+STATISTICAL REPORT — HypatiaX DeFi Benchmark v3.0
+================================================================================
+Total cases run : 74
+  Standard      : 73  (used in aggregate, denominator = 73)
+  Intractable   : 1  (reported separately, excluded from aggregate)
+
+NOTE: All percentages use FIXED denominator (standard cases only).
+      NaN / failure counts as 0 toward the denominator.\n
+  Neural Network: median=1.0000, mean(clip-10)=0.9595, >0.9: 84.9%, >0.99: 78.1%  (catastrophic R²<-10.0: 0)
+  Hybrid: median=1.0000, mean(clip-10)=0.9614, >0.9: 86.3%, >0.99: 80.8%  (catastrophic R²<-10.0: 0)
+
+── Intractable cases (1) ─────────────────────────────────────
+  Impermanent loss breakeven fee rate         Neural Network=0.9976 | Hybrid=0.9976
+
+── By difficulty ─────────────────────────────────────────────────────────
+  easy   | neural_network: median=1.0000, >0.99: 95.7%  (n=23)
+  easy   | hybrid        : median=1.0000, >0.99: 100.0%  (n=23)
+  medium | neural_network: median=1.0000, >0.99: 75.9%  (n=29)
+  medium | hybrid        : median=1.0000, >0.99: 79.3%  (n=29)
+  hard   | neural_network: median=0.9998, >0.99: 61.9%  (n=21)
+  hard   | hybrid        : median=0.9998, >0.99: 61.9%  (n=21)
+
+── Timing summary (per-case wall time) ──────────────────────────────────
+  Neural Network: total=33.774s, mean=0.456s, median=0.552s (n=74)
+  Hybrid        : total=148.621s, mean=2.008s, median=1.458s (n=74)
+  Hybrid end-to-end components: NN=33.774s, LLM/routing/evaluation=114.847s
+  Hybrid provider request: total=100.361s, mean=1.356s, median=0.745s (n=74)
+  Hybrid LLM token usage: input=12193 (n=74), output=6027 (n=74)
+
+================================================================================
+
+✅ Final results saved → /home/runner/work/_temp/exp1b_pca_seed_workers/seed2024/hypatiax_defi_benchmark_pca_results_seed2024.json
+📋 PCA split disclosure written → /home/runner/work/_temp/exp1b_pca_seed_workers/seed2024/split_protocol_disclosure.json
+🗑️  Checkpoint removed (run complete)

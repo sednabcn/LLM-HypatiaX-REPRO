@@ -5,9 +5,9 @@
   "test_size": 0.6,
   "train_size": 0.4,
   "task_filter": "all_74_equations",
-  "n_pass": 33,
-  "n_total": 365,
-  "solve_rate": 0.09041095890410959,
+  "n_pass": 195,
+  "n_total": 360,
+  "solve_rate": 0.5416666666666666,
   "seeds_observed": [
     42,
     99,
@@ -21,29 +21,29 @@
   "validated_case_records": 370,
   "per_seed": {
     "42": {
-      "n_pass": 7,
-      "n_total": 73,
-      "solve_rate": 0.0958904109589041
+      "n_pass": 39,
+      "n_total": 72,
+      "solve_rate": 0.5416666666666666
     },
     "99": {
-      "n_pass": 6,
-      "n_total": 73,
-      "solve_rate": 0.0821917808219178
+      "n_pass": 39,
+      "n_total": 72,
+      "solve_rate": 0.5416666666666666
     },
     "123": {
-      "n_pass": 5,
-      "n_total": 73,
-      "solve_rate": 0.0684931506849315
+      "n_pass": 39,
+      "n_total": 72,
+      "solve_rate": 0.5416666666666666
     },
     "777": {
-      "n_pass": 6,
-      "n_total": 73,
-      "solve_rate": 0.0821917808219178
+      "n_pass": 39,
+      "n_total": 72,
+      "solve_rate": 0.5416666666666666
     },
     "2024": {
-      "n_pass": 9,
-      "n_total": 73,
-      "solve_rate": 0.1232876712328767
+      "n_pass": 39,
+      "n_total": 72,
+      "solve_rate": 0.5416666666666666
     }
   },
   "source_files": [
@@ -55,36 +55,71 @@
   ],
   "nn_undefined_metrics": [
     {
+      "equation_id": "Borrowing Interest",
+      "seed": 42,
+      "reason": "ValueError: Input X contains NaN.\nRidge does not accept missing values encoded as NaN natively. For supervised learning, you might want to consider sklearn.ensemble.HistGradientBoostingClassifier and Regressor which accept missing values encoded as NaNs natively. Alternatively, it is possible to preprocess the data, for instance by using an imputer transformer in a pipeline or drop samples with missing values. See https://scikit-learn.org/stable/modules/impute.html You can find a list of all estimators that handle NaN values at the following page: https://scikit-learn.org/stable/modules/impute.html#estimators-that-handle-nan-values"
+    },
+    {
       "equation_id": "Optimal LP Position (Kelly)",
       "seed": 42,
-      "reason": "undefined_train_or_test_metric"
+      "reason": "undefined_test_r2_constant_target"
+    },
+    {
+      "equation_id": "Borrowing Interest",
+      "seed": 99,
+      "reason": "ValueError: Input X contains NaN.\nRidge does not accept missing values encoded as NaN natively. For supervised learning, you might want to consider sklearn.ensemble.HistGradientBoostingClassifier and Regressor which accept missing values encoded as NaNs natively. Alternatively, it is possible to preprocess the data, for instance by using an imputer transformer in a pipeline or drop samples with missing values. See https://scikit-learn.org/stable/modules/impute.html You can find a list of all estimators that handle NaN values at the following page: https://scikit-learn.org/stable/modules/impute.html#estimators-that-handle-nan-values"
     },
     {
       "equation_id": "Optimal LP Position (Kelly)",
       "seed": 99,
-      "reason": "undefined_train_or_test_metric"
+      "reason": "undefined_test_r2_constant_target"
+    },
+    {
+      "equation_id": "Borrowing Interest",
+      "seed": 123,
+      "reason": "ValueError: Input X contains NaN.\nRidge does not accept missing values encoded as NaN natively. For supervised learning, you might want to consider sklearn.ensemble.HistGradientBoostingClassifier and Regressor which accept missing values encoded as NaNs natively. Alternatively, it is possible to preprocess the data, for instance by using an imputer transformer in a pipeline or drop samples with missing values. See https://scikit-learn.org/stable/modules/impute.html You can find a list of all estimators that handle NaN values at the following page: https://scikit-learn.org/stable/modules/impute.html#estimators-that-handle-nan-values"
     },
     {
       "equation_id": "Optimal LP Position (Kelly)",
       "seed": 123,
-      "reason": "undefined_train_or_test_metric"
+      "reason": "undefined_test_r2_constant_target"
+    },
+    {
+      "equation_id": "Borrowing Interest",
+      "seed": 777,
+      "reason": "ValueError: Input X contains NaN.\nRidge does not accept missing values encoded as NaN natively. For supervised learning, you might want to consider sklearn.ensemble.HistGradientBoostingClassifier and Regressor which accept missing values encoded as NaNs natively. Alternatively, it is possible to preprocess the data, for instance by using an imputer transformer in a pipeline or drop samples with missing values. See https://scikit-learn.org/stable/modules/impute.html You can find a list of all estimators that handle NaN values at the following page: https://scikit-learn.org/stable/modules/impute.html#estimators-that-handle-nan-values"
     },
     {
       "equation_id": "Optimal LP Position (Kelly)",
       "seed": 777,
-      "reason": "undefined_train_or_test_metric"
+      "reason": "undefined_test_r2_constant_target"
+    },
+    {
+      "equation_id": "Borrowing Interest",
+      "seed": 2024,
+      "reason": "ValueError: Input X contains NaN.\nRidge does not accept missing values encoded as NaN natively. For supervised learning, you might want to consider sklearn.ensemble.HistGradientBoostingClassifier and Regressor which accept missing values encoded as NaNs natively. Alternatively, it is possible to preprocess the data, for instance by using an imputer transformer in a pipeline or drop samples with missing values. See https://scikit-learn.org/stable/modules/impute.html You can find a list of all estimators that handle NaN values at the following page: https://scikit-learn.org/stable/modules/impute.html#estimators-that-handle-nan-values"
     },
     {
       "equation_id": "Optimal LP Position (Kelly)",
       "seed": 2024,
-      "reason": "undefined_train_or_test_metric"
+      "reason": "undefined_test_r2_constant_target"
     }
   ],
   "hybrid_undefined_metrics": [
     {
+      "equation_id": "Borrowing Interest",
+      "seed": 42,
+      "reason": "nonfinite_metric_or_prediction"
+    },
+    {
       "equation_id": "Optimal LP Position (Kelly)",
       "seed": 42,
       "reason": "constant_target"
+    },
+    {
+      "equation_id": "Borrowing Interest",
+      "seed": 99,
+      "reason": "nonfinite_metric_or_prediction"
     },
     {
       "equation_id": "Optimal LP Position (Kelly)",
@@ -92,14 +127,29 @@
       "reason": "constant_target"
     },
     {
+      "equation_id": "Borrowing Interest",
+      "seed": 123,
+      "reason": "nonfinite_metric_or_prediction"
+    },
+    {
       "equation_id": "Optimal LP Position (Kelly)",
       "seed": 123,
       "reason": "constant_target"
     },
     {
+      "equation_id": "Borrowing Interest",
+      "seed": 777,
+      "reason": "nonfinite_metric_or_prediction"
+    },
+    {
       "equation_id": "Optimal LP Position (Kelly)",
       "seed": 777,
       "reason": "constant_target"
+    },
+    {
+      "equation_id": "Borrowing Interest",
+      "seed": 2024,
+      "reason": "nonfinite_metric_or_prediction"
     },
     {
       "equation_id": "Optimal LP Position (Kelly)",
@@ -108,5 +158,5 @@
     }
   ],
   "nn_feature_mismatch_records": [],
-  "timestamp": "2026-11-29T04:27:30.599462+00:00"
+  "timestamp": "2026-12-05T10:42:28.342319+00:00"
 }
