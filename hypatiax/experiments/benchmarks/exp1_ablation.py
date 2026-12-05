@@ -1415,6 +1415,7 @@ def _checkpoint_protocol_signature() -> str:
             key: os.environ.get(key) for key in (
                 "HYPATIAX_DISABLE_HARDCODED", "HYPATIAX_DISABLE_PROMPT_HINTS",
                 "HYPATIAX_R2_SIGN_FLIP", "HYPATIAX_ALLOW_LEGACY",
+                "HYPATIAX_HOLDOUT", "HYPATIAX_STRICT",
                 "N_CORE15_TASKS", "ONE_EQUATION",
             )
         },
@@ -2172,6 +2173,8 @@ def make_latex_table(all_results: dict) -> str:
                 ("time", "total_time_s"),
             ]:
                 if metric != "time" and not valid:
+                    continue
+                if metric == "time" and d.get("excluded_from_timing", False):
                     continue
                 v = d.get(key)
                 if v is not None and np.isfinite(float(v)):
