@@ -2191,7 +2191,7 @@ def _pca_directed_split_40_60(
         random_state=SEED if random_state is None else random_state,
         feature_names=feature_names, return_metadata=return_metadata,
         validation_split_realized_method="outer_pca_pc1_projection",
-        include_validation_axis=true, enforce_fraction=false,
+        include_validation_axis=True, enforce_fraction=False,
     )
 
 
