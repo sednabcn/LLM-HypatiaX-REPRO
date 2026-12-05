@@ -671,8 +671,12 @@ def _full_math_namespace() -> dict:
 
 
 def _safe_rmse(y_true, y_pred):
-    if not np.all(np.isfinite(y_pred)) or len(y_true) == 0:
-        return None  # audit-M3: was float('inf')
+    y_true = np.asarray(y_true, dtype=float).reshape(-1)
+    y_pred = np.asarray(y_pred, dtype=float).reshape(-1)
+    if (y_true.shape != y_pred.shape or y_true.size == 0
+            or not np.all(np.isfinite(y_true))
+            or not np.all(np.isfinite(y_pred))):
+        return None
     return float(np.sqrt(np.mean((y_true - y_pred) ** 2)))
 
 def _safe_mae(y_true, y_pred):
@@ -862,6 +866,26 @@ def run_condition(eq, condition, seed=42, niterations=None,
         }
         if any(len(arrays) != 2 for arrays in extrap_sets.values()):
             raise ValueError("each extrapolation regime must contain exactly X and y arrays")
+
+        def _validate_xy(label, X_value, y_value, expected_columns):
+            X_value = np.asarray(X_value, dtype=float)
+            y_value = np.asarray(y_value, dtype=float).reshape(-1)
+            if (X_value.ndim != 2 or X_value.shape[1] != expected_columns
+                    or X_value.shape[0] != y_value.shape[0] or X_value.shape[0] == 0
+                    or not np.all(np.isfinite(X_value))
+                    or not np.all(np.isfinite(y_value))):
+                raise ValueError(
+                    f"dataset_override {label} has invalid shapes or non-finite values: "
+                    f"X={X_value.shape}, y={y_value.shape}"
+                )
+            return X_value, y_value
+
+        X_train, y_train = _validate_xy("train", X_train, y_train, len(eq["vars"]))
+        X_test, y_test = _validate_xy("test", X_test, y_test, len(eq["vars"]))
+        for _regime, (_X, _y) in extrap_sets.items():
+            extrap_sets[_regime] = _validate_xy(
+                f"extrapolation.{_regime}", _X, _y, len(eq["vars"])
+            )
 
     # ── Variable sanitisation ─────────────────────────────────────────────────
     sanitizer = VariableNameSanitizer()
@@ -2430,7 +2454,14 @@ if __name__ == "__main__":
     if args.fast:
         NITERATIONS       = 300
         PYSR_TIMEOUT_SECS = 90
-        print("⚡ --fast preset: iterations=300, timeout=90s")
+        TIMEOUT_SECS      = 90
+        HYPATIA_WALL_CLOCK = _HYPATIA_MAX_RETRIES * PYSR_TIMEOUT_SECS + _POST_PROC_BUDGET
+        PYSR_ONLY_WALL_CLOCK = PYSR_TIMEOUT_SECS + _POST_PROC_BUDGET
+        EQUATION_WALL_CLOCK_TIMEOUT = HYPATIA_WALL_CLOCK
+        print(
+            "⚡ --fast preset: iterations=300, PySR timeout=90s, "
+            f"wall clocks hypatia={HYPATIA_WALL_CLOCK}s / pysr_only={PYSR_ONLY_WALL_CLOCK}s"
+        )
 
     if args.check:
         sys.exit(0 if check_readiness() else 2)
