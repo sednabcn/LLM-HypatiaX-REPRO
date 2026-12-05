@@ -908,9 +908,11 @@ def run_condition(eq, condition, seed=42, niterations=None,
             )
         _api_key  = os.environ.get("ANTHROPIC_API_KEY", "")
         _use_llm  = _api_key.startswith("sk-") and condition != "hypatia_nollm"
-        if condition == "hypatia" and not _use_llm and os.environ.get("HYPATIAX_STRICT", "1") == "1":
-            raise RuntimeError("hypatia condition needs a valid ANTHROPIC_API_KEY in strict mode: "
-                               "otherwise the LLM is silently disabled and the row is mislabelled")
+        if condition == "hypatia" and not _use_llm:
+            raise RuntimeError(
+                "hypatia is the LLM-enabled arm and requires a valid ANTHROPIC_API_KEY; "
+                "use the explicit hypatia_nollm arm for a no-LLM diagnostic run"
+            )
         _dom_slug = eq["domain"].lower().replace(" ", "_")
 
         hybrid = HybridDiscoverySystem(
@@ -2114,16 +2116,14 @@ def make_latex_table(all_results: dict) -> str:
         res = all_results.get(str(eq_idx), {})
         p   = res.get("pysr_only", {}) or {}
         h   = res.get("hypatia",   {}) or {}
-        if p.get("success") is not True:
-            p = {}
-        if h.get("success") is not True:
-            h = {}
+        p_metrics = p if p.get("success") is True else {}
+        h_metrics = h if h.get("success") is True else {}
 
         p_excl  = p.get("excluded_from_timing", False)
         h_excl  = h.get("excluded_from_timing", False)
         dag     = r"$^{\dag}$" if (p_excl or h_excl) else ""
 
-        p_tr = p.get("train_r2"); h_tr = h.get("train_r2")
+        p_tr = p_metrics.get("train_r2"); h_tr = h_metrics.get("train_r2")
         regressed = (
             p_tr is not None and h_tr is not None
             and np.isfinite(float(p_tr)) and np.isfinite(float(h_tr))
@@ -2133,20 +2133,23 @@ def make_latex_table(all_results: dict) -> str:
 
         lines.append(
             f"{eq['name']}{dag}{ddag} & {eq['domain']} & "
-            f"{_fmt(p.get('train_r2'))} & {_fmt(h.get('train_r2'))} & "
-            f"{_fmt(p.get('extrap_r2_near'))} & {_fmt(h.get('extrap_r2_near'))} & "
-            f"{_fmt(p.get('extrap_r2_medium'))} & {_fmt(h.get('extrap_r2_medium'))} & "
-            f"{_fmt(p.get('extrap_r2_far'))} & {_fmt(h.get('extrap_r2_far'))} & "
+            f"{_fmt(p_metrics.get('train_r2'))} & {_fmt(h_metrics.get('train_r2'))} & "
+            f"{_fmt(p_metrics.get('extrap_r2_near'))} & {_fmt(h_metrics.get('extrap_r2_near'))} & "
+            f"{_fmt(p_metrics.get('extrap_r2_medium'))} & {_fmt(h_metrics.get('extrap_r2_medium'))} & "
+            f"{_fmt(p_metrics.get('extrap_r2_far'))} & {_fmt(h_metrics.get('extrap_r2_far'))} & "
             f"{_fmt(p.get('total_time_s'), 0)} & {_fmt(h.get('total_time_s'), 0)} \\\\"
         )
-        for ck, d in (("pysr_only", p), ("hypatia", h)):
+        for ck, d, valid in (("pysr_only", p, bool(p_metrics)),
+                             ("hypatia", h, bool(h_metrics))):
             for metric, key in [
                 ("train", "train_r2"), ("near", "extrap_r2_near"),
                 ("medium", "extrap_r2_medium"), ("far", "extrap_r2_far"),
                 ("time", "total_time_s"),
             ]:
+                if metric != "time" and not valid:
+                    continue
                 v = d.get(key)
-                if v is not None:
+                if v is not None and np.isfinite(float(v)):
                     acc[ck][metric].append(float(v))
 
     def _smean(lst, d=4):
@@ -2470,8 +2473,8 @@ def check_readiness() -> bool:
 
     pv_path = OUTPUT_DIR / f"portfolio_variance_seed_sweep{_seed_suffix}.json"
     c5_ok = pv_path.exists()
-    print("  ℹ️  C5 Portfolio seed sweep: " 
-          + ("optional diagnostic JSON present" if c4_ok else
+    print("  ℹ️  C5 Portfolio seed sweep: "
+          + ("optional diagnostic JSON present" if c5_ok else
              "optional diagnostic not run; --seed-sweep performs 15 additional model fits"))
 
     print("\n" + "=" * 70)
@@ -2563,6 +2566,12 @@ if __name__ == "__main__":
         print(
             "⚡ --fast preset: iterations=300, PySR timeout=90s, "
             f"wall clocks hypatia={HYPATIA_WALL_CLOCK}s / pysr_only={PYSR_ONLY_WALL_CLOCK}s"
+        )
+
+    if args.skip_llm:
+        parser.error(
+            "--skip-llm is not a supported way to relabel the primary hypatia arm. "
+            "Use HYPATIAX_NOLLM_ARM=1 to add the separately named hypatia_nollm diagnostic arm."
         )
 
     if args.check:
