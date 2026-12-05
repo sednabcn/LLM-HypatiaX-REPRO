@@ -78,23 +78,42 @@ def test_pca_outer_split_remains_pc1_40_60_and_is_not_v3c_random_80_20():
     names = _function_names(tree)
     assert "_pca_directed_split_40_60" in names
     assert "_random_split_80_20" not in names
-    assert "from hypatiax.tools.utils.pca_split_utils import pca_directed_split" in source
+    assert "pca_outer_split as _shared_pca_outer_split" in source
 
+    # The entrypoint fixes the experiment condition at a 60% PCA-PC1 holdout.
+    # The shared adapter owns the single call to the low-level PCA splitter.
     helper = next(
         node for node in tree.body
         if isinstance(node, ast.FunctionDef)
         and node.name == "_pca_directed_split_40_60"
     )
-    calls = [
+    adapter_calls = [
         node for node in ast.walk(helper)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "_shared_pca_outer_split"
+    ]
+    assert len(adapter_calls) == 1
+    adapter_keywords = {kw.arg: kw.value for kw in adapter_calls[0].keywords}
+    assert ast.literal_eval(adapter_keywords["test_fraction"]) == 0.6
+
+    shared_path = RUNNER.parent / "defi_benchmark_shared.py"
+    shared_source = shared_path.read_text(encoding="utf-8")
+    shared_tree = ast.parse(shared_source, filename=str(shared_path))
+    shared_helper = next(
+        node for node in shared_tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "pca_outer_split"
+    )
+    splitter_calls = [
+        node for node in ast.walk(shared_helper)
         if isinstance(node, ast.Call)
         and isinstance(node.func, ast.Name)
         and node.func.id == "pca_directed_split"
     ]
-    assert len(calls) == 1
-    keywords = {kw.arg: kw.value for kw in calls[0].keywords}
-    assert ast.literal_eval(keywords["test_size"]) == 0.6
-    assert ast.literal_eval(keywords["return_metadata"]) is True
+    assert len(splitter_calls) == 1
+    splitter_keywords = {kw.arg: kw.value for kw in splitter_calls[0].keywords}
+    assert ast.unparse(splitter_keywords["test_size"]) == "float(test_fraction)"
+    assert ast.literal_eval(splitter_keywords["return_metadata"]) is True
     assert "split_is_transductive" in source
     assert "validation_split_var_idx" in source
     assert "validation_split_type" in source
