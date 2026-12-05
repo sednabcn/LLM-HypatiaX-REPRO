@@ -60,6 +60,7 @@ def test_pca_split_contract_preserves_fraction_and_metadata(
     assert len(X_train) == expected_train
     assert len(X_test) == expected_test
     assert metadata["test_fraction"] == fraction
+    assert metadata["split_protocol"] == ("pca_40_60_pc1" if fraction == 0.6 else "pca_80_20_pc1")
     assert metadata["validation_split_realized_method"] == realized_method
     assert metadata["split_is_transductive"] is True
     assert len(y_train) == expected_train
