@@ -2470,6 +2470,7 @@ def check_readiness() -> bool:
     # Successful model fits must carry finite scores on the untouched in-domain test split.
     c4_ok = False
     c4_detail = f"missing {RESULTS_PATH}"
+    _successful_fits, _invalid_holdouts, _invalid_science = [], [], []
     if RESULTS_PATH.exists():
         try:
             with open(RESULTS_PATH, encoding="utf-8") as _rf:
