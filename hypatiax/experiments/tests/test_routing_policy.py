@@ -231,7 +231,7 @@ def test_manuscript_routing_figure_matches_implemented_policy():
     from pathlib import Path
 
     repo_root = Path(__file__).resolve().parents[3]
-    manuscript = (repo_root / "paper" / "jmlr_paper_main_cleaned.tex").read_text()
+    manuscript = (repo_root / "paper" / "tex" / "jmlr_paper_main_submission.tex").read_text()
     routing_source = (repo_root / "hypatiax" / "core" / "routing.py").read_text()
 
     start = manuscript.index(r"\subsection{Component 3:")
