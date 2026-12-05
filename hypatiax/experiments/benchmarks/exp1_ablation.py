@@ -1400,6 +1400,7 @@ def _checkpoint_protocol_signature() -> str:
             key: os.environ.get(key) for key in (
                 "HYPATIAX_DISABLE_HARDCODED", "HYPATIAX_DISABLE_PROMPT_HINTS",
                 "HYPATIAX_R2_SIGN_FLIP", "HYPATIAX_ALLOW_LEGACY",
+                "N_CORE15_TASKS", "ONE_EQUATION",
             )
         },
     }
@@ -1511,13 +1512,10 @@ def run_experiment():
             return any(fs in haystack for fs in _fallback_slugs)
 
         _CORE_15_RUN = [eq for eq in _CORE_15_RUN if _eq_matches_slugs(eq)]
-        if not _CORE_15_RUN:
-            raise ValueError(
-                f"Shard filter {_shard_slugs!r} matched no Core-15 equations; refusing an empty run"
-            )
         print(f"🔀 Shard filter (slug mode, slugs={_shard_slugs!r}): "
               f"{len(_CORE_15_RUN)}/{len(CORE_15)} equations selected"
-              f" → {[eq['name'] for eq in _CORE_15_RUN]}")
+              + (f" → {[eq['name'] for eq in _CORE_15_RUN]}"
+                 if _CORE_15_RUN else " (valid idle shard: no Core-15 equations assigned)"))
 
     elif _n_shards > 1:
         # Index-based round-robin: shard i runs equations i, i+n, i+2n, …
@@ -1658,8 +1656,10 @@ def print_summary(all_results: dict) -> None:
             f"{_f(pf)} {_f(hf)}  "
             f"{pt:>8.1f} {ht:>8.1f}"
         )
-        if pf is not None and hf is not None:
-            P_far_all.append(pf); H_far_all.append(hf)
+        if (p.get("success") is True and h.get("success") is True
+                and pf is not None and hf is not None
+                and np.isfinite(float(pf)) and np.isfinite(float(hf))):
+            P_far_all.append(float(pf)); H_far_all.append(float(hf))
         if pt and ht and not p.get("excluded_from_timing") and not h.get("excluded_from_timing"):
             speedups.append(pt / ht)
 
@@ -2114,6 +2114,10 @@ def make_latex_table(all_results: dict) -> str:
         res = all_results.get(str(eq_idx), {})
         p   = res.get("pysr_only", {}) or {}
         h   = res.get("hypatia",   {}) or {}
+        if p.get("success") is not True:
+            p = {}
+        if h.get("success") is not True:
+            h = {}
 
         p_excl  = p.get("excluded_from_timing", False)
         h_excl  = h.get("excluded_from_timing", False)
@@ -2193,8 +2197,8 @@ def run_instability_stats(all_results: dict) -> None:
                 return v is not None and bool(np.isfinite(float(v)))
             except (TypeError, ValueError):
                 return False
-        r_near = h.get("extrap_r2_near")
-        r_far  = h.get("extrap_r2_far")
+        r_near = h.get("extrap_r2_near") if h.get("success") is True else None
+        r_far  = h.get("extrap_r2_far") if h.get("success") is True else None
         r_near = float(r_near) if _fin(r_near) else None
         r_far  = float(r_far)  if _fin(r_far)  else None
         ii     = abs(r_far - r_near) if (r_near is not None and r_far is not None) else None
@@ -2408,10 +2412,10 @@ def _instability_readiness_ok(csv_path: Path, *, shard_mode: bool = False) -> bo
 def check_readiness() -> bool:
     checks = []
 
-    c1_ok = SYMPY_AVAILABLE and all("formula_sympy" in e for e in CORE_15)
-    checks.append(("C1 True OOD eval (sympy)", c1_ok,
-                   "sympy + formula_sympy on all 15 eqs" if c1_ok
-                   else "pip install sympy  or  check FORMULA_SYMPY dict"))
+    c1_ok = SYMPY_AVAILABLE and all(callable(e.get("fn")) for e in CORE_15)
+    checks.append(("C1 OOD predictor prerequisites", c1_ok,
+                   "SymPy available and canonical target functions callable" if c1_ok
+                   else "install sympy and verify each Core-15 equation has a callable fn"))
 
     shard_mode = int(os.environ.get("N_SHARDS", "1")) > 1
     c2_ok = _instability_readiness_ok(INSTAB_CSV, shard_mode=shard_mode)
@@ -2427,12 +2431,46 @@ def check_readiness() -> bool:
     flags_path = OUTPUT_DIR / "wall_clock_flags.json"
     c3_ok = flags_path.exists() and RESULTS_PATH.exists()
     checks.append(("C3 wall-clock dag tags", c3_ok,
-                   "flags JSON present" if c3_ok
+                   "flags JSON and results JSON present" if c3_ok
                    else "run §23 (wall-clock flag audit) after §16"))
 
+    # Successful model fits must carry finite scores on the untouched in-domain test split.
+    c4_ok = False
+    c4_detail = f"missing {RESULTS_PATH}"
+    if RESULTS_PATH.exists():
+        try:
+            with open(RESULTS_PATH, encoding="utf-8") as _rf:
+                _saved_results = json.load(_rf)
+            _successful_fits, _invalid_holdouts = [], []
+            for _eq_key, _entry in _saved_results.items():
+                if not isinstance(_entry, dict):
+                    continue
+                for _arm in CONDITIONS:
+                    _row = _entry.get(_arm)
+                    if isinstance(_row, dict) and _row.get("fit_status") == "success":
+                        _successful_fits.append((_eq_key, _arm))
+                        _valid_holdout = (
+                            _row.get("test_scope") == "untouched_outer_test"
+                            and _row.get("test_r2") is not None
+                            and _row.get("test_rmse") is not None
+                            and np.isfinite(float(_row["test_r2"]))
+                            and np.isfinite(float(_row["test_rmse"]))
+                        )
+                        if not _valid_holdout:
+                            _invalid_holdouts.append((_eq_key, _arm))
+            c4_ok = bool(_successful_fits) and not _invalid_holdouts
+            c4_detail = (
+                f"{len(_successful_fits)} successful fit(s) have finite untouched holdout metrics"
+                if c4_ok else
+                f"successful fits={len(_successful_fits)}; invalid holdouts={_invalid_holdouts}"
+            )
+        except Exception as _holdout_exc:
+            c4_detail = f"could not read/validate results: {_holdout_exc}"
+    checks.append(("C4 independent holdout coverage", c4_ok, c4_detail))
+
     pv_path = OUTPUT_DIR / f"portfolio_variance_seed_sweep{_seed_suffix}.json"
-    c4_ok = pv_path.exists()
-    print("  ℹ️  C4 Portfolio seed sweep: "
+    c5_ok = pv_path.exists()
+    print("  ℹ️  C5 Portfolio seed sweep: " 
           + ("optional diagnostic JSON present" if c4_ok else
              "optional diagnostic not run; --seed-sweep performs 15 additional model fits"))
 
