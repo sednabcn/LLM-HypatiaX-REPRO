@@ -63,6 +63,30 @@ jobs:
           pdfinfo ../build/paper/jmlr_paper_main_skeleton.pdf | tee ../build/paper/skeleton-pdfinfo.txt
           pdftotext ../build/paper/jmlr_paper_main_skeleton.pdf ../build/paper/skeleton-manuscript.txt
           test -s ../build/paper/skeleton-manuscript.txt
+      - name: Compile the populated routing supplement
+        working-directory: paper
+        env:
+          TEXINPUTS: ".:..:"
+          BIBINPUTS: ".:..:"
+        run: |
+          latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \\
+            -outdir=../build/paper supp_routing_improvements_skeleton.tex
+          test -s ../build/paper/supp_routing_improvements_skeleton.pdf
+          pdfinfo ../build/paper/supp_routing_improvements_skeleton.pdf | tee ../build/paper/routing-supplement-pdfinfo.txt
+          pdftotext ../build/paper/supp_routing_improvements_skeleton.pdf ../build/paper/routing-supplement.txt
+          test -s ../build/paper/routing-supplement.txt
+      - name: Compile the populated benchmark supplement
+        working-directory: paper
+        env:
+          TEXINPUTS: ".:..:"
+          BIBINPUTS: ".:..:"
+        run: |
+          latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \\
+            -outdir=../build/paper supp_benchmark_report_skeleton.tex
+          test -s ../build/paper/supp_benchmark_report_skeleton.pdf
+          pdfinfo ../build/paper/supp_benchmark_report_skeleton.pdf | tee ../build/paper/benchmark-supplement-pdfinfo.txt
+          pdftotext ../build/paper/supp_benchmark_report_skeleton.pdf ../build/paper/benchmark-supplement.txt
+          test -s ../build/paper/benchmark-supplement.txt
       - name: Upload compiled manuscript and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -77,5 +101,13 @@ jobs:
             build/paper/skeleton-pdfinfo.txt
             build/paper/skeleton-manuscript.txt
             build/paper/jmlr_paper_main_skeleton.log
+            build/paper/supp_routing_improvements_skeleton.pdf
+            build/paper/routing-supplement-pdfinfo.txt
+            build/paper/routing-supplement.txt
+            build/paper/supp_benchmark_report_skeleton.pdf
+            build/paper/benchmark-supplement-pdfinfo.txt
+            build/paper/benchmark-supplement.txt
+            build/paper/supp_routing_improvements_skeleton.log
+            build/paper/supp_benchmark_report_skeleton.log
           if-no-files-found: warn
           retention-days: 30
