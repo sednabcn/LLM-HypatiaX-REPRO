@@ -119,13 +119,34 @@ def finalize(args: argparse.Namespace) -> None:
                     "equation_id": equation_id, "seed": seed, "reason": hybrid_reason,
                 })
             scanned += 1
+        seed_undefined = sum(1 for item in hybrid_undefined_metrics if item["seed"] == seed)
+        if seed_valid + seed_undefined != len(rows):
+            raise SystemExit(
+                f"FAIL: seed {seed} accounting mismatch: "
+                f"{seed_valid} finite Hybrid R2 + {seed_undefined} undefined "
+                f"!= {len(rows)} case records"
+            )
         per_seed[str(seed)] = {
+            "n_case_records": len(rows),
+            "n_evaluable": seed_valid,
+            "n_undefined": seed_undefined,
             "n_pass": seed_pass,
             "n_total": seed_valid,
             "solve_rate": seed_pass / seed_valid if seed_valid else None,
         }
         total_pass += seed_pass
         total_valid += seed_valid
+
+    total_undefined = len(hybrid_undefined_metrics)
+    if total_valid + total_undefined != scanned:
+        raise SystemExit(
+            f"FAIL: Hybrid R2 accounting mismatch: {total_valid} finite + "
+            f"{total_undefined} undefined != {scanned} case records"
+        )
+    undefined_reason_counts: dict[str, int] = {}
+    for item in hybrid_undefined_metrics:
+        reason = item["reason"]
+        undefined_reason_counts[reason] = undefined_reason_counts.get(reason, 0) + 1
 
     summary = {
         "fixc3_step": "exp1b_pca",
@@ -134,9 +155,24 @@ def finalize(args: argparse.Namespace) -> None:
         "test_size": 0.6,
         "train_size": 0.4,
         "task_filter": "all_74_equations",
+        "n_case_records": scanned,
+        "n_evaluable": total_valid,
+        "n_undefined": total_undefined,
         "n_pass": total_pass,
         "n_total": total_valid,
         "solve_rate": total_pass / total_valid if total_valid else None,
+        "undefined_accounting": {
+            "metric": "hybrid.test_r2",
+            "case_records": scanned,
+            "finite_scores": total_valid,
+            "undefined_scores": total_undefined,
+            "reason_counts": undefined_reason_counts,
+            "records": hybrid_undefined_metrics,
+            "interpretation": (
+                "Undefined scores remain in the 370-case record count and are "
+                "excluded only from the finite-score solve-rate denominator."
+            ),
+        },
         "seeds_observed": list(SEEDS),
         "n_seeds_observed": len(SEEDS),
         "expected_cases_per_seed": EXPECTED_CASES,
