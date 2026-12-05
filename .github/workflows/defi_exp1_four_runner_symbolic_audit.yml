@@ -1,0 +1,47 @@
+name: DeFi Exp1 four-runner saved-results symbolic audit
+
+on:
+  pull_request:
+    paths:
+      - "scripts/analysis/audit_saved_defi_exp1_four_runners.py"
+      - "hypatiax/experiments/audit/**"
+      - "hypatiax/experiments/symbolic_equivalence.py"
+      - "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_4060/**"
+      - "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/**"
+      - "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020/**"
+      - "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/**"
+      - ".github/workflows/defi_exp1_four_runner_symbolic_audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  saved-results-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install offline audit dependencies
+        run: python -m pip install "numpy==2.3.5" "sympy==1.14.0"
+      - name: Run four-runner saved-results audit
+        run: |
+          set -euo pipefail
+          PYTHONPATH=. python scripts/analysis/audit_saved_defi_exp1_four_runners.py \
+            --output-json /tmp/defi-exp1-four-runner-audit.json \
+            --output-md /tmp/DEFI_EXP1_FOUR_RUNNER_SAVED_RESULTS_AUDIT_2026-12-05.md
+          cat /tmp/DEFI_EXP1_FOUR_RUNNER_SAVED_RESULTS_AUDIT_2026-12-05.md
+      - name: Upload case-level audit and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: defi-exp1-four-runner-saved-results-audit
+          path: |
+            /tmp/defi-exp1-four-runner-audit.json
+            /tmp/DEFI_EXP1_FOUR_RUNNER_SAVED_RESULTS_AUDIT_2026-12-05.md
+          if-no-files-found: error
+          retention-days: 30
