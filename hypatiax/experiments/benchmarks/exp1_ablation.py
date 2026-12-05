@@ -789,13 +789,21 @@ def load_checkpoint(path) -> dict:
 
 
 def save_checkpoint(path, results: dict) -> None:
-    tmp = str(path) + ".tmp"
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
     try:
-        with open(tmp, "w") as f:
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(results, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
         os.replace(tmp, path)
         dbg(f"Checkpoint saved: {path}")
     except OSError as e:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
         raise RuntimeError(f"Checkpoint save failed ({path}): {e}") from e
 
 # =============================================================================
@@ -1085,7 +1093,7 @@ def run_condition(eq, condition, seed=42, niterations=None,
 
         _primary_test_ok = all(
             value is not None and np.isfinite(float(value))
-            for value in (test_r2, test_rmse, test_mae)
+            for value in (train_r2, train_rmse, test_r2, test_rmse, test_mae)
         )
         if not _primary_test_ok and _test_eval_error is None:
             _test_eval_error = "non_finite_or_missing_primary_test_metric"
@@ -1187,13 +1195,18 @@ def run_condition(eq, condition, seed=42, niterations=None,
     # =========================================================================
     # Branch B: pysr_only — raw PySRRegressor (clean baseline, unchanged)
     # =========================================================================
-    model = make_pysr(
-        warm_start_expr = None,
-        seed            = eq_seed,
-        niterations     = _niter,
-        timeout_secs    = _timeout,
-        populations     = _pops,
-    )
+    try:
+        model = make_pysr(
+            warm_start_expr = None,
+            seed            = eq_seed,
+            niterations     = _niter,
+            timeout_secs    = _timeout,
+            populations     = _pops,
+        )
+    except Exception as _build_exc:
+        return _build_error_result(
+            "pysr_only", f"model construction failed: {type(_build_exc).__name__}: {_build_exc}", 0.0
+        )
     t_sr = time.time()
     try:
         with _Timeout(wall_clock_limit):
@@ -1595,7 +1608,7 @@ def run_experiment():
             result = run_condition(
                 eq, cond, seed=SEED,
                 niterations=NITERATIONS,
-                timeout_secs=PYSR_TIMEOUT_SECS,
+                timeout_secs=TIMEOUT_SECS,
                 populations=POPULATIONS,
             )
             entry[cond]          = result
@@ -1647,14 +1660,16 @@ def print_summary(all_results: dict) -> None:
         res = all_results.get(str(eq_idx), {})
         p   = res.get("pysr_only", {}) or {}
         h   = res.get("hypatia",   {}) or {}
-        pf  = p.get("extrap_r2_far")
-        hf  = h.get("extrap_r2_far")
+        p_metrics = p if p.get("success") is True else {}
+        h_metrics = h if h.get("success") is True else {}
+        pf  = p_metrics.get("extrap_r2_far")
+        hf  = h_metrics.get("extrap_r2_far")
         pt  = p.get("total_time_s", 0) or 0
         ht  = h.get("total_time_s", 0) or 0
         print(
             f"{eq['name']:25s}  "
-            f"{_f(p.get('extrap_r2_near'))} {_f(h.get('extrap_r2_near'))}  "
-            f"{_f(p.get('extrap_r2_medium'))} {_f(h.get('extrap_r2_medium'))}  "
+            f"{_f(p_metrics.get('extrap_r2_near'))} {_f(h_metrics.get('extrap_r2_near'))}  "
+            f"{_f(p_metrics.get('extrap_r2_medium'))} {_f(h_metrics.get('extrap_r2_medium'))}  "
             f"{_f(pf)} {_f(hf)}  "
             f"{pt:>8.1f} {ht:>8.1f}"
         )
@@ -1662,7 +1677,8 @@ def print_summary(all_results: dict) -> None:
                 and pf is not None and hf is not None
                 and np.isfinite(float(pf)) and np.isfinite(float(hf))):
             P_far_all.append(float(pf)); H_far_all.append(float(hf))
-        if pt and ht and not p.get("excluded_from_timing") and not h.get("excluded_from_timing"):
+        if (p.get("success") is True and h.get("success") is True
+                and pt and ht and not p.get("excluded_from_timing") and not h.get("excluded_from_timing")):
             speedups.append(pt / ht)
 
     if P_far_all:
@@ -2200,8 +2216,11 @@ def run_instability_stats(all_results: dict) -> None:
                 return v is not None and bool(np.isfinite(float(v)))
             except (TypeError, ValueError):
                 return False
-        r_near = h.get("extrap_r2_near") if h.get("success") is True else None
-        r_far  = h.get("extrap_r2_far") if h.get("success") is True else None
+        _scientifically_eligible = (
+            h.get("success") is True and h.get("scientific_status") == "pass"
+        )
+        r_near = h.get("extrap_r2_near") if _scientifically_eligible else None
+        r_far  = h.get("extrap_r2_far") if _scientifically_eligible else None
         r_near = float(r_near) if _fin(r_near) else None
         r_far  = float(r_far)  if _fin(r_far)  else None
         ii     = abs(r_far - r_near) if (r_near is not None and r_far is not None) else None
