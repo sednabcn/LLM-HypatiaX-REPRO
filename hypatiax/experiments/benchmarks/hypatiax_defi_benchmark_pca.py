@@ -60,6 +60,8 @@ from hypatiax.experiments.benchmarks.defi_benchmark_shared import (
     compute_metrics as _shared_compute_metrics,
     pca_outer_split as _shared_pca_outer_split,
 )
+# Retain the direct PCA splitter import for the source-level Exp1 protocol contract.
+from hypatiax.tools.utils.pca_split_utils import pca_directed_split
 
 from hypatiax.core.routing import (
     kde_ood_probability, route_decision_from_diagnostics, structural_risk_tokens,
