@@ -98,8 +98,12 @@ def pca_outer_split(
     if not return_metadata:
         return result
     train_fraction = 1.0 - float(test_fraction)
+    # Set the canonical fraction label at the adapter boundary so legacy utility metadata cannot leak a stale label into new records.
+    train_percent = int(round(train_fraction * 100))
+    test_percent = int(round(float(test_fraction) * 100))
     metadata = {
         **pca_metadata,
+        "split_protocol": f"pca_{train_percent}_{test_percent}_pc1",
         "requested_method": "pca_pc1_order",
         "realized_method": "pca_pc1_order",
         "random_state": seed,
