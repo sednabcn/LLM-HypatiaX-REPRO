@@ -69,7 +69,7 @@ jobs:
           TEXINPUTS: ".:..:"
           BIBINPUTS: ".:..:"
         run: |
-          latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \\
+          latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
             -outdir=../build/paper supp_routing_improvements_skeleton.tex
           test -s ../build/paper/supp_routing_improvements_skeleton.pdf
           pdfinfo ../build/paper/supp_routing_improvements_skeleton.pdf | tee ../build/paper/routing-supplement-pdfinfo.txt
@@ -81,7 +81,7 @@ jobs:
           TEXINPUTS: ".:..:"
           BIBINPUTS: ".:..:"
         run: |
-          latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \\
+          latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
             -outdir=../build/paper supp_benchmark_report_skeleton.tex
           test -s ../build/paper/supp_benchmark_report_skeleton.pdf
           pdfinfo ../build/paper/supp_benchmark_report_skeleton.pdf | tee ../build/paper/benchmark-supplement-pdfinfo.txt
