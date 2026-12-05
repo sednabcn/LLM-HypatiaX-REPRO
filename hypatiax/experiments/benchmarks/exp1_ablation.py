@@ -1366,8 +1366,51 @@ print("✅ run_condition ready — hypatia → HybridDiscoverySystem v5.1 | pysr
 # §16 · Main experiment loop
 # =============================================================================
 
+def _checkpoint_protocol_signature() -> str:
+    """Fingerprint source code and settings that can change an ablation result."""
+    _contracts_source = inspect.getsourcefile(audit_core15_expression)
+    source_files = {
+        "benchmark": Path(__file__).resolve(),
+        "engine": _V50_PATH,
+        "contracts": Path(_contracts_source).resolve() if _contracts_source else None,
+    }
+    source_hashes = {}
+    for label, source_path in source_files.items():
+        source_hashes[label] = (
+            hashlib.sha256(Path(source_path).read_bytes()).hexdigest()
+            if source_path is not None and Path(source_path).is_file() else None
+        )
+    protocol = {
+        "schema": 2,
+        "sources_sha256": source_hashes,
+        "seed": SEED,
+        "populations": POPULATIONS,
+        "niterations": NITERATIONS,
+        "pysr_timeout_s": PYSR_TIMEOUT_SECS,
+        "method_timeout_s": TIMEOUT_SECS,
+        "llm_enabled": bool(os.environ.get("ANTHROPIC_API_KEY", "").startswith("sk-")),
+        "llm_model": MODEL_STRING,
+        "llm_temperature": LLM_TEMPERATURE,
+        "conditions": list(CONDITIONS),
+        "search_profile": SEARCH_PROFILE,
+        "search_overrides": {name: search_overrides_for(name) for name in _PHYSICS_BOOST_EQS},
+        "physics_fallback": False,
+        "data": {"n": 200, "noise": 0.05, "holdout_fraction": 0.2, "ood_n": 100},
+        "flags": {
+            key: os.environ.get(key) for key in (
+                "HYPATIAX_DISABLE_HARDCODED", "HYPATIAX_DISABLE_PROMPT_HINTS",
+                "HYPATIAX_R2_SIGN_FLIP", "HYPATIAX_ALLOW_LEGACY",
+            )
+        },
+    }
+    return hashlib.sha256(
+        json.dumps(protocol, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    ).hexdigest()
+
+
 def run_experiment():
     all_results = load_checkpoint(CKPT_PATH)
+    protocol_signature = _checkpoint_protocol_signature()
 
     # Smoke-test / partial-run support from env vars
     _n_core15 = os.environ.get("N_CORE15_TASKS")
@@ -1403,6 +1446,10 @@ def run_experiment():
 
     _shard_index = int(os.environ.get("SHARD_INDEX", os.environ.get("SHARD", 0)))
     _n_shards    = int(os.environ.get("N_SHARDS", 1))
+    if _n_shards < 1 or not (0 <= _shard_index < _n_shards):
+        raise ValueError(
+            f"Invalid shard assignment: SHARD_INDEX={_shard_index}, N_SHARDS={_n_shards}"
+        )
 
     # Check for a slug-based override first.
     _domain_filter_raw = (
@@ -1464,10 +1511,13 @@ def run_experiment():
             return any(fs in haystack for fs in _fallback_slugs)
 
         _CORE_15_RUN = [eq for eq in _CORE_15_RUN if _eq_matches_slugs(eq)]
+        if not _CORE_15_RUN:
+            raise ValueError(
+                f"Shard filter {_shard_slugs!r} matched no Core-15 equations; refusing an empty run"
+            )
         print(f"🔀 Shard filter (slug mode, slugs={_shard_slugs!r}): "
               f"{len(_CORE_15_RUN)}/{len(CORE_15)} equations selected"
-              + (f" → {[eq['name'] for eq in _CORE_15_RUN]}"
-                 if _CORE_15_RUN else " (none — shard idle)"))
+              f" → {[eq['name'] for eq in _CORE_15_RUN]}")
 
     elif _n_shards > 1:
         # Index-based round-robin: shard i runs equations i, i+n, i+2n, …
@@ -1510,13 +1560,27 @@ def run_experiment():
         # across shards by construction.
         eq_idx = EQ_ID[eq["name"]]
         eq_key = str(eq_idx)   # string key for JSON compatibility (FIX-KEY)
-        all_results.setdefault(eq_key, {"name": eq["name"], "domain": eq["domain"]})
-        entry  = all_results[eq_key]
+        entry = all_results.get(eq_key)
+        if not isinstance(entry, dict) or entry.get("_protocol_signature") != protocol_signature:
+            if isinstance(entry, dict):
+                print(f"  ↻ [{eq_idx:02d}] checkpoint protocol changed; discarding stale equation record")
+            entry = {
+                "name": eq["name"],
+                "domain": eq["domain"],
+                "_protocol_signature": protocol_signature,
+            }
+            all_results[eq_key] = entry
 
-        # Legacy rows without a terminal marker must be rerun under this contract.
-        to_run = [c for c in CONDITIONS
-                  if not (isinstance(entry.get(c), dict)
-                          and entry[c].get("completed") is True)]
+        # Failed terminal attempts are retained unless RETRY_FAILED=1 is explicit.
+        _retry_failed = os.environ.get("HYPATIAX_RETRY_FAILED", "0") == "1"
+        to_run = [
+            c for c in CONDITIONS
+            if not (
+                isinstance(entry.get(c), dict)
+                and entry[c].get("completed") is True
+                and (entry[c].get("success") is True or not _retry_failed)
+            )
+        ]
         if not to_run:
             print(f"✓ [{eq_idx:02d}] {eq['name']} — already done")
             continue
@@ -1552,12 +1616,12 @@ def run_experiment():
         json.dump(all_results, f, indent=2)
     n_done = sum(
         1 for v in all_results.values()
-        if isinstance(v, dict)
+        if isinstance(v, dict) and v.get("_protocol_signature") == protocol_signature
         and all(isinstance(v.get(name), dict) and v[name].get("success") is True
                 for name in ("pysr_only", "hypatia"))
     )
     print(f"\n✅ Results saved → {RESULTS_PATH}")
-    print(f"   Complete: {n_done}/{len(CORE_15)} equations (both conditions)")
+    print(f"   Successful in this assignment: {n_done}/{len(_CORE_15_RUN)} equations (both primary conditions)")
     return all_results
 
 # =============================================================================
@@ -2473,7 +2537,8 @@ if __name__ == "__main__":
         for _eq in CORE_15:
             _e = all_results.get(str(EQ_ID[_eq["name"]]), {}) or {}
             _lack = [c for c in CONDITIONS
-                     if not isinstance(_e.get(c), dict)
+                     if _e.get("_protocol_signature") != _checkpoint_protocol_signature()
+                     or not isinstance(_e.get(c), dict)
                      or _e[c].get("completed") is not True]
             if _lack:
                 _missing.append((_eq["name"], _lack))
