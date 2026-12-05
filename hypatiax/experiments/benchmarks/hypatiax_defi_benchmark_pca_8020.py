@@ -67,7 +67,6 @@ from hypatiax.core.routing import (
     kde_ood_probability, route_decision_from_diagnostics, structural_risk_tokens,
     training_edge_split_indices,
 )
-from hypatiax.tools.utils.pca_split_utils import pca_directed_split
 
 # ── env / API key ─────────────────────────────────────────────────────────────
 for _ep in [
