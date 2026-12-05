@@ -128,13 +128,14 @@
       "summary_metric": "finite hybrid held-out R2 >= 0.999999",
       "summary_metric_count": 0,
       "summary_metric_denominator": 370,
-      "status_note": "Original benchmark workflow run #354 (46021448210) is identified. All five fresh seed workers and the aggregate job succeeded. Every worker checked out source revision 0aff07d03c7332b2451cdc3eb51718bc91d8d27f; runner, workflow, helper and validator Git blobs are pinned. Per-seed result commits and their exact result-file Git blobs are recorded. The currently canonical raw JSON files have different Git blob SHAs from the original run-commit files; treat them as later-evolved artifacts, not byte-identical originals. Runtime details and pinned requirements are recorded, but the exact installed package environment, runner SHA-256, protocol-config SHA-256 and dataset-input hash remain unknown.",
+      "status_note": "Original benchmark workflow run #354 (46021448210) is identified. All five fresh seed workers and the aggregate job succeeded. Every worker checked out source revision 0aff07d03c7332b2451cdc3eb51718bc91d8d27f; runner, workflow, helper and validator Git blobs are pinned. Per-seed result commits and their exact result-file Git blobs are recorded. The currently canonical raw JSON files have different Git blob SHAs from the original run-commit files; treat them as later-evolved artifacts, not byte-identical originals. Runtime details and pinned requirements are recorded, but the exact installed package environment, runner SHA-256, protocol-config SHA-256 and dataset-input hash remain unknown. Artifact lineage is now traced across three committed generations: the original run-354 output, a second later generation on 2026-11-27, and the third generation on 2026-11-29 that exactly matches all five current canonical result blobs. Every record differs across adjacent generations; do not pool or substitute generations.",
       "open_gaps": [
         "Recover the benchmark runner's raw-file SHA-256 and a contemporaneous protocol/configuration hash; the Git blob pins the source bytes but is not a SHA-256 substitute.",
         "Recover dataset/input identity and hash, including the generated row content or a stable dataset manifest.",
         "Reconcile the current canonical result-file blobs with the original per-seed run-commit blobs; they differ, so do not claim byte identity until the intervening file lineage is established.",
         "Recover the exact installed Python/Julia package environment (the requirements file is pinned by Git blob, but no complete run-time environment lock was retained).",
-        "Recompute continuous predictive metrics directly from the explicitly chosen raw artifact version; the committed summary is a threshold-count summary."
+        "Recompute continuous predictive metrics directly from the explicitly chosen raw artifact version; the committed summary is a threshold-count summary.",
+        "Identify the producing workflow run IDs/attempts and dispatch context for later result generations 2 and 3; commit history alone does not establish their run IDs."
       ],
       "benchmark_script_git_blob_sha": "6299705f855686d295f27c09a3186936d67a478a",
       "workflow_path": ".github/workflows/ci_runner_repro.yml",
@@ -171,6 +172,77 @@
         "123": "011529bf3572cce086a274f4900868585cceb232",
         "777": "fbe09f31f8fe823d7452c4acf5f4ced382147cd7",
         "2024": "a4df7972438bd112a8bce93d694a5e145d3678fb"
+      },
+      "artifact_lineage": {
+        "status": "traced_three_committed_generations",
+        "interpretation": "Three distinct five-seed result generations are committed. The first is the original benchmark run output generation pinned to workflow run 46021448210. The second and third are later committed result generations; their producing workflow run IDs are not established by the retained commit evidence. The current canonical files are byte-identical at the Git-blob level to the third generation, not the original run generation.",
+        "generations": [
+          {
+            "label": "original_run_354",
+            "date_utc": "2026-11-27T15:07:57Z/15:10:45Z",
+            "aggregate_commit": "fd199f4a81a4b53ec9dedac2bfc37d843ca487fd",
+            "per_seed_commits": {
+              "42": "c141788e1ee2f17ab5efa6a25a3676404e3effe8",
+              "99": "248dd95dd4bf14a2f900923713cb7e32b54f0f1c",
+              "123": "d71dd73fbe73c6c90998c6dd951ea0d43184a5ea",
+              "777": "9c9374cd7057eb818392f84adc600003e8f63460",
+              "2024": "27833f1eb6962cda70b0464524834b9b38382a40"
+            },
+            "result_git_blob_shas": {
+              "42": "f5bb5c135c4b974fd7801389ad5935be4d22e614",
+              "99": "772b90f44f7b76d05317645a15cfab0bd0b43d35",
+              "123": "c1458220371c992a1a750762b57bb42fe93a1d8a",
+              "777": "ee5a4516d10d254636a68b7777d7d52e1d1d06b9",
+              "2024": "c79ace19f709b2d335f464057b51910c3aa14359"
+            }
+          },
+          {
+            "label": "later_generation_2",
+            "date_utc": "2026-11-27T19:11:27Z/19:13:10Z",
+            "aggregate_commit": "1eb268092c21bd5113919e9d38490fcc1bbb82d0",
+            "per_seed_commits": {
+              "42": "10906e95cc7807792569b581bae7ff176debaa2b",
+              "99": "cef7f1a0325ef386799280fd331e5efc8194e15c",
+              "123": "af6f360ba8fe7d865575f68126d12cdf2b874788",
+              "777": "4ac39dfc2bcb45c33287d11af18ac0fb1c97876a",
+              "2024": "fb8750ca79d359f4e4bbdd3ef5e9836e2ad0ea39"
+            },
+            "result_git_blob_shas": {
+              "42": "402a0a5112322d8985a30c0a3365486371877245",
+              "99": "166bf0e15a013161d69e12af07be7a3cb6baef28",
+              "123": "f9617b3d609cbe7a0f71dda3d889ae4fc075ca32",
+              "777": "4b089b243c707920239a779d8240cdedc56838be",
+              "2024": "8adf66ec8b893bedc8299ad8b9d08bdb72247057"
+            }
+          },
+          {
+            "label": "later_generation_3_current_canonical",
+            "date_utc": "2026-11-29T04:13:28Z/04:15:22Z",
+            "aggregate_commit": "ab8c6f44ae863f165546a6e6689b8edb813ddf4c",
+            "per_seed_commits": {
+              "42": "66ee630688f11405d344e6178c629bf1c153558a",
+              "99": "35d8dbcc45fc25b2d0067ca2bd03e0786c7d9425",
+              "123": "091357cd7747ca9a8d1cd7964fc9bc36ba9f65ed",
+              "777": "89cb3ede6a95c7c31bf70762a19488949811bca1",
+              "2024": "65390778f108c0abd2018f65c892e0f561f2534e"
+            },
+            "result_git_blob_shas": {
+              "42": "7ace28f4a089c2c3a73d2c320bd1ed1ef097a41d",
+              "99": "c5be22c7280ece44c8bb953cf848f319281b16ac",
+              "123": "011529bf3572cce086a274f4900868585cceb232",
+              "777": "fbe09f31f8fe823d7452c4acf5f4ced382147cd7",
+              "2024": "a4df7972438bd112a8bce93d694a5e145d3678fb"
+            }
+          }
+        ],
+        "record_comparison": {
+          "records_per_seed": 74,
+          "changed_records_first_vs_second_per_seed": 74,
+          "changed_records_second_vs_third_per_seed": 74,
+          "note": "Record-level JSON comparisons show every one of the 74 records differs between each adjacent generation for each of the five seeds. These are not metadata-only rewrites or byte-identical re-commits."
+        },
+        "canonical_identity": "For all five seeds, the current default-branch JSON Git blob SHA exactly matches the corresponding later_generation_3 result blob SHA.",
+        "producing_run_identity_for_generations_2_and_3": null
       }
     },
     {
