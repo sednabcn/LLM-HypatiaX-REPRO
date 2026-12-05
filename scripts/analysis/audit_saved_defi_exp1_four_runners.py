@@ -50,6 +50,15 @@ def input_files() -> dict[str, list[Path]]:
     }
 
 
+def _counter_label(value: Any) -> str:
+    """Convert structured metadata values into deterministic, hashable labels."""
+    if isinstance(value, (dict, list)):
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), default=str)
+    if value is None:
+        return "<missing>"
+    return str(value)
+
+
 def inspect_metadata(files: list[Path]) -> dict[str, Any]:
     """Collect source-metadata coverage and protocol-label diagnostics."""
     records: list[dict[str, Any]] = []
@@ -72,11 +81,11 @@ def inspect_metadata(files: list[Path]) -> dict[str, Any]:
         for r in records
     )
     nested_protocols = Counter(
-        (r.get("formula_context") or {}).get("split_protocol", "<missing>")
+        _counter_label((r.get("formula_context") or {}).get("split_protocol"))
         for r in records
     )
     top_level_protocols = Counter(
-        r.get("split_protocol", "<missing>") for r in records
+        _counter_label(r.get("split_protocol")) for r in records
     )
     return {
         "ground_truth_aliases_field_present_cases": aliases_field_present,
