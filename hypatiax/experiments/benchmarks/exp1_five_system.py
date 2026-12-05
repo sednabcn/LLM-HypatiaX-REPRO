@@ -265,6 +265,7 @@ def run_method_on_equation(eq: dict, method_name: str, method, seed: int = 42) -
         print(f"  [{method_name}] unavailable/failed: {result.error}")
         return _error_result(method_name, result.error or "unavailable", elapsed)
 
+    _predict_fn = getattr(result, "_predict_fn", None)
     evaluation_t0 = time.time()
     test_r2 = test_rmse = None
     test_eval_error = None
@@ -300,7 +301,6 @@ def run_method_on_equation(eq: dict, method_name: str, method, seed: int = 42) -
             return x is not None and bool(np.isfinite(x))
         except (TypeError, ValueError):
             return False
-    _predict_fn = getattr(result, "_predict_fn", None)
     for regime_name, (X_e, y_e) in extrap_sets.items():
         if _predict_fn is not None:
             # e.g. Neural Network: no evaluable formula string exists, so
@@ -360,6 +360,9 @@ def run_method_on_equation(eq: dict, method_name: str, method, seed: int = 42) -
         "llm_called":           (result.metadata or {}).get("llm_called"),
         "bypass_kind":          (result.metadata or {}).get("bypass_kind"),
         "llm_source":           (result.metadata or {}).get("llm_source"),
+        "nn_applied":           (result.metadata or {}).get("nn_applied"),
+        "external_predictor_route": (result.metadata or {}).get("external_predictor_route"),
+        "metric_verification_status": (result.metadata or {}).get("metric_verification_status"),
     }
 
 
@@ -403,6 +406,13 @@ def _checkpoint_protocol(method_names: list[str]) -> dict:
         "methods": list(method_names),
         "equation_suite": "Core-15",
         "data_protocol": {"n": 200, "noise": 0.05, "holdout": 0.2},
+        "source_sha256": {
+            "exp1_five_system.py": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            "exp1_ablation.py": hashlib.sha256((_HERE / "exp1_ablation.py").read_bytes()).hexdigest(),
+            "run_comparative_suite_benchmark_v2.py": hashlib.sha256(
+                (_HERE / "run_comparative_suite_benchmark_v2.py").read_bytes()
+            ).hexdigest(),
+        },
     }
 
 
