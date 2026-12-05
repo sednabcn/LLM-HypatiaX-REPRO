@@ -1656,7 +1656,7 @@ def _random_split_random_40_60(
     return _shared_random_outer_split(
         X, y, test_fraction=0.6,
         random_state=SEED if random_state is None else random_state,
-        return_metadata=return_metadata, include_indices=true,
+        return_metadata=return_metadata, include_indices=True,
     )
 
 
