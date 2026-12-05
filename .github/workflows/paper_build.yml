@@ -57,7 +57,7 @@ jobs:
           TEXINPUTS: ".:..:"
           BIBINPUTS: ".:..:"
         run: |
-          latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \\
+          latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
             -outdir=../build/paper jmlr_paper_main_skeleton.tex
           test -s ../build/paper/jmlr_paper_main_skeleton.pdf
           pdfinfo ../build/paper/jmlr_paper_main_skeleton.pdf | tee ../build/paper/skeleton-pdfinfo.txt
