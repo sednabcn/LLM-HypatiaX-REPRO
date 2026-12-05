@@ -213,6 +213,65 @@ Method & Median $R^2$ & $R^2 > 0.9$ (\%) & $R^2 > 0.99$ (\%) & Catastrophic \\
 \end{tabular}
 \end{table}
 
+\section{Exp1: Five-Seed Route Attribution}
+\label{sec:exp1-route-attribution}
+
+The main paper reports the full retrospective component reconstruction for
+the random 40/60 DeFi collection. This supplementary section records the
+route-level decomposition relevant to the routing implementation. The
+analysis reconstructs saved predictions; it is not a fresh model fit or
+LLM call. The population comprises 370 task--seed records across 74
+equation families and five seeds.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Selected Hybrid route composition and mean test-$R^2$ difference
+from the neural-network baseline, random 40/60, five seeds.}
+\label{tab:supp-exp1-route-decomposition}
+\begin{tabular}{lrrr}
+\toprule
+Selected route & Cases & Finite LLM scores & Mean $\Delta R^2$ vs.\ NN \\
+\midrule
+Ensemble & 60 & 60 & $+0.11105$ \\
+NN route & 62 & 30 & $+0.00002$ \\
+NN abstention fallback & 248 & 232 & $0.00000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 60 ensemble-routed cases span 18 equation families. Their saved LLM
+formula scores are all 1.0; the reconstructed blend has mean $R^2=0.987025$
+and median $0.997723$, compared with an NN mean of approximately $0.87597$
+on the same subset. The 62 NN-route cases contribute almost no mean change,
+and the 248 NN-abstention fallback cases preserve the NN score. Thus, the
+observed aggregate Hybrid--NN difference is concentrated in the selected
+ensemble route; it is not evidence of uniform LLM improvement across tasks.
+
+The route-level result is conditional on the saved routing decisions and
+the evaluated random 40/60 collection. It must not be transferred to
+random 80/20 or either PCA-directed split: comparable component
+reconstruction is not available for those protocols. The matched DeFi
+LLM-proposal ablation is a separate symbolic-discovery experiment and
+does not isolate these LLM--NN routing decisions.
+
+The implementation controls also have distinct roles. AST restrictions,
+candidate validation, trust gates, abstention, and route selection govern
+formula admissibility or prediction selection. Per-query ensemble weights
+combine component predictions; they are not neural-network parameter
+regularisation. The audited NN fitting configuration separately uses
+AdamW weight decay $10^{-4}$, LayerNorm, SiLU, cosine-warm-restart
+scheduling, and validation-based early stopping. No controlled NN
+regularisation ablation or one-gate-at-a-time ablation is available here,
+so neither the aggregate difference nor the route table identifies a
+causal effect of an individual gate or of weight decay.
+
+The case-level reconstruction, summary, input hashes, and execution record
+are archived under workflow run
+\href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/47418635008}{47418635008};
+the reconstruction script is
+\path{scripts/analysis/reconstruct_exp1_4060_components.py}.
+
 \section{Interaction Between Fixes}
 \label{sec:interactions}
 
