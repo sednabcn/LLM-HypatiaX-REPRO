@@ -2361,6 +2361,7 @@ def write_provenance(all_results: dict) -> None:
         "engine_version":        HybridDiscoverySystem.VERSION,
         "seed":                  SEED,
         "seed_is_paper_primary": SEED == 42,
+        "checkpoint_protocol_signature": _checkpoint_protocol_signature(),
         "populations":           POPULATIONS,
         "niterations":           NITERATIONS,
         "model_string":          MODEL_STRING,
@@ -2397,6 +2398,10 @@ def write_provenance(all_results: dict) -> None:
             "FIX-POW: auto pow for non-negative X active inside discover()",
             "FIX-SEED: env-driven seed; output files namespaced per seed",
             "FIX-RESTORE: VariableNameSanitizer.restore() sorts keys longest-first",
+            "AUDIT: protocol fingerprint prevents stale checkpoint reuse",
+            "AUDIT: independent in-domain holdout is required for successful fit status",
+            "AUDIT: paper comparisons require scientific validation eligibility",
+            "AUDIT: metric shape/finite guards and atomic checkpoint writes",
         ],
     }
     provenance.update(_source_meta)
@@ -2469,7 +2474,7 @@ def check_readiness() -> bool:
         try:
             with open(RESULTS_PATH, encoding="utf-8") as _rf:
                 _saved_results = json.load(_rf)
-            _successful_fits, _invalid_holdouts = [], []
+            _successful_fits, _invalid_holdouts, _invalid_science = [], [], []
             for _eq_key, _entry in _saved_results.items():
                 if not isinstance(_entry, dict):
                     continue
@@ -2477,6 +2482,8 @@ def check_readiness() -> bool:
                     _row = _entry.get(_arm)
                     if isinstance(_row, dict) and _row.get("fit_status") == "success":
                         _successful_fits.append((_eq_key, _arm))
+                        if _row.get("scientific_status") != "pass":
+                            _invalid_science.append((_eq_key, _arm))
                         _valid_holdout = (
                             _row.get("test_scope") == "untouched_outer_test"
                             and _row.get("test_r2") is not None
@@ -2496,10 +2503,18 @@ def check_readiness() -> bool:
             c4_detail = f"could not read/validate results: {_holdout_exc}"
     checks.append(("C4 independent holdout coverage", c4_ok, c4_detail))
 
+    c5_ok = bool(_successful_fits) and not _invalid_science if RESULTS_PATH.exists() else False
+    c5_detail = (
+        f"all {len(_successful_fits)} successful fit(s) passed scientific validation"
+        if c5_ok else
+        f"scientific validation failed or missing for {_invalid_science}"
+    )
+    checks.append(("C5 scientific validation coverage", c5_ok, c5_detail))
+
     pv_path = OUTPUT_DIR / f"portfolio_variance_seed_sweep{_seed_suffix}.json"
-    c5_ok = pv_path.exists()
-    print("  ℹ️  C5 Portfolio seed sweep: "
-          + ("optional diagnostic JSON present" if c5_ok else
+    c6_ok = pv_path.exists()
+    print("  ℹ️  C6 Portfolio seed sweep: "
+          + ("optional diagnostic JSON present" if c6_ok else
              "optional diagnostic not run; --seed-sweep performs 15 additional model fits"))
 
     print("\n" + "=" * 70)
