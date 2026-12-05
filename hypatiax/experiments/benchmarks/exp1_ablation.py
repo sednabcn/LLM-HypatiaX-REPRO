@@ -671,8 +671,12 @@ def _full_math_namespace() -> dict:
 
 
 def _safe_rmse(y_true, y_pred):
-    if not np.all(np.isfinite(y_pred)) or len(y_true) == 0:
-        return None  # audit-M3: was float('inf')
+    y_true = np.asarray(y_true, dtype=float).reshape(-1)
+    y_pred = np.asarray(y_pred, dtype=float).reshape(-1)
+    if (y_true.shape != y_pred.shape or y_true.size == 0
+            or not np.all(np.isfinite(y_true))
+            or not np.all(np.isfinite(y_pred))):
+        return None
     return float(np.sqrt(np.mean((y_true - y_pred) ** 2)))
 
 def _safe_mae(y_true, y_pred):
@@ -785,13 +789,21 @@ def load_checkpoint(path) -> dict:
 
 
 def save_checkpoint(path, results: dict) -> None:
-    tmp = str(path) + ".tmp"
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
     try:
-        with open(tmp, "w") as f:
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(results, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
         os.replace(tmp, path)
         dbg(f"Checkpoint saved: {path}")
     except OSError as e:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
         raise RuntimeError(f"Checkpoint save failed ({path}): {e}") from e
 
 # =============================================================================
@@ -863,6 +875,26 @@ def run_condition(eq, condition, seed=42, niterations=None,
         if any(len(arrays) != 2 for arrays in extrap_sets.values()):
             raise ValueError("each extrapolation regime must contain exactly X and y arrays")
 
+        def _validate_xy(label, X_value, y_value, expected_columns):
+            X_value = np.asarray(X_value, dtype=float)
+            y_value = np.asarray(y_value, dtype=float).reshape(-1)
+            if (X_value.ndim != 2 or X_value.shape[1] != expected_columns
+                    or X_value.shape[0] != y_value.shape[0] or X_value.shape[0] == 0
+                    or not np.all(np.isfinite(X_value))
+                    or not np.all(np.isfinite(y_value))):
+                raise ValueError(
+                    f"dataset_override {label} has invalid shapes or non-finite values: "
+                    f"X={X_value.shape}, y={y_value.shape}"
+                )
+            return X_value, y_value
+
+        X_train, y_train = _validate_xy("train", X_train, y_train, len(eq["vars"]))
+        X_test, y_test = _validate_xy("test", X_test, y_test, len(eq["vars"]))
+        for _regime, (_X, _y) in extrap_sets.items():
+            extrap_sets[_regime] = _validate_xy(
+                f"extrapolation.{_regime}", _X, _y, len(eq["vars"])
+            )
+
     # ── Variable sanitisation ─────────────────────────────────────────────────
     sanitizer = VariableNameSanitizer()
     safe_var_names, had_conflict = sanitizer.sanitize(eq["vars"])
@@ -884,9 +916,11 @@ def run_condition(eq, condition, seed=42, niterations=None,
             )
         _api_key  = os.environ.get("ANTHROPIC_API_KEY", "")
         _use_llm  = _api_key.startswith("sk-") and condition != "hypatia_nollm"
-        if condition == "hypatia" and not _use_llm and os.environ.get("HYPATIAX_STRICT", "1") == "1":
-            raise RuntimeError("hypatia condition needs a valid ANTHROPIC_API_KEY in strict mode: "
-                               "otherwise the LLM is silently disabled and the row is mislabelled")
+        if condition == "hypatia" and not _use_llm:
+            raise RuntimeError(
+                "hypatia is the LLM-enabled arm and requires a valid ANTHROPIC_API_KEY; "
+                "use the explicit hypatia_nollm arm for a no-LLM diagnostic run"
+            )
         _dom_slug = eq["domain"].lower().replace(" ", "_")
 
         hybrid = HybridDiscoverySystem(
@@ -1059,7 +1093,7 @@ def run_condition(eq, condition, seed=42, niterations=None,
 
         _primary_test_ok = all(
             value is not None and np.isfinite(float(value))
-            for value in (test_r2, test_rmse, test_mae)
+            for value in (train_r2, train_rmse, test_r2, test_rmse, test_mae)
         )
         if not _primary_test_ok and _test_eval_error is None:
             _test_eval_error = "non_finite_or_missing_primary_test_metric"
@@ -1161,13 +1195,18 @@ def run_condition(eq, condition, seed=42, niterations=None,
     # =========================================================================
     # Branch B: pysr_only — raw PySRRegressor (clean baseline, unchanged)
     # =========================================================================
-    model = make_pysr(
-        warm_start_expr = None,
-        seed            = eq_seed,
-        niterations     = _niter,
-        timeout_secs    = _timeout,
-        populations     = _pops,
-    )
+    try:
+        model = make_pysr(
+            warm_start_expr = None,
+            seed            = eq_seed,
+            niterations     = _niter,
+            timeout_secs    = _timeout,
+            populations     = _pops,
+        )
+    except Exception as _build_exc:
+        return _build_error_result(
+            "pysr_only", f"model construction failed: {type(_build_exc).__name__}: {_build_exc}", 0.0
+        )
     t_sr = time.time()
     try:
         with _Timeout(wall_clock_limit):
@@ -1342,8 +1381,52 @@ print("✅ run_condition ready — hypatia → HybridDiscoverySystem v5.1 | pysr
 # §16 · Main experiment loop
 # =============================================================================
 
+def _checkpoint_protocol_signature() -> str:
+    """Fingerprint source code and settings that can change an ablation result."""
+    _contracts_source = inspect.getsourcefile(audit_core15_expression)
+    source_files = {
+        "benchmark": Path(__file__).resolve(),
+        "engine": _V50_PATH,
+        "contracts": Path(_contracts_source).resolve() if _contracts_source else None,
+    }
+    source_hashes = {}
+    for label, source_path in source_files.items():
+        source_hashes[label] = (
+            hashlib.sha256(Path(source_path).read_bytes()).hexdigest()
+            if source_path is not None and Path(source_path).is_file() else None
+        )
+    protocol = {
+        "schema": 2,
+        "sources_sha256": source_hashes,
+        "seed": SEED,
+        "populations": POPULATIONS,
+        "niterations": NITERATIONS,
+        "pysr_timeout_s": PYSR_TIMEOUT_SECS,
+        "method_timeout_s": TIMEOUT_SECS,
+        "llm_enabled": bool(os.environ.get("ANTHROPIC_API_KEY", "").startswith("sk-")),
+        "llm_model": MODEL_STRING,
+        "llm_temperature": LLM_TEMPERATURE,
+        "conditions": list(CONDITIONS),
+        "search_profile": SEARCH_PROFILE,
+        "search_overrides": {name: search_overrides_for(name) for name in _PHYSICS_BOOST_EQS},
+        "physics_fallback": False,
+        "data": {"n": 200, "noise": 0.05, "holdout_fraction": 0.2, "ood_n": 100},
+        "flags": {
+            key: os.environ.get(key) for key in (
+                "HYPATIAX_DISABLE_HARDCODED", "HYPATIAX_DISABLE_PROMPT_HINTS",
+                "HYPATIAX_R2_SIGN_FLIP", "HYPATIAX_ALLOW_LEGACY",
+                "N_CORE15_TASKS", "ONE_EQUATION",
+            )
+        },
+    }
+    return hashlib.sha256(
+        json.dumps(protocol, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    ).hexdigest()
+
+
 def run_experiment():
     all_results = load_checkpoint(CKPT_PATH)
+    protocol_signature = _checkpoint_protocol_signature()
 
     # Smoke-test / partial-run support from env vars
     _n_core15 = os.environ.get("N_CORE15_TASKS")
@@ -1379,6 +1462,10 @@ def run_experiment():
 
     _shard_index = int(os.environ.get("SHARD_INDEX", os.environ.get("SHARD", 0)))
     _n_shards    = int(os.environ.get("N_SHARDS", 1))
+    if _n_shards < 1 or not (0 <= _shard_index < _n_shards):
+        raise ValueError(
+            f"Invalid shard assignment: SHARD_INDEX={_shard_index}, N_SHARDS={_n_shards}"
+        )
 
     # Check for a slug-based override first.
     _domain_filter_raw = (
@@ -1443,7 +1530,7 @@ def run_experiment():
         print(f"🔀 Shard filter (slug mode, slugs={_shard_slugs!r}): "
               f"{len(_CORE_15_RUN)}/{len(CORE_15)} equations selected"
               + (f" → {[eq['name'] for eq in _CORE_15_RUN]}"
-                 if _CORE_15_RUN else " (none — shard idle)"))
+                 if _CORE_15_RUN else " (valid idle shard: no Core-15 equations assigned)"))
 
     elif _n_shards > 1:
         # Index-based round-robin: shard i runs equations i, i+n, i+2n, …
@@ -1486,13 +1573,27 @@ def run_experiment():
         # across shards by construction.
         eq_idx = EQ_ID[eq["name"]]
         eq_key = str(eq_idx)   # string key for JSON compatibility (FIX-KEY)
-        all_results.setdefault(eq_key, {"name": eq["name"], "domain": eq["domain"]})
-        entry  = all_results[eq_key]
+        entry = all_results.get(eq_key)
+        if not isinstance(entry, dict) or entry.get("_protocol_signature") != protocol_signature:
+            if isinstance(entry, dict):
+                print(f"  ↻ [{eq_idx:02d}] checkpoint protocol changed; discarding stale equation record")
+            entry = {
+                "name": eq["name"],
+                "domain": eq["domain"],
+                "_protocol_signature": protocol_signature,
+            }
+            all_results[eq_key] = entry
 
-        # Legacy rows without a terminal marker must be rerun under this contract.
-        to_run = [c for c in CONDITIONS
-                  if not (isinstance(entry.get(c), dict)
-                          and entry[c].get("completed") is True)]
+        # Failed terminal attempts are retained unless RETRY_FAILED=1 is explicit.
+        _retry_failed = os.environ.get("HYPATIAX_RETRY_FAILED", "0") == "1"
+        to_run = [
+            c for c in CONDITIONS
+            if not (
+                isinstance(entry.get(c), dict)
+                and entry[c].get("completed") is True
+                and (entry[c].get("success") is True or not _retry_failed)
+            )
+        ]
         if not to_run:
             print(f"✓ [{eq_idx:02d}] {eq['name']} — already done")
             continue
@@ -1507,7 +1608,7 @@ def run_experiment():
             result = run_condition(
                 eq, cond, seed=SEED,
                 niterations=NITERATIONS,
-                timeout_secs=PYSR_TIMEOUT_SECS,
+                timeout_secs=TIMEOUT_SECS,
                 populations=POPULATIONS,
             )
             entry[cond]          = result
@@ -1528,12 +1629,12 @@ def run_experiment():
         json.dump(all_results, f, indent=2)
     n_done = sum(
         1 for v in all_results.values()
-        if isinstance(v, dict)
+        if isinstance(v, dict) and v.get("_protocol_signature") == protocol_signature
         and all(isinstance(v.get(name), dict) and v[name].get("success") is True
                 for name in ("pysr_only", "hypatia"))
     )
     print(f"\n✅ Results saved → {RESULTS_PATH}")
-    print(f"   Complete: {n_done}/{len(CORE_15)} equations (both conditions)")
+    print(f"   Successful in this assignment: {n_done}/{len(_CORE_15_RUN)} equations (both primary conditions)")
     return all_results
 
 # =============================================================================
@@ -1559,20 +1660,27 @@ def print_summary(all_results: dict) -> None:
         res = all_results.get(str(eq_idx), {})
         p   = res.get("pysr_only", {}) or {}
         h   = res.get("hypatia",   {}) or {}
-        pf  = p.get("extrap_r2_far")
-        hf  = h.get("extrap_r2_far")
+        p_metrics = p if p.get("success") is True and p.get("scientific_status") == "pass" else {}
+        h_metrics = h if h.get("success") is True and h.get("scientific_status") == "pass" else {}
+        pf  = p_metrics.get("extrap_r2_far")
+        hf  = h_metrics.get("extrap_r2_far")
         pt  = p.get("total_time_s", 0) or 0
         ht  = h.get("total_time_s", 0) or 0
         print(
             f"{eq['name']:25s}  "
-            f"{_f(p.get('extrap_r2_near'))} {_f(h.get('extrap_r2_near'))}  "
-            f"{_f(p.get('extrap_r2_medium'))} {_f(h.get('extrap_r2_medium'))}  "
+            f"{_f(p_metrics.get('extrap_r2_near'))} {_f(h_metrics.get('extrap_r2_near'))}  "
+            f"{_f(p_metrics.get('extrap_r2_medium'))} {_f(h_metrics.get('extrap_r2_medium'))}  "
             f"{_f(pf)} {_f(hf)}  "
             f"{pt:>8.1f} {ht:>8.1f}"
         )
-        if pf is not None and hf is not None:
-            P_far_all.append(pf); H_far_all.append(hf)
-        if pt and ht and not p.get("excluded_from_timing") and not h.get("excluded_from_timing"):
+        if (p.get("success") is True and h.get("success") is True
+                and p.get("scientific_status") == "pass"
+                and h.get("scientific_status") == "pass"
+                and pf is not None and hf is not None
+                and np.isfinite(float(pf)) and np.isfinite(float(hf))):
+            P_far_all.append(float(pf)); H_far_all.append(float(hf))
+        if (p.get("success") is True and h.get("success") is True
+                and pt and ht and not p.get("excluded_from_timing") and not h.get("excluded_from_timing")):
             speedups.append(pt / ht)
 
     if P_far_all:
@@ -1631,7 +1739,9 @@ def run_rf01(all_results: dict) -> None:
         else:
             reasons = []
             if p.get("success") is not True: reasons.append(f"P evaluation status={p.get('evaluation_status', 'legacy/failed')}")
+            elif p.get("scientific_status") != "pass": reasons.append("P scientific validation did not pass")
             if h.get("success") is not True: reasons.append(f"H evaluation status={h.get('evaluation_status', 'legacy/failed')}")
+            elif h.get("scientific_status") != "pass": reasons.append("H scientific validation did not pass")
             if pf is None or not np.isfinite(float(pf)): reasons.append(f"P far-R²={pf}")
             if hf is None or not np.isfinite(float(hf)): reasons.append(f"H far-R²={hf}")
             skipped.append((eq["name"], eq["domain"], "; ".join(reasons)))
@@ -1919,8 +2029,9 @@ def run_llm_contribution(all_results: dict) -> None:
         for tag, cond in (("P", "pysr_only"), ("H", "hypatia"), ("N", "hypatia_nollm")):
             arm = res.get(cond) or {}
             x = arm.get("extrap_r2_far")
-            v[tag] = (float(x) if arm.get("success") is True and x is not None
-                      and np.isfinite(float(x)) else None)
+            v[tag] = (float(x) if arm.get("success") is True
+                      and arm.get("scientific_status") == "pass"
+                      and x is not None and np.isfinite(float(x)) else None)
         if all(val is not None for val in v.values()):
             rows.append((eq["name"], v))
 
@@ -1931,6 +2042,7 @@ def run_llm_contribution(all_results: dict) -> None:
     for tag, cond in (("P", "pysr_only"), ("H", "hypatia"), ("N", "hypatia_nollm")):
         _fail[tag] = [eq["name"] for i, eq in enumerate(CORE_15)
                       if (lambda arm: arm.get("success") is not True
+                          or arm.get("scientific_status") != "pass"
                           or (lambda x: x is None or not np.isfinite(float(x)))(arm.get("extrap_r2_far")))(
                           (all_results.get(str(i), {}) or {}).get(cond) or {})]
     print(f"\nLLM-CONTRIBUTION (3-arm far-R2): {n} equation(s) with all arms")
@@ -2026,12 +2138,14 @@ def make_latex_table(all_results: dict) -> str:
         res = all_results.get(str(eq_idx), {})
         p   = res.get("pysr_only", {}) or {}
         h   = res.get("hypatia",   {}) or {}
+        p_metrics = p if p.get("success") is True else {}
+        h_metrics = h if h.get("success") is True else {}
 
         p_excl  = p.get("excluded_from_timing", False)
         h_excl  = h.get("excluded_from_timing", False)
         dag     = r"$^{\dag}$" if (p_excl or h_excl) else ""
 
-        p_tr = p.get("train_r2"); h_tr = h.get("train_r2")
+        p_tr = p_metrics.get("train_r2"); h_tr = h_metrics.get("train_r2")
         regressed = (
             p_tr is not None and h_tr is not None
             and np.isfinite(float(p_tr)) and np.isfinite(float(h_tr))
@@ -2041,20 +2155,23 @@ def make_latex_table(all_results: dict) -> str:
 
         lines.append(
             f"{eq['name']}{dag}{ddag} & {eq['domain']} & "
-            f"{_fmt(p.get('train_r2'))} & {_fmt(h.get('train_r2'))} & "
-            f"{_fmt(p.get('extrap_r2_near'))} & {_fmt(h.get('extrap_r2_near'))} & "
-            f"{_fmt(p.get('extrap_r2_medium'))} & {_fmt(h.get('extrap_r2_medium'))} & "
-            f"{_fmt(p.get('extrap_r2_far'))} & {_fmt(h.get('extrap_r2_far'))} & "
+            f"{_fmt(p_metrics.get('train_r2'))} & {_fmt(h_metrics.get('train_r2'))} & "
+            f"{_fmt(p_metrics.get('extrap_r2_near'))} & {_fmt(h_metrics.get('extrap_r2_near'))} & "
+            f"{_fmt(p_metrics.get('extrap_r2_medium'))} & {_fmt(h_metrics.get('extrap_r2_medium'))} & "
+            f"{_fmt(p_metrics.get('extrap_r2_far'))} & {_fmt(h_metrics.get('extrap_r2_far'))} & "
             f"{_fmt(p.get('total_time_s'), 0)} & {_fmt(h.get('total_time_s'), 0)} \\\\"
         )
-        for ck, d in (("pysr_only", p), ("hypatia", h)):
+        for ck, d, valid in (("pysr_only", p, bool(p_metrics)),
+                             ("hypatia", h, bool(h_metrics))):
             for metric, key in [
                 ("train", "train_r2"), ("near", "extrap_r2_near"),
                 ("medium", "extrap_r2_medium"), ("far", "extrap_r2_far"),
                 ("time", "total_time_s"),
             ]:
+                if metric != "time" and not valid:
+                    continue
                 v = d.get(key)
-                if v is not None:
+                if v is not None and np.isfinite(float(v)):
                     acc[ck][metric].append(float(v))
 
     def _smean(lst, d=4):
@@ -2105,8 +2222,11 @@ def run_instability_stats(all_results: dict) -> None:
                 return v is not None and bool(np.isfinite(float(v)))
             except (TypeError, ValueError):
                 return False
-        r_near = h.get("extrap_r2_near")
-        r_far  = h.get("extrap_r2_far")
+        _scientifically_eligible = (
+            h.get("success") is True and h.get("scientific_status") == "pass"
+        )
+        r_near = h.get("extrap_r2_near") if _scientifically_eligible else None
+        r_far  = h.get("extrap_r2_far") if _scientifically_eligible else None
         r_near = float(r_near) if _fin(r_near) else None
         r_far  = float(r_far)  if _fin(r_far)  else None
         ii     = abs(r_far - r_near) if (r_near is not None and r_far is not None) else None
@@ -2320,10 +2440,10 @@ def _instability_readiness_ok(csv_path: Path, *, shard_mode: bool = False) -> bo
 def check_readiness() -> bool:
     checks = []
 
-    c1_ok = SYMPY_AVAILABLE and all("formula_sympy" in e for e in CORE_15)
-    checks.append(("C1 True OOD eval (sympy)", c1_ok,
-                   "sympy + formula_sympy on all 15 eqs" if c1_ok
-                   else "pip install sympy  or  check FORMULA_SYMPY dict"))
+    c1_ok = SYMPY_AVAILABLE and all(callable(e.get("fn")) for e in CORE_15)
+    checks.append(("C1 OOD predictor prerequisites", c1_ok,
+                   "SymPy available and canonical target functions callable" if c1_ok
+                   else "install sympy and verify each Core-15 equation has a callable fn"))
 
     shard_mode = int(os.environ.get("N_SHARDS", "1")) > 1
     c2_ok = _instability_readiness_ok(INSTAB_CSV, shard_mode=shard_mode)
@@ -2339,13 +2459,47 @@ def check_readiness() -> bool:
     flags_path = OUTPUT_DIR / "wall_clock_flags.json"
     c3_ok = flags_path.exists() and RESULTS_PATH.exists()
     checks.append(("C3 wall-clock dag tags", c3_ok,
-                   "flags JSON present" if c3_ok
+                   "flags JSON and results JSON present" if c3_ok
                    else "run §23 (wall-clock flag audit) after §16"))
 
+    # Successful model fits must carry finite scores on the untouched in-domain test split.
+    c4_ok = False
+    c4_detail = f"missing {RESULTS_PATH}"
+    if RESULTS_PATH.exists():
+        try:
+            with open(RESULTS_PATH, encoding="utf-8") as _rf:
+                _saved_results = json.load(_rf)
+            _successful_fits, _invalid_holdouts = [], []
+            for _eq_key, _entry in _saved_results.items():
+                if not isinstance(_entry, dict):
+                    continue
+                for _arm in CONDITIONS:
+                    _row = _entry.get(_arm)
+                    if isinstance(_row, dict) and _row.get("fit_status") == "success":
+                        _successful_fits.append((_eq_key, _arm))
+                        _valid_holdout = (
+                            _row.get("test_scope") == "untouched_outer_test"
+                            and _row.get("test_r2") is not None
+                            and _row.get("test_rmse") is not None
+                            and np.isfinite(float(_row["test_r2"]))
+                            and np.isfinite(float(_row["test_rmse"]))
+                        )
+                        if not _valid_holdout:
+                            _invalid_holdouts.append((_eq_key, _arm))
+            c4_ok = bool(_successful_fits) and not _invalid_holdouts
+            c4_detail = (
+                f"{len(_successful_fits)} successful fit(s) have finite untouched holdout metrics"
+                if c4_ok else
+                f"successful fits={len(_successful_fits)}; invalid holdouts={_invalid_holdouts}"
+            )
+        except Exception as _holdout_exc:
+            c4_detail = f"could not read/validate results: {_holdout_exc}"
+    checks.append(("C4 independent holdout coverage", c4_ok, c4_detail))
+
     pv_path = OUTPUT_DIR / f"portfolio_variance_seed_sweep{_seed_suffix}.json"
-    c4_ok = pv_path.exists()
-    print("  ℹ️  C4 Portfolio seed sweep: "
-          + ("optional diagnostic JSON present" if c4_ok else
+    c5_ok = pv_path.exists()
+    print("  ℹ️  C5 Portfolio seed sweep: "
+          + ("optional diagnostic JSON present" if c5_ok else
              "optional diagnostic not run; --seed-sweep performs 15 additional model fits"))
 
     print("\n" + "=" * 70)
@@ -2430,7 +2584,20 @@ if __name__ == "__main__":
     if args.fast:
         NITERATIONS       = 300
         PYSR_TIMEOUT_SECS = 90
-        print("⚡ --fast preset: iterations=300, timeout=90s")
+        TIMEOUT_SECS      = 90
+        HYPATIA_WALL_CLOCK = _HYPATIA_MAX_RETRIES * PYSR_TIMEOUT_SECS + _POST_PROC_BUDGET
+        PYSR_ONLY_WALL_CLOCK = PYSR_TIMEOUT_SECS + _POST_PROC_BUDGET
+        EQUATION_WALL_CLOCK_TIMEOUT = HYPATIA_WALL_CLOCK
+        print(
+            "⚡ --fast preset: iterations=300, PySR timeout=90s, "
+            f"wall clocks hypatia={HYPATIA_WALL_CLOCK}s / pysr_only={PYSR_ONLY_WALL_CLOCK}s"
+        )
+
+    if args.skip_llm:
+        parser.error(
+            "--skip-llm is not a supported way to relabel the primary hypatia arm. "
+            "Use HYPATIAX_NOLLM_ARM=1 to add the separately named hypatia_nollm diagnostic arm."
+        )
 
     if args.check:
         sys.exit(0 if check_readiness() else 2)
@@ -2442,7 +2609,8 @@ if __name__ == "__main__":
         for _eq in CORE_15:
             _e = all_results.get(str(EQ_ID[_eq["name"]]), {}) or {}
             _lack = [c for c in CONDITIONS
-                     if not isinstance(_e.get(c), dict)
+                     if _e.get("_protocol_signature") != _checkpoint_protocol_signature()
+                     or not isinstance(_e.get(c), dict)
                      or _e[c].get("completed") is not True]
             if _lack:
                 _missing.append((_eq["name"], _lack))
