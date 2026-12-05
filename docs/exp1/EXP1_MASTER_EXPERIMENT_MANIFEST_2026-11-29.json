@@ -21,22 +21,45 @@
       "train_fraction": 0.4,
       "test_fraction": 0.6,
       "case_count": 74,
-      "workflow_run_id": null,
-      "source_revision": null,
-      "benchmark_script": null,
+      "workflow_run_id": "44981019065",
+      "source_revision": "4db10014cdacb3d7d74d7669d04586b6cfb23cf2",
+      "benchmark_script": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
       "benchmark_script_sha256": null,
       "data_version": null,
-      "configuration": null,
+      "configuration": {
+        "split_level": "outer_loop",
+        "split_method": "configured primary-feature percentile; split_type=high uses 40th percentile, <= threshold train and > threshold test",
+        "train_fraction": 0.4,
+        "test_fraction": 0.6,
+        "random_split_used": false,
+        "seed": 42,
+        "all_74_cases_report_primary_feature_percentile": true,
+        "all_74_cases_report_no_fallback": true,
+        "per_case_train_rows": 80,
+        "per_case_test_rows": 120,
+        "protocol_config_sha256": null,
+        "dataset_sha256": null
+      },
       "primary_artifacts": [
+        "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi/hypatiax_defi_benchmark_v3_results.json"
+      ],
+      "status_note": "Closed: run 44981019065, source revision 4db10014cdacb3d7d74d7669d04586b6cfb23cf2, runner Git blob 70c29759341f0becffc085b2cca260c09945e27f, and canonical 74-case seed-42 raw JSON are linked by retained artifact bytes and result commit. All 74 records report feature-directed primary-feature 40/60 with no fallback. Run-time runner SHA-256, protocol/config hash and dataset hash were not recovered and remain unknown. The separate five-seed 370-row CSV/summary is not identity evidence for this historical single-seed collection.",
+      "open_gaps": [
+        "Recover run-time SHA-256 for the runner if a contemporaneous manifest exists",
+        "Recover run-time protocol/configuration hash if a contemporaneous manifest exists",
+        "Recover dataset input identity/hash if a contemporaneous manifest exists"
+      ],
+      "benchmark_script_git_blob_sha": "70c29759341f0becffc085b2cca260c09945e27f",
+      "result_file_sha256": "74abc319e4e4a9fc78be1ab046c6f162293c0ab6e2f4204a803976d183e3d9c1",
+      "result_file_git_blob_sha": "e71a3b252ccaecf775d33b87b78383a8b0798896",
+      "result_commit": "3250e495f60e9f4aca4fd512b68624e7649dfbd7",
+      "workflow_artifact_id": "14738106391",
+      "workflow_artifact_name": "results-exp1-shard0",
+      "workflow_artifact_archive_sha256": "2589b928e78b45d47f3e8c43c8ea9de0932d4b5d4943dd7dbe1e9f0c5cf72460",
+      "supporting_artifacts_not_identity_evidence": [
         "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi/exp1-provenance_case_seed_records.csv",
         "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi/exp1-provenance_scientific_summary.json",
         "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi/exp1-provenance_scientific_summary.md"
-      ],
-      "status_note": "The audit identifies a pinned seed-42 artifact. The separate exp1-provenance workflow manifests are indexed separately and are not assumed to identify this feature-directed artifact without a record-level linkage check.",
-      "open_gaps": [
-        "Confirm exact raw result path and seed-42 run ID",
-        "Link source revision and script hash to this exact artifact",
-        "Record data/config hashes"
       ]
     },
     {

@@ -54,8 +54,47 @@ The exact historical artifact must be located independently. Closure requires al
 
 Potential search targets include historical workflow-dispatch records for experiment ID `exp1`, older raw-result filenames in repository history, and workflow artifacts whose inner result SHA-256 matches the pinned seed-42 artifact. Do not substitute the unrelated `exp1-provenance` run.
 
+## Closure: exact historical seed-42 source identified
+
+The historical seed-42 Exp1 source is **workflow run `44981019065`**, not the unrelated five-seed `exp1-provenance` run above.
+
+### Source and execution linkage
+
+- Workflow: [run 44981019065](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/44981019065); the run contains successful `Plan - exp1` and `Worker - exp1 shard 0` jobs.
+- Run head/source commit: `4db10014cdacb3d7d74d7669d04586b6cfb23cf2`.
+- Runner: `hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py`.
+- Runner Git blob at the source commit: `70c29759341f0becffc085b2cca260c09945e27f`.
+- Pinned baseline record: [`docs/EXP1_BASELINE_44981019065.md`](../EXP1_BASELINE_44981019065.md), which independently identifies this as the seed-42 Exp1 run and pins the source and result snapshots.
+- Result-only commit: `3250e495f60e9f4aca4fd512b68624e7649dfbd7`; its commit message identifies run `44981019065` and its only changed file is the canonical result JSON.
+- Canonical raw result path: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi/hypatiax_defi_benchmark_v3_results.json`.
+- Canonical result Git blob: `e71a3b252ccaecf775d33b87b78383a8b0798896`.
+- Raw result SHA-256, computed from the file in the retained workflow artifact: `74abc319e4e4a9fc78be1ab046c6f162293c0ab6e2f4204a803976d183e3d9c1`.
+- Workflow artifact: ID `14738106391`, name `results-exp1-shard0`; archive SHA-256 `2589b928e78b45d47f3e8c43c8ea9de0932d4b5d4943dd7dbe1e9f0c5cf72460`.
+
+The byte-level linkage is independently checked: the raw JSON extracted from artifact `14738106391` hashes to the SHA-256 above, and its Git blob calculation equals the result commit's recorded blob `e71a3b252ccaecf775d33b87b78383a8b0798896`. The artifact also contains a separate seed-42 convenience JSON; it is not substituted for the canonical raw JSON.
+
+### Protocol verification
+
+The source runner's `_aggressive_split` uses the configured primary feature and the 40th percentile for `split_type="high"`: rows at or below the threshold train, rows above it test. It records an explicit row-index fallback if either partition has fewer than 20 rows.
+
+The canonical raw JSON contains 74 cases, all stamped seed 42. Across all 74 case records, nested split metadata reports:
+- `name=aggressive_extrapolation_40_60`;
+- `requested_method=primary_feature_percentile`;
+- `realized_method=primary_feature_percentile`;
+- `quantile_percent=40`;
+- `train_size=80`, `test_size=120`;
+- `fallback_used=false`.
+
+Thus the archived result is directly consistent with the feature-directed 40/60 target, not a random split or row-index fallback.
+
+### Remaining provenance limits
+
+The run/source/raw-result identity and split protocol are closed. The historical run did not provide a verified run-time SHA-256 for the runner, protocol/configuration files, or dataset inputs in the evidence inspected here. The runner Git blob SHA is recorded instead; protocol/config/data hashes remain explicitly unknown and must not be reconstructed from current files.
+
+The 370-row `exp1-provenance_case_seed_records.csv` and its scientific summaries are five-seed derived records, not the single-seed raw JSON identified above. They remain separate and must not be treated as byte-level identity evidence for historical `exp1`. Workflow `45696410523` remains positively ruled out as the historical source.
+
 ## Disposition
 
-**Historical Exp1 provenance remains unresolved.** This audit narrows the search by positively ruling out workflow `45696410523` as the source of the feature-directed 40/60 historical result. It does not fabricate a replacement run ID or source revision.
+**Historical Exp1 seed-42 provenance is closed for workflow, source revision, runner identity (Git blob), canonical raw result identity, and feature-directed 40/60 split protocol.** Run-time protocol/configuration and dataset hashes remain unknown.
 
 No code, benchmark outputs, metrics, or archived files were modified. No training, LLM calls, workflow dispatches, or reruns were performed.
