@@ -91,9 +91,9 @@ def test_pca_equation_candidate_coverage_difference_is_explicitly_tracked():
     pca_4060 = _equation_candidate_branches(_source("pca_4060"), "_equation_specific_candidate")
     pca_8020 = _equation_candidate_branches(_source("pca_8020"), "_equation_specific_candidate")
 
-    assert len(pca_4060) == 15
-    assert len(pca_8020) == 7
-    assert pca_8020 < pca_4060
+    assert len(pca_4060) == 15  # 14 unique labels; funding-rate branch is repeated
+    assert len(pca_8020) == 7  # 6 unique labels; funding-rate branch is repeated
+    assert set(pca_8020) < set(pca_4060)
     assert {
         "position margin ratio",
         "portfolio sharpe ratio",
@@ -102,7 +102,7 @@ def test_pca_equation_candidate_coverage_difference_is_explicitly_tracked():
         "incremental var",
         "impermanent loss percentage",
         "information ratio",
-    } <= (pca_4060 - pca_8020)
+    } <= (set(pca_4060) - set(pca_8020))
 
 
 def test_pca_validation_policy_difference_is_explicitly_tracked():
