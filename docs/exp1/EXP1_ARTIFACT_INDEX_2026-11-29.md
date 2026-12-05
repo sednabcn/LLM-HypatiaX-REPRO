@@ -43,7 +43,13 @@ This index points to canonical candidate artifacts and labels their current role
 - Split disclosure: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_4060/split_protocol_disclosure.json`
 - Raw JSONs: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_4060/hypatiax_defi_benchmark_v3c_4060_results{,_seed99,_seed123,_seed777,_seed2024}.json`
 - Per-seed logs: `exp1_4060_seed{42,99,123,777,2024}_run.log` in the same directory.
-- Status: 370 records across five seeds. Retrospective component reconstruction completed in workflow [#33](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/47418635008): 322/322 comparable LLM formula scores and 60/60 ensemble scores reconstructed within 1e-8. Report: `research/reports/exp1-4060-component-reconstruction-2026-12-04.md`; case-level CSV and summary JSON are archived as workflow artifacts. Original benchmark workflow/source/config provenance remains incomplete.
+- Original benchmark workflow: [run #354 / `46021448210`](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/46021448210); all five seed workers and the aggregate job succeeded.
+- Source revision: `0aff07d03c7332b2451cdc3eb51718bc91d8d27f`; runner Git blob `6299705f855686d295f27c09a3186936d67a478a`.
+- Per-seed result commits: seed 42 `c141788e1ee2f17ab5efa6a25a3676404e3effe8`; 99 `248dd95dd4bf14a2f900923713cb7e32b54f0f1c`; 123 `d71dd73fbe73c6c90998c6dd951ea0d43184a5ea`; 777 `9c9374cd7057eb818392f84adc600003e8f63460`; 2024 `27833f1eb6962cda70b0464524834b9b38382a40`. Aggregate commit: `fd199f4a81a4b53ec9dedac2bfc37d843ca487fd`.
+- Runtime captured in worker logs: Ubuntu 26.04.1, Python 3.12.16, Julia 1.11.9; requirements/workflow/helper/validator Git blobs are recorded in the master manifest.
+- Retrospective component reconstruction completed separately in workflow [#33](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/47418635008): 322/322 comparable LLM formula scores and 60/60 ensemble scores reconstructed within 1e-8. Report: `research/reports/exp1-4060-component-reconstruction-2026-12-04.md`.
+- Important byte-identity caveat: the raw result Git blobs at the original per-seed commits differ from the blobs of the current canonical JSON files. The exact original blobs are pinned in the master manifest and closure report; do not conflate the current files or the retrospective audit input hashes with the original run outputs until their intervening history is reconciled.
+- Remaining gaps: runner SHA-256, contemporaneous config hash, dataset/input hash, complete installed package lock, and lineage of later canonical result-file changes.
 
 ### `exp1_pca` — historical single-artifact PCA reference
 - Summary: `hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca/exp1_pca_summary.json`
