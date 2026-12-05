@@ -72,7 +72,6 @@ from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
     formula_pathology_reasons,
 )
 
-warnings.filterwarnings("ignore")
 
 # =============================================================================
 # §1 · Reproducibility & API key
@@ -780,8 +779,9 @@ def load_checkpoint(path) -> dict:
     except FileNotFoundError:
         return {}
     except Exception as e:
-        print(f"⚠️  Checkpoint unreadable ({e}) — starting fresh")
-        return {}
+        raise RuntimeError(
+            f"Checkpoint is unreadable ({path}); refusing to silently discard prior results: {e}"
+        ) from e
 
 
 def save_checkpoint(path, results: dict) -> None:
@@ -792,7 +792,7 @@ def save_checkpoint(path, results: dict) -> None:
         os.replace(tmp, path)
         dbg(f"Checkpoint saved: {path}")
     except OSError as e:
-        print(f"⚠️  Checkpoint save failed: {e}")
+        raise RuntimeError(f"Checkpoint save failed ({path}): {e}") from e
 
 # =============================================================================
 # §15 · run_condition — single equation × single condition
@@ -884,7 +884,7 @@ def run_condition(eq, condition, seed=42, niterations=None,
             )
         _api_key  = os.environ.get("ANTHROPIC_API_KEY", "")
         _use_llm  = _api_key.startswith("sk-") and condition != "hypatia_nollm"
-        if condition == "hypatia" and not _use_llm and os.environ.get("HYPATIAX_STRICT") == "1":
+        if condition == "hypatia" and not _use_llm and os.environ.get("HYPATIAX_STRICT", "1") == "1":
             raise RuntimeError("hypatia condition needs a valid ANTHROPIC_API_KEY in strict mode: "
                                "otherwise the LLM is silently disabled and the row is mislabelled")
         _dom_slug = eq["domain"].lower().replace(" ", "_")
@@ -1528,7 +1528,9 @@ def run_experiment():
         json.dump(all_results, f, indent=2)
     n_done = sum(
         1 for v in all_results.values()
-        if isinstance(v, dict) and v.get("pysr_only") and v.get("hypatia")
+        if isinstance(v, dict)
+        and all(isinstance(v.get(name), dict) and v[name].get("success") is True
+                for name in ("pysr_only", "hypatia"))
     )
     print(f"\n✅ Results saved → {RESULTS_PATH}")
     print(f"   Complete: {n_done}/{len(CORE_15)} equations (both conditions)")

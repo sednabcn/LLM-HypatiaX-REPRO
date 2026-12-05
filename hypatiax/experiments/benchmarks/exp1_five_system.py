@@ -60,6 +60,7 @@ Output files (RESULTS_DIR/five_systems/exp1_five/):
 import importlib.util as _ilu
 import json
 import os
+import random
 import hashlib
 import subprocess
 import pathlib as _pl
@@ -217,6 +218,14 @@ def run_method_on_equation(eq: dict, method_name: str, method, seed: int = 42) -
     schema.
     """
     eq_seed = seed + EQ_ID.get(eq["name"], 0) * 7
+    # Stable method-specific seed: independent of execution order, sharding,
+    # checkpoint resume, and random draws consumed by earlier methods.
+    _method_seed = int.from_bytes(
+        hashlib.sha256(method_name.encode("utf-8")).digest()[:4], "big"
+    )
+    task_seed = (eq_seed + _method_seed) % (2**32)
+    random.seed(task_seed)
+    np.random.seed(task_seed)
     X_train, X_test, y_train, y_test, _, _ = generate_data(
         eq, N=200, noise_level=0.05, seed=eq_seed
     )
@@ -256,6 +265,30 @@ def run_method_on_equation(eq: dict, method_name: str, method, seed: int = 42) -
         print(f"  [{method_name}] unavailable/failed: {result.error}")
         return _error_result(method_name, result.error or "unavailable", elapsed)
 
+    _predict_fn = getattr(result, "_predict_fn", None)
+    evaluation_t0 = time.time()
+    test_r2 = test_rmse = None
+    test_eval_error = None
+    try:
+        if _predict_fn is not None:
+            _test_pred = np.asarray(_predict_fn(X_test), dtype=float).reshape(-1)
+        else:
+            _test_pred = _runner_eval_formula(
+                result.formula_full or result.formula, X_test, eq["vars"]
+            )
+            if _test_pred is not None:
+                _test_pred = np.asarray(_test_pred, dtype=float).reshape(-1)
+        if (_test_pred is None or _test_pred.shape[0] != len(y_test)
+                or not np.all(np.isfinite(_test_pred))):
+            raise ValueError("predictor returned missing, non-finite, or wrong-length test predictions")
+        test_r2 = _far_r2(y_test, _test_pred)
+        test_rmse = _far_rmse(y_test, _test_pred)
+        if not (np.isfinite(test_r2) and np.isfinite(test_rmse)):
+            raise ValueError("outer-test metrics are non-finite")
+    except Exception as _test_exc:
+        test_eval_error = f"{type(_test_exc).__name__}: {_test_exc}"
+    test_evaluation_time = time.time() - evaluation_t0
+
     # ── Extrapolation: re-evaluate the returned formula on near/medium/far ──
     # Uses the SAME evaluator (_runner_eval_formula) and R²/RMSE functions
     # (_far_r2/_far_rmse) that compute_extrap_r2_far() uses in
@@ -268,7 +301,6 @@ def run_method_on_equation(eq: dict, method_name: str, method, seed: int = 42) -
             return x is not None and bool(np.isfinite(x))
         except (TypeError, ValueError):
             return False
-    _predict_fn = getattr(result, "_predict_fn", None)
     for regime_name, (X_e, y_e) in extrap_sets.items():
         if _predict_fn is not None:
             # e.g. Neural Network: no evaluable formula string exists, so
@@ -298,7 +330,13 @@ def run_method_on_equation(eq: dict, method_name: str, method, seed: int = 42) -
 
     return {
         "condition":            method_name,
-        "success":              True,
+        "fit_success":          True,
+        "success":              test_eval_error is None,
+        "test_r2":               test_r2,
+        "test_rmse":             test_rmse,
+        "test_scope":            "untouched_outer_test",
+        "test_evaluation_error": test_eval_error,
+        "evaluation_time_s":     test_evaluation_time,
         "timed_out":            False,
         "excluded_from_timing": False,
         "train_r2":             result.r2,
@@ -322,6 +360,9 @@ def run_method_on_equation(eq: dict, method_name: str, method, seed: int = 42) -
         "llm_called":           (result.metadata or {}).get("llm_called"),
         "bypass_kind":          (result.metadata or {}).get("bypass_kind"),
         "llm_source":           (result.metadata or {}).get("llm_source"),
+        "nn_applied":           (result.metadata or {}).get("nn_applied"),
+        "external_predictor_route": (result.metadata or {}).get("external_predictor_route"),
+        "metric_verification_status": (result.metadata or {}).get("metric_verification_status"),
     }
 
 
@@ -355,10 +396,37 @@ def _error_result(method_name: str, error: str, elapsed: float) -> dict:
 # §7 · Main experiment loop
 # =============================================================================
 
+def _checkpoint_protocol(method_names: list[str]) -> dict:
+    return {
+        "schema_version": 2,
+        "seed": _GLOBAL_SEED,
+        "populations": POPULATIONS,
+        "method_timeout_s": METHOD_TIMEOUT_SECS,
+        "pysr_timeout_s": PYSR_TIMEOUT_SECS,
+        "methods": list(method_names),
+        "equation_suite": "Core-15",
+        "data_protocol": {"n": 200, "noise": 0.05, "holdout": 0.2},
+        "source_sha256": {
+            "exp1_five_system.py": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            "exp1_ablation.py": hashlib.sha256((_HERE / "exp1_ablation.py").read_bytes()).hexdigest(),
+            "run_comparative_suite_benchmark_v2.py": hashlib.sha256(
+                (_HERE / "run_comparative_suite_benchmark_v2.py").read_bytes()
+            ).hexdigest(),
+        },
+    }
+
+
 def run_experiment() -> dict:
-    all_results = load_checkpoint(CKPT_PATH)
     methods = _build_methods(verbose=False, no_llm_cache=os.environ.get("NO_LLM_CACHE", "") == "1")
     method_names = [name for name, _ in methods]
+    protocol = _checkpoint_protocol(method_names)
+    loaded = load_checkpoint(CKPT_PATH)
+    if loaded.get("__protocol__") != protocol:
+        if loaded:
+            print("⚠️ Checkpoint protocol mismatch or legacy checkpoint; starting a fresh result set.")
+        all_results = {"__protocol__": protocol}
+    else:
+        all_results = loaded
 
     _shard_index = int(os.environ.get("SHARD_INDEX", os.environ.get("SHARD", 0)))
     _n_shards    = int(os.environ.get("N_SHARDS", 1))
@@ -393,10 +461,12 @@ def run_experiment() -> dict:
             print(f"  ✓ {method_name} saved to checkpoint")
 
     with open(RESULTS_PATH, "w") as f:
-        json.dump(all_results, f, indent=2)
+        json.dump(_json_safe(all_results), f, indent=2, allow_nan=False)
     n_done = sum(
-        1 for v in all_results.values()
-        if isinstance(v, dict) and all(v.get(n) for n in method_names)
+        1 for key, v in all_results.items()
+        if key != "__protocol__" and isinstance(v, dict)
+        and all(isinstance(v.get(n), dict) and v[n].get("success") is True
+                for n in method_names)
     )
     print(f"\n✅ Results saved → {RESULTS_PATH}")
     print(f"   Complete: {n_done}/{len(CORE_15)} equations (all 5 methods)")
@@ -411,8 +481,22 @@ def run_experiment() -> dict:
 # from these raw per-equation numbers at generation time — never hand-typed.
 # =============================================================================
 
-def _compute_stats(values: list[float]) -> dict | None:
-    vals = [v for v in values if v is not None and np.isfinite(v)]
+def _json_safe(value):
+    if isinstance(value, dict):
+        return {str(k): _json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(v) for v in value]
+    if isinstance(value, (np.integer,)):
+        return int(value)
+    if isinstance(value, (np.floating, float)):
+        return float(value) if np.isfinite(value) else None
+    if isinstance(value, np.bool_):
+        return bool(value)
+    return value
+
+
+def _compute_stats(values: list[float], nonnegative: bool = False) -> dict | None:
+    vals = [float(v) for v in values if v is not None and np.isfinite(v)]
     if len(vals) < 2:
         return None
     arr = np.asarray(vals, dtype=float)
@@ -427,7 +511,11 @@ def _compute_stats(values: list[float]) -> dict | None:
         tcrit = 1.96  # normal-approx fallback if scipy unavailable
     return {
         "n": n, "mean": mean, "median": median, "sd": sd, "se": se,
-        "ci_low": mean - tcrit * se, "ci_high": mean + tcrit * se,
+        "q1": float(np.percentile(arr, 25)),
+        "q3": float(np.percentile(arr, 75)),
+        "iqr": float(np.percentile(arr, 75) - np.percentile(arr, 25)),
+        "ci_low": max(0.0, mean - tcrit * se) if nonnegative else mean - tcrit * se,
+        "ci_high": mean + tcrit * se,
     }
 
 
@@ -438,13 +526,21 @@ def build_performance_table(all_results: dict, method_names: list[str]) -> dict:
     for method_name in method_names:
         r2s   = [e.get(method_name, {}).get("train_r2")   for e in all_results.values() if isinstance(e, dict)]
         rmses = [e.get(method_name, {}).get("train_rmse") for e in all_results.values() if isinstance(e, dict)]
+        attempted = [e.get(method_name) for e in all_results.values()
+                     if isinstance(e, dict) and method_name in e]
+        successful = [r for r in attempted if isinstance(r, dict) and r.get("success") is True]
         table[method_name] = {
-            "train_r2":   _compute_stats(r2s),
-            "train_rmse": _compute_stats(rmses),
+            "n_attempted": len(attempted),
+            "n_successful": len(successful),
+            "n_failed": len(attempted) - len(successful),
+            "train_r2":   _compute_stats([r.get("train_r2") for r in successful]),
+            "train_rmse": _compute_stats([r.get("train_rmse") for r in successful], nonnegative=True),
+            "test_r2":    _compute_stats([r.get("test_r2") for r in successful]),
+            "test_rmse":  _compute_stats([r.get("test_rmse") for r in successful], nonnegative=True),
             "design_focus": _DESIGN_FOCUS.get(method_name, "---"),
         }
     with open(PERF_PATH, "w") as f:
-        json.dump(table, f, indent=2)
+        json.dump(_json_safe(table), f, indent=2, allow_nan=False)
     print(f"✅ Performance sub-table → {PERF_PATH}")
     return table
 
@@ -460,11 +556,11 @@ def build_extrapolation_table(all_results: dict, method_names: list[str]) -> dic
             rmses = [e.get(method_name, {}).get(f"extrap_rmse_{regime_name}") for e in all_results.values() if isinstance(e, dict)]
             regimes[regime_name] = {
                 "extrap_r2":   _compute_stats(r2s),
-                "extrap_rmse": _compute_stats(rmses),
+                "extrap_rmse": _compute_stats(rmses, nonnegative=True),
             }
         table[method_name] = {**regimes, "design_focus": _DESIGN_FOCUS.get(method_name, "---")}
     with open(EXTRAP_PATH, "w") as f:
-        json.dump(table, f, indent=2)
+        json.dump(_json_safe(table), f, indent=2, allow_nan=False)
     print(f"✅ Extrapolation sub-table → {EXTRAP_PATH}")
     return table
 
@@ -479,6 +575,7 @@ def write_provenance(all_results: dict) -> None:
     _script_hash = hashlib.sha256(_script_file.read_bytes()).hexdigest()
     _source_revision = None
     _git_dirty = None
+    _git_dirty_files = None
     _script_tracked = False
     _git_dirty_scope = "unavailable"
     try:
@@ -490,10 +587,13 @@ def write_provenance(all_results: dict) -> None:
             ["git", "rev-parse", "HEAD"], cwd=_git_root,
             check=True, capture_output=True, text=True
         ).stdout.strip()
-        _git_dirty = bool(subprocess.run(
-            ["git", "status", "--porcelain", "--untracked-files=no"],
+        _dirty_status = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=all",
+             "--", ".", ":(exclude)hypatiax/data/results"],
             cwd=_git_root, check=True, capture_output=True, text=True
-        ).stdout.strip())
+        ).stdout.strip()
+        _git_dirty = bool(_dirty_status)
+        _git_dirty_files = _dirty_status.splitlines()[:50]
         _script_rel = _script_file.relative_to(_git_root).as_posix()
         _script_tracked = subprocess.run(
             ["git", "ls-files", "--error-unmatch", _script_rel],
@@ -509,6 +609,7 @@ def write_provenance(all_results: dict) -> None:
         "benchmark_script_tracked": _script_tracked,
         "git_dirty": _git_dirty,
         "git_dirty_scope": _git_dirty_scope,
+        "git_dirty_files": _git_dirty_files,
     }
     provenance = {
         "family":         "five_systems_exp1_five",
