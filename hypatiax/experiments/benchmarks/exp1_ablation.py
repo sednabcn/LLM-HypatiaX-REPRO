@@ -1660,8 +1660,8 @@ def print_summary(all_results: dict) -> None:
         res = all_results.get(str(eq_idx), {})
         p   = res.get("pysr_only", {}) or {}
         h   = res.get("hypatia",   {}) or {}
-        p_metrics = p if p.get("success") is True else {}
-        h_metrics = h if h.get("success") is True else {}
+        p_metrics = p if p.get("success") is True and p.get("scientific_status") == "pass" else {}
+        h_metrics = h if h.get("success") is True and h.get("scientific_status") == "pass" else {}
         pf  = p_metrics.get("extrap_r2_far")
         hf  = h_metrics.get("extrap_r2_far")
         pt  = p.get("total_time_s", 0) or 0
@@ -1674,6 +1674,8 @@ def print_summary(all_results: dict) -> None:
             f"{pt:>8.1f} {ht:>8.1f}"
         )
         if (p.get("success") is True and h.get("success") is True
+                and p.get("scientific_status") == "pass"
+                and h.get("scientific_status") == "pass"
                 and pf is not None and hf is not None
                 and np.isfinite(float(pf)) and np.isfinite(float(hf))):
             P_far_all.append(float(pf)); H_far_all.append(float(hf))
@@ -1737,7 +1739,9 @@ def run_rf01(all_results: dict) -> None:
         else:
             reasons = []
             if p.get("success") is not True: reasons.append(f"P evaluation status={p.get('evaluation_status', 'legacy/failed')}")
+            elif p.get("scientific_status") != "pass": reasons.append("P scientific validation did not pass")
             if h.get("success") is not True: reasons.append(f"H evaluation status={h.get('evaluation_status', 'legacy/failed')}")
+            elif h.get("scientific_status") != "pass": reasons.append("H scientific validation did not pass")
             if pf is None or not np.isfinite(float(pf)): reasons.append(f"P far-R²={pf}")
             if hf is None or not np.isfinite(float(hf)): reasons.append(f"H far-R²={hf}")
             skipped.append((eq["name"], eq["domain"], "; ".join(reasons)))
@@ -2025,8 +2029,9 @@ def run_llm_contribution(all_results: dict) -> None:
         for tag, cond in (("P", "pysr_only"), ("H", "hypatia"), ("N", "hypatia_nollm")):
             arm = res.get(cond) or {}
             x = arm.get("extrap_r2_far")
-            v[tag] = (float(x) if arm.get("success") is True and x is not None
-                      and np.isfinite(float(x)) else None)
+            v[tag] = (float(x) if arm.get("success") is True
+                      and arm.get("scientific_status") == "pass"
+                      and x is not None and np.isfinite(float(x)) else None)
         if all(val is not None for val in v.values()):
             rows.append((eq["name"], v))
 
@@ -2037,6 +2042,7 @@ def run_llm_contribution(all_results: dict) -> None:
     for tag, cond in (("P", "pysr_only"), ("H", "hypatia"), ("N", "hypatia_nollm")):
         _fail[tag] = [eq["name"] for i, eq in enumerate(CORE_15)
                       if (lambda arm: arm.get("success") is not True
+                          or arm.get("scientific_status") != "pass"
                           or (lambda x: x is None or not np.isfinite(float(x)))(arm.get("extrap_r2_far")))(
                           (all_results.get(str(i), {}) or {}).get(cond) or {})]
     print(f"\nLLM-CONTRIBUTION (3-arm far-R2): {n} equation(s) with all arms")
