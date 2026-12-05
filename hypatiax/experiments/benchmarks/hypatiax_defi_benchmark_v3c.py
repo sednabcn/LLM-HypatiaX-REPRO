@@ -152,6 +152,11 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import Ridge
 
 from hypatiax.core.r2_canonical import r2_checked as _r2_checked
+from hypatiax.experiments.benchmarks.defi_benchmark_shared import (
+    compute_metrics as _shared_compute_metrics,
+    random_outer_split as _shared_random_outer_split,
+    pca_outer_split as _shared_pca_outer_split,
+)
 from hypatiax.experiments.audit.formula_validation import validate_generated_formula
 
 from hypatiax.core.routing import (
@@ -860,20 +865,8 @@ def _execute_formula(llm_code: str, X: np.ndarray,
 
 
 def _compute_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
-    """
-    FIX 9: Robust metric suite beyond R² alone.
-    Returns r2, mae, rmse, mape.  All values are floats.
-    """
-    err  = y_true - y_pred
-    ss_r = np.sum(err ** 2)
-    ss_t = np.sum((y_true - y_true.mean()) ** 2)
-    r2   = float(_r2_checked(y_true, y_pred)[0])  # NaN for a degenerate target
-    return {
-        "r2":   r2,
-        "mae":  float(np.mean(np.abs(err))),
-        "rmse": float(np.sqrt(np.mean(err ** 2))),
-        "mape": float(np.mean(np.abs(err / (np.abs(y_true) + 1e-8)))),
-    }
+    """Delegate to the shared metric contract and canonical R² policy."""
+    return _shared_compute_metrics(y_true, y_pred, _r2_checked)
 
 
 def _eval_formula_r2(
@@ -1652,42 +1645,12 @@ def _random_split_80_20(
     random_state: int | None = None,
     return_metadata: bool = False,
 ):
-    """Create the canonical shuffled random 80/20 outer split for standard Exp1."""
-    X = np.asarray(X)
-    y = np.asarray(y)
-    if X.ndim < 2 or len(X) != len(y):
-        raise ValueError("random_split_requires_aligned_2d_features_and_targets")
-    n_rows = len(X)
-    if n_rows < 2:
-        raise ValueError("random_split_requires_at_least_two_rows")
-
-    seed = int(SEED if random_state is None else random_state)
-    permutation = np.random.RandomState(seed).permutation(n_rows)
-    n_test = max(1, int(_math.ceil(0.2 * n_rows)))
-    test_indices = permutation[:n_test]
-    train_indices = permutation[n_test:]
-    if not len(train_indices):
-        raise ValueError("random_split_requires_nonempty_train_and_test")
-
-    result = (X[train_indices], y[train_indices], X[test_indices], y[test_indices])
-    if not return_metadata:
-        return result
-
-    metadata = {
-        "requested_method": "random_permutation",
-        "realized_method": "random_permutation",
-        "random_state": seed,
-        "shuffle": True,
-        "test_fraction": 0.2,
-        "selection_rule": "seeded_random_permutation; first ceil(0.2*n) rows held out",
-        # These fields describe the NN's inner training-only validation slice,
-        # not the random outer train/test split.
-        "validation_split_var_idx": 0,
-        "validation_split_type": "high",
-        "train_size": int(len(train_indices)),
-        "test_size": int(len(test_indices)),
-    }
-    return (*result, metadata)
+    """Protocol-specific wrapper over the shared seeded random split."""
+    return _shared_random_outer_split(
+        X, y, test_fraction=0.2,
+        random_state=SEED if random_state is None else random_state,
+        return_metadata=return_metadata, include_indices=false,
+    )
 
 
 # ─────────────────────────────────────────────────────────────────────────────
