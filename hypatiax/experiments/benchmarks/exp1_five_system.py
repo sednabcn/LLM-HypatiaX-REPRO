@@ -173,15 +173,18 @@ print(f"seed          : {_GLOBAL_SEED}")
 # §4 · Output paths
 # =============================================================================
 
+_EXPERIMENT_LABEL = os.environ.get("EXPERIMENT_LABEL", "exp1_five").strip()
+if not _EXPERIMENT_LABEL or any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-" for ch in _EXPERIMENT_LABEL):
+    raise ValueError(f"Invalid EXPERIMENT_LABEL: {_EXPERIMENT_LABEL!r}")
 _RESULTS_DIR_ENV = os.environ.get("RESULTS_DIR", "")
 OUTPUT_DIR = Path(_RESULTS_DIR_ENV) if _RESULTS_DIR_ENV else Path().resolve()
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-RESULTS_PATH = OUTPUT_DIR / "exp1_five_results.json"
-CKPT_PATH    = OUTPUT_DIR / "exp1_five_checkpoint.json"
-PERF_PATH    = OUTPUT_DIR / "exp1_five_performance.json"
-EXTRAP_PATH  = OUTPUT_DIR / "exp1_five_extrapolation.json"
-PROV_PATH    = OUTPUT_DIR / "provenance_map_exp1_five.json"
+RESULTS_PATH = OUTPUT_DIR / f"{_EXPERIMENT_LABEL}_results.json"
+CKPT_PATH    = OUTPUT_DIR / f"{_EXPERIMENT_LABEL}_checkpoint.json"
+PERF_PATH    = OUTPUT_DIR / f"{_EXPERIMENT_LABEL}_performance.json"
+EXTRAP_PATH  = OUTPUT_DIR / f"{_EXPERIMENT_LABEL}_extrapolation.json"
+PROV_PATH    = OUTPUT_DIR / f"provenance_map_{_EXPERIMENT_LABEL}.json"
 
 # =============================================================================
 # §5 · Method instantiation (mirrors ProtocolBenchmarkSuite.__init__'s own
@@ -612,7 +615,7 @@ def write_provenance(all_results: dict) -> None:
         "git_dirty_files": _git_dirty_files,
     }
     provenance = {
-        "family":         "five_systems_exp1_five",
+        "family":         f"five_systems_{_EXPERIMENT_LABEL}",
         "flags":          flag_state(),
         "engine":         "exp1_five_system.py",
         "reused_from": {
@@ -674,4 +677,4 @@ if __name__ == "__main__":
     build_extrapolation_table(all_results, method_names)
     write_provenance(all_results)
 
-    print("\n✅ exp1_five_system.py complete — all outputs written.")
+    print(f"\n✅ {_EXPERIMENT_LABEL} five-system experiment complete — all outputs written.")
