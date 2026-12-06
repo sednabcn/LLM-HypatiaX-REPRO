@@ -33,6 +33,15 @@ def test_pca_split_rejects_invalid_inputs():
 
 
 
+def test_both_split_checkpoints_are_isolated():
+    base = Path("tmp/defi-stats-checkpoints")
+    path_4060 = MODULE._split_checkpoint_dir(base, "4060")
+    path_8020 = MODULE._split_checkpoint_dir(base, "8020")
+    assert path_4060 == base / "4060"
+    assert path_8020 == base / "8020"
+    assert path_4060 != path_8020
+
+
 def test_public_runner_exposes_both_split_mode_and_preserves_split_roots():
     source = (ROOT / "hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py").read_text(encoding="utf-8")
     assert 'if split == "both":' in source
