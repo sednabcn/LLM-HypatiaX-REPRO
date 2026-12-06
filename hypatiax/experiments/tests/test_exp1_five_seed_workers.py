@@ -34,7 +34,6 @@ def test_exp1_five_workers_set_seed_and_isolate_all_outputs():
     worker = workflow["jobs"]["worker"]
     assert worker["strategy"]["fail-fast"] is False
     assert "matrix.seed || needs.plan.outputs.ablation_seed" in worker["env"]["PYSR_SEED"]
-    assert "matrix.seed || needs.plan.outputs.ablation_seed" in worker["env"]["NN_SEED"]
 
     run_step = next(
         step for step in worker["steps"]
@@ -43,6 +42,7 @@ def test_exp1_five_workers_set_seed_and_isolate_all_outputs():
     assert 'EXP1_FIVE_SEED_SUBDIR="${_SEED_OUT}"' in run_step
     assert 'EXPERIMENT_LABEL="exp1_five_seed${SHARD_SEEDS}"' in run_step
     assert 'N_SHARDS="1"' in run_step
+    assert 'NN_SEED="${SHARD_SEEDS}"' in run_step
     assert 'run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}/seed${SHARD_SEEDS}' in run_step
 
     verify = next(
