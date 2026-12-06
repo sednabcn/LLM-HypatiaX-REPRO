@@ -2953,7 +2953,11 @@ jobs:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
         run: |
           set -euo pipefail
-          TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
+          if [[ "${EXP:-}" == "exp1_five" ]]; then
+            TARGET="${OUT_BASE}/${RESULT_SUBDIR}/run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}/seed${PYSR_SEED}"
+          else
+            TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
+          fi
           python3 - "${TARGET}" <<'PYEOF'
           import glob, json, os, re, sys
 
