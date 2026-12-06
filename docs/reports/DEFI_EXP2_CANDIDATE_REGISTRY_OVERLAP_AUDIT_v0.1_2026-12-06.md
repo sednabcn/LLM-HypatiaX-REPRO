@@ -70,3 +70,19 @@ A genuinely new 30-family cohort requires a source-expansion phase, not another 
 5. Continue until 30 **new eligible family IDs** are accepted, or preregister a smaller defensible cohort.
 
 No new cohort has been frozen. No model/API calls, training, benchmark reruns, workflow dispatches, or changes to historical Exp1 records were made.
+
+
+## Primary-source expansion update — 2026-12-06
+
+Four additional protocol-specific candidates have been added to the registry and overlap matrix:
+
+| Candidate family | Relationship | Official source anchor |
+|---|---|---|
+| curve.stableswap_invariant | Amplified StableSwap invariant and solving derivation | https://resources.curve.finance/developer/resources/derivations ; https://docs.curve.finance/assets/pdf/whitepaper_stableswap.pdf |
+| balancer.weighted_invariant | N-token weighted invariant | https://balancer.gitbook.io/balancer-v2/concepts/math/weighted-math |
+| lido.share_balance_conversion | stETH share-to-balance conversion | https://docs.lido.fi/contracts/lido/ ; https://docs.lido.fi/guides/lido-tokens-integration-guide/ |
+| gmx.cumulative_borrowing_fee | Cumulative-factor position borrowing fee | https://docs.gmx.io/docs/trading/fees/ |
+
+Official source anchors were also added for existing Uniswap v2 constant-product and Aave v3 health-factor candidates. These sources support the general relationships but do not complete protocol-version pinning, unit/domain review, numerical-policy review, evaluator validation, or independent overlap adjudication.
+
+The updated inventory contains **34 candidate records and 26 provisional family IDs**. All remain proposed, and accepted independent new families remain **0**. The overlap matrix retains unknown/unverified states where formula-level comparisons have not been completed. The four new candidates are not yet counted as accepted independent families.
