@@ -612,7 +612,10 @@ def main():
     parser.add_argument("--populations", type=int, default=DEFAULT_POPULATIONS)
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     args = parser.parse_args()
-    default_root = ROOT / "hypatiax/data/results/ablation" / f"exp1_hypatiax_stats_{args.split}_seeds" / f"seed{args.seed}"
+    if args.split == "both":
+        default_root = ROOT / "hypatiax/data/results/ablation" / f"seed{args.seed}"
+    else:
+        default_root = ROOT / "hypatiax/data/results/ablation" / f"exp1_hypatiax_stats_{args.split}_seeds" / f"seed{args.seed}"
     run(args.split, args.seed, args.output_dir or default_root, args.cases,
         args.niterations, args.populations, args.timeout, args.family)
 
