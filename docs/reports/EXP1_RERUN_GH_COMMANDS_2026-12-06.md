@@ -127,9 +127,33 @@ Interpretation: the all-record solve rate is 195/370 = 52.70%; the finite-metric
 
 ## 2. Core-15 five-system — `exp1_five`
 
-### 2.1 Dispatch the five intended seeds
+### 2.1 Current workflow limitation — do not dispatch this as a five-seed rerun yet
 
-The workflow metadata sets the default for `exp1_five` to seed 42, but its `seeds` input overrides that default. Set the full seed list explicitly and disable checkpoint resume so this is a fresh execution:
+**The previously documented command was incorrect and has been withdrawn.** Workflow run `47692189512` proves that `-f seeds=42,99,123,777,2024` does not create five independent `exp1_five` runs:
+
+- The plan log recorded `EFFECTIVE_SEEDS=42,99,123,777,2024`, but planned only five task IDs (the experiment's domain/task registry) and created one worker shard (`N_SHARDS=1`).
+- The worker's generic path sets `SHARD_SEEDS` from `PYSR_SEED`, whose workflow default is 42. `exp1_five` has no seed-specific worker branch.
+- `exp1_five_system.py` reads its actual random seed from `PYSR_SEED` and writes fixed `exp1_five_*` output names. It does not iterate over `EFFECTIVE_SEEDS`.
+- Therefore the run is **not accepted as five-seed evidence**. A green planning or credential job does not change this.
+
+Do not repeat the same `gh workflow run -f experiment=exp1_five -f seeds=...` command and assume it is fixed.
+
+### 2.2 Required workflow correction before dispatch
+
+Implement and review a dedicated seed matrix for `exp1_five`:
+
+1. Create exactly one worker for each requested seed: 42, 99, 123, 777, and 2024.
+2. Each worker must execute the full Core-15 suite (15 equations), not a domain shard.
+3. Set both `PYSR_SEED` and `NN_SEED` to that worker's seed.
+4. Give each worker a separate output directory and label, e.g. `five_systems/exp1_five/seed42/` and `exp1_five_seed42`. Checkpoints and derived performance/extrapolation/provenance files must also be seed-isolated.
+5. Validate each seed's output contains all 15 equations and all five method rows, with provenance recording the requested seed, workflow run ID, source SHA, configuration and output hashes.
+6. Aggregate only after all five seed outputs pass validation. Preserve the existing seed-42 historical artifact unchanged.
+
+The implementation should fail closed if the requested seed list is missing, duplicated, reordered unexpectedly, or if any worker's provenance seed does not match its assigned matrix seed.
+
+### 2.3 Acceptance and dispatch after the fix
+
+Only after the workflow correction is committed and its planner/worker wiring has been reviewed should the five-seed dispatch be run:
 
 ```bash
 gh workflow run "$WF" \
@@ -140,9 +164,7 @@ gh workflow run "$WF" \
   -f archive_isolated=true
 ```
 
-This asks the workflow to execute the five-system Core-15 protocol for the five listed seeds. Do not confuse the five systems/methods with five independent seeds.
-
-### 2.2 Watch and inspect
+Then monitor and inspect:
 
 ```bash
 gh run list --repo "$REPO" --workflow "$WF" --branch "$REF" --limit 10
@@ -151,14 +173,7 @@ gh run view <RUN_ID> --repo "$REPO" --log
 gh run download <RUN_ID> --repo "$REPO" --dir "artifacts/exp1_five-<RUN_ID>"
 ```
 
-After the workflow commits results, inspect the canonical result directory:
-
-```bash
-FIVE_DIR="hypatiax/data/results/five_systems/exp1_five"
-find "$FIVE_DIR" -maxdepth 3 -type f -print | sort
-```
-
-**Acceptance:** the provenance must identify each requested seed, source revision, clean/dirty state, run ID, configuration and output file. Confirm that each seed has all 15 Core-15 equations and the five intended methods. If the workflow emits only one seed or overwrites earlier seed outputs, stop: do not aggregate or call the result five-seed evidence until the output-isolation issue is fixed.
+Acceptance is five distinct seed directories × 15 equations × five methods, with seed-specific provenance and no output overwrite. A single `exp1_five_results.json` with provenance seed 42 is a single-seed run, not a five-seed aggregate.
 
 The existing seed-42 artifact with `git_dirty=true` remains historical evidence; do not overwrite its provenance or describe it as a clean multi-seed run.
 
@@ -296,7 +311,7 @@ git status --short
 - [ ] Every run is pinned to the intended branch and source SHA.
 - [ ] Run ID, attempt, source revision, configuration, package/runtime versions, and output hashes are retained.
 - [ ] `exp1b_pca`: all 370 equation-seed records validate; denominator and finite-score coverage are separate.
-- [ ] `exp1_five`: all five requested seeds × 15 equations × five systems are present, with seed-specific provenance and no silent overwrites.
+- [ ] `exp1_five`: workflow seed fan-out fix is committed; all five requested seeds × 15 equations × five systems are present, with seed-specific provenance and no silent overwrites.
 - [ ] DeFi 40/60: A–D complete; five seeds × 74 equations × three arms validated.
 - [ ] DeFi 80/20: A–D complete; five seeds × 74 equations × three arms validated.
 - [ ] For each DeFi equation-seed unit, dataset, target, train, validation and test hashes match across all three arms.
