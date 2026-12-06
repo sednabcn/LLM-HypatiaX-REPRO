@@ -128,3 +128,40 @@ def test_declared_constants_remain_immutable_during_local_assignment():
     )
     assert result["status"] == "not_assessable"
     assert "assignment shadows a declared constant" in result["reason"]
+
+
+def test_ground_truth_alias_cannot_shadow_declared_variable():
+    result = adjudicate_symbolic_equivalence(
+        "def formula(x):\n    return x",
+        "x", ["x"], ground_truth_aliases={"x": "x"},
+    )
+    assert result["status"] == "not_assessable"
+    assert "collides with a reserved name" in result["reason"]
+
+
+def test_ground_truth_alias_cannot_shadow_declared_constant():
+    result = adjudicate_symbolic_equivalence(
+        "def formula(x):\n    return x * SCALE",
+        "x * SCALE", ["x"], ground_truth_aliases={"SCALE": "x"},
+        constants={"SCALE": 2},
+    )
+    assert result["status"] == "not_assessable"
+    assert "collides with a reserved name" in result["reason"]
+
+
+def test_ground_truth_alias_cannot_shadow_symbolic_function_or_builtin():
+    result = adjudicate_symbolic_equivalence(
+        "def formula(x):\n    return x",
+        "sqrt + x", ["x"], ground_truth_aliases={"sqrt": "x"},
+    )
+    assert result["status"] == "not_assessable"
+    assert "collides with a reserved name" in result["reason"]
+
+
+def test_ground_truth_alias_requires_an_existing_canonical_identifier():
+    result = adjudicate_symbolic_equivalence(
+        "def formula(x):\n    return x",
+        "x", ["x"], ground_truth_aliases={"alias": "missing"},
+    )
+    assert result["status"] == "not_assessable"
+    assert "invalid ground-truth alias" in result["reason"]
