@@ -214,9 +214,13 @@ def _parse_ground_truth(
         if name in env:
             raise FormulaParseError("constant name collides with a ground-truth variable")
         env[name] = sp.Symbol(name)
+    reserved_names = {"pi", "e", "E", *_FUNCTIONS}
     for alias, canonical in (aliases or {}).items():
-        if canonical not in env or not isinstance(alias, str) or not alias.isidentifier():
+        if (not isinstance(alias, str) or not alias.isidentifier()
+                or not isinstance(canonical, str) or canonical not in env):
             raise FormulaParseError(f"invalid ground-truth alias: {alias}")
+        if alias in env or alias in reserved_names:
+            raise FormulaParseError(f"ground-truth alias collides with a reserved name: {alias}")
         env[alias] = env[canonical]
     tree = ast.parse(source, mode="eval")
     if len(list(ast.walk(tree))) > 256:
