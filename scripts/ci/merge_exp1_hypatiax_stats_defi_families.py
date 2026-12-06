@@ -34,7 +34,7 @@ def _load_script(name, path):
 
 def _catalogue():
     repo = Path(__file__).resolve().parents[2]
-    source = repo / "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py"
+    source = repo / "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py"
     module = _load_script("defi_stats_family_catalogue", source)
     return module._get_test_cases()
 
