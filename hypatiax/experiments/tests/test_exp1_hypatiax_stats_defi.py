@@ -238,3 +238,24 @@ def test_stats_aggregate_accepts_namespace_id_but_keeps_legacy_default():
     assert 'ap.add_argument("--experiment-id",default=None' in source
     assert 'experiment_id = experiment_id or f"exp1_hypatiax_stats_{split}_seeds"' in source
     assert 'else f"{experiment_id}_manifest.json"' in source
+
+
+def test_exp1_stats_use_v3c_catalogue_and_keep_matched_pca_split_logic():
+    runner = (ROOT / "hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py").read_text(encoding="utf-8")
+    aggregator = (ROOT / "scripts/ci/aggregate_exp1_hypatiax_stats_defi.py").read_text(encoding="utf-8")
+    family_merger = (ROOT / "scripts/ci/merge_exp1_hypatiax_stats_defi_families.py").read_text(encoding="utf-8")
+    canonical = "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py"
+
+    assert canonical in runner
+    assert canonical in aggregator
+    assert canonical in family_merger
+    assert "hypatiax_defi_benchmark_pca.py" not in runner
+    assert "hypatiax_defi_benchmark_pca.py" not in aggregator
+    assert "hypatiax_defi_benchmark_pca.py" not in family_merger
+
+    # v3c supplies the catalogue and protocol matcher only. The matched runner
+    # continues to own target-free PCA row splitting for both protocols.
+    assert 'test_size = 0.6 if split == "4060" else 0.2' in runner
+    assert "PCA(n_components=1, random_state=seed)" in runner
+    assert "scores = pca.fit_transform(X).ravel()" in runner
+    assert "def _split_indices(" in runner
