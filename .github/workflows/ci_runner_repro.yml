@@ -7428,7 +7428,7 @@ jobs:
           set -euo pipefail
           FAMILY="${CONFIG##*:}"
           [[ "${FAMILY}" == "A" || "${FAMILY}" == "B" || "${FAMILY}" == "C" || "${FAMILY}" == "D" ]] || { echo "::error::Archived artifact recovery supports Family A-D only; config must end in :A, :B, :C, or :D."; exit 1; }
-          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" || "${EXPERIMENT}" == "expg_stats_8020_seeds" ]]; then
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" ]]; then
             SPLIT="8020"
             EXPECTED_CAMPAIGN="defi74-auto-8020-46926042467"
             case "${FAMILY}" in
@@ -7436,7 +7436,7 @@ jobs:
               B) EXPECTED_SOURCE_RUN="47109179612" ;;
               C|D) EXPECTED_SOURCE_RUN="" ;;
             esac
-          elif [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then
+          elif [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then
             SPLIT="4060"
             EXPECTED_CAMPAIGN="defi74-auto-4060-46923978994"
             case "${FAMILY}" in
