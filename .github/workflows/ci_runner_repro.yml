@@ -3290,7 +3290,7 @@ jobs:
           PYV
 
       - name: Verify exp1_five output files exist
-        if: ${{ needs.plan.outputs.exp_id == 'exp1_five' && steps.resolve_ids.outputs.has_work == 'true' }}
+        if: ${{ needs.plan.outputs.exp_id == 'exp1_five' && steps.resolve_ids.outputs.has_work == 'true' && github.event.inputs.dry_run != 'true' }}
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
         run: |
@@ -3302,7 +3302,7 @@ jobs:
           find "${TARGET}" -type f 2>/dev/null | sort || true
           if [[ "${COUNT}" -eq 0 ]]; then
             echo "::error::exp1_five produced NO output files in '${TARGET}'."
-            echo "  Expected: exp1_five_results*.json"
+            echo "  Expected: exp1_five_seed${PYSR_SEED}_results.json"
             exit 1
           fi
           echo "  OK exp1_five output files present."
