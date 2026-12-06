@@ -5,7 +5,7 @@
   "created": "2026-12-06",
   "cohort_target_independent_families": 30,
   "accepted_independent_families": 0,
-  "important_note": "30 rows are candidate task records, not 30 independent accepted equation families. Rows sharing family_id count once. All entries are proposed_not_accepted pending source pinning, domain/evaluator review, and independent overlap adjudication.",
+  "important_note": "34 candidate task records currently cluster into 26 provisional family IDs. No family has yet passed all source, units/domain, evaluator, and cross-catalogue independence gates. These are not 26 accepted new families.",
   "sources_inspected": [
     "hypatiax/protocols/experiment_protocol_defi.py",
     "hypatiax/protocols/experiment_protocol_defi_llm_sensitive.py",
@@ -13,7 +13,14 @@
     "hypatiax/experiments/benchmarks/exp1_ablation.py",
     "docs/EXP1_SCIENTIFIC_VALUE_AND_REDESIGN.md",
     "docs/reports/DEFI_EXP1_FINAL_SCIENTIFIC_ADJUDICATION_V1_2026-12-06.md",
-    "docs/reports/DEFI_EXP1_CAPITAL_EFFICIENCY_PROTOCOL_SOURCE_RESOLUTION_2026-12-06.md"
+    "docs/reports/DEFI_EXP1_CAPITAL_EFFICIENCY_PROTOCOL_SOURCE_RESOLUTION_2026-12-06.md",
+    "https://developers.uniswap.org/docs/protocols/v2/concepts/pricing",
+    "https://aave.com/docs/aave-v3/markets/health-factor",
+    "https://resources.curve.finance/developer/resources/derivations",
+    "https://docs.curve.finance/assets/pdf/whitepaper_stableswap.pdf",
+    "https://balancer.gitbook.io/balancer-v2/concepts/math/weighted-math",
+    "https://docs.lido.fi/contracts/lido/",
+    "https://docs.gmx.io/docs/trading/fees/"
   ],
   "candidates": [
     {
@@ -829,6 +836,118 @@
         "rationale": null
       },
       "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C031",
+      "family_id": "curve.stableswap_invariant",
+      "task_name": "Curve StableSwap invariant",
+      "primary_class": "protocol_specific",
+      "target_expression": "A*n^n*sum(x_i)+D = A*D*n^n + D^(n+1)/(n^n*product(x_i))",
+      "variable_names": [
+        "amplification_A",
+        "coin_count_n",
+        "coin_balances_x_i",
+        "invariant_D"
+      ],
+      "assumptions": "Curve StableSwap convention; amplification scaling, pool implementation/version, normalized balances and integer arithmetic pinned",
+      "overlap_summary": "broad=unknown;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "Distinct amplified stable-swap invariant; not a constant-product AMM variant, but cross-catalogue independence remains unverified",
+      "source_refs": [
+        "https://resources.curve.finance/developer/resources/derivations (StableSwap Derivations; accessed 2026-12-06)",
+        "https://docs.curve.finance/assets/pdf/whitepaper_stableswap.pdf (Constructing the StableSwap invariant)"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C032",
+      "family_id": "balancer.weighted_invariant",
+      "task_name": "Balancer weighted-pool invariant",
+      "primary_class": "protocol_specific",
+      "target_expression": "V=product_t(B_t^W_t)",
+      "variable_names": [
+        "token_balances_B_t",
+        "normalized_weights_W_t"
+      ],
+      "assumptions": "Balancer weighted math; positive normalized balances; weights sum to one; fixed pool version and fixed-point rounding policy",
+      "overlap_summary": "broad=unknown;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "N-token weighted invariant is structurally distinct from equal-weight constant product; overlap review still required",
+      "source_refs": [
+        "https://balancer.gitbook.io/balancer-v2/concepts/math/weighted-math (Weighted Math; accessed 2026-12-06)"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C033",
+      "family_id": "lido.share_balance_conversion",
+      "task_name": "Lido stETH share-to-balance conversion",
+      "primary_class": "protocol_specific",
+      "target_expression": "balanceOf(account)=shares[account]*totalPooledEther/totalShares",
+      "variable_names": [
+        "account_shares",
+        "total_pooled_ether",
+        "total_shares"
+      ],
+      "assumptions": "Lido share accounting; integer division/rounding and protocol version pinned; balance is derived from shares and pooled ether",
+      "overlap_summary": "broad=unknown;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "Share-based rebasing conversion is distinct from AMM/lending equations; overlap across other registries remains unverified",
+      "source_refs": [
+        "https://docs.lido.fi/contracts/lido/ (Lido contract, Rebase/share mechanics; accessed 2026-12-06)",
+        "https://docs.lido.fi/guides/lido-tokens-integration-guide/ (stETH share mechanics; accessed 2026-12-06)"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C034",
+      "family_id": "gmx.cumulative_borrowing_fee",
+      "task_name": "GMX cumulative-factor borrowing fee",
+      "primary_class": "protocol_specific",
+      "target_expression": "borrowingFeeUsd=positionSizeUsd*(cumulativeBorrowingFactor-positionBorrowingFactor)",
+      "variable_names": [
+        "position_size_usd",
+        "cumulative_borrowing_factor",
+        "position_borrowing_factor"
+      ],
+      "assumptions": "GMX protocol version and market configuration pinned; cumulative factor accrued per second; position snapshot updated on position modification",
+      "overlap_summary": "broad=unknown;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "Protocol-specific cumulative-factor fee accounting; generic interest/fee families may overlap and require adjudication",
+      "source_refs": [
+        "https://docs.gmx.io/docs/trading/fees/ (Borrow fees; accessed 2026-12-06)"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
     }
-  ]
+  ],
+  "candidate_rows": 34,
+  "provisional_unique_family_ids": 26
 }
