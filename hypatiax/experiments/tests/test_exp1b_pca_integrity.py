@@ -10,11 +10,12 @@ SPEC = importlib.util.spec_from_file_location("exp1b_pca_seed_outputs_integrity"
 assert SPEC and SPEC.loader
 validator = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(validator)
+CASE_IDS = validator.expected_equation_ids()
 
 
 def _row(seed: int, index: int, *, score=1.0) -> dict:
     return {
-        "equation_id": validator.expected_equation_ids()[index],
+        "equation_id": CASE_IDS[index],
         "seed": seed,
         "split_protocol": {
             "name": "pca_40_60_pc1",
