@@ -30,6 +30,9 @@ on:
           - exp2_protocol30_smoke_random_8020
           - exp2_protocol30_smoke_pca_4060
           - exp1_five
+          - expg_five
+          - expg_stats_4060_seeds
+          - expg_stats_8020_seeds
           - exp1_pca
           - exp1b_pca
           - exp1_4060_seeds
@@ -7124,7 +7127,7 @@ jobs:
   # reproducibility workflow so dispatch, artifacts, and CI remain centralized.
   defi_stats_contract_tests:
     name: "DeFi matched ablation contract tests"
-    if: inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds'
+    if: inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -7537,7 +7540,7 @@ jobs:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-42"
           run-id: ${{ steps.verify-source.outputs.source_run_id || fromJSON(inputs.experiments || '{}').source_run_id }}
           github-token: ${{ secrets.DISPATCH_PAT }}
-          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+          path: "${{ startsWith(inputs.experiment, 'expg_stats_') && 'hypatiax/data/results/comparison_results/stats' || 'hypatiax/data/results/ablation' }}/${{ inputs.experiment }}"
       - name: Download successful seed 99 artifact from source run
         if: startsWith(inputs.experiments, '{') && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',99,')
         uses: actions/download-artifact@v4
@@ -7545,7 +7548,7 @@ jobs:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-99"
           run-id: ${{ steps.verify-source.outputs.source_run_id || fromJSON(inputs.experiments || '{}').source_run_id }}
           github-token: ${{ secrets.DISPATCH_PAT }}
-          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+          path: "${{ startsWith(inputs.experiment, 'expg_stats_') && 'hypatiax/data/results/comparison_results/stats' || 'hypatiax/data/results/ablation' }}/${{ inputs.experiment }}"
       - name: Download successful seed 123 artifact from source run
         if: startsWith(inputs.experiments, '{') && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',123,')
         uses: actions/download-artifact@v4
@@ -7553,7 +7556,7 @@ jobs:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-123"
           run-id: ${{ steps.verify-source.outputs.source_run_id || fromJSON(inputs.experiments || '{}').source_run_id }}
           github-token: ${{ secrets.DISPATCH_PAT }}
-          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+          path: "${{ startsWith(inputs.experiment, 'expg_stats_') && 'hypatiax/data/results/comparison_results/stats' || 'hypatiax/data/results/ablation' }}/${{ inputs.experiment }}"
       - name: Download successful seed 777 artifact from source run
         if: startsWith(inputs.experiments, '{') && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',777,')
         uses: actions/download-artifact@v4
@@ -7561,7 +7564,7 @@ jobs:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-777"
           run-id: ${{ steps.verify-source.outputs.source_run_id || fromJSON(inputs.experiments || '{}').source_run_id }}
           github-token: ${{ secrets.DISPATCH_PAT }}
-          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+          path: "${{ startsWith(inputs.experiment, 'expg_stats_') && 'hypatiax/data/results/comparison_results/stats' || 'hypatiax/data/results/ablation' }}/${{ inputs.experiment }}"
       - name: Download successful seed 2024 artifact from source run
         if: startsWith(inputs.experiments, '{') && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',2024,')
         uses: actions/download-artifact@v4
@@ -7569,20 +7572,20 @@ jobs:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-2024"
           run-id: ${{ steps.verify-source.outputs.source_run_id || fromJSON(inputs.experiments || '{}').source_run_id }}
           github-token: ${{ secrets.DISPATCH_PAT }}
-          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+          path: "${{ startsWith(inputs.experiment, 'expg_stats_') && 'hypatiax/data/results/comparison_results/stats' || 'hypatiax/data/results/ablation' }}/${{ inputs.experiment }}"
       - name: Download retried seed artifacts from this run
         if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).retry_seeds[0] != null
         uses: actions/download-artifact@v4
         with:
           pattern: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-*"
-          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+          path: "${{ startsWith(inputs.experiment, 'expg_stats_') && 'hypatiax/data/results/comparison_results/stats' || 'hypatiax/data/results/ablation' }}/${{ inputs.experiment }}"
           merge-multiple: true
       - name: Download all five seed artifacts
         if: startsWith(inputs.experiments, '{') == false
         uses: actions/download-artifact@v4
         with:
           pattern: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id || 'all' }}-seed-*"
-          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+          path: "${{ startsWith(inputs.experiment, 'expg_stats_') && 'hypatiax/data/results/comparison_results/stats' || 'hypatiax/data/results/ablation' }}/${{ inputs.experiment }}"
           merge-multiple: true
       - name: Validate and commit cumulative family checkpoint
         if: inputs.aggregate_run_id != ''
@@ -7604,10 +7607,10 @@ jobs:
             echo "::error::Invalid aggregate_run_id campaign identifier."
             exit 1
           fi
-          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
           CHECKPOINT_ROOT="defi_stats_checkpoints/${RUN_ID}/${SPLIT}"
-          FAMILY_ROOT="hypatiax/data/results/ablation/${EXPERIMENT}"
+          if [[ "${EXPERIMENT}" == expg_stats_* ]]; then FAMILY_ROOT="hypatiax/data/results/comparison_results/stats/${EXPERIMENT}"; else FAMILY_ROOT="hypatiax/data/results/ablation/${EXPERIMENT}"; fi
           PUSH_FORCE=false
           if [[ "${FAMILY}" == "A" ]]; then
             if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null 2>&1; then
@@ -7733,16 +7736,16 @@ jobs:
           EXPERIMENT: "${{ inputs.experiment }}"
         run: |
           set -euo pipefail
-          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           python scripts/ci/aggregate_exp1_hypatiax_stats_defi.py \
             --split "${SPLIT}" \
-            --results-root "hypatiax/data/results/ablation/${EXPERIMENT}"
+            --results-root "${FAMILY_ROOT:-hypatiax/data/results/ablation/${EXPERIMENT}}"
       - name: Upload validated aggregate report
         if: inputs.aggregate_run_id == ''
         uses: actions/upload-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-aggregate"
-          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+          path: "${{ startsWith(inputs.experiment, 'expg_stats_') && 'hypatiax/data/results/comparison_results/stats' || 'hypatiax/data/results/ablation' }}/${{ inputs.experiment }}"
           if-no-files-found: error
           retention-days: 90
       - name: Upload cumulative family checkpoint
