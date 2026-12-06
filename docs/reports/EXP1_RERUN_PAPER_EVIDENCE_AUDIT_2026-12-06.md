@@ -15,6 +15,10 @@ Do not launch an indiscriminate rerun of every Exp1 condition. Preserve validate
 | `exp1_hypatiax_stats_defi` | Archived 40/60 and 80/20 three-arm runs are complete and validated at source revision `3903fbd92e861a80018aacd3b163e2fdbb94d962`. | Freshly rerun both split protocols if the paper is to report current-code confirmation. Follow the documented smoke gate and A/B/C/D resumable full-run procedure. Keep the archived runs as historical comparators. |
 | Random 40/60 component reconstruction | Read-only reconstruction of saved NN, LLM-formula, and selected-hybrid outputs; no fits, LLM calls, or benchmark reruns. | No model rerun is required for this reconstruction. Keep its scope restricted to the random 40/60 collection. |
 
+## Executable rerun commands
+
+The exact GitHub CLI dispatch, monitoring, recovery, and post-run validation commands are maintained in the [Exp1 rerun GitHub CLI runbook](./EXP1_RERUN_GH_COMMANDS_2026-12-06.md). Use that runbook against the reviewed `master` revision; it reflects the actual `ci_runner_repro.yml` workflow inputs.
+
 ## Reusable repository documents
 
 These documents are inputs to this audit; preserve their scopes and do not overwrite their historical evidence.
