@@ -31,20 +31,23 @@ jobs:
         run: python -m pip install "sympy==1.14.0"
 
       - name: Run offline saved-results audit
+        env:
+          PYTHONPATH: ${{ github.workspace }}
         run: |
           mkdir -p audit-output
-          python scripts/analysis/audit_saved_defi_exp1_four_runners.py \
-            --output-json audit-output/defi-exp1-four-runner-symbolic-audit.json \
+          python -c "import hypatiax; print('hypatiax import OK')"
+          python scripts/analysis/audit_saved_defi_exp1_four_runners.py \\
+            --output-json audit-output/defi-exp1-four-runner-symbolic-audit.json \\
             --output-md audit-output/DEFI_EXP1_FOUR_RUNNER_SAVED_RESULTS_AUDIT.md
-          python scripts/analysis/adjudicate_exp1_four_runner_source_backed_aliases.py \
-            --output-json audit-output/defi-exp1-four-runner-alias-sensitivity.json \
+          python scripts/analysis/adjudicate_exp1_four_runner_source_backed_aliases.py \\
+            --output-json audit-output/defi-exp1-four-runner-alias-sensitivity.json \\
             --output-md audit-output/DEFI_EXP1_FOUR_RUNNER_ALIAS_SENSITIVITY.md
           # Derive artifact filenames from the date embedded in the report itself,
           # preventing runner timezone or stale filename conventions from drifting.
           AUDIT_DATE="$(python -c 'import json; print(json.load(open("audit-output/defi-exp1-four-runner-symbolic-audit.json", encoding="utf-8"))["audit_date"])')"
-          mv audit-output/defi-exp1-four-runner-symbolic-audit.json \
+          mv audit-output/defi-exp1-four-runner-symbolic-audit.json \\
             "audit-output/defi-exp1-four-runner-symbolic-audit-${AUDIT_DATE}.json"
-          mv audit-output/DEFI_EXP1_FOUR_RUNNER_SAVED_RESULTS_AUDIT.md \
+          mv audit-output/DEFI_EXP1_FOUR_RUNNER_SAVED_RESULTS_AUDIT.md \\
             "audit-output/DEFI_EXP1_FOUR_RUNNER_SAVED_RESULTS_AUDIT_${AUDIT_DATE}.md"
 
       - name: Upload audit reports
