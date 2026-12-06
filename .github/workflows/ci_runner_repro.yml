@@ -7150,7 +7150,7 @@ jobs:
   # Family A starts here; each successful family aggregate dispatches the next family.
   defi_stats_auto_family_start:
     name: "Start automatic DeFi A-D campaign"
-    if: inputs.defi_stats_full_run && inputs.aggregate_run_id == '' && !endsWith(inputs.defi_stats_config, ':all') && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds')
+    if: inputs.defi_stats_full_run && inputs.aggregate_run_id == '' && !endsWith(inputs.defi_stats_config, ':all') && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -7411,7 +7411,7 @@ jobs:
   defi_stats_aggregate:
     name: "Validate and analyze five-seed DeFi ablation"
     needs: [defi_stats_worker, defi_stats_worker_recovery_dispatch]
-    if: ${{ always() && (inputs.defi_stats_full_run || (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)) && (inputs.aggregate_run_id != '' || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds') && (needs.defi_stats_worker.result == 'success' || (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)) && (inputs.experiments == '' || startsWith(inputs.experiments, '{')) }}
+    if: ${{ always() && (inputs.defi_stats_full_run || (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)) && (inputs.aggregate_run_id != '' || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds') && (needs.defi_stats_worker.result == 'success' || (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)) && (inputs.experiments == '' || startsWith(inputs.experiments, '{')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -7607,7 +7607,7 @@ jobs:
             echo "::error::Invalid aggregate_run_id campaign identifier."
             exit 1
           fi
-          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
           CHECKPOINT_ROOT="defi_stats_checkpoints/${RUN_ID}/${SPLIT}"
           if [[ "${EXPERIMENT}" == expg_stats_* ]]; then FAMILY_ROOT="hypatiax/data/results/comparison_results/stats/${EXPERIMENT}"; else FAMILY_ROOT="hypatiax/data/results/ablation/${EXPERIMENT}"; fi
@@ -7677,7 +7677,7 @@ jobs:
               raise SystemExit(f"invalid family config; expected case:iterations:populations:timeout:A-D, got {config!r}")
           family = fields[4]
           expected_progress = ["A", "B", "C", "D"][:ord(family) - ord("A") + 1]
-          split = "4060" if os.environ["EXPERIMENT"] == "exp1_hypatiax_stats_4060_seeds" else "8020"
+          split = "4060" if os.environ["EXPERIMENT"] in {"exp1_hypatiax_stats_4060_seeds", "expg_stats_4060_seeds"} else "8020"
           root = Path(os.environ["CHECKPOINT_ROOT"])
           manifest_path = root / f"checkpoint_manifest_{split}.json"
           if not manifest_path.is_file():
@@ -7736,7 +7736,7 @@ jobs:
           EXPERIMENT: "${{ inputs.experiment }}"
         run: |
           set -euo pipefail
-          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           if [[ "${EXPERIMENT}" == expg_stats_* ]]; then
             RESULTS_ROOT="hypatiax/data/results/comparison_results/stats/${EXPERIMENT}"
           else
