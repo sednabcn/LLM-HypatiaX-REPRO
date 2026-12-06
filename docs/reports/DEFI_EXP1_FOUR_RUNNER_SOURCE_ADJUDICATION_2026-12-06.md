@@ -92,12 +92,12 @@ The saved variable schema is `entry_price, leverage` in all four families. The s
 |---|---|---|---|
 | `Liquidation Price Long` | `entry_price * (1 - 1/(leverage * 0.8))` | `entry_price * (1 - 1/leverage)` | Omits the 0.8 factor; long-side coefficient is wrong. |
 | `Liquidation Price Short` | `entry_price * (1 + 1/(leverage * 0.8))` | `entry_price * (1 + 1/leverage)` | Omits the 0.8 factor; short-side coefficient is wrong. |
-| `Liquidation price for leveraged long` | `entry_price * (1 - 1/(leverage * 0.8))` | `entry_price * (1 - 1/leverage + 0.8/leverage)` | Simplifies to `entry_price * (1 - 0.2/leverage)`; canonical decrement is `1.25/leverage). |
+| `Liquidation price for leveraged long` | `entry_price * (1 - 1/(leverage * 0.8))` | `entry_price * (1 - 1/leverage + 0.8/leverage)` | Simplifies to `entry_price * (1 - 0.2/leverage)`; canonical decrement is `1.25/leverage`. |
 | `Liquidation price for leveraged short` | `entry_price * (1 + 1/(leverage * 0.8))` | `entry_price * (1 - 1/leverage + 0.8/leverage)` | Also simplifies to `entry_price * (1 - 0.2/leverage)`; it is below entry for positive leverage, contrary to the canonical short-side direction. |
 
 ### Source evidence and a provenance qualification
 
-At the audited source revision, `DeFiExperimentProtocol._generate_trading_tests` and `_generate_liquidation_tests` independently compute the long and short definitions using `maintenance_margin = 0.8). The current source also supplies `maintenance_margin` and formula guidance in the generated metadata for these cases. The contract tests in `tests/test_4060_defi_formula_contracts.py` assert the numerical long/short behavior and the 0.8 constant.
+At the audited source revision, `DeFiExperimentProtocol._generate_trading_tests` and `_generate_liquidation_tests` independently compute the long and short definitions using `maintenance_margin = 0.8`. The current source also supplies `maintenance_margin` and formula guidance in the generated metadata for these cases. The contract tests in `tests/test_4060_defi_formula_contracts.py` assert the numerical long/short behavior and the 0.8 constant.
 
 However, the historical saved case records do not all carry the same metadata as the current generator source:
 - The two records named `Liquidation Price Long/Short` have an empty saved `constants` object.
