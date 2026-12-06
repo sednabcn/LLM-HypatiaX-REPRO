@@ -1099,26 +1099,27 @@ run exp1_four_way_matched_aggregate "Strict aggregation of the five isolated Cor
 run exp1_five "Five-System Comparison: extrapolation error vs. interpolation R² (Tab 1, §10.1)" bash -c "
   set -euo pipefail
   cd '${REPO_ROOT}'
-  _FIVE_DIR='${RESULTS_DIR}/five_systems/exp1_five'
+  _FIVE_DIR='${RESULTS_DIR}/${EXP1_FIVE_SEED_SUBDIR:-five_systems/exp1_five}'
   mkdir -p \"\${_FIVE_DIR}\"
 
   PYTHONPATH='${REPO_ROOT}'\"${PYTHONPATH:+:${PYTHONPATH}}\" \
   RESULTS_DIR=\"\${_FIVE_DIR}\" \
-  LABEL='exp1_five' \
+  EXPERIMENT_LABEL='${EXPERIMENT_LABEL:-exp1_five}' \
+  LABEL='${EXPERIMENT_LABEL:-exp1_five}' \
   PYSR_POPULATIONS='${PYSR_POPULATIONS}' \
   PYSR_SEED='${PYSR_SEED}' \
   METHOD_TIMEOUT='${METHOD_TIMEOUT}' \
   PYSR_TIMEOUT='${FEYNMAN_TIMEOUT}' \
   JOB_DEADLINE='${JOB_DEADLINE}' \
     python3 '${EXPERIMENTS_DIR}/exp1_five_system.py' \
-    2>&1 | tee \"\${_FIVE_DIR}/exp1_five_run.log\" \
+    2>&1 | tee \"\${_FIVE_DIR}/${EXPERIMENT_LABEL:-exp1_five}_run.log\" \
   # strict mode above propagates the Python/tee failure.
 
   echo '=== exp1_five verification ==='
   find \"\${_FIVE_DIR}\" -maxdepth 1 \( -name '*.json' -o -name '*.csv' \) 2>/dev/null | sort
-  _NRESULT=\$(find \"\${_FIVE_DIR}\" -maxdepth 1 -name 'exp1_five_results*.json' 2>/dev/null | wc -l)
-  _NPERF=\$(find \"\${_FIVE_DIR}\" -maxdepth 1 -name 'exp1_five_performance*.json' 2>/dev/null | wc -l)
-  _NEXTRAP=\$(find \"\${_FIVE_DIR}\" -maxdepth 1 -name 'exp1_five_extrapolation*.json' 2>/dev/null | wc -l)
+  _NRESULT=\$(find \"\${_FIVE_DIR}\" -maxdepth 1 -name '${EXPERIMENT_LABEL:-exp1_five}_results.json' 2>/dev/null | wc -l)
+  _NPERF=\$(find \"\${_FIVE_DIR}\" -maxdepth 1 -name '${EXPERIMENT_LABEL:-exp1_five}_performance.json' 2>/dev/null | wc -l)
+  _NEXTRAP=\$(find \"\${_FIVE_DIR}\" -maxdepth 1 -name '${EXPERIMENT_LABEL:-exp1_five}_extrapolation.json' 2>/dev/null | wc -l)
   if [[ \"\${_NRESULT}\" -eq 0 ]]; then
     echo '::error::exp1_five_results.json not produced'
     exit 1
