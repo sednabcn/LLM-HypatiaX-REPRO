@@ -1,0 +1,106 @@
+# Exp1 rerun and manuscript evidence audit
+
+**Audit date:** 2026-12-06  
+**Repository:** `sednabcn/LLM-HypatiaX-REPRO`  
+**Purpose:** reusable execution and evidence register for the Exp1 reruns, performance evaluation, component-attribution analysis, and manuscript table/section updates.
+
+## Executive decision
+
+Do not launch an indiscriminate rerun of every Exp1 condition. Preserve validated historical artifacts and rerun only where the intended paper evidence is not cleanly reproducible or the source/provenance/summary contract is unresolved.
+
+| Experiment | Current evidence | Required action before paper freeze |
+|---|---|---|
+| `exp1b_pca` (PCA 40/60) | Five seed files, 370 validated task records, but the committed summary has an older/inconsistent denominator schema and the provenance matrix leaves workflow/source/config identity unresolved. | Revalidate the five existing raw files with the current validator first. If validation or provenance cannot be completed, perform a clean five-seed rerun and retain run-pinned provenance. Do not report 360 as the total number of task records. |
+| `exp1_five` (Core-15 five-system) | Current provenance is seed 42 only and records `git_dirty: true`; five methods over 15 equations is not the same as five random seeds. | Rerun from a clean checkout with a complete provenance record. If the manuscript intends a five-seed claim, run seeds 42, 99, 123, 777, 2024 into distinct output labels/directories and aggregate them; the existing seed-42 file alone cannot support that claim. |
+| `exp1_hypatiax_stats_defi` | Archived 40/60 and 80/20 three-arm runs are complete and validated at source revision `3903fbd92e861a80018aacd3b163e2fdbb94d962`. | Freshly rerun both split protocols if the paper is to report current-code confirmation. Follow the documented smoke gate and A/B/C/D resumable full-run procedure. Keep the archived runs as historical comparators. |
+| Random 40/60 component reconstruction | Read-only reconstruction of saved NN, LLM-formula, and selected-hybrid outputs; no fits, LLM calls, or benchmark reruns. | No model rerun is required for this reconstruction. Keep its scope restricted to the random 40/60 collection. |
+
+## Reusable repository documents
+
+These documents are inputs to this audit; preserve their scopes and do not overwrite their historical evidence.
+
+1. [Fresh rerun readiness register](../FRESH_RERUN_READINESS.md) — general preflight, smoke, clean-output, and acceptance-gate policy.
+2. [Exp1 provenance matrix](../exp1/EXP1_PROVENANCE_MATRIX_2026-11-29.md) — experiment identity, seed, split, workflow, source-revision and configuration gaps.
+3. [DeFi statistical-ablation protocol](../experiments/exp1_hypatiax_stats_defi_ablation.md) — three-arm estimand, matched data/split contract, workflow inputs, and A/B/C/D resumable run procedure.
+4. [DeFi D0 artifact provenance close-out](./DEFI_HYBRID_D0_ARTIFACT_PROVENANCE_CLOSEOUT_2026-12-04.md) — archived 40/60 and 80/20 artifact integrity, arm semantics, completion, and failure accounting.
+5. [74-equation evidence matrix](./hypatiax_74_equation_evidence_matrix.md) — equation-level matched comparisons, exact sign-flip inference, multiplicity, and coverage limitations.
+6. [Saved DeFi 40/60 symbolic audit](../../research/reports/defi-4060-saved-results-audit.md) — separate symbolic-equivalence audit; it does not recompute benchmark predictions.
+
+## Experiment-specific audit findings
+
+### 1. PCA 40/60 — `exp1b_pca`
+
+The canonical runner script `scripts/ci/run_exp1b_pca.sh` runs all 74 DeFi cases for seeds 42, 99, 123, 777, and 2024. It stages each seed in an isolated directory, validates each output against the canonical 74-case catalogue and PCA split metadata, finalizes a pooled summary, and only then promotes the staged files.
+
+The current validator, `scripts/ci/exp1b_pca_seed_outputs.py`, distinguishes:
+- `validated_case_records`: all 370 expected task--seed records;
+- `n_scored`: records with a finite, accepted Hybrid test R²;
+- `n_undefined`: records without such a score;
+- `solve_rate`: threshold passes divided by all 370 records;
+- `finite_metric_solve_rate`: threshold passes divided by finite scored records.
+
+The currently committed `exp1b_pca_summary.json` reports `validated_case_records=370` but `n_total=360`, with per-seed `n_total=72`. That is inconsistent with the current validator's schema, where total records must be 370 and finite scored records are reported separately. The same summary lists ten undefined Hybrid metrics (two per seed: Borrowing Interest and Optimal LP Position (Kelly)). The paper's split-coverage section instead reports five undefined constant-target cases and 365 finite scores. These are not presently reconciled. Do not copy either denominator into a final table until the five raw seed files are revalidated and the summary regenerated using the current validator.
+
+**Recommended sequence:** run `python scripts/ci/exp1b_pca_seed_outputs.py validate` for each seed file, then `finalize` against the isolated five-file directory. Compare the regenerated summary with all 370 raw records and record the workflow run, source revision, script hash, config/data identity, and output hashes. If the existing raw files fail validation or cannot be tied to a reproducible source/config, execute a clean five-seed rerun using the existing isolated runner.
+
+The split is PCA-directed 40/60 and transductive: PCA is fit on raw feature rows to order the outer split; it is not a strict inductive unseen-feature evaluation. Do not describe it otherwise.
+
+### 2. Core-15 five-system — `exp1_five`
+
+The current `provenance_map_exp1_five.json` records:
+- `seed: 42`;
+- `source_revision: 1d6cf44052b9739f045120b4d5507f6f0f25e25f`;
+- `git_dirty: true`;
+- five systems evaluated over the Core-15 collection.
+
+The experiment implementation imports five method classes: Pure LLM, Neural Network, System 3 LLM+Fallback, System 2 Symbolic, and Hybrid v50_2. The source docstring explicitly warns that Hybrid v50_2 is not the same condition as the LLM-enabled `hypatia` arm in `exp1_ablation`: it uses a different call path and no LLM proposal step. Do not merge or directly equate those rows.
+
+The existing five-system JSON reports 15 equations, but only one global seed is recorded. Its performance and extrapolation summaries are highly skewed by extreme negative outliers; report medians, means, finite-score coverage, and failures together. For example, the existing far-extrapolation summary gives Neural Network median R² -13.32 (n=11) and System 2 Symbolic median R² approximately 0.99966 (n=12), while Hybrid v50_2 has median approximately 0.99957 (n=13) but mean -3.98. These are descriptive seed-42 results, not multi-seed estimates.
+
+**Recommended sequence:** rerun from a clean, pinned checkout and retain the raw results, checkpoint, performance JSON, extrapolation JSON, run log, and provenance map. If the paper claims five-seed robustness, execute the five seed values separately with distinct `EXPERIMENT_LABEL` values and isolated output directories, then create a separate aggregate; do not overwrite or relabel the seed-42 artifact.
+
+### 3. DeFi matched statistical ablation — 40/60 and 80/20
+
+The runner compares:
+- `pysr_only`: standalone PySR symbolic-regression baseline;
+- `hypatia`: HypatiaX symbolic discovery with LLM proposal generation enabled;
+- `hypatia_nollm`: the same symbolic-discovery runner with LLM proposals disabled.
+
+Neither Hypatia arm trains an independent NN. The primary contrast is `hypatia - hypatia_nollm`, not LLM-only versus NN-only and not an LLM--NN blend. The Hypatia predictor is a discovered expression or a training-mean fallback selected using inner validation. This experiment cannot identify NN contribution or LLM--NN complementarity.
+
+The archived runs have 74 equations × 5 seeds × 3 arms = 1,110 terminal records per split, with identical checked dataset and split hashes across arms. Archived completion was:
+- 40/60: PySR 370/370, Hypatia 240/370, Hypatia-noLLM 218/370;
+- 80/20: PySR 370/370, Hypatia 217/370, Hypatia-noLLM 203/370.
+
+The LLM-enabled arm's higher completion is a reliability/completion result, not evidence of better predictive accuracy. The equation-level evidence matrix reports no significant exact paired sign-flip result for any equation, before or after Holm correction. With five seeds, the minimum attainable two-sided exact sign-flip p-value for five non-zero paired differences is 0.0625. Do not claim a statistically significant predictive-quality benefit.
+
+For fresh confirmation, follow the A/B/C/D resumable family procedure in the DeFi ablation protocol. Run each split independently, use a distinct safe campaign ID per split, wait for each family checkpoint to complete before dispatching the next, and retain manifests, per-seed records, worker logs, aggregate CSV/JSON/Markdown, source revision, and runtime metadata. Run the documented one-equation smoke test before the full campaign. A/B/C/D are execution partitions, not scientific groups.
+
+## Contribution claims for the manuscript
+
+| Component / comparison | Defensible statement | Not established by these experiments |
+|---|---|---|
+| PySR | Provides the standalone symbolic-regression baseline in the DeFi matched ablation. | General superiority or inferiority across all split protocols. |
+| LLM proposal generation | In the DeFi ablation, enabling LLM proposals changes completion and is the intervention in the paired Hypatia-vs-noLLM comparison. | A statistically significant predictive-quality gain. |
+| Neural network | Is evaluated as a separate predictor in the Core-15 five-system experiment and in the random-40/60 component reconstruction. | A DeFi-ablation NN effect or a causal NN regularisation effect. |
+| LLM formula + NN | The random-40/60 reconstruction suggests conditional complementarity in the selected ensemble subset. | Universal LLM superiority, general LLM--NN complementarity across splits, or transfer to PCA/80-20/DeFi statistical-ablation experiments. |
+| Routing / fallback | Can preserve the NN-side prediction when the LLM/formula side is not selected or is unreliable in the reconstructed random-40/60 pipeline. | That the DeFi statistical-ablation mean fallback is an NN route; it is a training-mean predictor. |
+
+## Manuscript reconciliation gates
+
+Do not finalize the Exp1 tables until these conflicts are resolved:
+
+1. **PCA 40/60 denominator:** reconcile the committed summary (370 validated records, 360 in the old `n_total` field, ten undefined Hybrid metrics) with the paper table (365 finite scores, five undefined constant-target cases). Regenerate the summary from the five raw files using the current validator and preserve both all-case and finite-score denominators.
+2. **DeFi paired statistics:** `paper/exp1/03_ablation_evidence.tex` currently reports 48/43 families and 211/193 matched pairs with a clustered-bootstrap/sign-flip presentation. The 74-equation evidence matrix instead reports equation-level exact sign-flip tests with coverage of 48/43 equations for Hypatia vs noLLM and 52/47 for Hypatia vs PySR, and no significant equation-level tests. These are different analysis populations/estimands; identify the source and method for every manuscript number and choose one clearly described primary analysis. Do not splice values from the two methods into one table.
+3. **Core-15 seed scope:** the current five-system provenance is seed 42 with a dirty worktree. Label it as a single-seed descriptive result unless a clean multi-seed run and aggregate are produced.
+4. **PCA 80/20:** preserve the transductive raw-feature PC1 disclosure and its distinct runner/runtime. Do not imply it is a split-only controlled contrast against random 80/20 without confirming implementation and environment parity.
+5. **Random 40/60 component reconstruction:** keep this separate from the DeFi three-arm proposal ablation and restrict its claims to the reconstructed random 40/60 collection.
+
+### Paper-ready contribution paragraph
+
+The DeFi matched ablation evaluates the incremental effect of enabling LLM proposal generation within HypatiaX's symbolic-discovery pipeline. Its `hypatia` and `hypatia_nollm` arms share the symbolic-discovery runner and differ in whether the LLM proposal path is enabled; the third arm is a standalone PySR baseline. No independent neural-network predictor is trained in this experiment. The LLM-enabled arm completes more attempts in both archived split conditions, but the paired predictive-quality analyses do not establish a statistically significant benefit. Consequently, these results support a completion/reliability observation, not a claim that LLM proposals improve held-out accuracy or that an LLM--NN hybrid is superior. Evidence concerning NN predictions and LLM--NN complementarity comes from a separate random-40/60 component reconstruction and must be interpreted within that experiment's narrower scope.
+
+## Execution and reporting status
+
+This document is an audit register and manuscript-preparation aid. It does not itself execute any benchmark, regenerate predictions, or certify a new run. No fresh run is claimed here. A workflow is accepted only after its raw artifacts, manifests, logs, source/configuration identity, validation results, and regenerated tables have been inspected.
+
