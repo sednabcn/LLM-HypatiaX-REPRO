@@ -7165,7 +7165,7 @@ jobs:
           SOURCE_RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
-          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           IFS=':' read -r CASE NITERATIONS POPULATIONS TIMEOUT FAMILY <<< "${CONFIG_IN}"
           CASE="${CASE:-Value at Risk at 95%}"
           NITERATIONS="${NITERATIONS:-100}"
@@ -7226,7 +7226,7 @@ jobs:
             echo "::error::A-D runs require aggregate_run_id with 1-48 safe characters."
             exit 1
           fi
-          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}-seed-${SEED}"
           if [[ "${FAMILY}" == "A" ]]; then
             if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null 2>&1; then
@@ -7308,9 +7308,9 @@ jobs:
           DEFI_STATS_CONFIG: "${{ inputs.defi_stats_config || 'Value at Risk at 95%:100:20:300' }}"
           DEFI_STATS_RUN_ID: "${{ inputs.aggregate_run_id || '' }}"
           DEFI_STATS_FORCE_RERUN: "${{ inputs.force_rerun }}"
-          DEFI_STATS_CASE_CHECKPOINT_DIR: "${{ inputs.aggregate_run_id != '' && format('defi_stats_case_checkpoints/{0}/{1}/seed{2}', inputs.aggregate_run_id, inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020', matrix.seed) || '' }}"
+          DEFI_STATS_CASE_CHECKPOINT_DIR: "${{ inputs.aggregate_run_id != '' && format('defi_stats_case_checkpoints/{0}/{1}/seed{2}', inputs.aggregate_run_id, (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'expg_stats_4060_seeds') && '4060' || '8020', matrix.seed) || '' }}"
           DEFI_STATS_GIT_CHECKPOINT: "${{ inputs.aggregate_run_id != '' && '1' || '0' }}"
-          DEFI_STATS_CHECKPOINT_BRANCH: "benchmark/defi-stats/${{ inputs.aggregate_run_id }}-${{ inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020' }}-seed-${{ matrix.seed }}"
+          DEFI_STATS_CHECKPOINT_BRANCH: "benchmark/defi-stats/${{ inputs.aggregate_run_id }}-${{ (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'expg_stats_4060_seeds') && '4060' || '8020' }}-seed-${{ matrix.seed }}"
         run: |
           set -euo pipefail
           IFS=':' read -r SMOKE_CASE NITERATIONS POPULATIONS PYSR_TIMEOUT FAMILY <<< "${DEFI_STATS_CONFIG}"
@@ -7332,8 +7332,8 @@ jobs:
           NITERATIONS="${NITERATIONS:-100}"
           POPULATIONS="${POPULATIONS:-20}"
           PYSR_TIMEOUT="${PYSR_TIMEOUT:-300}"
-          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
-          OUT="hypatiax/data/results/ablation/${EXPERIMENT}"
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          if [[ "${EXPERIMENT}" == expg_stats_* ]]; then OUT="hypatiax/data/results/comparison_results/stats/${EXPERIMENT}"; else OUT="hypatiax/data/results/ablation/${EXPERIMENT}"; fi
           mkdir -p "${OUT}/seed${PYSR_SEED}"
           export DEFI_STATS_SPLIT="${SPLIT}"
           export DEFI_STATS_SEED="${PYSR_SEED}"
@@ -7354,7 +7354,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id || 'all' }}-seed-${{ matrix.seed }}"
-          path: "hypatiax/data/results/ablation/${{ inputs.experiment }}"
+          path: "${{ startsWith(inputs.experiment, 'expg_stats_') && 'hypatiax/data/results/comparison_results/stats' || 'hypatiax/data/results/ablation' }}/${{ inputs.experiment }}"
           if-no-files-found: warn
           retention-days: 30
 
@@ -7428,7 +7428,7 @@ jobs:
           set -euo pipefail
           FAMILY="${CONFIG##*:}"
           [[ "${FAMILY}" == "A" || "${FAMILY}" == "B" || "${FAMILY}" == "C" || "${FAMILY}" == "D" ]] || { echo "::error::Archived artifact recovery supports Family A-D only; config must end in :A, :B, :C, or :D."; exit 1; }
-          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" ]]; then
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" || "${EXPERIMENT}" == "expg_stats_8020_seeds" ]]; then
             SPLIT="8020"
             EXPECTED_CAMPAIGN="defi74-auto-8020-46926042467"
             case "${FAMILY}" in
@@ -7436,7 +7436,7 @@ jobs:
               B) EXPECTED_SOURCE_RUN="47109179612" ;;
               C|D) EXPECTED_SOURCE_RUN="" ;;
             esac
-          elif [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then
+          elif [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then
             SPLIT="4060"
             EXPECTED_CAMPAIGN="defi74-auto-4060-46923978994"
             case "${FAMILY}" in
@@ -7607,7 +7607,7 @@ jobs:
             echo "::error::Invalid aggregate_run_id campaign identifier."
             exit 1
           fi
-          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
           CHECKPOINT_ROOT="defi_stats_checkpoints/${RUN_ID}/${SPLIT}"
           if [[ "${EXPERIMENT}" == expg_stats_* ]]; then FAMILY_ROOT="hypatiax/data/results/comparison_results/stats/${EXPERIMENT}"; else FAMILY_ROOT="hypatiax/data/results/ablation/${EXPERIMENT}"; fi
@@ -7661,7 +7661,7 @@ jobs:
           CONFIG: ${{ inputs.defi_stats_config }}
           RUN_ID: ${{ inputs.aggregate_run_id }}
           EXPERIMENT: ${{ inputs.experiment }}
-          CHECKPOINT_ROOT: defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/${{ inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020' }}
+          CHECKPOINT_ROOT: defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/${{ (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'expg_stats_4060_seeds') && '4060' || '8020' }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -7736,7 +7736,7 @@ jobs:
           EXPERIMENT: "${{ inputs.experiment }}"
         run: |
           set -euo pipefail
-          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           if [[ "${EXPERIMENT}" == expg_stats_* ]]; then
             RESULTS_ROOT="hypatiax/data/results/comparison_results/stats/${EXPERIMENT}"
           else
@@ -7758,7 +7758,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-family-checkpoint"
-          path: "defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/${{ inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' && '4060' || '8020' }}"
+          path: "defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/${{ (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'expg_stats_4060_seeds') && '4060' || '8020' }}"
           if-no-files-found: error
           retention-days: 90
       - name: Dispatch next family in automatic A-D campaign
