@@ -27,8 +27,8 @@ jobs:
           python-version: "3.12"
           cache: "pip"
 
-      - name: Install audit-only dependency
-        run: python -m pip install "sympy==1.14.0"
+      - name: Install audit-only dependencies
+        run: python -m pip install "numpy==2.3.5" "sympy==1.14.0"
 
       - name: Run offline saved-results audit
         env:
