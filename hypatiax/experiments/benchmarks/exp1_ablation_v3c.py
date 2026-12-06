@@ -2774,6 +2774,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     if not args.core15:
+        if args.skip_llm:
+            parser.error("--skip-llm is not supported; configure the explicit hypatia_nollm diagnostic arm")
         if args.aggregate_only:
             parser.error("--aggregate-only is currently supported only with --core15")
         if args.seed_sweep:
