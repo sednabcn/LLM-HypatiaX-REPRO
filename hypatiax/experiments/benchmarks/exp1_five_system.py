@@ -234,19 +234,24 @@ def run_method_on_equation(eq: dict, method_name: str, method, seed: int = 42) -
     )
     # Normalize the generator boundary to numeric, one-dimensional targets.
     # This prevents object-dtype arrays from reaching np.isfinite / metric code.
-    X_train = np.asarray(X_train, dtype=np.float64)
-    X_test = np.asarray(X_test, dtype=np.float64)
-    y_train = np.asarray(y_train, dtype=np.float64).reshape(-1)
-    y_test = np.asarray(y_test, dtype=np.float64).reshape(-1)
-    if (X_train.ndim != 2 or X_test.ndim != 2
-            or X_train.shape[1] != X_test.shape[1]
-            or len(X_train) != len(y_train) or len(X_test) != len(y_test)
-            or not np.isfinite(X_train).all() or not np.isfinite(X_test).all()
-            or not np.isfinite(y_train).all() or not np.isfinite(y_test).all()):
-        raise ValueError(
-            f"invalid generated train/test arrays for {eq['name']}: "
-            f"X_train={X_train.shape}, y_train={y_train.shape}, "
-            f"X_test={X_test.shape}, y_test={y_test.shape}"
+    try:
+        X_train = np.asarray(X_train, dtype=np.float64)
+        X_test = np.asarray(X_test, dtype=np.float64)
+        y_train = np.asarray(y_train, dtype=np.float64).reshape(-1)
+        y_test = np.asarray(y_test, dtype=np.float64).reshape(-1)
+        if (X_train.ndim != 2 or X_test.ndim != 2
+                or X_train.shape[1] != X_test.shape[1]
+                or len(X_train) != len(y_train) or len(X_test) != len(y_test)
+                or not np.isfinite(X_train).all() or not np.isfinite(X_test).all()
+                or not np.isfinite(y_train).all() or not np.isfinite(y_test).all()):
+            raise ValueError(
+                f"invalid generated train/test arrays for {eq['name']}: "
+                f"X_train={X_train.shape}, y_train={y_train.shape}, "
+                f"X_test={X_test.shape}, y_test={y_test.shape}"
+            )
+    except (TypeError, ValueError, OverflowError) as exc:
+        return _error_result(
+            method_name, f"input array validation failed: {type(exc).__name__}: {exc}", 0.0
         )
     extrap_sets = {}
     for regime_name, _ in EXTRAP_REGIMES:
