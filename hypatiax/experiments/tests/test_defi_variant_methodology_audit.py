@@ -126,7 +126,8 @@ def test_symbolic_alias_validation_difference_is_explicitly_tracked():
     pca_8020 = _function_source(_source("pca_8020"), "_hybrid_predict_and_eval")
 
     assert "ground_truth_aliases" in random_4060
-    assert "ground_truth_aliases" not in random_8020
+    assert "ground_truth_aliases" in random_8020
+    assert '"ground_truth_expression": metadata.get("ground_truth")' in _source("random_8020")
     assert "ground_truth_aliases" in pca_4060
     # PCA 80/20 now uses the shared symbolic gate and forwards aliases when
     # the saved case metadata provides them; this is no longer a runner gap.

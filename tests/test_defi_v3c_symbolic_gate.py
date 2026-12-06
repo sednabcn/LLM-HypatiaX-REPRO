@@ -46,18 +46,25 @@ def test_canonical_v3c_gate_uses_source_truth_and_precedes_numeric_evaluation():
     ]
     assert len(calls) == 1
     gate = calls[0]
-    assert isinstance(gate.args[0], ast.IfExp)
-    assert isinstance(gate.args[0].body, ast.Name)
-    assert gate.args[0].body.id == "llm_code"
-    assert isinstance(gate.args[0].orelse, ast.Constant)
-    assert gate.args[0].orelse.value is None
-    assert ast.unparse(gate.args[1]) == "metadata.get('ground_truth')"
-    assert ast.unparse(gate.args[2]) == "var_names"
-    assert any(
-        keyword.arg == "constants"
-        and isinstance(keyword.value, ast.Name)
-        and keyword.value.id == "constants"
-        for keyword in gate.keywords
+    # The runner uses explicit keyword arguments so the validator contract is
+    # resilient to parameter reordering and self-documenting at the call site.
+    assert not gate.args
+    gate_keywords = {keyword.arg: keyword.value for keyword in gate.keywords}
+    formula_source = gate_keywords["formula_source"]
+    assert isinstance(formula_source, ast.IfExp)
+    assert isinstance(formula_source.body, ast.Name)
+    assert formula_source.body.id == "llm_code"
+    assert isinstance(formula_source.orelse, ast.Constant)
+    assert formula_source.orelse.value is None
+    assert ast.unparse(gate_keywords["ground_truth"]) == "metadata.get('ground_truth')"
+    assert ast.unparse(gate_keywords["variable_names"]) == "var_names"
+    assert isinstance(gate_keywords["constants"], ast.IfExp)
+    assert ast.unparse(gate_keywords["constants"].body) == "constants"
+    assert gate.lineno < min(
+        node.lineno for node in ast.walk(hybrid)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in {"_eval_formula_r2", "_execute_formula"}
     )
 
     numerical_lines = [

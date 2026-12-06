@@ -1177,11 +1177,15 @@ def _hybrid_predict_and_eval(
             "llm_code": llm_code if has_formula else None,
         })
     constants = metadata.get("constants") or {}
+    source_aliases = metadata.get("ground_truth_aliases")
     symbolic_validation = validate_generated_formula(
-        llm_code if has_formula else None,
-        metadata.get("ground_truth"),
-        var_names,
-        constants=constants,
+        formula_source=llm_code if has_formula else None,
+        ground_truth=metadata.get("ground_truth"),
+        variable_names=var_names,
+        ground_truth_aliases=(
+            source_aliases if isinstance(source_aliases, dict) else None
+        ),
+        constants=constants if isinstance(constants, dict) else None,
     )
     if llm_attempt_state is not None:
         llm_attempt_state["symbolic_validation"] = symbolic_validation
@@ -2546,6 +2550,10 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                 "formula_context": {
                     "variable_names": list(var_names),
                     "constants": metadata.get("constants") or {},
+                    # Ground truth is audit-only and is not included in the LLM prompt.
+                    "ground_truth_expression": metadata.get("ground_truth"),
+                    "ground_truth_source": "protocol_metadata",
+                    "ground_truth_excluded_from_prompt": True,
                     "llm_model": LLM_MODEL,
                 },
                 "llm_comparison_protocol": {
