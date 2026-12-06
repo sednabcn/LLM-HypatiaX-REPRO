@@ -1575,7 +1575,7 @@ def _generate_llm_formula(
 
     formula_guidance = metadata.get("formula_guidance")
     guidance_block = (
-        f"\\nFormula guidance (domain convention, not an answer key):\\n{formula_guidance}\\n"
+        f"\nFormula guidance (domain convention, not an answer key):\n{formula_guidance}\n"
         if isinstance(formula_guidance, str) and formula_guidance.strip()
         else ""
     )
