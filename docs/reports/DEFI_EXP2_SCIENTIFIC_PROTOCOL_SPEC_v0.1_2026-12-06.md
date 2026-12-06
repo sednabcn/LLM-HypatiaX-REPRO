@@ -322,3 +322,8 @@ Primary external source anchor for the illustrative Uniswap v3 example:
 - Uniswap Labs, Uniswap v3 Math Primer, Part 2: https://blog.uniswap.org/uniswap-v3-math-primer-2
 
 The references above are source anchors, not blanket validation of every candidate equation. Each accepted registry entry needs its own claim-level citation and review.
+
+
+## Repository implementation companions
+
+The protocol is also installed under `hypatiax/protocols/defi_exp2_scientific_protocol_v0_1.md`. The provisional 30-row candidate inventory is `hypatiax/protocols/defi_exp2_equation_registry_v0_1.json`; the catalogue crosswalk is `hypatiax/protocols/defi_exp2_overlap_matrix_v0_1.csv`. These rows are candidates, not an accepted 30-family cohort: duplicate/variant rows collapse to 22 provisional family clusters, and zero families have passed the new source/independence acceptance gate. The synthetic-control cohort is kept separate.
