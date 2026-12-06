@@ -15,6 +15,23 @@ assert SPEC.loader is not None
 SPEC.loader.exec_module(MODULE)
 
 
+def test_pca_split_rejects_invalid_inputs():
+    X = np.arange(20, dtype=float).reshape(10, 2)
+    for invalid in (0.0, 1.0, -0.1, 1.1, float("nan")):
+        try:
+            MODULE._split_indices(X, invalid, 42)
+        except ValueError as exc:
+            assert "test_size" in str(exc)
+        else:
+            raise AssertionError(f"invalid test_size accepted: {invalid}")
+    try:
+        MODULE._split_indices(np.ones((10, 2)), 0.6, 42)
+    except ValueError as exc:
+        assert "constant" in str(exc)
+    else:
+        raise AssertionError("constant feature matrix accepted")
+
+
 def test_pca_split_contract_4060_and_8020_uses_only_features():
     rng = np.random.default_rng(13)
     X = rng.normal(size=(200, 4))
