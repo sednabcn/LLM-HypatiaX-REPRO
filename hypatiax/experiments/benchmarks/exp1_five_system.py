@@ -232,6 +232,22 @@ def run_method_on_equation(eq: dict, method_name: str, method, seed: int = 42) -
     X_train, X_test, y_train, y_test, _, _ = generate_data(
         eq, N=200, noise_level=0.05, seed=eq_seed
     )
+    # Normalize the generator boundary to numeric, one-dimensional targets.
+    # This prevents object-dtype arrays from reaching np.isfinite / metric code.
+    X_train = np.asarray(X_train, dtype=np.float64)
+    X_test = np.asarray(X_test, dtype=np.float64)
+    y_train = np.asarray(y_train, dtype=np.float64).reshape(-1)
+    y_test = np.asarray(y_test, dtype=np.float64).reshape(-1)
+    if (X_train.ndim != 2 or X_test.ndim != 2
+            or X_train.shape[1] != X_test.shape[1]
+            or len(X_train) != len(y_train) or len(X_test) != len(y_test)
+            or not np.isfinite(X_train).all() or not np.isfinite(X_test).all()
+            or not np.isfinite(y_train).all() or not np.isfinite(y_test).all()):
+        raise ValueError(
+            f"invalid generated train/test arrays for {eq['name']}: "
+            f"X_train={X_train.shape}, y_train={y_train.shape}, "
+            f"X_test={X_test.shape}, y_test={y_test.shape}"
+        )
     extrap_sets = {}
     for regime_name, _ in EXTRAP_REGIMES:
         X_e, y_e = generate_extrap_data(eq, regime=regime_name, N=100, seed=eq_seed)
@@ -241,6 +257,7 @@ def run_method_on_equation(eq: dict, method_name: str, method, seed: int = 42) -
         "equation_name": eq["name"],
         "domain":        eq["domain"].lower().replace(" ", "_"),
         "difficulty":    eq.get("difficulty", "medium"),
+        "random_seed":   task_seed,
     }
 
     t0 = time.time()
@@ -614,8 +631,21 @@ def write_provenance(all_results: dict) -> None:
         "git_dirty_scope": _git_dirty_scope,
         "git_dirty_files": _git_dirty_files,
     }
+    _output_paths = {
+        "results_json": RESULTS_PATH,
+        "checkpoint_json": CKPT_PATH,
+        "performance_json": PERF_PATH,
+        "extrapolation_json": EXTRAP_PATH,
+    }
+    _output_hashes = {
+        key: hashlib.sha256(path.read_bytes()).hexdigest()
+        for key, path in _output_paths.items() if path.is_file()
+    }
     provenance = {
         "family":         f"five_systems_{_EXPERIMENT_LABEL}",
+        "workflow_run_id": os.environ.get("GITHUB_RUN_ID"),
+        "workflow_run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+        "output_sha256": _output_hashes,
         "flags":          flag_state(),
         "engine":         "exp1_five_system.py",
         "reused_from": {
