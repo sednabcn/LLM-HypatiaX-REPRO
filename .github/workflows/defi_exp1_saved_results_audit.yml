@@ -31,8 +31,11 @@ jobs:
         run: python -m pip install "sympy==1.14.0"
 
       - name: Run offline saved-results audit
+        env:
+          PYTHONPATH: ${{ github.workspace }}
         run: |
           mkdir -p audit-output
+          python -c "import hypatiax; print('hypatiax import OK')"
           python scripts/analysis/audit_saved_defi_exp1_four_runners.py \
             --output-json audit-output/defi-exp1-four-runner-symbolic-audit.json \
             --output-md audit-output/DEFI_EXP1_FOUR_RUNNER_SAVED_RESULTS_AUDIT.md
