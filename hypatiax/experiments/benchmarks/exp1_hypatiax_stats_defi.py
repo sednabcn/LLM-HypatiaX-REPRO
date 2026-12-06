@@ -165,10 +165,19 @@ def _load_case_checkpoint(checkpoint_dir: Path, case_name: str, seed: int,
 
 
 def _split_indices(X: np.ndarray, test_size: float, seed: int):
-    """Exact pca_split_utils contract plus the row indices needed for audit."""
+    """Build a deterministic, target-free PCA split and return auditable row IDs."""
     X = np.asarray(X, dtype=float)
-    if X.ndim != 2 or len(X) < 2 or not np.isfinite(X).all():
+    if (
+        X.ndim != 2 or X.shape[0] < 2 or X.shape[1] < 1
+        or not np.isfinite(X).all()
+    ):
         raise ValueError("invalid feature matrix for PCA split")
+    if not np.isfinite(test_size) or not 0.0 < float(test_size) < 1.0:
+        raise ValueError("test_size must be strictly between 0 and 1")
+    if not isinstance(seed, (int, np.integer)):
+        raise ValueError("seed must be an integer")
+    if np.all(X == X[0]):
+        raise ValueError("PCA split is undefined for a constant feature matrix")
     pca = PCA(n_components=1, random_state=seed)
     scores = pca.fit_transform(X).ravel()
     loadings = pca.components_[0].copy()
@@ -382,9 +391,38 @@ def _run_arm(arm, X_fit, y_fit, X_val, y_val, X_test, y_test, variable_names,
     return _safe_json(record)
 
 
+def _split_checkpoint_dir(base_dir: Path, split: str) -> Path:
+    """Keep resumable case checkpoints isolated between PCA split protocols."""
+    if split not in {"4060", "8020"}:
+        raise ValueError("split must be 4060 or 8020")
+    return Path(base_dir) / split
+
+
 def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         niterations=DEFAULT_NITERATIONS, populations=DEFAULT_POPULATIONS,
         timeout=DEFAULT_TIMEOUT, family="all"):
+    # Run both pre-registered PCA splits with identical seed/configuration.
+    if split == "both":
+        checkpoint_base = os.getenv("DEFI_STATS_CASE_CHECKPOINT_DIR", "")
+        original_checkpoint_dir = checkpoint_base
+        results = []
+        try:
+            for protocol in ("4060", "8020"):
+                if checkpoint_base:
+                    os.environ["DEFI_STATS_CASE_CHECKPOINT_DIR"] = str(
+                        _split_checkpoint_dir(Path(checkpoint_base), protocol)
+                    )
+                results.append(run(
+                    protocol, seed,
+                    output_dir.parent / f"exp1_hypatiax_stats_{protocol}_seeds" / output_dir.name,
+                    cases_filter, niterations, populations, timeout, family,
+                ))
+        finally:
+            if original_checkpoint_dir:
+                os.environ["DEFI_STATS_CASE_CHECKPOINT_DIR"] = original_checkpoint_dir
+            else:
+                os.environ.pop("DEFI_STATS_CASE_CHECKPOINT_DIR", None)
+        return results
     if split not in {"4060", "8020"}:
         raise ValueError("split must be 4060 or 8020")
     if seed not in SEEDS:
@@ -585,7 +623,8 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--split", choices=("4060", "8020"), required=True)
+    parser.add_argument("--split", choices=("4060", "8020", "both"), required=True,
+                        help="Run PCA-directed 40/60, PCA-directed 80/20, or both protocols.")
     parser.add_argument("--seed", type=int, choices=SEEDS, required=True)
     parser.add_argument("--output-dir", type=Path, default=None)
     parser.add_argument("--case", action="append", dest="cases")
@@ -595,7 +634,10 @@ def main():
     parser.add_argument("--populations", type=int, default=DEFAULT_POPULATIONS)
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     args = parser.parse_args()
-    default_root = ROOT / "hypatiax/data/results/ablation" / f"exp1_hypatiax_stats_{args.split}_seeds" / f"seed{args.seed}"
+    if args.split == "both":
+        default_root = ROOT / "hypatiax/data/results/ablation" / f"seed{args.seed}"
+    else:
+        default_root = ROOT / "hypatiax/data/results/ablation" / f"exp1_hypatiax_stats_{args.split}_seeds" / f"seed{args.seed}"
     run(args.split, args.seed, args.output_dir or default_root, args.cases,
         args.niterations, args.populations, args.timeout, args.family)
 

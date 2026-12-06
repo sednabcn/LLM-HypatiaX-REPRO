@@ -15,6 +15,41 @@ assert SPEC.loader is not None
 SPEC.loader.exec_module(MODULE)
 
 
+def test_pca_split_rejects_invalid_inputs():
+    X = np.arange(20, dtype=float).reshape(10, 2)
+    for invalid in (0.0, 1.0, -0.1, 1.1, float("nan")):
+        try:
+            MODULE._split_indices(X, invalid, 42)
+        except ValueError as exc:
+            assert "test_size" in str(exc)
+        else:
+            raise AssertionError(f"invalid test_size accepted: {invalid}")
+    try:
+        MODULE._split_indices(np.ones((10, 2)), 0.6, 42)
+    except ValueError as exc:
+        assert "constant" in str(exc)
+    else:
+        raise AssertionError("constant feature matrix accepted")
+
+
+
+def test_both_split_checkpoints_are_isolated():
+    base = Path("tmp/defi-stats-checkpoints")
+    path_4060 = MODULE._split_checkpoint_dir(base, "4060")
+    path_8020 = MODULE._split_checkpoint_dir(base, "8020")
+    assert path_4060 == base / "4060"
+    assert path_8020 == base / "8020"
+    assert path_4060 != path_8020
+
+
+def test_public_runner_exposes_both_split_mode_and_preserves_split_roots():
+    source = (ROOT / "hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py").read_text(encoding="utf-8")
+    assert 'if split == "both":' in source
+    assert 'for protocol in ("4060", "8020")' in source
+    assert 'choices=("4060", "8020", "both")' in source
+    assert 'if args.split == "both":' in source
+    assert 'f"exp1_hypatiax_stats_{protocol}_seeds"' in source
+
 def test_pca_split_contract_4060_and_8020_uses_only_features():
     rng = np.random.default_rng(13)
     X = rng.normal(size=(200, 4))
