@@ -286,9 +286,13 @@ def _finite(x) -> bool:
 # ---------------------------------------------------------------------------
 try:
     import torch
+    from torch import nn  # used by HybridAllDomainsMethod._nn_residual_fit
     _torch = torch  # retain the private alias used by deterministic seeding paths
     TORCH_AVAILABLE = True
 except Exception as _torch_exc:
+    torch = None
+    nn = None
+    _torch = None
     TORCH_AVAILABLE = False
     print(f"⚠️  PyTorch unavailable — neural methods disabled: {_torch_exc}")
 
