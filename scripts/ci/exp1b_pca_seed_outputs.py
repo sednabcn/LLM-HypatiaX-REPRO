@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import math
 import os
@@ -19,6 +20,31 @@ SPLIT_NAME = "pca_40_60_pc1"
 
 def result_file(directory: Path, seed: int) -> Path:
     return directory / f"hypatiax_defi_benchmark_pca_results_seed{seed}.json"
+
+
+def expected_equation_ids() -> tuple[str, ...]:
+    """Read the canonical 74-case names without importing the heavy benchmark."""
+    root = Path(__file__).resolve().parents[2]
+    source = root / "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source))
+    function = next(
+        (node for node in tree.body if isinstance(node, ast.FunctionDef)
+         and node.name == "_get_test_cases"),
+        None,
+    )
+    if function is None:
+        raise ValueError(f"canonical DeFi catalogue has no _get_test_cases(): {source}")
+    returned = next((node for node in function.body if isinstance(node, ast.Return)), None)
+    if returned is None:
+        raise ValueError(f"canonical DeFi catalogue has no literal return: {source}")
+    cases = ast.literal_eval(returned.value)
+    names = tuple(str(case["name"]) for case in cases)
+    if len(names) != EXPECTED_CASES or len(set(names)) != EXPECTED_CASES:
+        raise ValueError(
+            f"canonical DeFi catalogue must contain {EXPECTED_CASES} unique cases; "
+            f"found {len(names)}"
+        )
+    return names
 
 
 def _atomic_json(path: Path, payload: dict) -> None:
@@ -83,6 +109,14 @@ def load_and_validate(path: Path, seed: int) -> list[dict]:
     equation_ids = [row.get("equation_id") for row in rows]
     if any(not value for value in equation_ids) or len(set(equation_ids)) != EXPECTED_CASES:
         raise SystemExit(f"FAIL: seed {seed} does not contain 74 unique equation IDs")
+    expected_ids = set(expected_equation_ids())
+    if set(equation_ids) != expected_ids:
+        missing = sorted(expected_ids - set(equation_ids))
+        unexpected = sorted(set(equation_ids) - expected_ids)
+        raise SystemExit(
+            f"FAIL: seed {seed} does not match the canonical DeFi-74 catalogue; "
+            f"missing={missing[:5]}, unexpected={unexpected[:5]}"
+        )
     for row in rows:
         try:
             _validate_split(row, seed)
