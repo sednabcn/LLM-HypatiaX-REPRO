@@ -289,7 +289,7 @@ ONLY_STEP=""
 FROM_STEP=""
 DRY_RUN=false
 
-_STEP_ORDER="exp1_hypatiax_stats_defi env_check gt_leak_guard exp1 exp1b portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1_ablation exp1_ablation_seeds exp1_llm_sens exp1_ablation_aggregate exp1_four_way_matched exp1_four_way_matched_aggregate exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_8020_seeds extrap hybrid_all_domains instability exp2_regression_tests exp2_feynman exp2_feynman_pca_4060 exp2_feynman_extrap exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2_protocol30_random_8020_aggregate exp2_protocol30_pca_4060_aggregate exp2 exp2_all_domains_pca_4060 exp2_five exp3 exp3b suppA suppB suppB_sc validate qualify audit_paper audit_setup audit_nb01 audit_nb02 audit_nb03 audit_nb04 audit_nb05 audit_nb06_fixc3_disclosure audit_nb06_fixc3_rerun audit_guard audit_print_verify audit_print_findings audit_figures_tables audit_final_gate"
+_STEP_ORDER="exp1_hypatiax_stats_defi exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds env_check gt_leak_guard exp1 exp1b portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1_ablation exp1_ablation_seeds exp1_llm_sens exp1_ablation_aggregate exp1_four_way_matched exp1_four_way_matched_aggregate exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_8020_seeds extrap hybrid_all_domains instability exp2_regression_tests exp2_feynman exp2_feynman_pca_4060 exp2_feynman_extrap exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2_protocol30_random_8020_aggregate exp2_protocol30_pca_4060_aggregate exp2 exp2_all_domains_pca_4060 exp2_five exp3 exp3b suppA suppB suppB_sc validate qualify audit_paper audit_setup audit_nb01 audit_nb02 audit_nb03 audit_nb04 audit_nb05 audit_nb06_fixc3_disclosure audit_nb06_fixc3_rerun audit_guard audit_print_verify audit_print_findings audit_figures_tables audit_final_gate"
 _DEFERRED_STEPS="exp1_hypatiax_stats_defi instability exp2_all_domains_pca_4060 exp1_four_way_matched_aggregate exp2_protocol30_random_8020_aggregate exp2_protocol30_pca_4060_aggregate"
 RUN_DEFERRED="${RUN_DEFERRED:-0}"
 
@@ -4382,6 +4382,24 @@ run exp1_hypatiax_stats_defi "Matched DeFi PCA three-arm statistical benchmark" 
     args+=(--family "${DEFI_STATS_FAMILY}")
   fi
   python hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py "${args[@]}"
+'
+
+# Backward-compatible local IDs retain the historical ablation output roots.
+run exp1_hypatiax_stats_4060_seeds "Legacy DeFi matched stats 40/60 ID (compatibility alias)" bash -c '
+  set -euo pipefail
+  export DEFI_STATS_SPLIT=4060
+  : "${DEFI_STATS_SEED:?Set DEFI_STATS_SEED to one of 42,99,123,777,2024 for this worker}"
+  export DEFI_STATS_OUTPUT_DIR="${RESULTS_DIR}/ablation/exp1_hypatiax_stats_4060_seeds/seed${DEFI_STATS_SEED}"
+  mkdir -p "${DEFI_STATS_OUTPUT_DIR}"
+  bash "${REPO_ROOT}/run_all.sh" --step exp1_hypatiax_stats_defi
+'
+run exp1_hypatiax_stats_8020_seeds "Legacy DeFi matched stats 80/20 ID (compatibility alias)" bash -c '
+  set -euo pipefail
+  export DEFI_STATS_SPLIT=8020
+  : "${DEFI_STATS_SEED:?Set DEFI_STATS_SEED to one of 42,99,123,777,2024 for this worker}"
+  export DEFI_STATS_OUTPUT_DIR="${RESULTS_DIR}/ablation/exp1_hypatiax_stats_8020_seeds/seed${DEFI_STATS_SEED}"
+  mkdir -p "${DEFI_STATS_OUTPUT_DIR}"
+  bash "${REPO_ROOT}/run_all.sh" --step exp1_hypatiax_stats_defi
 '
 
 # Direct local aliases for the new expg stats namespace. CI dispatch uses the
