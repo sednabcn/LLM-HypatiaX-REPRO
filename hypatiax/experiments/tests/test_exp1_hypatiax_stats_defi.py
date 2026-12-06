@@ -214,3 +214,27 @@ def test_five_system_output_label_defaults_to_legacy_and_supports_expg():
     assert 'os.environ.get("EXPERIMENT_LABEL", "exp1_five")' in source
     assert 'f"{_EXPERIMENT_LABEL}_results.json"' in source
     assert 'f"provenance_map_{_EXPERIMENT_LABEL}.json"' in source
+
+
+
+def test_expg_stats_workflow_routes_to_comparison_results_stats_without_touching_legacy_root():
+    import yaml
+
+    workflow_path = ROOT / ".github/workflows/ci_runner_repro.yml"
+    workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
+    trigger = workflow.get("on", workflow.get(True, {}))
+    options = trigger["workflow_dispatch"]["inputs"]["experiment"]["options"]
+    assert "expg_five" in options
+    assert "expg_stats_4060_seeds" in options
+    assert "expg_stats_8020_seeds" in options
+    source = workflow_path.read_text(encoding="utf-8")
+    assert "hypatiax/data/results/comparison_results/stats/${EXPERIMENT}" in source
+    assert "expg_stats_4060_seeds" in source and "expg_stats_8020_seeds" in source
+    assert '--experiment-id "${EXPERIMENT}"' in source
+
+
+def test_stats_aggregate_accepts_namespace_id_but_keeps_legacy_default():
+    source = (ROOT / "scripts/ci/aggregate_exp1_hypatiax_stats_defi.py").read_text(encoding="utf-8")
+    assert 'ap.add_argument("--experiment-id",default=None' in source
+    assert 'experiment_id = experiment_id or f"exp1_hypatiax_stats_{split}_seeds"' in source
+    assert 'else f"{experiment_id}_manifest.json"' in source
