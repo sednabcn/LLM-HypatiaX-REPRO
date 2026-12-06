@@ -95,7 +95,7 @@ def holm(pvals):
         running=max(running,min(1.0,(m-i)*p)); out[k]=running
     return out
 
-def aggregate(root, split, n_boot=10000, n_perm=20000):
+def aggregate(root, split, n_boot=10000, n_perm=20000, experiment_id=None):
     repo=Path(__file__).resolve().parents[2]
     p=repo/"hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py"
     spec=importlib.util.spec_from_file_location("defi_catalogue",p)
@@ -103,12 +103,14 @@ def aggregate(root, split, n_boot=10000, n_perm=20000):
     equations=[str(x["name"]) for x in mod._get_test_cases()]
     payloads=[load_seed(root,split,s) for s in SEEDS]
     errors,rows=validate(payloads,equations)
-    manifest={"schema_version":1,"experiment_id":f"exp1_hypatiax_stats_{split}_seeds",
+    experiment_id = experiment_id or f"exp1_hypatiax_stats_{split}_seeds"
+    manifest_name = f"exp1_hypatiax_stats_{split}_manifest.json" if experiment_id == f"exp1_hypatiax_stats_{split}_seeds" else f"{experiment_id}_manifest.json"
+    manifest={"schema_version":1,"experiment_id":experiment_id,
       "split_protocol":f"pca_{split}_pc1","expected_seeds":list(SEEDS),
       "expected_equations":len(equations),"expected_arm_records":len(equations)*len(SEEDS)*3,
       "observed_arm_records":len(rows),"validation_errors":errors,"validated":not errors}
     root.mkdir(parents=True,exist_ok=True)
-    (root/f"exp1_hypatiax_stats_{split}_manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+    (root/manifest_name).write_text(json.dumps(manifest,indent=2)+"\n")
     if errors: raise ValueError("aggregate validation failed: "+"; ".join(errors[:30]))
     contrasts={
       "hypatia_minus_hypatia_nollm":infer(contrast(rows,"hypatia","hypatia_nollm"),20261201,n_boot,n_perm),
@@ -126,7 +128,7 @@ def aggregate(root, split, n_boot=10000, n_perm=20000):
       "inference":{"bootstrap":"equation-family cluster bootstrap, retaining all seed pairs",
        "test":"two-sided equation-family sign-flip permutation","n_bootstrap":n_boot,"n_permutations":n_perm,
        "failed_attempts":"retained in coverage; never imputed as numeric R2"}}
-    out=root/f"exp1_hypatiax_stats_{split}_multiseed"; out.mkdir(parents=True,exist_ok=True)
+    out=root/(f"exp1_hypatiax_stats_{split}_multiseed" if experiment_id == f"exp1_hypatiax_stats_{split}_seeds" else f"{experiment_id}_multiseed"); out.mkdir(parents=True,exist_ok=True)
     (out/"summary.json").write_text(json.dumps(summary,indent=2,allow_nan=False)+"\n")
     fields=sorted({k for r in rows for k in r})
     with (out/"case_seed_records.csv").open("w",newline="",encoding="utf-8") as f:
@@ -146,8 +148,9 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--split",choices=("4060","8020"),required=True)
     ap.add_argument("--results-root",type=Path,required=True)
+    ap.add_argument("--experiment-id",default=None,help="Namespace recorded in aggregate provenance; defaults to the legacy exp1 ID.")
     ap.add_argument("--bootstrap",type=int,default=10000)
     ap.add_argument("--permutations",type=int,default=20000)
-    a=ap.parse_args(); aggregate(a.results_root,a.split,a.bootstrap,a.permutations)
+    a=ap.parse_args(); aggregate(a.results_root,a.split,a.bootstrap,a.permutations,a.experiment_id)
 
 if __name__=="__main__": main()
