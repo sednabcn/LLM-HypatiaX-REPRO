@@ -53,6 +53,11 @@ hypatiax/data/results/comparison_results/
 Campaign checkpoints remain in the separate `defi_stats_checkpoints/<campaign>/<split>/`
 tree and on their existing `benchmark/defi-stats/<campaign>-<split>` branches.
 This keeps resumability mechanics independent from the canonical result directory.
+The existing pinned archived-artifact-only recovery validator remains scoped to the
+historical `exp1_hypatiax_stats_*` campaigns; new `expg_stats_*` campaigns use the
+normal worker retry and A-D checkpoint flow, not that legacy archive-recovery path.
+For direct local `run_all.sh --step expg_stats_*` use, set `DEFI_STATS_SEED` to one
+explicit seed; the workflow-dispatch route owns the complete five-seed matrix.
 
 ## Scientific and execution boundaries
 
