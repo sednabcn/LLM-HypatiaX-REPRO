@@ -2607,6 +2607,146 @@ def audit_wall_clock_flags(all_results: dict) -> None:
     if not any_flagged:
         print("  ℹ️  No equations flagged — all completed within wall-clock cap.")
 
+
+# =============================================================================
+# v3c default runner — all canonical 74 cases, matched in-domain holdout
+# =============================================================================
+
+def run_v3c_74_experiment(task_ids: str = "") -> dict:
+    """Run all canonical DeFi-74 catalogue cases by default.
+
+    The legacy Core-15 protocol is available only through the explicit
+    ``--core15`` command-line flag. This path uses the benchmark's generated
+    per-case datasets and the matched
+    PCA 80/20 outer split with train-only directional validation. It reports
+    untouched in-domain test metrics; it does not fabricate OOD regimes.
+    """
+    stats_path = Path(__file__).with_name("exp1_hypatiax_stats_defi.py")
+    stats_spec = _ilu.spec_from_file_location("_exp1_ablation_v3c_stats_adapter", stats_path)
+    if stats_spec is None or stats_spec.loader is None:
+        raise ImportError(f"Cannot load matched DeFi split adapter: {stats_path}")
+    stats_adapter = _ilu.module_from_spec(stats_spec)
+    sys.modules[stats_spec.name] = stats_adapter
+    stats_spec.loader.exec_module(stats_adapter)
+    benchmark, Protocol, PySRRegressor74, engine74, evaluate_expression = stats_adapter._load_dependencies()
+    protocol = Protocol()
+    cases = list(V3C_CASE_CATALOGUE)
+    if task_ids.strip():
+        requested = {x.strip().lower() for x in task_ids.replace(",", " ").split() if x.strip()}
+        selected = [c for c in cases if c["name"].strip().lower() in requested
+                    or str(c.get("domain", "")).strip().lower() in requested]
+        if not selected:
+            raise ValueError(f"--task-ids matched no v3c cases: {sorted(requested)}")
+        cases = selected
+    shard_count = int(os.environ.get("N_SHARDS", "1"))
+    shard_index = int(os.environ.get("SHARD_INDEX", os.environ.get("SHARD", "0")))
+    if shard_count < 1 or not 0 <= shard_index < shard_count:
+        raise ValueError(f"Invalid shard assignment: {shard_index}/{shard_count}")
+    if shard_count > 1:
+        cases = [case for i, case in enumerate(cases) if i % shard_count == shard_index]
+
+    output_path = OUTPUT_DIR / f"exp1_ablation_v3c_74_results_seed{SEED}.json"
+    checkpoint_path = OUTPUT_DIR / f"exp1_ablation_v3c_74_checkpoint_seed{SEED}.json"
+    checkpoint = load_checkpoint(checkpoint_path)
+    protocol_signature = hashlib.sha256(json.dumps({
+        "catalogue": hashlib.sha256(Path(benchmark.__file__).read_bytes()).hexdigest(),
+        "runner": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "seed": SEED, "split": "pca_8020_pc1",
+        "conditions": CONDITIONS, "niterations": NITERATIONS,
+        "populations": POPULATIONS, "timeout": TIMEOUT_SECS,
+    }, sort_keys=True).encode()).hexdigest()
+    canonical = {str(case["name"]): i for i, case in enumerate(V3C_CASE_CATALOGUE)}
+    completed = 0
+    for position, case in enumerate(cases, 1):
+        case_name = str(case["name"])
+        ordinal = canonical[case_name]
+        key = str(ordinal)
+        cached = checkpoint.get(key, {})
+        if (cached.get("case_name") == case_name
+                and cached.get("_protocol_signature") == protocol_signature
+                and all(isinstance(cached.get(arm), dict) and cached[arm].get("status") == "completed"
+                        for arm in CONDITIONS)):
+            print(f"[{position}/{len(cases)}] {case_name}: checkpoint restored", flush=True)
+            completed += 1
+            continue
+        print(f"\n[{position}/{len(cases)}] {case_name} ({case.get('domain', 'unknown')})", flush=True)
+        try:
+            protocol_cases = protocol.load_test_data(case["domain"], num_samples=case["num_samples"])
+            description, X, y, variable_names, metadata = benchmark._match_defi_protocol_case(
+                case_name, protocol_cases
+            )
+            X = np.asarray(X, dtype=float)
+            y = np.asarray(y, dtype=float).reshape(-1)
+            if (X.ndim != 2 or len(X) != len(y) or X.shape[1] != len(variable_names)
+                    or len(X) < 20 or not np.isfinite(X).all() or not np.isfinite(y).all()):
+                raise ValueError(f"invalid canonical case arrays: X={X.shape}, y={y.shape}")
+            train_idx, test_idx, split_meta = stats_adapter._split_indices(X, 0.2, SEED + ordinal)
+            fit_idx, val_idx = stats_adapter._validation_indices(
+                X[train_idx], train_idx, split_meta["pc1_loadings"]
+            )
+            fit_mask = np.isin(train_idx, fit_idx)
+            val_mask = np.isin(train_idx, val_idx)
+            X_fit, y_fit = X[train_idx][fit_mask], y[train_idx][fit_mask]
+            X_val, y_val = X[train_idx][val_mask], y[train_idx][val_mask]
+            X_test, y_test = X[test_idx], y[test_idx]
+            row = {
+                "case_name": case_name, "domain": case.get("domain"),
+                "canonical_ordinal": ordinal + 1, "status": "running",
+                "split_protocol": split_meta["split_protocol"],
+                "split_metadata": split_meta,
+                "dataset_sha256": hashlib.sha256(
+                    np.ascontiguousarray(np.column_stack([X, y])).tobytes()
+                ).hexdigest(),
+                "n_samples": int(len(X)), "n_fit": int(len(X_fit)),
+                "n_validation": int(len(X_val)), "n_test": int(len(X_test)),
+                "metadata": metadata if isinstance(metadata, dict) else {},
+            }
+            for arm in CONDITIONS:
+                arm_result = stats_adapter._run_arm(
+                    arm, X_fit, y_fit, X_val, y_val, X_test, y_test,
+                    list(variable_names), case_name, str(case.get("domain", "")),
+                    SEED + ordinal * 7, evaluate_expression, engine74, PySRRegressor74,
+                    NITERATIONS, POPULATIONS, TIMEOUT_SECS,
+                )
+                arm_result["test_scope"] = "untouched_outer_test"
+                arm_result["evaluation_protocol"] = "matched_in_domain_pca_80_20"
+                row[arm] = arm_result
+            row["status"] = "completed" if all(
+                row.get(arm, {}).get("status") == "completed" for arm in CONDITIONS
+            ) else "partial"
+        except Exception as exc:
+            row = {
+                "case_name": case_name, "domain": case.get("domain"),
+                "canonical_ordinal": ordinal + 1, "status": "failed",
+                "error": f"{type(exc).__name__}: {exc}",
+                "traceback": traceback.format_exc(limit=8),
+            }
+        row = stats_adapter._safe_json(row)
+        row["_protocol_signature"] = protocol_signature
+        checkpoint[key] = row
+        save_checkpoint(checkpoint_path, checkpoint)
+        completed += int(row["status"] == "completed")
+        print(f"  case status: {row['status']}", flush=True)
+
+    selected_keys = {str(canonical[str(case["name"])]) for case in cases}
+    results = {key: value for key, value in checkpoint.items() if key in selected_keys}
+    payload = {
+        "schema_version": 1, "experiment": "exp1_ablation_v3c",
+        "catalogue": "canonical_defi_74", "n_cases_requested": len(cases),
+        "n_cases_completed": sum(v.get("status") == "completed" for v in results.values()),
+        "seed": SEED, "arms": CONDITIONS,
+        "evaluation_protocol": "matched in-domain PCA 80/20 outer holdout; train-only directional validation",
+        "ood_metrics": None,
+        "note": "This 74-case mode reports in-domain holdout metrics. Near/medium/far OOD scores are not defined by the DeFi-74 case catalogue and are intentionally not fabricated.",
+        "cases": results,
+    }
+    tmp = output_path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(payload, indent=2, allow_nan=False), encoding="utf-8")
+    os.replace(tmp, output_path)
+    print(f"\n✅ DeFi-74 ablation: {payload['n_cases_completed']}/{len(cases)} completed -> {output_path}")
+    return payload
+
+
 # =============================================================================
 # §24 · Entry point
 # =============================================================================
@@ -2615,7 +2755,9 @@ if __name__ == "__main__":
     from hypatiax.core.enforce_flags import enforce; enforce()  # fail-closed flag guard
     import argparse
 
-    parser = argparse.ArgumentParser(description="Exp 1: LLM Ablation on Core-15")
+    parser = argparse.ArgumentParser(description="Exp 1: LLM Ablation (DeFi-74 by default; --core15 for legacy Core-15)")
+    parser.add_argument("--core15", action="store_true",
+                        help="Run the legacy Core-15 synthetic/OOD protocol instead of the default DeFi-74 catalogue")
     parser.add_argument("--skip-llm",        action="store_true")
     parser.add_argument("--fast",            action="store_true",
                         help="Low-resource preset: iterations=300, timeout=90s")
@@ -2632,6 +2774,29 @@ if __name__ == "__main__":
                         help="Comma- or space-separated shard slug filter "
                              "(e.g. 'amm risk_var'); overrides DOMAIN_FILTER env var")
     args = parser.parse_args()
+
+    if not args.core15:
+        if args.skip_llm:
+            parser.error("--skip-llm is not supported; configure the explicit hypatia_nollm diagnostic arm")
+        if args.aggregate_only:
+            parser.error("--aggregate-only is currently supported only with --core15")
+        if args.seed_sweep:
+            parser.error("--seed-sweep is a Core-15-only diagnostic; pass --core15")
+        if args.check:
+            print(f"DeFi-74 catalogue preflight passed: {len(V3C_CASE_CATALOGUE)} cases")
+            sys.exit(0)
+        if args.task_ids.strip():
+            os.environ["DOMAIN_FILTER"] = args.task_ids.strip()
+        if args.fast:
+            NITERATIONS = 300
+            PYSR_TIMEOUT_SECS = 90
+            TIMEOUT_SECS = 90
+        payload = run_v3c_74_experiment(args.task_ids)
+        failed = [v.get("case_name") for v in payload["cases"].values() if v.get("status") != "completed"]
+        if failed:
+            print(f"::error::DeFi-74 ablation has incomplete cases: {failed[:10]}")
+            sys.exit(2)
+        sys.exit(0)
 
     # --task-ids CLI flag takes priority over the environment variable
     if args.task_ids.strip():
