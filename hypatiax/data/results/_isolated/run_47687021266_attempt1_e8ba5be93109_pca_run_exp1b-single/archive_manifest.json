@@ -1,0 +1,15 @@
+{
+  "archived_file_count": 1,
+  "files": [
+    {
+      "bytes": 170946,
+      "isolated_path": "hypatiax/data/results/_isolated/run_47687021266_attempt1_e8ba5be93109_pca_run_exp1b-single/exp1b_pca_run.log",
+      "original_path": "hypatiax/data/results/exp1b_pca_run.log",
+      "sha256": "284f51c80e41f553bc5b8df3221f6aa2c90ba026d7942681898300640ec0bf76"
+    }
+  ],
+  "job": "pca_run_exp1b-single",
+  "run_attempt": "1",
+  "source_commit": "e8ba5be93109dcf0ad25ed6098fbefcc51f6ddc2",
+  "workflow_run_id": "47687021266"
+}
