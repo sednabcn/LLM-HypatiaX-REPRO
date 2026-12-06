@@ -54,8 +54,8 @@ def _load_module(name: str, path: Path):
 
 def _load_dependencies():
     benchmark = _load_module(
-        "hypatiax_defi_benchmark_pca_stats_source",
-        ROOT / "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py",
+        "hypatiax_defi_benchmark_v3c_catalogue_source",
+        ROOT / "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
     )
     from hypatiax.protocols.experiment_protocol_defi import DeFiExperimentProtocol
     from pysr import PySRRegressor
@@ -562,6 +562,10 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
             "equation_specific_candidate_shortcut": False,
         },
         "environment": {
+            "catalogue_source": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
+            "catalogue_sha256": hashlib.sha256(
+                (ROOT / "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py").read_bytes()
+            ).hexdigest(),
             "python": platform.python_version(),
             "numpy": np.__version__,
             "scikit_learn": __import__("sklearn").__version__,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Strict five-seed aggregation and equation-family clustered inference."""
 from __future__ import annotations
-import argparse, csv, importlib.util, json, math
+import argparse, csv, hashlib, importlib.util, json, math
 from pathlib import Path
 import numpy as np
 
@@ -97,7 +97,8 @@ def holm(pvals):
 
 def aggregate(root, split, n_boot=10000, n_perm=20000, experiment_id=None):
     repo=Path(__file__).resolve().parents[2]
-    p=repo/"hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py"
+    p=repo/"hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py"
+    catalogue_sha256 = hashlib.sha256(p.read_bytes()).hexdigest()
     spec=importlib.util.spec_from_file_location("defi_catalogue",p)
     mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     equations=[str(x["name"]) for x in mod._get_test_cases()]
@@ -106,7 +107,9 @@ def aggregate(root, split, n_boot=10000, n_perm=20000, experiment_id=None):
     experiment_id = experiment_id or f"exp1_hypatiax_stats_{split}_seeds"
     manifest_name = f"exp1_hypatiax_stats_{split}_manifest.json" if experiment_id == f"exp1_hypatiax_stats_{split}_seeds" else f"{experiment_id}_manifest.json"
     manifest={"schema_version":1,"experiment_id":experiment_id,
-      "split_protocol":f"pca_{split}_pc1","expected_seeds":list(SEEDS),
+      "split_protocol":f"pca_{split}_pc1",
+      "catalogue_source":"hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
+      "catalogue_sha256":catalogue_sha256,"expected_seeds":list(SEEDS),
       "expected_equations":len(equations),"expected_arm_records":len(equations)*len(SEEDS)*3,
       "observed_arm_records":len(rows),"validation_errors":errors,"validated":not errors}
     root.mkdir(parents=True,exist_ok=True)

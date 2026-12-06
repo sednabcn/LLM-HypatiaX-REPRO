@@ -67,14 +67,14 @@ explicit seed; the workflow-dispatch route owns the complete five-seed matrix.
 - The `expg_stats_*` IDs are routing aliases for the existing matched DeFi
   three-arm experiment; they do not turn `expg_five`, `exp1_five`,
   `exp1b_pca`, or the other experiment collections into a pooled comparison.
-- The existing matched DeFi stats runner currently imports
-  `hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py`.
-  This migration deliberately does not change that source. The previously
-  requested common-source name `hypatiax_defi_benchmarks_v3c(pca).py` was not
-  found in the repository under that exact name. Therefore source alignment
-  against the intended common benchmark remains a separate pre-run gate; do
-  not launch the full matched experiments until the canonical source filename,
-  split contract, and actual runner consumption have been reconciled.
+- All EXP1 matched DeFi stats catalogue lookups use
+  `hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py` as the
+  canonical 74-case registry and protocol-case matcher. This applies to the
+  runner, strict aggregate, and sequential family-checkpoint merger.
+- The matched stats runner retains its own PCA-directed split construction:
+  `test_size=0.6` for 40/60 and `test_size=0.2` for 80/20. It does not delegate
+  split construction to the random-split v3c benchmark or either separate PCA
+  benchmark runner. This source/split separation is deliberate and tested.
 - `expg_five` is a separate five-system Core-15 collection and remains
   scientifically distinct from the DeFi PCA stats collections.
 
