@@ -333,16 +333,32 @@ Its provisional machine-readable candidate inventory is
 cross-catalogue audit is
 `hypatiax/protocols/defi_exp2_overlap_matrix_v0_1.csv`.
 
-The v0.1 inventory contains 30 *candidate task records*, not 30 accepted
+The v0.1 inventory currently contains 34 *candidate task records*, not 34 accepted
 independent families. Candidate records are clustered by `family_id`;
 variants in the same cluster count once. Every candidate remains
 `proposed_not_accepted` until claim-level source pinning, variable/unit/domain
 review, evaluator validation, and independent family-overlap adjudication are
-complete. The current 30 rows collapse to 22 provisional `family_id` clusters;
+complete. The current 34 rows collapse to 26 provisional `family_id` clusters;
 zero have passed the acceptance gate. Synthetic controls are not part of the primary family count.
 
-The current repository evidence does not support declaring a frozen 30-family
+The current repository evidence plus an initial primary-source expansion does not support declaring a frozen 30-family
 cohort. The overlap matrix therefore records known, likely, and unresolved
 cross-catalogue relationships explicitly. The next scientific gate is to
-resolve those clusters and source contracts; if fewer than 30 independent
+resolve those clusters and source contracts, including the four newly sourced Curve, Balancer, Lido, and GMX candidates; if fewer than 30 independent
 families survive, the cohort size must be reported honestly rather than padded.
+
+
+### Primary-source expansion update — 2026-12-06
+
+The candidate inventory was expanded with four protocol-specific candidates sourced from official technical documentation:
+
+- Curve StableSwap invariant — https://resources.curve.finance/developer/resources/derivations and https://docs.curve.finance/assets/pdf/whitepaper_stableswap.pdf
+- Balancer weighted-pool invariant — https://balancer.gitbook.io/balancer-v2/concepts/math/weighted-math
+- Lido stETH share-to-balance conversion — https://docs.lido.fi/contracts/lido/ and https://docs.lido.fi/guides/lido-tokens-integration-guide/
+- GMX cumulative-factor borrowing fee — https://docs.gmx.io/docs/trading/fees/
+
+Official source anchors were also added for existing Uniswap v2 constant-product and Aave health-factor candidates:
+- https://developers.uniswap.org/docs/protocols/v2/concepts/pricing
+- https://aave.com/docs/aave-v3/markets/health-factor
+
+These are source anchors, not completed claim-level validations. Candidate units, domains, exact protocol versions/configuration, evaluator tests, and independent overlap decisions remain unresolved. The four new families are therefore still proposed_not_accepted. The expanded inventory has 34 candidate records and 26 provisional family IDs; accepted independent new families remain zero.
