@@ -17,7 +17,7 @@ def test_default_runner_uses_all_catalogue_cases_and_matched_holdout():
     assert 'cases = list(V3C_CASE_CATALOGUE)' in source
     assert 'stats_adapter._split_indices(X, 0.2, SEED + ordinal)' in source
     assert 'stats_adapter._validation_indices(' in source
-    assert '"test_scope" = "untouched_outer_test"' not in source
+    assert 'arm_result["test_scope"] = "untouched_outer_test"' in source
     assert '"ood_metrics": None' in source
 
 
