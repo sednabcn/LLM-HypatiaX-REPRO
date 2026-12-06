@@ -2719,6 +2719,7 @@ def run_v3c_74_experiment(task_ids: str = "") -> dict:
                 "error": f"{type(exc).__name__}: {exc}",
                 "traceback": traceback.format_exc(limit=8),
             }
+        row = stats_adapter._safe_json(row)
         row["_protocol_signature"] = protocol_signature
         checkpoint[key] = row
         save_checkpoint(checkpoint_path, checkpoint)
