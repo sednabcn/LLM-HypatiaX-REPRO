@@ -2327,6 +2327,50 @@ jobs:
             fi
           fi
 
+      - name: Verify exp1_five seed output and provenance
+        if: ${{ needs.plan.outputs.exp_id == 'exp1_five' && steps.resolve_ids.outputs.has_work == 'true' && github.event.inputs.dry_run != 'true' }}
+        env:
+          SEED: ${{ matrix.seed }}
+          RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
+          OUT_BASE: ${{ env.OUT_BASE }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          seed = os.environ["SEED"]
+          root = Path(os.environ["OUT_BASE"]) / os.environ["RESULT_SUBDIR"] / f"run-{os.environ['RUN_ID']}-attempt-{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}" / f"seed{seed}"
+          label = f"exp1_five_seed{seed}"
+          result_path = root / f"{label}_results.json"
+          provenance_path = root / f"provenance_map_{label}.json"
+          required = ("Pure LLM", "Neural Network", "System 3 LLM+Fallback", "System 2 Symbolic", "Hybrid v50_2")
+          data = json.loads(result_path.read_text(encoding="utf-8"))
+          equation_rows = {k: v for k, v in data.items() if k != "__protocol__" and isinstance(v, dict) and "name" in v}
+          if len(equation_rows) != 15:
+              raise SystemExit(f"seed {seed}: expected 15 Core-15 equations, found {len(equation_rows)}")
+          missing = {k: [m for m in required if not isinstance(v.get(m), dict)] for k, v in equation_rows.items()}
+          missing = {k: v for k, v in missing.items() if v}
+          if missing:
+              raise SystemExit(f"seed {seed}: missing method result records: {missing}")
+          provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
+          if str(provenance.get("seed")) != seed:
+              raise SystemExit(f"seed mismatch: requested {seed}, provenance says {provenance.get('seed')}")
+          if str(provenance.get("workflow_run_id")) != os.environ["RUN_ID"]:
+              raise SystemExit("workflow run ID mismatch in provenance")
+          if provenance.get("git_dirty") is not False:
+              raise SystemExit(f"dirty or unknown source worktree: {provenance.get('git_dirty')}")
+          if not provenance.get("source_revision"):
+              raise SystemExit("missing source revision in provenance")
+          hashes = provenance.get("output_sha256") or {}
+          if not all(k in hashes for k in ("results_json", "checkpoint_json", "performance_json", "extrapolation_json")):
+              raise SystemExit(f"incomplete output hash set: {sorted(hashes)}")
+          coverage = {m: sum(1 for row in equation_rows.values() if row[m].get("success") is True) for m in required}
+          print(f"Verified seed={seed}: 15 equations x 5 recorded methods; successful held-out evaluations={coverage}")
+          print("Method-level failures remain explicit records and are not silently counted as successes.")
+          PY
+
       - name: Verify exp1_ablation_seeds output and seed isolation
         if: ${{ needs.plan.outputs.exp_id == 'exp1_ablation_seeds' && steps.resolve_ids.outputs.has_work == 'true' && github.event.inputs.dry_run != 'true' }}
         env:
