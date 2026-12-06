@@ -32,6 +32,15 @@ def test_pca_split_rejects_invalid_inputs():
         raise AssertionError("constant feature matrix accepted")
 
 
+
+def test_public_runner_exposes_both_split_mode_and_preserves_split_roots():
+    source = (ROOT / "hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py").read_text(encoding="utf-8")
+    assert 'if split == "both":' in source
+    assert 'for protocol in ("4060", "8020")' in source
+    assert 'choices=("4060", "8020", "both")' in source
+    assert 'if args.split == "both":' in source
+    assert 'f"exp1_hypatiax_stats_{protocol}_seeds"' in source
+
 def test_pca_split_contract_4060_and_8020_uses_only_features():
     rng = np.random.default_rng(13)
     X = rng.normal(size=(200, 4))
