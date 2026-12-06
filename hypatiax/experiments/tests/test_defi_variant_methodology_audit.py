@@ -128,7 +128,10 @@ def test_symbolic_alias_validation_difference_is_explicitly_tracked():
     assert "ground_truth_aliases" in random_4060
     assert "ground_truth_aliases" not in random_8020
     assert "ground_truth_aliases" in pca_4060
-    assert "validate_generated_formula" not in pca_8020
+    # PCA 80/20 now uses the shared symbolic gate and forwards aliases when
+    # the saved case metadata provides them; this is no longer a runner gap.
+    assert "ground_truth_aliases" in pca_8020
+    assert "validate_generated_formula" in pca_8020
 
 
 def test_runner_sources_remain_syntactically_valid():
