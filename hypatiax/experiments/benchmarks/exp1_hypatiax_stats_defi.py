@@ -54,8 +54,8 @@ def _load_module(name: str, path: Path):
 
 def _load_dependencies():
     benchmark = _load_module(
-        "hypatiax_defi_benchmark_pca_stats_source",
-        ROOT / "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py",
+        "hypatiax_defi_benchmark_v3c_catalogue_source",
+        ROOT / "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
     )
     from hypatiax.protocols.experiment_protocol_defi import DeFiExperimentProtocol
     from pysr import PySRRegressor
