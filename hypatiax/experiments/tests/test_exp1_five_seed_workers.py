@@ -55,7 +55,7 @@ def test_exp1_five_workers_set_seed_and_isolate_all_outputs():
 
     commit_step = next(
         step for step in worker["steps"]
-        if step.get("name") == "Commit and push experiment results"
+        if step.get("name") == "Commit and push shard results to repo"
     )
     assert "run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}/seed${PYSR_SEED}" in commit_step["run"]
 
