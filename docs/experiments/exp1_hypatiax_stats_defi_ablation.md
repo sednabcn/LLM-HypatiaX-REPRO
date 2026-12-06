@@ -4,12 +4,12 @@ Status: **runner, strict aggregator, regression tests, and jobs integrated into 
 
 ## Canonical experiment IDs
 
-| ID | Protocol | Benchmark source |
-|---|---|---|
-| `exp1_hypatiax_stats_4060_seeds` | PCA-directed 40/60 | `hypatiax_defi_benchmark_pca.py` split contract |
-| `exp1_hypatiax_stats_8020_seeds` | PCA-directed 80/20 | `hypatiax_defi_benchmark_pca_8020.py` split contract |
+| ID | Protocol | Canonical catalogue | Split implementation |
+|---|---|---|---|
+| `exp1_hypatiax_stats_4060_seeds` | PCA-directed 40/60 | `hypatiax_defi_benchmark_v3c.py` | Matched runner `_split_indices(..., test_size=0.6, seed)` |
+| `exp1_hypatiax_stats_8020_seeds` | PCA-directed 80/20 | `hypatiax_defi_benchmark_v3c.py` | Matched runner `_split_indices(..., test_size=0.2, seed)` |
 
-The five-seed set and order are fixed: `42,99,123,777,2024`.
+The canonical 74-case catalogue and protocol-case matcher for both EXP1 stats splits come from `hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py`. The matched runner owns the PCA-directed split construction; it does not import either PCA benchmark runner for its catalogue. The five-seed set and order are fixed: `42,99,123,777,2024`.
 
 These experiments are the DeFi-protocol counterpart of `exp1_ablation_seeds`. They must remain separate from the historical Core-15 ablation and from the ordinary two-arm PCA benchmark outputs.
 
@@ -39,8 +39,8 @@ The no-LLM arm must not be implemented as a different model family or a differen
 
 For each equation and seed, generate the data once and persist a content hash. Construct the outer PCA split once and share its exact row indices across all arms.
 
-- 40/60: fit one-component PCA on raw, unstandardized feature rows; use the existing stable oriented-PC1 ordering; train on the lowest 40% and test on the highest 60%.
-- 80/20: use the 80/20 PCA runner's corresponding raw-feature PC1 contract; train on the lowest 80% and test on the highest 20%.
+- 40/60: the matched runner fits one-component PCA on raw, unstandardized feature rows; uses stable oriented-PC1 ordering; and trains on the lowest 40% and tests on the highest 60%.
+- 80/20: the same matched-runner split implementation uses raw-feature PC1 ordering; trains on the lowest 80% and tests on the highest 20%. Only `test_size` changes between these protocols.
 - PCA may inspect all feature rows only for transductive split construction. Targets must not influence split construction.
 - Model fitting, candidate selection, early stopping, hyperparameter selection, and trust gates must use training data and training-only validation partitions. The outer test labels must remain inaccessible until final scoring.
 - All arms receive identical train, validation, and test row IDs. Persist hashes of each ordered index array.
