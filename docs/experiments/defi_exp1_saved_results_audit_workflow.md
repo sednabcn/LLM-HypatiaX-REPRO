@@ -22,8 +22,9 @@ launch a benchmark, train a model, or call an LLM. Reports are uploaded as a
 90-day Actions artifact.
 
 The JSON report contains per-case symbolic status, formula-metadata validation,
-source file, seed, equation ID, and provenance fields. The Markdown report
-summarizes collection-level status counts and metadata diagnostics. Treat
+source file, seed, equation ID, and provenance fields, plus status/reason counts
+grouped by equation ID. The Markdown report includes collection-level counts,
+per-equation parser/schema reason breakdowns, and metadata diagnostics. Treat
 `not_assessable` as distinct from symbolic mismatch; do not infer aliases
 automatically or interpret predictive R² as proof of symbolic identity.
 
