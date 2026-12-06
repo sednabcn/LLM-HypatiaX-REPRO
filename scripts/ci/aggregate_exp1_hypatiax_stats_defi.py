@@ -97,7 +97,7 @@ def holm(pvals):
 
 def aggregate(root, split, n_boot=10000, n_perm=20000, experiment_id=None):
     repo=Path(__file__).resolve().parents[2]
-    p=repo/"hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py"
+    p=repo/"hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py"
     spec=importlib.util.spec_from_file_location("defi_catalogue",p)
     mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     equations=[str(x["name"]) for x in mod._get_test_cases()]
