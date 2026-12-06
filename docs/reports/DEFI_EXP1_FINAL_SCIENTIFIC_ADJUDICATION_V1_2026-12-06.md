@@ -44,7 +44,7 @@ The reviewed family-level breakdown is 343 statuses across the three collections
 | Confirmed formula/target deviations | 281 | Generated expression differs materially from the repository's declared target on the documented input domain |
 | Domain-equivalent differences | 35 | Symbolic difference is inactive on the declared generated domain, subject to the noted numerical stabilizer caveat |
 | Task-definition ambiguity / competing definition | 15 | Saved target and generated expression represent different definitions; scientific task wording/source contract needs clarification |
-| Vega unresolved after representative check | 12 | One representative formula is source-backed equivalent, but the other 12 records have not all been individually verified |
+| Evaluator false positives (Vega) | 12 | All 12 formulas are source-backed equivalent after variable/constant substitution and normal-density expansion; the symbolic evaluator failed to normalize the aliases |
 | **Total** | **343** | |
 
 The 281 confirmed deviations comprise:
@@ -59,7 +59,7 @@ The 35 domain-equivalent cases comprise:
 
 The 15 Capital Efficiency records are a benchmark-target mismatch but are not confidently described as incorrect DeFi mathematics. The generated expression is a current-price-dependent concentrated-liquidity construction, while the saved target is the simplified ratio `price_upper / (price_upper - price_lower)`. This is classified as competing task definition / prompt ambiguity pending a better-specified benchmark contract.
 
-For Vega, the inspected Random 40/60 seed-42 formula expands the standard normal density inline and matches the saved target after substituting source-defined `strike=100` and `risk_free_rate=0.04`. Three records are exact in the sensitivity report and 12 are non-equivalent. The representative check does not establish that all 12 are false positives. They remain unresolved pending record-by-record formula and parser review; they are deliberately not included in the confirmed-error count.
+For Vega, all 15 saved generated formulas across the three five-seed collections were inspected individually. Twelve use local aliases (`S`, `sigma`, `T`, `K`, `r`) and three use the descriptive input names directly. Every formula computes the same `d1` structure and expands the standard normal density as `(1/sqrt(2*pi))*exp(-0.5*d1**2)`, then multiplies by spot price and `sqrt(T)`. With source-backed `strike=100` and `risk_free_rate=0.04`, all 15 are mathematically equivalent to the saved target `S * norm_pdf(d1) * sqrt(T)`, up to the protocol generator's tiny `1e-10` denominator stabilizer in `d1`. The 12 alias-style records were marked non-equivalent by the sensitivity pass because the evaluator did not normalize the local symbols (the strict validation reason on records with diagnostics is `unmapped symbol: S`); the three descriptive-name formulas were marked exact. These 12 are evaluator false positives, not scientific formula errors. The full record-level comparison is documented in `DEFI_EXP1_VEGA_ALL_RECORDS_ADJUDICATION_2026-12-06.md`.
 
 ## 4. Separate control finding: constant-product impermanent loss
 
@@ -70,9 +70,10 @@ The 15 inspected constant-product fractional impermanent-loss formulas are equiv
 1. Retain the historical strict and sensitivity totals exactly as recorded above.
 2. Do not report 343 as 343 confirmed model errors. The adjudicated breakdown is 281 confirmed deviations, 35 domain-equivalent differences, 15 task-definition ambiguities, and 12 unresolved Vega cases.
 3. Do not count Random 80/20's 370 missing-ground-truth records as exact, incorrect, or not assessable; they remain `ground_truth_missing` until original answer keys are recovered from an authoritative source.
-4. Do not infer semantic correctness from alias-target existence or predictive R-squared.
-5. Do not retroactively alter historical formulas, prompts, answer keys, result JSONs, or prior audit statuses. Any future evaluator improvements or revised adjudication must be versioned separately.
-6. For future benchmark versions, persist exact protocol revision, prompt/task definition, variable domains, constants, and source provenance with every saved record. Clarify Capital Efficiency and preserve the distinct Vega constants. Add evaluator regression tests for inline normal-density expansion only after per-record validation.
+4. Treat the 12 Vega cases as evaluator false positives based on direct inspection of all 15 saved formula strings, not on alias-target existence alone.
+5. Do not infer semantic correctness from alias-target existence or predictive R-squared.
+6. Do not retroactively alter historical formulas, prompts, answer keys, result JSONs, or prior audit statuses. Any future evaluator improvements or revised adjudication must be versioned separately.
+7. For future benchmark versions, persist exact protocol revision, prompt/task definition, variable domains, constants, and source provenance with every saved record. Clarify Capital Efficiency and preserve the distinct Vega constants. Add evaluator regression tests for local-symbol aliases and inline normal-density expansion.
 
 ## 6. Reproducibility and safeguards
 
@@ -82,4 +83,4 @@ The 15 inspected constant-product fractional impermanent-loss formulas are equiv
 
 ## 7. Recommended next work
 
-The remaining scientific follow-up is narrowly scoped: inspect all 12 non-equivalent Vega records individually, and resolve the Capital Efficiency task contract with a source-backed definition before any future benchmark version. A separate evaluator-development change may then add validated symbolic identities with unit tests; it must not rewrite the historical audit.
+The remaining scientific follow-up is to resolve the Capital Efficiency task contract with a source-backed definition before any future benchmark version. A separate evaluator-development change may add validated symbol aliases and normal-density identities with regression tests; it must not rewrite the historical audit.
