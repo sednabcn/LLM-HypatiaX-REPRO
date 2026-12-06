@@ -115,3 +115,78 @@ This is a source/artifact provenance difference. The current protocol source est
 - Do not repair historical formulas, insert aliases, or retroactively count any of the 60 as exact.
 
 This cross-check was read-only: it parsed the 15 committed seed files in each of the three collections and inspected the protocol source and tests. No experiment, model, or LLM was run, and no historical result file was changed.
+
+
+## Impermanent-loss family adjudication against the four-runner sensitivity records
+
+This section cross-checks the historical saved records in Random 40/60, PCA 40/60, and PCA 80/20 (five seeds each) against the audited protocol source at `b54955cb885e285bf7908447189147f6b628ce89`. It distinguishes three separate tasks that share the phrase “impermanent loss”.
+
+### 1. Impermanent loss percentage: 11 confirmed scale errors
+
+The protocol's AMM generator computes:
+
+```python
+price_ratio = np.linspace(0.5, 2.0, n)
+il_pct = (2 * np.sqrt(price_ratio) / (1 + price_ratio) - 1) * 100
+```
+
+Its declared ground truth is `(2*sqrt(r)/(1+r) - 1) * 100`, with a positive price-ratio domain `[0.5, 2.0]`.
+
+The saved generated formulas split as follows:
+
+| Collection | Seeds missing the ×100 factor | Seeds with ×100 | Confirmed mismatches |
+|---|---|---|---:|
+| Random 40/60 | 42 | 99, 123, 777, 2024 | 1 |
+| PCA 40/60 | 42, 99, 123, 777, 2024 | — | 5 |
+| PCA 80/20 | 42, 99, 123, 777, 2024 | — | 5 |
+| **Total** | **11** | **4** | **11** |
+
+The 11 incorrect formulas return the fractional impermanent-loss expression but omit the percentage multiplier. This is not a parser or alias issue, and it is not rescued by the positive input domain: it is a factor-of-100 semantic scale error throughout the declared domain. The four Random 40/60 records that include `* 100` match the saved expression.
+
+**Adjudication:** retain these 11 as confirmed generated-formula errors. The proper target is `100 * (2*sqrt(price_ratio)/(1+price_ratio) - 1)` (equivalently, the saved expression above). Do not modify historical records.
+
+### 2. Impermanent-loss breakeven fee rate (IL divided by volume share): five domain-equivalent cases with a small target stabilizer
+
+A separate liquidity-domain generator computes:
+
+```python
+il_pct = np.linspace(0.001, 0.15, n)
+volume_share = np.linspace(0.001, 0.10, n)
+breakeven_fee = il_pct / (volume_share + 1e-10)
+```
+
+The saved ground-truth expression is `il_pct / volume_share`. All five Random 40/60 generated formulas use `il_pct / volume_share`, with a `volume_share == 0` guard; all five PCA 40/60 and all five PCA 80/20 records use the unguarded division. Thus, the five strict mismatches from the Random 40/60 collection are not evidence of a generated-formula failure on the declared domain.
+
+The declared domain guarantees `volume_share >= 0.001`; zero is never supplied, so the generated zero guard is inactive. The only numerical difference is the target's `1e-10` denominator stabilizer, absent from the saved ground-truth string. On the declared positive domain, the relative difference between division by `volume_share` and division by `volume_share + 1e-10` is at most approximately `1e-7`. The repository contract test `test_il_breakeven_guard_is_inactive_on_declared_positive_domain` checks the positive range, inactive guard, and numerical closeness.
+
+**Adjudication:** keep the historical strict symbolic mismatch classification unchanged, but interpret these five cases as domain-equivalent within the documented numerical tolerance, not as five confirmed model errors. Preserve the explicit distinction between the numerical target and its simplified saved expression.
+
+### 3. Impermanent loss in constant product: not a mismatch in these records
+
+The protocol's separate constant-product AMM task uses:
+
+```python
+il = 2 * np.sqrt(price_ratio) / (1 + price_ratio) - 1
+```
+
+with positive price-ratio inputs spanning the declared training/extrapolation ranges. The saved ground truth is `2*sqrt(r)/(1+r) - 1`; all 15 historical generated formulas across the three collections express the same equation. This task has no percentage multiplier because its output is a fractional return, unlike “Impermanent loss percentage”.
+
+**Adjudication:** do not merge this task with the percentage task. It is formula-equivalent in the inspected four-runner records; its previously documented model-fit/extrapolation difficulties are a separate predictive-model issue, not an LLM formula-equivalence error.
+
+### 4. A distinct AMM breakeven task must not be conflated with the liquidity ratio task
+
+The current protocol source also defines `Impermanent loss breakeven fee rate for LP profitability` as a one-input AMM task:
+
+```python
+fee_breakeven = 1.0 - 2.0 * np.sqrt(price_ratio) / (1.0 + price_ratio)
+```
+
+with `price_ratio` sampled log-uniformly from `[0.25, 4.0]`. This is the explicit absolute impermanent-loss function. It is mathematically different from the older liquidity task `il_pct / volume_share` (two inputs). The inspected historical four-runner records carry the latter task and its ground truth, not this one-input AMM equation. They must remain separate equation IDs/contracts in future reports and tests.
+
+### Overall decision
+
+- **11 confirmed formula errors:** percentage multiplier omitted.
+- **5 domain-equivalent strict mismatches:** breakeven zero guard inactive; only a tiny `1e-10` target-stabilizer difference remains.
+- **15 formula-equivalent records:** constant-product fractional impermanent loss; no symbolic error found.
+- Do not retroactively alter strict audit counts, saved targets, prompts, or generated formulas. Add future tests that assert the percentage scale explicitly and retain the existing positive-domain breakeven contract.
+- This was read-only source and saved-record inspection. No benchmark, model, LLM, or training job was run.
