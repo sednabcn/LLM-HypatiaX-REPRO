@@ -2997,11 +2997,7 @@ jobs:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
         run: |
           set -euo pipefail
-          if [[ "${EXP:-}" == "exp1_five" ]]; then
-            TARGET="${OUT_BASE}/${RESULT_SUBDIR}/run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}/seed${PYSR_SEED}"
-          else
-            TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
-          fi
+          TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
           python3 - "${TARGET}" <<'PYEOF'
           import glob, json, os, re, sys
 
@@ -3298,8 +3294,8 @@ jobs:
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
         run: |
-          TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
-          COUNT=$(find "${TARGET}" -name "exp1_five_results*.json" 2>/dev/null | wc -l)
+          TARGET="${OUT_BASE}/${RESULT_SUBDIR}/run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}/seed${PYSR_SEED}"
+          COUNT=$(find "${TARGET}" -maxdepth 1 -name "exp1_five_seed${PYSR_SEED}_results.json" 2>/dev/null | wc -l)
           echo "=== exp1_five output verification ==="
           echo "  Target dir   : ${TARGET}"
           echo "  File count   : ${COUNT}"
@@ -4056,7 +4052,11 @@ jobs:
             echo "Isolated output copies disabled (archive_isolated=false). Canonical result files are unchanged."
           fi
 
-          TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
+          if [[ "${EXP:-}" == "exp1_five" ]]; then
+            TARGET="${OUT_BASE}/${RESULT_SUBDIR}/run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}/seed${PYSR_SEED}"
+          else
+            TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
+          fi
           FILE_COUNT=$(find "${TARGET}" -type f 2>/dev/null | wc -l || echo 0)
           echo "Files in ${TARGET}: ${FILE_COUNT}"
           if [[ "${FILE_COUNT}" -eq 0 ]]; then
