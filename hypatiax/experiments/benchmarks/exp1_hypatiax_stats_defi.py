@@ -562,6 +562,10 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
             "equation_specific_candidate_shortcut": False,
         },
         "environment": {
+            "catalogue_source": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
+            "catalogue_sha256": hashlib.sha256(
+                (ROOT / "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py").read_bytes()
+            ).hexdigest(),
             "python": platform.python_version(),
             "numpy": np.__version__,
             "scikit_learn": __import__("sklearn").__version__,
