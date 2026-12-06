@@ -10,11 +10,12 @@ SPEC = importlib.util.spec_from_file_location("exp1b_pca_seed_outputs_integrity"
 assert SPEC and SPEC.loader
 validator = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(validator)
+CASE_IDS = validator.expected_equation_ids()
 
 
 def _row(seed: int, index: int, *, score=1.0) -> dict:
     return {
-        "equation_id": f"equation-{index}",
+        "equation_id": CASE_IDS[index],
         "seed": seed,
         "split_protocol": {
             "name": "pca_40_60_pc1",
@@ -47,6 +48,20 @@ def test_validator_rejects_missing_or_mismatched_pca_split_provenance(tmp_path):
         assert "inconsistent PCA 40/60 split metadata" in str(exc)
     else:
         raise AssertionError("wrong PCA split metadata was accepted")
+
+
+
+def test_validator_rejects_74_unique_but_noncanonical_equation_ids(tmp_path):
+    rows = [_row(42, index) for index in range(validator.EXPECTED_CASES)]
+    rows[-1]["equation_id"] = "not-in-the-canonical-catalogue"
+    source = tmp_path / "wrong-catalogue.json"
+    source.write_text(json.dumps(rows), encoding="utf-8")
+    try:
+        validator.load_and_validate(source, 42)
+    except SystemExit as exc:
+        assert "canonical DeFi-74 catalogue" in str(exc)
+    else:
+        raise AssertionError("noncanonical 74-case set was accepted")
 
 
 def test_summary_uses_all_cases_and_reports_finite_metric_coverage(tmp_path):
