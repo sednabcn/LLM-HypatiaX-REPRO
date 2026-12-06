@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections import Counter
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -173,13 +174,13 @@ def main() -> None:
         "--output-json",
         type=Path,
         default=ROOT / "research" / "reports" /
-        "defi-exp1-four-runner-symbolic-audit-2026-12-05.json",
+        f"defi-exp1-four-runner-symbolic-audit-{date.today().isoformat()}.json",
     )
     parser.add_argument(
         "--output-md",
         type=Path,
         default=ROOT / "research" / "reports" /
-        "DEFI_EXP1_FOUR_RUNNER_SAVED_RESULTS_AUDIT_2026-12-05.md",
+        f"DEFI_EXP1_FOUR_RUNNER_SAVED_RESULTS_AUDIT_{date.today().isoformat()}.md",
     )
     args = parser.parse_args()
 
@@ -199,7 +200,7 @@ def main() -> None:
 
     report = {
         "schema_version": 1,
-        "audit_date": "2026-12-05",
+        "audit_date": date.today().isoformat(),
         "audit_mode": "offline_posthoc_saved_results",
         "experiments_rerun": False,
         "llm_calls_made": False,
