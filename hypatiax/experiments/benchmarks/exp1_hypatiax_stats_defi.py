@@ -391,16 +391,38 @@ def _run_arm(arm, X_fit, y_fit, X_val, y_val, X_test, y_test, variable_names,
     return _safe_json(record)
 
 
+def _split_checkpoint_dir(base_dir: Path, split: str) -> Path:
+    """Keep resumable case checkpoints isolated between PCA split protocols."""
+    if split not in {"4060", "8020"}:
+        raise ValueError("split must be 4060 or 8020")
+    return Path(base_dir) / split
+
+
 def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         niterations=DEFAULT_NITERATIONS, populations=DEFAULT_POPULATIONS,
         timeout=DEFAULT_TIMEOUT, family="all"):
     # Run both pre-registered PCA splits with identical seed/configuration.
     if split == "both":
-        return [
-            run(protocol, seed, output_dir.parent / f"exp1_hypatiax_stats_{protocol}_seeds" / output_dir.name,
-                cases_filter, niterations, populations, timeout, family)
-            for protocol in ("4060", "8020")
-        ]
+        checkpoint_base = os.getenv("DEFI_STATS_CASE_CHECKPOINT_DIR", "")
+        original_checkpoint_dir = checkpoint_base
+        results = []
+        try:
+            for protocol in ("4060", "8020"):
+                if checkpoint_base:
+                    os.environ["DEFI_STATS_CASE_CHECKPOINT_DIR"] = str(
+                        _split_checkpoint_dir(Path(checkpoint_base), protocol)
+                    )
+                results.append(run(
+                    protocol, seed,
+                    output_dir.parent / f"exp1_hypatiax_stats_{protocol}_seeds" / output_dir.name,
+                    cases_filter, niterations, populations, timeout, family,
+                ))
+        finally:
+            if original_checkpoint_dir:
+                os.environ["DEFI_STATS_CASE_CHECKPOINT_DIR"] = original_checkpoint_dir
+            else:
+                os.environ.pop("DEFI_STATS_CASE_CHECKPOINT_DIR", None)
+        return results
     if split not in {"4060", "8020"}:
         raise ValueError("split must be 4060 or 8020")
     if seed not in SEEDS:
