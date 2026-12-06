@@ -58,6 +58,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import Ridge, Lasso, ElasticNet
 
 from hypatiax.core.r2_canonical import r2_checked as _r2_checked
+from hypatiax.experiments.audit import validate_generated_formula
 from hypatiax.experiments.benchmarks.defi_benchmark_shared import (
     compute_metrics as _shared_compute_metrics,
     pca_outer_split as _shared_pca_outer_split,
@@ -1487,6 +1488,22 @@ def _hybrid_predict_and_eval(
     llm_result = _generate_llm_formula(description, domain, var_names, metadata)
     llm_code = llm_result.get("python_code") or ""
     has_formula = bool(llm_code and "def formula" in llm_code)
+    constants = metadata.get("constants") or {}
+    # Match the PCA 40/60 and Random 40/60 offline symbolic gate. This is
+    # metadata-only adjudication: generated source is parsed, never executed
+    # by the symbolic validator, and does not change predictive routing.
+    source_aliases = metadata.get("ground_truth_aliases")
+    symbolic_validation = validate_generated_formula(
+        formula_source=llm_code if has_formula else None,
+        ground_truth=metadata.get("ground_truth"),
+        variable_names=var_names,
+        ground_truth_aliases=(
+            source_aliases if isinstance(source_aliases, dict) else None
+        ),
+        constants=constants if isinstance(constants, dict) else None,
+    )
+    if llm_attempt_state is not None:
+        llm_attempt_state["symbolic_validation"] = symbolic_validation
     if llm_attempt_state is not None:
         llm_attempt_state.update({
             "llm_called": bool(llm_result.get("llm_called", False)),
@@ -1500,7 +1517,6 @@ def _hybrid_predict_and_eval(
             "llm_temperature_sent": llm_result.get("temperature_sent", False),
             "llm_code": llm_code if has_formula else None,
         })
-    constants = metadata.get("constants") or {}
     llm_train_r2, llm_train_ok = (
         _eval_formula_r2(llm_code, X_train, y_train, constants=constants)
         if has_formula else (float("nan"), False)
@@ -1939,6 +1955,7 @@ def _hybrid_predict_and_eval(
         "structural_risk_flag": structural_risk_flag,
         "structural_risk_tokens": structural_tokens,
         "trust_gate_diagnostics": trust_gate_diagnostics,
+        "symbolic_validation": symbolic_validation,
         "nn_prediction_validation": nn_prediction_validation,
         # Keep the legacy name as an alias while making its NN provenance explicit.
         "degradation_probe": nn_degradation_probe,
@@ -2543,6 +2560,7 @@ def _hybrid_metric_provenance_record(hy_m):
         "selected_predictor_test_r2": hy_m.get("selected_predictor_test_r2"),
         "selected_predictor_source": hy_m.get("selected_predictor_source"),
         "trust_gate_diagnostics": hy_m.get("trust_gate_diagnostics"),
+        "symbolic_validation": hy_m.get("symbolic_validation"),
         "nn_prediction_validation": hy_m.get("nn_prediction_validation"),
     }
 
@@ -2850,6 +2868,11 @@ def run_benchmark(resume: bool = False, verify_fix5: bool = False,
                     "llm_output_tokens": hybrid_llm_state.get("llm_output_tokens"),
                     "llm_temperature_requested": hybrid_llm_state.get("llm_temperature_requested"),
                     "llm_temperature_sent": hybrid_llm_state.get("llm_temperature_sent", False),
+                    "symbolic_validation": hybrid_llm_state.get("symbolic_validation", {
+                        "status": "not_assessed_after_exception",
+                        "symbolically_equivalent": None,
+                        "eligible_for_exact_match": False,
+                    }),
                     "formula": hybrid_llm_state.get("llm_code"),
                     "trust_gate_diagnostics": hybrid_llm_state.get("trust_gate_diagnostics", {
                         "schema_version": 1, "passed": False,
