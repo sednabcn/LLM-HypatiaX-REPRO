@@ -7737,9 +7737,14 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          if [[ "${EXPERIMENT}" == expg_stats_* ]]; then
+            RESULTS_ROOT="hypatiax/data/results/comparison_results/stats/${EXPERIMENT}"
+          else
+            RESULTS_ROOT="hypatiax/data/results/ablation/${EXPERIMENT}"
+          fi
           python scripts/ci/aggregate_exp1_hypatiax_stats_defi.py \
             --split "${SPLIT}" \
-            --results-root "${FAMILY_ROOT:-hypatiax/data/results/ablation/${EXPERIMENT}}"
+            --results-root "${RESULTS_ROOT}"
       - name: Upload validated aggregate report
         if: inputs.aggregate_run_id == ''
         uses: actions/upload-artifact@v4
