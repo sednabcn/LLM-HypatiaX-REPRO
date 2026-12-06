@@ -188,15 +188,17 @@ def _parse_llm_function(
                 or not isinstance(statement.targets[0], ast.Name)):
             raise FormulaParseError("only simple local assignments are supported")
         target = statement.targets[0].id
-        if target.startswith("_") or target in params:
-            raise FormulaParseError("assignment shadows a parameter or private name")
         value = _expr(statement.value, env)
-        if target in env:
-            # Reassigning a declared numeric constant to the identical value is
-            # semantically inert; differing values remain rejected.
+        if target in _numeric_constants(constants):
+            # Declared constants are immutable in the saved schema. Rebinding
+            # one is accepted only when it is symbolically identical.
             if sp.simplify(value - env[target]) != 0:
                 raise FormulaParseError("assignment shadows a declared constant")
             continue
+        # Sequential local assignments (including rebinding a positional
+        # parameter) are ordinary Python expression semantics. Evaluate the
+        # right-hand side against the current symbolic environment, then update
+        # the binding. This remains AST-only: no generated code is executed.
         env[target] = value
     return _expr(statements[-1].value, env)
 
