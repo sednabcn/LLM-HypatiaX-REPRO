@@ -1007,7 +1007,7 @@ jobs:
               SCRIPT="hypatiax/experiments/benchmarks/exp1_five_system.py"
               NEEDS_JULIA=true
               RESULT_SUBDIR="five_systems/exp1_five"
-              DEFAULT_SEEDS="42"
+              DEFAULT_SEEDS="${SEEDS_IN:-42,99,123,777,2024}"
               ;;
 
             exp2_feynman)
