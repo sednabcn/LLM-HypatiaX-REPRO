@@ -69,3 +69,49 @@ This test protects the domain qualification without changing the historical resu
 - No benchmark or model reruns, no LLM/provider calls, and no training.
 - No historical result JSON or saved answer-key metadata modified.
 - The original four-runner audit's strict symbolic counts are not rewritten; this report adds source and domain interpretation.
+
+
+## Focused cross-check: the 60 liquidation cases in the four-runner sensitivity audit
+
+The later four-runner source-backed alias sensitivity run (Actions run [47663064247](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/47663064247), audited source revision `b54955cb885e285bf7908447189147f6b628ce89`) reports 343 source-backed non-equivalent cases. A direct read of the committed case JSONs confirms that the same four liquidation families account for 60 of those cases:
+
+| Collection | Seeds | Liquidation cases |
+|---|---|---:|
+| Random 40/60 | 42, 99, 123, 777, 2024 | 20 |
+| PCA 40/60 | 42, 99, 123, 777, 2024 | 20 |
+| PCA 80/20 | 42, 99, 123, 777, 2024 | 20 |
+| **Total** | **15 collection/seed runs** | **60** |
+
+Each of the four equation families occurs once per seed in each collection (15 records per family). The Random 80/20 collection is excluded because its saved ground-truth expressions are absent.
+
+### Record-level formula comparison
+
+The saved variable schema is `entry_price, leverage` in all four families. The saved expressions and generated formulas are identical across the five seeds and three collections, apart from whitespace in the leveraged-short expression.
+
+| Saved equation ID | Canonical saved ground truth | Generated formula in historical record | Adjudication |
+|---|---|---|---|
+| `Liquidation Price Long` | `entry_price * (1 - 1/(leverage * 0.8))` | `entry_price * (1 - 1/leverage)` | Omits the 0.8 factor; long-side coefficient is wrong. |
+| `Liquidation Price Short` | `entry_price * (1 + 1/(leverage * 0.8))` | `entry_price * (1 + 1/leverage)` | Omits the 0.8 factor; short-side coefficient is wrong. |
+| `Liquidation price for leveraged long` | `entry_price * (1 - 1/(leverage * 0.8))` | `entry_price * (1 - 1/leverage + 0.8/leverage)` | Simplifies to `entry_price * (1 - 0.2/leverage)`; canonical decrement is `1.25/leverage). |
+| `Liquidation price for leveraged short` | `entry_price * (1 + 1/(leverage * 0.8))` | `entry_price * (1 - 1/leverage + 0.8/leverage)` | Also simplifies to `entry_price * (1 - 0.2/leverage)`; it is below entry for positive leverage, contrary to the canonical short-side direction. |
+
+### Source evidence and a provenance qualification
+
+At the audited source revision, `DeFiExperimentProtocol._generate_trading_tests` and `_generate_liquidation_tests` independently compute the long and short definitions using `maintenance_margin = 0.8). The current source also supplies `maintenance_margin` and formula guidance in the generated metadata for these cases. The contract tests in `tests/test_4060_defi_formula_contracts.py` assert the numerical long/short behavior and the 0.8 constant.
+
+However, the historical saved case records do not all carry the same metadata as the current generator source:
+- The two records named `Liquidation Price Long/Short` have an empty saved `constants` object.
+- The two records named `Liquidation price for leveraged long/short` save `maintenance_margin: 0.8`.
+- None of the four historical record groups carries the current `formula_guidance` field.
+
+This is a source/artifact provenance difference. The current protocol source establishes the repository's canonical mathematical definition, but by itself does not prove that every current metadata field was present in the original generation prompt for these historical records. In particular, omission of the 0.8 constant from the first two saved contexts may have under-specified those prompts. Conversely, the latter two saved contexts did include the constant and still produced incorrect formulas. The saved outputs are therefore confirmed deviations from the repository's canonical expression; causal attribution to prompt ambiguity versus model reasoning should remain qualified by the historical prompt/source revision.
+
+### Decision
+
+- Retain all 60 as non-equivalent generated formulas relative to the repository's canonical saved ground truth; do not change historical statuses.
+- Treat the first two families as both a formula failure and a historical metadata/provenance gap (missing saved constant).
+- Treat the latter two as formula-generation/reasoning failures despite the saved 0.8 constant; the leveraged-short family additionally violates the expected side-of-entry direction.
+- For future benchmark versions, keep the constant and explicit long/short directional guidance in the prompt metadata, with the answer key excluded. Record the exact protocol commit and prompt metadata used for each run.
+- Do not repair historical formulas, insert aliases, or retroactively count any of the 60 as exact.
+
+This cross-check was read-only: it parsed the 15 committed seed files in each of the three collections and inspected the protocol source and tests. No experiment, model, or LLM was run, and no historical result file was changed.
