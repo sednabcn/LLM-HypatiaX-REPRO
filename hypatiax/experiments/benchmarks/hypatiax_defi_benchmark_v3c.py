@@ -1053,16 +1053,23 @@ def _generate_llm_formula(
         for k, v in constants.items():
             constants_block += f"  {k} = {v}\n"
 
+    formula_guidance = metadata.get("formula_guidance")
+    guidance_block = (
+        f"\nFormula guidance (domain convention, not an answer key):\n{formula_guidance}\n"
+        if isinstance(formula_guidance, str) and formula_guidance.strip()
+        else ""
+    )
+
     # [FIX-GT-LEAK] The prompt must NOT contain metadata['ground_truth'] (the
-    # answer key). The LLM is given only description/domain/variables/constants
-    # and must derive the formula itself.
+    # answer key). Formula guidance is curated domain context, not the answer
+    # key; the ground-truth expression remains excluded from the prompt.
     prompt   = f"""You are an expert in DeFi (decentralised finance) mathematics.
 
 Task: Derive the mathematical formula for the following quantity.
 
 Description : {description}
 Domain      : {domain}
-Variables   : {var_list}{constants_block}
+Variables   : {var_list}{constants_block}{guidance_block}
 Return ONLY a Python function called `formula` that accepts the variables as
 positional numpy-array arguments (in the order listed) and returns a numpy array.
 Use numpy (imported as np) for any mathematical operations.

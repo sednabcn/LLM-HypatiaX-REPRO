@@ -105,7 +105,7 @@ def test_duplicate_variable_schema_is_not_assessable():
 
 def test_sequential_assignment_to_parameter_is_symbolically_adjudicated():
     result = adjudicate_symbolic_equivalence(
-        "def formula(x):\\n    x = x + 1\\n    return x * 2",
+        "def formula(x):\n    x = x + 1\n    return x * 2",
         "2 * (x + 1)", ["x"],
     )
     assert result["status"] == "exact_symbolic_equivalent"
@@ -114,7 +114,7 @@ def test_sequential_assignment_to_parameter_is_symbolically_adjudicated():
 
 def test_sequential_local_reassignment_uses_latest_binding():
     result = adjudicate_symbolic_equivalence(
-        "def formula(x):\\n    adjusted = x + 1\\n    adjusted = adjusted * 2\\n    return adjusted",
+        "def formula(x):\n    adjusted = x + 1\n    adjusted = adjusted * 2\n    return adjusted",
         "2 * (x + 1)", ["x"],
     )
     assert result["status"] == "exact_symbolic_equivalent"
@@ -123,7 +123,7 @@ def test_sequential_local_reassignment_uses_latest_binding():
 
 def test_declared_constants_remain_immutable_during_local_assignment():
     result = adjudicate_symbolic_equivalence(
-        "def formula(x):\\n    SCALE = 2\\n    return x * SCALE",
+        "def formula(x):\n    SCALE = 2\n    return x * SCALE",
         "x * SCALE", ["x"], constants={"SCALE": 3},
     )
     assert result["status"] == "not_assessable"

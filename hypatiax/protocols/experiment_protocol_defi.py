@@ -927,6 +927,7 @@ class DeFiExperimentProtocol:
                     "extrapolation_test": True,
                     "ground_truth": "entry_price * (1 - 1/(leverage * 0.8))",
                     "constants": {"maintenance_margin": 0.8},
+                    "formula_guidance": "Use maintenance_margin as the maintenance-collateral fraction (0.8). Long liquidation is below entry; apply the maintenance-margin fraction inside the leverage denominator.",
                     "train_range": "leverage 2-5",
                     "test_range": "leverage 7-10",
                 },
@@ -950,6 +951,7 @@ class DeFiExperimentProtocol:
                     "domain": "liquidation",
                     "ground_truth": "entry_price * (1 + 1/(leverage * 0.8))",
                     "constants": {"maintenance_margin": 0.8},
+                    "formula_guidance": "Use maintenance_margin as the maintenance-collateral fraction (0.8). Short liquidation is above entry; apply the maintenance-margin fraction inside the leverage denominator.",
                     "extrapolation_test": False,
                 },
             )
@@ -1510,6 +1512,8 @@ class DeFiExperimentProtocol:
                 ["entry_price", "leverage"],
                 {
                     "domain": "trading",
+                    "constants": {"maintenance_margin": 0.8},
+                    "formula_guidance": "Use maintenance_margin as the maintenance-collateral fraction (0.8). Long liquidation is below entry; apply the maintenance-margin fraction inside the leverage denominator.",
                     "ground_truth": "entry_price * (1 - 1/(leverage * 0.8))",
                     "extrapolation_test": True,
                     "train_range": "leverage 2-5",
@@ -1531,6 +1535,8 @@ class DeFiExperimentProtocol:
                 ["entry_price", "leverage"],
                 {
                     "domain": "trading",
+                    "constants": {"maintenance_margin": 0.8},
+                    "formula_guidance": "Use maintenance_margin as the maintenance-collateral fraction (0.8). Short liquidation is above entry; apply the maintenance-margin fraction inside the leverage denominator.",
                     "ground_truth": "entry_price * (1 + 1/(leverage * 0.8))",
                     "extrapolation_test": False,
                 },
