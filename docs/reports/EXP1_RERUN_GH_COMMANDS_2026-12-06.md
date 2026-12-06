@@ -103,6 +103,28 @@ PY
 
 **Acceptance:** five seed files × 74 unique canonical equation records = 370 records; summary `n_total=370`; finite scored and undefined counts are reported separately; split disclosure confirms PCA 40/60 and transductive status. If the assertions fail, stop and inspect the run logs before using any PCA values in the paper.
 
+### 1.4 Validated rerun record — workflow run `47687021266`
+
+The operator reported the following successful per-seed checks and pooled summary for `exp1b_pca`:
+
+```text
+42   74 records: PASS
+99   74 records: PASS
+123  74 records: PASS
+777  74 records: PASS
+2024 74 records: PASS
+
+n_pass=195
+n_total=370
+n_scored=360
+n_undefined=10
+solve_rate=0.5270270270
+finite_metric_solve_rate=0.5416666667
+metric_coverage=0.9729729730
+```
+
+Interpretation: the all-record solve rate is 195/370 = 52.70%; the finite-metric solve rate is 195/360 = 54.17%; metric coverage is 360/370 = 97.30%. The ten undefined records are retained in the all-record denominator and excluded only from the finite-metric denominator. This supersedes the older 365-finite/5-undefined figures for this rerun. Retain the raw files, regenerated summary, workflow logs, source/configuration identity, and output hashes with the run evidence; record completeness is not by itself evidence of predictive superiority.
+
 ## 2. Core-15 five-system — `exp1_five`
 
 ### 2.1 Dispatch the five intended seeds
