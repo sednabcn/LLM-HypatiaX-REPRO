@@ -192,3 +192,25 @@ def test_case_checkpoints_round_trip_and_reject_wrong_family(tmp_path, monkeypat
         assert "family" in str(exc)
     else:
         raise AssertionError("checkpoint family mismatch was accepted")
+
+
+
+def test_expg_general_experiment_namespace_is_registered_without_replacing_legacy_ids():
+    run_all = (ROOT / "run_all.sh").read_text(encoding="utf-8")
+    for experiment_id in (
+        "exp1_five", "expg_five",
+        "exp1_hypatiax_stats_4060_seeds", "exp1_hypatiax_stats_8020_seeds",
+        "expg_stats_4060_seeds", "expg_stats_8020_seeds",
+    ):
+        assert experiment_id in run_all
+    five_block = run_all[run_all.index('run expg_five "'):run_all.index('run exp1_pca "')]
+    assert "comparison_results/five/expg_five" in five_block
+    assert "EXPERIMENT_LABEL='expg_five'" in five_block
+    assert "comparison_results/stats" not in five_block
+
+
+def test_five_system_output_label_defaults_to_legacy_and_supports_expg():
+    source = (ROOT / "hypatiax/experiments/benchmarks/exp1_five_system.py").read_text(encoding="utf-8")
+    assert 'os.environ.get("EXPERIMENT_LABEL", "exp1_five")' in source
+    assert 'f"{_EXPERIMENT_LABEL}_results.json"' in source
+    assert 'f"provenance_map_{_EXPERIMENT_LABEL}.json"' in source
