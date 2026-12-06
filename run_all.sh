@@ -4383,4 +4383,21 @@ run exp1_hypatiax_stats_defi "Matched DeFi PCA three-arm statistical benchmark" 
   fi
   python hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py "${args[@]}"
 '
+
+# Direct local aliases for the new expg stats namespace. CI dispatch uses the
+# same underlying runner but supplies the equivalent output directory itself.
+run expg_stats_4060_seeds "General experiments: DeFi matched PCA 40/60 (isolated stats artifacts)" bash -c '
+  set -euo pipefail
+  export DEFI_STATS_SPLIT=4060
+  export DEFI_STATS_OUTPUT_DIR="${RESULTS_DIR}/comparison_results/stats/expg_stats_4060_seeds/seed${DEFI_STATS_SEED:-${PYSR_SEED:-42}}"
+  mkdir -p "${DEFI_STATS_OUTPUT_DIR}"
+  bash "${REPO_ROOT}/run_all.sh" --step exp1_hypatiax_stats_defi
+'
+run expg_stats_8020_seeds "General experiments: DeFi matched PCA 80/20 (isolated stats artifacts)" bash -c '
+  set -euo pipefail
+  export DEFI_STATS_SPLIT=8020
+  export DEFI_STATS_OUTPUT_DIR="${RESULTS_DIR}/comparison_results/stats/expg_stats_8020_seeds/seed${DEFI_STATS_SEED:-${PYSR_SEED:-42}}"
+  mkdir -p "${DEFI_STATS_OUTPUT_DIR}"
+  bash "${REPO_ROOT}/run_all.sh" --step exp1_hypatiax_stats_defi
+'
 log "Done. See individual *_run.log files in ${RESULTS_DIR}/ for per-step output."
