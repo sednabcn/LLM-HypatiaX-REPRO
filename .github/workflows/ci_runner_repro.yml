@@ -1508,7 +1508,6 @@ jobs:
       # exp1_ablation repeat seeds: seed + per-seed result dir with canonical file names.
       PYSR_SEED:      ${{ matrix.seed || needs.plan.outputs.ablation_seed || '42' }}
       ABLATION_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
-      NN_SEED:        ${{ matrix.seed || needs.plan.outputs.ablation_seed || '42' }}
       EXP1_ABLATION_SEED_IN_DIR: "1"
       SHARD_IDS:      ${{ matrix.ids }}
       SHARD_INDEX:    ${{ matrix.shard }}
