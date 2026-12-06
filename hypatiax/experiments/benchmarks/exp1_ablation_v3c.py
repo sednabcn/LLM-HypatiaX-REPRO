@@ -2613,9 +2613,11 @@ def audit_wall_clock_flags(all_results: dict) -> None:
 # =============================================================================
 
 def run_v3c_74_experiment(task_ids: str = "") -> dict:
-    """Run the ablation arms over the full canonical DeFi-74 catalogue.
+    """Run all canonical DeFi-74 catalogue cases by default.
 
-    This path uses the benchmark's generated per-case datasets and the matched
+    The legacy Core-15 protocol is available only through the explicit
+    ``--core15`` command-line flag. This path uses the benchmark's generated
+    per-case datasets and the matched
     PCA 80/20 outer split with train-only directional validation. It reports
     untouched in-domain test metrics; it does not fabricate OOD regimes.
     """
