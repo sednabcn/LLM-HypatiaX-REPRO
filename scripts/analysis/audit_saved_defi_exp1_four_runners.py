@@ -97,6 +97,31 @@ def inspect_metadata(files: list[Path]) -> dict[str, Any]:
     }
 
 
+
+def reason_summary(experiment: dict[str, Any]) -> dict[str, Any]:
+    """Summarize symbolic outcomes and parser/schema reasons by equation ID."""
+    grouped: dict[str, Counter[str]] = {}
+    for case in experiment["cases"]:
+        equation_id = str(case.get("equation_id") or "<missing-equation-id>")
+        symbolic = case.get("symbolic_audit") or {}
+        metadata = case.get("formula_metadata") or {}
+        status = str(symbolic.get("status") or "unknown")
+        reasons = []
+        if symbolic.get("reason"):
+            reasons.append(str(symbolic["reason"]))
+        reasons.extend(str(item) for item in metadata.get("errors", []))
+        if not reasons:
+            reasons.append(f"status:{status}")
+        counter = grouped.setdefault(equation_id, Counter())
+        counter[f"status:{status}"] += 1
+        for reason in reasons:
+            counter[f"reason:{reason}"] += 1
+    return {
+        equation_id: dict(sorted(counter.items()))
+        for equation_id, counter in sorted(grouped.items())
+    }
+
+
 def render_markdown(report: dict[str, Any]) -> str:
     lines = [
         "# DeFi Exp1 four-runner saved-results symbolic audit",
@@ -127,6 +152,17 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"{result['coverage']['formula_present']} | "
             f"`{json.dumps(result['symbolic_status_counts'], sort_keys=True)}` |"
         )
+    lines += ["", "## Per-equation reason breakdown", "",
+              "Counts are grouped by saved equation_id (the case/family identifier in these records). "
+              "Each group reports symbolic statuses and explicit parser/schema reasons. "
+              "Where the evaluator provides no error reason, the status itself is retained.",
+              "",
+              "| Collection | Equation ID | Status / reason | Count |",
+              "|---|---|---|---:|"]
+    for name, grouped in report["reason_counts_by_equation_id"].items():
+        for equation_id, counts in grouped.items():
+            for label, count in counts.items():
+                lines.append(f"| {name} | {equation_id} | `{label}` | {count} |")
     lines += ["", "## Metadata and provenance diagnostics", ""]
     for name, diagnostics in report["metadata_diagnostics"].items():
         lines += [
@@ -209,6 +245,9 @@ def main() -> None:
         "expected_seeds": list(SEEDS),
         "experiments": experiments,
         "metadata_diagnostics": diagnostics,
+        "reason_counts_by_equation_id": {
+            name: reason_summary(result) for name, result in experiments.items()
+        },
     }
     args.output_json.parent.mkdir(parents=True, exist_ok=True)
     args.output_md.parent.mkdir(parents=True, exist_ok=True)
