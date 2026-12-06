@@ -338,7 +338,8 @@ independent families. Candidate records are clustered by `family_id`;
 variants in the same cluster count once. Every candidate remains
 `proposed_not_accepted` until claim-level source pinning, variable/unit/domain
 review, evaluator validation, and independent family-overlap adjudication are
-complete. Synthetic controls are not part of the primary family count.
+complete. The current 30 rows collapse to 22 provisional `family_id` clusters;
+zero have passed the acceptance gate. Synthetic controls are not part of the primary family count.
 
 The current repository evidence does not support declaring a frozen 30-family
 cohort. The overlap matrix therefore records known, likely, and unresolved
