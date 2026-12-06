@@ -1,0 +1,834 @@
+{
+  "schema_version": "0.1",
+  "protocol_id": "defi_exp2_scientific_v0.1",
+  "status": "provisional_candidate_inventory",
+  "created": "2026-12-06",
+  "cohort_target_independent_families": 30,
+  "accepted_independent_families": 0,
+  "important_note": "30 rows are candidate task records, not 30 independent accepted equation families. Rows sharing family_id count once. All entries are proposed_not_accepted pending source pinning, domain/evaluator review, and independent overlap adjudication.",
+  "sources_inspected": [
+    "hypatiax/protocols/experiment_protocol_defi.py",
+    "hypatiax/protocols/experiment_protocol_defi_llm_sensitive.py",
+    "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
+    "hypatiax/experiments/benchmarks/exp1_ablation.py",
+    "docs/EXP1_SCIENTIFIC_VALUE_AND_REDESIGN.md",
+    "docs/reports/DEFI_EXP1_FINAL_SCIENTIFIC_ADJUDICATION_V1_2026-12-06.md",
+    "docs/reports/DEFI_EXP1_CAPITAL_EFFICIENCY_PROTOCOL_SOURCE_RESOLUTION_2026-12-06.md"
+  ],
+  "candidates": [
+    {
+      "equation_id": "C001",
+      "family_id": "amm.constant_product",
+      "task_name": "Constant-product AMM swap output (fee-adjusted)",
+      "primary_class": "protocol_specific",
+      "target_expression": "y*dx*(1-f)/(x+dx*(1-f))",
+      "variable_names": [
+        "reserve_x",
+        "reserve_y",
+        "swap_in",
+        "fee_rate"
+      ],
+      "assumptions": "Uniswap v2-style constant-product pool; fee convention and token orientation fixed",
+      "overlap_summary": "broad=likely;sensitive=exact;core15=unknown",
+      "overlap_rationale": "AMM swap output is same family as invariant/reserve transition; parameter/fee variants do not count separately",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C002",
+      "family_id": "amm.constant_product",
+      "task_name": "Constant-product invariant / reserve recovery",
+      "primary_class": "canonical",
+      "target_expression": "y=k/x",
+      "variable_names": [
+        "invariant_k",
+        "reserve_x"
+      ],
+      "assumptions": "Positive reserves; invariant fixed",
+      "overlap_summary": "broad=exact;sensitive=likely;core15=unknown",
+      "overlap_rationale": "Same constant-product family as C001; not an additional family",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C003",
+      "family_id": "amm.impermanent_loss",
+      "task_name": "Constant-product impermanent loss (fraction)",
+      "primary_class": "canonical",
+      "target_expression": "2*sqrt(r)/(1+r)-1",
+      "variable_names": [
+        "price_ratio"
+      ],
+      "assumptions": "Fee-free comparison to hold; initial pool weights 50/50; price ratio positive",
+      "overlap_summary": "broad=exact;sensitive=likely;core15=likely",
+      "overlap_rationale": "Fraction and percentage forms are scale variants of one family",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C004",
+      "family_id": "amm.impermanent_loss",
+      "task_name": "Constant-product impermanent loss (percentage)",
+      "primary_class": "canonical",
+      "target_expression": "100*(2*sqrt(r)/(1+r)-1)",
+      "variable_names": [
+        "price_ratio"
+      ],
+      "assumptions": "Same assumptions as C003; output unit percent",
+      "overlap_summary": "broad=exact;sensitive=unknown;core15=likely",
+      "overlap_rationale": "Same family as C003; output scaling only",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C005",
+      "family_id": "amm.reserve_price",
+      "task_name": "Spot price from reserve ratio",
+      "primary_class": "canonical",
+      "target_expression": "reserve_quote/reserve_base",
+      "variable_names": [
+        "reserve_base",
+        "reserve_quote"
+      ],
+      "assumptions": "Token orientation and decimal normalization fixed",
+      "overlap_summary": "broad=likely;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "Related to constant-product pool state; distinct output but same AMM reserve-price family",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C006",
+      "family_id": "amm.reserve_price",
+      "task_name": "Reserve spot price adjusted for pending trade",
+      "primary_class": "approximation",
+      "target_expression": "reserve_quote/(reserve_base+trade_in)",
+      "variable_names": [
+        "reserve_base",
+        "reserve_quote",
+        "trade_in"
+      ],
+      "assumptions": "Single-sided input; fee treatment and post-trade reserve convention must be specified",
+      "overlap_summary": "broad=likely;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "Pending-trade variant of C005; likely nested in same family",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C007",
+      "family_id": "amm.arbitrage_profit",
+      "task_name": "AMM arbitrage profit under external price spread",
+      "primary_class": "protocol_specific",
+      "target_expression": "(external_price-amm_price)*trade_size/external_price",
+      "variable_names": [
+        "amm_price",
+        "external_price",
+        "trade_size"
+      ],
+      "assumptions": "Execution fees, slippage, inventory and gas omitted unless included explicitly",
+      "overlap_summary": "broad=likely;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "Existing broad catalogue includes an arbitrage-profit task; source/assumptions incomplete",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C008",
+      "family_id": "amm.lp_fee_income",
+      "task_name": "LP fee income from liquidity share",
+      "primary_class": "protocol_specific",
+      "target_expression": "(liquidity_provided/pool_liquidity)*total_fees",
+      "variable_names": [
+        "liquidity_provided",
+        "pool_liquidity",
+        "total_fees"
+      ],
+      "assumptions": "Share accounting and fee-eligible liquidity defined",
+      "overlap_summary": "broad=exact;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "Related to C009 APY conversion; define gross/net fee basis",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C009",
+      "family_id": "amm.lp_fee_income",
+      "task_name": "LP fee APY from volume, fee rate and TVL",
+      "primary_class": "approximation",
+      "target_expression": "(daily_volume*fee_rate/pool_tvl)*365",
+      "variable_names": [
+        "daily_volume",
+        "pool_tvl",
+        "fee_rate"
+      ],
+      "assumptions": "Constant TVL, constant fee rate, no compounding or time variation",
+      "overlap_summary": "broad=likely;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "Annualized yield approximation nested in LP fee-income family",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C010",
+      "family_id": "uniswap_v3.position_amounts",
+      "task_name": "Uniswap v3 token0 amount for in-range position",
+      "primary_class": "protocol_specific",
+      "target_expression": "L*(1/sqrt(Pc)-1/sqrt(Pb))",
+      "variable_names": [
+        "liquidity",
+        "price_current",
+        "price_upper"
+      ],
+      "assumptions": "Token1-per-token0 convention; Pa<Pc<Pb; protocol tick/rounding policy pinned",
+      "overlap_summary": "broad=likely;sensitive=exact;core15=unknown",
+      "overlap_rationale": "Same v3 position accounting family as C011/C012; vector outputs/regimes are not independent families",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C011",
+      "family_id": "uniswap_v3.position_amounts",
+      "task_name": "Uniswap v3 token1 amount for in-range position",
+      "primary_class": "protocol_specific",
+      "target_expression": "L*(sqrt(Pc)-sqrt(Pa))",
+      "variable_names": [
+        "liquidity",
+        "price_current",
+        "price_lower"
+      ],
+      "assumptions": "Token1-per-token0 convention; Pa<Pc<Pb; protocol tick/rounding policy pinned",
+      "overlap_summary": "broad=likely;sensitive=exact;core15=unknown",
+      "overlap_rationale": "Same v3 position accounting family as C010/C012",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C012",
+      "family_id": "uniswap_v3.position_amounts",
+      "task_name": "Uniswap v3 liquidity from token0 deposit and bounds",
+      "primary_class": "protocol_specific",
+      "target_expression": "amount0*sqrt(Pa*Pb)/(sqrt(Pb)-sqrt(Pa))",
+      "variable_names": [
+        "amount0",
+        "price_lower",
+        "price_upper"
+      ],
+      "assumptions": "Derive for a named regime and verify against canonical amount0 equation",
+      "overlap_summary": "broad=likely;sensitive=exact;core15=unknown",
+      "overlap_rationale": "Algebraic inversion of C010; same family, not independent",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C013",
+      "family_id": "uniswap_v3.range_score",
+      "task_name": "Concentrated-liquidity price-range ratio",
+      "primary_class": "synthetic_control",
+      "target_expression": "P_upper/P_lower",
+      "variable_names": [
+        "price_lower",
+        "price_upper"
+      ],
+      "assumptions": "Boundary-only range score; not a protocol-wide capital-efficiency metric",
+      "overlap_summary": "broad=exact;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "One of multiple width proxies; do not call a canonical capital-efficiency equation",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C014",
+      "family_id": "uniswap_v3.range_score",
+      "task_name": "Concentrated-liquidity square-root-price span",
+      "primary_class": "approximation",
+      "target_expression": "sqrt(P_upper)-sqrt(P_lower)",
+      "variable_names": [
+        "price_lower",
+        "price_upper"
+      ],
+      "assumptions": "Must be linked to token amount/liquidity context and price regime",
+      "overlap_summary": "broad=exact;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "Same range-width family as C013; related to v3 position amount mechanics",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C015",
+      "family_id": "uniswap_v3.capital_efficiency",
+      "task_name": "Uniswap v3 capital-efficiency multiplier against a named baseline",
+      "primary_class": "protocol_specific",
+      "target_expression": null,
+      "variable_names": [
+        "price_lower",
+        "price_upper",
+        "price_current",
+        "liquidity",
+        "baseline_parameters"
+      ],
+      "assumptions": "Baseline, held-constant quantity, token orientation, numeraire and regime not yet defined",
+      "overlap_summary": "broad=ambiguous;sensitive=exact;core15=unknown",
+      "overlap_rationale": "Historical Capital Efficiency task is under-specified; prospective replacement not yet defined",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C016",
+      "family_id": "lending.health_factor",
+      "task_name": "Collateralized lending health factor",
+      "primary_class": "protocol_specific",
+      "target_expression": "sum(collateral_value_i*liquidation_threshold_i)/debt_value",
+      "variable_names": [
+        "collateral_values",
+        "liquidation_thresholds",
+        "debt_value"
+      ],
+      "assumptions": "Thresholds and oracle price conventions must be protocol/version-specific",
+      "overlap_summary": "broad=exact;sensitive=exact;core15=unknown",
+      "overlap_rationale": "Single- and multi-collateral forms are variants of one family",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C017",
+      "family_id": "lending.health_factor",
+      "task_name": "Weighted multi-collateral health factor",
+      "primary_class": "protocol_specific",
+      "target_expression": "(c1*lt1+c2*lt2)/debt",
+      "variable_names": [
+        "collateral_a",
+        "collateral_b",
+        "threshold_a",
+        "threshold_b",
+        "debt"
+      ],
+      "assumptions": "Collateral valuation and liquidation threshold per asset fixed",
+      "overlap_summary": "broad=likely;sensitive=exact;core15=unknown",
+      "overlap_rationale": "Same family as C016; extra collateral dimension is not independent",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C018",
+      "family_id": "lending.ltv",
+      "task_name": "Loan-to-value ratio",
+      "primary_class": "canonical",
+      "target_expression": "debt_value/collateral_value",
+      "variable_names": [
+        "debt_value",
+        "collateral_value"
+      ],
+      "assumptions": "Numerator/denominator convention and oracle valuation fixed",
+      "overlap_summary": "broad=exact;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "Collateral ratio is inverse convention; treat as one family",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C019",
+      "family_id": "lending.utilization",
+      "task_name": "Lending pool utilization rate",
+      "primary_class": "protocol_specific",
+      "target_expression": "total_borrowed/total_supplied",
+      "variable_names": [
+        "total_borrowed",
+        "total_supplied"
+      ],
+      "assumptions": "Protocol accounting definition of supplied and borrowed balances fixed",
+      "overlap_summary": "broad=exact;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "Used as input to interest-rate curves; distinct metric but related protocol state",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C020",
+      "family_id": "lending.kinked_interest_rate",
+      "task_name": "Kinked borrow interest-rate curve",
+      "primary_class": "protocol_specific",
+      "target_expression": "piecewise_rate(utilization,kink,base,slope1,slope2)",
+      "variable_names": [
+        "utilization",
+        "kink",
+        "base_rate",
+        "slope_below",
+        "slope_above"
+      ],
+      "assumptions": "Exact protocol model and parameter snapshot required",
+      "overlap_summary": "broad=likely;sensitive=exact;core15=unknown",
+      "overlap_rationale": "Sensitive cohort has a kinked borrow-rate task; exact source/version not pinned",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C021",
+      "family_id": "lending.borrow_accrual",
+      "task_name": "Borrow interest accrual under continuous compounding",
+      "primary_class": "canonical",
+      "target_expression": "principal*(exp(rate*time)-1)",
+      "variable_names": [
+        "principal",
+        "rate",
+        "time_years"
+      ],
+      "assumptions": "Continuous compounding explicitly chosen; distinguish from protocol discrete/index accrual",
+      "overlap_summary": "broad=exact;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "Simple/continuous/discrete compounding variants are one accrual family unless distinct models are justified",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C022",
+      "family_id": "lending.supply_yield",
+      "task_name": "Supply APY from borrow rate, utilization and reserve factor",
+      "primary_class": "protocol_specific",
+      "target_expression": "borrow_rate*utilization*(1-reserve_factor)",
+      "variable_names": [
+        "borrow_rate",
+        "utilization",
+        "reserve_factor"
+      ],
+      "assumptions": "Protocol-specific rate units, reserve factor and compounding convention fixed",
+      "overlap_summary": "broad=exact;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "Linearized supply-yield relation; separate from exact interest-index mechanics",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C023",
+      "family_id": "lending.liquidation_price",
+      "task_name": "Leveraged position liquidation price",
+      "primary_class": "protocol_specific",
+      "target_expression": "entry_price*(1 +/- 1/(leverage*maintenance_fraction))",
+      "variable_names": [
+        "entry_price",
+        "leverage",
+        "side",
+        "maintenance_fraction"
+      ],
+      "assumptions": "Side, maintenance margin, fees, funding, contract tier and isolated/cross margin specified",
+      "overlap_summary": "broad=exact;sensitive=exact;core15=likely",
+      "overlap_rationale": "Long/short are directional variants of one liquidation-price family",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C024",
+      "family_id": "lending.partial_liquidation",
+      "task_name": "Partial liquidation amount to restore collateral ratio",
+      "primary_class": "protocol_specific",
+      "target_expression": "deficit/(1-liquidation_fee)",
+      "variable_names": [
+        "deficit",
+        "liquidation_fee"
+      ],
+      "assumptions": "Protocol close factor, bonus, debt repayment and collateral seizure rules pinned",
+      "overlap_summary": "broad=exact;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "A simplified task; full protocol mechanics may require piecewise rules",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C025",
+      "family_id": "lending.liquidation_bonus",
+      "task_name": "Liquidation bonus / incentive amount",
+      "primary_class": "protocol_specific",
+      "target_expression": "seized_collateral_value*bonus_rate",
+      "variable_names": [
+        "seized_collateral_value",
+        "bonus_rate"
+      ],
+      "assumptions": "Named protocol and bonus configuration required",
+      "overlap_summary": "broad=likely;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "Distinct quantity but related to liquidation mechanics; needs independent-family review",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C026",
+      "family_id": "risk.var",
+      "task_name": "Parametric Value-at-Risk under a named distribution",
+      "primary_class": "canonical",
+      "target_expression": "portfolio_value*volatility*z_alpha",
+      "variable_names": [
+        "portfolio_value",
+        "volatility",
+        "confidence_level",
+        "horizon"
+      ],
+      "assumptions": "Distribution, tail convention, horizon scaling and sign convention fixed",
+      "overlap_summary": "broad=exact;sensitive=unknown;core15=unknown",
+      "overlap_rationale": "Confidence levels and horizons are parameter variants of one VaR family",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C027",
+      "family_id": "risk.expected_shortfall",
+      "task_name": "Expected Shortfall under a named distribution",
+      "primary_class": "canonical",
+      "target_expression": "portfolio_value*volatility*pdf(z_alpha)/(1-alpha)",
+      "variable_names": [
+        "portfolio_value",
+        "volatility",
+        "confidence_level"
+      ],
+      "assumptions": "Loss-tail convention and distribution fixed; quantile sign handled consistently",
+      "overlap_summary": "broad=exact;sensitive=exact;core15=unknown",
+      "overlap_rationale": "Confidence-level variants and normal-tail forms are one ES family",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C028",
+      "family_id": "portfolio.sharpe",
+      "task_name": "Annualized Sharpe ratio",
+      "primary_class": "canonical",
+      "target_expression": "(mean_return-risk_free_rate)/volatility*sqrt(periods_per_year)",
+      "variable_names": [
+        "mean_return",
+        "risk_free_rate",
+        "volatility",
+        "periods_per_year"
+      ],
+      "assumptions": "Return frequency, excess-return convention, annualization and volatility estimator fixed",
+      "overlap_summary": "broad=likely;sensitive=exact;core15=unknown",
+      "overlap_rationale": "Daily/annualized variants share the Sharpe family",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C029",
+      "family_id": "derivatives.black_scholes_price",
+      "task_name": "Black-Scholes European option price",
+      "primary_class": "canonical",
+      "target_expression": "call: S*N(d1)-K*exp(-r*T)*N(d2); put: K*exp(-r*T)*N(-d2)-S*N(-d1)",
+      "variable_names": [
+        "spot",
+        "strike",
+        "rate",
+        "volatility",
+        "time_to_expiry",
+        "option_type"
+      ],
+      "assumptions": "European exercise; continuous yield/dividend assumptions stated; units and d1/d2 convention fixed",
+      "overlap_summary": "broad=exact;sensitive=exact;core15=unknown",
+      "overlap_rationale": "Call/put are paired outputs of same pricing family",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    },
+    {
+      "equation_id": "C030",
+      "family_id": "derivatives.black_scholes_greeks",
+      "task_name": "Black-Scholes option Greeks",
+      "primary_class": "canonical",
+      "target_expression": "delta/gamma/vega/theta derived from d1,d2",
+      "variable_names": [
+        "spot",
+        "strike",
+        "rate",
+        "volatility",
+        "time_to_expiry",
+        "option_type"
+      ],
+      "assumptions": "Greek convention, per-year/per-day units and dividend yield fixed",
+      "overlap_summary": "broad=exact;sensitive=exact;core15=unknown",
+      "overlap_rationale": "Delta/Gamma/Vega/Theta are one model family, not four independent families",
+      "source_refs": [
+        "repository_protocol_candidate_only; authoritative claim-level source not yet pinned"
+      ],
+      "units_status": "unresolved",
+      "input_domain_status": "unresolved",
+      "evaluator_id": null,
+      "family_review": {
+        "status": "not_reviewed",
+        "reviewer": null,
+        "rationale": null
+      },
+      "status": "proposed_not_accepted"
+    }
+  ]
+}
