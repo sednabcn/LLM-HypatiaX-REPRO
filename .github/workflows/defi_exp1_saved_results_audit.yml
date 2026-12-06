@@ -36,6 +36,13 @@ jobs:
           python scripts/analysis/audit_saved_defi_exp1_four_runners.py \
             --output-json audit-output/defi-exp1-four-runner-symbolic-audit.json \
             --output-md audit-output/DEFI_EXP1_FOUR_RUNNER_SAVED_RESULTS_AUDIT.md
+          # Derive artifact filenames from the date embedded in the report itself,
+          # preventing runner timezone or stale filename conventions from drifting.
+          AUDIT_DATE="$(python -c 'import json; print(json.load(open("audit-output/defi-exp1-four-runner-symbolic-audit.json", encoding="utf-8"))["audit_date"])')"
+          mv audit-output/defi-exp1-four-runner-symbolic-audit.json \
+            "audit-output/defi-exp1-four-runner-symbolic-audit-${AUDIT_DATE}.json"
+          mv audit-output/DEFI_EXP1_FOUR_RUNNER_SAVED_RESULTS_AUDIT.md \
+            "audit-output/DEFI_EXP1_FOUR_RUNNER_SAVED_RESULTS_AUDIT_${AUDIT_DATE}.md"
 
       - name: Upload audit reports
         uses: actions/upload-artifact@v4
