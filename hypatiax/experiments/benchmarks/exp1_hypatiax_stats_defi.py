@@ -176,7 +176,7 @@ def _split_indices(X: np.ndarray, test_size: float, seed: int):
         raise ValueError("test_size must be strictly between 0 and 1")
     if not isinstance(seed, (int, np.integer)):
         raise ValueError("seed must be an integer")
-    if np.all(np.var(X, axis=0) <= np.finfo(float).eps):
+    if np.all(X == X[0]):
         raise ValueError("PCA split is undefined for a constant feature matrix")
     pca = PCA(n_components=1, random_state=seed)
     scores = pca.fit_transform(X).ravel()
