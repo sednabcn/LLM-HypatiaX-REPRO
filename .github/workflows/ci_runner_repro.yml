@@ -7637,7 +7637,7 @@ jobs:
             --family "${FAMILY}" --split "${SPLIT}" --run-id "${RUN_ID}" "${MERGE_ARGS[@]}"
           if [[ "${FAMILY}" == "D" ]]; then
             python scripts/ci/aggregate_exp1_hypatiax_stats_defi.py \
-              --split "${SPLIT}" --results-root "${CHECKPOINT_ROOT}"
+              --split "${SPLIT}" --results-root "${CHECKPOINT_ROOT}" --experiment-id "${EXPERIMENT}"
           fi
           # The per-seed payloads are named exp1_*.json and match the repo-wide
           # ignore rule; force-add the validated checkpoint tree so A-D stages
@@ -7744,7 +7744,7 @@ jobs:
           fi
           python scripts/ci/aggregate_exp1_hypatiax_stats_defi.py \
             --split "${SPLIT}" \
-            --results-root "${RESULTS_ROOT}"
+            --results-root "${RESULTS_ROOT}" --experiment-id "${EXPERIMENT}"
       - name: Upload validated aggregate report
         if: inputs.aggregate_run_id == ''
         uses: actions/upload-artifact@v4
