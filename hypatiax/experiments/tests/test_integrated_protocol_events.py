@@ -132,6 +132,17 @@ def test_protocol_events_preserve_failed_llm_proposal_attempt():
 
 def test_protocol_events_preserve_candidate_rejection_without_selection():
     events = build_integrated_protocol_events({
+        "llm_model": "claude-test",
+        "llm_prompt_sha256": "d" * 64,
+        "llm_response_source": "live_api_response",
+        "llm_provider_request_count": 1,
+        "llm_sdk_max_retries": 0,
+        "llm_sdk_retries_disabled": True,
+        "llm_temperature_requested": 0.25,
+        "llm_temperature_sent": True,
+        "llm_max_tokens_requested": 2000,
+        "llm_parsed_candidate_count": 1,
+        "llm_returned_candidate_count": 1,
         "llm_attempted": True,
         "llm_called": True,
         "llm_proposal_generated": True,
