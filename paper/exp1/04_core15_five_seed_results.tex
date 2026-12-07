@@ -1,0 +1,100 @@
+% Core-15 five-seed results, workflow run 47709382247 (2026-12-07).
+% Standalone manuscript-ready replacement section. Deliberately not wired
+% into the current paper until the author elects to replace the legacy
+% seed-42 table. Source: docs/EXP1_FIVE_RUN_47709382247_PERFORMANCE.md.
+\subsection{Core-15 five-system comparison: five-seed evidence}
+\label{subsec:core15-five-seed}
+
+We evaluate five methods on the Core-15 equation suite over five
+independent seeds (42, 99, 123, 777, and 2024). Each equation uses 200
+generated samples, 5\% noise, and an 80/20 train/test split, yielding
+75 equation--seed cases per method. The run-pinned artifacts passed the
+five-seed structural checks: each seed contains all 15 equations and
+five method records per equation, and all 20 output hash checks passed.
+The source revision was
+\texttt{87d62ee8baa5381fc0feb840edd17f5e4f3f823d}; see workflow run
+\texttt{47709382247} and the accompanying performance report.
+
+\paragraph{Held-out performance and completion.}
+Table~\ref{tab:core15-five-seed-interpolation} reports medians over
+successful held-out evaluations and shows the number of successful
+evaluations separately. Thus, the metric summaries are conditional on
+completion and must be read together with the success denominator.
+$R^2$ is dimensionless; raw RMSE is included for completeness but is
+not scale-fair across equations with different units and target scales.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Core-15 held-out interpolation and runtime, five-seed run
+47709382247. Test metric medians are conditional on successful
+evaluations; success counts retain failures in the denominator.}
+\label{tab:core15-five-seed-interpolation}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & Successful / 75 & Success rate & Median test $R^2$ &
+Median test RMSE & Median runtime (s) \\
+\midrule
+Neural Network & 75 & 100.0\% & 0.9961 & 0.0934 & 0.50 \\
+System 2 Symbolic & 65 & 86.7\% & 0.9973 & 0.0995 & 188.27 \\
+Hybrid v50\_2 & 61 & 81.3\% & 0.9972 & 0.0925 & 409.10 \\
+System 3 LLM+Fallback & 68 & 90.7\% & 0.9945 & 2.8358 & 11.11 \\
+Pure LLM & 68 & 90.7\% & 0.8424 & 2.8358 & 9.86 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Far extrapolation.}
+We define normalized far error as
+$100\times\mathrm{RMSE}_{far}/\mathrm{RMSE}_{train}$, so lower
+values are better. Table~\ref{tab:core15-five-seed-far} reports the
+median over finite per-case values. The clipped mean removes values
+above the upper Tukey fence $Q_3+1.5\,\mathrm{IQR}$. The displayed
+$t$ intervals are descriptive intervals on the clipped values, not
+equation-cluster-adjusted inferential intervals.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Normalized far-extrapolation error for Core-15, five-seed run
+47709382247. Lower is better. Finite-case counts differ by method.}
+\label{tab:core15-five-seed-far}
+\begin{tabular}{lrrrr}
+\toprule
+Method & Finite cases & Median error (\%) &
+Tukey-clipped mean (\%) & Descriptive 95\% $t$ interval (\%) \\
+\midrule
+Hybrid v50\_2 & 59 & 19.9 & 171.2 & [75.9, 266.4] \\
+Pure LLM & 75 & 100.0 & 210.5 & [93.1, 327.8] \\
+System 2 Symbolic & 70 & 190.4 & 781.0 & [284.3, 1277.8] \\
+System 3 LLM+Fallback & 75 & 513.1 & 986.0 & [592.2, 1379.8] \\
+Neural Network & 75 & 16139.7 & 36162.1 & [21113.3, 51211.0] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hybrid v50\_2 has the lowest descriptive median normalized far error,
+and its seed-wise median is lower than System 2 Symbolic in each of the
+five seeds. The paired evidence is nevertheless inconclusive: among 55
+seed--equation cases with finite far error and successful held-out
+evaluation for both methods, Hybrid is lower in 31, System 2 is lower
+in 18, and six are ties. Aggregating repeated seeds within equation,
+Hybrid is lower on eight of 13 comparable equations, higher on three,
+and tied on two; the equation-cluster bootstrap interval for the paired
+median difference includes zero.
+
+The advantage is accompanied by a lower completion rate (61/75 versus
+65/75) and longer median runtime (409.10 s versus 188.27 s) than
+System 2. The neural network completes all 75 evaluations and is the
+fastest method (0.50 s median), but its median normalized far error is
+substantially larger. Failures are part of the result: Neural Network
+0; Pure LLM 7; System 3 LLM+Fallback 7; System 2 Symbolic 10; and
+Hybrid v50\_2 14 failed evaluations.
+
+\paragraph{Scope limitation.}
+The Hybrid v50\_2 adapter in this experiment calls the v50\_2 engine
+without an LLM proposal step. It is not the LLM-enabled 	exttt{hypatia}
+arm from the separate DeFi matched ablation and does not validate the
+full integrated LLM-proposal-plus-routing HypatiaX architecture. The
+five-seed result supports a qualified descriptive statement about this
+adapter, not a claim of statistically established overall superiority.
