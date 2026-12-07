@@ -506,7 +506,9 @@ def test_physics_fallback_disabled_is_explicitly_not_attempted():
     assert telemetry["success"] is None
     assert telemetry["trigger_reason"] == "disabled"
     assert result["timed_out"] is False
-    assert result["selected_route"] == "pysr_search"
+    # The hybrid wrapper labels candidates accepted through this path as symbolic;
+    # this mocked discovery result does not identify a distinct PySR route.
+    assert result["selected_route"] == "symbolic"
     assert len(result["selected_predictor_identity"]) == 64
 
 
