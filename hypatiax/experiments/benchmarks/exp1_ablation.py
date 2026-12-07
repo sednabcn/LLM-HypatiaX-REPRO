@@ -2443,6 +2443,7 @@ def write_provenance(all_results: dict) -> None:
         "seed":                  SEED,
         "seed_is_paper_primary": SEED == 42,
         "checkpoint_protocol_signature": _checkpoint_protocol_signature(),
+        "dataset_fingerprint_schema_version": 1,
         "populations":           POPULATIONS,
         "niterations":           NITERATIONS,
         "model_string":          MODEL_STRING,
