@@ -862,20 +862,21 @@ Domain & Equation & PL & NN & EH & LN & SE & HD \\
 \bottomrule
 \end{longtable}
 
-\subsection{Five-system comparison, Experiment 1: interpolation performance}
-
+\subsection{Five-system comparison, Experiment 1: five-seed held-out performance}
 \begin{table}[t]
 \centering
-\caption{Five-System Comparison -- Performance (Core-15, interpolation).
-  95\% CI computed from raw per-equation train $R^2$/RMSE at generation time.}
+\small
+\caption{Core-15 held-out interpolation and runtime, five-seed run 47709382247. Test metric medians are conditional on successful evaluations; success counts retain failures in the denominator.}
 \label{tab:five_systems_performance}
 \begin{tabular}{lrrrrr}
 \toprule
-\textbf{System} & \textbf{n} & \textbf{Train $R^2$ Mean}
-  & \textbf{Train $R^2$ 95\% CI} & \textbf{Train RMSE Mean}
-  & \textbf{Design Focus} \\
+\textbf{System} & \textbf{Successful / 75} & \textbf{Success rate} & \textbf{Median test $R^2$} & \textbf{Median test RMSE} & \textbf{Median runtime (s)} \\
 \midrule
- &  &  &  &  & \\
+Neural Network & 75 & 100.0\% & 0.9961 & 0.0934 & 0.50 \\
+System 2 Symbolic & 65 & 86.7\% & 0.9973 & 0.0995 & 188.27 \\
+Hybrid v50\_2 & 61 & 81.3\% & 0.9972 & 0.0925 & 409.10 \\
+System 3 LLM+Fallback & 68 & 90.7\% & 0.9945 & 2.8358 & 11.11 \\
+Pure LLM & 68 & 90.7\% & 0.8424 & 2.8358 & 9.86 \\
 \bottomrule
 \end{tabular}
 \end{table}
