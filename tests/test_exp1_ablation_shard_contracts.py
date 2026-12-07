@@ -12,6 +12,7 @@ from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
 def _completed(llm_called=False, success=True, timed_out=False):
     return {
         "completed": True,
+        "llm_attempted": llm_called,
         "llm_called": llm_called,
         "success": success,
         "timed_out": timed_out,
