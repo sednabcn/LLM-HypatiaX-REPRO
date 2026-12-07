@@ -683,6 +683,7 @@ class IntegratedLLMEngine:
                 self.last_error = "discovery_budget_exhausted:llm_call_or_token_or_wall_time"
                 return []
             _request_max_tokens = _reserved_tokens
+        self.last_call_info["max_tokens_requested"] = int(_request_max_tokens)
         self.last_call_attempted = True
         self.last_call_info.update({"response_source": "live_api_pending",
             "cache_hit": False, "request_attempted": True, "provider_request_count": 1})
