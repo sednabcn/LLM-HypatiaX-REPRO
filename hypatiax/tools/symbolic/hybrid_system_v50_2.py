@@ -921,7 +921,10 @@ class HybridDiscoverySystem:
                             "llm_temperature_sent", "llm_provider_request_count",
                             "llm_input_tokens", "llm_output_tokens",
                             "llm_cache_read_input_tokens", "llm_cache_creation_input_tokens",
-                            "llm_cost_usd")})
+                            "llm_model", "llm_prompt_sha256", "llm_response_source",
+                            "llm_sdk_max_retries", "llm_sdk_retries_disabled",
+                            "llm_parsed_candidate_count", "llm_returned_candidate_count",
+                            "llm_max_tokens_requested", "llm_cost_usd")})
                 else:
                     self.stats["llm_skipped"] += 1
 
@@ -1394,6 +1397,15 @@ class HybridDiscoverySystem:
                         "llm_response_replayed": _response_replayed,
                         "llm_temperature_requested": _call_info.get("temperature_requested"),
                         "llm_temperature_sent": _call_info.get("temperature_sent"),
+                        "llm_provider_request_count": _call_info.get("provider_request_count", 0),
+                        "llm_model": _call_info.get("model"),
+                        "llm_prompt_sha256": _call_info.get("prompt_sha256"),
+                        "llm_response_source": _call_info.get("response_source"),
+                        "llm_sdk_max_retries": _call_info.get("sdk_max_retries"),
+                        "llm_sdk_retries_disabled": _call_info.get("sdk_retries_disabled"),
+                        "llm_parsed_candidate_count": _call_info.get("parsed_candidate_count"),
+                        "llm_returned_candidate_count": _call_info.get("returned_candidate_count"),
+                        "llm_max_tokens_requested": _call_info.get("max_tokens_requested"),
                     })
                 last_attempt_error = e
                 logger.error(f"   [ERROR] Attempt {attempt + 1} failed: {e}")
@@ -2777,6 +2789,14 @@ class HybridDiscoverySystem:
                         "llm_output_tokens": _call_info.get("output_tokens"),
                         "llm_cache_read_input_tokens": _call_info.get("cache_read_input_tokens"),
                         "llm_cache_creation_input_tokens": _call_info.get("cache_creation_input_tokens"),
+                        "llm_model": _call_info.get("model"),
+                        "llm_prompt_sha256": _call_info.get("prompt_sha256"),
+                        "llm_response_source": _call_info.get("response_source"),
+                        "llm_sdk_max_retries": _call_info.get("sdk_max_retries"),
+                        "llm_sdk_retries_disabled": _call_info.get("sdk_retries_disabled"),
+                        "llm_parsed_candidate_count": _call_info.get("parsed_candidate_count"),
+                        "llm_returned_candidate_count": _call_info.get("returned_candidate_count"),
+                        "llm_max_tokens_requested": _call_info.get("max_tokens_requested"),
                         "llm_cost_usd": None,
                     })
             return {
