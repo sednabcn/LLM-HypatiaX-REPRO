@@ -594,6 +594,18 @@ def build_extrapolation_table(all_results: dict, method_names: list[str]) -> dic
 # §9 · Provenance
 # =============================================================================
 
+def _is_worker_checkpoint_status(status_line: str) -> bool:
+    """Return true only for the CI-generated root worker resume checkpoint."""
+    if not status_line.startswith("?? "):
+        return False
+    filename = status_line[3:]
+    prefix, suffix = "checkpoint_worker_shard", ".json"
+    if not (filename.startswith(prefix) and filename.endswith(suffix)):
+        return False
+    shard = filename[len(prefix):-len(suffix)]
+    return shard.isdigit()
+
+
 def write_provenance(all_results: dict) -> None:
     from hypatiax.core.flags import flag_state
     _script_file = Path(__file__).resolve()
@@ -617,14 +629,27 @@ def write_provenance(all_results: dict) -> None:
              "--", ".", ":(exclude)hypatiax/data/results"],
             cwd=_git_root, check=True, capture_output=True, text=True
         ).stdout.strip()
-        _git_dirty = bool(_dirty_status)
-        _git_dirty_files = _dirty_status.splitlines()[:50]
+        _dirty_lines = _dirty_status.splitlines() if _dirty_status else []
+
+        # The CI worker deliberately creates this shard-local resume file at
+        # the repository root and keeps it until the cache/save steps finish.
+        # It is generated workflow state, not source. Ignore only this exact
+        # filename pattern; every tracked modification and every other
+        # untracked path remains a provenance failure.
+        _workflow_generated_files = [
+            line for line in _dirty_lines if _is_worker_checkpoint_status(line)
+        ]
+        _git_dirty_files = [
+            line for line in _dirty_lines if not _is_worker_checkpoint_status(line)
+        ][:50]
+        _git_dirty = bool(_git_dirty_files)
         _script_rel = _script_file.relative_to(_git_root).as_posix()
         _script_tracked = subprocess.run(
             ["git", "ls-files", "--error-unmatch", _script_rel],
             cwd=_git_root, capture_output=True, text=True
         ).returncode == 0
-        _git_dirty_scope = "tracked_worktree_only"
+        _git_dirty_scope = "tracked_changes_and_unexpected_untracked"
+
     except (OSError, ValueError, subprocess.SubprocessError):
         pass
     _source_meta = {
@@ -635,6 +660,7 @@ def write_provenance(all_results: dict) -> None:
         "git_dirty": _git_dirty,
         "git_dirty_scope": _git_dirty_scope,
         "git_dirty_files": _git_dirty_files,
+        "git_ignored_workflow_generated_files": _workflow_generated_files if _git_dirty_scope != "unavailable" else None,
     }
     _output_paths = {
         "results_json": RESULTS_PATH,
