@@ -1904,11 +1904,26 @@ class HybridDiscoverySystem:
             _physics_fallback_telemetry["selected"] = bool(
                 best_result.get("discovery_engine") == "physics_aware"
             )
+            _selection_report = (
+                best_result.get("discovery_report")
+                if isinstance(best_result.get("discovery_report"), dict)
+                else self._last_discovery_report
+            )
+            _selected_candidate_id = (
+                best_result.get("candidate_id")
+                or best_result.get("selected_candidate_id")
+                or (
+                    _selection_report.get("selected_candidate_id")
+                    if isinstance(_selection_report, dict) else None
+                )
+                or best_result.get("inner_candidate_id")
+            )
             _candidate_selection_telemetry.update({
                 "status": "selected",
                 "candidate_count": max(
                     int(_candidate_selection_telemetry["candidate_count"]),
                     len(_candidate_attempts),
+                    1,
                 ),
                 "rejected_candidate_count": sum(
                     not bool(record.eligible) for record, _ in _candidate_attempts
@@ -1922,10 +1937,7 @@ class HybridDiscoverySystem:
                     )
                 ),
                 "timed_out": bool(_discovery_timed_out),
-                "selected_candidate_id": (
-                    best_result.get("candidate_id")
-                    or best_result.get("selected_candidate_id")
-                ),
+                "selected_candidate_id": _selected_candidate_id,
                 "selected_candidate_source": (
                     best_result.get("candidate_source")
                     or best_result.get("discovery_engine")
@@ -1942,7 +1954,7 @@ class HybridDiscoverySystem:
             best_result["selected_route"] = (
                 best_result.get("discovery_engine") or best_result.get("candidate_source") or "symbolic_search"
             )
-            best_result["selected_candidate_id"] = best_result.get("candidate_id") or best_result.get("selected_candidate_id")
+            best_result["selected_candidate_id"] = _selected_candidate_id
             best_result["selected_predictor_identity"] = hashlib.sha256(
                 str(best_result.get("expression") or "").encode("utf-8")
             ).hexdigest()
@@ -2928,6 +2940,12 @@ class HybridDiscoverySystem:
                 "discovery_report": getattr(self, "_last_discovery_report", None),
                 "candidate_selection_telemetry": getattr(
                     self, "_last_candidate_selection_telemetry", None
+                ),
+                "timed_out": bool(
+                    (getattr(self, "_last_candidate_selection_telemetry", None) or {}).get("timed_out")
+                ),
+                "failure_reason": (
+                    (getattr(self, "_last_candidate_selection_telemetry", None) or {}).get("error")
                 ),
                 "strategy": "error",
                 "llm_mode": (getattr(self, "_llm_attempt_modes", None) or ["none"])[0],
