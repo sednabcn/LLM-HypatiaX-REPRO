@@ -254,6 +254,52 @@ def test_physics_fallback_attempt_requires_explicit_execution_telemetry():
     assert validate_integrated_protocol_events(attempted_failed) == []
 
 
+def test_protocol_events_bind_selected_route_to_predictor_fingerprint():
+    identity = "a" * 64
+    events = build_integrated_protocol_events({
+        "discovery_engine": "symbolic",
+        "selected_predictor_identity": identity,
+        "discovery_report": {
+            "status": "accepted",
+            "selected_candidate_id": "candidate-7",
+            "candidates": [
+                {"candidate_id": "candidate-7", "source": "pysr_search",
+                 "eligible": True, "predictor_identity": identity},
+            ],
+        },
+    })
+    routing = events["routing"]
+    assert routing["selected_route"] == "symbolic"
+    assert routing["selected_candidate_id"] == "candidate-7"
+    assert routing["selected_predictor_identity"] == identity
+    assert routing["selected_candidate_predictor_identity"] == identity
+    assert validate_integrated_protocol_events(events) == []
+
+
+def test_protocol_events_reject_malformed_or_mismatched_predictor_identity():
+    malformed = build_integrated_protocol_events({
+        "selected_predictor_identity": "not-a-sha256",
+    })
+    assert "selected predictor identity must be a lowercase SHA-256" in (
+        validate_integrated_protocol_events(malformed)
+    )
+
+    mismatched = build_integrated_protocol_events({
+        "selected_predictor_identity": "a" * 64,
+        "discovery_report": {
+            "status": "accepted",
+            "selected_candidate_id": "candidate-8",
+            "candidates": [
+                {"candidate_id": "candidate-8", "source": "llm_proposal",
+                 "eligible": True, "predictor_identity": "b" * 64},
+            ],
+        },
+    })
+    assert "selected predictor identity does not match the selected candidate identity" in (
+        validate_integrated_protocol_events(mismatched)
+    )
+
+
 def test_protocol_events_preserve_timeout_failure_injection():
     events = build_integrated_protocol_events({
         "timed_out": True,
