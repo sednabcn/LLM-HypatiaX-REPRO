@@ -506,7 +506,7 @@ def test_physics_fallback_disabled_is_explicitly_not_attempted():
     assert telemetry["success"] is None
     assert telemetry["trigger_reason"] == "disabled"
     assert result["timed_out"] is False
-    assert result["selected_route"] == "symbolic_search"
+    assert result["selected_route"] == "pysr_search"
     assert len(result["selected_predictor_identity"]) == 64
 
 
