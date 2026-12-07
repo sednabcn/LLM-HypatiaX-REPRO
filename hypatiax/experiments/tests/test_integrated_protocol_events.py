@@ -547,3 +547,52 @@ def test_core15_llm_execution_controls_reject_invalid_retry_or_candidate_budgets
             pass
         else:
             raise AssertionError("invalid LLM execution controls must fail closed")
+
+def _prompt_contract_inputs():
+    return {
+        "source_texts": {
+            "build_prompt": "def build_prompt(): return 'prompt'",
+            "generate_hypotheses": "def generate_hypotheses(): return []",
+            "parse_response": "def parse_response(): return {}",
+            "llm_config": "class LLMConfig: pass",
+            "flag_on": "def flag_on(name): return False",
+            "legacy_allowed": "def legacy_allowed(): return False",
+        },
+        "environment": {},
+        "config": {
+            "model": "claude-test",
+            "temperature": 0.25,
+            "max_tokens": 2000,
+            "n_candidates_default": 3,
+        },
+    }
+
+
+def test_core15_prompt_execution_contract_fingerprints_source_and_config():
+    from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
+        core15_prompt_execution_contract,
+    )
+
+    inputs = _prompt_contract_inputs()
+    baseline = core15_prompt_execution_contract(**inputs)
+    changed_source = _prompt_contract_inputs()
+    changed_source["source_texts"]["build_prompt"] += " # changed"
+    changed_config = _prompt_contract_inputs()
+    changed_config["config"]["temperature"] = 0.5
+
+    assert baseline["schema_version"] == "core15_prompt_execution_v1"
+    assert baseline["fingerprint_sha256"] != core15_prompt_execution_contract(**changed_source)["fingerprint_sha256"]
+    assert baseline["fingerprint_sha256"] != core15_prompt_execution_contract(**changed_config)["fingerprint_sha256"]
+
+
+def test_core15_prompt_execution_contract_rejects_unsafe_legacy_hint_override():
+    import pytest
+    from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
+        core15_prompt_execution_contract,
+    )
+
+    inputs = _prompt_contract_inputs()
+    inputs["environment"] = {"HYPATIAX_DISABLE_PROMPT_HINTS": "0"}
+    with pytest.raises(ValueError, match="HYPATIAX_ALLOW_LEGACY"):
+        core15_prompt_execution_contract(**inputs)
+
