@@ -12,6 +12,8 @@ The five-seed Core-15 comparison (Actions run [47709382247](https://github.com/s
 
 This prospective experiment closes that specific evidence gap. It evaluates the actual `HybridDiscoverySystem` path in `hypatiax/tools/symbolic/hybrid_system_v50_2.py`, using the explicit LLM-enabled configuration and recording what happened at proposal, candidate-validation, routing, and fallback stages. It does not retroactively alter or relabel any historical result.
 
+The current repository already contains the closest matched call path in `hypatiax/experiments/benchmarks/exp1_ablation.py`: `run_condition()` routes both `hypatia` and `hypatia_nollm` through `HybridDiscoverySystem`, and toggles `use_llm` / `llm_mode` while retaining the same per-equation configuration. However, `hypatia_nollm` is opt-in via `HYPATIAX_NOLLM_ARM=1`, and the default condition list omits it. The current adapter sets `enable_physics_fallback=False`; therefore its fallback evidence concerns the engine's candidate/search selection and PySR continuation paths, **not** the optional PhysicsAware fallback. The protocol below makes that boundary explicit.
+
 The study separates three claims:
 
 1. **LLM proposal contribution:** whether enabling LLM guidance changes outcomes relative to the same HybridDiscoverySystem implementation with LLM guidance disabled.
@@ -35,6 +37,18 @@ If the existing Core-15 generator does not expose a validation partition, add a 
 
 ## 3. Mandatory implementation preflight
 
+### 3.1 Current code-path findings
+
+A source audit of the current `master` revision found:
+
+- `exp1_ablation.py::run_condition()` handles `hypatia` and `hypatia_nollm` through the same `HybridDiscoverySystem` constructor and `discover()` call.
+- `hypatia` sets `use_llm=True` only when the configured Anthropic key passes a prefix check; otherwise it fails closed. `hypatia_nollm` explicitly sets `use_llm=False` and `llm_mode='none'`.
+- The no-LLM condition is opt-in: `CONDITIONS` adds it only when `HYPATIAX_NOLLM_ARM=1`.
+- Both conditions use the same `llm_n_candidates` setting, temperature, discovery config, retry override, training-only search-validation metadata, and `enable_physics_fallback=False` setting.
+- The observed defaults are model label `claude-sonnet-4-6`, temperature `0.25`, `HYPATIA_MAX_RETRIES=3`, and three LLM candidates. Provider-side retry behavior still requires verification.
+- The engine records per-attempt provenance fields including `llm_attempted`, `llm_called`, `llm_proposal_generated`, `llm_response_replayed`, temperature requested/sent, errors, and candidate source. It also maintains `llm_guided` / `llm_skipped` counters and candidate-gate metadata. These fields must be surfaced into immutable per-case artifacts rather than inferred from aggregate logs.
+- PhysicsAware fallback is disabled in this adapter. The primary study therefore evaluates LLM-guided search, candidate validation/selection, PySR continuation, and the engine's candidate-selection fallback; it does not evaluate the optional PhysicsAware fallback.
+
 No benchmark dispatch is permitted until all items below are completed and reviewed.
 
 1. **Call-path audit.** Trace the exact constructor and `discover()` call used by the benchmark adapter. Prove that the LLM-enabled arm sets `use_llm=True` (or the equivalent explicit mode) and that the disabled arm changes only that intervention. Record the exact engine class, version, config, and source hashes.
@@ -55,8 +69,8 @@ All arms use the same HybridDiscoverySystem version, PySR search budget, feature
 | Arm | Definition | Purpose |
 |---|---|---|
 | A — PySR reference | Standalone PySR using the frozen operator/search configuration and same data. | External non-LLM symbolic baseline. |
-| B — Integrated engine, LLM off | `HybridDiscoverySystem` with explicit `use_llm=False`; same validation/routing/fallback machinery wherever supported. | Matched control for the LLM intervention. |
-| C — Integrated HypatiaX | Same engine and configuration as B, with explicit `use_llm=True` and live provider calls; proposals may guide search, but final selection and fallback follow the frozen engine policy. | Target full LLM-proposal-plus-routing system. |
+| B — `hypatia_nollm` | Existing `run_condition()` path with explicit `use_llm=False`, `llm_mode='none'`; requires enabling `HYPATIAX_NOLLM_ARM=1`. | Matched no-LLM control through the same HybridDiscoverySystem wrapper. |
+| C — `hypatia` | Existing `run_condition()` path with explicit `use_llm=True`, `llm_mode='hybrid'`, live Anthropic provider; same search/validation settings as B. | Target LLM-proposal-plus-candidate-selection system. |
 
 Arm B versus C is the primary causal contrast. Arm A is contextual and must not replace the matched control if its code path differs. If implementation inspection shows that B and C do not share the same routing and fallback code, revise the arm map before preregistration rather than claiming a one-factor intervention.
 
@@ -78,9 +92,9 @@ Before any model call, record and freeze:
 - dependency lockfile hash, Python version, OS/runner image, and relevant hardware;
 - API usage accounting fields needed to estimate tokens and cost.
 
-The initial proposal budget should be **one fresh proposal request per equation-seed case**, with no silent retries. If the provider client enforces retries internally, either disable them or expose every attempt and count it against a predeclared cap. Any change to this budget requires a protocol revision before execution. Provider/model identity or prompt changes during a run invalidate the affected arm for the primary analysis.
+The current Core-15 adapter defaults to `HYPATIA_MAX_RETRIES=3`, requests `llm_n_candidates=3`, fixes `LLM_TEMPERATURE=0.25`, and defaults `LLM_MODEL=claude-sonnet-4-6`. These are observed defaults, not yet a complete provider freeze. The preregistered cap must be **at most three engine search attempts per equation-seed case**, with every provider request/retry counted and no hidden SDK retries. Record the actual number of provider requests and candidates returned per attempt; do not assume three candidates means three API calls or one call per case. If implementation cannot expose actual attempts, change it before execution. Any change to this cap requires a protocol revision before execution.
 
-The provider may be nondeterministic. Record request/response metadata and exact returned content under access controls appropriate for secrets; never store API keys. Seeds control local sampling and search only; they do not imply deterministic LLM output.
+The current Core-15 adapter derives the LLM arm from an `ANTHROPIC_API_KEY` value beginning with `sk-`; this prefix check is not proof that a request reached the provider. Record actual provider-call provenance from the engine's `llm_attempted`, `llm_called`, `llm_proposal_generated`, `llm_response_replayed`, error, and requested/sent-temperature fields. The provider may be nondeterministic. Record request/response metadata and exact returned content under access controls appropriate for secrets; never store API keys. Seeds control local sampling and search only; they do not imply deterministic LLM output.
 
 ## 6. Outcomes and event accounting
 
@@ -114,7 +128,7 @@ For every equation-seed-arm case, persist integer counters and event records for
 - `proposal_rejected` and structured rejection reason;
 - `candidate_count_generated`, `candidate_count_validated`, `candidate_count_accepted`;
 - `route_selected`, `route_reason`, `selected_candidate_id`;
-- `fallback_triggered`, `fallback_type`, `fallback_success`;
+- `fallback_triggered`, `fallback_type`, `fallback_success`; distinguish candidate-selection fallback from the optional PhysicsAware fallback;
 - `abstained`, `timed_out`, `hard_failed`.
 
 A count is zero only when the instrumentation establishes that the event did not occur. Unknown telemetry is `null` with an explicit reason, never silently converted to zero. Distinguish proposal generation from proposal use, and fallback activation from fallback success.
@@ -167,7 +181,7 @@ Persist one immutable case bundle per equation × seed × arm, including:
 - terminal status, stage failures, timeout, wall-clock timings, token usage, and cost;
 - SHA-256 manifest for every case artifact and an aggregate manifest.
 
-Use seed-specific and arm-specific output paths. Never let shards or arms overwrite a shared result filename. A resume must validate protocol, commit, config, model, prompt, and data hashes before reusing a checkpoint. Preserve raw artifacts and derive summaries from them; do not edit historical result JSON in place.
+Use seed-specific and arm-specific output paths. The existing `exp1_ablation.py` seed-namespacing and checkpoint/resume behavior must be audited for all three arms before reuse; do not assume its default condition list includes the matched no-LLM arm. Never let shards or arms overwrite a shared result filename. A resume must validate protocol, commit, config, model, prompt, and data hashes before reusing a checkpoint. Preserve raw artifacts and derive summaries from them; do not edit historical result JSON in place.
 
 ## 10. Execution gates
 
