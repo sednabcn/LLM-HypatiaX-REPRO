@@ -70,6 +70,7 @@ from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
     audit_core15_expression,
     build_core15_discovery_problem,
     formula_pathology_reasons,
+    build_integrated_protocol_events,
 )
 
 
@@ -1162,6 +1163,8 @@ def run_condition(eq, condition, seed=42, niterations=None,
             "structural_risk_tokens": list(res.get("structural_risk_tokens", [])),
             "complexity_routing_enabled": bool(res.get("complexity_routing_enabled", True)),
             "routing_reason":        res.get("routing_reason"),
+            "discovery_report":       res.get("discovery_report"),  # lossless engine audit report
+            "protocol_events":        build_integrated_protocol_events(res),
             "llm_attempted":         bool(res.get("llm_attempted", False)),
             "llm_called":            bool(res.get("llm_called", False)),   # verified live response
             "llm_proposal_generated": bool(res.get("llm_proposal_generated", False)),
