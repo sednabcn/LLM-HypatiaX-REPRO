@@ -202,4 +202,4 @@ def test_runner_persists_shared_dataset_fingerprint_and_fails_closed_on_legacy_r
     assert '"dataset_fingerprint": dataset_fingerprint' in SOURCE
     assert 'dataset_override=dataset_override' in SOURCE
     assert "Existing completed results" in SOURCE
-    assert 'or "dataset_fingerprint"' in SOURCE
+    assert '_lack.append("dataset_fingerprint")' in SOURCE
