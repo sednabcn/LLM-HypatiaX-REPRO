@@ -978,6 +978,7 @@ def score(e):
     return sum(isinstance(e, dict) and isinstance(e.get(a), dict) for a in arms)
 
 merged = {}
+reproducibility_manifest = None
 for f in sources:
     try:
         d = json.load(open(f))
@@ -986,20 +987,28 @@ for f in sources:
         continue
     if not isinstance(d, dict):
         continue
+    candidate_manifest = d.get("__reproducibility_manifest__")
+    if not isinstance(candidate_manifest, dict):
+        print(f"::error::checkpoint {f} has no reproducibility manifest; refusing uncertified merge")
+        sys.exit(1)
+    if reproducibility_manifest is None:
+        reproducibility_manifest = candidate_manifest
+    elif candidate_manifest != reproducibility_manifest:
+        print(f"::error::checkpoint manifest mismatch in {f}")
+        sys.exit(1)
     for k, v in d.items():
-        if not isinstance(v, dict):
+        if str(k).startswith("__") or not str(k).isdigit() or not isinstance(v, dict):
             continue
         if k not in merged or score(v) >= score(merged[k]):
             merged[k] = v
 
-if all(k.isdigit() for k in merged):
-    expected = [str(i) for i in range(n_eq)]
-    missing = [k for k in expected if k not in merged]
-    if missing:
-        print(f"::error::equations missing from all shards: {missing}")
-        sys.exit(1)
-elif len(merged) < n_eq:
-    print(f"::error::only {len(merged)}/{n_eq} equations after merge")
+if not isinstance(reproducibility_manifest, dict):
+    print("::error::no reproducibility manifest found in checkpoint shards")
+    sys.exit(1)
+expected = [str(i) for i in range(n_eq)]
+missing = [k for k in expected if k not in merged]
+if missing:
+    print(f"::error::equations missing from all shards: {missing}")
     sys.exit(1)
 
 incomplete = {
@@ -1015,6 +1024,7 @@ if incomplete:
     print(f"::error::equations with missing arms: {incomplete}")
     sys.exit(1)
 
+merged["__reproducibility_manifest__"] = reproducibility_manifest
 for out in (master, os.path.join(abl, "exp1_ablation_merged_checkpoint.json")):
     json.dump(merged, open(out, "w"), indent=2)
 print(f"merged {len(merged)} equations x {len(arms)} arms -> {master}")
