@@ -33,7 +33,7 @@ def test_protocol_events_preserve_unknown_lifecycle_and_selection():
     assert events["proposal"]["rejected_count"] == 1
     assert events["routing"]["selected_candidate_id"] == "llm-2"
     assert events["routing"]["selected_candidate_source"] == "llm_proposal"
-    assert events["fallbacks"]["physics_aware"]["attempted"] is False
+    assert events["fallbacks"]["physics_aware"]["attempted"] is None
     assert validate_integrated_protocol_events(events) == []
 
 
