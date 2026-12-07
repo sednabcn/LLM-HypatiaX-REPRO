@@ -377,7 +377,7 @@ def test_core15_reproducibility_manifest_is_stable_and_content_addressed():
     payload = {"model_identifier": "claude-sonnet-4-6", "prompt_template_sha256": "a" * 64,
         "dependency_manifest_sha256": "b" * 64, "runtime": {"python_version": "3.12.1"},
         "installed_packages": {"anthropic": "0.73.0"}, "experiment_config": {"seed": 42},
-        "source_sha256": {"engine": "c" * 64}}
+        "sources_sha256": {"engine": "c" * 64}}
     manifest = build_core15_reproducibility_manifest(payload)
     rebuilt = build_core15_reproducibility_manifest(dict(reversed(list(payload.items()))))
     assert manifest == rebuilt
@@ -395,7 +395,7 @@ def test_core15_reproducibility_manifest_rejects_environment_drift():
     payload = {"model_identifier": "claude-sonnet-4-6", "prompt_template_sha256": "a" * 64,
         "dependency_manifest_sha256": "b" * 64, "runtime": {"python_version": "3.12.1"},
         "installed_packages": {"anthropic": "0.73.0"}, "experiment_config": {"seed": 42},
-        "source_sha256": {"engine": "c" * 64}}
+        "sources_sha256": {"engine": "c" * 64}}
     saved = build_core15_reproducibility_manifest(payload)
     changed = dict(payload); changed["experiment_config"] = {"seed": 99}
     current = build_core15_reproducibility_manifest(changed)
