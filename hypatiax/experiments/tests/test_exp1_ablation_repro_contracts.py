@@ -198,7 +198,7 @@ def test_core15_dataset_bundle_is_deterministic_and_fingerprinted():
 
 
 def test_runner_persists_shared_dataset_fingerprint_and_fails_closed_on_legacy_resume():
-    assert '"dataset_fingerprint": dataset_fingerprint' in SOURCE
+    assert 'entry["dataset_fingerprint"] = dataset_fingerprint' in SOURCE
     assert 'dataset_override=dataset_override' in SOURCE
     assert "Existing completed results" in SOURCE
     assert '_lack.append("dataset_fingerprint")' in SOURCE
