@@ -141,6 +141,13 @@ _DESIGN_FOCUS = {
     "Hybrid v50_2":          "Extrapolation",
 }
 
+def _is_finite_metric(value) -> bool:
+    """None-safe finite scalar check for canonical metrics that may be undefined."""
+    try:
+        return value is not None and bool(np.isfinite(float(value)))
+    except (TypeError, ValueError, OverflowError):
+        return False
+
 # =============================================================================
 # §3 · Run-time parameters (same env-var names as exp1_ablation.py, so a
 # single run_all.sh stage's env block works for both)
@@ -308,8 +315,11 @@ def run_method_on_equation(eq: dict, method_name: str, method, seed: int = 42) -
             raise ValueError("predictor returned missing, non-finite, or wrong-length test predictions")
         test_r2 = _far_r2(y_test, _test_pred)
         test_rmse = _far_rmse(y_test, _test_pred)
-        if not (np.isfinite(test_r2) and np.isfinite(test_rmse)):
-            raise ValueError("outer-test metrics are non-finite")
+        if not (_is_finite_metric(test_r2) and _is_finite_metric(test_rmse)):
+            raise ValueError(
+                "outer-test metrics unavailable or non-finite under canonical scoring "
+                f"(R2={test_r2!r}, RMSE={test_rmse!r})"
+            )
     except Exception as _test_exc:
         test_eval_error = f"{type(_test_exc).__name__}: {_test_exc}"
     test_evaluation_time = time.time() - evaluation_t0
