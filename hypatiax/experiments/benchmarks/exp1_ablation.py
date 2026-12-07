@@ -1518,7 +1518,7 @@ def _checkpoint_reproducibility_manifest() -> dict:
     for _label, _path in _source_paths.items():
         if _path is None or not _path.is_file(): raise RuntimeError(f"Core-15 reproducibility source is missing: {_label}")
         _source_hashes[_label] = hashlib.sha256(_path.read_bytes()).hexdigest()
-    _distributions = ("anthropic", "numpy", "scipy", "scikit-learn", "sympy", "pysr", "torch", "psutil")
+    _distributions = ("anthropic", "numpy", "scipy", "scikit-learn", "sympy", "pysr", "torch", "psutil", "julia", "juliacall", "juliapkg")
     _installed = {}
     for _name in _distributions:
         try: _installed[_name] = _metadata.version(_name)
@@ -1535,8 +1535,8 @@ def _checkpoint_reproducibility_manifest() -> dict:
         "search_overrides": {name: search_overrides_for(name) for name in _PHYSICS_BOOST_EQS},
         "physics_fallback_enabled": False, "data": {"n": 200, "noise": 0.05, "holdout_fraction": 0.2, "ood_n": 100},
         "flags": {key: os.environ.get(key) for key in ("HYPATIAX_DISABLE_HARDCODED", "HYPATIAX_DISABLE_PROMPT_HINTS",
-            "HYPATIAX_R2_SIGN_FLIP", "HYPATIAX_ALLOW_LEGACY", "HYPATIAX_HOLDOUT", "HYPATIAX_STRICT",
-            "PYTHONHASHSEED", "PYTHON_JULIACALL_HANDLE_SIGNALS", "N_CORE15_TASKS", "ONE_EQUATION")}}
+            "HYPATIAX_R2_SIGN_FLIP", "HYPATIAX_ALLOW_LEGACY", "HYPATIAX_HOLDOUT", "HYPATIAX_STRICT",\n            "MAX_COMPLEXITY", "ANTHROPIC_BASE_URL", "JULIA_PROJECT", "JULIA_DEPOT_PATH", "JULIA_NUM_THREADS",
+            "PYTHONHASHSEED", "PYTHON_JULIACALL_HANDLE_SIGNALS")}}
     return build_core15_reproducibility_manifest({
         "model_identifier": MODEL_STRING,
         "model_identifier_kind": "provider_build_pinned" if _model_build_id else "provider_alias_or_versioned_id",
