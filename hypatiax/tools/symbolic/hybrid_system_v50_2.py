@@ -905,7 +905,10 @@ class HybridDiscoverySystem:
                             "llm_confidence", "llm_hypotheses_raw", "llm_error",
                             "llm_attempted", "llm_called", "llm_proposal_generated",
                             "llm_response_replayed", "llm_temperature_requested",
-                            "llm_temperature_sent")})
+                            "llm_temperature_sent", "llm_provider_request_count",
+                            "llm_input_tokens", "llm_output_tokens",
+                            "llm_cache_read_input_tokens", "llm_cache_creation_input_tokens",
+                            "llm_cost_usd")})
                 else:
                     self.stats["llm_skipped"] += 1
 
@@ -2678,6 +2681,35 @@ class HybridDiscoverySystem:
                 f"discover() caught top-level exception — {type(exc).__name__}: {exc}",
                 exc_info=True,
             )
+            # Strict-mode provider exceptions can escape before the normal
+            # per-attempt result is assembled. Preserve that attempted request.
+            _llm_engine = getattr(self.symbolic_engine, "llm_engine", None)
+            _call_info = getattr(_llm_engine, "last_call_info", {}) or {}
+            _provider_requests = int(_call_info.get("provider_request_count") or 0)
+            if _provider_requests:
+                if not hasattr(self, "_llm_attempt_info"):
+                    self._llm_attempt_info = []
+                if not any(
+                    item.get("llm_provider_request_count")
+                    for item in self._llm_attempt_info if isinstance(item, dict)
+                ):
+                    self._llm_attempt_info.append({
+                        "llm_mode": "hybrid_llm_failed",
+                        "llm_attempted": True,
+                        "llm_called": False,
+                        "llm_proposal_generated": False,
+                        "llm_response_replayed": False,
+                        "llm_error": getattr(_llm_engine, "last_error", None)
+                            or f"{type(exc).__name__}: {exc}",
+                        "llm_temperature_requested": _call_info.get("temperature_requested"),
+                        "llm_temperature_sent": _call_info.get("temperature_sent"),
+                        "llm_provider_request_count": _provider_requests,
+                        "llm_input_tokens": _call_info.get("input_tokens"),
+                        "llm_output_tokens": _call_info.get("output_tokens"),
+                        "llm_cache_read_input_tokens": _call_info.get("cache_read_input_tokens"),
+                        "llm_cache_creation_input_tokens": _call_info.get("cache_creation_input_tokens"),
+                        "llm_cost_usd": None,
+                    })
             return {
                 "success": False,
                 "r2": None,  # PHASE1-FIX: failure, not a score

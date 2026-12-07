@@ -86,8 +86,15 @@ def validate_shard_checkpoint(
         nollm = row.get("hypatia_nollm") or {}
         if "hypatia_nollm" in arm_names and nollm.get("llm_called") is True:
             errors.append(f"equation {key}: hypatia_nollm made an LLM call")
-        elif "hypatia_nollm" in arm_names and nollm.get("llm_called") is None:
-            warnings.append(f"equation {key}: no llm_called flag on hypatia_nollm; LLM-free status is unproven")
+        elif "hypatia_nollm" in arm_names and nollm.get("llm_attempted") is True:
+            errors.append(f"equation {key}: hypatia_nollm attempted an LLM call")
+        elif "hypatia_nollm" in arm_names and (
+            nollm.get("llm_called") is None or nollm.get("llm_attempted") is None
+        ):
+            warnings.append(
+                f"equation {key}: missing LLM attempt/call telemetry on hypatia_nollm; "
+                "LLM-free status is unproven"
+            )
         if "hypatia" in arm_names and hypatia.get("llm_called") is not True:
             if hypatia.get("timed_out"):
                 warnings.append(f"equation {key}: hypatia timed out before a live LLM call")

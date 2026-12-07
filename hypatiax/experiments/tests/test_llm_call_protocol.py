@@ -52,10 +52,10 @@ def test_shared_wrapper_forces_temperature_025_even_when_caller_or_env_overrides
 
     assert len(client.calls) == 1
     assert client.calls[0]["temperature"] == 0.25
-    assert last_call_info() == {
-        "temperature_requested": 0.25,
-        "temperature_sent": True,
-    }
+    info = last_call_info()
+    assert info["temperature_requested"] == 0.25
+    assert info["temperature_sent"] is True
+    assert info["provider_request_count"] == 1
 
 
 def test_temperature_rejection_fails_closed_without_default_temperature_retry():
@@ -71,7 +71,7 @@ def test_temperature_rejection_fails_closed_without_default_temperature_retry():
 
     assert len(client.calls) == 1
     assert client.calls[0]["temperature"] == 0.25
-    assert last_call_info() == {
-        "temperature_requested": 0.25,
-        "temperature_sent": False,
-    }
+    info = last_call_info()
+    assert info["temperature_requested"] == 0.25
+    assert info["temperature_sent"] is False
+    assert info["provider_request_count"] == 1

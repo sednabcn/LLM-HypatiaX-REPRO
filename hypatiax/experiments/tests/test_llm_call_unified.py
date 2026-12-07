@@ -26,10 +26,14 @@ def test_env_override_is_ignored_by_fixed_protocol(monkeypatch):
     c = _C(); llm_call.create_message(c, model="m")
     assert len(c.calls) == 1
     assert c.calls[0]["temperature"] == 0.25
-    assert llm_call.last_call_info() == {
-        "temperature_requested": 0.25,
-        "temperature_sent": True,
-    }
+    info = llm_call.last_call_info()
+    assert info["temperature_requested"] == 0.25
+    assert info["temperature_sent"] is True
+    assert info["provider_request_count"] == 1
+    assert info["input_tokens"] is None
+    assert info["output_tokens"] is None
+    assert info["cache_read_input_tokens"] is None
+    assert info["cache_creation_input_tokens"] is None
 
 
 @pytest.mark.parametrize("exc", [TypeError("create() got an unexpected keyword argument 'temperature'"),

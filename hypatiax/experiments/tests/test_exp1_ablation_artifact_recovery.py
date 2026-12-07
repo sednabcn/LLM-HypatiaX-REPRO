@@ -13,8 +13,16 @@ WORKFLOW = ROOT / ".github/workflows/ci_runner_repro.yml"
 def _record(*, hypatia_llm_called=True, nollm_llm_called=False):
     return {
         "pysr_only": {"completed": True},
-        "hypatia": {"completed": True, "llm_called": hypatia_llm_called},
-        "hypatia_nollm": {"completed": True, "llm_called": nollm_llm_called},
+        "hypatia": {
+            "completed": True,
+            "llm_attempted": hypatia_llm_called,
+            "llm_called": hypatia_llm_called,
+        },
+        "hypatia_nollm": {
+            "completed": True,
+            "llm_attempted": False,
+            "llm_called": nollm_llm_called,
+        },
     }
 
 

@@ -12,6 +12,7 @@ from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
 def _completed(llm_called=False, success=True, timed_out=False):
     return {
         "completed": True,
+        "llm_attempted": llm_called,
         "llm_called": llm_called,
         "success": success,
         "timed_out": timed_out,
@@ -96,6 +97,28 @@ def test_no_llm_arm_contamination_is_still_an_error():
         ["pysr_only", "hypatia", "hypatia_nollm"],
     )
     assert all("hypatia_nollm made an LLM call" in error for error in errors)
+
+
+def test_no_llm_arm_rejects_attempted_calls_even_without_response():
+    checkpoint = {
+        str(i): {
+            "pysr_only": _completed(),
+            "hypatia": _completed(llm_called=True),
+            "hypatia_nollm": {
+                "completed": True,
+                "llm_attempted": True,
+                "llm_called": False,
+                "success": True,
+            },
+        }
+        for i in range(3)
+    }
+    errors, _ = validate_shard_checkpoint(
+        checkpoint, ["chemistry"],
+        ["pysr_only", "hypatia", "hypatia_nollm"],
+    )
+    assert len(errors) == 3
+    assert all("hypatia_nollm attempted an LLM call" in error for error in errors)
 
 
 def test_v3c_pathology_labels_are_diagnostic_only_and_stable():

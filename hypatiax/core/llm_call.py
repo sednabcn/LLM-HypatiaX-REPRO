@@ -17,20 +17,26 @@ def configured_temperature() -> float:
 
 
 def last_call_info() -> dict:
-    """{'temperature_requested', 'temperature_sent'} for the most recent create_message()."""
+    """Metadata for the most recent single provider request."""
     return dict(getattr(_state, "info", {}) or {})
 
 
 def create_message(client, **kwargs):
-    """Make exactly one API attempt with the protocol-fixed temperature."""
-    # Ignore caller/env overrides so legacy call sites cannot silently create
-    # unmatched LLM conditions. Never retry without temperature: that would
-    # silently use a provider default instead of the Core-15 protocol value.
+    """Make exactly one SDK request; SDK retries are disabled by client construction."""
     req = configured_temperature()
     kwargs = {**kwargs, "temperature": req}
-    # Clear prior-call state before the request. False means no successful
-    # response confirmed that the requested parameter was accepted.
-    _state.info = {"temperature_requested": req, "temperature_sent": False}
+    _state.info = {
+        "temperature_requested": req, "temperature_sent": False,
+        "provider_request_count": 1, "input_tokens": None, "output_tokens": None,
+        "cache_read_input_tokens": None, "cache_creation_input_tokens": None,
+    }
     resp = client.messages.create(**kwargs)
-    _state.info = {"temperature_requested": req, "temperature_sent": True}
+    usage = getattr(resp, "usage", None)
+    _state.info = {
+        **_state.info, "temperature_sent": True,
+        "input_tokens": getattr(usage, "input_tokens", None),
+        "output_tokens": getattr(usage, "output_tokens", None),
+        "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", None),
+        "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", None),
+    }
     return resp

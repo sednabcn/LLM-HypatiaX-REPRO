@@ -1115,6 +1115,11 @@ def run_condition(eq, condition, seed=42, niterations=None,
         if not isinstance(_scientific_audit, dict):
             # Fallback audit for compatibility with older engine result schemas.
             _scientific_audit = audit_core15_expression(eq, best_expr_raw, eq_seed)
+        _llm_attempts = list(res.get("llm_attempt_info") or [])
+        def _sum_attempt_usage(field):
+            values = [item.get(field) for item in _llm_attempts if isinstance(item, dict)]
+            values = [int(value) for value in values if isinstance(value, (int, np.integer)) and not isinstance(value, bool)]
+            return sum(values) if values else (0 if field == "llm_provider_request_count" else None)
         return {
             "condition":             condition,
             "completed":             True,
@@ -1161,7 +1166,13 @@ def run_condition(eq, condition, seed=42, niterations=None,
             "llm_called":            bool(res.get("llm_called", False)),   # verified live response
             "llm_proposal_generated": bool(res.get("llm_proposal_generated", False)),
             "llm_response_replayed": bool(res.get("llm_response_replayed", False)),
-            "llm_attempt_info": list(res.get("llm_attempt_info") or []),
+            "llm_attempt_info": _llm_attempts,
+            "llm_provider_request_count": _sum_attempt_usage("llm_provider_request_count"),
+            "llm_input_tokens": _sum_attempt_usage("llm_input_tokens"),
+            "llm_output_tokens": _sum_attempt_usage("llm_output_tokens"),
+            "llm_cache_read_input_tokens": _sum_attempt_usage("llm_cache_read_input_tokens"),
+            "llm_cache_creation_input_tokens": _sum_attempt_usage("llm_cache_creation_input_tokens"),
+            "llm_cost_usd": None,  # Requires a versioned model-price schedule; never guessed.
             "bypass_kind":           res.get("bypass_kind", "none"),       # B2
             # AUDIT L52: provenance the gate (01_provenance_gate.py) needs. Conservative:
             # "live" only when the LLM was called and the engine reported no bypass.
