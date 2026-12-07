@@ -110,6 +110,159 @@ def validate_shard_checkpoint(
     return errors, warnings
 
 
+
+
+INTEGRATED_PROTOCOL_EVENTS_VERSION = "integrated_hypatiax_core15_v0.1"
+
+
+def build_integrated_protocol_events(result: dict) -> dict:
+    """Create a conservative, versioned event projection from engine evidence.
+
+    Unknown lifecycle events remain null with an explanation. The full discovery
+    report is persisted separately so this projection never replaces raw evidence.
+    """
+    result = result if isinstance(result, dict) else {}
+    report = result.get("discovery_report")
+    if not isinstance(report, dict):
+        report = (result.get("metadata") or {}).get("discovery_report")
+    if not isinstance(report, dict):
+        report = None
+
+    candidates = []
+    if report is not None:
+        for key in ("candidates", "candidate_records", "candidate_results"):
+            value = report.get(key)
+            if isinstance(value, list):
+                candidates = [item for item in value if isinstance(item, dict)]
+                break
+
+    selected_id = report.get("selected_candidate_id") if report else None
+    selected = next(
+        (item for item in candidates
+         if selected_id is not None
+         and item.get("candidate_id", item.get("id")) == selected_id),
+        None,
+    )
+    selected_source = selected.get("source") if selected else None
+    llm_candidates = [
+        item for item in candidates
+        if str(item.get("source", "")).lower() == "llm_proposal"
+    ]
+    accepted = [item for item in llm_candidates if item.get("eligible") is True]
+    rejected = [item for item in llm_candidates if item.get("eligible") is False]
+
+    def explicit_bool(key):
+        value = result.get(key)
+        return value if isinstance(value, bool) else None
+
+    llm_attempted = explicit_bool("llm_attempted")
+    llm_called = explicit_bool("llm_called")
+    proposal_generated = explicit_bool("llm_proposal_generated")
+    replayed = explicit_bool("llm_response_replayed")
+    selection_status = report.get("status") if report else None
+    route = (
+        result.get("discovery_engine")
+        or result.get("strategy")
+        or result.get("generation_path")
+    )
+    if route is None and selected_source is not None:
+        route = selected_source
+
+    physics_records = [
+        item for item in candidates
+        if str(item.get("source", "")).lower() in {"domain_template", "physics_aware"}
+    ]
+    physics_attempted = bool(physics_records) if report is not None else None
+    physics_selected = (
+        selected_source in {"domain_template", "physics_aware"}
+        if selected is not None else None
+    )
+
+    return {
+        "schema_version": INTEGRATED_PROTOCOL_EVENTS_VERSION,
+        "proposal": {
+            "requested": llm_attempted,
+            "returned": llm_called,
+            "generated": proposal_generated,
+            "replayed": replayed,
+            "parsed_count": None,
+            "parsed_unknown_reason": "parser lifecycle is not separately instrumented",
+            "accepted_for_consideration_count": len(accepted) if report is not None else None,
+            "rejected_count": len(rejected) if report is not None else None,
+            "rejection_reasons": [
+                {"candidate_id": item.get("candidate_id", item.get("id")),
+                 "reasons": item.get("rejection_reasons")}
+                for item in rejected
+            ],
+            "candidate_evidence_unknown_reason": (
+                None if report is not None
+                else "discovery report unavailable; candidate lifecycle cannot be counted"
+            ),
+        },
+        "routing": {
+            "selected_route": route,
+            "routing_reason": result.get("routing_reason"),
+            "selected_candidate_id": selected_id,
+            "selected_candidate_source": selected_source,
+            "selection_status": selection_status,
+            "selection_unknown_reason": (
+                None if report is not None
+                else "discovery report unavailable"
+            ),
+        },
+        "fallbacks": {
+            "candidate_selection": {
+                "observed": report is not None,
+                "status": selection_status,
+                "selected_candidate_id": selected_id,
+                "reason": None if report is not None else "discovery report unavailable",
+            },
+            "physics_aware": {
+                "attempted": physics_attempted,
+                "selected": physics_selected,
+                "candidate_ids": [
+                    item.get("candidate_id", item.get("id"))
+                    for item in physics_records
+                ],
+                "unknown_reason": (
+                    None if report is not None
+                    else "discovery report unavailable"
+                ),
+            },
+        },
+    }
+
+
+def validate_integrated_protocol_events(events: dict) -> list[str]:
+    """Validate event envelope shape without rejecting explicit unknown values."""
+    errors = []
+    if not isinstance(events, dict):
+        return ["protocol_events must be an object"]
+    if events.get("schema_version") != INTEGRATED_PROTOCOL_EVENTS_VERSION:
+        errors.append("protocol_events has an unsupported schema_version")
+    for key in ("proposal", "routing", "fallbacks"):
+        if not isinstance(events.get(key), dict):
+            errors.append(f"protocol_events.{key} must be an object")
+    proposal = events.get("proposal")
+    if isinstance(proposal, dict):
+        for key in ("requested", "returned", "generated", "replayed",
+                    "parsed_count", "accepted_for_consideration_count", "rejected_count"):
+            if key not in proposal:
+                errors.append(f"protocol_events.proposal missing {key}")
+    routing = events.get("routing")
+    if isinstance(routing, dict):
+        for key in ("selected_route", "selected_candidate_id", "selected_candidate_source",
+                    "selection_status"):
+            if key not in routing:
+                errors.append(f"protocol_events.routing missing {key}")
+    fallbacks = events.get("fallbacks")
+    if isinstance(fallbacks, dict):
+        for key in ("candidate_selection", "physics_aware"):
+            if not isinstance(fallbacks.get(key), dict):
+                errors.append(f"protocol_events.fallbacks.{key} must be an object")
+    return errors
+
+
 def formula_pathology_reasons(code: str | None) -> list[str]:
     """v3c-style, non-operative formula pathology diagnostics for Exp1 records.
 
