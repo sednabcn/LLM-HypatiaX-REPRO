@@ -156,11 +156,13 @@ def build_integrated_protocol_events(result: dict) -> dict:
         report = None
 
     candidates = []
+    candidate_inventory_available = False
     if report is not None:
         for key in ("candidates", "candidate_records", "candidate_results"):
             value = report.get(key)
             if isinstance(value, list):
                 candidates = [item for item in value if isinstance(item, dict)]
+                candidate_inventory_available = True
                 break
 
     selected_id = report.get("selected_candidate_id") if report else None
@@ -199,7 +201,11 @@ def build_integrated_protocol_events(result: dict) -> dict:
         item for item in candidates
         if str(item.get("source", "")).lower() in {"domain_template", "physics_aware"}
     ]
-    physics_attempted = True if physics_records else None
+    # An explicit candidate inventory makes absence of physics-aware
+    # records evidence of no attempt. Without an inventory, keep it unknown.
+    physics_attempted = (
+        bool(physics_records) if candidate_inventory_available else None
+    )
     physics_selected = (
         selected_source in {"domain_template", "physics_aware"}
         if selected is not None else None
