@@ -84,9 +84,9 @@ def validate_shard_checkpoint(
 
         hypatia = row.get("hypatia") or {}
         nollm = row.get("hypatia_nollm") or {}
-        if "hypatia_nollm" in arm_names and (
-            nollm.get("llm_called") is True or nollm.get("llm_attempted") is True
-        ):
+        if "hypatia_nollm" in arm_names and nollm.get("llm_called") is True:
+            errors.append(f"equation {key}: hypatia_nollm made an LLM call")
+        elif "hypatia_nollm" in arm_names and nollm.get("llm_attempted") is True:
             errors.append(f"equation {key}: hypatia_nollm attempted an LLM call")
         elif "hypatia_nollm" in arm_names and (
             nollm.get("llm_called") is None or nollm.get("llm_attempted") is None
