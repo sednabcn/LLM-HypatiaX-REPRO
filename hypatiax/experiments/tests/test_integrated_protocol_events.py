@@ -165,7 +165,7 @@ def test_protocol_events_do_not_invent_route_after_selection_failure():
     assert validate_integrated_protocol_events(events) == []
 
 
-def test_protocol_events_distinguish_fallback_attempt_from_fallback_selection():
+def test_protocol_events_do_not_infer_fallback_attempt_from_candidate_selection():
     attempted_not_selected = build_integrated_protocol_events({
         "discovery_engine": "llm_proposal",
         "discovery_report": {
