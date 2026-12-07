@@ -155,3 +155,51 @@ def test_julia_depot_cache_does_not_restore_unversioned_fallback():
     )[0]
     assert "key: julia-depot-" in worker_cache
     assert "restore-keys:" not in worker_cache
+
+
+def test_core15_dataset_bundle_is_deterministic_and_fingerprinted():
+    import hashlib
+
+    helper = _load_source_function("build_core15_dataset_override")
+    namespace = {
+        "np": np,
+        "hashlib": hashlib,
+        "EQ_ID": {"Toy": 2},
+        "EXTRAP_REGIMES": [("near", 1.2), ("far", 5.0)],
+        "generate_data": lambda eq, N, noise_level, seed: (
+            np.full((2, 1), seed, dtype=float),
+            np.full((1, 1), seed + 1, dtype=float),
+            np.full(2, noise_level, dtype=float),
+            np.full(1, noise_level + 1, dtype=float),
+            np.full((3, 1), seed + 2, dtype=float),
+            np.full(3, noise_level + 2, dtype=float),
+        ),
+        "generate_extrap_data": lambda eq, regime, N, seed, domain_validated: (
+            np.full((N, 1), seed + (10 if regime == "near" else 20), dtype=float),
+            np.full(N, 1.0 if regime == "near" else 2.0, dtype=float),
+        ),
+    }
+    tree = ast.parse(SOURCE)
+    node = next(item for item in tree.body if isinstance(item, ast.FunctionDef)
+                and item.name == "build_core15_dataset_override")
+    exec(compile(ast.Module(body=[node], type_ignores=[]), str(SOURCE_PATH), "exec"), namespace)
+    build = namespace["build_core15_dataset_override"]
+
+    eq = {"name": "Toy"}
+    first_data, first_meta = build(eq, 42)
+    second_data, second_meta = build(eq, 42)
+    changed_data, changed_meta = build(eq, 43)
+    assert first_meta == second_meta
+    assert first_meta["equation_seed"] == 56
+    assert len(first_meta["sha256"]) == 64
+    assert first_meta["sha256"] == second_meta["sha256"]
+    assert first_meta["sha256"] != changed_meta["sha256"]
+    assert set(first_data["extrapolation"]) == {"near", "far"}
+    assert all(np.array_equal(a, b) for a, b in zip(first_data["train"], second_data["train"]))
+
+
+def test_runner_persists_shared_dataset_fingerprint_and_fails_closed_on_legacy_resume():
+    assert '"dataset_fingerprint": dataset_fingerprint' in SOURCE
+    assert 'dataset_override=dataset_override' in SOURCE
+    assert "Existing completed results" in SOURCE
+    assert 'or "dataset_fingerprint"' in SOURCE
