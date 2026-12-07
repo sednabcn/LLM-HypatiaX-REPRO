@@ -121,6 +121,7 @@ Public API is backward-compatible: callers that pass use_llm=False (or omit
 it) get pure-PySR behaviour identical to v4.1-PROD.
 """
 
+import hashlib
 import json
 import logging
 import os
@@ -754,6 +755,17 @@ class HybridDiscoverySystem:
         flagged_r2 = -np.inf
         flagged_complexity = np.inf
         last_attempt_error: Exception | None = None
+        _discovery_timed_out = False
+        _physics_fallback_telemetry = {
+            "enabled": bool(self.enable_physics_fallback),
+            "attempted": False,
+            "fit_succeeded": None,
+            "candidate_accepted": None,
+            "success": None,
+            "selected": False,
+            "error": None,
+            "trigger_reason": "disabled" if not self.enable_physics_fallback else "not_evaluated",
+        }
         _inv_injected = False
         _selection_tolerance = 1e-3
 
@@ -1395,6 +1407,7 @@ class HybridDiscoverySystem:
                         "[SYMBOLIC] Stopping retries after timeout; "
                         "not repeating the same expensive search."
                     )
+                    _discovery_timed_out = True
                     break
 
         else:
@@ -1424,54 +1437,57 @@ class HybridDiscoverySystem:
             logger.warning(f"\n[WARNING] SymbolicEngine best R2={best_r2:.4f}")
             self.stats["symbolic_failures"] += 1
 
-        if self.enable_physics_fallback and (
-            not best_result or best_r2 < self.physics_fallback_threshold
-        ) and (
-            _budget_runtime is None
-            or (_budget_runtime.remaining_candidates > 0 and not _budget_runtime.expired())
-        ):
+        _physics_triggered = bool(
+            self.enable_physics_fallback
+            and (not best_result or best_r2 < self.physics_fallback_threshold)
+            and (
+                _budget_runtime is None
+                or (_budget_runtime.remaining_candidates > 0 and not _budget_runtime.expired())
+            )
+        )
+        if self.enable_physics_fallback and not _physics_triggered:
+            _physics_fallback_telemetry["trigger_reason"] = (
+                "best_symbolic_candidate_met_threshold"
+                if best_result and best_r2 >= self.physics_fallback_threshold
+                else "discovery_budget_exhausted"
+            )
+        if _physics_triggered:
+            _physics_fallback_telemetry.update({
+                "attempted": True,
+                "trigger_reason": "no_candidate" if not best_result else "best_candidate_below_threshold",
+            })
             try:
                 logger.info("\n[FALLBACK] Using PhysicsAwareRegressor...")
                 _meta_noise = getattr(self, "_current_noise_level", None)
-                physics_regressor = self._create_optimized_physics_regressor(
-                    noise_level=_meta_noise
-                )
+                physics_regressor = self._create_optimized_physics_regressor(noise_level=_meta_noise)
                 physics_regressor.fit_noise_aware(
-                    X=X,
-                    y=y,
-                    variable_names=variable_names,
-                    noise_level=_meta_noise,
-                    variable_units=variable_units,
-                    variable_descriptions=variable_descriptions,
+                    X=X, y=y, variable_names=variable_names, noise_level=_meta_noise,
+                    variable_units=variable_units, variable_descriptions=variable_descriptions,
                 )
                 expression = physics_regressor.get_expression()
                 r2 = physics_regressor.best_fitness_
+                _physics_fallback_telemetry["fit_succeeded"] = True
                 logger.info(f"   PhysicsAware: {expression}")
                 logger.info(f"   R2 = {r2:.4f}")
                 if _budget_runtime is not None and _budget_runtime.record_candidates(1) == 0:
                     raise RuntimeError("discovery candidate budget exhausted before physics fallback")
                 physics_result = {
-                    "expression": expression,
-                    "r2_score": r2,
-                    "discovery_engine": "physics_aware",
-                    "complexity": len(expression),
+                    "expression": expression, "r2_score": r2,
+                    "discovery_engine": "physics_aware", "complexity": len(expression),
                 }
                 _physics_gate = None
                 if getattr(self, "_active_discovery_problem", None) is not None:
                     _physics_gate = self._candidate_validator.validate(
-                        getattr(self, "_active_discovery_problem", None),
-                        expression,
-                        source="domain_template",
-                        search_strategy="physics_aware_fallback",
-                        seed=int(getattr(
-                            self, "_active_training_validation_seed",
-                            os.environ.get("HYPATIAX_ENGINE_SEED", "42"),
-                        )),
+                        getattr(self, "_active_discovery_problem", None), expression,
+                        source="domain_template", search_strategy="physics_aware_fallback",
+                        seed=int(getattr(self, "_active_training_validation_seed",
+                                         os.environ.get("HYPATIAX_ENGINE_SEED", "42"))),
                     )
                     physics_result["candidate_validation"] = _physics_gate.to_dict()
                     physics_result["candidate_validation_status"] = (
                         "eligible" if _physics_gate.eligible else "rejected"
                     )
+                    _physics_fallback_telemetry["candidate_accepted"] = bool(_physics_gate.eligible)
                     if not _physics_gate.eligible:
                         _rejected_physics_record = dataclass_replace(
                             _physics_gate,
@@ -1485,18 +1501,26 @@ class HybridDiscoverySystem:
                         physics_result = None
                 if physics_result is not None:
                     self.stats["physics_used"] += 1
+                    _physics_fallback_telemetry["success"] = True
                     if _physics_gate is not None:
                         _physics_record = dataclass_replace(
                             _physics_gate,
                             metrics={"quality_check": {"complexity": physics_result["complexity"]}},
                         )
                         _candidate_attempts.append((_physics_record, physics_result))
+                else:
+                    _physics_fallback_telemetry["success"] = False
                 if physics_result is not None and r2 > best_r2:
                     logger.info("   [BEST] PhysicsAware better!")
                     best_result = physics_result
                     best_r2 = r2
+                    _physics_fallback_telemetry["selected"] = True
                     self.stats["physics_successes"] += 1
             except Exception as e:
+                if _physics_fallback_telemetry["fit_succeeded"] is None:
+                    _physics_fallback_telemetry["fit_succeeded"] = False
+                _physics_fallback_telemetry["success"] = False
+                _physics_fallback_telemetry["error"] = f"{type(e).__name__}: {e}"[:500]
                 logger.error(f"   [ERROR] PhysicsAware failed: {e}")
 
         _problem = getattr(self, "_active_discovery_problem", None)
@@ -1793,6 +1817,15 @@ class HybridDiscoverySystem:
                     f"[PARTIAL] Returning best result with R2={best_r2:.4f}. "
                     "If R2 is very low, check that the right unary operators are enabled."
                 )
+            best_result["physics_fallback_telemetry"] = dict(_physics_fallback_telemetry)
+            best_result["timed_out"] = bool(_discovery_timed_out)
+            best_result["selected_route"] = (
+                best_result.get("discovery_engine") or best_result.get("candidate_source") or "symbolic_search"
+            )
+            best_result["selected_candidate_id"] = best_result.get("candidate_id") or best_result.get("selected_candidate_id")
+            best_result["selected_predictor_identity"] = hashlib.sha256(
+                str(best_result.get("expression") or "").encode("utf-8")
+            ).hexdigest()
             return best_result
         else:
             raise ValueError(
@@ -2612,6 +2645,23 @@ class HybridDiscoverySystem:
                 "candidate_validation_status": discovery.get(
                     "candidate_validation_status", "not_configured"
                 ),
+                "physics_fallback_telemetry": discovery.get("physics_fallback_telemetry"),
+                "physics_fallback_attempted": (
+                    discovery.get("physics_fallback_telemetry", {}).get("attempted")
+                    if isinstance(discovery.get("physics_fallback_telemetry"), dict) else None
+                ),
+                "physics_fallback_success": (
+                    discovery.get("physics_fallback_telemetry", {}).get("success")
+                    if isinstance(discovery.get("physics_fallback_telemetry"), dict) else None
+                ),
+                "physics_fallback_error": (
+                    discovery.get("physics_fallback_telemetry", {}).get("error")
+                    if isinstance(discovery.get("physics_fallback_telemetry"), dict) else None
+                ),
+                "timed_out": discovery.get("timed_out"),
+                "selected_route": discovery.get("selected_route"),
+                "selected_candidate_id": discovery.get("selected_candidate_id"),
+                "selected_predictor_identity": discovery.get("selected_predictor_identity"),
                 "strategy": discovery.get("discovery_engine", "symbolic"),
                 # FIX: a later pure-PySR retry can win the attempt loop and carries no
                 # llm_mode, which used to hide that the LLM WAS called in attempt 1
