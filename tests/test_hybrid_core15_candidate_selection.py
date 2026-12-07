@@ -473,3 +473,81 @@ def test_original_space_predictor_keeps_core15_physics_outputs_untransformed():
         )
         np.testing.assert_allclose(predictor(X), expected, rtol=1e-12, atol=0.0)
 
+
+
+
+def test_physics_fallback_disabled_is_explicitly_not_attempted():
+    variables = ["x"]
+    equation = {
+        "name": "Linear",
+        "domain": "Physics",
+        "vars": variables,
+        "train_range": [(0.1, 5.0)],
+    }
+    problem = build_core15_discovery_problem(equation, variables, seed=42)
+    system = _system(problem)
+    system._active_discovery_problem = None
+    system.symbolic_engine.discover = lambda *args, **kwargs: {
+        "expression": "2*x",
+        "r2_score": 0.99,
+        "llm_mode": "none",
+    }
+    result = system._discover_with_retry(
+        X=np.array([[1.0], [2.0], [3.0], [4.0]]),
+        y=np.array([2.0, 4.0, 6.0, 8.0]),
+        variable_names=variables,
+        variable_descriptions={"x": "x"},
+        variable_units={},
+        equation_name="Linear",
+    )
+    telemetry = result["physics_fallback_telemetry"]
+    assert telemetry["enabled"] is False
+    assert telemetry["attempted"] is False
+    assert telemetry["success"] is None
+    assert telemetry["trigger_reason"] == "disabled"
+    assert result["timed_out"] is False
+    # The hybrid wrapper labels candidates accepted through this path as symbolic;
+    # this mocked discovery result does not identify a distinct PySR route.
+    assert result["selected_route"] == "symbolic"
+    assert len(result["selected_predictor_identity"]) == 64
+
+
+def test_physics_fallback_runtime_failure_is_retained(monkeypatch):
+    variables = ["x"]
+    equation = {
+        "name": "Linear",
+        "domain": "Physics",
+        "vars": variables,
+        "train_range": [(0.1, 5.0)],
+    }
+    problem = build_core15_discovery_problem(equation, variables, seed=42)
+    system = _system(problem)
+    system._active_discovery_problem = None
+    system.enable_physics_fallback = True
+    system.symbolic_engine.discover = lambda *args, **kwargs: {
+        "expression": "x",
+        "r2_score": 0.1,
+        "llm_mode": "none",
+    }
+
+    class _FailingPhysicsRegressor:
+        def fit_noise_aware(self, **kwargs):
+            raise TimeoutError("physics fallback timed out")
+
+    system._create_optimized_physics_regressor = lambda noise_level=None: _FailingPhysicsRegressor()
+    try:
+        system._discover_with_retry(
+            X=np.array([[1.0], [2.0], [3.0], [4.0]]),
+            y=np.array([1.0, 2.0, 3.0, 4.0]),
+            variable_names=variables,
+            variable_descriptions={"x": "x"},
+            variable_units={},
+            equation_name="Linear",
+        )
+    except ValueError:
+        pass
+    telemetry = system._physics_fallback_telemetry
+    assert telemetry["attempted"] is True
+    assert telemetry["fit_succeeded"] is False
+    assert telemetry["success"] is False
+    assert "TimeoutError" in telemetry["error"]

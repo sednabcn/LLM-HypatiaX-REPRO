@@ -1065,6 +1065,7 @@ def run_condition(eq, condition, seed=42, niterations=None,
         _x_log_flags = res.get("x_log_flags") or [False] * len(safe_var_names)
         _y_log       = bool(res.get("y_log", False))
         _predict     = None
+        _predictor_valid = None
         _ood_note    = None   # why extrap metrics are None (None = predictor built fine)
         try:
             import sympy as _sp_ood
@@ -1084,14 +1085,17 @@ def run_condition(eq, condition, seed=42, niterations=None,
                 constants=_PHYS_CONST,
             )
             if _predict is None:
+                _predictor_valid = False
                 _ood_note = ("predictor unavailable: formula references non-input symbols "
                              f"(engineered features): {_formula_safe!r}")
                 print(f"  [hypatia] WARN {eq['name']}: {_ood_note}")
         except _NoCredibleCandidate as ee:
+            _predictor_valid = False
             _ood_note = f"no credible candidate: {ee}"
             print(f"  [hypatia] WARN {eq['name']}: {_ood_note}")
             _predict = None
         except Exception as ee:
+            _predictor_valid = False
             _ood_note = f"predictor build failed: {type(ee).__name__}: {ee}"
             print(traceback.format_exc())
             print(f"  [hypatia] WARN {eq['name']}: {_ood_note}")
@@ -1122,10 +1126,18 @@ def run_condition(eq, condition, seed=42, niterations=None,
         if _predict is not None:
             try:
                 _test_pred = np.asarray(_predict(X_test), dtype=float).reshape(-1)
-                test_r2 = _safe_r2(y_test, _test_pred)
-                test_rmse = _safe_rmse(y_test, _test_pred)
-                test_mae = _safe_mae(y_test, _test_pred)
+                _predictor_valid = bool(
+                    _test_pred.shape == np.asarray(y_test).reshape(-1).shape
+                    and np.isfinite(_test_pred).all()
+                )
+                if not _predictor_valid:
+                    _test_eval_error = "predictor output is non-finite or not row-aligned with outer test"
+                else:
+                    test_r2 = _safe_r2(y_test, _test_pred)
+                    test_rmse = _safe_rmse(y_test, _test_pred)
+                    test_mae = _safe_mae(y_test, _test_pred)
             except Exception as _test_exc:
+                _predictor_valid = False
                 _test_eval_error = f"{type(_test_exc).__name__}: {_test_exc}"
                 dbg(f"outer test evaluation failed: {_test_eval_error}")
 
@@ -1154,6 +1166,20 @@ def run_condition(eq, condition, seed=42, niterations=None,
             # Fallback audit for compatibility with older engine result schemas.
             _scientific_audit = audit_core15_expression(eq, best_expr_raw, eq_seed)
         _llm_attempts = list(res.get("llm_attempt_info") or [])
+        _physics_telemetry = res.get("physics_fallback_telemetry")
+        _protocol_source = dict(res)
+        _protocol_source.update({
+            "predictor_valid": _predictor_valid,
+            "timed_out": res.get("timed_out"),
+            "fallback_failed": (
+                bool(_physics_telemetry.get("attempted") is True and _physics_telemetry.get("success") is False)
+                if isinstance(_physics_telemetry, dict) else None
+            ),
+            "failure_reason": _test_eval_error or (
+                _physics_telemetry.get("error") if isinstance(_physics_telemetry, dict) else None
+            ),
+        })
+        _protocol_events = build_integrated_protocol_events(_protocol_source)
         def _sum_attempt_usage(field):
             values = [item.get(field) for item in _llm_attempts if isinstance(item, dict)]
             values = [int(value) for value in values if isinstance(value, (int, np.integer)) and not isinstance(value, bool)]
@@ -1165,7 +1191,7 @@ def run_condition(eq, condition, seed=42, niterations=None,
             "evaluation_status":     "success" if _primary_test_ok else "failed",
             "evaluation_error":      _test_eval_error,
             "success":               bool(res.get("success", False) and _primary_test_ok),
-            "timed_out":             False,
+            "timed_out":             res.get("timed_out"),
             "excluded_from_timing":  False,
             "train_r2":              train_r2,
             "train_rmse":            train_rmse,
@@ -1201,7 +1227,13 @@ def run_condition(eq, condition, seed=42, niterations=None,
             "complexity_routing_enabled": bool(res.get("complexity_routing_enabled", True)),
             "routing_reason":        res.get("routing_reason"),
             "discovery_report":       res.get("discovery_report"),  # lossless engine audit report
-            "protocol_events":        build_integrated_protocol_events(res),
+            "protocol_events":        _protocol_events,
+            "physics_fallback_telemetry": _physics_telemetry,
+            "timed_out":             res.get("timed_out"),
+            "predictor_valid":       _predictor_valid,
+            "selected_route":        res.get("selected_route"),
+            "selected_candidate_id":  res.get("selected_candidate_id"),
+            "selected_predictor_identity": res.get("selected_predictor_identity"),
             "protocol_events_required": True,
             "llm_attempted":         bool(res.get("llm_attempted", False)),
             "llm_called":            bool(res.get("llm_called", False)),   # verified live response
@@ -1391,6 +1423,8 @@ def _build_timeout_result(condition: str, sr_time: float) -> dict:
         "evaluation_status":    "not_run",
         "success":              False,
         "timed_out":            True,
+        "predictor_valid":       None,
+        "failure_reason":        "wall_clock_timeout_before_predictor_validation",
         "excluded_from_timing": True,
         "sr_time_s":            sr_time,
         "llm_time_s":           0.0,
