@@ -92,6 +92,48 @@ def core15_llm_execution_controls(
         "no_llm_cache_flag": environment.get("NO_LLM_CACHE"),
     }
 
+def core15_prompt_execution_contract(*, source_texts: dict, environment: dict, config: dict) -> dict:
+    """Fingerprint prompt construction, parsing, and effective prompt-hint controls.
+
+    Source text is hashed, never persisted. Only non-secret prompt flags are
+    interpreted; API keys and prompt/data contents are excluded.
+    """
+    required_sources = ("build_prompt", "generate_hypotheses", "parse_response",
+                        "llm_config", "flag_on", "legacy_allowed")
+    if not isinstance(source_texts, dict) or any(
+        not isinstance(source_texts.get(key), str) or not source_texts[key]
+        for key in required_sources
+    ):
+        raise ValueError("Core-15 prompt contract requires all prompt/parse/flag source texts")
+    if not isinstance(environment, dict) or not isinstance(config, dict):
+        raise TypeError("Core-15 prompt contract environment and config must be objects")
+    raw_hint = environment.get("HYPATIAX_DISABLE_PROMPT_HINTS")
+    raw_legacy = environment.get("HYPATIAX_ALLOW_LEGACY")
+    if raw_hint not in (None, "1", "0"):
+        raise ValueError("HYPATIAX_DISABLE_PROMPT_HINTS must be unset, '1', or '0'")
+    if raw_legacy not in (None, "0", "1"):
+        raise ValueError("HYPATIAX_ALLOW_LEGACY must be unset, '0', or '1'")
+    if raw_hint == "0" and raw_legacy != "1":
+        raise ValueError("HYPATIAX_DISABLE_PROMPT_HINTS='0' requires HYPATIAX_ALLOW_LEGACY='1'")
+    required_config = ("model", "temperature", "max_tokens", "n_candidates_default")
+    missing = [key for key in required_config if key not in config or config[key] in (None, "")]
+    if missing:
+        raise ValueError("Core-15 prompt contract is missing config: " + ", ".join(missing))
+    source_hashes = {key: hashlib.sha256(source_texts[key].encode("utf-8")).hexdigest()
+                     for key in sorted(required_sources)}
+    contract = {
+        "schema_version": "core15_prompt_execution_v1",
+        "source_sha256": source_hashes,
+        "effective_flags": {"prompt_hints_disabled": raw_hint in (None, "1"),
+                            "legacy_allowed": raw_legacy == "1"},
+        "config": dict(config),
+    }
+    canonical = json.dumps(contract, sort_keys=True, separators=(",", ":"),
+                           ensure_ascii=False, default=str).encode("utf-8")
+    contract["fingerprint_sha256"] = hashlib.sha256(canonical).hexdigest()
+    return contract
+
+
 def expected_equation_ids(task_ids: Iterable[str]) -> tuple[int, ...]:
     """Resolve workflow task slugs to stable global Core-15 equation IDs."""
     ids = []
