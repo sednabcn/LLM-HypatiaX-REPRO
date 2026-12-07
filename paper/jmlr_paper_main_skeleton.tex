@@ -491,7 +491,7 @@ The source revision was
 \texttt{47709382247} and the accompanying performance report.
 
 \paragraph{Held-out performance and completion.}
-Table~\ref{tab:core15-five-seed-interpolation} reports medians over
+Table~\ref{tab:five_systems_full} reports medians over
 successful held-out evaluations and shows the number of successful
 evaluations separately. Thus, the metric summaries are conditional on
 completion and must be read together with the success denominator.
@@ -522,7 +522,7 @@ Pure LLM & 68 & 90.7\% & 0.8424 & 2.8358 & 9.86 \\
 \paragraph{Far extrapolation.}
 We define normalized far error as
 $100\times\mathrm{RMSE}_{far}/\mathrm{RMSE}_{train}$, so lower
-values are better. Table~\ref{tab:core15-five-seed-far} reports the
+values are better. Table~\ref{tab:five_systems_extrapolation} reports the
 median over finite per-case values. The clipped mean removes values
 above the upper Tukey fence $Q_3+1.5\,\mathrm{IQR}$. The displayed
 $t$ intervals are descriptive intervals on the clipped values, not
