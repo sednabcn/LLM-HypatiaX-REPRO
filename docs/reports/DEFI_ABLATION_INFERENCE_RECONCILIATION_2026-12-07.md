@@ -1,9 +1,9 @@
 # DeFi matched-ablation inference reconciliation
 
 **Date:** 2026-12-07  
-**Status:** source-level reconciliation; documentation only  
+**Status:** source-level reconciliation with archived-manifest and per-seed protocol verification; documentation only  
 **Scope:** DeFi matched Hypatia vs Hypatia-noLLM comparisons at PCA-directed PC1 40/60 and PCA-directed PC1 80/20  
-**No benchmark was run. No archived result or manuscript table was modified.**
+**No benchmark was run. No archived result or numeric manuscript table was modified. The manuscript protocol labels and provenance description were corrected.**
 
 ## Executive decision
 
@@ -62,9 +62,11 @@ The current manuscript table in `paper/exp1/03_ablation_evidence.tex` labels the
 - `docs/experiments/exp1_hypatiax_stats_defi_ablation.md` defines the protocols as PCA-directed raw-feature PC1 splits.
 - `scripts/ci/aggregate_exp1_hypatiax_stats_defi.py` rejects seed payloads unless `split_protocol` equals `pca_4060_pc1` or `pca_8020_pc1` for the respective run.
 
-The two rows should therefore be labelled **PCA-directed PC1 40/60** and **PCA-directed PC1 80/20**, subject to one final check against the archived manifests for workflow runs 47379608877 and 47379653394. This is a manuscript-facing protocol-label correction and must not be silently conflated with the separate random-split DeFi collections.
+The two rows should therefore be labelled **PCA-directed PC1 40/60** and **PCA-directed PC1 80/20**, confirmed by inspection of the archived manifests and all five per-seed payloads for each workflow run. This is a manuscript-facing protocol-label correction and must not be silently conflated with the separate random-split DeFi collections.
 
-The PCA construction is transductive with respect to raw feature rows: PC1 ordering uses the feature matrix to define the split, while targets do not construct the split. The manuscript should retain the protocol disclosure rather than describing this as a random split or as a split-only contrast with a random protocol.
+The archived manifests and all five per-seed payloads for each workflow run were inspected. Run 47379608877 (artifact 15863576639) records `pca_4060_pc1`; run 47379653394 (artifact 15863446774) records `pca_8020_pc1`. Both manifests are validated and identify all 74 equations and seeds 42, 99, 123, 777, and 2024. Across the five seed payloads per run, all 1,110 terminal arm records carry the corresponding PCA split metadata. The observed train/test row counts are 80/120 for 40/60 and 160/40 for 80/20. The payload metadata identifies PCA on raw, unstandardized features and marks the split as transductive.
+
+The PCA construction is transductive with respect to raw feature rows: PC1 ordering uses the feature matrix to define the split, while targets do not construct the split. The manuscript therefore labels the protocol as PCA-directed PC1, not random, and retains the transductive-protocol disclosure. These results must not be conflated with the separate random-split DeFi collections.
 
 ## What the 74-equation matrix actually computes
 
@@ -91,7 +93,24 @@ Keep the overall family-level analysis as the primary inferential result, with t
 4. Report the 48/74 and 43/74 primary-contrast equation coverage and the 211/193 matched-pair counts next to the estimate. Keep completion rates and failure categories visible as a separate outcome family.
 5. Present the equation-by-equation matrix as exploratory/sensitivity analysis. State that five seeds do not provide sufficient exact-test resolution for a 0.05 equation-level claim and that non-significance is not equivalence.
 6. Do not splice the equation-specific exact p-values into the overall family-level table, and do not call the family-level Monte Carlo sign-flip p-value an exact test.
-7. Correct the manuscript's current 'Random 40/60' and 'Random 80/20' labels to PCA-directed PC1 labels after confirming the two archived run manifests; do not substitute random-split results from a different collection.\n8. Preserve the scientific interpretation: the intervention is enabling LLM proposal generation within the same symbolic-discovery pipeline, conditional on completion for predictive-quality comparisons. It is not an LLM-vs-NN experiment.
+7. Correct the manuscript's former 'Random 40/60' and 'Random 80/20' labels to PCA-directed PC1 labels; do not substitute random-split results from a different collection.
+8. Preserve the scientific interpretation: the intervention is enabling LLM proposal generation within the same symbolic-discovery pipeline, conditional on completion for predictive-quality comparisons. It is not an LLM-vs-NN experiment.
+
+## Archived-run protocol verification
+
+The archived workflow manifests and all per-seed payloads were checked directly:
+
+| Evidence | PCA-directed PC1 40/60 | PCA-directed PC1 80/20 |
+|---|---:|---:|
+| Workflow run | [47379608877](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/47379608877) | [47379653394](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/47379653394) |
+| Artifact ID | `15863576639` | `15863446774` |
+| Manifest protocol | `pca_4060_pc1` | `pca_8020_pc1` |
+| Seed payloads | 5 | 5 |
+| Terminal arm records | 1,110 | 1,110 |
+| Records carrying PCA metadata | 1,110 | 1,110 |
+| Train/test rows per record | 80 / 120 | 160 / 40 |
+
+Both manifests declare `validated: true`, cover all 74 equations and seeds 42, 99, 123, 777, and 2024, and identify PCA on raw, unstandardized features. The payloads mark the split as transductive. The manuscript's previous random-split labels were therefore incorrect; the corrected labels now match the archived protocol identifiers.
 
 ## Remaining verification limits
 
