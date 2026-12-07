@@ -1168,6 +1168,35 @@ def run_condition(eq, condition, seed=42, niterations=None,
         _llm_attempts = list(res.get("llm_attempt_info") or [])
         _physics_telemetry = res.get("physics_fallback_telemetry")
         _protocol_source = dict(res)
+        # Project the per-invocation ledger from the actual engine attempt record.
+        # Aggregate request counts across attempts; retain exact provenance from
+        # the latest attempt that reached replay or provider execution.
+        _ledger_attempts = [
+            item for item in _llm_attempts
+            if isinstance(item, dict)
+            and item.get("llm_response_source") in {
+                "live_api_response", "live_api_error", "replay_cache"
+            }
+        ]
+        if _ledger_attempts:
+            _ledger = _ledger_attempts[-1]
+            _protocol_source.update({
+                "llm_model": _ledger.get("llm_model"),
+                "llm_prompt_sha256": _ledger.get("llm_prompt_sha256"),
+                "llm_response_source": _ledger.get("llm_response_source"),
+                "llm_provider_request_count": sum(
+                    int(item.get("llm_provider_request_count") or 0)
+                    for item in _ledger_attempts
+                ),
+                "llm_sdk_max_retries": _ledger.get("llm_sdk_max_retries"),
+                "llm_sdk_retries_disabled": _ledger.get("llm_sdk_retries_disabled"),
+                "llm_temperature_requested": _ledger.get("llm_temperature_requested"),
+                "llm_temperature_sent": _ledger.get("llm_temperature_sent"),
+                "llm_max_tokens_requested": _ledger.get("llm_max_tokens_requested"),
+                "llm_parsed_candidate_count": _ledger.get("llm_parsed_candidate_count"),
+                "llm_returned_candidate_count": _ledger.get("llm_returned_candidate_count"),
+                "llm_response_replayed": _ledger.get("llm_response_replayed"),
+            })
         _protocol_source.update({
             "predictor_valid": _predictor_valid,
             "timed_out": res.get("timed_out"),
