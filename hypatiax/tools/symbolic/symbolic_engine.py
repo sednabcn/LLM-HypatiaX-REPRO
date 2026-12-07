@@ -703,8 +703,12 @@ class IntegratedLLMEngine:
                 os.replace(_tmp, _replay_path)
         except Exception as e:
             from hypatiax.core.llm_call import last_call_info
-            self.last_call_info = {**self.last_call_info, **last_call_info(),
-                                   "response_source": "live_api_error"}
+            _provider_info = last_call_info()
+            self.last_call_info = {**self.last_call_info, **_provider_info,
+                "response_source": (
+                    "live_api_response" if _provider_info.get("response_received") is True
+                    else "live_api_error"
+                )}
             # API / connection / timeout failure: never let it look like a
             # model that simply returned nothing.
             self.last_error = f"{type(e).__name__}: {e}"
