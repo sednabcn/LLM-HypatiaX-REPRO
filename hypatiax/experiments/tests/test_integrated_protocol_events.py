@@ -39,7 +39,7 @@ def test_protocol_events_preserve_unknown_lifecycle_and_selection():
     })
     assert events["proposal"]["requested"] is True
     assert events["proposal"]["returned"] is True
-    assert events["proposal"]["parsed_count"] is None
+    assert events["proposal"]["parsed_count"] == 2
     assert events["proposal"]["accepted_for_consideration_count"] == 1
     assert events["proposal"]["rejected_count"] == 1
     assert events["routing"]["selected_candidate_id"] == "llm-2"
@@ -352,3 +352,21 @@ def test_live_provider_ledger_requires_retry_free_frozen_call():
     errors = validate_integrated_protocol_events(events)
     assert "live LLM response does not prove SDK retries are disabled" in errors
     assert "live LLM response does not prove the frozen temperature was sent" in errors
+
+
+
+def test_provider_error_retains_attempt_and_retry_policy_evidence():
+    events = build_integrated_protocol_events({
+        "llm_attempted": True,
+        "llm_called": False,
+        "llm_response_source": "live_api_error",
+        "llm_provider_request_count": 1,
+        "llm_model": "claude-test",
+        "llm_prompt_sha256": "e" * 64,
+        "llm_sdk_max_retries": 0,
+        "llm_sdk_retries_disabled": True,
+        "llm_temperature_requested": 0.25,
+        "llm_temperature_sent": False,
+        "llm_max_tokens_requested": 2000,
+    })
+    assert validate_integrated_protocol_events(events) == []
