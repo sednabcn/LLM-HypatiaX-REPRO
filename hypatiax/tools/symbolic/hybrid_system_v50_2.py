@@ -905,7 +905,10 @@ class HybridDiscoverySystem:
                             "llm_confidence", "llm_hypotheses_raw", "llm_error",
                             "llm_attempted", "llm_called", "llm_proposal_generated",
                             "llm_response_replayed", "llm_temperature_requested",
-                            "llm_temperature_sent")})
+                            "llm_temperature_sent", "llm_provider_request_count",
+                            "llm_input_tokens", "llm_output_tokens",
+                            "llm_cache_read_input_tokens", "llm_cache_creation_input_tokens",
+                            "llm_cost_usd")})
                 else:
                     self.stats["llm_skipped"] += 1
 
