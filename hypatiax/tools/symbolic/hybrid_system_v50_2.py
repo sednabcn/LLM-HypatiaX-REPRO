@@ -766,6 +766,7 @@ class HybridDiscoverySystem:
             "error": None,
             "trigger_reason": "disabled" if not self.enable_physics_fallback else "not_evaluated",
         }
+        self._physics_fallback_telemetry = _physics_fallback_telemetry
         _inv_injected = False
         _selection_tolerance = 1e-3
 
