@@ -74,3 +74,19 @@ def test_protocol_event_validator_requires_envelope_but_allows_nulls():
         "protocol_events.routing must be an object",
         "protocol_events.fallbacks must be an object",
     ]
+
+
+
+def test_llm_unavailable_fallback_is_only_claimed_from_explicit_report_status():
+    used = build_integrated_protocol_events({
+        "discovery_report": {"status": "llm_unavailable_fallback_used"}
+    })
+    not_used = build_integrated_protocol_events({
+        "discovery_report": {"status": "accepted"}
+    })
+    unknown = build_integrated_protocol_events({
+        "discovery_report": {"status": "search_budget_exhausted"}
+    })
+    assert used["fallbacks"]["candidate_selection"]["llm_unavailable_fallback_used"] is True
+    assert not_used["fallbacks"]["candidate_selection"]["llm_unavailable_fallback_used"] is False
+    assert unknown["fallbacks"]["candidate_selection"]["llm_unavailable_fallback_used"] is None
