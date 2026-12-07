@@ -66,3 +66,20 @@ def test_create_message_records_one_attempt_when_provider_raises():
     assert info["temperature_requested"] == 0.25
     assert info["temperature_sent"] is False
     assert info["input_tokens"] is None
+
+def test_anthropic_sdk_retries_are_disabled(monkeypatch):
+    from hypatiax.tools.symbolic import symbolic_engine
+
+    constructed = []
+
+    def fake_anthropic(**kwargs):
+        constructed.append(kwargs)
+        return object()
+
+    monkeypatch.setattr(symbolic_engine, "HAS_ANTHROPIC", True)
+    monkeypatch.setattr(symbolic_engine, "Anthropic", fake_anthropic)
+    symbolic_engine.IntegratedLLMEngine(
+        symbolic_engine.LLMConfig(enabled=True, api_key="test-key")
+    )
+
+    assert constructed == [{"api_key": "test-key", "max_retries": 0}]
