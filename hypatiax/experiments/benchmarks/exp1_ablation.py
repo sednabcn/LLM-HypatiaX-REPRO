@@ -71,6 +71,8 @@ from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
     build_core15_discovery_problem,
     formula_pathology_reasons,
     build_integrated_protocol_events,
+    build_core15_reproducibility_manifest,
+    validate_core15_reproducibility_manifest,
 )
 
 
@@ -815,7 +817,7 @@ def load_checkpoint(path) -> dict:
     try:
         with open(path) as f:
             data = json.load(f)
-        n = sum(1 for v in data.values() if isinstance(v, dict))
+        n = sum(1 for k, v in data.items() if not str(k).startswith("__") and isinstance(v, dict))
         print(f"📂 Checkpoint: {n} equations already done  ({path})")
         return data
     except FileNotFoundError:
@@ -1496,53 +1498,68 @@ print("✅ run_condition ready — hypatia → HybridDiscoverySystem v5.1 | pysr
 # §16 · Main experiment loop
 # =============================================================================
 
-def _checkpoint_protocol_signature() -> str:
-    """Fingerprint source code and settings that can change an ablation result."""
+def _checkpoint_reproducibility_manifest() -> dict:
+    """Capture the complete offline-verifiable Core-15 execution identity."""
+    import importlib.metadata as _metadata
+    import platform as _platform
+    import hypatiax.tools.symbolic.symbolic_engine as _symbolic_engine
+    _prompt_method = _symbolic_engine.IntegratedLLMEngine._build_prompt
+    _prompt_hash = hashlib.sha256(inspect.getsource(_prompt_method).encode("utf-8")).hexdigest()
     _contracts_source = inspect.getsourcefile(audit_core15_expression)
-    source_files = {
-        "benchmark": Path(__file__).resolve(),
-        "engine": _V50_PATH,
-        "contracts": Path(_contracts_source).resolve() if _contracts_source else None,
-    }
-    source_hashes = {}
-    for label, source_path in source_files.items():
-        source_hashes[label] = (
-            hashlib.sha256(Path(source_path).read_bytes()).hexdigest()
-            if source_path is not None and Path(source_path).is_file() else None
-        )
-    protocol = {
-        "schema": 2,
-        "sources_sha256": source_hashes,
-        "seed": SEED,
-        "populations": POPULATIONS,
-        "niterations": NITERATIONS,
-        "pysr_timeout_s": PYSR_TIMEOUT_SECS,
-        "method_timeout_s": TIMEOUT_SECS,
+    _root = Path(__file__).resolve().parents[3]
+    _requirements = _root / "requirements.txt"
+    if not _requirements.is_file(): raise RuntimeError("Core-15 reproducibility freeze requires the pinned requirements.txt")
+    _dependency_hash = hashlib.sha256(_requirements.read_bytes()).hexdigest()
+    _source_paths = {"benchmark": Path(__file__).resolve(), "hybrid_engine": Path(_V50_PATH).resolve() if _V50_PATH else None,
+                     "contracts": Path(_contracts_source).resolve() if _contracts_source else None,
+                     "symbolic_engine": Path(inspect.getsourcefile(_symbolic_engine)).resolve(),
+                     "llm_call": _root / "hypatiax" / "core" / "llm_call.py"}
+    _source_hashes = {}
+    for _label, _path in _source_paths.items():
+        if _path is None or not _path.is_file(): raise RuntimeError(f"Core-15 reproducibility source is missing: {_label}")
+        _source_hashes[_label] = hashlib.sha256(_path.read_bytes()).hexdigest()
+    _distributions = ("anthropic", "numpy", "scipy", "scikit-learn", "sympy", "pysr", "torch", "psutil")
+    _installed = {}
+    for _name in _distributions:
+        try: _installed[_name] = _metadata.version(_name)
+        except _metadata.PackageNotFoundError as _exc: raise RuntimeError(f"Cannot identify installed dependency {_name}") from _exc
+    _model_build_id = os.environ.get("LLM_PROVIDER_MODEL_BUILD_ID") or None
+    _config = {"seed": SEED, "populations": POPULATIONS, "niterations": NITERATIONS,
+        "pysr_timeout_s": PYSR_TIMEOUT_SECS, "method_timeout_s": TIMEOUT_SECS,
         "llm_enabled": bool(os.environ.get("ANTHROPIC_API_KEY", "").startswith("sk-")),
-        "llm_model": MODEL_STRING,
-        "llm_temperature": LLM_TEMPERATURE,
-        "conditions": list(CONDITIONS),
-        "search_profile": SEARCH_PROFILE,
+        "model_identifier": MODEL_STRING, "provider_model_build_id": _model_build_id,
+        "temperature": LLM_TEMPERATURE, "conditions": list(CONDITIONS), "search_profile": SEARCH_PROFILE,
         "search_overrides": {name: search_overrides_for(name) for name in _PHYSICS_BOOST_EQS},
-        "physics_fallback": False,
-        "data": {"n": 200, "noise": 0.05, "holdout_fraction": 0.2, "ood_n": 100},
-        "flags": {
-            key: os.environ.get(key) for key in (
-                "HYPATIAX_DISABLE_HARDCODED", "HYPATIAX_DISABLE_PROMPT_HINTS",
-                "HYPATIAX_R2_SIGN_FLIP", "HYPATIAX_ALLOW_LEGACY",
-                "HYPATIAX_HOLDOUT", "HYPATIAX_STRICT",
-                "N_CORE15_TASKS", "ONE_EQUATION",
-            )
-        },
-    }
-    return hashlib.sha256(
-        json.dumps(protocol, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
-    ).hexdigest()
+        "physics_fallback_enabled": False, "data": {"n": 200, "noise": 0.05, "holdout_fraction": 0.2, "ood_n": 100},
+        "flags": {key: os.environ.get(key) for key in ("HYPATIAX_DISABLE_HARDCODED", "HYPATIAX_DISABLE_PROMPT_HINTS",
+            "HYPATIAX_R2_SIGN_FLIP", "HYPATIAX_ALLOW_LEGACY", "HYPATIAX_HOLDOUT", "HYPATIAX_STRICT",
+            "PYTHONHASHSEED", "N_CORE15_TASKS", "ONE_EQUATION")}}
+    return build_core15_reproducibility_manifest({
+        "model_identifier": MODEL_STRING,
+        "model_identifier_kind": "provider_build_pinned" if _model_build_id else "provider_alias_or_versioned_id",
+        "provider_model_build_id": _model_build_id,
+        "provider_build_identity_note": ("Explicit provider build identifier supplied by LLM_PROVIDER_MODEL_BUILD_ID." if _model_build_id else
+            "Provider did not expose an immutable build identifier; this pins the requested model identifier, not mutable backend weights."),
+        "prompt_template_sha256": _prompt_hash, "prompt_template_source": "IntegratedLLMEngine._build_prompt source",
+        "dependency_manifest_path": "requirements.txt", "dependency_manifest_sha256": _dependency_hash,
+        "runtime": {"python_version": _platform.python_version(), "python_implementation": _platform.python_implementation(),
+                    "platform_system": _platform.system(), "platform_machine": _platform.machine()},
+        "installed_packages": _installed, "experiment_config": _config, "source_sha256": _source_hashes})
+
+
+def _checkpoint_protocol_signature() -> str:
+    """Return the digest of the complete Core-15 reproducibility manifest."""
+    return _checkpoint_reproducibility_manifest()["fingerprint_sha256"]
 
 
 def run_experiment():
     all_results = load_checkpoint(CKPT_PATH)
-    protocol_signature = _checkpoint_protocol_signature()
+    reproducibility_manifest = _checkpoint_reproducibility_manifest()
+    if all_results:
+        _manifest_errors = validate_core15_reproducibility_manifest(all_results, reproducibility_manifest)
+        if _manifest_errors: raise RuntimeError("Core-15 checkpoint resume blocked: " + "; ".join(_manifest_errors) + " Use a fresh checkpoint path.")
+    else: all_results["__reproducibility_manifest__"] = reproducibility_manifest
+    protocol_signature = reproducibility_manifest["fingerprint_sha256"]
 
     # Smoke-test / partial-run support from env vars
     _n_core15 = os.environ.get("N_CORE15_TASKS")
@@ -1663,7 +1680,7 @@ def run_experiment():
     # performed by this shard or leak into its upload.
     if _shard_slugs or _n_shards > 1:
         _assigned_keys = {str(EQ_ID[eq["name"]]) for eq in _CORE_15_RUN}
-        all_results = {k: v for k, v in all_results.items() if str(k) in _assigned_keys}
+        all_results = {k: v for k, v in all_results.items() if k == "__reproducibility_manifest__" or str(k) in _assigned_keys}
 
     print("=" * 65)
     print("EXPERIMENT 1: LLM ABLATION  (§10.6 Core-15)")
@@ -2766,6 +2783,9 @@ if __name__ == "__main__":
     # Run main experiment (or, in CI aggregation, load the merged shard checkpoint)
     if args.aggregate_only:
         all_results = load_checkpoint(CKPT_PATH)
+        _current_manifest = _checkpoint_reproducibility_manifest()
+        _manifest_errors = validate_core15_reproducibility_manifest(all_results, _current_manifest)
+        if _manifest_errors: raise RuntimeError("Core-15 aggregate checkpoint blocked: " + "; ".join(_manifest_errors))
         _missing = []
         for _eq in CORE_15:
             _e = all_results.get(str(EQ_ID[_eq["name"]]), {}) or {}
