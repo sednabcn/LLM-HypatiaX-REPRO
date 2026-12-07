@@ -192,7 +192,13 @@ def build_integrated_protocol_events(result: dict) -> dict:
                 candidates = [item for item in value if isinstance(item, dict)]
                 break
 
+    engine_telemetry = result.get("candidate_selection_telemetry")
+    if not isinstance(engine_telemetry, dict):
+        engine_telemetry = None
     selected_id = report.get("selected_candidate_id") if report else None
+    if selected_id is None and engine_telemetry is not None:
+        if engine_telemetry.get("status") == "selected":
+            selected_id = engine_telemetry.get("selected_candidate_id")
     selected = next(
         (item for item in candidates
          if selected_id is not None
@@ -200,6 +206,9 @@ def build_integrated_protocol_events(result: dict) -> dict:
         None,
     )
     selected_source = selected.get("source") if selected else None
+    if selected_source is None and engine_telemetry is not None:
+        if engine_telemetry.get("status") == "selected":
+            selected_source = engine_telemetry.get("selected_candidate_source")
     selected_predictor_identity = result.get("selected_predictor_identity")
     if selected_predictor_identity is None and selected is not None:
         selected_predictor_identity = selected.get("predictor_identity")
@@ -221,7 +230,11 @@ def build_integrated_protocol_events(result: dict) -> dict:
     llm_called = explicit_bool("llm_called")
     proposal_generated = explicit_bool("llm_proposal_generated")
     replayed = explicit_bool("llm_response_replayed")
-    selection_status = report.get("status") if report else None
+    selection_status = (
+        report.get("status") if report
+        else engine_telemetry.get("status") if engine_telemetry is not None
+        else None
+    )
     # A strategy/generation path describes an attempted execution path, not
     # necessarily the route that produced a selected predictor. In particular,
     # failure adapters commonly report strategy="error" and generation_path
@@ -230,6 +243,9 @@ def build_integrated_protocol_events(result: dict) -> dict:
     route = result.get("selected_route")
     if route is None and selected is not None:
         route = result.get("discovery_engine") or selected_source
+    elif route is None and engine_telemetry is not None:
+        if engine_telemetry.get("status") == "selected":
+            route = engine_telemetry.get("selected_candidate_source")
 
     physics_records = [
         item for item in candidates
@@ -303,8 +319,8 @@ def build_integrated_protocol_events(result: dict) -> dict:
             "selected_candidate_predictor_identity": selected_candidate_predictor_identity,
             "selection_status": selection_status,
             "selection_unknown_reason": (
-                None if report is not None
-                else "discovery report unavailable"
+                None if report is not None or engine_telemetry is not None
+                else "discovery report and engine selection telemetry unavailable"
             ),
         },
         "fallbacks": {
@@ -312,10 +328,22 @@ def build_integrated_protocol_events(result: dict) -> dict:
                 "report_available": report is not None,
                 "status": selection_status,
                 "selected_candidate_id": selected_id,
-                "reason": None if report is not None else "discovery report unavailable",
+                "reason": (
+                    None if report is not None or engine_telemetry is not None
+                    else "discovery report and engine selection telemetry unavailable"
+                ),
+                "engine_telemetry": engine_telemetry,
                 "llm_unavailable_fallback_used": (
-                    True if selection_status == "llm_unavailable_fallback_used"
-                    else False if selection_status in {"accepted", "accepted_with_warnings", "provisional"}
+                    True if (
+                        selection_status == "llm_unavailable_fallback_used"
+                        or (
+                            engine_telemetry is not None
+                            and engine_telemetry.get("provider_unavailable_fallback_used") is True
+                        )
+                    )
+                    else False if selection_status in {
+                        "accepted", "accepted_with_warnings", "provisional", "selected"
+                    }
                     else None
                 ),
             },
@@ -437,8 +465,27 @@ def validate_integrated_protocol_events(events: dict) -> list[str]:
                 if key not in fallbacks["failure_evidence"]:
                     errors.append(f"protocol_events.fallbacks.failure_evidence missing {key}")
         candidate_selection = fallbacks.get("candidate_selection")
-        if isinstance(candidate_selection, dict) and "llm_unavailable_fallback_used" not in candidate_selection:
-            errors.append("protocol_events.fallbacks.candidate_selection missing llm_unavailable_fallback_used")
+        if isinstance(candidate_selection, dict):
+            if "llm_unavailable_fallback_used" not in candidate_selection:
+                errors.append("protocol_events.fallbacks.candidate_selection missing llm_unavailable_fallback_used")
+            if "engine_telemetry" not in candidate_selection:
+                errors.append("protocol_events.fallbacks.candidate_selection missing engine_telemetry")
+            telemetry = candidate_selection.get("engine_telemetry")
+            if telemetry is not None:
+                if not isinstance(telemetry, dict):
+                    errors.append("protocol_events.fallbacks.candidate_selection.engine_telemetry must be an object or null")
+                else:
+                    for key in (
+                        "schema_version", "status", "attempt_count", "candidate_count",
+                        "rejected_candidate_count", "provider_unavailable",
+                        "provider_unavailable_fallback_used", "timed_out",
+                        "selected_candidate_id", "selected_candidate_source", "error",
+                    ):
+                        if key not in telemetry:
+                            errors.append(
+                                "protocol_events.fallbacks.candidate_selection.engine_telemetry "
+                                f"missing {key}"
+                            )
         physics = fallbacks.get("physics_aware")
         if isinstance(physics, dict):
             for key in ("attempted", "selected", "success", "error", "candidate_ids", "unknown_reason"):
