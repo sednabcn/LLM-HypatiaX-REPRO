@@ -491,6 +491,9 @@ class HybridDiscoverySystem:
         self.max_retries = max_retries
         self.enable_auto_config = enable_auto_config
         self._active_discovery_problem: DiscoveryProblem | None = None
+        # Discovery reports are populated only after typed candidate selection;
+        # fallback/error paths must still have an explicit unknown value.
+        self._last_discovery_report: dict[str, Any] | None = None
         self._active_budget_runtime = None
         self._candidate_validator = CandidateValidator()
         self.use_llm = use_llm
@@ -744,6 +747,11 @@ class HybridDiscoverySystem:
         __init__ based on use_llm and key availability.  All retry logic and
         physics fallback are unchanged from v4.1-PROD.
         """
+        # Tests and compatibility callers may construct this engine without
+        # invoking __init__; keep report reads safe on every discovery path.
+        if not hasattr(self, "_last_discovery_report"):
+            self._last_discovery_report = None
+
         # Keep a clean candidate pool separate from candidates flagged by the
         # existing complexity heuristic.  A high training R² must not silently
         # outrank a simpler, non-flagged expression.
