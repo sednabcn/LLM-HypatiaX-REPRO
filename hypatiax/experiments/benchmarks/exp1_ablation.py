@@ -1535,7 +1535,8 @@ def _checkpoint_reproducibility_manifest() -> dict:
         "search_overrides": {name: search_overrides_for(name) for name in _PHYSICS_BOOST_EQS},
         "physics_fallback_enabled": False, "data": {"n": 200, "noise": 0.05, "holdout_fraction": 0.2, "ood_n": 100},
         "flags": {key: os.environ.get(key) for key in ("HYPATIAX_DISABLE_HARDCODED", "HYPATIAX_DISABLE_PROMPT_HINTS",
-            "HYPATIAX_R2_SIGN_FLIP", "HYPATIAX_ALLOW_LEGACY", "HYPATIAX_HOLDOUT", "HYPATIAX_STRICT",\n            "MAX_COMPLEXITY", "ANTHROPIC_BASE_URL", "JULIA_PROJECT", "JULIA_DEPOT_PATH", "JULIA_NUM_THREADS",
+            "HYPATIAX_R2_SIGN_FLIP", "HYPATIAX_ALLOW_LEGACY", "HYPATIAX_HOLDOUT", "HYPATIAX_STRICT",
+            "MAX_COMPLEXITY", "ANTHROPIC_BASE_URL", "JULIA_PROJECT", "JULIA_DEPOT_PATH", "JULIA_NUM_THREADS",
             "PYTHONHASHSEED", "PYTHON_JULIACALL_HANDLE_SIGNALS")}}
     return build_core15_reproducibility_manifest({
         "model_identifier": MODEL_STRING,
