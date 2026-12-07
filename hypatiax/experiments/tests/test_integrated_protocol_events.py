@@ -60,8 +60,11 @@ def test_protocol_events_distinguish_physics_fallback_selection():
             ],
         },
     })
-    assert events["fallbacks"]["physics_aware"]["attempted"] is True
+    # Candidate presence and selection establish candidate provenance, not
+    # that the PhysicsAware fallback execution branch was entered.
+    assert events["fallbacks"]["physics_aware"]["attempted"] is None
     assert events["fallbacks"]["physics_aware"]["selected"] is True
+    assert events["fallbacks"]["physics_aware"]["success"] is None
     assert events["routing"]["selected_route"] == "physics_aware"
 
 
@@ -111,7 +114,7 @@ def test_protocol_events_preserve_failed_llm_proposal_attempt():
     assert events["proposal"]["generated"] is False
     assert events["routing"]["selected_candidate_id"] == "template-1"
     assert events["fallbacks"]["candidate_selection"]["llm_unavailable_fallback_used"] is True
-    assert events["fallbacks"]["physics_aware"]["attempted"] is True
+    assert events["fallbacks"]["physics_aware"]["attempted"] is None
     assert events["fallbacks"]["physics_aware"]["selected"] is True
     assert validate_integrated_protocol_events(events) == []
 
@@ -176,8 +179,86 @@ def test_protocol_events_distinguish_fallback_attempt_from_fallback_selection():
             ],
         },
     })
-    assert attempted_not_selected["fallbacks"]["physics_aware"]["attempted"] is True
+    assert attempted_not_selected["fallbacks"]["physics_aware"]["attempted"] is None
     assert attempted_not_selected["fallbacks"]["physics_aware"]["selected"] is False
     assert attempted_not_selected["routing"]["selected_candidate_source"] == "llm_proposal"
     assert validate_integrated_protocol_events(attempted_not_selected) == []
 
+
+
+
+def test_physics_fallback_attempt_requires_explicit_execution_telemetry():
+    candidate_only = build_integrated_protocol_events({
+        "discovery_report": {
+            "status": "selected",
+            "selected_candidate_id": "template-1",
+            "candidates": [
+                {"candidate_id": "template-1", "source": "domain_template",
+                 "eligible": True, "rejection_reasons": []},
+            ],
+        },
+    })
+    explicit_not_attempted = build_integrated_protocol_events({
+        "physics_fallback_attempted": False,
+        "discovery_report": {
+            "candidates": [
+                {"candidate_id": "template-1", "source": "domain_template"},
+            ],
+        },
+    })
+    attempted_failed = build_integrated_protocol_events({
+        "physics_fallback_attempted": True,
+        "physics_fallback_success": False,
+        "physics_fallback_error": "RuntimeError: fit failed",
+    })
+    assert candidate_only["fallbacks"]["physics_aware"]["attempted"] is None
+    assert explicit_not_attempted["fallbacks"]["physics_aware"]["attempted"] is False
+    assert attempted_failed["fallbacks"]["physics_aware"]["attempted"] is True
+    assert attempted_failed["fallbacks"]["physics_aware"]["success"] is False
+    assert attempted_failed["fallbacks"]["physics_aware"]["error"] == "RuntimeError: fit failed"
+    assert validate_integrated_protocol_events(candidate_only) == []
+    assert validate_integrated_protocol_events(explicit_not_attempted) == []
+    assert validate_integrated_protocol_events(attempted_failed) == []
+
+
+def test_protocol_events_preserve_timeout_failure_injection():
+    events = build_integrated_protocol_events({
+        "timed_out": True,
+        "failure_reason": "engine deadline exceeded",
+    })
+    failure = events["fallbacks"]["failure_evidence"]
+    assert failure["timed_out"] is True
+    assert failure["predictor_valid"] is None
+    assert failure["fallback_failed"] is None
+    assert failure["reason"] == "engine deadline exceeded"
+    assert validate_integrated_protocol_events(events) == []
+
+
+def test_protocol_events_preserve_invalid_predictor_failure_injection():
+    events = build_integrated_protocol_events({
+        "success": False,
+        "predictor_valid": False,
+        "failure_reason": "prediction vector contains non-finite values",
+    })
+    failure = events["fallbacks"]["failure_evidence"]
+    assert failure["predictor_valid"] is False
+    assert failure["reason"] == "prediction vector contains non-finite values"
+    assert validate_integrated_protocol_events(events) == []
+
+
+def test_protocol_events_preserve_fallback_failure_injection():
+    events = build_integrated_protocol_events({
+        "physics_fallback_attempted": True,
+        "physics_fallback_success": False,
+        "physics_fallback_error": "ValueError: fallback predictor unavailable",
+        "fallback_failed": True,
+        "failure_reason": "fallback predictor unavailable",
+    })
+    physics = events["fallbacks"]["physics_aware"]
+    failure = events["fallbacks"]["failure_evidence"]
+    assert physics["attempted"] is True
+    assert physics["success"] is False
+    assert physics["error"] == "ValueError: fallback predictor unavailable"
+    assert failure["fallback_failed"] is True
+    assert failure["reason"] == "fallback predictor unavailable"
+    assert validate_integrated_protocol_events(events) == []
