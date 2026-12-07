@@ -85,3 +85,25 @@ def test_run_all_routes_seed_label_and_directory_without_touching_legacy_default
     assert "${EXP1_FIVE_SEED_SUBDIR:-five_systems/exp1_five}" in block
     assert "${EXPERIMENT_LABEL:-exp1_five}" in block
     assert "five_systems/exp1_five" in block
+
+
+def test_exp1_five_provenance_ignores_only_generated_worker_checkpoints():
+    import ast
+
+    source_path = ROOT / "hypatiax/experiments/benchmarks/exp1_five_system.py"
+    tree = ast.parse(source_path.read_text(encoding="utf-8"))
+    helper = next(
+        node for node in tree.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "_is_worker_checkpoint_status"
+    )
+    namespace = {}
+    exec(compile(ast.Module(body=[helper], type_ignores=[]), str(source_path), "exec"), namespace)
+    is_worker_checkpoint = namespace["_is_worker_checkpoint_status"]
+
+    assert is_worker_checkpoint("?? checkpoint_worker_shard0.json")
+    assert is_worker_checkpoint("?? checkpoint_worker_shard12.json")
+    assert not is_worker_checkpoint("?? checkpoint_worker_shardX.json")
+    assert not is_worker_checkpoint("?? checkpoint_worker_shard0.py")
+    assert not is_worker_checkpoint(" M checkpoint_worker_shard0.json")
+    assert not is_worker_checkpoint("?? hypatiax/new_source.py")
