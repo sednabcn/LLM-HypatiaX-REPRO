@@ -625,10 +625,9 @@ def write_provenance(all_results: dict) -> None:
         # filename pattern; every tracked modification and every other
         # untracked path remains a provenance failure.
         def _is_worker_checkpoint(status_line: str) -> bool:
-            parts = status_line.split(maxsplit=1)
-            if len(parts) != 2 or parts[0] != "?? ":
+            if not status_line.startswith("?? "):
                 return False
-            filename = parts[1]
+            filename = status_line[3:]
             prefix, suffix = "checkpoint_worker_shard", ".json"
             if not (filename.startswith(prefix) and filename.endswith(suffix)):
                 return False
