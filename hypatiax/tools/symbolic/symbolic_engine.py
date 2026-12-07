@@ -583,7 +583,7 @@ class IntegratedLLMEngine:
             return
 
         try:
-            self.client = Anthropic(api_key=config.api_key)
+            self.client = Anthropic(api_key=config.api_key, max_retries=0)
             print(f"   ✓ LLM engine initialized ({config.model})")
         except Exception as e:
             print(f"⚠️  LLM init failed: {e}")
@@ -2767,6 +2767,12 @@ class SymbolicEngineWithLLM(SymbolicEngine):
             result["llm_response_replayed"] = _response_replayed
             result["llm_temperature_requested"] = _call_info.get("temperature_requested")
             result["llm_temperature_sent"] = _call_info.get("temperature_sent")
+            result["llm_provider_request_count"] = _call_info.get("provider_request_count", 0)
+            result["llm_input_tokens"] = _call_info.get("input_tokens")
+            result["llm_output_tokens"] = _call_info.get("output_tokens")
+            result["llm_cache_read_input_tokens"] = _call_info.get("cache_read_input_tokens")
+            result["llm_cache_creation_input_tokens"] = _call_info.get("cache_creation_input_tokens")
+            result["llm_cost_usd"] = None
             result["llm_error"] = getattr(self.llm_engine, "last_error", None)
             return result
 
@@ -2798,6 +2804,12 @@ class SymbolicEngineWithLLM(SymbolicEngine):
             ),
             "llm_temperature_requested": getattr(self.llm_engine, "last_call_info", {}).get("temperature_requested"),
             "llm_temperature_sent": getattr(self.llm_engine, "last_call_info", {}).get("temperature_sent"),
+            "llm_provider_request_count": getattr(self.llm_engine, "last_call_info", {}).get("provider_request_count", 0),
+            "llm_input_tokens": getattr(self.llm_engine, "last_call_info", {}).get("input_tokens"),
+            "llm_output_tokens": getattr(self.llm_engine, "last_call_info", {}).get("output_tokens"),
+            "llm_cache_read_input_tokens": getattr(self.llm_engine, "last_call_info", {}).get("cache_read_input_tokens"),
+            "llm_cache_creation_input_tokens": getattr(self.llm_engine, "last_call_info", {}).get("cache_creation_input_tokens"),
+            "llm_cost_usd": None,
             "llm_best_expression": getattr(best_hyp, "raw_equation", best_hyp.equation),
             "llm_best_r2": best_hyp.r2_score,
             "llm_confidence": getattr(best_hyp, "confidence", None),
