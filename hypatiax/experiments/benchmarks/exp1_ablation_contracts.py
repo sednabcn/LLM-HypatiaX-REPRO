@@ -39,7 +39,7 @@ CORE15_REPRODUCIBILITY_MANIFEST_VERSION = "core15_reproducibility_v1"
 def build_core15_reproducibility_manifest(payload: dict) -> dict:
     """Build a canonical, content-addressed Core-15 execution manifest."""
     if not isinstance(payload, dict): raise TypeError("Core-15 reproducibility payload must be an object")
-    required = ("model_identifier", "prompt_template_sha256", "dependency_manifest_sha256", "runtime", "installed_packages", "experiment_config", "source_sha256")
+    required = ("model_identifier", "prompt_template_sha256", "dependency_manifest_sha256", "runtime", "installed_packages", "experiment_config", "sources_sha256")
     missing = [key for key in required if key not in payload or payload[key] in (None, "", {})]
     if missing: raise ValueError("Core-15 reproducibility manifest is incomplete: " + ", ".join(missing))
     for key in ("prompt_template_sha256", "dependency_manifest_sha256"):
