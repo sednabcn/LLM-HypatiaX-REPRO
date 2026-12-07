@@ -98,3 +98,14 @@ def test_exp1_five_provenance_excludes_only_exact_worker_checkpoint_pattern():
     assert "line for line in _dirty_lines if _is_worker_checkpoint_status(line)" in source
     assert "line for line in _dirty_lines if not _is_worker_checkpoint_status(line)" in source
     assert '"git_ignored_workflow_generated_files": _workflow_generated_files' in source
+
+
+
+def test_exp1_five_uses_none_safe_canonical_metric_guard():
+    source = (
+        ROOT / "hypatiax/experiments/benchmarks/exp1_five_system.py"
+    ).read_text(encoding="utf-8")
+    assert "def _is_finite_metric(value) -> bool:" in source
+    assert "value is not None and bool(np.isfinite(float(value)))" in source
+    assert "except (TypeError, ValueError, OverflowError):" in source
+    assert "outer-test metrics unavailable or non-finite under canonical scoring" in source
