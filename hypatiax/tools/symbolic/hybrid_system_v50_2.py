@@ -1833,6 +1833,9 @@ class HybridDiscoverySystem:
                     f"[PARTIAL] Returning best result with R2={best_r2:.4f}. "
                     "If R2 is very low, check that the right unary operators are enabled."
                 )
+            _physics_fallback_telemetry["selected"] = bool(
+                best_result.get("discovery_engine") == "physics_aware"
+            )
             best_result["physics_fallback_telemetry"] = dict(_physics_fallback_telemetry)
             best_result["timed_out"] = bool(_discovery_timed_out)
             best_result["selected_route"] = (
