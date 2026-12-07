@@ -116,10 +116,10 @@ Both manifests declare `validated: true`, cover all 74 equations and seeds 42, 9
 
 This is a source-level reconciliation of the committed implementation and report definitions. It is not an independent numerical rerun from the archived per-seed JSON/CSV artifacts. The reported table values above were read from the current manuscript/report; this PR does not claim to have regenerated them. Before publication, a separate reproducibility check should rerun the pinned aggregator against the exact archived artifact payloads, confirm its output byte-for-byte or numerically against the reported values, and archive the command, artifact IDs/digests, aggregator commit, and resulting summary.
 
-## Files intentionally unchanged
+## Files and outputs left unchanged
 
-- `paper/exp1/03_ablation_evidence.tex`
 - `docs/reports/hypatiax_74_equation_evidence_matrix.md`
 - archived per-seed records and aggregate outputs
+- all numeric estimates, confidence intervals, p-values, and completion-rate values
 
-This PR adds only this reconciliation note. Manuscript wording and numeric tables remain unchanged pending review.
+The manuscript protocol labels and provenance description were corrected; no numerical result was recalculated or changed. No benchmark was launched.
