@@ -60,6 +60,38 @@ def validate_core15_reproducibility_manifest(checkpoint: dict, current: dict) ->
     return []
 
 
+
+def core15_llm_execution_controls(
+    environment: dict,
+    *,
+    engine_max_retries: int,
+    llm_candidates_default: int = 3,
+) -> dict:
+    """Return the effective LLM retry/candidate/cache controls for the run manifest.
+
+    Cache roots are recorded as configuration, not treated as immutable cache
+    contents. A fresh live run must still disable replay/cache inputs explicitly.
+    """
+    if not isinstance(environment, dict):
+        raise TypeError("Core-15 LLM execution environment must be an object")
+    if type(engine_max_retries) is not int or engine_max_retries < 1:
+        raise ValueError("engine_max_retries must be a positive integer")
+    if type(llm_candidates_default) is not int or llm_candidates_default < 1:
+        raise ValueError("llm_candidates_default must be a positive integer")
+    replay_dir = environment.get("HYPATIAX_LLM_REPLAY_DIR") or None
+    response_cache_dir = environment.get("HYPATIAX_LLM_CACHE_DIR") or None
+    freeze_cache_file = environment.get("HYPATIAX_LLM_FREEZE_CACHE") or None
+    return {
+        "engine_search_max_retries": engine_max_retries,
+        "llm_candidates_per_call_default": llm_candidates_default,
+        "provider_sdk_max_retries": 0,
+        "provider_sdk_retries_disabled": True,
+        "replay": {"enabled": replay_dir is not None, "directory": replay_dir},
+        "response_cache": {"configured": response_cache_dir is not None, "directory": response_cache_dir},
+        "freeze_cache": {"configured": freeze_cache_file is not None, "path": freeze_cache_file},
+        "no_llm_cache_flag": environment.get("NO_LLM_CACHE"),
+    }
+
 def expected_equation_ids(task_ids: Iterable[str]) -> tuple[int, ...]:
     """Resolve workflow task slugs to stable global Core-15 equation IDs."""
     ids = []
