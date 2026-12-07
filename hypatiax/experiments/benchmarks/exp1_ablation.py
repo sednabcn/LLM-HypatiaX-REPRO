@@ -1526,14 +1526,17 @@ def _checkpoint_reproducibility_manifest() -> dict:
     _model_build_id = os.environ.get("LLM_PROVIDER_MODEL_BUILD_ID") or None
     _config = {"seed": SEED, "populations": POPULATIONS, "niterations": NITERATIONS,
         "pysr_timeout_s": PYSR_TIMEOUT_SECS, "method_timeout_s": TIMEOUT_SECS,
+        "hypatia_max_retries": _HYPATIA_MAX_RETRIES, "post_process_budget_s": _POST_PROC_BUDGET,
+        "hypatia_wall_clock_s": HYPATIA_WALL_CLOCK, "pysr_wall_clock_s": PYSR_ONLY_WALL_CLOCK,
         "llm_enabled": bool(os.environ.get("ANTHROPIC_API_KEY", "").startswith("sk-")),
         "model_identifier": MODEL_STRING, "provider_model_build_id": _model_build_id,
-        "temperature": LLM_TEMPERATURE, "conditions": list(CONDITIONS), "search_profile": SEARCH_PROFILE,
+        "temperature": LLM_TEMPERATURE, "max_tokens": 2000,
+        "conditions": list(CONDITIONS), "search_profile": SEARCH_PROFILE,
         "search_overrides": {name: search_overrides_for(name) for name in _PHYSICS_BOOST_EQS},
         "physics_fallback_enabled": False, "data": {"n": 200, "noise": 0.05, "holdout_fraction": 0.2, "ood_n": 100},
         "flags": {key: os.environ.get(key) for key in ("HYPATIAX_DISABLE_HARDCODED", "HYPATIAX_DISABLE_PROMPT_HINTS",
             "HYPATIAX_R2_SIGN_FLIP", "HYPATIAX_ALLOW_LEGACY", "HYPATIAX_HOLDOUT", "HYPATIAX_STRICT",
-            "PYTHONHASHSEED", "N_CORE15_TASKS", "ONE_EQUATION")}}
+            "PYTHONHASHSEED", "PYTHON_JULIACALL_HANDLE_SIGNALS", "N_CORE15_TASKS", "ONE_EQUATION")}}
     return build_core15_reproducibility_manifest({
         "model_identifier": MODEL_STRING,
         "model_identifier_kind": "provider_build_pinned" if _model_build_id else "provider_alias_or_versioned_id",
@@ -1687,7 +1690,7 @@ def run_experiment():
     print(f"Engine      : hybrid_system_v50_2 (v5.1)")
     print(f"Equations   : {len(_CORE_15_RUN)} assigned (Core-15 size {_n_run})  |  Conditions: {CONDITIONS}")
     print(f"populations : {POPULATIONS}  |  iterations: {NITERATIONS}  |  timeout: {TIMEOUT_SECS}s")
-    print(f"Resuming    : {len(all_results)} checkpointed entries")
+    print(f"Resuming    : {sum(1 for k in all_results if not str(k).startswith("__"))} checkpointed equations")
     print("=" * 65)
 
     for eq in _CORE_15_RUN:
@@ -2790,7 +2793,7 @@ if __name__ == "__main__":
         for _eq in CORE_15:
             _e = all_results.get(str(EQ_ID[_eq["name"]]), {}) or {}
             _lack = [c for c in CONDITIONS
-                     if _e.get("_protocol_signature") != _checkpoint_protocol_signature()
+                     if _e.get("_protocol_signature") != _current_manifest["fingerprint_sha256"]
                      or not isinstance(_e.get(c), dict)
                      or _e[c].get("completed") is not True]
             _fingerprint = _e.get("dataset_fingerprint")
