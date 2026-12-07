@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   build-main-manuscript:
-    name: Compile submission manuscript and populated paper skeleton
+    name: Compile main manuscript skeleton and supplements
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -38,26 +38,14 @@ jobs:
             texlive-bibtex-extra \
             texlive-fonts-recommended \
             poppler-utils
-      - name: Compile the submission manuscript and bibliography
+      - name: Compile the main manuscript skeleton and bibliography
         working-directory: paper
         env:
           TEXINPUTS: ".:..:"
           BIBINPUTS: ".:..:"
         run: |
-          test -s tex/jmlr_paper_main_submission.tex
+          test -s jmlr_paper_main_skeleton.tex
           mkdir -p ../build/paper
-          latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
-            -outdir=../build/paper tex/jmlr_paper_main_submission.tex
-          test -s ../build/paper/jmlr_paper_main_submission.pdf
-          pdfinfo ../build/paper/jmlr_paper_main_submission.pdf | tee ../build/paper/submission-pdfinfo.txt
-          pdftotext ../build/paper/jmlr_paper_main_submission.pdf ../build/paper/submission-manuscript.txt
-          test -s ../build/paper/submission-manuscript.txt
-      - name: Compile the populated paper skeleton and bibliography
-        working-directory: paper
-        env:
-          TEXINPUTS: ".:..:"
-          BIBINPUTS: ".:..:"
-        run: |
           latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
             -outdir=../build/paper jmlr_paper_main_skeleton.tex
           test -s ../build/paper/jmlr_paper_main_skeleton.pdf
@@ -94,10 +82,6 @@ jobs:
         with:
           name: jmlr-main-manuscript-pdf
           path: |
-            build/paper/jmlr_paper_main_submission.pdf
-            build/paper/submission-pdfinfo.txt
-            build/paper/submission-manuscript.txt
-            build/paper/jmlr_paper_main_submission.log
             build/paper/jmlr_paper_main_skeleton.pdf
             build/paper/skeleton-pdfinfo.txt
             build/paper/skeleton-manuscript.txt
