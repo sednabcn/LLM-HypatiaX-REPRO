@@ -222,13 +222,14 @@ def build_integrated_protocol_events(result: dict) -> dict:
     proposal_generated = explicit_bool("llm_proposal_generated")
     replayed = explicit_bool("llm_response_replayed")
     selection_status = report.get("status") if report else None
-    route = (
-        result.get("discovery_engine")
-        or result.get("strategy")
-        or result.get("generation_path")
-    )
-    if route is None and selected_source is not None:
-        route = selected_source
+    # A strategy/generation path describes an attempted execution path, not
+    # necessarily the route that produced a selected predictor. In particular,
+    # failure adapters commonly report strategy="error" and generation_path
+    # without selecting any candidate. Only explicit selected-route evidence,
+    # or the selected candidate's own source, may populate this field.
+    route = result.get("selected_route")
+    if route is None and selected is not None:
+        route = result.get("discovery_engine") or selected_source
 
     physics_records = [
         item for item in candidates
