@@ -2,7 +2,7 @@
 
 **Protocol:** `integrated_hypatiax_core15_v0.1`  
 **Audit date:** 2026-12-07  
-**Status:** runtime fallback instrumentation added; remaining preflight gates still block benchmark dispatch
+**Status:** follow-up audit after PRs #573–#574; benchmark dispatch remains blocked
 
 ## Scope
 
@@ -35,19 +35,13 @@ The event envelope now includes explicit, nullable failure evidence for:
 
 Offline failure-injection tests exercise timeout, invalid predictor output, and fallback failure, asserting that each explicit signal survives serialization and unknown sibling signals remain null. These are serializer contract tests with synthetic inputs; they do not claim that the underlying engine has yet been instrumented to emit all three signals on every live failure path.
 
-## Runtime instrumentation added in this follow-up
-
-- `HybridDiscoverySystem._discover_with_retry()` now emits a typed PhysicsAware fallback record for disabled, not-triggered, attempted, fit-failed, candidate-rejected, successful, and selected states. Exception details are retained, including failures after a fit but before candidate promotion.
-- A timed-out symbolic retry is retained as an explicit `timed_out` result signal even when an earlier candidate is returned.
-- The Core-15 adapter validates the outer-test predictor output for row alignment and finiteness, records `predictor_valid`, and projects timeout, predictor, and fallback failure evidence into `protocol_events.fallbacks.failure_evidence`.
-- The selected route and candidate ID are retained, with a SHA-256 identity for the exact selected expression. The identity is an expression fingerprint, not proof of semantic equivalence.
-- Offline regression tests cover the disabled branch and an injected PhysicsAware exception. These tests are synthetic contract tests, not benchmark evidence.
-
 ## Remaining execution blockers
 
-1. Verify candidate-selection fallback outcomes and route identity against the final selected predictor across all live and failure branches.
-2. Complete the protocol's cache, provider retry, prompt/configuration freeze, and dry-run gates.
-3. Run targeted tests and the pinned Python 3.12 suite; obtain review and explicit authorization before any live LLM/Core-15 dispatch.
+1. Instrument the engine's PhysicsAware branch to emit explicit attempted/succeeded/failed telemetry for actual execution, including exception paths. The current adapter disables this branch, so the primary experiment does not exercise it.
+2. Wire typed timeout and predictor-validity evidence from the actual runner/engine failure paths into the per-case result before claiming end-to-end failure-injection coverage.
+3. Verify candidate-selection fallback outcomes and route identity against the final selected predictor, not merely candidate provenance.
+4. Complete the protocol's cache, provider retry, prompt/configuration freeze, and dry-run gates.
+5. Run targeted tests and the pinned Python 3.12 suite; obtain review and explicit authorization before any live LLM/Core-15 dispatch.
 
 ## Execution boundary
 
