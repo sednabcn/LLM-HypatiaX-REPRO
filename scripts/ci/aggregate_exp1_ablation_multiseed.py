@@ -106,6 +106,18 @@ def build_summary(results_by_seed, provenance_by_seed):
                     "domain": domain, "arm": arm, "completed": row.get("completed") is True,
                     "success": valid, "fit_status": row.get("fit_status"),
                     "evaluation_status": row.get("evaluation_status"),
+                    "llm_enabled": row.get("llm_enabled"),
+                    "llm_attempted": row.get("llm_attempted"),
+                    "llm_called": row.get("llm_called"),
+                    "llm_proposal_generated": row.get("llm_proposal_generated"),
+                    "llm_response_replayed": row.get("llm_response_replayed"),
+                    "llm_provider_request_count": row.get("llm_provider_request_count"),
+                    "llm_input_tokens": row.get("llm_input_tokens"),
+                    "llm_output_tokens": row.get("llm_output_tokens"),
+                    "llm_cache_read_input_tokens": row.get("llm_cache_read_input_tokens"),
+                    "llm_cache_creation_input_tokens": row.get("llm_cache_creation_input_tokens"),
+                    "llm_cost_usd": row.get("llm_cost_usd"),
+                    "llm_attempt_info_json": json.dumps(row.get("llm_attempt_info") or [], sort_keys=True),
                     **values,
                 })
             for name, first, second in contrasts:
@@ -206,7 +218,11 @@ def write_outputs(summary, records, output_dir: Path):
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
         fields = ["seed", "equation_id", "equation", "domain", "arm", "completed",
                   "success", "fit_status", "evaluation_status", "test_r2",
-                  "extrap_r2_far", "total_time_s"]
+                  "extrap_r2_far", "total_time_s", "llm_enabled", "llm_attempted",
+                  "llm_called", "llm_proposal_generated", "llm_response_replayed",
+                  "llm_provider_request_count", "llm_input_tokens", "llm_output_tokens",
+                  "llm_cache_read_input_tokens", "llm_cache_creation_input_tokens",
+                  "llm_cost_usd", "llm_attempt_info_json"]
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         writer.writerows(records)
