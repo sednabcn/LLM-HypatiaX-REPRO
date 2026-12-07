@@ -160,7 +160,6 @@ def test_julia_depot_cache_does_not_restore_unversioned_fallback():
 def test_core15_dataset_bundle_is_deterministic_and_fingerprinted():
     import hashlib
 
-    helper = _load_source_function("build_core15_dataset_override")
     namespace = {
         "np": np,
         "hashlib": hashlib,
