@@ -49,9 +49,13 @@ The routing projection now carries the selected expression's SHA-256 fingerprint
 
 The fingerprint is an expression identity, not a proof that two expressions are semantically equivalent or that a model build is immutable. The benchmark adapter continues to preserve the raw discovery report and result-row identity independently of this event projection.
 
+## Selected-route failure semantics
+
+The protocol serializer no longer promotes the engine's broad `strategy` or `generation_path` labels into `routing.selected_route`. Those fields describe an attempted execution path and can remain populated on an unsuccessful discovery even when no candidate was selected. The selected route now comes only from explicit `selected_route` telemetry or, when a report identifies the selected candidate, that candidate's route/source. Offline regression coverage checks both the failure-without-selection case and explicit selected-route preservation.
+
 ## Remaining execution blockers
 
-1. Exercise candidate-selection fallback outcomes and route identity across all live and failure branches with offline failure-injection tests.
+1. Exercise candidate-selection fallback outcomes across live engine success, provider-unavailable, rejected-candidate, timeout, and exception branches with offline failure-injection tests at the engine/adapter boundary.
 2. Complete the protocol's cache, provider retry, prompt/configuration freeze, and dry-run gates.
 3. Run targeted tests and the pinned Python 3.12 suite; obtain review and explicit authorization before any live LLM/Core-15 dispatch.
 

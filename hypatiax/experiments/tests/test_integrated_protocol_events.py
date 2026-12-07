@@ -456,3 +456,24 @@ def test_core15_reproducibility_manifest_requires_all_fingerprint_inputs():
         assert "prompt_template_sha256" in str(exc)
         assert "dependency_manifest_sha256" in str(exc)
     else: raise AssertionError("incomplete reproducibility manifest must fail closed")
+
+
+def test_protocol_events_do_not_promote_attempted_strategy_to_selected_route():
+    failed = build_integrated_protocol_events({
+        "strategy": "error",
+        "generation_path": "symbolic+llm",
+        "routing_reason": "discovery_failed",
+        "success": False,
+    })
+    assert failed["routing"]["selected_route"] is None
+    assert failed["routing"]["selected_candidate_id"] is None
+    assert failed["routing"]["selected_candidate_source"] is None
+    assert validate_integrated_protocol_events(failed) == []
+
+    explicitly_selected = build_integrated_protocol_events({
+        "selected_route": "symbolic",
+        "strategy": "error",
+        "generation_path": "symbolic+llm",
+    })
+    assert explicitly_selected["routing"]["selected_route"] == "symbolic"
+    assert validate_integrated_protocol_events(explicitly_selected) == []
