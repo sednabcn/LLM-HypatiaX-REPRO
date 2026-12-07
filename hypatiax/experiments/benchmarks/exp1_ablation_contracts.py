@@ -200,6 +200,12 @@ def build_integrated_protocol_events(result: dict) -> dict:
         None,
     )
     selected_source = selected.get("source") if selected else None
+    selected_predictor_identity = result.get("selected_predictor_identity")
+    if selected_predictor_identity is None and selected is not None:
+        selected_predictor_identity = selected.get("predictor_identity")
+    selected_candidate_predictor_identity = (
+        selected.get("predictor_identity") if selected is not None else None
+    )
     llm_candidates = [
         item for item in candidates
         if str(item.get("source", "")).lower() == "llm_proposal"
@@ -292,6 +298,8 @@ def build_integrated_protocol_events(result: dict) -> dict:
             "routing_reason": result.get("routing_reason"),
             "selected_candidate_id": selected_id,
             "selected_candidate_source": selected_source,
+            "selected_predictor_identity": selected_predictor_identity,
+            "selected_candidate_predictor_identity": selected_candidate_predictor_identity,
             "selection_status": selection_status,
             "selection_unknown_reason": (
                 None if report is not None
@@ -398,6 +406,24 @@ def validate_integrated_protocol_events(events: dict) -> list[str]:
                     "selection_status"):
             if key not in routing:
                 errors.append(f"protocol_events.routing missing {key}")
+        predictor_identity = routing.get("selected_predictor_identity")
+        candidate_identity = routing.get("selected_candidate_predictor_identity")
+        for label, value in (
+            ("selected predictor", predictor_identity),
+            ("selected candidate predictor", candidate_identity),
+        ):
+            if value is not None and (
+                not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value)
+            ):
+                errors.append(f"{label} identity must be a lowercase SHA-256")
+        if (
+            predictor_identity is not None
+            and candidate_identity is not None
+            and predictor_identity != candidate_identity
+        ):
+            errors.append(
+                "selected predictor identity does not match the selected candidate identity"
+            )
     fallbacks = events.get("fallbacks")
     if isinstance(fallbacks, dict):
         for key in ("candidate_selection", "physics_aware"):
