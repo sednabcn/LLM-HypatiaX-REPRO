@@ -52,6 +52,18 @@ The median below uses every finite per-equation value. The clipped mean excludes
 
 Lower is better. This supports a strong descriptive result for Hybrid v50_2 at the median, particularly against the Neural Network. It is not a universal win: the clipped means remain high and heavy-tailed, and the finite-case counts differ by method.
 
+The seed-wise median normalized far errors (same definition, finite values within each seed) were:
+
+| Seed | Hybrid v50_2 | System 2 Symbolic |
+|---|---:|---:|
+| 42 | 180.6% | 503.9% |
+| 99 | 2.1% | 260.0% |
+| 123 | 14.2% | 528.1% |
+| 777 | 107.4% | 158.4% |
+| 2024 | 25.2% | 124.7% |
+
+Hybrid has the lower seed-level median in all five seeds. This is useful consistency evidence, but it does not remove the paired equation-level uncertainty below.
+
 For a paired comparison with System 2, 55 seed-equation cases had finite far-error values and successful test evaluations for both methods. Hybrid had lower far error in 31 cases, System 2 in 18, and 6 were ties. After aggregating the repeated seeds within each equation, Hybrid's median far error was lower on 8 of 13 comparable equations, higher on 3, and tied on 2. An equation-cluster bootstrap interval for the paired median difference included zero. Therefore, the current evidence does **not** establish a statistically robust Hybrid-over-System-2 advantage.
 
 ## Failure analysis
