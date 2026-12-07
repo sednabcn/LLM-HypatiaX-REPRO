@@ -67,3 +67,19 @@ The Core-15 LLM path now records a per-proposal provider ledger:
 The Anthropic client is constructed with max_retries=0. The shared call wrapper preserves the attempted-request record when the provider raises. A replay-cache hit is recorded with zero provider requests and cannot satisfy the live-call signal. Protocol-event validation fails closed when a row claims a live response but lacks a single provider request, prompt hash, retry-disabled evidence, or proof that the fixed temperature was sent.
 
 Offline serializer tests cover replay/live separation, missing request evidence, and retry/temperature contract violations. They do not invoke a provider. Prompt hashes identify the exact prompt but do not freeze or certify the complete prompt template/configuration; model/dependency/configuration freeze and full dry-run gates remain outstanding.
+
+## Core-15 reproducibility manifest and resume gate
+
+The Core-15 checkpoint now carries a canonical `core15_reproducibility_v1` manifest and its SHA-256 digest. The manifest fingerprints:
+- the requested provider model identifier and an optional explicit immutable provider build identifier;
+- the source of `IntegratedLLMEngine._build_prompt` (distinct from the per-request hash of the exact rendered prompt);
+- the pinned `requirements.txt` digest and installed versions of principal runtime, symbolic-search, scientific-computing, and provider SDK packages;
+- Python implementation/version, platform family, and installed Julia bridge/runtime package versions;
+- benchmark, hybrid engine, symbolic engine, contracts, and provider-call wrapper source hashes;
+- seed, search budgets, timeout values, active arms, search profile/overrides, data-generation protocol, provider temperature, and relevant execution flags.
+
+Resume and aggregate-only paths now fail closed when an existing checkpoint has no manifest or when its manifest differs from the current environment. The manifest is preserved in shard-local checkpoint filtering, compared during checkpoint merge, and retained by partial-overlay workflows. Legacy checkpoints are not retroactively certified; use a fresh checkpoint path for a new protocol.
+
+**Provider identity limitation:** unless `LLM_PROVIDER_MODEL_BUILD_ID` is explicitly supplied, the manifest pins the requested model identifier only. A provider alias may resolve to a mutable backend build, so this is not a claim of immutable provider-side model weights. Per-request rendered-prompt hashes remain separately recorded by the provider ledger.
+
+Offline tests cover deterministic manifest hashing, missing-manifest rejection, environment/configuration drift, and incomplete fingerprint inputs. This is source and synthetic-test work only: no benchmark, provider call, or live dry-run was launched.

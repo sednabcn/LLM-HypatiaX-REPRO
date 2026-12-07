@@ -5,6 +5,8 @@ The aggregate gate remains responsible for validating the complete 0..14 registr
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from typing import Iterable
 
@@ -29,6 +31,33 @@ CORE15_SHARD_EQUATION_IDS.update({
     "trading": (),
     "derivatives": (),
 })
+
+
+CORE15_REPRODUCIBILITY_MANIFEST_VERSION = "core15_reproducibility_v1"
+
+
+def build_core15_reproducibility_manifest(payload: dict) -> dict:
+    """Build a canonical, content-addressed Core-15 execution manifest."""
+    if not isinstance(payload, dict): raise TypeError("Core-15 reproducibility payload must be an object")
+    required = ("model_identifier", "prompt_template_sha256", "dependency_manifest_sha256", "runtime", "installed_packages", "experiment_config", "sources_sha256")
+    missing = [key for key in required if key not in payload or payload[key] in (None, "", {})]
+    if missing: raise ValueError("Core-15 reproducibility manifest is incomplete: " + ", ".join(missing))
+    for key in ("prompt_template_sha256", "dependency_manifest_sha256"):
+        if not isinstance(payload[key], str) or not re.fullmatch(r"[0-9a-f]{64}", payload[key]): raise ValueError(f"{key} must be a lowercase SHA-256")
+    manifest = {"schema_version": CORE15_REPRODUCIBILITY_MANIFEST_VERSION, **payload}
+    canonical = json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str).encode("utf-8")
+    manifest["fingerprint_sha256"] = hashlib.sha256(canonical).hexdigest()
+    return manifest
+
+
+def validate_core15_reproducibility_manifest(checkpoint: dict, current: dict) -> list[str]:
+    """Fail closed if a checkpoint lacks or differs from the current run manifest."""
+    if not isinstance(checkpoint, dict): return ["checkpoint root must be an object"]
+    saved = checkpoint.get("__reproducibility_manifest__")
+    if not isinstance(saved, dict): return ["checkpoint is missing __reproducibility_manifest__; legacy resume is uncertified"]
+    if not isinstance(current, dict) or not isinstance(current.get("fingerprint_sha256"), str): return ["current Core-15 reproducibility manifest is invalid"]
+    if saved != current: return ["checkpoint reproducibility manifest differs from the current execution environment"]
+    return []
 
 
 def expected_equation_ids(task_ids: Iterable[str]) -> tuple[int, ...]:
