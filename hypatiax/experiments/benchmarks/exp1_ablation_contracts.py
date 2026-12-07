@@ -199,7 +199,7 @@ def build_integrated_protocol_events(result: dict) -> dict:
         item for item in candidates
         if str(item.get("source", "")).lower() in {"domain_template", "physics_aware"}
     ]
-    physics_attempted = True if physics_records else None
+    physics_attempted = bool(physics_records) if report is not None else None
     physics_selected = (
         selected_source in {"domain_template", "physics_aware"}
         if selected is not None else None
