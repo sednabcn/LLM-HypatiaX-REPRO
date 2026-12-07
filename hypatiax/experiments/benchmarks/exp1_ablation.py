@@ -1548,7 +1548,7 @@ def _checkpoint_reproducibility_manifest() -> dict:
         "dependency_manifest_path": "requirements.txt", "dependency_manifest_sha256": _dependency_hash,
         "runtime": {"python_version": _platform.python_version(), "python_implementation": _platform.python_implementation(),
                     "platform_system": _platform.system(), "platform_machine": _platform.machine()},
-        "installed_packages": _installed, "experiment_config": _config, "source_sha256": _source_hashes})
+        "installed_packages": _installed, "experiment_config": _config, "sources_sha256": _source_hashes})
 
 
 def _checkpoint_protocol_signature() -> str:
