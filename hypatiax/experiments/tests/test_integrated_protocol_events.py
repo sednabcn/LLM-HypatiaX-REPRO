@@ -90,3 +90,94 @@ def test_llm_unavailable_fallback_is_only_claimed_from_explicit_report_status():
     assert used["fallbacks"]["candidate_selection"]["llm_unavailable_fallback_used"] is True
     assert not_used["fallbacks"]["candidate_selection"]["llm_unavailable_fallback_used"] is False
     assert unknown["fallbacks"]["candidate_selection"]["llm_unavailable_fallback_used"] is None
+
+
+def test_protocol_events_preserve_failed_llm_proposal_attempt():
+    events = build_integrated_protocol_events({
+        "llm_attempted": True,
+        "llm_called": False,
+        "llm_proposal_generated": False,
+        "discovery_report": {
+            "status": "llm_unavailable_fallback_used",
+            "selected_candidate_id": "template-1",
+            "candidates": [
+                {"candidate_id": "template-1", "source": "domain_template",
+                 "eligible": True, "rejection_reasons": []},
+            ],
+        },
+    })
+    assert events["proposal"]["requested"] is True
+    assert events["proposal"]["returned"] is False
+    assert events["proposal"]["generated"] is False
+    assert events["routing"]["selected_candidate_id"] == "template-1"
+    assert events["fallbacks"]["candidate_selection"]["llm_unavailable_fallback_used"] is True
+    assert events["fallbacks"]["physics_aware"]["attempted"] is True
+    assert events["fallbacks"]["physics_aware"]["selected"] is True
+    assert validate_integrated_protocol_events(events) == []
+
+
+def test_protocol_events_preserve_candidate_rejection_without_selection():
+    events = build_integrated_protocol_events({
+        "llm_attempted": True,
+        "llm_called": True,
+        "llm_proposal_generated": True,
+        "discovery_report": {
+            "status": "rejected",
+            "selected_candidate_id": None,
+            "candidates": [
+                {"candidate_id": "llm-bad", "source": "llm_proposal",
+                 "eligible": False, "rejection_reasons": ["non_finite_output"]},
+            ],
+        },
+    })
+    assert events["proposal"]["accepted_for_consideration_count"] == 0
+    assert events["proposal"]["rejected_count"] == 1
+    assert events["proposal"]["rejection_reasons"] == [
+        {"candidate_id": "llm-bad", "reasons": ["non_finite_output"]}
+    ]
+    assert events["routing"]["selected_candidate_id"] is None
+    assert events["routing"]["selected_candidate_source"] is None
+    assert validate_integrated_protocol_events(events) == []
+
+
+def test_protocol_events_do_not_invent_route_after_selection_failure():
+    events = build_integrated_protocol_events({
+        "llm_attempted": True,
+        "llm_called": True,
+        "llm_proposal_generated": True,
+        "routing_reason": "all_candidates_rejected",
+        "discovery_report": {
+            "status": "rejected",
+            "candidates": [
+                {"candidate_id": "llm-bad", "source": "llm_proposal",
+                 "eligible": False, "rejection_reasons": ["constraint_violation"]},
+            ],
+        },
+    })
+    assert events["routing"]["routing_reason"] == "all_candidates_rejected"
+    assert events["routing"]["selected_candidate_id"] is None
+    assert events["routing"]["selected_candidate_source"] is None
+    assert events["fallbacks"]["physics_aware"]["attempted"] is None
+    assert events["fallbacks"]["physics_aware"]["selected"] is None
+    assert validate_integrated_protocol_events(events) == []
+
+
+def test_protocol_events_distinguish_fallback_attempt_from_fallback_selection():
+    attempted_not_selected = build_integrated_protocol_events({
+        "discovery_engine": "llm_proposal",
+        "discovery_report": {
+            "status": "accepted",
+            "selected_candidate_id": "llm-1",
+            "candidates": [
+                {"candidate_id": "template-1", "source": "domain_template",
+                 "eligible": True, "rejection_reasons": []},
+                {"candidate_id": "llm-1", "source": "llm_proposal",
+                 "eligible": True, "rejection_reasons": []},
+            ],
+        },
+    })
+    assert attempted_not_selected["fallbacks"]["physics_aware"]["attempted"] is True
+    assert attempted_not_selected["fallbacks"]["physics_aware"]["selected"] is False
+    assert attempted_not_selected["routing"]["selected_candidate_source"] == "llm_proposal"
+    assert validate_integrated_protocol_events(attempted_not_selected) == []
+
