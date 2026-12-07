@@ -2,41 +2,47 @@
 
 **Protocol:** `integrated_hypatiax_core15_v0.1`  
 **Audit date:** 2026-12-07  
-**Audited base:** `master` after PR #570 and PR #571  
-**Status:** implementation preflight incomplete; benchmark dispatch remains blocked
+**Status:** follow-up audit after PRs #573–#574; benchmark dispatch remains blocked
 
 ## Scope
 
-This is a source-level audit of the merged integrated HypatiaX path. It does not execute tests, call the provider, dispatch benchmark jobs, or modify historical results.
+This follow-up corrects the earlier preflight status using the merged protocol-event serializer, checkpoint gate, and regression tests. It is a source-level and offline-test change only: no provider calls, benchmark dispatch, or historical-result edits.
 
-## Verified in source
+## Previously closed by merged work
 
-- `HybridDiscoverySystem.discover()` returns the training-only `discovery_report` on both normal and top-level error paths.
-- The report includes candidate records, candidate source counts, candidate-envelope ingestion audit, Pareto candidate IDs, selected candidate ID, and selection status/provenance.
-- Candidate records retain source, candidate ID, eligibility, rejection reasons, and validation evidence.
-- The engine returns `llm_attempted`, `llm_called`, `llm_proposal_generated`, `llm_response_replayed`, requested/sent temperature, and per-attempt telemetry.
-- PR #571 adds provider request count and token usage fields, and the benchmark adapter aggregates these into per-case records.
-- The benchmark adapter currently persists `routing_reason`, LLM attempt fields, token aggregates, candidate validation for the compatibility result, and the final expression.
+- The benchmark adapter persists the discovery report and a versioned `protocol_events` projection for both matched arms.
+- Proposal attempt/call/generated/replay telemetry, selected candidate identity/source, candidate acceptance/rejection evidence, and candidate-selection fallback status are retained.
+- The checkpoint gate validates the event envelope while preserving explicit unknown values.
+- PR #574 added offline regression coverage for unavailable proposal evidence, candidate rejection, missing selection, and fallback-selection distinctions.
 
-## Gaps against protocol §3 and §6
+## Defect corrected in this follow-up
 
-1. **Discovery report is not persisted in the per-case ablation row.** The engine returns it, but the `hypatia` row builder does not include the complete report. This drops selected candidate ID, Pareto/source coverage, candidate-level validation outcomes, and rejection reasons from the case artifact.
-2. **Proposal lifecycle is only partially observable in the case row.** Attempted/called/generated/replayed are present, but separate requested, returned, parsed, accepted-for-consideration, and rejected event counts/reasons are not normalized into a stable case-level event object.
-3. **Routing is incomplete in the case row.** `routing_reason` is retained, but selected route, selected candidate ID, and route-specific evidence are not surfaced as explicit fields.
-4. **Fallback semantics are not normalized.** The engine has candidate-selection fallback and an optional PhysicsAware fallback path; the Core-15 adapter disables PhysicsAware fallback. The case row does not persist a typed fallback event/outcome contract that distinguishes these paths.
-5. **Failure-path completeness needs dedicated tests.** Existing provenance tests cover missing credentials, provider failure, empty/invalid candidates, cache replay, non-finite inputs, and adapter provenance. The protocol's broader routing/fallback cases (candidate rejection, timeout, invalid predictor output, fallback failure) still need explicit case-level assertions.
-6. **Unknown must remain unknown.** The implementation should not infer proposal parse/acceptance or fallback success from a generated flag, a successful overall fit, or the selected expression. Unobservable events must be serialized as null with a reason, not false/zero.
+The serializer previously inferred `physics_aware.attempted=true` whenever a `domain_template` or `physics_aware` candidate appeared in the discovery report. That inference was not justified: a candidate record establishes that a candidate entered the audit pool, not that the optional PhysicsAware fallback execution branch was entered. It also incorrectly labeled an LLM-unavailable candidate-selection fallback as a PhysicsAware fallback attempt.
 
-## Required implementation before preregistration
+The serializer now:
+- sets PhysicsAware `attempted` only from an explicit boolean `physics_fallback_attempted` in engine result telemetry or the discovery report;
+- leaves the attempt unknown when that evidence is absent, even if a physics/template candidate is present;
+- records PhysicsAware `success` and `error` only from explicit result fields;
+- continues to derive `selected` from the selected candidate's recorded source, keeping selection distinct from execution attempt and successful execution.
 
-- Add a pure serializer that converts the engine result and discovery report into a versioned `protocol_events` object.
-- Persist the complete discovery report (or a stable, lossless audit projection) in each `hypatia` and `hypatia_nollm` case row.
-- Derive selected candidate ID/source from the report's selected candidate record; preserve explicit unknowns.
-- Record candidate-selection fallback separately from PhysicsAware fallback, including trigger, type, success/failure, and source.
-- Add unit tests for serializer behavior and the protocol's failure-injection matrix.
-- Extend the artifact contract to reject missing required event fields while allowing explicitly unknown values where instrumentation cannot establish an event.
-- Run targeted tests and the full pinned Python 3.12 suite before merging.
+## Failure-evidence contract and tests
+
+The event envelope now includes explicit, nullable failure evidence for:
+- `timed_out`;
+- `predictor_valid`;
+- `fallback_failed`;
+- a source-provided failure/error reason.
+
+Offline failure-injection tests exercise timeout, invalid predictor output, and fallback failure, asserting that each explicit signal survives serialization and unknown sibling signals remain null. These are serializer contract tests with synthetic inputs; they do not claim that the underlying engine has yet been instrumented to emit all three signals on every live failure path.
+
+## Remaining execution blockers
+
+1. Instrument the engine's PhysicsAware branch to emit explicit attempted/succeeded/failed telemetry for actual execution, including exception paths. The current adapter disables this branch, so the primary experiment does not exercise it.
+2. Wire typed timeout and predictor-validity evidence from the actual runner/engine failure paths into the per-case result before claiming end-to-end failure-injection coverage.
+3. Verify candidate-selection fallback outcomes and route identity against the final selected predictor, not merely candidate provenance.
+4. Complete the protocol's cache, provider retry, prompt/configuration freeze, and dry-run gates.
+5. Run targeted tests and the pinned Python 3.12 suite; obtain review and explicit authorization before any live LLM/Core-15 dispatch.
 
 ## Execution boundary
 
-No live LLM benchmark or Core-15 run is authorized by this audit. Do not change the historical five-seed result set, and do not relabel the earlier Hybrid v50_2 no-proposal results as integrated HypatiaX evidence.
+No benchmark, provider call, or live Core-15 experiment was run or authorized by this change. Historical results remain unchanged. Passing serializer tests is not evidence that all engine-level failure paths have been exercised.
