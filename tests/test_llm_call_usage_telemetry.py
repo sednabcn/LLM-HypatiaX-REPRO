@@ -48,6 +48,10 @@ def test_create_message_records_single_provider_request_and_usage():
         "temperature_requested": 0.25,
         "temperature_sent": True,
         "provider_request_count": 1,
+        "request_attempted": True,
+        "sdk_max_retries": 0,
+        "sdk_retries_disabled": True,
+        "response_received": True,
         "input_tokens": 321,
         "output_tokens": 45,
         "cache_read_input_tokens": 12,
@@ -63,9 +67,14 @@ def test_create_message_records_one_attempt_when_provider_raises():
     assert len(messages.calls) == 1
     info = last_call_info()
     assert info["provider_request_count"] == 1
+    assert info["request_attempted"] is True
+    assert info["sdk_max_retries"] == 0
+    assert info["sdk_retries_disabled"] is True
+    assert info["response_received"] is False
     assert info["temperature_requested"] == 0.25
     assert info["temperature_sent"] is False
     assert info["input_tokens"] is None
+
 
 def test_anthropic_sdk_retries_are_disabled(monkeypatch):
     from hypatiax.tools.symbolic import symbolic_engine
