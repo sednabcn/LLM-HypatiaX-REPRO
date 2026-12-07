@@ -27,13 +27,20 @@ def create_message(client, **kwargs):
     kwargs = {**kwargs, "temperature": req}
     _state.info = {
         "temperature_requested": req, "temperature_sent": False,
-        "provider_request_count": 1, "input_tokens": None, "output_tokens": None,
+        "provider_request_count": 1, "request_attempted": True,
+        "sdk_max_retries": 0, "sdk_retries_disabled": True,
+        "input_tokens": None, "output_tokens": None,
         "cache_read_input_tokens": None, "cache_creation_input_tokens": None,
     }
-    resp = client.messages.create(**kwargs)
+    try:
+        resp = client.messages.create(**kwargs)
+    except Exception as exc:
+        _state.info = {**_state.info, "response_received": False,
+                       "provider_error": f"{type(exc).__name__}: {exc}"[:500]}
+        raise
     usage = getattr(resp, "usage", None)
     _state.info = {
-        **_state.info, "temperature_sent": True,
+        **_state.info, "temperature_sent": True, "response_received": True,
         "input_tokens": getattr(usage, "input_tokens", None),
         "output_tokens": getattr(usage, "output_tokens", None),
         "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", None),

@@ -8,6 +8,17 @@ from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
 
 def test_protocol_events_preserve_unknown_lifecycle_and_selection():
     events = build_integrated_protocol_events({
+        "llm_model": "claude-test",
+        "llm_prompt_sha256": "a" * 64,
+        "llm_response_source": "live_api_response",
+        "llm_provider_request_count": 1,
+        "llm_sdk_max_retries": 0,
+        "llm_sdk_retries_disabled": True,
+        "llm_temperature_requested": 0.25,
+        "llm_temperature_sent": True,
+        "llm_max_tokens_requested": 2000,
+        "llm_parsed_candidate_count": 2,
+        "llm_returned_candidate_count": 2,
         "llm_attempted": True,
         "llm_called": True,
         "llm_proposal_generated": True,
@@ -28,7 +39,7 @@ def test_protocol_events_preserve_unknown_lifecycle_and_selection():
     })
     assert events["proposal"]["requested"] is True
     assert events["proposal"]["returned"] is True
-    assert events["proposal"]["parsed_count"] is None
+    assert events["proposal"]["parsed_count"] == 2
     assert events["proposal"]["accepted_for_consideration_count"] == 1
     assert events["proposal"]["rejected_count"] == 1
     assert events["routing"]["selected_candidate_id"] == "llm-2"
@@ -121,6 +132,17 @@ def test_protocol_events_preserve_failed_llm_proposal_attempt():
 
 def test_protocol_events_preserve_candidate_rejection_without_selection():
     events = build_integrated_protocol_events({
+        "llm_model": "claude-test",
+        "llm_prompt_sha256": "d" * 64,
+        "llm_response_source": "live_api_response",
+        "llm_provider_request_count": 1,
+        "llm_sdk_max_retries": 0,
+        "llm_sdk_retries_disabled": True,
+        "llm_temperature_requested": 0.25,
+        "llm_temperature_sent": True,
+        "llm_max_tokens_requested": 2000,
+        "llm_parsed_candidate_count": 1,
+        "llm_returned_candidate_count": 1,
         "llm_attempted": True,
         "llm_called": True,
         "llm_proposal_generated": True,
@@ -145,6 +167,17 @@ def test_protocol_events_preserve_candidate_rejection_without_selection():
 
 def test_protocol_events_do_not_invent_route_after_selection_failure():
     events = build_integrated_protocol_events({
+        "llm_model": "claude-test",
+        "llm_prompt_sha256": "a" * 64,
+        "llm_response_source": "live_api_response",
+        "llm_provider_request_count": 1,
+        "llm_sdk_max_retries": 0,
+        "llm_sdk_retries_disabled": True,
+        "llm_temperature_requested": 0.25,
+        "llm_temperature_sent": True,
+        "llm_max_tokens_requested": 2000,
+        "llm_parsed_candidate_count": 2,
+        "llm_returned_candidate_count": 2,
         "llm_attempted": True,
         "llm_called": True,
         "llm_proposal_generated": True,
@@ -261,4 +294,79 @@ def test_protocol_events_preserve_fallback_failure_injection():
     assert physics["error"] == "ValueError: fallback predictor unavailable"
     assert failure["fallback_failed"] is True
     assert failure["reason"] == "fallback predictor unavailable"
+    assert validate_integrated_protocol_events(events) == []
+
+
+
+def test_provider_ledger_distinguishes_replay_from_live_call():
+    replayed = build_integrated_protocol_events({
+        "llm_attempted": True,
+        "llm_called": False,
+        "llm_response_replayed": True,
+        "llm_response_source": "replay_cache",
+        "llm_provider_request_count": 0,
+        "llm_model": "claude-test",
+        "llm_prompt_sha256": "b" * 64,
+        "llm_sdk_max_retries": 0,
+        "llm_sdk_retries_disabled": True,
+        "llm_temperature_requested": 0.25,
+        "llm_temperature_sent": False,
+        "llm_max_tokens_requested": 2000,
+        "llm_parsed_candidate_count": 2,
+        "llm_returned_candidate_count": 2,
+    })
+    provider = replayed["proposal"]["provider"]
+    assert provider["response_source"] == "replay_cache"
+    assert provider["request_count"] == 0
+    assert provider["parsed_candidate_count"] == 2
+    assert validate_integrated_protocol_events(replayed) == []
+
+
+def test_live_provider_ledger_fails_closed_when_request_evidence_is_missing():
+    events = build_integrated_protocol_events({
+        "llm_attempted": True,
+        "llm_called": True,
+        "llm_response_replayed": False,
+    })
+    errors = validate_integrated_protocol_events(events)
+    assert "live LLM response lacks live_api_response provenance" in errors
+    assert "live LLM response must record exactly one provider request" in errors
+    assert "live LLM response has no valid prompt SHA-256" in errors
+
+
+def test_live_provider_ledger_requires_retry_free_frozen_call():
+    events = build_integrated_protocol_events({
+        "llm_attempted": True,
+        "llm_called": True,
+        "llm_response_replayed": False,
+        "llm_model": "claude-test",
+        "llm_prompt_sha256": "c" * 64,
+        "llm_response_source": "live_api_response",
+        "llm_provider_request_count": 1,
+        "llm_sdk_max_retries": 2,
+        "llm_sdk_retries_disabled": False,
+        "llm_temperature_requested": 0.25,
+        "llm_temperature_sent": False,
+        "llm_max_tokens_requested": 2000,
+    })
+    errors = validate_integrated_protocol_events(events)
+    assert "live LLM response does not prove SDK retries are disabled" in errors
+    assert "live LLM response does not prove the frozen temperature was sent" in errors
+
+
+
+def test_provider_error_retains_attempt_and_retry_policy_evidence():
+    events = build_integrated_protocol_events({
+        "llm_attempted": True,
+        "llm_called": False,
+        "llm_response_source": "live_api_error",
+        "llm_provider_request_count": 1,
+        "llm_model": "claude-test",
+        "llm_prompt_sha256": "e" * 64,
+        "llm_sdk_max_retries": 0,
+        "llm_sdk_retries_disabled": True,
+        "llm_temperature_requested": 0.25,
+        "llm_temperature_sent": False,
+        "llm_max_tokens_requested": 2000,
+    })
     assert validate_integrated_protocol_events(events) == []

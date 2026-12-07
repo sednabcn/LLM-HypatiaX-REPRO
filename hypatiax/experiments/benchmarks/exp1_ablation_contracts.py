@@ -224,8 +224,11 @@ def build_integrated_protocol_events(result: dict) -> dict:
             "returned": llm_called,
             "generated": proposal_generated,
             "replayed": replayed,
-            "parsed_count": None,
-            "parsed_unknown_reason": "parser lifecycle is not separately instrumented",
+            "parsed_count": result.get("llm_parsed_candidate_count"),
+            "parsed_unknown_reason": (
+                None if isinstance(result.get("llm_parsed_candidate_count"), int)
+                else "engine did not expose a parsed candidate count"
+            ),
             "accepted_for_consideration_count": len(accepted) if report is not None else None,
             "rejected_count": len(rejected) if report is not None else None,
             "rejection_reasons": [
@@ -237,6 +240,23 @@ def build_integrated_protocol_events(result: dict) -> dict:
                 None if report is not None
                 else "discovery report unavailable; candidate lifecycle cannot be counted"
             ),
+            "provider": {
+                "model": result.get("llm_model"),
+                "prompt_sha256": result.get("llm_prompt_sha256"),
+                "response_source": result.get("llm_response_source"),
+                "request_count": result.get("llm_provider_request_count"),
+                "sdk_max_retries": result.get("llm_sdk_max_retries"),
+                "sdk_retries_disabled": result.get("llm_sdk_retries_disabled"),
+                "temperature_requested": result.get("llm_temperature_requested"),
+                "temperature_sent": result.get("llm_temperature_sent"),
+                "max_tokens_requested": result.get("llm_max_tokens_requested"),
+                "parsed_candidate_count": result.get("llm_parsed_candidate_count"),
+                "returned_candidate_count": result.get("llm_returned_candidate_count"),
+                "input_tokens": result.get("llm_input_tokens"),
+                "output_tokens": result.get("llm_output_tokens"),
+                "cache_read_input_tokens": result.get("llm_cache_read_input_tokens"),
+                "cache_creation_input_tokens": result.get("llm_cache_creation_input_tokens"),
+            },
         },
         "routing": {
             "selected_route": route,
@@ -304,9 +324,45 @@ def validate_integrated_protocol_events(events: dict) -> list[str]:
     proposal = events.get("proposal")
     if isinstance(proposal, dict):
         for key in ("requested", "returned", "generated", "replayed",
-                    "parsed_count", "accepted_for_consideration_count", "rejected_count"):
+                    "parsed_count", "accepted_for_consideration_count", "rejected_count",
+                    "provider"):
             if key not in proposal:
                 errors.append(f"protocol_events.proposal missing {key}")
+        provider = proposal.get("provider")
+        if not isinstance(provider, dict):
+            errors.append("protocol_events.proposal.provider must be an object")
+        else:
+            for key in ("model", "prompt_sha256", "response_source", "request_count",
+                        "sdk_max_retries", "sdk_retries_disabled", "temperature_requested",
+                        "temperature_sent", "max_tokens_requested", "parsed_candidate_count",
+                        "returned_candidate_count"):
+                if key not in provider:
+                    errors.append(f"protocol_events.proposal.provider missing {key}")
+            if proposal.get("returned") is True:
+                if provider.get("response_source") != "live_api_response":
+                    errors.append("live LLM response lacks live_api_response provenance")
+                if provider.get("request_count") != 1:
+                    errors.append("live LLM response must record exactly one provider request")
+                if provider.get("sdk_max_retries") != 0 or provider.get("sdk_retries_disabled") is not True:
+                    errors.append("live LLM response does not prove SDK retries are disabled")
+                if provider.get("temperature_sent") is not True:
+                    errors.append("live LLM response does not prove the frozen temperature was sent")
+                prompt_hash = provider.get("prompt_sha256")
+                if not isinstance(prompt_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", prompt_hash):
+                    errors.append("live LLM response has no valid prompt SHA-256")
+            if provider.get("response_source") == "live_api_error":
+                if provider.get("request_count") != 1:
+                    errors.append("provider error must retain exactly one attempted provider request")
+                if provider.get("sdk_max_retries") != 0 or provider.get("sdk_retries_disabled") is not True:
+                    errors.append("provider error does not prove SDK retries are disabled")
+                prompt_hash = provider.get("prompt_sha256")
+                if not isinstance(prompt_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", prompt_hash):
+                    errors.append("provider error has no valid prompt SHA-256")
+            if proposal.get("replayed") is True:
+                if provider.get("response_source") != "replay_cache":
+                    errors.append("replayed proposal lacks replay_cache provenance")
+                if provider.get("request_count") != 0:
+                    errors.append("replayed proposal must record zero provider requests")
     routing = events.get("routing")
     if isinstance(routing, dict):
         for key in ("selected_route", "selected_candidate_id", "selected_candidate_source",

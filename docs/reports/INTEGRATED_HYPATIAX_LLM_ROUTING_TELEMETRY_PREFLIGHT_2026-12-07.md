@@ -52,3 +52,18 @@ Offline failure-injection tests exercise timeout, invalid predictor output, and 
 ## Execution boundary
 
 No benchmark, provider call, or live Core-15 experiment was run or authorized by this change. Historical results remain unchanged. Passing serializer tests is not evidence that all engine-level failure paths have been exercised.
+
+
+## Provider-call ledger and retry/cache evidence
+
+The Core-15 LLM path now records a per-proposal provider ledger:
+- SHA-256 of the exact rendered prompt (prompt text and secrets are not copied into the ledger);
+- configured model, fixed temperature, and requested max-token ceiling;
+- source classification: live response, live provider error, replay-cache hit, or no call;
+- provider request count, request-attempt flag, SDK retry ceiling, and retry-disabled flag;
+- parsed candidate count before discovery-budget truncation and returned candidate count after truncation;
+- token/cache usage when supplied by the provider.
+
+The Anthropic client is constructed with max_retries=0. The shared call wrapper preserves the attempted-request record when the provider raises. A replay-cache hit is recorded with zero provider requests and cannot satisfy the live-call signal. Protocol-event validation fails closed when a row claims a live response but lacks a single provider request, prompt hash, retry-disabled evidence, or proof that the fixed temperature was sent.
+
+Offline serializer tests cover replay/live separation, missing request evidence, and retry/temperature contract violations. They do not invoke a provider. Prompt hashes identify the exact prompt but do not freeze or certify the complete prompt template/configuration; model/dependency/configuration freeze and full dry-run gates remain outstanding.

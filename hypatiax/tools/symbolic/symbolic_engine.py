@@ -634,6 +634,16 @@ class IntegratedLLMEngine:
             domain, variables, description, data_patterns, n_candidates,
             caller_id=caller_id,
         )
+        import hashlib as _prompt_hashlib
+        self.last_call_info = {
+            "model": self.config.model, "temperature_requested": 0.25,
+            "max_tokens_requested": int(self.config.max_tokens),
+            "prompt_sha256": _prompt_hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "response_source": "not_called", "provider_request_count": 0,
+            "request_attempted": False, "sdk_max_retries": 0,
+            "sdk_retries_disabled": True, "parsed_candidate_count": None,
+            "returned_candidate_count": 0,
+        }
         # Opt-in replay (HYPATIAX_LLM_REPLAY_DIR): the response is keyed on the full prompt, which
         # embeds the data patterns, so each (equation, seed) gets ONE sample reused by every arm
         # and an ablation differs only by its gate. Unset = unchanged live behaviour.
@@ -653,12 +663,16 @@ class IntegratedLLMEngine:
                     response = json.load(_fh)["response"]
                 self.last_response_replayed = True
                 self.last_response_received = True
+                self.last_call_info.update({"response_source": "replay_cache",
+                    "cache_hit": True, "provider_request_count": 0, "request_attempted": False})
                 self._note_llm_sample(response)
                 hypotheses = self._parse_response(response)
+                self.last_call_info["parsed_candidate_count"] = len(hypotheses)
                 if _budget_runtime is not None and hypotheses:
                     _accepted_count = _budget_runtime.record_candidates(len(hypotheses))
                     hypotheses = hypotheses[:_accepted_count]
                 self.last_proposal_generated = bool(hypotheses)
+                self.last_call_info["returned_candidate_count"] = len(hypotheses)
                 if not hypotheses:
                     self.last_error = "parse_failed_or_empty_response"
                 return hypotheses
@@ -669,7 +683,10 @@ class IntegratedLLMEngine:
                 self.last_error = "discovery_budget_exhausted:llm_call_or_token_or_wall_time"
                 return []
             _request_max_tokens = _reserved_tokens
+        self.last_call_info["max_tokens_requested"] = int(_request_max_tokens)
         self.last_call_attempted = True
+        self.last_call_info.update({"response_source": "live_api_pending",
+            "cache_hit": False, "request_attempted": True, "provider_request_count": 1})
         if _budget_runtime is not None:
             _budget_runtime.record_llm_request_started()
         try:
@@ -677,7 +694,8 @@ class IntegratedLLMEngine:
             if _budget_runtime is not None:
                 _budget_runtime.record_llm_response_received()
             from hypatiax.core.llm_call import last_call_info
-            self.last_call_info = last_call_info()
+            self.last_call_info = {**self.last_call_info, **last_call_info(),
+                                   "response_source": "live_api_response"}
             self._note_llm_sample(response)
             if _replay_path:
                 _tmp = _replay_path + f".tmp{os.getpid()}"
@@ -686,7 +704,12 @@ class IntegratedLLMEngine:
                 os.replace(_tmp, _replay_path)
         except Exception as e:
             from hypatiax.core.llm_call import last_call_info
-            self.last_call_info = last_call_info()
+            _provider_info = last_call_info()
+            self.last_call_info = {**self.last_call_info, **_provider_info,
+                "response_source": (
+                    "live_api_response" if _provider_info.get("response_received") is True
+                    else "live_api_error"
+                )}
             # API / connection / timeout failure: never let it look like a
             # model that simply returned nothing.
             self.last_error = f"{type(e).__name__}: {e}"
@@ -695,10 +718,12 @@ class IntegratedLLMEngine:
                 raise
             return []
         hypotheses = self._parse_response(response)
+        self.last_call_info["parsed_candidate_count"] = len(hypotheses)
         if _budget_runtime is not None and hypotheses:
             _accepted_count = _budget_runtime.record_candidates(len(hypotheses))
             hypotheses = hypotheses[:_accepted_count]
         self.last_proposal_generated = bool(hypotheses)
+        self.last_call_info["returned_candidate_count"] = len(hypotheses)
         if not hypotheses:
             self.last_error = "parse_failed_or_empty_response"
         return hypotheses
@@ -2772,6 +2797,14 @@ class SymbolicEngineWithLLM(SymbolicEngine):
             result["llm_output_tokens"] = _call_info.get("output_tokens")
             result["llm_cache_read_input_tokens"] = _call_info.get("cache_read_input_tokens")
             result["llm_cache_creation_input_tokens"] = _call_info.get("cache_creation_input_tokens")
+            result["llm_model"] = _call_info.get("model")
+            result["llm_prompt_sha256"] = _call_info.get("prompt_sha256")
+            result["llm_response_source"] = _call_info.get("response_source")
+            result["llm_sdk_max_retries"] = _call_info.get("sdk_max_retries")
+            result["llm_sdk_retries_disabled"] = _call_info.get("sdk_retries_disabled")
+            result["llm_parsed_candidate_count"] = _call_info.get("parsed_candidate_count")
+            result["llm_returned_candidate_count"] = _call_info.get("returned_candidate_count")
+            result["llm_max_tokens_requested"] = _call_info.get("max_tokens_requested")
             result["llm_cost_usd"] = None
             result["llm_error"] = getattr(self.llm_engine, "last_error", None)
             return result
@@ -2809,6 +2842,14 @@ class SymbolicEngineWithLLM(SymbolicEngine):
             "llm_output_tokens": getattr(self.llm_engine, "last_call_info", {}).get("output_tokens"),
             "llm_cache_read_input_tokens": getattr(self.llm_engine, "last_call_info", {}).get("cache_read_input_tokens"),
             "llm_cache_creation_input_tokens": getattr(self.llm_engine, "last_call_info", {}).get("cache_creation_input_tokens"),
+            "llm_model": getattr(self.llm_engine, "last_call_info", {}).get("model"),
+            "llm_prompt_sha256": getattr(self.llm_engine, "last_call_info", {}).get("prompt_sha256"),
+            "llm_response_source": getattr(self.llm_engine, "last_call_info", {}).get("response_source"),
+            "llm_sdk_max_retries": getattr(self.llm_engine, "last_call_info", {}).get("sdk_max_retries"),
+            "llm_sdk_retries_disabled": getattr(self.llm_engine, "last_call_info", {}).get("sdk_retries_disabled"),
+            "llm_parsed_candidate_count": getattr(self.llm_engine, "last_call_info", {}).get("parsed_candidate_count"),
+            "llm_returned_candidate_count": getattr(self.llm_engine, "last_call_info", {}).get("returned_candidate_count"),
+            "llm_max_tokens_requested": getattr(self.llm_engine, "last_call_info", {}).get("max_tokens_requested"),
             "llm_cost_usd": None,
             "llm_best_expression": getattr(best_hyp, "raw_equation", best_hyp.equation),
             "llm_best_r2": best_hyp.r2_score,
