@@ -1433,6 +1433,21 @@ class HybridDiscoverySystem:
         if best_result and best_r2 >= 0.97 and not _pareto_report_enabled:
             logger.info(f"\n[SUCCESS] SymbolicEngine succeeded (R2={best_r2:.4f})")
             self.stats["symbolic_successes"] += 1
+            if self.enable_physics_fallback:
+                _physics_fallback_telemetry["trigger_reason"] = "best_symbolic_candidate_met_threshold"
+            best_result["physics_fallback_telemetry"] = dict(_physics_fallback_telemetry)
+            best_result["timed_out"] = bool(_discovery_timed_out)
+            best_result["selected_route"] = (
+                best_result.get("discovery_engine") or best_result.get("candidate_source") or "symbolic_search"
+            )
+            best_result["selected_candidate_id"] = (
+                best_result.get("candidate_id")
+                or best_result.get("selected_candidate_id")
+                or (best_result.get("discovery_report") or {}).get("selected_candidate_id")
+            )
+            best_result["selected_predictor_identity"] = hashlib.sha256(
+                str(best_result.get("expression") or "").encode("utf-8")
+            ).hexdigest()
             return best_result
         elif not (best_result and best_r2 >= 0.97):
             logger.warning(f"\n[WARNING] SymbolicEngine best R2={best_r2:.4f}")
