@@ -491,6 +491,9 @@ class HybridDiscoverySystem:
         self.max_retries = max_retries
         self.enable_auto_config = enable_auto_config
         self._active_discovery_problem: DiscoveryProblem | None = None
+        # Discovery reports are populated only after typed candidate selection;
+        # fallback/error paths must still have an explicit unknown value.
+        self._last_discovery_report: dict[str, Any] | None = None
         self._active_budget_runtime = None
         self._candidate_validator = CandidateValidator()
         self.use_llm = use_llm
@@ -744,6 +747,11 @@ class HybridDiscoverySystem:
         __init__ based on use_llm and key availability.  All retry logic and
         physics fallback are unchanged from v4.1-PROD.
         """
+        # Tests and compatibility callers may construct this engine without
+        # invoking __init__; keep report reads safe on every discovery path.
+        if not hasattr(self, "_last_discovery_report"):
+            self._last_discovery_report = None
+
         # Keep a clean candidate pool separate from candidates flagged by the
         # existing complexity heuristic.  A high training R² must not silently
         # outrank a simpler, non-flagged expression.
@@ -767,6 +775,21 @@ class HybridDiscoverySystem:
             "trigger_reason": "disabled" if not self.enable_physics_fallback else "not_evaluated",
         }
         self._physics_fallback_telemetry = _physics_fallback_telemetry
+        _candidate_selection_telemetry = {
+            "schema_version": "candidate_selection_engine_v1",
+            "status": "in_progress",
+            "attempt_count": 0,
+            "candidate_count": 0,
+            "rejected_candidate_count": 0,
+            "provider_unavailable": False,
+            "provider_unavailable_fallback_used": False,
+            "report_status": None,
+            "timed_out": False,
+            "selected_candidate_id": None,
+            "selected_candidate_source": None,
+            "error": None,
+        }
+        self._last_candidate_selection_telemetry = _candidate_selection_telemetry
         _inv_injected = False
         _selection_tolerance = 1e-3
 
@@ -894,6 +917,24 @@ class HybridDiscoverySystem:
                     **({"deterministic": True, "parallelism": "serial"}
                        if self._pysr_deterministic else {}),
                 )
+                _candidate_selection_telemetry["attempt_count"] += 1
+                if isinstance(result, dict):
+                    _response_source = result.get("llm_response_source")
+                    _candidate_selection_telemetry["provider_unavailable"] = bool(
+                        _candidate_selection_telemetry["provider_unavailable"]
+                        or _response_source == "live_api_error"
+                    )
+                    _report_for_attempt = result.get("discovery_report")
+                    if (
+                        isinstance(_report_for_attempt, dict)
+                        and _report_for_attempt.get("status") == "llm_unavailable_fallback_used"
+                    ):
+                        _candidate_selection_telemetry["provider_unavailable_fallback_used"] = True
+                    _generated_candidates = result.get("discovery_candidates")
+                    if isinstance(_generated_candidates, list):
+                        _candidate_selection_telemetry["candidate_count"] += len(
+                            _generated_candidates
+                        )
                 # A fit/provider request cannot be interrupted safely, but a
                 # result returned after the caller's deadline is not eligible
                 # for promotion into the selected discovery result.
@@ -1407,6 +1448,12 @@ class HybridDiscoverySystem:
                         "llm_returned_candidate_count": _call_info.get("returned_candidate_count"),
                         "llm_max_tokens_requested": _call_info.get("max_tokens_requested"),
                     })
+                _call_info = (
+                    getattr(_llm_engine, "last_call_info", {}) or {}
+                    if _llm_engine is not None else {}
+                )
+                if _call_info.get("response_source") == "live_api_error":
+                    _candidate_selection_telemetry["provider_unavailable"] = True
                 last_attempt_error = e
                 logger.error(f"   [ERROR] Attempt {attempt + 1} failed: {e}")
                 logger.error(f"Attempt {attempt + 1} exception", exc_info=True)
@@ -1447,16 +1494,56 @@ class HybridDiscoverySystem:
             self.stats["symbolic_successes"] += 1
             if self.enable_physics_fallback:
                 _physics_fallback_telemetry["trigger_reason"] = "best_symbolic_candidate_met_threshold"
+            _selection_report = (
+                best_result.get("discovery_report")
+                if isinstance(best_result.get("discovery_report"), dict)
+                else None
+            )
+            _selected_candidate_id = (
+                best_result.get("candidate_id")
+                or best_result.get("selected_candidate_id")
+                or (
+                    _selection_report.get("selected_candidate_id")
+                    if isinstance(_selection_report, dict) else None
+                )
+                or best_result.get("inner_candidate_id")
+            )
+            _candidate_selection_telemetry.update({
+                "status": "selected",
+                "candidate_count": max(
+                    int(_candidate_selection_telemetry["candidate_count"]),
+                    len(_candidate_attempts),
+                    1,
+                ),
+                "rejected_candidate_count": sum(
+                    not bool(record.eligible) for record, _ in _candidate_attempts
+                ),
+                "provider_unavailable_fallback_used": bool(
+                    _candidate_selection_telemetry["provider_unavailable_fallback_used"]
+                    or (
+                        isinstance(_selection_report, dict)
+                        and _selection_report.get("status") == "llm_unavailable_fallback_used"
+                    )
+                ),
+                "timed_out": bool(_discovery_timed_out),
+                "selected_candidate_id": _selected_candidate_id,
+                "selected_candidate_source": (
+                    best_result.get("candidate_source")
+                    or best_result.get("discovery_engine")
+                ),
+                "error": (
+                    f"{type(last_attempt_error).__name__}: {last_attempt_error}"[:500]
+                    if last_attempt_error is not None else None
+                ),
+            })
+            self._last_candidate_selection_telemetry = dict(_candidate_selection_telemetry)
+            best_result["candidate_selection_telemetry"] = dict(_candidate_selection_telemetry)
             best_result["physics_fallback_telemetry"] = dict(_physics_fallback_telemetry)
             best_result["timed_out"] = bool(_discovery_timed_out)
             best_result["selected_route"] = (
                 best_result.get("discovery_engine") or best_result.get("candidate_source") or "symbolic_search"
             )
-            best_result["selected_candidate_id"] = (
-                best_result.get("candidate_id")
-                or best_result.get("selected_candidate_id")
-                or (best_result.get("discovery_report") or {}).get("selected_candidate_id")
-            )
+            best_result["selected_candidate_id"] = _selected_candidate_id
             best_result["selected_predictor_identity"] = hashlib.sha256(
                 str(best_result.get("expression") or "").encode("utf-8")
             ).hexdigest()
@@ -1749,6 +1836,11 @@ class HybridDiscoverySystem:
                 ],
             )
             self._last_discovery_report = _report.to_dict()
+            _candidate_selection_telemetry["report_status"] = _report.status
+            _candidate_selection_telemetry["provider_unavailable_fallback_used"] = bool(
+                _candidate_selection_telemetry["provider_unavailable_fallback_used"]
+                or _report.status == "llm_unavailable_fallback_used"
+            )
             _pareto_ids = set(_report.pareto_candidate_ids or ())
             _pareto_sources_set = set()
             _result_by_candidate_id = {
@@ -1777,6 +1869,18 @@ class HybridDiscoverySystem:
                     ),
                 }
             if _report.selected_candidate_id is None:
+                _candidate_selection_telemetry.update({
+                    "status": "rejected",
+                    "candidate_count": len(_reported_candidates),
+                    "rejected_candidate_count": sum(
+                        not bool(record.eligible) for record in _reported_candidates
+                    ),
+                    "timed_out": bool(_discovery_timed_out),
+                    "error": (
+                        "training-only candidate report did not select an equation "
+                        f"({_report.status})"
+                    ),
+                })
                 raise ValueError(
                     "NO_CREDIBLE_CANDIDATE: training-only candidate report "
                     f"did not select an equation ({_report.status})"
@@ -1848,17 +1952,84 @@ class HybridDiscoverySystem:
             _physics_fallback_telemetry["selected"] = bool(
                 best_result.get("discovery_engine") == "physics_aware"
             )
+            _selection_report = (
+                best_result.get("discovery_report")
+                if isinstance(best_result.get("discovery_report"), dict)
+                else self._last_discovery_report
+            )
+            _selected_candidate_id = (
+                best_result.get("candidate_id")
+                or best_result.get("selected_candidate_id")
+                or (
+                    _selection_report.get("selected_candidate_id")
+                    if isinstance(_selection_report, dict) else None
+                )
+                or best_result.get("inner_candidate_id")
+            )
+            _candidate_selection_telemetry.update({
+                "status": "selected",
+                "candidate_count": max(
+                    int(_candidate_selection_telemetry["candidate_count"]),
+                    len(_candidate_attempts),
+                    1,
+                ),
+                "rejected_candidate_count": sum(
+                    not bool(record.eligible) for record, _ in _candidate_attempts
+                ),
+                "provider_unavailable_fallback_used": bool(
+                    _candidate_selection_telemetry["provider_unavailable_fallback_used"]
+                    or (
+                        isinstance(best_result.get("discovery_report"), dict)
+                        and best_result["discovery_report"].get("status")
+                        == "llm_unavailable_fallback_used"
+                    )
+                ),
+                "timed_out": bool(_discovery_timed_out),
+                "selected_candidate_id": _selected_candidate_id,
+                "selected_candidate_source": (
+                    best_result.get("candidate_source")
+                    or best_result.get("discovery_engine")
+                ),
+                "error": (
+                    f"{type(last_attempt_error).__name__}: {last_attempt_error}"[:500]
+                    if last_attempt_error is not None else None
+                ),
+            })
+            self._last_candidate_selection_telemetry = dict(_candidate_selection_telemetry)
+            best_result["candidate_selection_telemetry"] = dict(_candidate_selection_telemetry)
             best_result["physics_fallback_telemetry"] = dict(_physics_fallback_telemetry)
             best_result["timed_out"] = bool(_discovery_timed_out)
             best_result["selected_route"] = (
                 best_result.get("discovery_engine") or best_result.get("candidate_source") or "symbolic_search"
             )
-            best_result["selected_candidate_id"] = best_result.get("candidate_id") or best_result.get("selected_candidate_id")
+            best_result["selected_candidate_id"] = _selected_candidate_id
             best_result["selected_predictor_identity"] = hashlib.sha256(
                 str(best_result.get("expression") or "").encode("utf-8")
             ).hexdigest()
             return best_result
         else:
+            _candidate_selection_telemetry.update({
+                "status": (
+                    "timed_out" if _discovery_timed_out
+                    else "rejected" if _candidate_attempts
+                    and any(not bool(record.eligible) for record, _ in _candidate_attempts)
+                    else "provider_unavailable" if _candidate_selection_telemetry["provider_unavailable"]
+                    else "exception"
+                ),
+                "candidate_count": max(
+                    int(_candidate_selection_telemetry["candidate_count"]),
+                    len(_candidate_attempts),
+                ),
+                "rejected_candidate_count": sum(
+                    not bool(record.eligible) for record, _ in _candidate_attempts
+                ),
+                "timed_out": bool(_discovery_timed_out),
+                "error": (
+                    f"{type(last_attempt_error).__name__}: {last_attempt_error}"[:500]
+                    if last_attempt_error is not None else "no eligible discovery candidate"
+                ),
+            })
+            self._last_candidate_selection_telemetry = dict(_candidate_selection_telemetry)
             raise ValueError(
                 f"All {self.max_retries} discovery attempts failed"
                 + (f": {last_attempt_error}" if last_attempt_error else "")
@@ -2097,6 +2268,9 @@ class HybridDiscoverySystem:
                 # Keep a fail-closed scientific report observable when candidate
                 # validation/Pareto selection rejects every candidate.
                 "discovery_report": getattr(self, "_last_discovery_report", None),
+                "candidate_selection_telemetry": getattr(
+                    self, "_last_candidate_selection_telemetry", None
+                ),
                 "training_only_search_selection": getattr(
                     self, "_training_only_search_selection", None
                 ),
@@ -2673,6 +2847,9 @@ class HybridDiscoverySystem:
                 # Preserve the exact candidate-level scientific gate outcome
                 # (including transform reconstruction) for benchmark auditing.
                 "candidate_validation": discovery.get("candidate_validation"),
+                "candidate_selection_telemetry": discovery.get(
+                    "candidate_selection_telemetry"
+                ),
                 "candidate_validation_status": discovery.get(
                     "candidate_validation_status", "not_configured"
                 ),
@@ -2809,6 +2986,15 @@ class HybridDiscoverySystem:
                 "final_formula": "N/A",
                 "variable_names": var_names,
                 "discovery_report": getattr(self, "_last_discovery_report", None),
+                "candidate_selection_telemetry": getattr(
+                    self, "_last_candidate_selection_telemetry", None
+                ),
+                "timed_out": bool(
+                    (getattr(self, "_last_candidate_selection_telemetry", None) or {}).get("timed_out")
+                ),
+                "failure_reason": (
+                    (getattr(self, "_last_candidate_selection_telemetry", None) or {}).get("error")
+                ),
                 "strategy": "error",
                 "llm_mode": (getattr(self, "_llm_attempt_modes", None) or ["none"])[0],
                 "llm_attempted": any(

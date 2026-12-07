@@ -1259,6 +1259,7 @@ def run_condition(eq, condition, seed=42, niterations=None,
             "routing_reason":        res.get("routing_reason"),
             "discovery_report":       res.get("discovery_report"),  # lossless engine audit report
             "protocol_events":        _protocol_events,
+            "candidate_selection_telemetry": res.get("candidate_selection_telemetry"),
             "physics_fallback_telemetry": _physics_telemetry,
             "timed_out":             res.get("timed_out"),
             "predictor_valid":       _predictor_valid,

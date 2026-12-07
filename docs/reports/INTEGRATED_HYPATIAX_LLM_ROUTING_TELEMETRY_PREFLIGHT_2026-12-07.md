@@ -53,11 +53,25 @@ The fingerprint is an expression identity, not a proof that two expressions are 
 
 The protocol serializer no longer promotes the engine's broad `strategy` or `generation_path` labels into `routing.selected_route`. Those fields describe an attempted execution path and can remain populated on an unsuccessful discovery even when no candidate was selected. The selected route now comes only from explicit `selected_route` telemetry or, when a report identifies the selected candidate, that candidate's route/source. Offline regression coverage checks both the failure-without-selection case and explicit selected-route preservation.
 
+## Candidate-selection engine/adapter failure evidence added in this follow-up
+
+The engine now emits a versioned `candidate_selection_engine_v1` telemetry record on successful and unsuccessful discovery paths. It records attempt/candidate/rejection counts, provider-unavailable evidence, whether the explicit LLM-unavailable fallback status was reported, timeout state, selected candidate identity/source, and the terminal error. A failed search cannot populate selected-candidate fields.
+
+The Core-15 discovery wrapper carries this telemetry through success and failure results. The benchmark adapter persists it on each result row and projects it into `protocol_events.fallbacks.candidate_selection.engine_telemetry`. The protocol projection can use this explicit engine status when a discovery report is absent, while route selection still requires explicit selected-route evidence or a selected-candidate record/telemetry status.
+
+Offline failure-injection tests cover:
+- successful symbolic candidate selection and adapter projection;
+- a provider error followed by an explicitly reported LLM-unavailable fallback and selected symbolic candidate;
+- a scientifically rejected candidate with no selected identity;
+- a symbolic-search timeout with no selected route;
+- an unexpected symbolic-search exception with no selected route.
+
+These tests use mocked discovery results and synthetic provider-error evidence. They do not contact an LLM provider, invoke PySR/Julia search, run a benchmark, or constitute a live dry-run. Provider-unavailable fallback is marked used only when the discovery report explicitly carries `llm_unavailable_fallback_used`; a provider error alone is not treated as proof that a fallback candidate was selected.
+
 ## Remaining execution blockers
 
-1. Exercise candidate-selection fallback outcomes across live engine success, provider-unavailable, rejected-candidate, timeout, and exception branches with offline failure-injection tests at the engine/adapter boundary.
-2. Complete the protocol's cache, provider retry, prompt/configuration freeze, and dry-run gates.
-3. Run targeted tests and the pinned Python 3.12 suite; obtain review and explicit authorization before any live LLM/Core-15 dispatch.
+1. Complete the protocol's cache, provider retry, prompt/configuration freeze, and dry-run gates.
+2. Run targeted tests and the pinned Python 3.12 suite; obtain review and explicit authorization before any live LLM/Core-15 dispatch.
 
 ## Execution boundary
 

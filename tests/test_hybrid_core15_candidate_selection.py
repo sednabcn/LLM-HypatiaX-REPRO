@@ -5,6 +5,8 @@ import numpy as np
 
 from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
     build_core15_discovery_problem,
+    build_integrated_protocol_events,
+    validate_integrated_protocol_events,
 )
 from hypatiax.tools.symbolic.discovery_validation import CandidateValidator
 from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
@@ -551,3 +553,171 @@ def test_physics_fallback_runtime_failure_is_retained(monkeypatch):
     assert telemetry["fit_succeeded"] is False
     assert telemetry["success"] is False
     assert "TimeoutError" in telemetry["error"]
+
+
+
+def _retry_case_system(discover, problem=None):
+    system = _system(problem)
+    system._active_discovery_problem = problem
+    system.symbolic_engine.discover = discover
+    return system
+
+
+def _retry_case_inputs():
+    return {
+        "X": np.array([[1.0], [2.0], [3.0], [4.0]]),
+        "y": np.array([2.0, 4.0, 6.0, 8.0]),
+        "variable_names": ["x"],
+        "variable_descriptions": {"x": "x"},
+        "variable_units": {},
+        "equation_name": "Linear",
+    }
+
+
+def test_candidate_selection_engine_telemetry_covers_success_and_adapter_projection():
+    system = _retry_case_system(lambda *args, **kwargs: {
+        "expression": "2*x",
+        "r2_score": 0.99,
+        "candidate_id": "candidate-success",
+        "llm_mode": "none",
+    })
+    result = system._discover_with_retry(**_retry_case_inputs())
+    telemetry = result["candidate_selection_telemetry"]
+
+    assert telemetry["schema_version"] == "candidate_selection_engine_v1"
+    assert telemetry["status"] == "selected"
+    assert telemetry["selected_candidate_id"] == "candidate-success"
+    assert telemetry["selected_candidate_source"] == "pysr_search"
+    assert telemetry["attempt_count"] == 1
+    assert telemetry["timed_out"] is False
+
+    events = build_integrated_protocol_events({
+        **result,
+        "strategy": "symbolic",
+        "generation_path": "symbolic+llm",
+    })
+    assert events["routing"]["selected_candidate_id"] == "candidate-success"
+    assert events["routing"]["selected_route"] == "symbolic"
+    assert events["fallbacks"]["candidate_selection"]["engine_telemetry"] == telemetry
+    assert validate_integrated_protocol_events(events) == []
+
+
+def test_candidate_selection_engine_telemetry_preserves_provider_unavailable_fallback():
+    report = {
+        "status": "llm_unavailable_fallback_used",
+        "selected_candidate_id": "fallback-candidate",
+        "candidates": [{
+            "candidate_id": "fallback-candidate",
+            "source": "pysr_search",
+            "eligible": True,
+            "rejection_reasons": [],
+        }],
+    }
+    system = _retry_case_system(lambda *args, **kwargs: {
+        "expression": "2*x",
+        "r2_score": 0.99,
+        "candidate_id": "fallback-candidate",
+        "llm_mode": "fallback_pysr_only",
+        "llm_response_source": "live_api_error",
+        # Synthetic provider failure must carry the same auditable request
+        # evidence as the real SDK exception path.
+        "llm_provider_request_count": 1,
+        "llm_sdk_max_retries": 0,
+        "llm_sdk_retries_disabled": True,
+        "llm_prompt_sha256": "a" * 64,
+        "discovery_report": report,
+    })
+    result = system._discover_with_retry(**_retry_case_inputs())
+    telemetry = result["candidate_selection_telemetry"]
+
+    assert telemetry["status"] == "selected"
+    assert telemetry["provider_unavailable"] is True
+    assert telemetry["provider_unavailable_fallback_used"] is True
+    assert telemetry["selected_candidate_id"] == "fallback-candidate"
+
+    events = build_integrated_protocol_events({
+        **result,
+        "strategy": "symbolic",
+        "generation_path": "symbolic+llm",
+    })
+    candidate_fallback = events["fallbacks"]["candidate_selection"]
+    assert candidate_fallback["status"] == "llm_unavailable_fallback_used"
+    assert candidate_fallback["llm_unavailable_fallback_used"] is True
+    assert events["routing"]["selected_candidate_id"] == "fallback-candidate"
+    assert validate_integrated_protocol_events(events) == []
+
+
+def test_candidate_selection_engine_telemetry_preserves_all_candidate_rejections():
+    equation = {
+        "name": "Linear",
+        "domain": "Physics",
+        "vars": ["x"],
+        "train_range": [(0.1, 5.0)],
+    }
+    problem = build_core15_discovery_problem(equation, ["x"], seed=42)
+    system = _retry_case_system(lambda *args, **kwargs: {
+        "expression": "2",
+        "r2_score": 0.99,
+        "llm_mode": "none",
+    }, problem=problem)
+    try:
+        system._discover_with_retry(**_retry_case_inputs())
+    except ValueError as exc:
+        assert "All 1 discovery attempts failed" in str(exc)
+    else:
+        raise AssertionError("a candidate missing the required input variable must be rejected")
+
+    telemetry = system._last_candidate_selection_telemetry
+    assert telemetry["status"] == "rejected"
+    assert telemetry["candidate_count"] == 1
+    assert telemetry["rejected_candidate_count"] == 1
+    assert telemetry["selected_candidate_id"] is None
+
+    events = build_integrated_protocol_events({
+        "strategy": "error",
+        "generation_path": "symbolic+llm",
+        "success": False,
+        "candidate_selection_telemetry": telemetry,
+    })
+    assert events["routing"]["selected_route"] is None
+    assert events["routing"]["selected_candidate_id"] is None
+    assert events["routing"]["selection_status"] == "rejected"
+    assert validate_integrated_protocol_events(events) == []
+
+
+def test_candidate_selection_engine_telemetry_preserves_timeout_and_exception_without_route():
+    for error, expected_status in (
+        (TimeoutError("symbolic search timed out"), "timed_out"),
+        (RuntimeError("symbolic search crashed"), "exception"),
+    ):
+        def fail(*args, _error=error, **kwargs):
+            raise _error
+
+        system = _retry_case_system(fail)
+        try:
+            system._discover_with_retry(**_retry_case_inputs())
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("failed discovery must not return a selected candidate")
+
+        telemetry = system._last_candidate_selection_telemetry
+        assert telemetry["status"] == expected_status
+        assert telemetry["timed_out"] is (expected_status == "timed_out")
+        assert telemetry["selected_candidate_id"] is None
+        assert telemetry["error"]
+
+        events = build_integrated_protocol_events({
+            "strategy": "error",
+            "generation_path": "symbolic+llm",
+            "success": False,
+            "timed_out": telemetry["timed_out"],
+            "candidate_selection_telemetry": telemetry,
+        })
+        assert events["routing"]["selected_route"] is None
+        assert events["routing"]["selected_candidate_id"] is None
+        assert events["routing"]["selection_status"] == expected_status
+        assert events["fallbacks"]["failure_evidence"]["timed_out"] is (
+            expected_status == "timed_out"
+        )
+        assert validate_integrated_protocol_events(events) == []
