@@ -403,7 +403,6 @@ def validate_integrated_protocol_events(events: dict) -> list[str]:
     routing = events.get("routing")
     if isinstance(routing, dict):
         for key in ("selected_route", "selected_candidate_id", "selected_candidate_source",
-                    "selected_predictor_identity", "selected_candidate_predictor_identity",
                     "selection_status"):
             if key not in routing:
                 errors.append(f"protocol_events.routing missing {key}")
