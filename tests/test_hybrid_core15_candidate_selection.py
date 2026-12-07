@@ -619,6 +619,12 @@ def test_candidate_selection_engine_telemetry_preserves_provider_unavailable_fal
         "candidate_id": "fallback-candidate",
         "llm_mode": "fallback_pysr_only",
         "llm_response_source": "live_api_error",
+        # Synthetic provider failure must carry the same auditable request
+        # evidence as the real SDK exception path.
+        "llm_provider_request_count": 1,
+        "llm_sdk_max_retries": 0,
+        "llm_sdk_retries_disabled": True,
+        "llm_prompt_sha256": "a" * 64,
         "discovery_report": report,
     })
     result = system._discover_with_retry(**_retry_case_inputs())
