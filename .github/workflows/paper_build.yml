@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   build-main-manuscript:
-    name: Compile cleaned manuscript and populated paper skeleton
+    name: Compile submission manuscript and populated paper skeleton
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -38,19 +38,20 @@ jobs:
             texlive-bibtex-extra \
             texlive-fonts-recommended \
             poppler-utils
-      - name: Compile the complete manuscript and bibliography
+      - name: Compile the submission manuscript and bibliography
         working-directory: paper
         env:
           TEXINPUTS: ".:..:"
           BIBINPUTS: ".:..:"
         run: |
+          test -s tex/jmlr_paper_main_submission.tex
           mkdir -p ../build/paper
           latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
-            -outdir=../build/paper jmlr_paper_main_cleaned.tex
-          test -s ../build/paper/jmlr_paper_main_cleaned.pdf
-          pdfinfo ../build/paper/jmlr_paper_main_cleaned.pdf | tee ../build/paper/pdfinfo.txt
-          pdftotext ../build/paper/jmlr_paper_main_cleaned.pdf ../build/paper/manuscript.txt
-          test -s ../build/paper/manuscript.txt
+            -outdir=../build/paper tex/jmlr_paper_main_submission.tex
+          test -s ../build/paper/jmlr_paper_main_submission.pdf
+          pdfinfo ../build/paper/jmlr_paper_main_submission.pdf | tee ../build/paper/submission-pdfinfo.txt
+          pdftotext ../build/paper/jmlr_paper_main_submission.pdf ../build/paper/submission-manuscript.txt
+          test -s ../build/paper/submission-manuscript.txt
       - name: Compile the populated paper skeleton and bibliography
         working-directory: paper
         env:
@@ -93,10 +94,10 @@ jobs:
         with:
           name: jmlr-main-manuscript-pdf
           path: |
-            build/paper/jmlr_paper_main_cleaned.pdf
-            build/paper/pdfinfo.txt
-            build/paper/manuscript.txt
-            build/paper/jmlr_paper_main_cleaned.log
+            build/paper/jmlr_paper_main_submission.pdf
+            build/paper/submission-pdfinfo.txt
+            build/paper/submission-manuscript.txt
+            build/paper/jmlr_paper_main_submission.log
             build/paper/jmlr_paper_main_skeleton.pdf
             build/paper/skeleton-pdfinfo.txt
             build/paper/skeleton-manuscript.txt
