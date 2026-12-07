@@ -563,6 +563,43 @@ def generate_extrap_data(eq, regime="medium", N=100, seed=42, domain_validated=F
         raise ValueError(f"Non-finite {regime} targets generated for {eq['name']}")
     return X, y
 
+
+def build_core15_dataset_override(eq, seed):
+    """Generate one immutable-by-convention dataset bundle shared by every arm."""
+    eq_seed = seed + EQ_ID.get(eq["name"], 0) * 7
+    train = generate_data(eq, N=200, noise_level=0.05, seed=eq_seed)
+    extrapolation = {
+        regime: generate_extrap_data(
+            eq, regime=regime, N=100, seed=eq_seed, domain_validated=True
+        )
+        for regime, _ in EXTRAP_REGIMES
+    }
+    digest = hashlib.sha256()
+    for label, arrays in (
+        ("train_bundle", train),
+        *[(f"extrapolation_{name}", values) for name, values in sorted(extrapolation.items())],
+    ):
+        digest.update(label.encode("utf-8"))
+        for array in arrays:
+            value = np.ascontiguousarray(np.asarray(array, dtype=np.float64))
+            digest.update(str(value.shape).encode("ascii"))
+            digest.update(value.tobytes())
+    return {
+        "train": train,
+        "extrapolation": extrapolation,
+    }, {
+        "sha256": digest.hexdigest(),
+        "equation_seed": int(eq_seed),
+        "generator": "exp1_ablation.generate_data+generate_extrap_data",
+        "train_samples": 200,
+        "noise_level": 0.05,
+        "holdout_fraction": 0.2,
+        "ood_samples_per_regime": 100,
+        "extrapolation_regimes": sorted(extrapolation),
+        "hash_dtype": "float64-contiguous-with-shape",
+    }
+
+
 # =============================================================================
 # §10 · True OOD evaluation via formula_sympy (C1 fix)
 # =============================================================================
@@ -1589,6 +1626,7 @@ def run_experiment():
         # across shards by construction.
         eq_idx = EQ_ID[eq["name"]]
         eq_key = str(eq_idx)   # string key for JSON compatibility (FIX-KEY)
+        dataset_override, dataset_fingerprint = build_core15_dataset_override(eq, SEED)
         entry = all_results.get(eq_key)
         if not isinstance(entry, dict) or entry.get("_protocol_signature") != protocol_signature:
             if isinstance(entry, dict):
@@ -1599,6 +1637,27 @@ def run_experiment():
                 "_protocol_signature": protocol_signature,
             }
             all_results[eq_key] = entry
+
+        # A successful legacy checkpoint without a contemporaneous input fingerprint
+        # cannot be retroactively certified. Refuse to mix it with newly fingerprinted work.
+        _prior_arms = [entry.get(name) for name in CONDITIONS]
+        _has_prior_results = any(
+            isinstance(row, dict) and row.get("completed") is True
+            for row in _prior_arms
+        )
+        _prior_fingerprint = entry.get("dataset_fingerprint")
+        if _has_prior_results and not isinstance(_prior_fingerprint, dict):
+            raise RuntimeError(
+                f"Existing completed results for {eq['name']} have no dataset fingerprint; "
+                "use a fresh output directory to avoid certifying historical inputs retroactively."
+            )
+        if isinstance(_prior_fingerprint, dict) and _prior_fingerprint != dataset_fingerprint:
+            raise RuntimeError(
+                f"Dataset fingerprint mismatch for {eq['name']}; refusing to resume mixed inputs."
+            )
+        entry["dataset_fingerprint"] = dataset_fingerprint
+        all_results[eq_key] = entry
+        save_checkpoint(CKPT_PATH, all_results)
 
         # Failed terminal attempts are retained unless RETRY_FAILED=1 is explicit.
         _retry_failed = os.environ.get("HYPATIAX_RETRY_FAILED", "0") == "1"
@@ -1626,6 +1685,7 @@ def run_experiment():
                 niterations=NITERATIONS,
                 timeout_secs=TIMEOUT_SECS,
                 populations=POPULATIONS,
+                dataset_override=dataset_override,
             )
             entry[cond]          = result
             all_results[eq_key]  = entry
@@ -2383,6 +2443,7 @@ def write_provenance(all_results: dict) -> None:
         "seed":                  SEED,
         "seed_is_paper_primary": SEED == 42,
         "checkpoint_protocol_signature": _checkpoint_protocol_signature(),
+        "dataset_fingerprint_schema_version": 1,
         "populations":           POPULATIONS,
         "niterations":           NITERATIONS,
         "model_string":          MODEL_STRING,
@@ -2649,6 +2710,11 @@ if __name__ == "__main__":
                      if _e.get("_protocol_signature") != _checkpoint_protocol_signature()
                      or not isinstance(_e.get(c), dict)
                      or _e[c].get("completed") is not True]
+            _fingerprint = _e.get("dataset_fingerprint")
+            if (not isinstance(_fingerprint, dict)
+                    or not isinstance(_fingerprint.get("sha256"), str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", _fingerprint["sha256"])):
+                _lack.append("dataset_fingerprint")
             if _lack:
                 _missing.append((_eq["name"], _lack))
         if _missing:

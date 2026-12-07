@@ -218,3 +218,27 @@ def test_ablation_seeds_parent_uses_dispatcher_without_duplicate_matrix():
     assert 'echo "skip_plan=true"' in pca_gate
     dispatcher = workflow.split("  dispatch_exp1_ablation_multi_seed:", 1)[1].split("  pca_runner:", 1)[0]
     assert "github.event.inputs.experiment == 'exp1_ablation_seeds'" in dispatcher
+
+
+
+def test_gatherer_requires_fingerprints_when_provenance_declares_schema_v1(tmp_path):
+    _write_all(tmp_path)
+    directory = MODULE.seed_dir(tmp_path, 42)
+    provenance_path = directory / "provenance_map_exp1.json"
+    provenance = json.loads(provenance_path.read_text())
+    provenance["dataset_fingerprint_schema_version"] = 1
+    provenance_path.write_text(json.dumps(provenance))
+
+    results_path = directory / "exp1_ablation_results.json"
+    results = json.loads(results_path.read_text())
+    for eq_id, equation in results.items():
+        equation["dataset_fingerprint"] = {
+            "sha256": (str(eq_id) + "a" * 64)[:64],
+            "equation_seed": 42 + int(eq_id) * 7,
+        }
+    results_path.write_text(json.dumps(results))
+    assert MODULE.validate_dataset_fingerprints(results, provenance) == []
+
+    results["7"].pop("dataset_fingerprint")
+    problems = MODULE.validate_dataset_fingerprints(results, provenance)
+    assert any("equation 7" in problem for problem in problems)
