@@ -468,8 +468,8 @@ def validate_integrated_protocol_events(events: dict) -> list[str]:
         if isinstance(candidate_selection, dict):
             if "llm_unavailable_fallback_used" not in candidate_selection:
                 errors.append("protocol_events.fallbacks.candidate_selection missing llm_unavailable_fallback_used")
-            if "engine_telemetry" not in candidate_selection:
-                errors.append("protocol_events.fallbacks.candidate_selection missing engine_telemetry")
+            # Optional for compatibility with protocol-event records written
+            # before engine-level candidate-selection telemetry was introduced.
             telemetry = candidate_selection.get("engine_telemetry")
             if telemetry is not None:
                 if not isinstance(telemetry, dict):
