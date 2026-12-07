@@ -196,8 +196,8 @@ The five-seed no-proposal Hybrid v50_2 results remain a distinct historical cond
 
 ## 12. References within this repository
 
-- [Core-15 five-seed close-out and scope caveat](../reports/EXP1_CORE15_FIVE_SEED_MANUSCRIPT_CLOSEOUT_2026-12-07.md)
-- [Five-seed performance report](../EXP1_FIVE_RUN_47709382247_PERFORMANCE.md)
+- [Core-15 five-seed close-out and scope caveat](../../docs/reports/EXP1_CORE15_FIVE_SEED_MANUSCRIPT_CLOSEOUT_2026-12-07.md)
+- [Five-seed performance report](../../docs/EXP1_FIVE_RUN_47709382247_PERFORMANCE.md)
 - [DeFi Exp2 scientific protocol](defi_exp2_scientific_protocol_v0_1.md), for the broader source, registry, data, and family-independence contract
 - [Hybrid v5.4 implementation](../tools/symbolic/hybrid_system_v50_2.py)
 - [Core-15 five-system adapter](../experiments/benchmarks/exp1_five_system.py), whose Hybrid v50_2 arm explicitly omits the LLM proposal step
