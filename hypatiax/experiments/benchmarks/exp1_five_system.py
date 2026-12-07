@@ -594,6 +594,18 @@ def build_extrapolation_table(all_results: dict, method_names: list[str]) -> dic
 # §9 · Provenance
 # =============================================================================
 
+def _is_worker_checkpoint_status(status_line: str) -> bool:
+    """Return true only for the CI-generated root worker resume checkpoint."""
+    if not status_line.startswith("?? "):
+        return False
+    filename = status_line[3:]
+    prefix, suffix = "checkpoint_worker_shard", ".json"
+    if not (filename.startswith(prefix) and filename.endswith(suffix)):
+        return False
+    shard = filename[len(prefix):-len(suffix)]
+    return shard.isdigit()
+
+
 def write_provenance(all_results: dict) -> None:
     from hypatiax.core.flags import flag_state
     _script_file = Path(__file__).resolve()
@@ -624,21 +636,11 @@ def write_provenance(all_results: dict) -> None:
         # It is generated workflow state, not source. Ignore only this exact
         # filename pattern; every tracked modification and every other
         # untracked path remains a provenance failure.
-        def _is_worker_checkpoint(status_line: str) -> bool:
-            if not status_line.startswith("?? "):
-                return False
-            filename = status_line[3:]
-            prefix, suffix = "checkpoint_worker_shard", ".json"
-            if not (filename.startswith(prefix) and filename.endswith(suffix)):
-                return False
-            shard = filename[len(prefix):-len(suffix)]
-            return shard.isdigit()
-
         _workflow_generated_files = [
-            line for line in _dirty_lines if _is_worker_checkpoint(line)
+            line for line in _dirty_lines if _is_worker_checkpoint_status(line)
         ]
         _git_dirty_files = [
-            line for line in _dirty_lines if not _is_worker_checkpoint(line)
+            line for line in _dirty_lines if not _is_worker_checkpoint_status(line)
         ][:50]
         _git_dirty = bool(_git_dirty_files)
         _script_rel = _script_file.relative_to(_git_root).as_posix()
