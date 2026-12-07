@@ -84,6 +84,33 @@ def validate_shard_checkpoint(
 
         hypatia = row.get("hypatia") or {}
         nollm = row.get("hypatia_nollm") or {}
+
+        for arm_name in ("hypatia", "hypatia_nollm"):
+            arm_row = row.get(arm_name)
+            if not isinstance(arm_row, dict):
+                continue
+            if arm_row.get("protocol_events_required") is True:
+                if "protocol_events" not in arm_row:
+                    errors.append(
+                        f"equation {key}: {arm_name} requires protocol_events"
+                    )
+                else:
+                    event_errors = validate_integrated_protocol_events(
+                        arm_row.get("protocol_events")
+                    )
+                    errors.extend(
+                        f"equation {key}: {arm_name}: {message}"
+                        for message in event_errors
+                    )
+            elif "protocol_events" in arm_row:
+                event_errors = validate_integrated_protocol_events(
+                    arm_row.get("protocol_events")
+                )
+                errors.extend(
+                    f"equation {key}: {arm_name}: {message}"
+                    for message in event_errors
+                )
+
         if "hypatia_nollm" in arm_names and nollm.get("llm_called") is True:
             errors.append(f"equation {key}: hypatia_nollm made an LLM call")
         elif "hypatia_nollm" in arm_names and nollm.get("llm_attempted") is True:
