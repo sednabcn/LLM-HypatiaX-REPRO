@@ -73,6 +73,7 @@ from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
     build_integrated_protocol_events,
     build_core15_reproducibility_manifest,
     core15_llm_execution_controls,
+    core15_prompt_execution_contract,
     validate_core15_reproducibility_manifest,
 )
 
@@ -1507,6 +1508,20 @@ def _checkpoint_reproducibility_manifest() -> dict:
     import hypatiax.tools.symbolic.symbolic_engine as _symbolic_engine
     _prompt_method = _symbolic_engine.IntegratedLLMEngine._build_prompt
     _prompt_hash = hashlib.sha256(inspect.getsource(_prompt_method).encode("utf-8")).hexdigest()
+    import hypatiax.core.flags as _prompt_flags
+    _prompt_contract = core15_prompt_execution_contract(
+        source_texts={
+            "build_prompt": inspect.getsource(_prompt_method),
+            "generate_hypotheses": inspect.getsource(_symbolic_engine.IntegratedLLMEngine.generate_hypotheses),
+            "parse_response": inspect.getsource(_symbolic_engine.IntegratedLLMEngine._parse_response),
+            "llm_config": inspect.getsource(_symbolic_engine.LLMConfig),
+            "flag_on": inspect.getsource(_prompt_flags.flag_on),
+            "legacy_allowed": inspect.getsource(_prompt_flags.legacy_allowed),
+        },
+        environment=dict(os.environ),
+        config={"model": MODEL_STRING, "temperature": LLM_TEMPERATURE,
+                "max_tokens": 2000, "n_candidates_default": 3},
+    )
     _contracts_source = inspect.getsourcefile(audit_core15_expression)
     _root = Path(__file__).resolve().parents[3]
     _requirements = _root / "requirements.txt"
@@ -1515,7 +1530,8 @@ def _checkpoint_reproducibility_manifest() -> dict:
     _source_paths = {"benchmark": Path(__file__).resolve(), "hybrid_engine": Path(_V50_PATH).resolve() if _V50_PATH else None,
                      "contracts": Path(_contracts_source).resolve() if _contracts_source else None,
                      "symbolic_engine": Path(inspect.getsourcefile(_symbolic_engine)).resolve(),
-                     "llm_call": _root / "hypatiax" / "core" / "llm_call.py"}
+                     "llm_call": _root / "hypatiax" / "core" / "llm_call.py",
+                     "prompt_flags": _root / "hypatiax" / "core" / "flags.py"}
     _source_hashes = {}
     for _label, _path in _source_paths.items():
         if _path is None or not _path.is_file(): raise RuntimeError(f"Core-15 reproducibility source is missing: {_label}")
@@ -1540,6 +1556,7 @@ def _checkpoint_reproducibility_manifest() -> dict:
             dict(os.environ), engine_max_retries=_HYPATIA_MAX_RETRIES,
             llm_candidates_default=3,
         ),
+        "prompt_execution_contract": _prompt_contract,
         "data": {"n": 200, "noise": 0.05, "holdout_fraction": 0.2, "ood_n": 100},
         "flags": {key: os.environ.get(key) for key in ("HYPATIAX_DISABLE_HARDCODED", "HYPATIAX_DISABLE_PROMPT_HINTS",
             "HYPATIAX_R2_SIGN_FLIP", "HYPATIAX_ALLOW_LEGACY", "HYPATIAX_HOLDOUT", "HYPATIAX_STRICT",

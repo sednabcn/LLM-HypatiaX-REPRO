@@ -68,9 +68,15 @@ Offline failure-injection tests cover:
 
 These tests use mocked discovery results and synthetic provider-error evidence. They do not contact an LLM provider, invoke PySR/Julia search, run a benchmark, or constitute a live dry-run. Provider-unavailable fallback is marked used only when the discovery report explicitly carries `llm_unavailable_fallback_used`; a provider error alone is not treated as proof that a fallback candidate was selected.
 
+## Prompt and configuration freeze
+
+The Core-15 manifest now includes a core15_prompt_execution_v1 contract. It hashes the source for prompt construction, proposal generation, response parsing, LLM configuration defaults, and the prompt-hint flag implementation. It records effective prompt-hint/legacy flag state and non-secret model, temperature, token, and candidate defaults. Prompt text, data patterns, API keys, and other secrets are not copied into the manifest; exact rendered prompts remain represented by per-request SHA-256 values in the provider ledger.
+
+Offline tests prove that prompt-source, effective-flag, and configuration changes alter the contract fingerprint and that legacy hint re-enablement fails closed unless explicitly authorized. This is a source/configuration identity gate, not proof that a provider alias maps to immutable model weights.
+
 ## Remaining execution blockers
 
-1. Complete the protocol's cache, provider retry, prompt/configuration freeze, and dry-run gates.
+1. Complete the full dry-run gate; PR #585/#586 provide source-level cache/retry and prompt/configuration identity gates.
 2. Run targeted tests and the pinned Python 3.12 suite; obtain review and explicit authorization before any live LLM/Core-15 dispatch.
 
 ## Execution boundary

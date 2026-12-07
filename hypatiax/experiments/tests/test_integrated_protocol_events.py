@@ -547,3 +547,31 @@ def test_core15_llm_execution_controls_reject_invalid_retry_or_candidate_budgets
             pass
         else:
             raise AssertionError("invalid LLM execution controls must fail closed")
+
+
+def test_core15_prompt_execution_contract_freezes_source_flags_and_config():
+    from hypatiax.experiments.benchmarks.exp1_ablation_contracts import core15_prompt_execution_contract
+    sources = {key: "source-" + key for key in (
+        "build_prompt", "generate_hypotheses", "parse_response", "llm_config", "flag_on", "legacy_allowed")}
+    config = {"model": "claude-sonnet-4-6", "temperature": 0.25, "max_tokens": 2000, "n_candidates_default": 3}
+    baseline = core15_prompt_execution_contract(source_texts=sources, environment={}, config=config)
+    assert baseline["effective_flags"] == {"prompt_hints_disabled": True, "legacy_allowed": False}
+    assert baseline == core15_prompt_execution_contract(source_texts=dict(reversed(list(sources.items()))), environment={}, config=config)
+    changed_source = dict(sources); changed_source["build_prompt"] += "-changed"
+    changed_config = {**config, "temperature": 0.2}
+    legacy_env = {"HYPATIAX_DISABLE_PROMPT_HINTS": "0", "HYPATIAX_ALLOW_LEGACY": "1"}
+    assert core15_prompt_execution_contract(source_texts=changed_source, environment={}, config=config)["fingerprint_sha256"] != baseline["fingerprint_sha256"]
+    assert core15_prompt_execution_contract(source_texts=sources, environment={}, config=changed_config)["fingerprint_sha256"] != baseline["fingerprint_sha256"]
+    assert core15_prompt_execution_contract(source_texts=sources, environment=legacy_env, config=config)["fingerprint_sha256"] != baseline["fingerprint_sha256"]
+
+
+def test_core15_prompt_execution_contract_rejects_unsafe_hint_override():
+    from hypatiax.experiments.benchmarks.exp1_ablation_contracts import core15_prompt_execution_contract
+    sources = {key: "source" for key in ("build_prompt", "generate_hypotheses", "parse_response", "llm_config", "flag_on", "legacy_allowed")}
+    config = {"model": "claude-test", "temperature": 0.25, "max_tokens": 2000, "n_candidates_default": 3}
+    try:
+        core15_prompt_execution_contract(source_texts=sources, environment={"HYPATIAX_DISABLE_PROMPT_HINTS": "0"}, config=config)
+    except ValueError as exc:
+        assert "HYPATIAX_ALLOW_LEGACY" in str(exc)
+    else:
+        raise AssertionError("legacy prompt hints must fail closed without explicit override")
