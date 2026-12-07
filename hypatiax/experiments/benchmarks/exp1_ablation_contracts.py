@@ -199,11 +199,23 @@ def build_integrated_protocol_events(result: dict) -> dict:
         item for item in candidates
         if str(item.get("source", "")).lower() in {"domain_template", "physics_aware"}
     ]
-    physics_attempted = True if physics_records else None
+    # A candidate record proves that a candidate reached the audit pool; it does
+    # not prove that the PhysicsAware fallback execution path was entered.
+    # Only explicit engine telemetry (or an explicit report field) can establish
+    # an attempt. Preserve unknown for older engine results.
+    physics_attempted = explicit_bool("physics_fallback_attempted")
+    if physics_attempted is None and report is not None:
+        report_attempted = report.get("physics_fallback_attempted")
+        if isinstance(report_attempted, bool):
+            physics_attempted = report_attempted
+    physics_success = explicit_bool("physics_fallback_success")
     physics_selected = (
         selected_source in {"domain_template", "physics_aware"}
         if selected is not None else None
     )
+    physics_error = result.get("physics_fallback_error")
+    if not isinstance(physics_error, str):
+        physics_error = None
 
     return {
         "schema_version": INTEGRATED_PROTOCOL_EVENTS_VERSION,
@@ -256,9 +268,23 @@ def build_integrated_protocol_events(result: dict) -> dict:
                     item.get("candidate_id", item.get("id"))
                     for item in physics_records
                 ],
+                "success": physics_success,
+                "error": physics_error,
                 "unknown_reason": (
-                    None if report is not None
-                    else "discovery report unavailable"
+                    None if physics_attempted is not None
+                    else "engine did not expose an explicit PhysicsAware fallback attempt event"
+                ),
+            },
+            "failure_evidence": {
+                "timed_out": explicit_bool("timed_out"),
+                "predictor_valid": explicit_bool("predictor_valid"),
+                "fallback_failed": explicit_bool("fallback_failed"),
+                "reason": (
+                    result.get("failure_reason")
+                    if isinstance(result.get("failure_reason"), str)
+                    else result.get("error")
+                    if isinstance(result.get("error"), str)
+                    else None
                 ),
             },
         },
@@ -292,9 +318,20 @@ def validate_integrated_protocol_events(events: dict) -> list[str]:
         for key in ("candidate_selection", "physics_aware"):
             if not isinstance(fallbacks.get(key), dict):
                 errors.append(f"protocol_events.fallbacks.{key} must be an object")
+        if not isinstance(fallbacks.get("failure_evidence"), dict):
+            errors.append("protocol_events.fallbacks.failure_evidence must be an object")
+        else:
+            for key in ("timed_out", "predictor_valid", "fallback_failed", "reason"):
+                if key not in fallbacks["failure_evidence"]:
+                    errors.append(f"protocol_events.fallbacks.failure_evidence missing {key}")
         candidate_selection = fallbacks.get("candidate_selection")
         if isinstance(candidate_selection, dict) and "llm_unavailable_fallback_used" not in candidate_selection:
             errors.append("protocol_events.fallbacks.candidate_selection missing llm_unavailable_fallback_used")
+        physics = fallbacks.get("physics_aware")
+        if isinstance(physics, dict):
+            for key in ("attempted", "selected", "success", "error", "candidate_ids", "unknown_reason"):
+                if key not in physics:
+                    errors.append(f"protocol_events.fallbacks.physics_aware missing {key}")
     return errors
 
 
