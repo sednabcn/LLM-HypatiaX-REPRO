@@ -243,6 +243,11 @@ def build_integrated_protocol_events(result: dict) -> dict:
                 "status": selection_status,
                 "selected_candidate_id": selected_id,
                 "reason": None if report is not None else "discovery report unavailable",
+                "llm_unavailable_fallback_used": (
+                    True if selection_status == "llm_unavailable_fallback_used"
+                    else False if selection_status in {"accepted", "accepted_with_warnings", "provisional"}
+                    else None
+                ),
             },
             "physics_aware": {
                 "attempted": physics_attempted,
@@ -287,6 +292,9 @@ def validate_integrated_protocol_events(events: dict) -> list[str]:
         for key in ("candidate_selection", "physics_aware"):
             if not isinstance(fallbacks.get(key), dict):
                 errors.append(f"protocol_events.fallbacks.{key} must be an object")
+        candidate_selection = fallbacks.get("candidate_selection")
+        if isinstance(candidate_selection, dict) and "llm_unavailable_fallback_used" not in candidate_selection:
+            errors.append("protocol_events.fallbacks.candidate_selection missing llm_unavailable_fallback_used")
     return errors
 
 
