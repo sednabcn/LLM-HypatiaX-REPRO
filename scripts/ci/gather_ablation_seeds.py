@@ -143,6 +143,27 @@ def validate_core15_results(data):
     return problems
 
 
+def validate_dataset_fingerprints(results, provenance):
+    """Require per-equation input hashes for runs using fingerprint schema v1+."""
+    if not isinstance(provenance, dict) or provenance.get("dataset_fingerprint_schema_version", 0) < 1:
+        return []
+    problems = []
+    if not isinstance(results, dict):
+        return ["dataset fingerprints: results must be an object"]
+    for eq_id in (str(index) for index in range(15)):
+        row = results.get(eq_id)
+        fingerprint = row.get("dataset_fingerprint") if isinstance(row, dict) else None
+        digest = fingerprint.get("sha256") if isinstance(fingerprint, dict) else None
+        if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+            problems.append(
+                f"equation {eq_id}: missing/invalid dataset_fingerprint.sha256 "
+                "for fingerprint schema v1"
+            )
+        elif type(fingerprint.get("equation_seed")) is not int:
+            problems.append(f"equation {eq_id}: dataset fingerprint has no integer equation_seed")
+    return problems
+
+
 def validate_provenance(data, seed, expected_search_profile=None):
     problems = []
     if not isinstance(data, dict):
@@ -243,6 +264,10 @@ def gather_seed(root: Path, seed: int, run_id=None, expected_search_profile=None
         if "provenance_map_exp1.json" in parsed:
             entry["problems"].extend(validate_provenance(
                 parsed["provenance_map_exp1.json"], seed, expected_search_profile
+            ))
+            entry["problems"].extend(validate_dataset_fingerprints(
+                parsed.get("exp1_ablation_results.json"),
+                parsed["provenance_map_exp1.json"],
             ))
         commit = git_last_commit(directory)
         if commit:
