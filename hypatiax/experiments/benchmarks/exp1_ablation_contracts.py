@@ -350,6 +350,14 @@ def validate_integrated_protocol_events(events: dict) -> list[str]:
                 prompt_hash = provider.get("prompt_sha256")
                 if not isinstance(prompt_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", prompt_hash):
                     errors.append("live LLM response has no valid prompt SHA-256")
+            if provider.get("response_source") == "live_api_error":
+                if provider.get("request_count") != 1:
+                    errors.append("provider error must retain exactly one attempted provider request")
+                if provider.get("sdk_max_retries") != 0 or provider.get("sdk_retries_disabled") is not True:
+                    errors.append("provider error does not prove SDK retries are disabled")
+                prompt_hash = provider.get("prompt_sha256")
+                if not isinstance(prompt_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", prompt_hash):
+                    errors.append("provider error has no valid prompt SHA-256")
             if proposal.get("replayed") is True:
                 if provider.get("response_source") != "replay_cache":
                     errors.append("replayed proposal lacks replay_cache provenance")
