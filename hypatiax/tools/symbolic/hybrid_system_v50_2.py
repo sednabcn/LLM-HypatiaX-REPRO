@@ -1486,16 +1486,56 @@ class HybridDiscoverySystem:
             self.stats["symbolic_successes"] += 1
             if self.enable_physics_fallback:
                 _physics_fallback_telemetry["trigger_reason"] = "best_symbolic_candidate_met_threshold"
+            _selection_report = (
+                best_result.get("discovery_report")
+                if isinstance(best_result.get("discovery_report"), dict)
+                else None
+            )
+            _selected_candidate_id = (
+                best_result.get("candidate_id")
+                or best_result.get("selected_candidate_id")
+                or (
+                    _selection_report.get("selected_candidate_id")
+                    if isinstance(_selection_report, dict) else None
+                )
+                or best_result.get("inner_candidate_id")
+            )
+            _candidate_selection_telemetry.update({
+                "status": "selected",
+                "candidate_count": max(
+                    int(_candidate_selection_telemetry["candidate_count"]),
+                    len(_candidate_attempts),
+                    1,
+                ),
+                "rejected_candidate_count": sum(
+                    not bool(record.eligible) for record, _ in _candidate_attempts
+                ),
+                "provider_unavailable_fallback_used": bool(
+                    _candidate_selection_telemetry["provider_unavailable_fallback_used"]
+                    or (
+                        isinstance(_selection_report, dict)
+                        and _selection_report.get("status") == "llm_unavailable_fallback_used"
+                    )
+                ),
+                "timed_out": bool(_discovery_timed_out),
+                "selected_candidate_id": _selected_candidate_id,
+                "selected_candidate_source": (
+                    best_result.get("candidate_source")
+                    or best_result.get("discovery_engine")
+                ),
+                "error": (
+                    f"{type(last_attempt_error).__name__}: {last_attempt_error}"[:500]
+                    if last_attempt_error is not None else None
+                ),
+            })
+            self._last_candidate_selection_telemetry = dict(_candidate_selection_telemetry)
+            best_result["candidate_selection_telemetry"] = dict(_candidate_selection_telemetry)
             best_result["physics_fallback_telemetry"] = dict(_physics_fallback_telemetry)
             best_result["timed_out"] = bool(_discovery_timed_out)
             best_result["selected_route"] = (
                 best_result.get("discovery_engine") or best_result.get("candidate_source") or "symbolic_search"
             )
-            best_result["selected_candidate_id"] = (
-                best_result.get("candidate_id")
-                or best_result.get("selected_candidate_id")
-                or (best_result.get("discovery_report") or {}).get("selected_candidate_id")
-            )
+            best_result["selected_candidate_id"] = _selected_candidate_id
             best_result["selected_predictor_identity"] = hashlib.sha256(
                 str(best_result.get("expression") or "").encode("utf-8")
             ).hexdigest()
