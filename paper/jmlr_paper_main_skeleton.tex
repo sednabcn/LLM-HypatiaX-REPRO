@@ -477,72 +477,103 @@ node). The convergence lock badge confirms Proposition~\ref{prop:convergence}.}
 \label{subsec:fivesystem-comparative-analysis-feynman-}
 \label{sec:five_systems}
 
-\subsubsection{Experiment 1: Core-15 Feynman (exp1\_five)}
+\subsubsection{Experiment 1: Core-15 Feynman (exp1\_five; five-seed evidence)}
 \label{subsubsec:five-system-exp1}
 
-\begin{table}[t]
+We evaluate five methods on the Core-15 equation suite over five
+independent seeds (42, 99, 123, 777, and 2024). Each equation uses 200
+generated samples, 5\% noise, and an 80/20 train/test split, yielding
+75 equation--seed cases per method. The run-pinned artifacts passed the
+five-seed structural checks: each seed contains all 15 equations and
+five method records per equation, and all 20 output hash checks passed.
+The source revision was
+\texttt{87d62ee8baa5381fc0feb840edd17f5e4f3f823d}; see workflow run
+\texttt{47709382247} and the accompanying performance report.
+
+\paragraph{Held-out performance and completion.}
+Table~\ref{tab:five_systems_full} reports medians over
+successful held-out evaluations and shows the number of successful
+evaluations separately. Thus, the metric summaries are conditional on
+completion and must be read together with the success denominator.
+$R^2$ is dimensionless; raw RMSE is included for completeness but is
+not scale-fair across equations with different units and target scales.
+
+\begin{table}[htbp]
 \centering
-\caption{Five-System Comparison: Extrapolation Error vs.\ Interpolation $R^2$
-  (exp1\_five, Core-15; canonical result files in \texttt{hypatiax/data}, regenerated 2026-09-29).
-  Extrapolation error is $100\cdot\mathrm{extrap\_rmse\_far}/\mathrm{train\_rmse}$ per
-  equation. The median uses every equation with a finite value; $n$, the mean, the Std and
-  the 95\% CI use only values at or below the upper Tukey fence $Q_3+1.5\,\mathrm{IQR}$, so
-  $n$ can be smaller than the number of equations (Hybrid v50\_2 keeps 10 of 12, Neural
-  Network 12 of 15). Std and the 95\% CI are those of that same clipped subset
-  ($\mathrm{mean} \pm t_{0.975,\,n-1} \cdot \mathrm{std}/\sqrt{n}$), left
-  blank where $n<3$ (Pure LLM, $n=2$, has no usable interval). The distribution is extremely heavy-tailed, so the
-  normal-theory intervals are wide and extend below zero; they show that the means
-  are imprecise, not that errors can be negative.
-}
+\small
+\caption{Core-15 held-out interpolation and runtime, five-seed run
+47709382247. Test metric medians are conditional on successful
+evaluations; success counts retain failures in the denominator.}
 \label{tab:five_systems_full}
-\begin{tabular}{lrrrrrrr}
+\begin{tabular}{lrrrrr}
 \toprule
-\textbf{System} & \textbf{n}
-  & \textbf{Extrap.\ Median (\%)} & \textbf{Extrap.\ Mean (\%)}
-  & \textbf{Train $R^2$ Mean} & \textbf{Std} & \textbf{95\% CI (\%)}
-  & \textbf{Design Focus} \\
+Method & Successful / 75 & Success rate & Median test $R^2$ &
+Median test RMSE & Median runtime (s) \\
 \midrule
-Hybrid v50\_2 & 10 & 2415.2 & 52730.3 & 0.997 & 85640.2 & [-8528.8, 113989.4] & Extrapolation \\
-Neural Network & 12 & 13283.9 & 37437.0 & 0.982 & 74368.1 & [-9814.6, 84688.6] & Baseline \\
-Pure LLM & 2 & 6.530e+14 & 6.530e+14 & -3.077 & 9.235e+14 & --- & Recognition \\
-System 2 Symbolic & 10 & \textbf{1253.2} & \textbf{4539.4} & \textbf{0.998} & 7277.2 & [-666.0, 9744.8] & Validation \\
-\midrule
-\multicolumn{8}{l}{\textit{Systems Without Extrapolation Testing}} \\
-System 3 LLM+Fallback & 0 & --- & --- & 1.000 & --- & --- & Robustness \\
+Neural Network & 75 & 100.0\% & 0.9961 & 0.0934 & 0.50 \\
+System 2 Symbolic & 65 & 86.7\% & 0.9973 & 0.0995 & 188.27 \\
+Hybrid v50\_2 & 61 & 81.3\% & 0.9972 & 0.0925 & 409.10 \\
+System 3 LLM+Fallback & 68 & 90.7\% & 0.9945 & 2.8358 & 11.11 \\
+Pure LLM & 68 & 90.7\% & 0.8424 & 2.8358 & 9.86 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{table}[t]
+\paragraph{Far extrapolation.}
+We define normalized far error as
+$100\times\mathrm{RMSE}_{far}/\mathrm{RMSE}_{train}$, so lower
+values are better. Table~\ref{tab:five_systems_extrapolation} reports the
+median over finite per-case values. The clipped mean removes values
+above the upper Tukey fence $Q_3+1.5\,\mathrm{IQR}$. The displayed
+$t$ intervals are descriptive intervals on the clipped values, not
+equation-cluster-adjusted inferential intervals.
+
+\begin{table}[htbp]
 \centering
-\caption{Five-System Comparison -- Extrapolation (Core-15, near/medium/far
-  regimes as defined in exp1\_ablation.py's EXTRAP\_REGIMES).
-  95\% CI computed from raw per-equation extrapolation $R^2$/RMSE at
-  generation time.}
+\small
+\caption{Normalized far-extrapolation error for Core-15, five-seed run
+47709382247. Lower is better. Finite-case counts differ by method.}
 \label{tab:five_systems_extrapolation}
-\begin{tabular}{llrrr}
+\begin{tabular}{lrrrr}
 \toprule
-\textbf{System} & \textbf{Regime} & \textbf{n}
-  & \textbf{Extrap $R^2$ Mean} & \textbf{Extrap RMSE Mean} \\
+Method & Finite cases & Median error (\%) &
+Tukey-clipped mean (\%) & Descriptive 95\% $t$ interval (\%) \\
 \midrule
-Pure LLM & near & 4 & --- & 6.281e+63 \\
-Pure LLM & medium & 2 & --- & 33092667.7570 \\
-Pure LLM & far & 2 & --- & 9.861e+11 \\
-Neural Network & near & 14 & -4.846 & 2726.9272 \\
-Neural Network & medium & 14 & -1.232 & 11219.6081 \\
-Neural Network & far & 12 & -18.236 & \textbf{59967.6415} \\
-System 3 LLM+Fallback & near & 0 & --- & --- \\
-System 3 LLM+Fallback & medium & 0 & --- & --- \\
-System 3 LLM+Fallback & far & 0 & --- & --- \\
-System 2 Symbolic & near & 12 & \textbf{0.970} & 2.746e+16 \\
-System 2 Symbolic & medium & 12 & \textbf{0.800} & 5.542e+19 \\
-System 2 Symbolic & far & 12 & -13.166 & 4.394e+17 \\
-Hybrid v50\_2 & near & 12 & 0.812 & \textbf{78.5736} \\
-Hybrid v50\_2 & medium & 11 & -11.780 & \textbf{783.1290} \\
-Hybrid v50\_2 & far & 9 & \textbf{-7.522} & 2.479e+25 \\
+Hybrid v50\_2 & 59 & 19.9 & 171.2 & [75.9, 266.4] \\
+Pure LLM & 75 & 100.0 & 210.5 & [93.1, 327.8] \\
+System 2 Symbolic & 70 & 190.4 & 781.0 & [284.3, 1277.8] \\
+System 3 LLM+Fallback & 75 & 513.1 & 986.0 & [592.2, 1379.8] \\
+Neural Network & 75 & 16139.7 & 36162.1 & [21113.3, 51211.0] \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+Hybrid v50\_2 has the lowest descriptive median normalized far error,
+and its seed-wise median is lower than System 2 Symbolic in each of the
+five seeds. The paired evidence is nevertheless inconclusive: among 55
+seed--equation cases with finite far error and successful held-out
+evaluation for both methods, Hybrid is lower in 31, System 2 is lower
+in 18, and six are ties. Aggregating repeated seeds within equation,
+Hybrid is lower on eight of 13 comparable equations, higher on three,
+and tied on two; the equation-cluster bootstrap interval for the paired
+median difference includes zero.
+
+The advantage is accompanied by a lower completion rate (61/75 versus
+65/75) and longer median runtime (409.10 s versus 188.27 s) than
+System 2. The neural network completes all 75 evaluations and is the
+fastest method (0.50 s median), but its median normalized far error is
+substantially larger. Failures are part of the result: Neural Network
+0; Pure LLM 7; System 3 LLM+Fallback 7; System 2 Symbolic 10; and
+Hybrid v50\_2 14 failed evaluations.
+
+\paragraph{Scope limitation.}
+The Hybrid v50\_2 adapter in this experiment calls the v50\_2 engine
+without an LLM proposal step. It is not the LLM-enabled 	exttt{hypatia}
+arm from the separate DeFi matched ablation and does not validate the
+full integrated LLM-proposal-plus-routing HypatiaX architecture. The
+five-seed result supports a qualified descriptive statement about this
+adapter, not a claim of statistically established overall superiority.
+
 
 \subsubsection{Experiment 2: Feynman 10-Domain Suite (exp2\_five)}
 \label{subsubsec:five-system-exp2}
