@@ -48,10 +48,22 @@ def main() -> int:
     new_files = sorted(glob.glob(os.path.join(a.artifacts_dir, "*", f"{CKPT}_shard*.json")),
                        key=_shard_no)
     new, new_src = {}, {}
+    reproducibility_manifest = None
     for p in new_files:
         d = _load(p)
         if d:
+            candidate_manifest = d.get("__reproducibility_manifest__")
+            if not isinstance(candidate_manifest, dict):
+                print(f"::error::artifact checkpoint {p} has no reproducibility manifest")
+                return 1
+            if reproducibility_manifest is None:
+                reproducibility_manifest = candidate_manifest
+            elif candidate_manifest != reproducibility_manifest:
+                print(f"::error::artifact checkpoint manifest mismatch: {p}")
+                return 1
             for k, v in d.items():
+                if str(k).startswith("__") or not str(k).isdigit():
+                    continue
                 new[str(k)] = v
                 new_src[str(k)] = "artifact:" + os.path.relpath(p, a.artifacts_dir)
     print(f"new equations from this run: {sorted(new, key=int)}")
@@ -73,8 +85,19 @@ def main() -> int:
         if os.path.isfile(p):
             d = _load(p)
             if d:
-                print(f"committed base: {os.path.relpath(p, a.results_dir)} ({len(d)} equations)")
+                candidate_manifest = d.get("__reproducibility_manifest__")
+                if not isinstance(candidate_manifest, dict):
+                    print(f"::error::committed checkpoint {p} has no reproducibility manifest")
+                    return 1
+                if reproducibility_manifest is None:
+                    reproducibility_manifest = candidate_manifest
+                elif candidate_manifest != reproducibility_manifest:
+                    print(f"::error::committed checkpoint manifest mismatch: {p}")
+                    return 1
+                print(f"committed base: {os.path.relpath(p, a.results_dir)} ({len(d)} records)")
                 for k, v in d.items():
+                    if str(k).startswith("__") or not str(k).isdigit():
+                        continue
                     base[str(k)] = v
                     base_src[str(k)] = "committed:" + os.path.basename(p)
 
@@ -109,7 +132,9 @@ def main() -> int:
     n = _shard_no(first)
     for stem in (CKPT, "exp1_ablation_results"):
         with open(os.path.join(folder, f"{stem}_shard{n}.json"), "w") as fh:
-            json.dump({k: merged[k] for k in want}, fh, indent=2)
+            payload = {"__reproducibility_manifest__": reproducibility_manifest}
+            payload.update({k: merged[k] for k in want})
+            json.dump(payload, fh, indent=2)
     manifest = {"github_run_id": os.environ.get("GITHUB_RUN_ID"),
                 "replaced_by_this_run": sorted(new, key=int),
                 "source_per_equation": {k: src[k] for k in want}}
