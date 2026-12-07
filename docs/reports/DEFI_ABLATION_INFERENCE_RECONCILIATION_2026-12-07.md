@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07  
 **Status:** source-level reconciliation; documentation only  
-**Scope:** DeFi matched Hypatia vs Hypatia-noLLM comparisons at random 40/60 and random 80/20  
+**Scope:** DeFi matched Hypatia vs Hypatia-noLLM comparisons at PCA-directed PC1 40/60 and PCA-directed PC1 80/20  
 **No benchmark was run. No archived result or manuscript table was modified.**
 
 ## Executive decision
@@ -50,10 +50,21 @@ The current manuscript reports:
 
 | Split | Equation clusters | Matched seed pairs | Equal-equation mean ΔR² | Pooled-pair median ΔR² | 95% equation-cluster bootstrap CI | Equation-mean sign-flip p |
 |---|---:|---:|---:|---:|---:|---:|
-| Random 40/60 | 48 | 211 | +0.1282 | 0.0000 | [-0.0125, +0.4013] | 0.9262 |
-| Random 80/20 | 43 | 193 | +1.8759 | 0.0000 | [-0.0647, +5.6924] | 0.4971 |
+| PCA-directed PC1 40/60 | 48 | 211 | +0.1282 | 0.0000 | [-0.0125, +0.4013] | 0.9262 |
+| PCA-directed PC1 80/20 | 43 | 193 | +1.8759 | 0.0000 | [-0.0647, +5.6924] | 0.4971 |
 
 Both intervals include zero, both pooled-pair medians are zero, and neither family-level sign-flip test is significant. These are complete-pair quality estimates: they are conditional on both Hypatia arms completing with finite test R². They must be interpreted alongside all-attempt completion rates, not as an unbiased score comparison over all attempted runs.
+
+## Split-protocol naming discrepancy in the manuscript
+
+The current manuscript table in `paper/exp1/03_ablation_evidence.tex` labels the two DeFi statistical-ablation rows **Random 40/60** and **Random 80/20**. The canonical experiment specification and the aggregator do not identify these as random splits:
+
+- `docs/experiments/exp1_hypatiax_stats_defi_ablation.md` defines the protocols as PCA-directed raw-feature PC1 splits.
+- `scripts/ci/aggregate_exp1_hypatiax_stats_defi.py` rejects seed payloads unless `split_protocol` equals `pca_4060_pc1` or `pca_8020_pc1` for the respective run.
+
+The two rows should therefore be labelled **PCA-directed PC1 40/60** and **PCA-directed PC1 80/20**, subject to one final check against the archived manifests for workflow runs 47379608877 and 47379653394. This is a manuscript-facing protocol-label correction and must not be silently conflated with the separate random-split DeFi collections.
+
+The PCA construction is transductive with respect to raw feature rows: PC1 ordering uses the feature matrix to define the split, while targets do not construct the split. The manuscript should retain the protocol disclosure rather than describing this as a random split or as a split-only contrast with a random protocol.
 
 ## What the 74-equation matrix actually computes
 
@@ -63,7 +74,7 @@ With five non-zero paired differences, there are (2^5=32) sign configurations. T
 
 The matrix reports at least one matched pair for:
 
-| Comparison | Random 40/60 | Random 80/20 |
+| Comparison | PCA-directed PC1 40/60 | PCA-directed PC1 80/20 |
 |---|---:|---:|
 | Hypatia vs PySR | 52/74 equations | 47/74 equations |
 | Hypatia vs noLLM | 48/74 equations | 43/74 equations |
@@ -80,7 +91,7 @@ Keep the overall family-level analysis as the primary inferential result, with t
 4. Report the 48/74 and 43/74 primary-contrast equation coverage and the 211/193 matched-pair counts next to the estimate. Keep completion rates and failure categories visible as a separate outcome family.
 5. Present the equation-by-equation matrix as exploratory/sensitivity analysis. State that five seeds do not provide sufficient exact-test resolution for a 0.05 equation-level claim and that non-significance is not equivalence.
 6. Do not splice the equation-specific exact p-values into the overall family-level table, and do not call the family-level Monte Carlo sign-flip p-value an exact test.
-7. Preserve the scientific interpretation: the intervention is enabling LLM proposal generation within the same symbolic-discovery pipeline, conditional on completion for predictive-quality comparisons. It is not an LLM-vs-NN experiment.
+7. Correct the manuscript's current 'Random 40/60' and 'Random 80/20' labels to PCA-directed PC1 labels after confirming the two archived run manifests; do not substitute random-split results from a different collection.\n8. Preserve the scientific interpretation: the intervention is enabling LLM proposal generation within the same symbolic-discovery pipeline, conditional on completion for predictive-quality comparisons. It is not an LLM-vs-NN experiment.
 
 ## Remaining verification limits
 
