@@ -370,3 +370,43 @@ def test_provider_error_retains_attempt_and_retry_policy_evidence():
         "llm_max_tokens_requested": 2000,
     })
     assert validate_integrated_protocol_events(events) == []
+
+
+def test_core15_reproducibility_manifest_is_stable_and_content_addressed():
+    from hypatiax.experiments.benchmarks.exp1_ablation_contracts import build_core15_reproducibility_manifest, validate_core15_reproducibility_manifest
+    payload = {"model_identifier": "claude-sonnet-4-6", "prompt_template_sha256": "a" * 64,
+        "dependency_manifest_sha256": "b" * 64, "runtime": {"python_version": "3.12.1"},
+        "installed_packages": {"anthropic": "0.73.0"}, "experiment_config": {"seed": 42},
+        "source_sha256": {"engine": "c" * 64}}
+    manifest = build_core15_reproducibility_manifest(payload)
+    rebuilt = build_core15_reproducibility_manifest(dict(reversed(list(payload.items()))))
+    assert manifest == rebuilt
+    assert validate_core15_reproducibility_manifest({"__reproducibility_manifest__": manifest}, manifest) == []
+
+
+def test_core15_reproducibility_manifest_fails_closed_for_legacy_resume():
+    from hypatiax.experiments.benchmarks.exp1_ablation_contracts import validate_core15_reproducibility_manifest
+    assert validate_core15_reproducibility_manifest({"0": {"hypatia": {"completed": True}}}, {"fingerprint_sha256": "d" * 64}) == [
+        "checkpoint is missing __reproducibility_manifest__; legacy resume is uncertified"]
+
+
+def test_core15_reproducibility_manifest_rejects_environment_drift():
+    from hypatiax.experiments.benchmarks.exp1_ablation_contracts import build_core15_reproducibility_manifest, validate_core15_reproducibility_manifest
+    payload = {"model_identifier": "claude-sonnet-4-6", "prompt_template_sha256": "a" * 64,
+        "dependency_manifest_sha256": "b" * 64, "runtime": {"python_version": "3.12.1"},
+        "installed_packages": {"anthropic": "0.73.0"}, "experiment_config": {"seed": 42},
+        "source_sha256": {"engine": "c" * 64}}
+    saved = build_core15_reproducibility_manifest(payload)
+    changed = dict(payload); changed["experiment_config"] = {"seed": 99}
+    current = build_core15_reproducibility_manifest(changed)
+    assert validate_core15_reproducibility_manifest({"__reproducibility_manifest__": saved}, current) == [
+        "checkpoint reproducibility manifest differs from the current execution environment"]
+
+
+def test_core15_reproducibility_manifest_requires_all_fingerprint_inputs():
+    from hypatiax.experiments.benchmarks.exp1_ablation_contracts import build_core15_reproducibility_manifest
+    try: build_core15_reproducibility_manifest({"model_identifier": "claude-test"})
+    except ValueError as exc:
+        assert "prompt_template_sha256" in str(exc)
+        assert "dependency_manifest_sha256" in str(exc)
+    else: raise AssertionError("incomplete reproducibility manifest must fail closed")
