@@ -477,3 +477,12 @@ def test_protocol_events_do_not_promote_attempted_strategy_to_selected_route():
     })
     assert explicitly_selected["routing"]["selected_route"] == "symbolic"
     assert validate_integrated_protocol_events(explicitly_selected) == []
+
+
+
+def test_legacy_protocol_events_without_engine_selection_telemetry_remain_valid():
+    events = build_integrated_protocol_events({})
+    # Records written before candidate_selection_engine_v1 did not contain
+    # this optional projection field and must remain readable on resume.
+    del events["fallbacks"]["candidate_selection"]["engine_telemetry"]
+    assert validate_integrated_protocol_events(events) == []
