@@ -486,3 +486,64 @@ def test_legacy_protocol_events_without_engine_selection_telemetry_remain_valid(
     # this optional projection field and must remain readable on resume.
     del events["fallbacks"]["candidate_selection"]["engine_telemetry"]
     assert validate_integrated_protocol_events(events) == []
+
+
+def test_core15_manifest_fingerprints_llm_cache_and_retry_controls():
+    from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
+        build_core15_reproducibility_manifest,
+        core15_llm_execution_controls,
+        validate_core15_reproducibility_manifest,
+    )
+    baseline = core15_llm_execution_controls(
+        {"NO_LLM_CACHE": "1"}, engine_max_retries=3, llm_candidates_default=3
+    )
+    replay_enabled = core15_llm_execution_controls(
+        {"NO_LLM_CACHE": "1", "HYPATIAX_LLM_REPLAY_DIR": "/tmp/replay"},
+        engine_max_retries=3, llm_candidates_default=3,
+    )
+    cache_enabled = core15_llm_execution_controls(
+        {"NO_LLM_CACHE": "1", "HYPATIAX_LLM_CACHE_DIR": "/tmp/cache"},
+        engine_max_retries=3, llm_candidates_default=3,
+    )
+    retry_changed = core15_llm_execution_controls(
+        {"NO_LLM_CACHE": "1"}, engine_max_retries=2, llm_candidates_default=3
+    )
+    candidates_changed = core15_llm_execution_controls(
+        {"NO_LLM_CACHE": "1"}, engine_max_retries=3, llm_candidates_default=4
+    )
+    assert baseline["provider_sdk_max_retries"] == 0
+    assert baseline["provider_sdk_retries_disabled"] is True
+    assert baseline["replay"]["enabled"] is False
+    assert replay_enabled["replay"]["enabled"] is True
+    assert cache_enabled["response_cache"]["configured"] is True
+
+    payload = {
+        "model_identifier": "claude-sonnet-4-6",
+        "prompt_template_sha256": "a" * 64,
+        "dependency_manifest_sha256": "b" * 64,
+        "runtime": {"python_version": "3.12.1"},
+        "installed_packages": {"anthropic": "0.73.0"},
+        "experiment_config": {"llm_execution_controls": baseline},
+        "sources_sha256": {"engine": "c" * 64},
+    }
+    saved = build_core15_reproducibility_manifest(payload)
+    for controls in (replay_enabled, cache_enabled, retry_changed, candidates_changed):
+        changed_payload = {**payload, "experiment_config": {"llm_execution_controls": controls}}
+        current = build_core15_reproducibility_manifest(changed_payload)
+        assert validate_core15_reproducibility_manifest(
+            {"__reproducibility_manifest__": saved}, current
+        ) == ["checkpoint reproducibility manifest differs from the current execution environment"]
+
+
+def test_core15_llm_execution_controls_reject_invalid_retry_or_candidate_budgets():
+    from hypatiax.experiments.benchmarks.exp1_ablation_contracts import core15_llm_execution_controls
+    for kwargs in (
+        {"engine_max_retries": 0},
+        {"engine_max_retries": 3, "llm_candidates_default": 0},
+    ):
+        try:
+            core15_llm_execution_controls({}, **kwargs)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid LLM execution controls must fail closed")

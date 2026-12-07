@@ -72,6 +72,7 @@ from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
     formula_pathology_reasons,
     build_integrated_protocol_events,
     build_core15_reproducibility_manifest,
+    core15_llm_execution_controls,
     validate_core15_reproducibility_manifest,
 )
 
@@ -1534,7 +1535,12 @@ def _checkpoint_reproducibility_manifest() -> dict:
         "temperature": LLM_TEMPERATURE, "max_tokens": 2000,
         "conditions": list(CONDITIONS), "search_profile": SEARCH_PROFILE,
         "search_overrides": {name: search_overrides_for(name) for name in _PHYSICS_BOOST_EQS},
-        "physics_fallback_enabled": False, "data": {"n": 200, "noise": 0.05, "holdout_fraction": 0.2, "ood_n": 100},
+        "physics_fallback_enabled": False,
+        "llm_execution_controls": core15_llm_execution_controls(
+            dict(os.environ), engine_max_retries=_HYPATIA_MAX_RETRIES,
+            llm_candidates_default=3,
+        ),
+        "data": {"n": 200, "noise": 0.05, "holdout_fraction": 0.2, "ood_n": 100},
         "flags": {key: os.environ.get(key) for key in ("HYPATIAX_DISABLE_HARDCODED", "HYPATIAX_DISABLE_PROMPT_HINTS",
             "HYPATIAX_R2_SIGN_FLIP", "HYPATIAX_ALLOW_LEGACY", "HYPATIAX_HOLDOUT", "HYPATIAX_STRICT",
             "MAX_COMPLEXITY", "ANTHROPIC_BASE_URL", "JULIA_PROJECT", "JULIA_DEPOT_PATH", "JULIA_NUM_THREADS",
