@@ -43,9 +43,15 @@ Offline failure-injection tests exercise timeout, invalid predictor output, and 
 - The selected route and candidate ID are retained, with a SHA-256 identity for the exact selected expression. The identity is an expression fingerprint, not proof of semantic equivalence.
 - Offline regression tests cover the disabled branch and an injected PhysicsAware exception. These tests are synthetic contract tests, not benchmark evidence.
 
+## Selected predictor identity in protocol events
+
+The routing projection now carries the selected expression's SHA-256 fingerprint alongside the selected route, candidate ID, and candidate source. When the selected candidate record exposes its own predictor_identity, that value is preserved separately and the validator checks that both fingerprints are valid lowercase SHA-256 values and agree. Missing identity remains explicitly unknown for older or incomplete engine records; the validator does not manufacture a fingerprint from a candidate label. Offline tests cover matching identities, malformed fingerprints, and candidate/selected-predictor mismatch.
+
+The fingerprint is an expression identity, not a proof that two expressions are semantically equivalent or that a model build is immutable. The benchmark adapter continues to preserve the raw discovery report and result-row identity independently of this event projection.
+
 ## Remaining execution blockers
 
-1. Verify candidate-selection fallback outcomes and route identity against the final selected predictor across all live and failure branches.
+1. Exercise candidate-selection fallback outcomes and route identity across all live and failure branches with offline failure-injection tests.
 2. Complete the protocol's cache, provider retry, prompt/configuration freeze, and dry-run gates.
 3. Run targeted tests and the pinned Python 3.12 suite; obtain review and explicit authorization before any live LLM/Core-15 dispatch.
 
