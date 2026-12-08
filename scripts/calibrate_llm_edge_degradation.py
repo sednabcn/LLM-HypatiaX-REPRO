@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Leakage-controlled LLM edge-degradation calibration cohort.
+"""Leakage-controlled LLM-versus-NN training-edge calibration cohort.
 
-Each formula is generated from central training rows only, then scored on
-those same core rows and the disjoint, withheld training-edge rows. Equations
-are stratified into calibration and independent evaluation cohorts before any
-LLM request. This script never changes routing tau.
+Each LLM formula is generated from central training rows only. The frozen
+formula and an NN baseline trained on the same core rows are both scored on
+the disjoint, withheld training-edge rows. Equations are stratified into
+calibration and independent evaluation cohorts before any LLM request.
+This script records a paired non-inferiority diagnostic; it never changes
+production routing or selects a routing tau.
 """
 from __future__ import annotations
 
@@ -28,7 +30,7 @@ from hypatiax.protocols.experiment_protocol_defi import DeFiExperimentProtocol
 
 
 MODEL = "claude-sonnet-4-6"
-PROTOCOL_VERSION = "llm-edge-calibration-v2-diagnostics"
+PROTOCOL_VERSION = "llm-edge-calibration-v3-paired-nn-edge"
 SPLIT_SEED = 20261122
 EDGE_FRACTION = 0.15
 CALIBRATION_FRACTION = 0.60
@@ -271,6 +273,53 @@ def _evaluate_formula_pair(formula: str, X_core: np.ndarray, y_core: np.ndarray,
     }
 
 
+
+def _finite_number(value) -> float | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if np.isfinite(number) else None
+
+
+def _case_nn_seed(equation_id: str) -> int:
+    digest = hashlib.sha256(equation_id.encode("utf-8")).hexdigest()
+    return int((SPLIT_SEED + int(digest[:8], 16)) % (2**32 - 1))
+
+
+def _compare_llm_to_nn_edge(
+    llm_core_r2, llm_edge_r2, nn_core_r2, nn_edge_r2,
+    minimum_llm_core_r2: float = 0.95,
+) -> dict:
+    """Training-only paired comparison; no outer test values enter this gate."""
+    llm_core = _finite_number(llm_core_r2)
+    llm_edge = _finite_number(llm_edge_r2)
+    nn_core = _finite_number(nn_core_r2)
+    nn_edge = _finite_number(nn_edge_r2)
+    if None in (llm_core, llm_edge, nn_core, nn_edge):
+        return {
+            "r2_nn_core": nn_core, "r2_nn_edge": nn_edge,
+            "delta_nn": None, "delta_llm_minus_nn": None,
+            "edge_r2_llm_minus_nn": None,
+            "relative_noninferiority_pass": None,
+            "relative_comparison_status": "nn_or_llm_edge_metric_undefined",
+        }
+    delta_llm = llm_core - llm_edge
+    delta_nn = nn_core - nn_edge
+    edge_difference = llm_edge - nn_edge
+    core_pass = llm_core >= float(minimum_llm_core_r2)
+    noninferior = edge_difference >= 0.0
+    return {
+        "r2_nn_core": nn_core, "r2_nn_edge": nn_edge,
+        "delta_nn": float(delta_nn),
+        "delta_llm_minus_nn": float(delta_llm - delta_nn),
+        "edge_r2_llm_minus_nn": float(edge_difference),
+        "relative_noninferiority_pass": bool(core_pass and noninferior),
+        "relative_comparison_status": "scored",
+        "minimum_llm_core_r2": float(minimum_llm_core_r2),
+    }
+
+
 def _summarize(records: list[dict]) -> dict:
     summary = {}
     for cohort in ("calibration", "evaluation"):
@@ -282,9 +331,36 @@ def _summarize(records: list[dict]) -> dict:
             r["delta_nrmse_core_scale"] for r in valid
             if r.get("delta_nrmse_core_scale") is not None
         ], dtype=float)
+        nn_comparable = [
+            r for r in valid
+            if r.get("delta_llm_minus_nn") is not None
+            and r.get("edge_r2_llm_minus_nn") is not None
+        ]
+        relative_deltas = np.asarray(
+            [r["delta_llm_minus_nn"] for r in nn_comparable], dtype=float
+        )
+        edge_differences = np.asarray(
+            [r["edge_r2_llm_minus_nn"] for r in nn_comparable], dtype=float
+        )
         summary[cohort] = {
             "n_equations": len(cohort_records),
             "n_scored": int(deltas.size),
+            "n_nn_comparable": int(relative_deltas.size),
+            "n_llm_edge_noninferior_to_nn": sum(
+                r.get("relative_noninferiority_pass") is True for r in nn_comparable
+            ),
+            "relative_degradation_delta_mean": (
+                float(np.mean(relative_deltas)) if relative_deltas.size else None
+            ),
+            "relative_degradation_delta_median": (
+                float(np.median(relative_deltas)) if relative_deltas.size else None
+            ),
+            "edge_r2_llm_minus_nn_mean": (
+                float(np.mean(edge_differences)) if edge_differences.size else None
+            ),
+            "edge_r2_llm_minus_nn_median": (
+                float(np.median(edge_differences)) if edge_differences.size else None
+            ),
             "n_failed_or_undefined": sum(r.get("status") != "scored" for r in cohort_records),
             "n_finite_r2_below_minus_one_core": sum(
                 (r.get("core_diagnostics") or {}).get("r2", 0) < -1 for r in valid
@@ -351,6 +427,14 @@ def run(output: Path, max_calls: int, resume: bool = True) -> dict:
             "r2_core": None,
             "r2_edge": None,
             "delta_llm": None,
+            "nn_edge_probe": None,
+            "r2_nn_core": None,
+            "r2_nn_edge": None,
+            "delta_nn": None,
+            "delta_llm_minus_nn": None,
+            "edge_r2_llm_minus_nn": None,
+            "relative_noninferiority_pass": None,
+            "relative_comparison_status": "not_run",
         }
         try:
             matches = protocol.load_test_data(case["domain"], num_samples=case["num_samples"])
@@ -369,6 +453,35 @@ def run(output: Path, max_calls: int, resume: bool = True) -> dict:
             X_edge, y_edge = X_train[edge_idx], y_train[edge_idx]
             if len(X_core) < 10 or len(X_edge) < 5:
                 raise ValueError("insufficient_core_or_edge_rows")
+
+            # Matched NN comparator: fit/model-select on the same core rows,
+            # score on the same withheld edge rows. These are outer-training
+            # rows only; no outer test covariates or labels enter this probe.
+            nn_seed = _case_nn_seed(name)
+            try:
+                nn_probe = benchmark._train_and_eval_nn(
+                    X_core, y_core, X_edge, y_edge, seed=nn_seed
+                )
+                nn_core_r2 = _finite_number(nn_probe.get("train_r2"))
+                nn_edge_r2 = _finite_number(nn_probe.get("test_r2"))
+                result["nn_edge_probe"] = {
+                    "status": (
+                        "scored" if nn_core_r2 is not None and nn_edge_r2 is not None
+                        else "score_undefined"
+                    ),
+                    "seed": int(nn_seed),
+                    "selected_model": nn_probe.get("selected_model"),
+                    "abstained": bool(nn_probe.get("abstained", False)),
+                    "r2_core": nn_core_r2,
+                    "r2_edge": nn_edge_r2,
+                    "failure_reason": nn_probe.get("failure_reason"),
+                }
+            except Exception as nn_exc:
+                nn_core_r2 = nn_edge_r2 = None
+                result["nn_edge_probe"] = {
+                    "status": "error", "seed": int(nn_seed),
+                    "error": f"{type(nn_exc).__name__}: {nn_exc}",
+                }
 
             # Only core rows are passed to the generation function. Edge labels
             # remain in this process solely for post-generation scoring.
@@ -409,6 +522,10 @@ def run(output: Path, max_calls: int, resume: bool = True) -> dict:
                         "delta_llm": scored["delta_llm"],
                         "delta_nrmse_core_scale": scored["delta_nrmse_core_scale"],
                     })
+                    result.update(_compare_llm_to_nn_edge(
+                        scored["core"]["r2"], scored["edge"]["r2"],
+                        nn_core_r2, nn_edge_r2,
+                    ))
                 else:
                     result["status"] = "score_undefined"
                     result["score_failure_reason"] = scored.get("failure_reason")
