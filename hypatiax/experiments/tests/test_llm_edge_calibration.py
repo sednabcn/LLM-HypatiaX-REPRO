@@ -133,3 +133,21 @@ def test_formula_pair_rejects_any_repaired_nonfinite_predictions(monkeypatch):
     assert result["ok"] is False
     assert result["core"]["failure_reason"] == "nonfinite_predictions_repaired"
     assert result["edge"]["failure_reason"] == "nonfinite_predictions_repaired"
+
+
+def test_family_integrity_rejects_cross_cohort_family():
+    records = [
+        {"equation_id": "A1", "family_id": "same-family", "cohort": "calibration"},
+        {"equation_id": "A2", "family_id": "same-family", "cohort": "evaluation"},
+    ]
+    with pytest.raises(RuntimeError, match="cross calibration/evaluation"):
+        calibration._assert_family_cohort_integrity(records)
+
+
+def test_family_integrity_accepts_complete_family_in_one_cohort():
+    records = [
+        {"equation_id": "A1", "family_id": "same-family", "cohort": "evaluation"},
+        {"equation_id": "A2", "family_id": "same-family", "cohort": "evaluation"},
+        {"equation_id": "B1", "family_id": "other-family", "cohort": "calibration"},
+    ]
+    calibration._assert_family_cohort_integrity(records)
