@@ -175,6 +175,49 @@ def runtime_errors(runtime: dict[str, Any]) -> list[str]:
     return errors
 
 
+def build_smoke_environment(
+    protocol_data: dict[str, Any], results: Path, base_env: dict[str, str]
+) -> dict[str, str]:
+    """Build smoke inputs from the frozen protocol, not inherited shell overrides."""
+    model = protocol_data.get("llm_model")
+    if not isinstance(model, str) or not model.strip():
+        raise ValueError("fresh protocol must declare a non-empty llm_model")
+    seeds = protocol_data.get("seeds") or {}
+    if not isinstance(seeds, dict):
+        raise ValueError("fresh protocol seeds must be a mapping")
+    try:
+        seed = int(seeds.get("pysr_seed", seeds.get("default", 42)))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("fresh protocol pysr_seed must be an integer") from exc
+
+    env = dict(base_env)
+    for name in CACHE_VARIABLES:
+        env.pop(name, None)
+    env.update({
+        "RESULTS_DIR": str(results),
+        "EXP1_ABLATION_CHECKPOINT": str(results / CHECKPOINT_NAME),
+        "LLM_MODEL": model.strip(),
+        "ONE_EQUATION": "1",
+        "N_CORE15_TASKS": "1",
+        "SHARD_INDEX": "0",
+        "N_SHARDS": "1",
+        "PYSR_SEED": str(seed),
+        "POPULATIONS": "1",
+        "N_ITERATIONS": "5",
+        "PYSR_TIMEOUT": "90",
+        "METHOD_TIMEOUT": "120",
+        "HYPATIA_MAX_RETRIES": "1",
+        "PYSR_POST_PROC_BUDGET": "30",
+        "HYPATIAX_DISABLE_HARDCODED": "1",
+        "HYPATIAX_DISABLE_PROMPT_HINTS": "1",
+        "HYPATIAX_STRICT": "1",
+        "HYPATIAX_R2_SIGN_FLIP": "0",
+        "LLM_TEMPERATURE": "0.25",
+        "HYPATIAX_RETRY_FAILED": "0",
+    })
+    return env
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results-dir", required=True,
@@ -232,30 +275,7 @@ def main() -> int:
 
         if not os.environ.get("ANTHROPIC_API_KEY", "").startswith("sk-"):
             raise RuntimeError("smoke mode requires ANTHROPIC_API_KEY in the environment")
-        env = os.environ.copy()
-        for name in CACHE_VARIABLES:
-            env.pop(name, None)
-        env.update({
-            "RESULTS_DIR": str(results),
-            "EXP1_ABLATION_CHECKPOINT": str(results / CHECKPOINT_NAME),
-            "ONE_EQUATION": "1",
-            "N_CORE15_TASKS": "1",
-            "SHARD_INDEX": "0",
-            "N_SHARDS": "1",
-            "PYSR_SEED": "42",
-            "POPULATIONS": "1",
-            "N_ITERATIONS": "5",
-            "PYSR_TIMEOUT": "90",
-            "METHOD_TIMEOUT": "120",
-            "HYPATIA_MAX_RETRIES": "1",
-            "PYSR_POST_PROC_BUDGET": "30",
-            "HYPATIAX_DISABLE_HARDCODED": "1",
-            "HYPATIAX_DISABLE_PROMPT_HINTS": "1",
-            "HYPATIAX_STRICT": "1",
-            "HYPATIAX_R2_SIGN_FLIP": "0",
-            "LLM_TEMPERATURE": "0.25",
-            "HYPATIAX_RETRY_FAILED": "0",
-        })
+        env = build_smoke_environment(protocol_data, results, os.environ)
         command = [
             sys.executable, str(ROOT / "hypatiax/experiments/benchmarks/exp1_ablation.py")
         ]
