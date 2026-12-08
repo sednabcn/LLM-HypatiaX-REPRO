@@ -213,7 +213,6 @@ def build_smoke_environment(
         "SHARD_INDEX": "0",
         "N_SHARDS": "1",
         "PYSR_SEED": str(seed),
-        "LLM_TEMPERATURE": str(temperature),
         "POPULATIONS": "1",
         "N_ITERATIONS": "5",
         "PYSR_TIMEOUT": "90",
@@ -238,6 +237,31 @@ def prepare_smoke_environment(
     if not isinstance(api_key, str) or not api_key.startswith("sk-"):
         raise RuntimeError("smoke mode requires ANTHROPIC_API_KEY in the environment")
     return build_smoke_environment(protocol_data, results, base_env)
+
+
+def launch_smoke_process(
+    manifest: dict[str, Any], manifest_path: Path,
+    command: list[str], cwd: Path, env: dict[str, str],
+) -> Any | None:
+    """Persist execution-started flags only after the child process is created."""
+    manifest["status"] = "smoke_launching"
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    try:
+        process = subprocess.Popen(command, cwd=cwd, env=env)
+    except OSError as exc:
+        manifest["status"] = "smoke_failed"
+        manifest["smoke_error"] = str(exc)
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+        )
+        return None
+
+    manifest["status"] = "smoke_started"
+    manifest["execution"]["provider_calls_started"] = True
+    manifest["execution"]["pysr_execution_started"] = True
+    manifest["execution"]["benchmark_started"] = True
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return process
 
 
 def main() -> int:
@@ -313,20 +337,14 @@ def main() -> int:
         command = [
             sys.executable, str(ROOT / "hypatiax/experiments/benchmarks/exp1_ablation.py")
         ]
-        # Mark execution as started only after all local smoke inputs are valid.
-        manifest["status"] = "smoke_started"
-        manifest["execution"]["provider_calls_started"] = True
-        manifest["execution"]["pysr_execution_started"] = True
-        manifest["execution"]["benchmark_started"] = True
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-        try:
-            completed = subprocess.run(command, cwd=ROOT, env=env, check=False)
-            manifest["smoke_exit_code"] = completed.returncode
-            manifest["status"] = "smoke_completed" if completed.returncode == 0 else "smoke_failed"
-        except OSError as exc:
-            manifest["status"] = "smoke_failed"
-            manifest["smoke_error"] = str(exc)
+        process = launch_smoke_process(manifest, manifest_path, command, ROOT, env)
+        if process is None:
             completed = None
+        else:
+            return_code = process.wait()
+            manifest["smoke_exit_code"] = return_code
+            manifest["status"] = "smoke_completed" if return_code == 0 else "smoke_failed"
+            completed = process
         manifest["repository_clean_after_smoke"] = not bool(
             git_output("status", "--porcelain", "--untracked-files=all")
         )
