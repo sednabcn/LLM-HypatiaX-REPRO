@@ -1,6 +1,10 @@
 name: Probe compatible Google Cloud dependency set
 
 on:
+  pull_request:
+    branches: [master]
+    paths:
+      - ".github/workflows/google-cloud-dependency-resolution-probe.yml"
   push:
     branches:
       - research/google-cloud-dependency-resolution-probe
