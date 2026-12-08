@@ -1,3 +1,5 @@
+import pytest
+
 from scripts.calibrate_llm_edge_degradation import _compare_llm_to_nn_edge
 
 
@@ -7,8 +9,8 @@ def test_llm_edge_noninferiority_passes_when_core_fit_and_edge_score_match_basel
         nn_core_r2=0.98, nn_edge_r2=0.90,
     )
     assert result["relative_noninferiority_pass"] is True
-    assert result["edge_r2_llm_minus_nn"] == 0.02
-    assert result["delta_llm_minus_nn"] == -0.01
+    assert result["edge_r2_llm_minus_nn"] == pytest.approx(0.02)
+    assert result["delta_llm_minus_nn"] == pytest.approx(-0.01)
 
 
 def test_llm_edge_noninferiority_fails_when_edge_score_is_worse_than_baseline():
@@ -17,7 +19,7 @@ def test_llm_edge_noninferiority_fails_when_edge_score_is_worse_than_baseline():
         nn_core_r2=0.98, nn_edge_r2=0.90,
     )
     assert result["relative_noninferiority_pass"] is False
-    assert result["edge_r2_llm_minus_nn"] == -0.02
+    assert result["edge_r2_llm_minus_nn"] == pytest.approx(-0.02)
 
 
 def test_llm_edge_noninferiority_requires_existing_core_trust_threshold():
