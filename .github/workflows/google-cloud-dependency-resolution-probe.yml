@@ -1,0 +1,42 @@
+name: Probe compatible Google Cloud dependency set
+
+on:
+  push:
+    branches:
+      - research/google-cloud-dependency-resolution-probe
+    paths:
+      - ".github/workflows/google-cloud-dependency-resolution-probe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  resolver:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        resource-manager: ["1.15.0", "1.16.0", "1.17.0", "1.18.0", "1.19.0"]
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Resolve pinned Google stack without installing project
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --dry-run --report resolver-report.json \
+            "protobuf==5.29.6" \
+            "google-ai-generativelanguage==0.6.15" \
+            "google-cloud-resource-manager==${{ matrix.resource-manager }}" \
+            "google-cloud-aiplatform==1.142.0" \
+            "google-cloud-bigquery==3.38.0" \
+            "google-cloud-storage==3.6.0" \
+            "google-genai==1.68.0" \
+            "google-generativeai==0.8.5"
+      - name: Upload resolver report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resolver-${{ matrix.resource-manager }}
+          path: resolver-report.json
+          if-no-files-found: ignore
