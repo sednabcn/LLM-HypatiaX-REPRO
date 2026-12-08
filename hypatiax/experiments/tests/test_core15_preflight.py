@@ -77,6 +77,36 @@ def test_runtime_gate_passes_when_all_declared_versions_match():
     assert preflight.runtime_errors(runtime) == []
 
 
+def test_smoke_environment_uses_protocol_model_and_seed_not_shell_overrides(tmp_path):
+    protocol = {
+        "llm_model": "claude-sonnet-4-6",
+        "seeds": {"default": 7, "pysr_seed": 123},
+    }
+    env = preflight.build_smoke_environment(
+        protocol,
+        tmp_path / "results",
+        {
+            "LLM_MODEL": "stale-shell-model",
+            "PYSR_SEED": "999",
+            "HYPATIAX_LLM_CACHE_DIR": "/tmp/old-cache",
+            "ANTHROPIC_API_KEY": "sk-test-placeholder",
+        },
+    )
+    assert env["LLM_MODEL"] == "claude-sonnet-4-6"
+    assert env["PYSR_SEED"] == "123"
+    assert "HYPATIAX_LLM_CACHE_DIR" not in env
+    assert env["ANTHROPIC_API_KEY"] == "sk-test-placeholder"
+
+
+def test_smoke_environment_requires_protocol_model():
+    try:
+        preflight.build_smoke_environment({"seeds": {}}, Path("/tmp/results"), {})
+    except ValueError as exc:
+        assert "llm_model" in str(exc)
+    else:
+        raise AssertionError("missing protocol model was accepted")
+
+
 def test_manifest_fingerprints_protocol_and_source_and_marks_execution_off():
     protocol = MODULE_PATH.parents[1] / "config" / "fresh_rerun.yaml"
     manifest = preflight.build_manifest(
