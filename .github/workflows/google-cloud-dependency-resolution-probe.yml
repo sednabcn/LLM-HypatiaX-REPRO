@@ -25,8 +25,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Resolve pinned Google stack without installing project
+      - name: Resolve pinned Google stack and verify expected outcome
+        shell: bash
         run: |
+          set +e
           python -m pip install --upgrade pip
           python -m pip install --dry-run --report resolver-report.json \
             "protobuf==5.29.6" \
@@ -36,11 +38,23 @@ jobs:
             "google-cloud-bigquery==3.38.0" \
             "google-cloud-storage==3.6.0" \
             "google-genai==1.68.0" \
-            "google-generativeai==0.8.5"
-      - name: Upload resolver report
+            "google-generativeai==0.8.5" 2>&1 | tee resolver.log
+          resolver_status=${PIPESTATUS[0]}
+          if [[ "${{ matrix.resource-manager }}" == "1.19.0" ]]; then
+            if [[ "${resolver_status}" -ne 0 ]] && grep -q "google-cloud-resource-manager 1.19.0 depends on protobuf" resolver.log; then
+              echo "Confirmed expected protobuf incompatibility for 1.19.0."
+              exit 0
+            fi
+            echo "Expected the known protobuf conflict for 1.19.0, but did not observe it."
+            exit 1
+          fi
+          exit "${resolver_status}"
+      - name: Upload resolver diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: resolver-${{ matrix.resource-manager }}
-          path: resolver-report.json
+          path: |
+            resolver-report.json
+            resolver.log
           if-no-files-found: ignore
