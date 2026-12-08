@@ -133,6 +133,7 @@ def load_protocol(path: Path) -> dict[str, Any]:
 def build_manifest(protocol: Path, results: Path, commit: str,
                    runtime: dict[str, Any]) -> dict[str, Any]:
     source_paths = [
+        ROOT / "ci_runner/core15_preflight.py",
         ROOT / "hypatiax/experiments/benchmarks/exp1_ablation.py",
         ROOT / "hypatiax/experiments/benchmarks/exp1_ablation_contracts.py",
         ROOT / "requirements.txt",
@@ -256,6 +257,9 @@ def main() -> int:
         commit = require_clean_checkout()
         results = validate_results_dir(args.results_dir)
         protocol_data = load_protocol(protocol)
+        # A successful preflight must guarantee that the one-equation smoke
+        # inputs can be constructed from this protocol before advertising readiness.
+        build_smoke_environment(protocol_data, results, os.environ)
         runtime = check_runtime(check_julia=True)
         manifest = build_manifest(protocol, results, commit, runtime)
         errors = runtime_errors(runtime)
