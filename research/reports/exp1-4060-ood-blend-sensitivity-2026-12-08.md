@@ -18,6 +18,17 @@ Thus a query with a larger low-density tail probability receives more LLM weight
 
 The full random-40/60 component reconstruction already showed that standalone LLM predictions have a severe catastrophic tail. This audit asks a narrower question: within the 60 records for which the benchmark actually selected the ensemble route, how sensitive are the reconstructed predictions to the weight rule?
 
+## Source-code trace
+
+The relevant execution path is in the current DeFi benchmark implementation:
+
+- In hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py, the LLM-specific degradation value is explicitly None with status not_calibrated. The code computes per-query OOD values and constructs the manuscript weights 0.3 + 0.7 * p_query.
+- The same function calls route_decision_from_diagnostics. In hypatiax/core/routing.py, a missing LLM degradation value or missing tau fails closed to the ensemble rather than pure LLM.
+- In the ensemble execution branch, the benchmark obtains the NN candidate. If nn_m["abstained"] is true, it switches to nn_abstention_fallback, selects the NN-side replacement predictor, and does not execute the LLM/NN blend. Otherwise it applies the per-query weights to the saved LLM and NN predictions.
+- scripts/calibrate_llm_edge_degradation.py generates formulas from central training rows, withholds the training-edge rows from generation, and splits equation families into calibration and evaluation cohorts. Its summary deliberately sets tau_eligible=False because no acceptable-fit/risk criterion has been predeclared. scripts/replay_llm_edge_calibration.py preserves that decision and reports tau_selected=None.
+
+The code therefore has two separate constraints: the LLM-specific degradation gate prevents an uncalibrated pure-LLM route, and the NN abstention branch prevents the blend from using the LLM formula on many records. The retrospective route decomposition below suggests the latter is a useful place to focus the next experiment, but it cannot be changed safely using test outcomes.
+
 ## Method
 
 For each of the 60 ensemble-routed records:
