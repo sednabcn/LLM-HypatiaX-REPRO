@@ -29,7 +29,7 @@ Split protocol & Collection & Seeds & Records & Finite Hybrid $R^2$ & Threshold 
 \midrule
 Random 40/60 & \texttt{exp1\_4060\_seeds} & 5 & 370 & 370 & 0/370 (0\%) & Summary validated; component reconstruction available \\
 Random 80/20 & \texttt{exp1\_8020\_seeds} & 5 & 370 & 369 & 0/369 (0\%) & Descriptive summary; raw recomputation required \\
-PCA 40/60 & \texttt{exp1b\_pca} & 5 & 370 & 365 & 33/365 (9.04\%) & Descriptive pooled summary; five constant-target cases undefined \\
+PCA 40/60 & \texttt{exp1b\_pca} & 5 & 370 & 360 & 195/360 (54.17\%) & Five-seed validated rerun; 10 undefined metrics \\
 PCA 80/20 & \texttt{exp1\_pca\_8020\_seeds} & 5 & 370 & 365 & 180/365 (49.32\%) & Validated five-seed aggregate; five standard cases undefined \\
 \bottomrule
 \end{tabular}
@@ -39,10 +39,17 @@ For random 40/60 and random 80/20, the committed summaries report no
 finite Hybrid test score meeting the $0.999999$ threshold (0/370 and
 0/369, respectively). The random 80/20 collection contains 370
 validated task--seed records, but one held-out Hybrid $R^2$ is
-non-finite. For PCA 40/60, 33 of 365 defined Hybrid scores meet the
-same numerical threshold (9.04\%); the remaining five records are
-undefined because the target is constant. These counts describe the
-collections' committed threshold summaries. They do not measure
+non-finite. For the validated PCA 40/60 rerun (workflow run
+\texttt{47687021266}), 195 of 360 finite Hybrid scores meet the same
+numerical threshold (54.17\%). Ten of the 370 task--seed records have
+undefined metrics. Thus the all-record solve rate is 195/370 (52.70\%),
+finite-metric solve rate is 195/360 (54.17\%), and metric coverage is
+360/370 (97.30\%). These figures supersede the older 365-finite/5-undefined
+summary for this rerun; the 370-record solve-rate denominator must not be
+confused with the 360-record finite-metric denominator. These counts
+describe predictive-score threshold attainment, not symbolic identity,
+and should not be interpreted as a calibrated probability of recovering
+an equation. They do not measure
 symbolic identity, and they should not be interpreted as a calibrated
 estimate of the probability of recovering an equation.
 
