@@ -11,6 +11,7 @@ import datetime as dt
 import hashlib
 import importlib.metadata
 import json
+import math
 import os
 from pathlib import Path
 import platform
@@ -190,6 +191,15 @@ def build_smoke_environment(
     except (TypeError, ValueError) as exc:
         raise ValueError("fresh protocol pysr_seed must be an integer") from exc
 
+    try:
+        temperature = float(protocol_data["llm_temperature"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("fresh protocol must declare numeric llm_temperature=0.25") from exc
+    if not math.isfinite(temperature) or temperature != 0.25:
+        raise ValueError(
+            "Core-15 smoke requires frozen protocol llm_temperature=0.25"
+        )
+
     env = dict(base_env)
     for name in CACHE_VARIABLES:
         env.pop(name, None)
@@ -202,6 +212,7 @@ def build_smoke_environment(
         "SHARD_INDEX": "0",
         "N_SHARDS": "1",
         "PYSR_SEED": str(seed),
+        "LLM_TEMPERATURE": str(temperature),
         "POPULATIONS": "1",
         "N_ITERATIONS": "5",
         "PYSR_TIMEOUT": "90",
