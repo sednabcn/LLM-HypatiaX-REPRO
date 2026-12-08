@@ -34,6 +34,7 @@ def test_exp1_five_workers_set_seed_and_isolate_all_outputs():
     worker = workflow["jobs"]["worker"]
     assert worker["strategy"]["fail-fast"] is False
     assert "matrix.seed || needs.plan.outputs.ablation_seed" in worker["env"]["PYSR_SEED"]
+    assert "exp1_five" in worker["env"]["EXP1_ABLATION_SEED_IN_DIR"]
 
     run_step = next(
         step for step in worker["steps"]
