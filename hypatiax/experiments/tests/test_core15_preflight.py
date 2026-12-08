@@ -118,6 +118,7 @@ def test_manifest_fingerprints_protocol_and_source_and_marks_execution_off():
     )
     assert manifest["schema"] == "core15_isolated_preflight_v1"
     assert len(manifest["protocol_sha256"]) == 64
+    assert "ci_runner/core15_preflight.py" in manifest["source_sha256"]
     assert "hypatiax/experiments/benchmarks/exp1_ablation.py" in manifest["source_sha256"]
     assert all(len(value) == 64 for value in manifest["source_sha256"].values())
     assert manifest["execution"] == {
