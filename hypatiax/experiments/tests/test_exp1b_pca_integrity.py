@@ -4,6 +4,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[3]
 VALIDATOR_PATH = ROOT / "scripts/ci/exp1b_pca_seed_outputs.py"
 SPEC = importlib.util.spec_from_file_location("exp1b_pca_seed_outputs_integrity", VALIDATOR_PATH)
@@ -104,3 +106,18 @@ def test_runner_preserves_existing_outputs_until_all_seed_outputs_validate():
     assert "trap cleanup EXIT" in source
     assert "exp1b_pca_summary.json" in source
     assert "mv -f " in source
+
+
+
+def test_exp1b_pca_uses_cpu_torch_index_without_redirecting_all_dependencies():
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/ci_runner_repro.yml").read_text(encoding="utf-8")
+    )
+    job = workflow["jobs"]["pca_run_exp1b"]
+    install = next(
+        step["run"] for step in job["steps"]
+        if step.get("name") == "Install dependencies"
+    )
+    assert "pip install torch --index-url https://download.pytorch.org/whl/cpu" in install
+    assert "pip install numpy scipy scikit-learn pysr juliacall pint anthropic python-dotenv psutil" in install
+    assert "anthropic torch --index-url" not in install
