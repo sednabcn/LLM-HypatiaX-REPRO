@@ -136,11 +136,14 @@ predictor. These are hindsight comparisons using held-out test labels;
 they cannot be used to select predictions or routes. They suggest a
 specific next research question: can an LLM-specific, training-only
 core-to-edge degradation probe identify the useful formulas within the
-NN-abstention group while rejecting its catastrophic cases? The existing
-calibration pipeline separates central training rows, withheld edge
-rows, and equation-level calibration/evaluation cohorts, but no
-acceptance criterion or tau has yet been approved. No pure-LLM route
-should be enabled until that independent evaluation is completed.
+NN-abstention group while rejecting its catastrophic cases? The calibration code now also fits a matched NN-side comparator on
+the same central rows and scores it on the same withheld training edges.
+Its diagnostic non-inferiority flag requires LLM core $R^2\geq0.95$
+and LLM edge $R^2$ no lower than the NN-side comparator. This is not
+a production routing gate: the false-acceptance/risk objective has not
+been validated on the independent outer test cohort, and no tau is
+selected. No pure-LLM route should be enabled until that independent
+evaluation is completed.
 
 The LLM prompt path is description-, domain-, variable-, and known-
 constant-driven. In this audited path it does not consume the current
