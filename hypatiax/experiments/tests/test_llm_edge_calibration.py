@@ -77,3 +77,59 @@ def test_matched_nn_probe_restores_global_rng_states(monkeypatch):
     assert result["status"] == "scored"
     assert result["r2_core"] == pytest.approx(0.99)
     assert result["r2_edge"] == pytest.approx(0.95)
+
+
+def test_family_manifest_requires_explicit_evidence_for_every_case():
+    cases = [
+        {"name": "A", "difficulty": "easy"},
+        {"name": "B", "difficulty": "easy"},
+    ]
+    pending = {
+        "schema_version": 1,
+        "cases": [
+            {"equation_id": "A", "family_id": None,
+             "adjudication_status": "pending", "evidence": ""},
+            {"equation_id": "B", "family_id": "family-b",
+             "adjudication_status": "adjudicated", "evidence": "Distinct derivation and generator."},
+        ],
+    }
+    with pytest.raises(RuntimeError, match="Family adjudication incomplete"):
+        calibration._validate_family_manifest(cases, pending)
+
+
+def test_family_cohort_assignment_keeps_related_equations_together():
+    cases = [
+        {"name": "A1", "difficulty": "easy"},
+        {"name": "A2", "difficulty": "medium"},
+        {"name": "B1", "difficulty": "easy"},
+        {"name": "C1", "difficulty": "hard"},
+    ]
+    entries = {
+        "A1": {"family_id": "family-a"},
+        "A2": {"family_id": "family-a"},
+        "B1": {"family_id": "family-b"},
+        "C1": {"family_id": "family-c"},
+    }
+    assigned = calibration._cohort_assignment(cases, entries)
+    assert assigned["A1"] == assigned["A2"]
+    assert set(assigned.values()) == {"calibration", "evaluation"}
+
+
+def test_formula_pair_rejects_any_repaired_nonfinite_predictions(monkeypatch):
+    def fake_execute(formula, X, constants=None):
+        return {
+            "ok": True,
+            "predictions": np.asarray(X[:, 0], dtype=float),
+            "execution_mode": "vectorized",
+            "nonfinite_fraction": 0.01,
+        }
+
+    monkeypatch.setattr(calibration.benchmark, "_execute_formula_diagnostic", fake_execute)
+    X = np.arange(10, dtype=float).reshape(-1, 1) + 1
+    y = np.arange(10, dtype=float) + 1
+    result = calibration._evaluate_formula_pair(
+        "def formula(x): return x", X[:6], y[:6], X[6:], y[6:]
+    )
+    assert result["ok"] is False
+    assert result["core"]["failure_reason"] == "nonfinite_predictions_repaired"
+    assert result["edge"]["failure_reason"] == "nonfinite_predictions_repaired"
