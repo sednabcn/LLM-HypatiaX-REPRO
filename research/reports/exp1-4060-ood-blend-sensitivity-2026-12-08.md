@@ -57,6 +57,22 @@ Equation-family cluster bootstrap for the mean paired difference (20,000 resampl
 
 The OOD-dependent blend is better than the lower fixed weights in this selected subset, but it is not distinguishable from fixed 0.7 by this family-clustered comparison. Pure LLM scores perfectly on these 60 records, but that is a post-selection result on the ensemble subset, not evidence that pure LLM routing is safe across the benchmark. The current route gate correctly remains fail-closed while an LLM-specific degradation calibration is unavailable.
 
+## Additional route-attribution finding: LLM signal hidden by NN abstention
+
+The saved five-seed records also show why the next improvement should target a training-only LLM reliability gate rather than simply increasing blend weights. In the benchmark source, the ensemble branch first obtains the NN-side candidate; if that candidate reports abstention, the code selects the NN replacement predictor and discards the LLM blend. This behavior is visible in the ensemble execution branch of the DeFi benchmark.
+
+Retrospective scoring of the saved LLM formulas against the already-held-out test labels gives the following route-conditional picture:
+
+| Selected route | Attempts | Finite LLM scores | LLM beats selected predictor | LLM loses | LLM scores below -10 |
+|---|---:|---:|---:|---:|---:|
+| Ensemble executed | 60 | 60 | 60 | 0 | 0 |
+| NN abstention fallback | 248 | 232 | 187 | 45 | 11 |
+| NN route | 62 | 30 | 0 | 30 | 10 |
+
+Within the 232 finite LLM scores in the NN-abstention group, 194 are at least 0.90 and 189 are at least 0.99, but 33 are below zero and 11 are below -10. The median is 1.0. The raw mean paired difference against the selected fallback is extremely negative because of the catastrophic tail. In the NN route, all 30 finite LLM scores are worse than the selected predictor.
+
+This is not a deployable test-time selection rule: these counts use held-out test labels after the fact. It does, however, identify a concrete scientific opportunity. The NN abstention branch is currently a hard veto on using the LLM, even though the saved LLM formula is potentially useful on many of those cases. The right next experiment is to determine whether a training-only LLM-specific edge probe can distinguish the 187 retrospective wins from the 45 losses and 11 catastrophic cases, using an independent equation-level evaluation cohort. The current calibration script already has the basic central-core / withheld-edge / calibration-cohort / evaluation-cohort structure, but its output deliberately marks tau as ineligible until an acceptable-fit and risk criterion are predeclared.
+
 ## Interpretation and decision
 
 1. **The blend's observed gain is conditional on route selection.** The 60 ensemble cases are not a random sample of the 370 attempts. The table cannot be generalized to all tasks or used as a causal estimate of the OOD weighting policy.
