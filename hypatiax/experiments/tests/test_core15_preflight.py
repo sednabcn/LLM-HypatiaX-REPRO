@@ -184,3 +184,60 @@ def test_prepare_smoke_environment_validates_protocol_before_execution(tmp_path)
         assert "llm_model" in str(exc)
     else:
         raise AssertionError("invalid smoke protocol was accepted")
+
+
+
+def test_launch_smoke_process_does_not_mark_execution_when_spawn_fails(tmp_path, monkeypatch):
+    manifest = {
+        "status": "preflight_passed_smoke_not_started",
+        "execution": {
+            "provider_calls_started": False,
+            "pysr_execution_started": False,
+            "benchmark_started": False,
+        },
+    }
+    manifest_path = tmp_path / "manifest.json"
+
+    def fail_to_spawn(*args, **kwargs):
+        raise OSError("executable unavailable")
+
+    monkeypatch.setattr(preflight.subprocess, "Popen", fail_to_spawn)
+    process = preflight.launch_smoke_process(
+        manifest, manifest_path, ["missing-executable"], tmp_path, {}
+    )
+
+    persisted = __import__("json").loads(manifest_path.read_text(encoding="utf-8"))
+    assert process is None
+    assert persisted["status"] == "smoke_failed"
+    assert persisted["smoke_error"] == "executable unavailable"
+    assert persisted["execution"] == {
+        "provider_calls_started": False,
+        "pysr_execution_started": False,
+        "benchmark_started": False,
+    }
+
+
+def test_launch_smoke_process_marks_execution_after_successful_spawn(tmp_path, monkeypatch):
+    manifest = {
+        "status": "preflight_passed_smoke_not_started",
+        "execution": {
+            "provider_calls_started": False,
+            "pysr_execution_started": False,
+            "benchmark_started": False,
+        },
+    }
+    manifest_path = tmp_path / "manifest.json"
+
+    class StartedProcess:
+        pass
+
+    process = StartedProcess()
+    monkeypatch.setattr(preflight.subprocess, "Popen", lambda *args, **kwargs: process)
+    result = preflight.launch_smoke_process(
+        manifest, manifest_path, ["python"], tmp_path, {}
+    )
+
+    persisted = __import__("json").loads(manifest_path.read_text(encoding="utf-8"))
+    assert result is process
+    assert persisted["status"] == "smoke_started"
+    assert all(persisted["execution"].values())
