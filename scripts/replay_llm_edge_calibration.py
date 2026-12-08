@@ -20,7 +20,8 @@ from hypatiax.core.routing import training_edge_split_indices
 from hypatiax.experiments.benchmarks import hypatiax_defi_benchmark_v3c as benchmark
 from hypatiax.protocols.experiment_protocol_defi import DeFiExperimentProtocol
 from scripts.calibrate_llm_edge_degradation import (
-    _array_hash, _evaluate_formula_pair, _match_protocol_case, _summarize,
+    _array_hash, _compare_llm_to_nn_edge,
+    _evaluate_formula_pair, _match_protocol_case, _summarize,
 )
 
 
@@ -47,6 +48,7 @@ def replay(input_path: Path, output_path: Path) -> dict:
             "cohort": record.get("cohort"),
             "original_status": record.get("status"),
             "formula_present": bool(record.get("formula")),
+            "nn_edge_probe": record.get("nn_edge_probe"),
             "replay_status": "not_replayed",
         }
         formula = record.get("formula")
@@ -102,6 +104,11 @@ def replay(input_path: Path, output_path: Path) -> dict:
                 "delta_r2_core_minus_edge": scored["delta_llm"],
                 "delta_nrmse_core_scale": scored["delta_nrmse_core_scale"],
             })
+            s2nn = record.get("nn_edge_probe") or {}
+            result.update(_compare_llm_to_nn_edge(
+                scored["core"]["r2"], scored["edge"]["r2"],
+                s2nn.get("r2_core"), s2nn.get("r2_edge"),
+            ))
         else:
             result["replay_status"] = "score_undefined"
             result["reason"] = scored.get("failure_reason")
@@ -115,10 +122,13 @@ def replay(input_path: Path, output_path: Path) -> dict:
         "delta_nrmse_core_scale": r.get("delta_nrmse_core_scale"),
         "core_diagnostics": r.get("core_diagnostics"),
         "edge_diagnostics": r.get("edge_diagnostics"),
+        "delta_llm_minus_nn": r.get("delta_llm_minus_nn"),
+        "edge_r2_llm_minus_nn": r.get("edge_r2_llm_minus_nn"),
+        "relative_noninferiority_pass": r.get("relative_noninferiority_pass"),
     } for r in replayed if r.get("cohort") in {"calibration", "evaluation"}]
     summary = _summarize(summary_records)
     output = {
-        "replay_protocol": "llm-edge-calibration-replay-v1",
+        "replay_protocol": "llm-edge-calibration-replay-v2-paired-nn-edge",
         "source_protocol_version": saved.get("protocol_version"),
         "source_model": saved.get("model"),
         "source_split_seed": saved.get("split_seed"),
@@ -133,7 +143,7 @@ def replay(input_path: Path, output_path: Path) -> dict:
         "summary": summary,
         "records": replayed,
         "tau_selected": None,
-        "tau_eligibility": "not_eligible: no predeclared acceptable-fit criterion",
+        "tau_eligibility": "diagnostic_only: paired NN edge comparison is not yet validated against a predeclared production false-acceptance/risk objective on the independent outer test cohort",
     }
     output["integrity_status"] = (
         "verified" if output["n_integrity_mismatch"] == 0 else "mismatch_requires_investigation"

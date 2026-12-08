@@ -96,6 +96,55 @@ cases preserve the NN score. The result is therefore evidence of
 conditional complementarity under the selected ensemble route, not
 evidence that the LLM improves all tasks.
 
+\paragraph{Sensitivity to the OOD-dependent blend weight.}
+We retrospectively replayed the 60 already-selected ensemble records using
+the saved formulas, test covariates, NN predictions, and per-query OOD
+scores. All 60 reconstructed LLM formulas have test $R^2=1.0$ on this
+selected subset. The executed rule
+$w_{\mathrm{LLM}}=0.3+0.7p_{\mathrm{OOD}}$ has mean test $R^2=0.9870$
+(median $0.9977$). Fixed LLM weights of 0.3, 0.5, and 0.7 give mean
+test $R^2$ values of 0.9392, 0.9690, and 0.9888, respectively; the pure
+LLM endpoint gives 1.0000. These are counterfactual scores conditional
+on the existing ensemble-route selection, not comparisons across all
+370 attempts.
+
+An equation-family cluster bootstrap of paired mean differences finds
+that the OOD-dependent blend exceeds fixed weights 0.3 and 0.5, with
+95\% intervals $[+0.0346,+0.1356]$ and $[+0.0125,+0.0567]$,
+respectively. It is not distinguishable from fixed weight 0.7
+($\Delta R^2=-0.00046$, 95\% interval $[-0.0127,+0.0111]$).
+The perfect pure-LLM score is a post-selection result and does not
+justify pure-LLM routing over the full benchmark. Consequently, this
+sensitivity analysis does not establish that $p_{\mathrm{OOD}}$ is a
+calibrated LLM-reliability score and does not justify changing the
+production blend or route gate. The fail-closed LLM degradation gate
+remains necessary. Full protocol and counterfactual results are in
+\path{research/reports/exp1-4060-ood-blend-sensitivity-2026-12-08.md};
+the read-only replay is implemented in
+\path{scripts/analysis/audit_exp1_4060_ood_blend_sensitivity.py}.
+
+\paragraph{LLM predictions on NN-abstention cases.}
+A further retrospective route decomposition identifies a potential target
+for the next controlled improvement. Among 248 NN-abstention fallback
+records, 232 have finite saved LLM test scores; the LLM score exceeds the
+selected fallback score in 187 and is lower in 45, while 11 of the 232
+LLM scores are below $-10$. Although 194 scores are at least 0.90 and
+189 are at least 0.99, the catastrophic tail makes the raw mean paired
+difference strongly negative. By contrast, in the 62 NN-route records,
+only 30 LLM scores are finite and all 30 are below the selected
+predictor. These are hindsight comparisons using held-out test labels;
+they cannot be used to select predictions or routes. They suggest a
+specific next research question: can an LLM-specific, training-only
+core-to-edge degradation probe identify the useful formulas within the
+NN-abstention group while rejecting its catastrophic cases? The calibration code now also fits a matched NN-side comparator on
+the same central rows and scores it on the same withheld training edges.
+Its diagnostic non-inferiority flag requires LLM core $R^2\geq0.95$
+and LLM edge $R^2$ no lower than the NN-side comparator. This is not
+a production routing gate: the false-acceptance/risk objective has not
+been validated on the independent outer test cohort, and no tau is
+selected. No pure-LLM route should be enabled until that independent
+evaluation is completed.
+
 The LLM prompt path is description-, domain-, variable-, and known-
 constant-driven. In this audited path it does not consume the current
 split's labelled training examples or NN predictions. The NN, by

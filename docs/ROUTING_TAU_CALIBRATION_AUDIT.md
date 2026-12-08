@@ -71,3 +71,19 @@ value is explicitly `null` with status `not_calibrated` until the separate
 calibration protocol is complete. A configured tau alone therefore cannot activate
 the pure-LLM route using an NN statistic. The policy remains fail-closed; no tau,
 success threshold, or historical result was changed.
+
+
+## Addendum: paired NN edge comparator (2026-12-08)
+
+The calibration runner has been extended as protocol version
+`llm-edge-calibration-v3-paired-nn-edge` to fit a matched NN-side comparator on the same central training rows and score it on the same withheld training-edge rows as the generated LLM formula. The NN probe uses a deterministic equation-specific seed and restores NumPy/PyTorch RNG state after fitting so it cannot alter subsequent protocol data generation.
+
+The new diagnostic records:
+
+- LLM and NN core/edge \(R^2\);
+- each model's core-to-edge degradation;
+- the paired edge-score difference \(R^2_{\mathrm{edge,LLM}}-R^2_{\mathrm{edge,NN}}\);
+- the relative degradation difference;
+- a non-inferiority flag requiring the existing LLM core-fit threshold \(R^2_{\mathrm{core}}\geq0.95\) and LLM edge \(R^2\) no lower than the NN-side comparator.
+
+This is a diagnostic criterion for a future independent evaluation, not a production routing change. The calibration summary continues to mark tau as ineligible until a false-acceptance/risk objective is predeclared and the resulting policy is evaluated on the independent outer test cohort. The replay script carries these paired diagnostics forward and leaves `tau_selected` null.
