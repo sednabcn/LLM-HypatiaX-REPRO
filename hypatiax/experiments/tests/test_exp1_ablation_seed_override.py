@@ -3,6 +3,8 @@
 from pathlib import Path
 import subprocess
 
+import yaml
+
 
 def test_exp1_ablation_allows_requested_seed_without_weakening_other_protocols():
     repo_root = Path(__file__).resolve().parents[3]
@@ -34,3 +36,21 @@ def test_exp1_ablation_allows_requested_seed_without_weakening_other_protocols()
         text=True,
     )
     assert checked.returncode == 0, checked.stderr
+
+
+
+def test_seed_override_bypass_is_scoped_to_seeded_core15_experiments():
+    repo_root = Path(__file__).resolve().parents[3]
+    workflow = yaml.safe_load(
+        (repo_root / ".github/workflows/ci_runner_repro.yml").read_text(encoding="utf-8")
+    )
+    worker_env = workflow["jobs"]["worker"]["env"]
+    assert worker_env["EXP1_ABLATION_SEED_IN_DIR"] == (
+        "${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || "
+        "needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || "
+        "needs.plan.outputs.exp_id == 'exp1_five') && '1' || '0' }}"
+    )
+
+    run_all = (repo_root / "run_all.sh").read_text(encoding="utf-8")
+    assert 'if [[ "${EXP1_ABLATION_SEED_IN_DIR:-0}" == "1" ]]; then' in run_all
+    assert '|| -n "${ABLATION_SUBDIR:-}"' not in run_all
