@@ -212,7 +212,8 @@ check_protocol_override PYSR_POPULATIONS "$_CFG_POPULATIONS"
 check_protocol_override PYSR_POPULATION "$_CFG_POPULATION_SIZE"
 check_protocol_override PYSR_POPULATION_SIZE "$_CFG_POPULATION_SIZE"
 # exp1_ablation is explicitly multi-seed: the YAML seed is its default, not
-# a restriction. The workflow marks these runs with EXP1_ABLATION_SEED_IN_DIR
+# a restriction. The workflow marks these runs with EXP1_ABLATION_SEED_IN_DIR.
+# ABLATION_SUBDIR is also an explicit signal for legacy/manual per-seed invocations.
 # and supplies the selected seed through PYSR_SEED. Keep all other experiments
 # pinned to the configured protocol seed.
 _ABLATION_SEED_OVERRIDE=false

@@ -227,3 +227,31 @@ Do not launch expensive experiments or paid model calls until the source/family,
 Tau calibration is a scientific protocol, not merely a numerical tuning exercise. Its credibility depends on defining the population, adjudicating equation families, measuring frozen LLM formula degradation, selecting a threshold under a predefined objective, and validating that frozen threshold on independent families.
 
 **Calibrate on one population, freeze τ, and evaluate on another.** Only then can HypatiaX make a defensible claim that its routing threshold generalizes to unseen mathematical equation families.
+
+
+## 14. Enforced family-manifest and formula-validity controls
+
+The calibration runner now requires `research/manifests/llm_edge_calibration_families.json`.
+Every catalogue case must have a non-empty `family_id`, an
+`adjudication_status` of `adjudicated`, and a concise evidence note. The
+checked-in manifest is intentionally a 74-case pending template. It is not
+evidence of completed adjudication and causes the runner to stop before any
+Anthropic request until reviewed.
+
+Cohort assignment is performed on whole family IDs, with difficulty
+stratification where family counts permit. The runner validates that every
+family appears in exactly one cohort; saved artifacts include the manifest
+SHA-256 and cannot be resumed against a changed manifest. Replay accepts only
+the new family-disjoint protocol and verifies that the saved family IDs do not
+cross cohorts.
+
+Formula scoring now rejects a core or edge partition if formula execution
+required any non-finite-prediction repair. Such a formula remains a failed or
+undefined result and cannot receive a non-inferiority pass. The underlying
+executor's diagnostic repair behavior is retained for compatibility elsewhere;
+the calibration evaluator applies the stricter research validity policy.
+
+These controls do not adjudicate the 74 families automatically. A domain
+reviewer must complete and document the manifest. No LLM calibration run,
+threshold selection, or production routing activation is authorized by this
+implementation alone.

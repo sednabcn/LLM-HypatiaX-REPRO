@@ -20,14 +20,20 @@ from hypatiax.core.routing import training_edge_split_indices
 from hypatiax.experiments.benchmarks import hypatiax_defi_benchmark_v3c as benchmark
 from hypatiax.protocols.experiment_protocol_defi import DeFiExperimentProtocol
 from scripts.calibrate_llm_edge_degradation import (
-    _array_hash, _compare_llm_to_nn_edge,
-    _evaluate_formula_pair, _match_protocol_case, _summarize,
+    _array_hash, _assert_family_cohort_integrity, _compare_llm_to_nn_edge,
+    _evaluate_formula_pair, _match_protocol_case, _summarize, PROTOCOL_VERSION,
 )
 
 
 def replay(input_path: Path, output_path: Path) -> dict:
     saved = json.loads(input_path.read_text(encoding="utf-8"))
-    source_records = {r["equation_id"]: r for r in saved.get("records", [])}
+    if saved.get("protocol_version") != PROTOCOL_VERSION:
+        raise RuntimeError("Replay requires the current family-disjoint calibration protocol")
+    if not saved.get("family_manifest_sha256"):
+        raise RuntimeError("Calibration artifact is missing its family-manifest hash")
+    saved_records = saved.get("records", [])
+    _assert_family_cohort_integrity(saved_records)
+    source_records = {r["equation_id"]: r for r in saved_records}
     cases = benchmark._get_test_cases()
     if len(cases) != 74 or len(source_records) != 74:
         raise RuntimeError(
@@ -132,6 +138,7 @@ def replay(input_path: Path, output_path: Path) -> dict:
         "source_protocol_version": saved.get("protocol_version"),
         "source_model": saved.get("model"),
         "source_split_seed": saved.get("split_seed"),
+        "source_family_manifest_sha256": saved.get("family_manifest_sha256"),
         "source_artifact": input_path.name,
         "n_records": len(replayed),
         "n_integrity_verified": sum(
