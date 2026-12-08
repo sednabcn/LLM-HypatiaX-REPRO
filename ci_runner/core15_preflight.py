@@ -230,6 +230,16 @@ def build_smoke_environment(
     return env
 
 
+def prepare_smoke_environment(
+    protocol_data: dict[str, Any], results: Path, base_env: dict[str, str]
+) -> dict[str, str]:
+    """Validate all local smoke prerequisites before recording execution intent."""
+    api_key = base_env.get("ANTHROPIC_API_KEY", "")
+    if not isinstance(api_key, str) or not api_key.startswith("sk-"):
+        raise RuntimeError("smoke mode requires ANTHROPIC_API_KEY in the environment")
+    return build_smoke_environment(protocol_data, results, base_env)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results-dir", required=True,
@@ -273,7 +283,10 @@ def main() -> int:
                               "manifest": str(manifest_path)}, indent=2))
             return 2
 
-        manifest["status"] = "ready_for_explicit_smoke" if args.mode == "preflight" else "smoke_started"
+        manifest["status"] = (
+            "ready_for_explicit_smoke" if args.mode == "preflight"
+            else "preflight_passed_smoke_not_started"
+        )
         manifest["protocol_controls"] = {
             key: protocol_data.get(key) for key in (
                 "run_id", "seeds", "llm_model", "llm_temperature",
@@ -288,14 +301,20 @@ def main() -> int:
                               "runtime": runtime}, indent=2))
             return 0
 
-        if not os.environ.get("ANTHROPIC_API_KEY", "").startswith("sk-"):
-            raise RuntimeError("smoke mode requires ANTHROPIC_API_KEY in the environment")
-        env = build_smoke_environment(protocol_data, results, os.environ)
+        try:
+            env = prepare_smoke_environment(protocol_data, results, os.environ)
+        except (RuntimeError, ValueError) as exc:
+            manifest["status"] = "smoke_blocked"
+            manifest["blockers"] = [str(exc)]
+            manifest_path.write_text(
+                json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+            )
+            raise
         command = [
             sys.executable, str(ROOT / "hypatiax/experiments/benchmarks/exp1_ablation.py")
         ]
-        # Persist execution intent before launching; an interruption must not
-        # leave a manifest claiming that no provider/PySR work began.
+        # Mark execution as started only after all local smoke inputs are valid.
+        manifest["status"] = "smoke_started"
         manifest["execution"]["provider_calls_started"] = True
         manifest["execution"]["pysr_execution_started"] = True
         manifest["execution"]["benchmark_started"] = True
