@@ -1,0 +1,60 @@
+name: Probe compatible Google Cloud dependency set
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - ".github/workflows/google-cloud-dependency-resolution-probe.yml"
+  push:
+    branches:
+      - research/google-cloud-dependency-resolution-probe
+    paths:
+      - ".github/workflows/google-cloud-dependency-resolution-probe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  resolver:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        resource-manager: ["1.15.0", "1.16.0", "1.17.0", "1.18.0", "1.19.0"]
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Resolve pinned Google stack and verify expected outcome
+        shell: bash
+        run: |
+          set +e
+          python -m pip install --upgrade pip
+          python -m pip install --dry-run --report resolver-report.json \
+            "protobuf==5.29.6" \
+            "google-ai-generativelanguage==0.6.15" \
+            "google-cloud-resource-manager==${{ matrix.resource-manager }}" \
+            "google-cloud-aiplatform==1.142.0" \
+            "google-cloud-bigquery==3.38.0" \
+            "google-cloud-storage==3.6.0" \
+            "google-genai==1.68.0" \
+            "google-generativeai==0.8.5" 2>&1 | tee resolver.log
+          resolver_status=${PIPESTATUS[0]}
+          if [[ "${{ matrix.resource-manager }}" == "1.19.0" ]]; then
+            if [[ "${resolver_status}" -ne 0 ]] && grep -q "google-cloud-resource-manager 1.19.0 depends on protobuf" resolver.log; then
+              echo "Confirmed expected protobuf incompatibility for 1.19.0."
+              exit 0
+            fi
+            echo "Expected the known protobuf conflict for 1.19.0, but did not observe it."
+            exit 1
+          fi
+          exit "${resolver_status}"
+      - name: Upload resolver diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resolver-${{ matrix.resource-manager }}
+          path: |
+            resolver-report.json
+            resolver.log
+          if-no-files-found: ignore
