@@ -153,3 +153,34 @@ def test_smoke_environment_requires_protocol_temperature(tmp_path):
         assert "llm_temperature" in str(exc)
     else:
         raise AssertionError("missing protocol temperature was accepted")
+
+
+
+def test_prepare_smoke_environment_requires_provider_key_before_execution(tmp_path):
+    protocol = {
+        "llm_model": "claude-sonnet-4-6",
+        "llm_temperature": 0.25,
+        "seeds": {"pysr_seed": 42},
+    }
+    for key in ("", "invalid-key"):
+        try:
+            preflight.prepare_smoke_environment(
+                protocol, tmp_path / "results", {"ANTHROPIC_API_KEY": key}
+            )
+        except RuntimeError as exc:
+            assert "ANTHROPIC_API_KEY" in str(exc)
+        else:
+            raise AssertionError("invalid provider key was accepted")
+
+
+def test_prepare_smoke_environment_validates_protocol_before_execution(tmp_path):
+    try:
+        preflight.prepare_smoke_environment(
+            {"llm_model": "", "llm_temperature": 0.25, "seeds": {}},
+            tmp_path / "results",
+            {"ANTHROPIC_API_KEY": "sk-test-placeholder"},
+        )
+    except ValueError as exc:
+        assert "llm_model" in str(exc)
+    else:
+        raise AssertionError("invalid smoke protocol was accepted")
