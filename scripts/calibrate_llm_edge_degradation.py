@@ -30,26 +30,99 @@ from hypatiax.protocols.experiment_protocol_defi import DeFiExperimentProtocol
 
 
 MODEL = "claude-sonnet-4-6"
-PROTOCOL_VERSION = "llm-edge-calibration-v3-paired-nn-edge"
+PROTOCOL_VERSION = "llm-edge-calibration-v4-family-disjoint-validity-gated"
 SPLIT_SEED = 20261122
 EDGE_FRACTION = 0.15
 CALIBRATION_FRACTION = 0.60
+FAMILY_MANIFEST = ROOT / "research/manifests/llm_edge_calibration_families.json"
 
 
-def _cohort_assignment(cases: list[dict]) -> dict[str, str]:
-    """Deterministic, difficulty-stratified split at the equation level."""
+def _validate_family_manifest(cases: list[dict], manifest: dict) -> dict[str, dict]:
+    """Require an explicit, evidence-backed family adjudication for every case."""
+    if manifest.get("schema_version") != 1:
+        raise RuntimeError("Unsupported family manifest schema_version")
+    entries = manifest.get("cases")
+    if not isinstance(entries, list):
+        raise RuntimeError("Family manifest must contain a cases list")
+    by_name = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise RuntimeError("Invalid family manifest entry")
+        name = entry.get("equation_id")
+        if not isinstance(name, str) or not name or name in by_name:
+            raise RuntimeError(f"Missing or duplicate equation_id in family manifest: {name!r}")
+        by_name[name] = entry
+    expected = {case["name"] for case in cases}
+    if set(by_name) != expected:
+        missing, extra = sorted(expected - set(by_name)), sorted(set(by_name) - expected)
+        raise RuntimeError(f"Family manifest catalogue mismatch; missing={missing}, extra={extra}")
+    pending = []
+    for name, entry in by_name.items():
+        family_id = entry.get("family_id")
+        evidence = entry.get("evidence")
+        if (entry.get("adjudication_status") != "adjudicated"
+                or not isinstance(family_id, str) or not family_id.strip()
+                or not isinstance(evidence, str) or len(evidence.strip()) < 12):
+            pending.append(name)
+    if pending:
+        raise RuntimeError(
+            "Family adjudication incomplete; no LLM calls permitted. "
+            f"Pending {len(pending)} cases: {pending[:12]}"
+        )
+    return by_name
+
+
+def _cohort_assignment(cases: list[dict], family_entries: dict[str, dict]) -> dict[str, str]:
+    """Assign whole adjudicated equation families, never individual equations."""
+    family_cases: dict[str, list[dict]] = {}
+    for case in cases:
+        family_id = family_entries[case["name"]]["family_id"]
+        family_cases.setdefault(family_id, []).append(case)
+    if len(family_cases) < 2:
+        raise RuntimeError("At least two adjudicated equation families are required")
+    # Stratify families by their dominant catalogue difficulty. Ties and
+    # cross-difficulty families are assigned to the lexically first difficulty.
+    strata: dict[str, list[str]] = {}
+    for family_id, members in family_cases.items():
+        counts = {}
+        for member in members:
+            counts[member["difficulty"]] = counts.get(member["difficulty"], 0) + 1
+        stratum = sorted(counts, key=lambda d: (-counts[d], d))[0]
+        strata.setdefault(stratum, []).append(family_id)
     rng = np.random.RandomState(SPLIT_SEED)
-    assigned: dict[str, str] = {}
-    for difficulty in sorted({c["difficulty"] for c in cases}):
-        group = sorted(c["name"] for c in cases if c["difficulty"] == difficulty)
-        order = rng.permutation(len(group))
-        n_cal = int(round(len(group) * CALIBRATION_FRACTION))
-        n_cal = min(max(n_cal, 1), len(group) - 1)
+    assigned_families: dict[str, str] = {}
+    sparse = []
+    for stratum in sorted(strata):
+        families = sorted(strata[stratum])
+        if len(families) < 2:
+            sparse.extend(families)
+            continue
+        order = rng.permutation(len(families))
+        n_cal = min(max(int(round(len(families) * CALIBRATION_FRACTION)), 1), len(families) - 1)
         for idx in order[:n_cal]:
-            assigned[group[int(idx)]] = "calibration"
+            assigned_families[families[int(idx)]] = "calibration"
         for idx in order[n_cal:]:
-            assigned[group[int(idx)]] = "evaluation"
-    return assigned
+            assigned_families[families[int(idx)]] = "evaluation"
+    if sparse:
+        if len(sparse) < 2:
+            # A singleton sparse family is placed by a deterministic global
+            # balancing step; it is never split across cohorts.
+            current = list(assigned_families.values())
+            target = "calibration" if current.count("calibration") <= current.count("evaluation") else "evaluation"
+            assigned_families[sparse[0]] = target
+        else:
+            order = rng.permutation(len(sparse))
+            n_cal = min(max(int(round(len(sparse) * CALIBRATION_FRACTION)), 1), len(sparse) - 1)
+            for idx in order[:n_cal]:
+                assigned_families[sparse[int(idx)]] = "calibration"
+            for idx in order[n_cal:]:
+                assigned_families[sparse[int(idx)]] = "evaluation"
+    if set(assigned_families.values()) != {"calibration", "evaluation"}:
+        raise RuntimeError("Family split failed to produce both cohorts")
+    return {
+        case["name"]: assigned_families[family_entries[case["name"]]["family_id"]]
+        for case in cases
+    }
 
 
 def _match_protocol_case(name: str, matches: list[tuple]):
@@ -157,7 +230,7 @@ def formula({variables}):
         }
 
 
-def _atomic_save(path: Path, records: list[dict]) -> None:
+def _atomic_save(path: Path, records: list[dict], family_manifest_sha256: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temp_name = tempfile.mkstemp(prefix=path.name + ".", dir=path.parent)
     try:
@@ -168,6 +241,7 @@ def _atomic_save(path: Path, records: list[dict]) -> None:
                 "split_seed": SPLIT_SEED,
                 "edge_fraction": EDGE_FRACTION,
                 "calibration_fraction": CALIBRATION_FRACTION,
+                "family_manifest_sha256": family_manifest_sha256,
                 "records": records,
             }, handle, indent=2, allow_nan=False)
         os.replace(temp_name, path)
@@ -217,8 +291,7 @@ def _score_predictions(y_true: np.ndarray, y_pred: np.ndarray,
         "nrmse_core_scale": nrmse,
         "target_min": float(np.min(y_true)),
         "target_max": float(np.max(y_true)),
-        "target_std": float(np.std(y_true)),
-        "prediction_min": float(np.min(y_pred)),
+        "target_std": float(np.std(y_true)),        "prediction_min": float(np.min(y_pred)),
         "prediction_max": float(np.max(y_pred)),
         "prediction_std": float(np.std(y_pred)),
     }
@@ -245,9 +318,18 @@ def _evaluate_formula_pair(formula: str, X_core: np.ndarray, y_core: np.ndarray,
                 **({"detail": execution["detail"]} if execution.get("detail") else {}),
             }
             continue
+        repaired_fraction = float(execution.get("nonfinite_fraction", 0.0) or 0.0)
+        if repaired_fraction > 0.0:
+            diagnostics[label] = {
+                "ok": False,
+                "failure_reason": "nonfinite_predictions_repaired",
+                "nonfinite_fraction_repaired": repaired_fraction,
+                "execution_mode": execution.get("execution_mode"),
+            }
+            continue
         scored = _score_predictions(y, execution["predictions"], core_scale)
         scored["execution_mode"] = execution.get("execution_mode")
-        scored["nonfinite_fraction_repaired"] = execution.get("nonfinite_fraction", 0.0)
+        scored["nonfinite_fraction_repaired"] = repaired_fraction
         diagnostics[label] = scored
 
     core, edge = diagnostics["core"], diagnostics["edge"]
@@ -420,25 +502,28 @@ def _summarize(records: list[dict]) -> dict:
     return summary
 
 
-def run(output: Path, max_calls: int, resume: bool = True) -> dict:
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise RuntimeError("ANTHROPIC_API_KEY is required; no calls were made")
+def run(output: Path, max_calls: int, resume: bool = True,
+        family_manifest_path: Path = FAMILY_MANIFEST) -> dict:
     cases = benchmark._get_test_cases()
     if len(cases) != 74:
         raise RuntimeError(f"Expected canonical 74-case catalogue, found {len(cases)}")
-    assignment = _cohort_assignment(cases)
-    if set(assignment.values()) != {"calibration", "evaluation"}:
-        raise RuntimeError("Both equation-level cohorts must be non-empty")
+    manifest = json.loads(Path(family_manifest_path).read_text(encoding="utf-8"))
+    family_entries = _validate_family_manifest(cases, manifest)
+    manifest_bytes = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    family_manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
+    assignment = _cohort_assignment(cases, family_entries)
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        raise RuntimeError("ANTHROPIC_API_KEY is required; no calls were made")
 
     records_by_name: dict[str, dict] = {}
     if resume and output.exists():
         saved = json.loads(output.read_text(encoding="utf-8"))
-        if saved.get("protocol_version") != PROTOCOL_VERSION:
-            raise RuntimeError("Existing output uses a different protocol version")
+        if (saved.get("protocol_version") != PROTOCOL_VERSION
+                or saved.get("family_manifest_sha256") != family_manifest_sha256):
+            raise RuntimeError("Existing output uses a different protocol or family manifest; start a fresh artifact")
         records_by_name = {r["equation_id"]: r for r in saved.get("records", [])}
 
-    protocol = DeFiExperimentProtocol()
-    calls_made = 0
+    protocol = DeFiExperimentProtocol()    calls_made = 0
     for case in cases:
         name = case["name"]
         if name in records_by_name and records_by_name[name].get("status") == "scored":
@@ -451,6 +536,7 @@ def run(output: Path, max_calls: int, resume: bool = True) -> dict:
             "equation_id": name,
             "domain": case["domain"],
             "difficulty": case["difficulty"],
+            "family_id": family_entries[name]["family_id"],
             "cohort": cohort,
             "status": "failed",
             "llm_called": False,
@@ -561,7 +647,7 @@ def run(output: Path, max_calls: int, resume: bool = True) -> dict:
 
         records_by_name[name] = result
         records = [records_by_name[k] for k in sorted(records_by_name)]
-        _atomic_save(output, records)
+        _atomic_save(output, records, family_manifest_sha256)
         print(f"{name}: {result['status']} ({calls_made}/{max_calls} new API calls)",
               flush=True)
 
