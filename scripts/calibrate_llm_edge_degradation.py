@@ -383,7 +383,7 @@ def _summarize(records: list[dict]) -> dict:
             ),
             "tau_eligible": False,
             "tau_ineligibility_reason": (
-                "No predeclared acceptable-fit criterion; diagnostics are descriptive only"
+                "Paired NN edge comparison is diagnostic only; no production false-acceptance/risk objective has been approved or validated on the independent outer test cohort"
             ),
         }
     return summary
