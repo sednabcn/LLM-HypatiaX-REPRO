@@ -80,6 +80,7 @@ def test_runtime_gate_passes_when_all_declared_versions_match():
 def test_smoke_environment_uses_protocol_model_and_seed_not_shell_overrides(tmp_path):
     protocol = {
         "llm_model": "claude-sonnet-4-6",
+        "llm_temperature": 0.25,
         "seeds": {"default": 7, "pysr_seed": 123},
     }
     env = preflight.build_smoke_environment(
@@ -88,12 +89,14 @@ def test_smoke_environment_uses_protocol_model_and_seed_not_shell_overrides(tmp_
         {
             "LLM_MODEL": "stale-shell-model",
             "PYSR_SEED": "999",
+            "LLM_TEMPERATURE": "0.9",
             "HYPATIAX_LLM_CACHE_DIR": "/tmp/old-cache",
             "ANTHROPIC_API_KEY": "sk-test-placeholder",
         },
     )
     assert env["LLM_MODEL"] == "claude-sonnet-4-6"
     assert env["PYSR_SEED"] == "123"
+    assert env["LLM_TEMPERATURE"] == "0.25"
     assert "HYPATIAX_LLM_CACHE_DIR" not in env
     assert env["ANTHROPIC_API_KEY"] == "sk-test-placeholder"
 
@@ -122,3 +125,30 @@ def test_manifest_fingerprints_protocol_and_source_and_marks_execution_off():
         "pysr_execution_started": False,
         "benchmark_started": False,
     }
+
+
+def test_smoke_environment_rejects_protocol_temperature_drift(tmp_path):
+    protocol = {
+        "llm_model": "claude-sonnet-4-6",
+        "llm_temperature": 0.5,
+        "seeds": {"pysr_seed": 42},
+    }
+    try:
+        preflight.build_smoke_environment(protocol, tmp_path / "results", {})
+    except ValueError as exc:
+        assert "llm_temperature=0.25" in str(exc)
+    else:
+        raise AssertionError("non-canonical Core-15 temperature was accepted")
+
+
+def test_smoke_environment_requires_protocol_temperature(tmp_path):
+    protocol = {
+        "llm_model": "claude-sonnet-4-6",
+        "seeds": {"pysr_seed": 42},
+    }
+    try:
+        preflight.build_smoke_environment(protocol, tmp_path / "results", {})
+    except ValueError as exc:
+        assert "llm_temperature" in str(exc)
+    else:
+        raise AssertionError("missing protocol temperature was accepted")
