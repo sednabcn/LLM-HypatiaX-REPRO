@@ -125,6 +125,23 @@ def _cohort_assignment(cases: list[dict], family_entries: dict[str, dict]) -> di
     }
 
 
+def _assert_family_cohort_integrity(records: list[dict]) -> None:
+    """Reject artifacts that split an adjudicated family across cohorts."""
+    family_cohorts: dict[str, set[str]] = {}
+    for record in records:
+        family_id = record.get("family_id")
+        cohort = record.get("cohort")
+        if not isinstance(family_id, str) or not family_id.strip():
+            raise RuntimeError(f"Missing family_id for {record.get('equation_id')!r}")
+        if cohort not in {"calibration", "evaluation"}:
+            raise RuntimeError(f"Invalid cohort for {record.get('equation_id')!r}")
+        family_cohorts.setdefault(family_id, set()).add(cohort)
+    split_families = sorted(family for family, cohorts in family_cohorts.items()
+                            if len(cohorts) != 1)
+    if split_families:
+        raise RuntimeError(f"Equation families cross calibration/evaluation cohorts: {split_families}")
+
+
 def _match_protocol_case(name: str, matches: list[tuple]):
     """Prefer exact descriptions; substring fallback is only for legacy aliases."""
     exact = next((item for item in matches if name.lower() == item[0].lower()), None)
@@ -653,6 +670,7 @@ def run(output: Path, max_calls: int, resume: bool = True,
               flush=True)
 
     final_records = [records_by_name[k] for k in sorted(records_by_name)]
+    _assert_family_cohort_integrity(final_records)
     summary = _summarize(final_records)
     print(json.dumps(summary, indent=2))
     return {"records": final_records, "summary": summary}
