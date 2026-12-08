@@ -1,6 +1,7 @@
 import numpy as np
 
 from hypatiax.core.routing import (
+    blend_counterfactual_diagnostics,
     kde_ood_probability,
     manuscript_blend_weights,
     route_decision_from_diagnostics,
@@ -274,3 +275,25 @@ def test_manuscript_routing_figure_matches_implemented_policy():
     ):
         assert stale_claim not in figure
         assert stale_claim not in section
+
+
+def test_blend_counterfactual_is_evaluation_only_and_reports_both_policies():
+    y = np.array([0.0, 1.0, 2.0, 3.0])
+    llm = np.array([0.0, 1.0, 20.0, 30.0])
+    nn = np.array([0.0, 1.0, 2.0, 3.0])
+    p_ood = np.array([0.0, 0.0, 1.0, 1.0])
+    result = blend_counterfactual_diagnostics(y, llm, nn, p_ood, alpha=0.3)
+    assert result["purpose"] == "evaluation_only_counterfactual_not_used_for_routing"
+    assert result["manuscript_ood_weighting"]["llm_weight_mean"] == 0.65
+    assert result["manuscript_ood_weighting"]["llm_weight_max"] == 1.0
+    assert result["fixed_alpha_counterfactual"]["llm_weight"] == 0.3
+    assert result["fixed_alpha_counterfactual"]["test_r2"] > result["manuscript_ood_weighting"]["test_r2"]
+
+
+def test_blend_counterfactual_rejects_misaligned_or_invalid_inputs():
+    try:
+        blend_counterfactual_diagnostics([1, 2], [1], [1, 2], [0, 1])
+    except ValueError as exc:
+        assert "aligned" in str(exc)
+    else:
+        raise AssertionError("misaligned counterfactual inputs must be rejected")
