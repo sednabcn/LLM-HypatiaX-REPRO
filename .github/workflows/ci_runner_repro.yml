@@ -1614,6 +1614,7 @@ jobs:
             pmlb \
             pint \
             psutil \
+            "julia==0.6.2" \
             pytest
           if [[ "${NEEDS_JULIA}" == "true" ]]; then
             .venv/bin/python -m pip install "pysr==2.0.0a1"
