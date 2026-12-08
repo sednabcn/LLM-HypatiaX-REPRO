@@ -20,7 +20,7 @@ from hypatiax.core.routing import training_edge_split_indices
 from hypatiax.experiments.benchmarks import hypatiax_defi_benchmark_v3c as benchmark
 from hypatiax.protocols.experiment_protocol_defi import DeFiExperimentProtocol
 from scripts.calibrate_llm_edge_degradation import (
-    _array_hash, _case_nn_seed, _compare_llm_to_nn_edge,
+    _array_hash, _compare_llm_to_nn_edge,
     _evaluate_formula_pair, _match_protocol_case, _summarize,
 )
 
