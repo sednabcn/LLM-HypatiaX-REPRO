@@ -259,11 +259,14 @@ def main() -> int:
         command = [
             sys.executable, str(ROOT / "hypatiax/experiments/benchmarks/exp1_ablation.py")
         ]
+        # Persist execution intent before launching; an interruption must not
+        # leave a manifest claiming that no provider/PySR work began.
+        manifest["execution"]["provider_calls_started"] = True
+        manifest["execution"]["pysr_execution_started"] = True
+        manifest["execution"]["benchmark_started"] = True
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         try:
             completed = subprocess.run(command, cwd=ROOT, env=env, check=False)
-            manifest["execution"]["provider_calls_started"] = True
-            manifest["execution"]["pysr_execution_started"] = True
-            manifest["execution"]["benchmark_started"] = True
             manifest["smoke_exit_code"] = completed.returncode
             manifest["status"] = "smoke_completed" if completed.returncode == 0 else "smoke_failed"
         except OSError as exc:
