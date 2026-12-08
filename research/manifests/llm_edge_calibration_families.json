@@ -1,0 +1,451 @@
+{
+  "schema_version": 1,
+  "protocol": "llm-edge-calibration-family-manifest-v1",
+  "adjudication_instructions": "Assign the same family_id to equations sharing a mathematical family, parameterized generator, or materially shared derivation. Mark adjudication_status='adjudicated' only after reviewing symbolic structure, protocol generator/provenance, and known overlaps. Record concise evidence. Do not infer independence from different names or domains. Unresolved entries must remain pending; calibration refuses to run until every case is adjudicated.",
+  "cases": [
+    {
+      "equation_id": "Value at Risk at 95%",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Value at Risk at 99%",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Partial liquidation amount",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Constant product formula",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Simple Staking APY",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Loan-to-Value",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Spot price from AMM",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "LP share percentage",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Long position unrealized PnL",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Short position unrealized PnL",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Funding rate cost",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Validator commission adjusted",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Slashing penalty",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Protocol reserve accumulation",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Leveraged position notional",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Cross-margin available balance",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Realized PnL for long",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "LP fee earnings",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Multi-day Value at Risk",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "ES scaling for multi-day",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Annualised Portfolio tracking error",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Incremental VaR",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Reserve ratio",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Impermanent loss breakeven fee rate",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Liquidation Price Long",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Liquidation Price Short",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Constant Product Price Impact",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Effective Leverage",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Borrowing Interest",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Compounding Staking Returns",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Portfolio Sharpe Ratio",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "APY calculation",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Capital efficiency",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "AMM output amount",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Price slippage percentage",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Information ratio",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Utilization rate of DeFi",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Borrow APY from utilization",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Supply APY from borrow",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Health factor",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Impermanent loss percentage",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Options Delta",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Collateral ratio",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Funding rate cost (extended)",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Staking reward for fixed lock-up",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Expected Shortfall at 95%",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Expected Shortfall at 99%",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Optimal LP Position (Kelly)",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Concentrated liquidity position width",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Portfolio VaR for two correlated",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Position margin ratio",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Concentrated liquidity position width (v2)",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Spot price from AMM reserve",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Black-Scholes Call Price",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Black-Scholes Put Price",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Component ES",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Gamma of option",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Vega of option",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Multi-Collateral LTV",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Correlated Portfolio VaR",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Impermanent loss in constant product",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Constant product formula (multivariate)",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Convexity Adjustment",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Liquidation price for leveraged long",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Liquidation price for leveraged short",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Maximum safe leverage",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Required collateral",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Forward price for derivative",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Portfolio Expected Shortfall for correlated",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Call option intrinsic",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Put-call parity",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Simple options moneyness",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Uniswap V3 virtual",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    },
+    {
+      "equation_id": "Theta of option",
+      "family_id": null,
+      "adjudication_status": "pending",
+      "evidence": ""
+    }
+  ]
+}
