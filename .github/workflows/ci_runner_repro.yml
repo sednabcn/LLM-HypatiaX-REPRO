@@ -1507,7 +1507,7 @@ jobs:
       RESULT_SUBDIR:  ${{ needs.plan.outputs.result_subdir }}
       # Explicit seed override is permitted only for the seed-varying Core-15 protocols.
       PYSR_SEED:      ${{ matrix.seed || needs.plan.outputs.ablation_seed || '42' }}
-      ABLATION_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
+      ABLATION_SUBDIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && needs.plan.outputs.result_subdir || '' }}
       EXP1_ABLATION_SEED_IN_DIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && '1' || '0' }}
       SHARD_IDS:      ${{ matrix.ids }}
       SHARD_INDEX:    ${{ matrix.shard }}
@@ -2079,6 +2079,12 @@ jobs:
           FOUR_WAY_SMOKE_OUTPUT_DIR: ${{ github.event.inputs.four_way_smoke == 'true' && format('{0}/{1}/shard{2}', env.OUT_BASE, needs.plan.outputs.result_subdir, matrix.shard) || '' }}
         run: |
           set -euo pipefail
+
+          # Preserve the explicit legacy subdirectory signal for seed-varying
+          # ablation workers only; other protocols must retain the YAML seed.
+          if [[ "${EXP1_ABLATION_SEED_IN_DIR:-0}" == "1" || -n "${ABLATION_SUBDIR:-}" ]]; then
+            export EXP1_ABLATION_SEED_IN_DIR=1
+          fi
 
           # Presence was checked once by credential_preflight. Each isolated worker
           # receives its own secret reference; never print key length or prefix.
