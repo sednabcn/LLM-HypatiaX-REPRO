@@ -187,9 +187,14 @@ def build_smoke_environment(
     seeds = protocol_data.get("seeds") or {}
     if not isinstance(seeds, dict):
         raise ValueError("fresh protocol seeds must be a mapping")
+    raw_seed = seeds.get("pysr_seed", seeds.get("default", 42))
+    # Do not let int() silently truncate floats or coerce booleans: either
+    # would make the effective seed differ from the frozen protocol value.
+    if isinstance(raw_seed, bool) or not isinstance(raw_seed, (int, str)):
+        raise ValueError("fresh protocol pysr_seed must be an integer")
     try:
-        seed = int(seeds.get("pysr_seed", seeds.get("default", 42)))
-    except (TypeError, ValueError) as exc:
+        seed = int(raw_seed)
+    except ValueError as exc:
         raise ValueError("fresh protocol pysr_seed must be an integer") from exc
 
     try:

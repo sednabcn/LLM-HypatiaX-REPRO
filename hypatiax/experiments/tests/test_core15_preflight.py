@@ -241,3 +241,31 @@ def test_launch_smoke_process_marks_execution_after_successful_spawn(tmp_path, m
     assert result is process
     assert persisted["status"] == "smoke_started"
     assert all(persisted["execution"].values())
+
+
+def test_smoke_environment_rejects_non_integer_protocol_seeds(tmp_path):
+    base = {
+        "llm_model": "claude-sonnet-4-6",
+        "llm_temperature": 0.25,
+    }
+    for invalid_seed in (42.7, True, False, None):
+        protocol = {**base, "seeds": {"pysr_seed": invalid_seed}}
+        try:
+            preflight.build_smoke_environment(protocol, tmp_path / "results", {})
+        except ValueError as exc:
+            assert "pysr_seed must be an integer" in str(exc)
+        else:
+            raise AssertionError(
+                f"non-integer protocol seed {invalid_seed!r} was accepted"
+            )
+
+
+def test_smoke_environment_accepts_integer_string_protocol_seed(tmp_path):
+    protocol = {
+        "llm_model": "claude-sonnet-4-6",
+        "llm_temperature": 0.25,
+        "seeds": {"pysr_seed": "123"},
+    }
+    env = preflight.build_smoke_environment(protocol, tmp_path / "results", {})
+    assert env["PYSR_SEED"] == "123"
+
