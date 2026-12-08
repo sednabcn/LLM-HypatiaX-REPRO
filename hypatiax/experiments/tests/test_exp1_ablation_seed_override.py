@@ -52,8 +52,13 @@ def test_seed_override_bypass_is_scoped_to_seeded_core15_experiments():
     )
 
     run_all = (repo_root / "run_all.sh").read_text(encoding="utf-8")
-    assert 'if [[ "${EXP1_ABLATION_SEED_IN_DIR:-0}" == "1" ]]; then' in run_all
-    assert '|| -n "${ABLATION_SUBDIR:-}"' not in run_all
+    assert 'if [[ "${EXP1_ABLATION_SEED_IN_DIR:-0}" == "1" || -n "${ABLATION_SUBDIR:-}" ]]; then' in run_all
+
+    # The workflow must populate ABLATION_SUBDIR only for seed-varying Core-15 runs.
+    workflow_text = (repo_root / ".github/workflows/ci_runner_repro.yml").read_text(encoding="utf-8")
+    assert "needs.plan.outputs.exp_id == 'exp1_ablation'" in workflow_text
+    assert "needs.plan.outputs.exp_id == 'exp1_ablation_seeds'" in workflow_text
+    assert "needs.plan.outputs.exp_id == 'exp1_five'" in workflow_text
 
 
 
