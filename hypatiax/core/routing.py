@@ -162,6 +162,71 @@ def manuscript_blend_weights(p_ood: float, alpha: float = 0.3) -> dict[str, floa
     return {"llm": float(w_llm), "nn": float(1.0 - w_llm)}
 
 
+
+def blend_counterfactual_diagnostics(
+    y_true: Any,
+    llm_predictions: Any,
+    nn_predictions: Any,
+    p_ood_per_query: Any,
+    alpha: float = 0.3,
+    catastrophic_r2_threshold: float = -10.0,
+) -> dict[str, Any]:
+    """Compare manuscript OOD weighting with a fixed-alpha counterfactual.
+
+    This is an evaluation-only diagnostic: y_true is used to score both
+    already-generated predictors, never to select a route or blend weight.
+    The fixed-alpha arm holds the LLM contribution at its in-domain floor.
+    """
+    y = np.asarray(y_true, dtype=float).reshape(-1)
+    llm = np.asarray(llm_predictions, dtype=float).reshape(-1)
+    nn = np.asarray(nn_predictions, dtype=float).reshape(-1)
+    p_ood = np.asarray(p_ood_per_query, dtype=float).reshape(-1)
+    alpha = float(alpha)
+    threshold = float(catastrophic_r2_threshold)
+    if not np.isfinite(alpha) or not 0.0 <= alpha <= 1.0:
+        raise ValueError("alpha must be finite and in [0, 1]")
+    if not np.isfinite(threshold):
+        raise ValueError("catastrophic_r2_threshold must be finite")
+    if (y.size == 0 or llm.shape != y.shape or nn.shape != y.shape
+            or p_ood.shape != y.shape):
+        raise ValueError("targets, predictions, and OOD scores must be non-empty and aligned")
+    if (not np.isfinite(y).all() or not np.isfinite(llm).all()
+            or not np.isfinite(nn).all() or not np.isfinite(p_ood).all()
+            or np.any((p_ood < 0.0) | (p_ood > 1.0))):
+        raise ValueError("diagnostic inputs must be finite and OOD scores in [0, 1]")
+    manuscript_w = alpha + (1.0 - alpha) * p_ood
+    fixed_w = np.full(y.shape, alpha, dtype=float)
+    manuscript_pred = manuscript_w * llm + (1.0 - manuscript_w) * nn
+    fixed_pred = fixed_w * llm + (1.0 - fixed_w) * nn
+    manuscript_r2, manuscript_status = r2_checked(y, manuscript_pred)
+    fixed_r2, fixed_status = r2_checked(y, fixed_pred)
+    def _score(value, status):
+        return float(value) if status == "ok" and np.isfinite(value) else None
+    manuscript_score = _score(manuscript_r2, manuscript_status)
+    fixed_score = _score(fixed_r2, fixed_status)
+    return {
+        "schema_version": 1,
+        "purpose": "evaluation_only_counterfactual_not_used_for_routing",
+        "manuscript_ood_weighting": {
+            "llm_weight_mean": float(np.mean(manuscript_w)),
+            "llm_weight_max": float(np.max(manuscript_w)),
+            "test_r2": manuscript_score,
+            "catastrophic_r2": bool(
+                manuscript_score is not None and manuscript_score < threshold
+            ),
+            "metric_status": manuscript_status,
+        },
+        "fixed_alpha_counterfactual": {
+            "llm_weight": alpha,
+            "test_r2": fixed_score,
+            "catastrophic_r2": bool(
+                fixed_score is not None and fixed_score < threshold
+            ),
+            "metric_status": fixed_status,
+        },
+        "catastrophic_r2_threshold": threshold,
+    }
+
 def route_decision_from_diagnostics(
     trust_gate_passed: bool,
     fitted_train_r2: float,

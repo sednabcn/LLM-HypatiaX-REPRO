@@ -710,6 +710,19 @@ The routing policy is implemented as five diagnostic stages. An unavailable
 degradation diagnostic or calibration threshold does not authorize an
 LLM-only route.
 
+For an additional audit of Stage~4, the DeFi benchmark records an
+emph{evaluation-only blend counterfactual}. For each case with valid LLM
+and neural query predictions, it compares the implemented
+OOD-dependent weight
+$w_{mathrm{LLM}}=0.3+0.7p_{mathrm{OOD}}$ against a fixed
+$w_{mathrm{LLM}}=0.3$ comparator, holding the component predictions,
+outer split, and query cases constant. Both blend scores are computed only
+after route selection and are stored as diagnostics; held-out targets do not
+select the route, weights, or reported primary predictor. The comparison
+tests whether increasing LLM influence with covariate OOD probability is
+empirically justified, including the frequency of catastrophic
+$R^2<-10$ outcomes. It does not change the production blend policy.
+
 \paragraph{Stage 1 --- Trust Gate.}
 The LLM predictor must provide a non-empty, finite prediction vector and
 meet the configured training-fit threshold:

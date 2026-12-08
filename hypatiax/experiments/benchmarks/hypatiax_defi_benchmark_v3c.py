@@ -159,7 +159,8 @@ from hypatiax.experiments.benchmarks.defi_benchmark_shared import (
 from hypatiax.experiments.audit.formula_validation import validate_generated_formula
 
 from hypatiax.core.routing import (
-    kde_ood_probability, route_decision_from_diagnostics, structural_risk_tokens,
+    blend_counterfactual_diagnostics, kde_ood_probability,
+    route_decision_from_diagnostics, structural_risk_tokens,
     training_edge_split_indices,
 )
 
@@ -1412,6 +1413,8 @@ def _hybrid_predict_and_eval(
         decision = "nn_fallback" if valid else "nn_unavailable"
         route_reason = reason
 
+    blend_sensitivity_diagnostics = None
+
     if decision == "llm":
         selected_train_r2 = _metric(llm_train_r2)
         train_r2_source = "llm_formula"
@@ -1495,6 +1498,15 @@ def _hybrid_predict_and_eval(
             )
             ensemble_train_r2 = _metric(_compute_metrics(y_train, ensemble_train).get("r2"))
             ensemble_test_r2 = _metric(_compute_metrics(y_test, ensemble_test).get("r2"))
+            # Held-out labels score a counterfactual only; they never alter
+            # route selection or the predictions returned as the selected model.
+            blend_sensitivity_diagnostics = blend_counterfactual_diagnostics(
+                y_true=y_test,
+                llm_predictions=llm_test_preds,
+                nn_predictions=nn_m["y_pred_test"],
+                p_ood_per_query=p_query,
+                alpha=0.3,
+            )
             selected_train_r2 = ensemble_train_r2
             train_r2_source = "ensemble_training_residual_blend"
             test_r2 = ensemble_test_r2
@@ -1624,6 +1636,7 @@ def _hybrid_predict_and_eval(
             "query_labels_used": False, "access_mode": "query_time_covariate_access",
         },
         "blend_weights": query_blend_weights,
+        "blend_sensitivity_diagnostics": blend_sensitivity_diagnostics,
         "nn_abstained": bool(nn_m.get("abstained", False)) if "nn_m" in locals() else False,
         "nn_selected_model": nn_m.get("selected_model") if "nn_m" in locals() else None,
         "nn_edge_r2": nn_m.get("nn_edge_r2") if "nn_m" in locals() else None,
