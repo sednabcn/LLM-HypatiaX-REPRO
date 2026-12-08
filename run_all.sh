@@ -217,7 +217,7 @@ check_protocol_override PYSR_POPULATION_SIZE "$_CFG_POPULATION_SIZE"
 # and supplies the selected seed through PYSR_SEED. Keep all other experiments
 # pinned to the configured protocol seed.
 _ABLATION_SEED_OVERRIDE=false
-if [[ "${EXP1_ABLATION_SEED_IN_DIR:-0}" == "1" ]]; then
+if [[ "${EXP1_ABLATION_SEED_IN_DIR:-0}" == "1" || -n "${ABLATION_SUBDIR:-}" ]]; then
   _ABLATION_SEED_OVERRIDE=true
   if [[ ! "${PYSR_SEED:-}" =~ ^[0-9]+$ ]]; then
     echo "ABORT: exp1_ablation requires a non-negative numeric PYSR_SEED (got '${PYSR_SEED:-}')." >&2
