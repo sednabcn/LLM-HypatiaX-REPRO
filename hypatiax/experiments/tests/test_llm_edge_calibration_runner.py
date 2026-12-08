@@ -12,20 +12,26 @@ from scripts.calibrate_llm_edge_degradation import (
 )
 
 
-def test_calibration_cohorts_are_deterministic_and_stratified():
+def test_calibration_cohorts_are_deterministic_and_family_stratified():
     cases = benchmark._get_test_cases()
-    first = _cohort_assignment(cases)
-    second = _cohort_assignment(cases)
+    family_entries = {}
+    family_members = {}
+    for case in cases:
+        difficulty = case["difficulty"]
+        family_id = f"{difficulty}:{len(family_members.setdefault(difficulty, [])) // 2}"
+        family_members[difficulty].append(case["name"])
+        family_entries[case["name"]] = {"family_id": family_id}
+
+    first = _cohort_assignment(cases, family_entries)
+    second = _cohort_assignment(cases, family_entries)
 
     assert first == second
     assert len(first) == 74
-    for difficulty in {case["difficulty"] for case in cases}:
-        labels = {
-            first[case["name"]]
-            for case in cases
-            if case["difficulty"] == difficulty
-        }
-        assert labels == {"calibration", "evaluation"}
+    assert set(first.values()) == {"calibration", "evaluation"}
+    for members in family_members.values():
+        for offset in range(0, len(members), 2):
+            family = members[offset:offset + 2]
+            assert len({first[name] for name in family}) == 1
 
 
 def test_protocol_match_prefers_exact_name_over_substring():
