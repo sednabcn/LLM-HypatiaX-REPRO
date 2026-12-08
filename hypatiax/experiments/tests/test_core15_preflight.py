@@ -1,0 +1,94 @@
+"""Offline unit tests for the Core-15 isolated preflight entry point."""
+import importlib.util
+from pathlib import Path
+
+MODULE_PATH = Path(__file__).resolve().parents[3] / "ci_runner" / "core15_preflight.py"
+SPEC = importlib.util.spec_from_file_location("core15_preflight", MODULE_PATH)
+preflight = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(preflight)
+
+
+def test_results_directory_must_be_absolute_and_outside_checkout(tmp_path):
+    inside = preflight.ROOT / "tmp-core15-preflight-test"
+    try:
+        try:
+            preflight.validate_results_dir(str(inside))
+        except ValueError as exc:
+            assert "outside the repository" in str(exc)
+        else:
+            raise AssertionError("repository-local results directory was accepted")
+    finally:
+        if inside.exists():
+            inside.rmdir()
+
+    try:
+        preflight.validate_results_dir("relative/results")
+    except ValueError as exc:
+        assert "absolute path" in str(exc)
+    else:
+        raise AssertionError("relative results directory was accepted")
+
+
+def test_results_directory_must_be_empty_and_checkpoint_is_never_reused(tmp_path):
+    nonempty = tmp_path / "nonempty"
+    nonempty.mkdir()
+    (nonempty / "old.json").write_text("{}", encoding="utf-8")
+    try:
+        preflight.validate_results_dir(str(nonempty))
+    except ValueError as exc:
+        assert "new or empty" in str(exc)
+    else:
+        raise AssertionError("nonempty results directory was accepted")
+
+    fresh = tmp_path / "fresh"
+    fresh.mkdir()
+    (fresh / preflight.CHECKPOINT_NAME).write_text("{}", encoding="utf-8")
+    try:
+        preflight.validate_results_dir(str(fresh))
+    except ValueError as exc:
+        assert "existing checkpoint" in str(exc)
+    else:
+        raise AssertionError("existing checkpoint was accepted")
+
+
+def test_runtime_gate_reports_python_and_package_drift():
+    runtime = {
+        "python_version_ok": False,
+        "packages": {
+            "pysr": {"actual": "1.0", "expected": "2.0.0a1", "ok": False},
+            "numpy": {"actual": "2.3.5", "expected": "2.3.5", "ok": True},
+        },
+        "julia": {"version": "julia version 1.10.0", "ok": False},
+    }
+    errors = preflight.runtime_errors(runtime)
+    assert "requires Python 3.12.x" in errors
+    assert "pysr version mismatch: expected 2.0.0a1, got 1.0" in errors
+    assert "requires Julia 1.11.x on PATH" in errors
+
+
+def test_runtime_gate_passes_when_all_declared_versions_match():
+    runtime = {
+        "python_version_ok": True,
+        "packages": {
+            "pysr": {"actual": "2.0.0a1", "expected": "2.0.0a1", "ok": True},
+        },
+        "julia": {"version": "julia version 1.11.2", "ok": True},
+    }
+    assert preflight.runtime_errors(runtime) == []
+
+
+def test_manifest_fingerprints_protocol_and_source_and_marks_execution_off():
+    protocol = MODULE_PATH.parents[1] / "config" / "fresh_rerun.yaml"
+    manifest = preflight.build_manifest(
+        protocol, Path("/tmp/core15-results"), "a" * 40,
+        {"python_version_ok": True, "packages": {}, "julia": {"ok": True}},
+    )
+    assert manifest["schema"] == "core15_isolated_preflight_v1"
+    assert len(manifest["protocol_sha256"]) == 64
+    assert "hypatiax/experiments/benchmarks/exp1_ablation.py" in manifest["source_sha256"]
+    assert all(len(value) == 64 for value in manifest["source_sha256"].values())
+    assert manifest["execution"] == {
+        "provider_calls_started": False,
+        "pysr_execution_started": False,
+        "benchmark_started": False,
+    }
