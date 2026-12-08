@@ -72,13 +72,13 @@ def validate_results_dir(raw: str) -> Path:
     if path.exists():
         if not path.is_dir():
             raise ValueError("--results-dir exists and is not a directory")
+        checkpoint = path / CHECKPOINT_NAME
+        if checkpoint.exists():
+            raise ValueError(f"refusing existing checkpoint: {checkpoint}")
         if any(path.iterdir()):
             raise ValueError("--results-dir must be new or empty; refusing to reuse artifacts")
     else:
         path.mkdir(parents=True, exist_ok=False)
-    checkpoint = path / CHECKPOINT_NAME
-    if checkpoint.exists():
-        raise ValueError(f"refusing existing checkpoint: {checkpoint}")
     return path
 
 
