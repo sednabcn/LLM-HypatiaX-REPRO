@@ -523,7 +523,8 @@ def run(output: Path, max_calls: int, resume: bool = True,
             raise RuntimeError("Existing output uses a different protocol or family manifest; start a fresh artifact")
         records_by_name = {r["equation_id"]: r for r in saved.get("records", [])}
 
-    protocol = DeFiExperimentProtocol()    calls_made = 0
+    protocol = DeFiExperimentProtocol()
+    calls_made = 0
     for case in cases:
         name = case["name"]
         if name in records_by_name and records_by_name[name].get("status") == "scored":
