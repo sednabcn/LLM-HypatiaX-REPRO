@@ -54,3 +54,23 @@ def test_seed_override_bypass_is_scoped_to_seeded_core15_experiments():
     run_all = (repo_root / "run_all.sh").read_text(encoding="utf-8")
     assert 'if [[ "${EXP1_ABLATION_SEED_IN_DIR:-0}" == "1" ]]; then' in run_all
     assert '|| -n "${ABLATION_SUBDIR:-}"' not in run_all
+
+
+
+def test_exp1_ablation_seeds_dispatches_five_isolated_single_seed_runs():
+    repo_root = Path(__file__).resolve().parents[3]
+    workflow = yaml.safe_load(
+        (repo_root / ".github/workflows/ci_runner_repro.yml").read_text(encoding="utf-8")
+    )
+    dispatcher = workflow["jobs"]["dispatch_exp1_ablation_multi_seed"]
+    script = next(
+        step["run"] for step in dispatcher["steps"]
+        if step.get("id") == "dispatch"
+    )
+    assert 'CANONICAL_SEEDS="42,99,123,777,2024"' in script
+    assert 'for SEED in "${SEEDS[@]}"; do' in script
+    assert "-f experiment=exp1_ablation" in script
+    assert '-f seeds="${SEED}"' in script
+    assert "-f n_shards=5" in script
+    assert "-f resume=false" in script
+    assert "gather-only recovery" in script
