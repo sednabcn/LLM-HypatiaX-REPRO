@@ -122,6 +122,20 @@ if [[ -n "$(git -C "$REPO_ROOT" status --porcelain --untracked-files=all)" ]]; t
   exit 2
 fi
 
+# Run the offline Core-15 readiness gate before any live provider call or
+# experiment stage. The nested directory is new and remains inside this run's
+# external RESULTS_DIR; the preflight itself never invokes the provider or PySR.
+unset HYPATIAX_LLM_CACHE_DIR HYPATIAX_LLM_REPLAY_DIR HYPATIAX_LLM_FREEZE_CACHE
+CORE15_PREFLIGHT_DIR="$RESULTS_DIR/core15_preflight"
+echo "Running offline Core-15 runtime/protocol preflight..."
+if ! python3 "$REPO_ROOT/ci_runner/core15_preflight.py" \
+    --protocol "$PROTOCOL" \
+    --results-dir "$CORE15_PREFLIGHT_DIR" \
+    2>&1 | tee "$RESULTS_DIR/core15-preflight.log"; then
+  echo "ERROR: Core-15 preflight failed; no live provider calls or experiment stages will run" >&2
+  exit 2
+fi
+
 # Results are git-ignored in this repository, so also fingerprint the historical
 # results tree and refuse to continue if any old file is added, removed or changed.
 historical_results_fingerprint() {

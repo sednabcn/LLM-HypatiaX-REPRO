@@ -17,7 +17,7 @@ set -uo pipefail
 REPO_ROOT="${REPO_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 cd "$REPO_ROOT"
 SELF="${BASH_SOURCE[0]}"
-STAGES=(bash_syntax step_registry required_files fail_closed_steps dry_run_all cli_contract clean_run_guards gt_leak_guard py_preflight script_help)
+STAGES=(bash_syntax step_registry required_files fail_closed_steps dry_run_all cli_contract clean_run_guards gt_leak_guard py_preflight fresh_preflight_contract script_help)
 
 # --list / --help must work without a run_all.sh or a repo checkout
 for _a in "$@"; do
@@ -103,7 +103,7 @@ s_required_files() {
   # only warns or silently degrades a step (WARN). Paths mirror run_all.sh defaults.
   local rc=0 f
   local bench=hypatiax/experiments/benchmarks
-  for f in ci_runner/run_fresh_experiments.sh config/fresh_rerun.yaml hypatiax/core/r2_canonical.py hypatiax/protocols/experiment_protocol_all_30.py hypatiax/experiments/benchmarks/run_comparative_suite_benchmark_pca.py; do
+  for f in ci_runner/run_fresh_experiments.sh ci_runner/core15_preflight.py config/fresh_rerun.yaml hypatiax/core/r2_canonical.py hypatiax/protocols/experiment_protocol_all_30.py hypatiax/experiments/benchmarks/run_comparative_suite_benchmark_pca.py; do
     if [[ -f "$f" ]]; then echo "OK   $f"; else echo "FAIL missing (fresh rerun requires it): $f"; rc=1; fi
   done
   # paper_targets.json is deliberately not committed (hardcoded paper values, not a valid
@@ -264,6 +264,25 @@ for f,r in bad: print("FAIL", f, r)
 print(f"{len(tracked)} tracked .py checked; {len(sys.argv)-1-len(missing)} benchmark scripts parsed; {n_emb} embedded heredoc(s) parsed")
 sys.exit(1 if bad else 0)
 PY
+}
+
+s_fresh_preflight_contract() {
+  local runner=ci_runner/run_fresh_experiments.sh rc=0
+  [[ -f "$runner" ]] || { echo "FAIL missing $runner"; return 1; }
+  grep -Fq 'ci_runner/core15_preflight.py' "$runner" || {
+    echo "FAIL: full fresh runner does not invoke Core-15 preflight"; rc=1;
+  }
+  grep -Fq -- '--results-dir "$CORE15_PREFLIGHT_DIR"' "$runner" || {
+    echo "FAIL: Core-15 preflight output is not isolated under RESULTS_DIR"; rc=1;
+  }
+  grep -Fq 'no live provider calls or experiment stages will run' "$runner" || {
+    echo "FAIL: preflight failure is not documented as fail-closed"; rc=1;
+  }
+  if grep -Fq -- '--allow-live-provider-calls' "$runner" || grep -Fq -- '--allow-pysr-execution' "$runner"; then
+    echo "FAIL: full-run readiness gate must not implicitly approve one-equation smoke"; rc=1
+  fi
+  [[ $rc == 0 ]] && echo "full fresh-run Core-15 preflight contract OK"
+  return "$rc"
 }
 
 s_script_help() {
