@@ -1,5 +1,7 @@
+import numpy as np
 import pytest
 
+from scripts import calibrate_llm_edge_degradation as calibration
 from scripts.calibrate_llm_edge_degradation import _compare_llm_to_nn_edge
 
 
@@ -37,3 +39,41 @@ def test_llm_edge_noninferiority_fails_closed_on_undefined_nn_edge_metric():
     )
     assert result["relative_noninferiority_pass"] is None
     assert result["relative_comparison_status"] == "nn_or_llm_edge_metric_undefined"
+
+
+def test_case_nn_seed_is_deterministic():
+    assert calibration._case_nn_seed("Loan-to-Value") == calibration._case_nn_seed("Loan-to-Value")
+    assert calibration._case_nn_seed("Loan-to-Value") != calibration._case_nn_seed("Health factor")
+
+
+def test_matched_nn_probe_restores_global_rng_states(monkeypatch):
+    torch = calibration.benchmark.torch
+    np.random.seed(1234)
+    torch.manual_seed(5678)
+    numpy_before = np.random.get_state()
+    torch_before = torch.random.get_rng_state().clone()
+
+    def fake_probe(X_core, y_core, X_edge, y_edge, seed):
+        np.random.seed(seed)
+        torch.manual_seed(seed)
+        return {
+            "train_r2": 0.99, "test_r2": 0.95,
+            "selected_model": "nn", "abstained": False,
+            "failure_reason": None,
+        }
+
+    monkeypatch.setattr(calibration.benchmark, "_train_and_eval_nn", fake_probe)
+    result = calibration._run_matched_nn_edge_probe(
+        np.ones((12, 2)), np.ones(12),
+        np.ones((4, 2)), np.ones(4),
+        "Loan-to-Value",
+    )
+
+    numpy_after = np.random.get_state()
+    assert numpy_before[0] == numpy_after[0]
+    assert np.array_equal(numpy_before[1], numpy_after[1])
+    assert numpy_before[2:] == numpy_after[2:]
+    assert torch.equal(torch_before, torch.random.get_rng_state())
+    assert result["status"] == "scored"
+    assert result["r2_core"] == pytest.approx(0.99)
+    assert result["r2_edge"] == pytest.approx(0.95)
