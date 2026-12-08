@@ -152,7 +152,7 @@ def cluster_bootstrap_difference(rows: list[dict], left: str, right: str, reps: 
     by_family: dict[str, list[float]] = defaultdict(list)
     for row in rows:
         by_family[row["equation_id"]].append(float(row[left]) - float(row[right]))
-    families = sorted(by_family)
+    families = list(by_family)
     family_means = np.asarray([np.mean(by_family[name]) for name in families], dtype=float)
     if len(family_means) < 2:
         return {"families": len(family_means), "mean_difference": None, "ci95": None}
@@ -191,9 +191,9 @@ def summarize(rows: list[dict], reps: int) -> dict:
         "metrics": metrics,
         "paired_equation_cluster_bootstrap": {
             "current_ood_vs_fixed_0_3": cluster_bootstrap_difference(rows, "current_ood_blend_r2", "fixed_llm_0_3_r2", reps, 912731),
-            "current_ood_vs_fixed_0_5": cluster_bootstrap_difference(rows, "current_ood_blend_r2", "fixed_llm_0_5_r2", reps, 912732),
-            "current_ood_vs_fixed_0_7": cluster_bootstrap_difference(rows, "current_ood_blend_r2", "fixed_llm_0_7_r2", reps, 912733),
-            "pure_llm_vs_current_ood": cluster_bootstrap_difference(rows, "pure_llm_r2", "current_ood_blend_r2", reps, 912734),
+            "current_ood_vs_fixed_0_5": cluster_bootstrap_difference(rows, "current_ood_blend_r2", "fixed_llm_0_5_r2", reps, 912731),
+            "current_ood_vs_fixed_0_7": cluster_bootstrap_difference(rows, "current_ood_blend_r2", "fixed_llm_0_7_r2", reps, 912731),
+            "pure_llm_vs_current_ood": cluster_bootstrap_difference(rows, "pure_llm_r2", "current_ood_blend_r2", reps, 912731),
         },
         "interpretation": (
             "Retrospective, conditional comparison on the 60 records already selected "
