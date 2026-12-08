@@ -287,6 +287,37 @@ def _case_nn_seed(equation_id: str) -> int:
     return int((SPLIT_SEED + int(digest[:8], 16)) % (2**32 - 1))
 
 
+def _run_matched_nn_edge_probe(
+    X_core: np.ndarray, y_core: np.ndarray,
+    X_edge: np.ndarray, y_edge: np.ndarray,
+    equation_id: str,
+) -> dict:
+    """Fit the NN-side comparator without perturbing protocol-generation RNG state."""
+    numpy_state = np.random.get_state()
+    torch_state = benchmark.torch.random.get_rng_state()
+    seed = _case_nn_seed(equation_id)
+    try:
+        probe = benchmark._train_and_eval_nn(
+            X_core, y_core, X_edge, y_edge, seed=seed
+        )
+        return {
+            "status": (
+                "scored" if _finite_number(probe.get("train_r2")) is not None
+                and _finite_number(probe.get("test_r2")) is not None
+                else "score_undefined"
+            ),
+            "seed": int(seed),
+            "selected_model": probe.get("selected_model"),
+            "abstained": bool(probe.get("abstained", False)),
+            "r2_core": _finite_number(probe.get("train_r2")),
+            "r2_edge": _finite_number(probe.get("test_r2")),
+            "failure_reason": probe.get("failure_reason"),
+        }
+    finally:
+        np.random.set_state(numpy_state)
+        benchmark.torch.random.set_rng_state(torch_state)
+
+
 def _compare_llm_to_nn_edge(
     llm_core_r2, llm_edge_r2, nn_core_r2, nn_edge_r2,
     minimum_llm_core_r2: float = 0.95,
@@ -459,23 +490,11 @@ def run(output: Path, max_calls: int, resume: bool = True) -> dict:
             # rows only; no outer test covariates or labels enter this probe.
             nn_seed = _case_nn_seed(name)
             try:
-                nn_probe = benchmark._train_and_eval_nn(
-                    X_core, y_core, X_edge, y_edge, seed=nn_seed
+                result["nn_edge_probe"] = _run_matched_nn_edge_probe(
+                    X_core, y_core, X_edge, y_edge, name
                 )
-                nn_core_r2 = _finite_number(nn_probe.get("train_r2"))
-                nn_edge_r2 = _finite_number(nn_probe.get("test_r2"))
-                result["nn_edge_probe"] = {
-                    "status": (
-                        "scored" if nn_core_r2 is not None and nn_edge_r2 is not None
-                        else "score_undefined"
-                    ),
-                    "seed": int(nn_seed),
-                    "selected_model": nn_probe.get("selected_model"),
-                    "abstained": bool(nn_probe.get("abstained", False)),
-                    "r2_core": nn_core_r2,
-                    "r2_edge": nn_edge_r2,
-                    "failure_reason": nn_probe.get("failure_reason"),
-                }
+                nn_core_r2 = result["nn_edge_probe"].get("r2_core")
+                nn_edge_r2 = result["nn_edge_probe"].get("r2_edge")
             except Exception as nn_exc:
                 nn_core_r2 = nn_edge_r2 = None
                 result["nn_edge_probe"] = {
