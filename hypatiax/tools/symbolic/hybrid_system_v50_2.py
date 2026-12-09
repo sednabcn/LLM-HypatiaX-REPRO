@@ -919,6 +919,13 @@ class HybridDiscoverySystem:
                     # and forwards recognised keys to PySR via pysr_kwargs.
                     **({"deterministic": True, "parallelism": "serial"}
                        if self._pysr_deterministic else {}),
+                    **(
+                        {"reciprocal_feature_names": ["T"]}
+                        if os.environ.get("HYPATIAX_ARRHENIUS_RECIPROCAL_FEATURE") == "1"
+                        and str(equation_name).strip().lower() == "arrhenius"
+                        and list(variable_names).count("T") == 1
+                        else {}
+                    ),
                 )
                 _candidate_selection_telemetry["attempt_count"] += 1
                 if isinstance(result, dict):
