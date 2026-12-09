@@ -171,12 +171,13 @@ EQUATION_WALL_CLOCK_TIMEOUT = HYPATIA_WALL_CLOCK  # backward-compat alias
 # and to provenance_map_exp1*.json; gather_ablation_seeds.py requires all five
 # seeds to carry the same profile, so old and new runs cannot be aggregated together.
 SEARCH_PROFILE = os.environ.get("HYPATIAX_SEARCH_PROFILE", "baseline").strip().lower()
-if SEARCH_PROFILE not in ("baseline", "physics_boost"):
+if SEARCH_PROFILE not in ("baseline", "physics_boost", "arrhenius_fold_search_v1"):
     raise ValueError(
         f"HYPATIAX_SEARCH_PROFILE must be 'baseline' or 'physics_boost'; got {SEARCH_PROFILE!r}"
     )
 
 _PHYSICS_BOOST_EQS = ("Kinetic Energy", "Gravitational Force", "Ideal Gas Law")
+_ARRHENIUS_SEARCH_EQS = ("Arrhenius",)
 _PHYSICS_BOOST = {
     # more independent PySR attempts per equation (each retry uses engine seed + attempt)
     "hypatia_max_retries": int(os.environ.get("PHYSICS_BOOST_RETRIES", "5")),
@@ -188,10 +189,22 @@ _PHYSICS_BOOST = {
 }
 
 
+_ARRHENIUS_FOLD_SEARCH = {
+    # Existing PySR configuration sweep is selected using inner folds from
+    # the outer training partition. Candidate admission still uses the
+    # unchanged reciprocal-temperature physical validator.
+    "hypatia_max_retries": 5,
+    "llm_n_candidates": 5,
+    "select_search_configuration": True,
+}
+
+
 def search_overrides_for(eq_name: str) -> dict:
-    """Hypatia-arm overrides for this equation ({} under the 'baseline' profile)."""
+    """Hypatia-arm overrides; baseline remains the historical configuration."""
     if SEARCH_PROFILE == "physics_boost" and eq_name in _PHYSICS_BOOST_EQS:
         return dict(_PHYSICS_BOOST)
+    if SEARCH_PROFILE == "arrhenius_fold_search_v1" and eq_name in _ARRHENIUS_SEARCH_EQS:
+        return dict(_ARRHENIUS_FOLD_SEARCH)
     return {}
 
 
@@ -2539,7 +2552,7 @@ def write_provenance(all_results: dict) -> None:
         "niterations":           NITERATIONS,
         "model_string":          MODEL_STRING,
         "search_profile":        SEARCH_PROFILE,
-        "search_overrides":      {n: search_overrides_for(n) for n in _PHYSICS_BOOST_EQS},
+        "search_overrides":      {n: search_overrides_for(n) for n in (*_PHYSICS_BOOST_EQS, *_ARRHENIUS_SEARCH_EQS)},
         "github_run_id":         os.environ.get("GITHUB_RUN_ID"),
         "timestamp":             datetime.now().isoformat(),
         "outputs": {
