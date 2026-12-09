@@ -70,3 +70,14 @@ def test_symbolic_engine_fold_prediction_replays_reciprocal_feature():
         engine.predict_fold_validation(X_validation),
         1.0 / X_validation[:, 0],
     )
+
+
+def test_reciprocal_source_is_not_signed_log_transformed():
+    X_fit = np.array([[2.0e5], [3.0e5], [4.0e5], [5.0e5]])
+    pipeline = FoldCandidateFeaturePipeline(["T"], ["inv_T"]).fit(X_fit)
+    assert pipeline.preprocessor.audit_state()["signed_log_columns"] == []
+    X_validation = np.array([[2.5e5], [6.0e5]])
+    np.testing.assert_allclose(
+        pipeline.transform(X_validation)[:, 0],
+        1.0 / X_validation[:, 0],
+    )
