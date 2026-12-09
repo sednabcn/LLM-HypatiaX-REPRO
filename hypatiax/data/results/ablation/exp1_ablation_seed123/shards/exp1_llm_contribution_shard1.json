@@ -6,71 +6,68 @@
     "Portfolio Std Dev"
   ],
   "H_far": [
-    0.9997285928937332,
-    0.9999979474743471,
+    0.9997288652809224,
+    0.994380308620322,
     1.0
   ],
   "N_far": [
-    0.999728988650148,
-    0.9999979474743471,
-    0.9887314944713156
+    0.9997289393058266,
+    0.994380308620322,
+    0.9999773622690912
   ],
   "P_far": [
-    0.999722661025863,
-    0.9999970732867423,
-    -3.4680974189551357
+    0.9997587174190965,
+    0.9999993181787094,
+    1.0
   ],
   "tests": {
     "H_vs_P": {
-      "median_a": 0.9999979474743471,
-      "median_b": 0.999722661025863,
-      "wins": 1,
-      "ties": 2,
+      "median_a": 0.9997288652809224,
+      "median_b": 0.9999993181787094,
+      "wins": 0,
+      "ties": 3,
       "losses": 0,
-      "U_greater": 7.0,
-      "p_greater": 0.18434413468089078,
-      "p_two_sided": 0.36868826936178156,
-      "rank_biserial_r": 1.0,
+      "U_greater": 4.5,
+      "p_greater": 0.5902615116112394,
+      "p_two_sided": 1.0,
+      "rank_biserial_r": 0.0,
       "rank_biserial_method": "paired_signed_rank",
-      "n_tied": 2,
+      "n_tied": 3,
       "tie_tol": 0.01,
-      "wilcoxon_W": 1.0,
-      "wilcoxon_p_greater": 0.5,
-      "wilcoxon_p_greater_holm": 1.0
+      "wilcoxon_note": "all paired differences within tolerance (all ties)",
+      "wilcoxon_p_greater_holm": null
     },
     "N_vs_P": {
-      "median_a": 0.999728988650148,
-      "median_b": 0.999722661025863,
-      "wins": 1,
-      "ties": 2,
+      "median_a": 0.9997289393058266,
+      "median_b": 0.9999993181787094,
+      "wins": 0,
+      "ties": 3,
       "losses": 0,
-      "U_greater": 5.0,
-      "p_greater": 0.5,
+      "U_greater": 4.5,
+      "p_greater": 0.5902615116112394,
       "p_two_sided": 1.0,
-      "rank_biserial_r": 1.0,
+      "rank_biserial_r": 0.0,
       "rank_biserial_method": "paired_signed_rank",
-      "n_tied": 2,
+      "n_tied": 3,
       "tie_tol": 0.01,
-      "wilcoxon_W": 1.0,
-      "wilcoxon_p_greater": 0.5,
-      "wilcoxon_p_greater_holm": 1.0
+      "wilcoxon_note": "all paired differences within tolerance (all ties)",
+      "wilcoxon_p_greater_holm": null
     },
     "H_vs_N": {
-      "median_a": 0.9999979474743471,
-      "median_b": 0.999728988650148,
-      "wins": 1,
-      "ties": 2,
+      "median_a": 0.9997288652809224,
+      "median_b": 0.9997289393058266,
+      "wins": 0,
+      "ties": 3,
       "losses": 0,
-      "U_greater": 7.0,
-      "p_greater": 0.18434413468089078,
-      "p_two_sided": 0.36868826936178156,
-      "rank_biserial_r": 1.0,
+      "U_greater": 4.5,
+      "p_greater": 0.5902615116112394,
+      "p_two_sided": 1.0,
+      "rank_biserial_r": 0.0,
       "rank_biserial_method": "paired_signed_rank",
-      "n_tied": 2,
+      "n_tied": 3,
       "tie_tol": 0.01,
-      "wilcoxon_W": 1.0,
-      "wilcoxon_p_greater": 0.5,
-      "wilcoxon_p_greater_holm": 1.0
+      "wilcoxon_note": "all paired differences within tolerance (all ties)",
+      "wilcoxon_p_greater_holm": null
     }
   },
   "failures_per_arm": {

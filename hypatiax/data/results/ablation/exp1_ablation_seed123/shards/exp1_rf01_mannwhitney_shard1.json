@@ -16,50 +16,50 @@
       "Price Impact",
       "Constant Product"
     ],
-    "U_greater": 8.0,
-    "p_greater": 0.1,
-    "U_two_sided": 8.0,
-    "p_two_sided": 0.2,
+    "U_greater": 2.5,
+    "p_greater": 0.8658570581614413,
+    "U_two_sided": 2.5,
+    "p_two_sided": 0.5065551690490403,
     "wilcoxon_W": 0.0,
-    "wilcoxon_p_two": 0.25,
-    "wilcoxon_p_greater": 0.125,
-    "rank_biserial_r": 1.0,
-    "H_median_far_r2": 0.9999979474743471,
-    "P_median_far_r2": 0.999722661025863,
-    "H_mean_far_r2": 0.9999088467893601,
-    "P_mean_far_r2": -0.4894592282141768,
-    "h_wins": 1,
+    "wilcoxon_p_two": 0.5,
+    "wilcoxon_p_greater": 1.0,
+    "rank_biserial_r": -1.0,
+    "H_median_far_r2": 0.9997288652809224,
+    "P_median_far_r2": 0.9999993181787094,
+    "H_mean_far_r2": 0.9980363913004148,
+    "P_mean_far_r2": 0.9999193451992686,
+    "h_wins": 0,
     "p_wins": 0,
-    "ties": 2,
+    "ties": 3,
     "primary_test": "wilcoxon_signed_rank",
     "effect_size": "paired_rank_biserial",
     "rank_biserial_method": "paired_signed_rank",
-    "primary_p_greater": 0.125,
+    "primary_p_greater": 1.0,
     "significant_p05": false,
     "significance_status": "not_significant",
-    "paper_sentence": "Across Core-15, HypatiaX does not achieve statistically significant higher far-extrapolation $R^2$ than PySR-only (Wilcoxon signed-rank $W=0$, $p_{H>P}=0.1250$; Mann-Whitney sensitivity $U=8$, $p=0.1000$, $n=3$; paired rank-biserial $r=+1.00$). The directional improvement is concentrated in 1 domain(s) \u2014 DeFi Risk, suggesting benefit is domain-selective.",
+    "paper_sentence": "Across Core-15, HypatiaX does not achieve statistically significant higher far-extrapolation $R^2$ than PySR-only (Wilcoxon signed-rank $W=0$, $p_{H>P}=1.0000$; Mann-Whitney sensitivity $U=2$, $p=0.8659$, $n=3$; paired rank-biserial $r=-1.00$). No single domain consistently drives the improvement.",
     "equations_included": [
       "Value at Risk",
       "Liquidation Price",
       "Portfolio Std Dev"
     ],
     "H_far_r2_vector": [
-      0.9997285928937332,
-      0.9999979474743471,
+      0.9997288652809224,
+      0.994380308620322,
       1.0
     ],
     "P_far_r2_vector": [
-      0.999722661025863,
-      0.9999970732867423,
-      -3.4680974189551357
+      0.9997587174190965,
+      0.9999993181787094,
+      1.0
     ],
     "subdomain_breakdown": {
       "DeFi Risk": {
         "n": 3,
-        "h_wins": 1,
-        "ties": 2,
+        "h_wins": 0,
+        "ties": 3,
         "p_wins": 0,
-        "mean_delta": 1.4893680750035367,
+        "mean_delta": -0.0018829538988538082,
         "equations": [
           "Value at Risk",
           "Liquidation Price",
@@ -67,9 +67,7 @@
         ]
       }
     },
-    "driving_domains": [
-      "DeFi Risk"
-    ],
+    "driving_domains": [],
     "p_dominant_domains": []
   }
 }
