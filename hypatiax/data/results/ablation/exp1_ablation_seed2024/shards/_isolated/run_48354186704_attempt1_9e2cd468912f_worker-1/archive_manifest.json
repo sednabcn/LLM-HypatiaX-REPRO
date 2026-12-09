@@ -1,0 +1,45 @@
+{
+  "archived_file_count": 6,
+  "files": [
+    {
+      "bytes": 2837,
+      "isolated_path": "hypatiax/data/results/ablation/exp1_ablation_seed2024/shards/_isolated/run_48354186704_attempt1_9e2cd468912f_worker-1/exp1_instability_stats_shard1.json",
+      "original_path": "hypatiax/data/results/ablation/exp1_ablation_seed2024/shards/exp1_instability_stats_shard1.json",
+      "sha256": "526bb228fcd0a5c4506d04aa952396faf0974250b62bc419f4f837ac6672b911"
+    },
+    {
+      "bytes": 2828,
+      "isolated_path": "hypatiax/data/results/ablation/exp1_ablation_seed2024/shards/_isolated/run_48354186704_attempt1_9e2cd468912f_worker-1/exp1_llm_contribution_shard1.json",
+      "original_path": "hypatiax/data/results/ablation/exp1_ablation_seed2024/shards/exp1_llm_contribution_shard1.json",
+      "sha256": "badc335335da4d29c062e2a01087488ab2459281f832664e6f99271015e112f9"
+    },
+    {
+      "bytes": 2149,
+      "isolated_path": "hypatiax/data/results/ablation/exp1_ablation_seed2024/shards/_isolated/run_48354186704_attempt1_9e2cd468912f_worker-1/exp1_rf01_mannwhitney_shard1.json",
+      "original_path": "hypatiax/data/results/ablation/exp1_ablation_seed2024/shards/exp1_rf01_mannwhitney_shard1.json",
+      "sha256": "e594d98e2dfdb2edacd5906d71a8b3916b2f3fd389e55f5cb4716df1d165866a"
+    },
+    {
+      "bytes": 600,
+      "isolated_path": "hypatiax/data/results/ablation/exp1_ablation_seed2024/shards/_isolated/run_48354186704_attempt1_9e2cd468912f_worker-1/instability_extrapolation_v2_shard1.csv",
+      "original_path": "hypatiax/data/results/ablation/exp1_ablation_seed2024/shards/instability_extrapolation_v2_shard1.csv",
+      "sha256": "dd0883bc59ba8352652695914d125b410b30cdd253eb626d618773c9ea761a4f"
+    },
+    {
+      "bytes": 4194,
+      "isolated_path": "hypatiax/data/results/ablation/exp1_ablation_seed2024/shards/_isolated/run_48354186704_attempt1_9e2cd468912f_worker-1/provenance_map_exp1_shard1.json",
+      "original_path": "hypatiax/data/results/ablation/exp1_ablation_seed2024/shards/provenance_map_exp1_shard1.json",
+      "sha256": "f39b167eb6233b8f241ea0ded4f90e52ab57aa77103570a0d242c444c538762e"
+    },
+    {
+      "bytes": 5790,
+      "isolated_path": "hypatiax/data/results/ablation/exp1_ablation_seed2024/shards/_isolated/run_48354186704_attempt1_9e2cd468912f_worker-1/wall_clock_flags_shard1.json",
+      "original_path": "hypatiax/data/results/ablation/exp1_ablation_seed2024/shards/wall_clock_flags_shard1.json",
+      "sha256": "6762c47c1f3472c7b239f7b4365881811d2e0980f51e800d6bf9eda5fae81457"
+    }
+  ],
+  "job": "worker-1",
+  "run_attempt": "1",
+  "source_commit": "9e2cd468912f899d90aa7c2df9e667685b28ca2b",
+  "workflow_run_id": "48354186704"
+}

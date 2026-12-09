@@ -6,56 +6,58 @@
     "Portfolio Std Dev"
   ],
   "H_far": [
-    0.999984166181746,
-    0.9995931968645568,
+    0.999984212572692,
+    0.999593188360353,
     1.0
   ],
   "N_far": [
-    0.999984166181746,
-    0.9995931968645568,
-    0.9999496667501788
+    0.999984212572692,
+    0.999593188360353,
+    0.9999517261887602
   ],
   "P_far": [
-    0.9999871118856285,
-    0.999998601822557,
-    1.0
+    0.9999848378683875,
+    0.9999982191481205,
+    0.8117470526227153
   ],
   "tests": {
     "H_vs_P": {
-      "median_a": 0.999984166181746,
-      "median_b": 0.999998601822557,
-      "wins": 0,
-      "ties": 3,
+      "median_a": 0.999984212572692,
+      "median_b": 0.9999848378683875,
+      "wins": 1,
+      "ties": 2,
       "losses": 0,
-      "U_greater": 4.5,
-      "p_greater": 0.5902615116112394,
-      "p_two_sided": 1.0,
-      "rank_biserial_r": 0.0,
+      "U_greater": 7.0,
+      "p_greater": 0.18434413468089078,
+      "p_two_sided": 0.36868826936178156,
+      "rank_biserial_r": 1.0,
       "rank_biserial_method": "paired_signed_rank",
-      "n_tied": 3,
+      "n_tied": 2,
       "tie_tol": 0.01,
-      "wilcoxon_note": "all paired differences within tolerance (all ties)",
-      "wilcoxon_p_greater_holm": null
+      "wilcoxon_W": 1.0,
+      "wilcoxon_p_greater": 0.5,
+      "wilcoxon_p_greater_holm": 1.0
     },
     "N_vs_P": {
-      "median_a": 0.9999496667501788,
-      "median_b": 0.999998601822557,
-      "wins": 0,
-      "ties": 3,
+      "median_a": 0.9999517261887602,
+      "median_b": 0.9999848378683875,
+      "wins": 1,
+      "ties": 2,
       "losses": 0,
-      "U_greater": 4.5,
-      "p_greater": 0.5902615116112394,
+      "U_greater": 5.0,
+      "p_greater": 0.5,
       "p_two_sided": 1.0,
-      "rank_biserial_r": 0.0,
+      "rank_biserial_r": 1.0,
       "rank_biserial_method": "paired_signed_rank",
-      "n_tied": 3,
+      "n_tied": 2,
       "tie_tol": 0.01,
-      "wilcoxon_note": "all paired differences within tolerance (all ties)",
-      "wilcoxon_p_greater_holm": null
+      "wilcoxon_W": 1.0,
+      "wilcoxon_p_greater": 0.5,
+      "wilcoxon_p_greater_holm": 1.0
     },
     "H_vs_N": {
-      "median_a": 0.999984166181746,
-      "median_b": 0.9999496667501788,
+      "median_a": 0.999984212572692,
+      "median_b": 0.9999517261887602,
       "wins": 0,
       "ties": 3,
       "losses": 0,
