@@ -412,8 +412,13 @@ class FoldFeaturePreprocessor:
         log_magnitude_threshold: float = 1e5,
         scale_low: float = 1e-6,
         scale_high: float = 1e6,
+        preserve_linear_features: tuple[str, ...] | list[str] = (),
     ) -> None:
         self.feature_names = tuple(str(name) for name in feature_names)
+        self.preserve_linear_features = frozenset(str(name) for name in preserve_linear_features)
+        unknown_linear = self.preserve_linear_features - set(self.feature_names)
+        if unknown_linear:
+            raise ValueError(f"preserve_linear_features are not declared: {sorted(unknown_linear)}")
         if not self.feature_names or any(not name for name in self.feature_names):
             raise ValueError("feature_names must be non-empty")
         if len(set(self.feature_names)) != len(self.feature_names):
@@ -444,7 +449,7 @@ class FoldFeaturePreprocessor:
         for column in range(X.shape[1]):
             nonzero = np.abs(X[:, column][X[:, column] != 0])
             use_log = False
-            if nonzero.size >= 2:
+            if self.feature_names[column] not in self.preserve_linear_features and nonzero.size >= 2:
                 span = float(np.log10(nonzero.max()) - np.log10(nonzero.min()))
                 median_abs = float(np.median(nonzero))
                 use_log = (
@@ -871,7 +876,14 @@ class FoldCandidateFeaturePipeline:
             raise ValueError("raw_feature_names must be non-empty and unique")
         if len(set(self.candidate_variable_names)) != len(self.candidate_variable_names):
             raise ValueError("candidate_variable_names must be unique")
-        self.preprocessor = FoldFeaturePreprocessor(self.raw_feature_names)
+        reciprocal_sources = [
+            name for name in self.raw_feature_names
+            if f"inv_{name}" in self.candidate_variable_names
+        ]
+        self.preprocessor = FoldFeaturePreprocessor(
+            self.raw_feature_names,
+            preserve_linear_features=tuple(reciprocal_sources),
+        )
         self._fitted = False
 
     def fit(self, X_fit: np.ndarray) -> "FoldCandidateFeaturePipeline":
