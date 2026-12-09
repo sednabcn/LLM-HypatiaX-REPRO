@@ -858,6 +858,9 @@ class HybridDiscoverySystem:
                 substitutions[engineered_name] = (
                     f"sqrt(({substitutions[left_name]})*({substitutions[right_name]}))"
                 )
+            for source_index in state.get("reciprocal_indices", []):
+                source_name = fit_names[int(source_index)]
+                substitutions[f"inv_{source_name}"] = f"(1/({substitutions[source_name]}))"
             for numerator, denominator in state.get("ratio_pairs", []):
                 numerator_name = fit_names[int(numerator)]
                 denominator_name = fit_names[int(denominator)]
