@@ -198,6 +198,7 @@ def test_workflow_runs_descriptive_aggregator_only_after_valid_gather():
     gather = workflow.split("- name: Gather per-seed results", 1)[1].split(
         "  pca_runner:", 1
     )[0]
+    assert '--search-profile "${SEARCH_PROFILE}"' in gather
     assert 'if [[ "${GATHER_STATUS}" -eq 0 ]]' in gather
     assert "scripts/ci/aggregate_exp1_ablation_multiseed.py --results-root" in gather
     assert 'git add -f "${ROOT}/exp1_ablation_multiseed"' in gather

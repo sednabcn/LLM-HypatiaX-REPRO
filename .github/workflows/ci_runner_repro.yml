@@ -583,6 +583,7 @@ jobs:
           python3 scripts/ci/gather_ablation_seeds.py \
             --results-root "${ROOT}" \
             --seeds "${SEEDS_CSV}" \
+            --search-profile "${SEARCH_PROFILE}" \
             ${RUN_MAP:+--run-map "${RUN_MAP}"}
           GATHER_STATUS=$?
           AGGREGATE_STATUS=0
