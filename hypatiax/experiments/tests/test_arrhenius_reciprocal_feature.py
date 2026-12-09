@@ -43,3 +43,30 @@ def test_original_space_predictor_rebuilds_reciprocal_temperature_feature():
     assert predictor is not None
     X = np.array([[280.0], [320.0], [400.0]])
     np.testing.assert_allclose(predictor(X), np.exp(-2.0 / X[:, 0]))
+
+
+def test_symbolic_engine_fold_prediction_replays_reciprocal_feature():
+    from hypatiax.tools.symbolic.symbolic_engine import SymbolicEngine
+
+    class _CaptureModel:
+        def predict(self, X, index=None):
+            # First column is raw T; second is the engineered reciprocal.
+            assert index == 0
+            return X[:, 1]
+
+    engine = SymbolicEngine.__new__(SymbolicEngine)
+    engine.model = _CaptureModel()
+    engine._last_fold_transform_state = {
+        "input_feature_count": 1,
+        "x_scales": [1.0],
+        "reciprocal_indices": [0],
+        "gm_pairs": [],
+        "ratio_pairs": [],
+        "best_index": 0,
+        "y_std": 1.0,
+    }
+    X_validation = np.array([[280.0], [350.0]])
+    np.testing.assert_allclose(
+        engine.predict_fold_validation(X_validation),
+        1.0 / X_validation[:, 0],
+    )
