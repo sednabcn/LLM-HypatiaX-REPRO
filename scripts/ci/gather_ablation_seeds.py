@@ -236,6 +236,22 @@ def validate_provenance(data, seed, expected_search_profile=None):
                     problems.append(
                         f"provenance_map_exp1.json: invalid physics_boost search-selection override for {equation}"
                     )
+        arrhenius_override = overrides.get("Arrhenius", {})
+        if profile == "arrhenius_fold_search_v1":
+            if not isinstance(arrhenius_override, dict):
+                problems.append("provenance_map_exp1.json: Arrhenius override must be an object")
+            else:
+                if type(arrhenius_override.get("hypatia_max_retries")) is not int or arrhenius_override["hypatia_max_retries"] < 1:
+                    problems.append("provenance_map_exp1.json: invalid Arrhenius retry override")
+                if type(arrhenius_override.get("llm_n_candidates")) is not int or arrhenius_override["llm_n_candidates"] < 1:
+                    problems.append("provenance_map_exp1.json: invalid Arrhenius LLM candidate override")
+                if arrhenius_override.get("select_search_configuration") is not True:
+                    problems.append("provenance_map_exp1.json: Arrhenius profile requires training-fold search configuration selection")
+            if any(overrides.get(name) for name in physics_equations):
+                problems.append("provenance_map_exp1.json: Arrhenius profile must not alter Physics equations")
+        elif arrhenius_override:
+            problems.append("provenance_map_exp1.json: Arrhenius override is only valid for arrhenius_fold_search_v1")
+
     return problems
 
 
