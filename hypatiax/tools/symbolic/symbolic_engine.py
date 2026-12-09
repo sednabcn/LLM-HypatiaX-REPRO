@@ -2350,18 +2350,18 @@ class SymbolicEngine:
         if scales.shape != (values.shape[1],) or not np.isfinite(scales).all():
             raise ValueError("invalid fold-fitted feature scales")
         transformed = values / scales[np.newaxis, :]
-        for left, right in state["gm_pairs"]:
-            if np.any(transformed[:, left] <= 0.0) or np.any(transformed[:, right] <= 0.0):
-                raise ValueError("fold validation violates a fit-selected positive GM feature domain")
-            with np.errstate(invalid="ignore", over="ignore"):
-                feature = np.sqrt(transformed[:, left] * transformed[:, right])
-            transformed = np.column_stack((transformed, feature))
         for source_index in state.get("reciprocal_indices", []):
             source = transformed[:, int(source_index)]
             if np.any(source <= 0.0):
                 raise ValueError("fold validation violates a fit-selected positive reciprocal feature domain")
             with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
                 feature = 1.0 / source
+            transformed = np.column_stack((transformed, feature))
+        for left, right in state["gm_pairs"]:
+            if np.any(transformed[:, left] <= 0.0) or np.any(transformed[:, right] <= 0.0):
+                raise ValueError("fold validation violates a fit-selected positive GM feature domain")
+            with np.errstate(invalid="ignore", over="ignore"):
+                feature = np.sqrt(transformed[:, left] * transformed[:, right])
             transformed = np.column_stack((transformed, feature))
         for numerator, denominator in state["ratio_pairs"]:
             if (
