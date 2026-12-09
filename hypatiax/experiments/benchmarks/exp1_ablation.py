@@ -1035,6 +1035,9 @@ def run_condition(eq, condition, seed=42, niterations=None,
             },
         }
         t0 = time.time()
+        _prior_arrhenius_reciprocal = os.environ.get("HYPATIAX_ARRHENIUS_RECIPROCAL_FEATURE")
+        if SEARCH_PROFILE == "arrhenius_fold_search_v1" and eq["name"] == "Arrhenius":
+            os.environ["HYPATIAX_ARRHENIUS_RECIPROCAL_FEATURE"] = "1"
         try:
             with _Timeout(wall_clock_limit):
                 res = hybrid.discover(
@@ -1058,6 +1061,10 @@ def run_condition(eq, condition, seed=42, niterations=None,
                 os.environ.pop("HYPATIAX_ENGINE_SEED", None)
             else:
                 os.environ["HYPATIAX_ENGINE_SEED"] = _prior_engine_seed
+            if _prior_arrhenius_reciprocal is None:
+                os.environ.pop("HYPATIAX_ARRHENIUS_RECIPROCAL_FEATURE", None)
+            else:
+                os.environ["HYPATIAX_ARRHENIUS_RECIPROCAL_FEATURE"] = _prior_arrhenius_reciprocal
 
         # FIX-B: resolve key aliases from v5.1 discover() result
         best_expr_raw = sanitizer.restore(res.get("formula", "N/A"))
