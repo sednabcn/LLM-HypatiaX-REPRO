@@ -1038,6 +1038,7 @@ class SymbolicEngine:
             Dictionary with discovery results
         """
         self._last_fold_transform_state = None
+        reciprocal_feature_names = list(kwargs.pop("reciprocal_feature_names", []) or [])
         if variable_names is None:
             variable_names = [f"x{i}" for i in range(X.shape[1])]
 
@@ -1752,6 +1753,7 @@ class SymbolicEngine:
             # X-scaling is applied.
             _x_col_scales = np.ones(X.shape[1])
             _x_scaled_cols: list[tuple[int, str, float]] = []  # (col_idx, name, scale)
+            _reciprocal_feature_indices: list[int] = []
             _gm_feature_pairs: list[tuple[int, int]] = []
             _ratio_feature_pairs: list[tuple[int, int]] = []
             for _xi in range(X.shape[1]):
@@ -1773,6 +1775,35 @@ class SymbolicEngine:
             else:
                 _X_fit = X
                 _trace.append("x_scaled=none")
+
+            # Explicit domain representation requested by the Arrhenius profile.
+            # Reciprocal features are derived only from the current fit partition;
+            # their raw-variable mapping is retained for the physical gate.
+            for _reciprocal_name in reciprocal_feature_names:
+                if _reciprocal_name not in safe_names:
+                    raise ValueError(
+                        f"reciprocal feature source {_reciprocal_name!r} is not a declared variable"
+                    )
+                if safe_names.count(_reciprocal_name) != 1:
+                    raise ValueError("reciprocal feature source must identify exactly one variable")
+                _reciprocal_feature_name = f"inv_{_reciprocal_name}"
+                if _reciprocal_feature_name in safe_names:
+                    raise ValueError(
+                        f"reciprocal feature name {_reciprocal_feature_name!r} collides with an input variable"
+                    )
+                _reciprocal_index = safe_names.index(_reciprocal_name)
+                _source = _X_fit[:, _reciprocal_index]
+                if not np.isfinite(_source).all() or np.any(_source <= 0.0):
+                    raise ValueError(
+                        f"reciprocal feature source {_reciprocal_name!r} must be finite and positive"
+                    )
+                _reciprocal_feature = 1.0 / _source
+                if not np.isfinite(_reciprocal_feature).all():
+                    raise FloatingPointError("reciprocal feature is non-finite")
+                _reciprocal_feature_indices.append(_reciprocal_index)
+                _X_fit = np.column_stack((_X_fit, _reciprocal_feature))
+                safe_names.append(_reciprocal_feature_name)
+                _trace.append(f"reciprocal_feature=inv_{_reciprocal_name}")
 
             # ── Optics/wave: geometric-mean feature augmentation ─────────────
             # ROOT CAUSE of double-slit failure:
@@ -1852,9 +1883,9 @@ class SymbolicEngine:
             # Guard: _needs_exp_log (quantum/thermal/chemistry domain) and ≥2
             # strictly-positive columns (ratio requires positive denominator).
             # Also skip if only 1 variable (no ratio possible).
-            if _needs_exp_log and _X_fit.shape[1] >= 2:
+            if _needs_exp_log and len(variable_names) >= 2:
                 _pos_idx_exp = [
-                    i for i in range(_X_fit.shape[1])
+                    i for i in range(len(variable_names))
                     if float(np.min(_X_fit[:, i])) > 0.0
                 ]
                 if len(_pos_idx_exp) >= 2:
@@ -2210,6 +2241,7 @@ class SymbolicEngine:
                         "x_scales": np.asarray(_x_col_scales, dtype=float).tolist(),
                         "gm_pairs": [list(pair) for pair in _gm_feature_pairs],
                         "ratio_pairs": [list(pair) for pair in _ratio_feature_pairs],
+                        "reciprocal_indices": list(_reciprocal_feature_indices),
                         "y_std": float(_y_std),
                         "best_index": int(best_idx),
                         "feature_names": list(safe_names),
@@ -2325,6 +2357,13 @@ class SymbolicEngine:
         if scales.shape != (values.shape[1],) or not np.isfinite(scales).all():
             raise ValueError("invalid fold-fitted feature scales")
         transformed = values / scales[np.newaxis, :]
+        for source_index in state.get("reciprocal_indices", []):
+            source = transformed[:, int(source_index)]
+            if np.any(source <= 0.0):
+                raise ValueError("fold validation violates a fit-selected positive reciprocal feature domain")
+            with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+                feature = 1.0 / source
+            transformed = np.column_stack((transformed, feature))
         for left, right in state["gm_pairs"]:
             if np.any(transformed[:, left] <= 0.0) or np.any(transformed[:, right] <= 0.0):
                 raise ValueError("fold validation violates a fit-selected positive GM feature domain")

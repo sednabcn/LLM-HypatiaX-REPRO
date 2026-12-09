@@ -315,6 +315,8 @@ def _make_original_space_predictor(
     for _extra_sym in sorted(set(expr_sym.free_symbols) - set(syms), key=str):
         _nm = str(_extra_sym)
         for _ia, _a in enumerate(names):
+            if _nm == f"inv_{_a}":
+                _eng[_extra_sym] = ("reciprocal", _ia, -1)
             for _ib, _b in enumerate(names):
                 if _ia != _ib and _nm == f"ratio_{_a}_{_b}":
                     _eng[_extra_sym] = ("ratio", _ia, _ib)
@@ -348,8 +350,13 @@ def _make_original_space_predictor(
         with _np.errstate(all="ignore"):
             for _sy in _eng_syms:
                 _kind, _i, _j = _eng[_sy]
-                cols.append(cols[_i] / (cols[_j] + 1e-300) if _kind == "ratio"
-                            else _np.sqrt(cols[_i] * cols[_j]))
+                if _kind == "ratio":
+                    cols.append(cols[_i] / (cols[_j] + 1e-300))
+                elif _kind == "reciprocal":
+                    with _np.errstate(divide="ignore", invalid="ignore"):
+                        cols.append(1.0 / cols[_i])
+                else:
+                    cols.append(_np.sqrt(cols[_i] * cols[_j]))
             out = _np.asarray(_func(*cols), dtype=_np.float64)
             if out.ndim == 0:
                 out = _np.full(Xr.shape[0], float(out))
@@ -858,6 +865,9 @@ class HybridDiscoverySystem:
                 substitutions[engineered_name] = (
                     f"sqrt(({substitutions[left_name]})*({substitutions[right_name]}))"
                 )
+            for source_index in state.get("reciprocal_indices", []):
+                source_name = fit_names[int(source_index)]
+                substitutions[f"inv_{source_name}"] = f"(1/({substitutions[source_name]}))"
             for numerator, denominator in state.get("ratio_pairs", []):
                 numerator_name = fit_names[int(numerator)]
                 denominator_name = fit_names[int(denominator)]
@@ -916,6 +926,13 @@ class HybridDiscoverySystem:
                     # and forwards recognised keys to PySR via pysr_kwargs.
                     **({"deterministic": True, "parallelism": "serial"}
                        if self._pysr_deterministic else {}),
+                    **(
+                        {"reciprocal_feature_names": ["T"]}
+                        if os.environ.get("HYPATIAX_ARRHENIUS_RECIPROCAL_FEATURE") == "1"
+                        and str(equation_name).strip().lower() == "arrhenius"
+                        and list(variable_names).count("T") == 1
+                        else {}
+                    ),
                 )
                 _candidate_selection_telemetry["attempt_count"] += 1
                 if isinstance(result, dict):
@@ -2558,6 +2575,18 @@ class HybridDiscoverySystem:
             _log_scaled = False
             _x_log_flags = [False] * _X_orig.shape[1]
             _y_log_flag = False
+
+        # Reciprocal-temperature search is defined in raw linear T, not in
+        # signed-log(T). Preserve that source column for the opt-in Arrhenius profile.
+        if (
+            os.environ.get("HYPATIAX_ARRHENIUS_RECIPROCAL_FEATURE") == "1"
+            and str(equation_name).strip().lower() == "arrhenius"
+            and list(var_names).count("T") == 1
+        ):
+            _temperature_index = list(var_names).index("T")
+            X = np.asarray(X, dtype=float).copy()
+            X[:, _temperature_index] = np.asarray(_X_orig, dtype=float)[:, _temperature_index]
+            _x_log_flags[_temperature_index] = False
 
         # Store originals so FIX-A can compute RMSE in original (unscaled) units.
         self._discover_X_orig = _X_orig
