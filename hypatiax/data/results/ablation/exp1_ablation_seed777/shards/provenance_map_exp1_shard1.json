@@ -12,6 +12,8 @@
   "engine_version": "5.4",
   "seed": 777,
   "seed_is_paper_primary": false,
+  "checkpoint_protocol_signature": "1df73f75a2bc3905336850eebc6ca9f8cc916993413179d9dcc7b3caa7853b7b",
+  "dataset_fingerprint_schema_version": 1,
   "populations": 30,
   "niterations": 1000,
   "model_string": "claude-sonnet-4-6",
@@ -21,8 +23,8 @@
     "Gravitational Force": {},
     "Ideal Gas Law": {}
   },
-  "github_run_id": "46172898559",
-  "timestamp": "2026-11-28T19:25:15.383953",
+  "github_run_id": "48189099575",
+  "timestamp": "2026-12-09T01:03:03.847241",
   "outputs": {
     "results_json": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed777/exp1_ablation_results.json",
     "checkpoint_json": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed777/exp1_ablation_checkpoint_shard1.json",
@@ -54,10 +56,14 @@
     "FIX-D: extreme-scale log-transform active inside discover()",
     "FIX-POW: auto pow for non-negative X active inside discover()",
     "FIX-SEED: env-driven seed; output files namespaced per seed",
-    "FIX-RESTORE: VariableNameSanitizer.restore() sorts keys longest-first"
+    "FIX-RESTORE: VariableNameSanitizer.restore() sorts keys longest-first",
+    "AUDIT: protocol fingerprint prevents stale checkpoint reuse",
+    "AUDIT: independent in-domain holdout is required for successful fit status",
+    "AUDIT: paper comparisons require scientific validation eligibility",
+    "AUDIT: metric shape/finite guards and atomic checkpoint writes"
   ],
-  "source_revision": "a0a437d7708bbcb61cfbafb8bc772bebc72b74c9",
-  "benchmark_script_sha256": "2718378ec71adf04e01d113121b0434a55fbdd5625133471f1daba4820999d4e",
+  "source_revision": "865026612e5ccbfe8ce5bba9ed7b67519f5050ca",
+  "benchmark_script_sha256": "02c17cb9bfa429d5fcbcf2e4f4e67a036a1226f4afdb8c72f15b8c10b5d97b79",
   "benchmark_script_path": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/exp1_ablation.py",
   "benchmark_script_tracked": true,
   "git_dirty": false,

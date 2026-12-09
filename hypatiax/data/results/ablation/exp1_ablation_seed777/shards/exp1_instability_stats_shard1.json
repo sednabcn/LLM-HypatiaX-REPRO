@@ -87,16 +87,16 @@
     {
       "equation": "Value at Risk",
       "domain": "DeFi Risk",
-      "extrap_r2_near": 0.9997819792697709,
-      "extrap_r2_far": 0.9997819792697709,
+      "extrap_r2_near": 0.999780279762648,
+      "extrap_r2_far": 0.999780279762648,
       "instability_index": 0.0
     },
     {
       "equation": "Liquidation Price",
       "domain": "DeFi Risk",
-      "extrap_r2_near": 0.9999961174253063,
-      "extrap_r2_far": 0.999999824075285,
-      "instability_index": 3.7066499787297147e-06
+      "extrap_r2_near": 0.9988476122673994,
+      "extrap_r2_far": 0.9978714059508542,
+      "instability_index": 0.0009762063165451584
     },
     {
       "equation": "Portfolio Std Dev",
