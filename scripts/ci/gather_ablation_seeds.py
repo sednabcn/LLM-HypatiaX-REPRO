@@ -185,10 +185,10 @@ def validate_provenance(data, seed, expected_search_profile=None):
     # descriptive metadata. Reject missing/unknown values even when every seed
     # is missing it (None == None must never validate a five-seed set).
     profile = data.get("search_profile")
-    if profile not in ("baseline", "physics_boost"):
+    if profile not in ("baseline", "physics_boost", "arrhenius_fold_search_v1"):
         problems.append(
-            "provenance_map_exp1.json: search_profile must be 'baseline' or "
-            f"'physics_boost', got {profile!r}"
+            "provenance_map_exp1.json: search_profile must be baseline, physics_boost, or arrhenius_fold_search_v1; "
+            f"got {profile!r}"
         )
     elif expected_search_profile and profile != expected_search_profile:
         problems.append(
@@ -198,17 +198,18 @@ def validate_provenance(data, seed, expected_search_profile=None):
 
     overrides = data.get("search_overrides")
     physics_equations = ("Kinetic Energy", "Gravitational Force", "Ideal Gas Law")
+    expected_equations = (*physics_equations, "Arrhenius")
     if not isinstance(overrides, dict):
         problems.append("provenance_map_exp1.json: missing search_overrides object")
     else:
-        missing_equations = sorted(set(physics_equations) - set(overrides))
-        extra_equations = sorted(set(overrides) - set(physics_equations))
+        missing_equations = sorted(set(expected_equations) - set(overrides))
+        extra_equations = sorted(set(overrides) - set(expected_equations))
         if missing_equations or extra_equations:
             problems.append(
                 "provenance_map_exp1.json: search_overrides must contain exactly "
-                f"{list(physics_equations)}; missing={missing_equations}, extra={extra_equations}"
+                f"{list(expected_equations)}; missing={missing_equations}, extra={extra_equations}"
             )
-        for equation in physics_equations:
+        for equation in expected_equations:
             value = overrides.get(equation)
             if not isinstance(value, dict):
                 problems.append(
@@ -219,7 +220,7 @@ def validate_provenance(data, seed, expected_search_profile=None):
                 problems.append(
                     f"provenance_map_exp1.json: baseline profile must have no overrides for {equation}"
                 )
-            if profile == "physics_boost":
+            if profile == "physics_boost" and equation in physics_equations:
                 retries = value.get("hypatia_max_retries")
                 candidates = value.get("llm_n_candidates")
                 selection = value.get("select_search_configuration")
@@ -314,7 +315,7 @@ def main(argv=None):
     parser.add_argument("--seeds", required=True, help="fixed ordered set: 42,99,123,777,2024")
     parser.add_argument("--run-map", default="", help="optional 'seed:run_id,...' from dispatcher")
     parser.add_argument(
-        "--search-profile", choices=("baseline", "physics_boost"), required=True,
+        "--search-profile", choices=("baseline", "physics_boost", "arrhenius_fold_search_v1"), required=True,
         help="search profile requested for this five-seed replication; every seed must match",
     )
     args = parser.parse_args(argv)
