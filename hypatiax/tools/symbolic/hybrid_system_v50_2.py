@@ -315,6 +315,8 @@ def _make_original_space_predictor(
     for _extra_sym in sorted(set(expr_sym.free_symbols) - set(syms), key=str):
         _nm = str(_extra_sym)
         for _ia, _a in enumerate(names):
+            if _nm == f"inv_{_a}":
+                _eng[_extra_sym] = ("reciprocal", _ia, -1)
             for _ib, _b in enumerate(names):
                 if _ia != _ib and _nm == f"ratio_{_a}_{_b}":
                     _eng[_extra_sym] = ("ratio", _ia, _ib)
@@ -348,8 +350,13 @@ def _make_original_space_predictor(
         with _np.errstate(all="ignore"):
             for _sy in _eng_syms:
                 _kind, _i, _j = _eng[_sy]
-                cols.append(cols[_i] / (cols[_j] + 1e-300) if _kind == "ratio"
-                            else _np.sqrt(cols[_i] * cols[_j]))
+                if _kind == "ratio":
+                    cols.append(cols[_i] / (cols[_j] + 1e-300))
+                elif _kind == "reciprocal":
+                    with _np.errstate(divide="ignore", invalid="ignore"):
+                        cols.append(1.0 / cols[_i])
+                else:
+                    cols.append(_np.sqrt(cols[_i] * cols[_j]))
             out = _np.asarray(_func(*cols), dtype=_np.float64)
             if out.ndim == 0:
                 out = _np.full(Xr.shape[0], float(out))
