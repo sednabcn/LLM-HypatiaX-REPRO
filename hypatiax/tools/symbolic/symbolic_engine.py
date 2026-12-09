@@ -1876,9 +1876,9 @@ class SymbolicEngine:
             # Guard: _needs_exp_log (quantum/thermal/chemistry domain) and ≥2
             # strictly-positive columns (ratio requires positive denominator).
             # Also skip if only 1 variable (no ratio possible).
-            if _needs_exp_log and _X_fit.shape[1] >= 2:
+            if _needs_exp_log and len(variable_names) >= 2:
                 _pos_idx_exp = [
-                    i for i in range(_X_fit.shape[1])
+                    i for i in range(len(variable_names))
                     if float(np.min(_X_fit[:, i])) > 0.0
                 ]
                 if len(_pos_idx_exp) >= 2:
