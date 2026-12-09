@@ -120,6 +120,20 @@ def test_gatherer_detects_cross_seed_source_and_protocol_mismatch(tmp_path):
 
 
 
+
+def test_gatherer_accepts_arrhenius_fold_search_profile_only_with_training_fold_selection(tmp_path):
+    directory = _write_seed(tmp_path, 42)
+    path = directory / "provenance_map_exp1.json"
+    provenance = json.loads(path.read_text())
+    provenance["search_profile"] = "arrhenius_fold_search_v1"
+    provenance["search_overrides"]["Arrhenius"] = {
+        "hypatia_max_retries": 5,
+        "llm_n_candidates": 5,
+        "select_search_configuration": True,
+    }
+    path.write_text(json.dumps(provenance))
+    assert MODULE.validate_provenance(provenance, 42, "arrhenius_fold_search_v1") == []
+
 def test_gatherer_rejects_missing_or_unexpected_search_profile(tmp_path):
     _write_all(tmp_path)
     path = MODULE.seed_dir(tmp_path, 777) / "provenance_map_exp1.json"
