@@ -44,6 +44,7 @@ def _write_seed(root: Path, seed: int):
             "Kinetic Energy": {},
             "Gravitational Force": {},
             "Ideal Gas Law": {},
+            "Arrhenius": {},
         },
         "github_run_id": str(100000 + seed),
     }
