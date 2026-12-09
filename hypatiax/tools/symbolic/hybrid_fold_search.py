@@ -130,6 +130,12 @@ class HybridFoldPySRSearcher:
                 variable_names=self.variable_names,
                 equation_name=self.equation_name,
                 random_state=self.seed,
+                **(
+                    {"reciprocal_feature_names": ["T"]}
+                    if self.equation_name.strip().lower() == "arrhenius"
+                    and self.variable_names.count("T") == 1
+                    else {}
+                ),
             )
         finally:
             for key, value in old_env.items():
