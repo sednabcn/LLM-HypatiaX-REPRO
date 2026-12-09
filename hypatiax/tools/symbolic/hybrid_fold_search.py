@@ -96,6 +96,8 @@ class HybridFoldPySRSearcher:
             raise ValueError("fold fitting arrays must be finite")
 
         self.x_log_flags, self.y_log = _outer_log_flags(X_fit, y_fit)
+        if self.equation_name.strip().lower() == "arrhenius" and self.variable_names.count("T") == 1:
+            self.x_log_flags[self.variable_names.index("T")] = False
         X_engine = X_fit.copy()
         for index, enabled in enumerate(self.x_log_flags):
             if enabled:
