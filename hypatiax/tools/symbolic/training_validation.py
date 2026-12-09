@@ -878,7 +878,10 @@ class FoldCandidateFeaturePipeline:
         values = np.asarray(X_fit, dtype=float)
         base = self.preprocessor.fit_transform(values)
         raw_index = {name: index for index, name in enumerate(self.raw_feature_names)}
-        engineered: dict[str, tuple[str, int, int]] = {}
+        engineered: dict[str, tuple[str, int, int]] = {
+            f"inv_{name}": ("reciprocal", index, -1)
+            for index, name in enumerate(self.raw_feature_names)
+        }
         for left_index, left in enumerate(self.raw_feature_names):
             for right_index in range(left_index + 1, len(self.raw_feature_names)):
                 right = self.raw_feature_names[right_index]
@@ -920,6 +923,12 @@ class FoldCandidateFeaturePipeline:
         for kind, left, right in self._feature_specs:
             if kind == "raw":
                 feature = values[:, left]
+            elif kind == "reciprocal":
+                source = values[:, left]
+                if np.any(source <= 0.0):
+                    raise ValueError("candidate reciprocal feature left its positive domain")
+                with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+                    feature = 1.0 / source
             elif kind == "gm":
                 a, b = values[:, left], values[:, right]
                 if np.any(a <= 0.0) or np.any(b <= 0.0):
@@ -957,6 +966,7 @@ class FoldCandidateFeaturePipeline:
             "fit_scope": "fold_fitting_rows_only",
             "validation_used_for_feature_selection": False,
             "ratio_selection": "candidate_specific_pair_reconstructed_per_fold",
+            "reciprocal_features": "raw_feature_reciprocal_reconstructed_per_fold",
         }
 
 
