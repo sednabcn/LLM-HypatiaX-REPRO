@@ -1,0 +1,45 @@
+"""Leakage-safe reciprocal-temperature feature coverage for Arrhenius search."""
+import numpy as np
+import pytest
+
+from hypatiax.tools.symbolic.training_validation import FoldCandidateFeaturePipeline
+
+
+def test_reciprocal_candidate_feature_is_rebuilt_from_fold_fit_transform():
+    X_fit = np.array([[280.0], [300.0], [320.0], [340.0]])
+    pipeline = FoldCandidateFeaturePipeline(["T"], ["inv_T"]).fit(X_fit)
+
+    X_validation = np.array([[290.0], [360.0]])
+    transformed = pipeline.transform(X_validation)
+
+    # FoldFeaturePreprocessor uses identity scaling for ordinary temperature
+    # magnitudes; reciprocal is reconstructed from that frozen representation.
+    np.testing.assert_allclose(transformed[:, 0], 1.0 / X_validation[:, 0])
+    state = pipeline.audit_state()
+    assert state["fit_scope"] == "fold_fitting_rows_only"
+    assert state["validation_used_for_feature_selection"] is False
+    assert state["reciprocal_features"] == "raw_feature_reciprocal_reconstructed_per_fold"
+
+
+def test_reciprocal_candidate_feature_rejects_nonpositive_validation_temperature():
+    pipeline = FoldCandidateFeaturePipeline(["T"], ["inv_T"]).fit(
+        np.array([[280.0], [300.0], [320.0], [340.0]])
+    )
+    with pytest.raises(ValueError, match="reciprocal feature left its positive domain"):
+        pipeline.transform(np.array([[0.0]]))
+
+
+def test_original_space_predictor_rebuilds_reciprocal_temperature_feature():
+    sp = pytest.importorskip("sympy")
+    hs = pytest.importorskip("hypatiax.tools.symbolic.hybrid_system_v50_2")
+    predictor = hs._make_original_space_predictor(
+        sp.sympify("exp(-2*inv_T)"),
+        ["T"],
+        ["T"],
+        [False],
+        False,
+        ["numpy"],
+    )
+    assert predictor is not None
+    X = np.array([[280.0], [320.0], [400.0]])
+    np.testing.assert_allclose(predictor(X), np.exp(-2.0 / X[:, 0]))
