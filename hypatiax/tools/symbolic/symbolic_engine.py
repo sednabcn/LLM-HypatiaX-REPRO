@@ -1784,6 +1784,13 @@ class SymbolicEngine:
                     raise ValueError(
                         f"reciprocal feature source {_reciprocal_name!r} is not a declared variable"
                     )
+                if safe_names.count(_reciprocal_name) != 1:
+                    raise ValueError("reciprocal feature source must identify exactly one variable")
+                _reciprocal_feature_name = f"inv_{_reciprocal_name}"
+                if _reciprocal_feature_name in safe_names:
+                    raise ValueError(
+                        f"reciprocal feature name {_reciprocal_feature_name!r} collides with an input variable"
+                    )
                 _reciprocal_index = safe_names.index(_reciprocal_name)
                 _source = _X_fit[:, _reciprocal_index]
                 if not np.isfinite(_source).all() or np.any(_source <= 0.0):
@@ -1795,7 +1802,7 @@ class SymbolicEngine:
                     raise FloatingPointError("reciprocal feature is non-finite")
                 _reciprocal_feature_indices.append(_reciprocal_index)
                 _X_fit = np.column_stack((_X_fit, _reciprocal_feature))
-                safe_names.append(f"inv_{_reciprocal_name}")
+                safe_names.append(_reciprocal_feature_name)
                 _trace.append(f"reciprocal_feature=inv_{_reciprocal_name}")
 
             # ── Optics/wave: geometric-mean feature augmentation ─────────────
