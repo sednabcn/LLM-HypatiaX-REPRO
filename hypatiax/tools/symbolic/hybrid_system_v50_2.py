@@ -2576,6 +2576,18 @@ class HybridDiscoverySystem:
             _x_log_flags = [False] * _X_orig.shape[1]
             _y_log_flag = False
 
+        # Reciprocal-temperature search is defined in raw linear T, not in
+        # signed-log(T). Preserve that source column for the opt-in Arrhenius profile.
+        if (
+            os.environ.get("HYPATIAX_ARRHENIUS_RECIPROCAL_FEATURE") == "1"
+            and str(equation_name).strip().lower() == "arrhenius"
+            and list(var_names).count("T") == 1
+        ):
+            _temperature_index = list(var_names).index("T")
+            X = np.asarray(X, dtype=float).copy()
+            X[:, _temperature_index] = np.asarray(_X_orig, dtype=float)[:, _temperature_index]
+            _x_log_flags[_temperature_index] = False
+
         # Store originals so FIX-A can compute RMSE in original (unscaled) units.
         self._discover_X_orig = _X_orig
         self._discover_y_orig = _y_orig
