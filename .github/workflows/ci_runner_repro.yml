@@ -4467,7 +4467,7 @@ jobs:
           set -euo pipefail
           python3 scripts/ci/aggregate_exp1_pca_seeds_five.py \
             --artifacts-dir "${PCA_ARTIFACTS_DIR}" \
-            --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \
+            --output-dir "${RUNNER_TEMP}/exp1_ablation_recovery_metadata" \
             --run-id "${{ github.event.inputs.aggregate_run_id }}" \
             --commit "${{ steps.source.outputs.commit }}"
 
