@@ -59,6 +59,27 @@ def validate_core15_reproducibility_manifest(checkpoint: dict, current: dict) ->
     if saved != current: return ["checkpoint reproducibility manifest differs from the current execution environment"]
     return []
 
+def validate_archived_core15_reproducibility_manifest(checkpoint: dict) -> list[str]:
+    """Validate an archived worker manifest without comparing it to the recovery host."""
+    if not isinstance(checkpoint, dict):
+        return ["checkpoint root must be an object"]
+    saved = checkpoint.get("__reproducibility_manifest__")
+    if not isinstance(saved, dict):
+        return ["checkpoint is missing __reproducibility_manifest__; archived aggregation is uncertified"]
+    if saved.get("schema_version") != CORE15_REPRODUCIBILITY_MANIFEST_VERSION:
+        return ["archived Core-15 reproducibility manifest has an unsupported schema version"]
+    payload = {
+        key: value for key, value in saved.items()
+        if key not in {"schema_version", "fingerprint_sha256"}
+    }
+    try:
+        expected = build_core15_reproducibility_manifest(payload)
+    except (TypeError, ValueError) as exc:
+        return [f"archived Core-15 reproducibility manifest is invalid: {exc}"]
+    if saved != expected:
+        return ["archived Core-15 reproducibility manifest fingerprint is invalid"]
+    return []
+
 
 
 def core15_llm_execution_controls(

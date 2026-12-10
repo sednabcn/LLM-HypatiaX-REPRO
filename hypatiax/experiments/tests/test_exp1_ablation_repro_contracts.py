@@ -244,3 +244,44 @@ def test_runner_persists_shared_dataset_fingerprint_and_fails_closed_on_legacy_r
     assert 'dataset_override=dataset_override' in SOURCE
     assert "Existing completed results" in SOURCE
     assert '_lack.append("dataset_fingerprint")' in SOURCE
+
+
+
+def test_archived_manifest_validation_is_host_independent_and_content_addressed():
+    import importlib.util
+
+    contracts_path = ROOT / "hypatiax/experiments/benchmarks/exp1_ablation_contracts.py"
+    spec = importlib.util.spec_from_file_location("exp1_archived_manifest_contracts", contracts_path)
+    contracts = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(contracts)
+
+    payload = {
+        "model_identifier": "test-model",
+        "prompt_template_sha256": "a" * 64,
+        "dependency_manifest_sha256": "b" * 64,
+        "runtime": {"python_version": "3.12.1"},
+        "installed_packages": {"numpy": "2.0.0"},
+        "experiment_config": {"seed": 2024, "search_profile": "arrhenius_fold_search_v1"},
+        "sources_sha256": {"benchmark": "c" * 64},
+    }
+    manifest = contracts.build_core15_reproducibility_manifest(payload)
+    checkpoint = {"__reproducibility_manifest__": manifest}
+
+    # The archive validates from its own recorded identity; no current-host
+    # package inventory or runtime is needed to certify an aggregation.
+    assert contracts.validate_archived_core15_reproducibility_manifest(checkpoint) == []
+
+    tampered = dict(manifest)
+    tampered["installed_packages"] = {"numpy": "different-host-version"}
+    assert contracts.validate_archived_core15_reproducibility_manifest(
+        {"__reproducibility_manifest__": tampered}
+    ) == ["archived Core-15 reproducibility manifest fingerprint is invalid"]
+
+
+def test_aggregate_only_uses_archived_manifest_not_recovery_environment():
+    aggregate = SOURCE.split("if args.aggregate_only:", 1)[1].split("\n    else:", 1)[0]
+    assert "validate_archived_core15_reproducibility_manifest(all_results)" in aggregate
+    assert "_archived_fingerprint" in aggregate
+    assert "_checkpoint_reproducibility_manifest()" not in aggregate
+    # Normal resume remains bound to the current execution environment.
+    assert "validate_core15_reproducibility_manifest(all_results, reproducibility_manifest)" in SOURCE
