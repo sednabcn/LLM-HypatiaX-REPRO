@@ -1,39 +1,39 @@
 {
   "rf01_mann_whitney": {
-    "n_pairs": 11,
-    "n_skipped": 4,
+    "n_pairs": 10,
+    "n_skipped": 5,
     "skipped_equations": [
       "Arrhenius",
       "Henderson-Hasselbalch",
+      "Michaelis-Menten",
       "Ideal Gas Law",
       "Impermanent Loss"
     ],
-    "U_greater": 77.0,
-    "p_greater": 0.14283792531986306,
-    "U_two_sided": 77.0,
-    "p_two_sided": 0.2856758506397261,
-    "wilcoxon_W": 19.0,
-    "wilcoxon_p_two": 0.734375,
-    "wilcoxon_p_greater": 0.3671875,
-    "rank_biserial_r": 0.15555555555555556,
-    "H_median_far_r2": 0.999984212572692,
-    "P_median_far_r2": 0.9995252571158928,
-    "H_mean_far_r2": 0.9820109748863921,
-    "P_mean_far_r2": 0.21362695153322164,
-    "h_wins": 1,
-    "p_wins": 1,
-    "ties": 9,
+    "U_greater": 59.0,
+    "p_greater": 0.2557481819841191,
+    "U_two_sided": 59.0,
+    "p_two_sided": 0.5114963639682382,
+    "wilcoxon_W": 13.0,
+    "wilcoxon_p_two": 0.546875,
+    "wilcoxon_p_greater": 0.2734375,
+    "rank_biserial_r": 0.2777777777777778,
+    "H_median_far_r2": 0.9999920830908731,
+    "P_median_far_r2": 0.9999868396405278,
+    "H_mean_far_r2": 0.999533928997302,
+    "P_mean_far_r2": 0.9995618910110599,
+    "h_wins": 0,
+    "p_wins": 0,
+    "ties": 10,
     "primary_test": "wilcoxon_signed_rank",
     "effect_size": "paired_rank_biserial",
     "rank_biserial_method": "paired_signed_rank",
-    "primary_p_greater": 0.3671875,
+    "primary_p_greater": 0.2734375,
     "significant_p05": false,
     "significance_status": "not_significant",
-    "paper_sentence": "Across Core-15, HypatiaX does not achieve statistically significant higher far-extrapolation $R^2$ than PySR-only (Wilcoxon signed-rank $W=19$, $p_{H>P}=0.3672$; Mann-Whitney sensitivity $U=77$, $p=0.1428$, $n=11$; paired rank-biserial $r=+0.16$). The directional improvement is concentrated in 1 domain(s) \u2014 Physics; PySR-only is superior in Biology, indicating HypatiaX's benefit is domain-selective rather than universal.",
+    "paper_sentence": "Across Core-15, HypatiaX does not achieve statistically significant higher far-extrapolation $R^2$ than PySR-only (Wilcoxon signed-rank $W=13$, $p_{H>P}=0.2734$; Mann-Whitney sensitivity $U=59$, $p=0.2557$, $n=10$; paired rank-biserial $r=+0.28$). No single domain consistently drives the improvement.",
     "equations_included": [
       "Rate Law",
       "Allometric Scaling",
-      "Michaelis-Menten",
       "Logistic Growth",
       "Kinetic Energy",
       "Gravitational Force",
@@ -44,29 +44,27 @@
       "Portfolio Std Dev"
     ],
     "H_far_r2_vector": [
-      0.9975961361404556,
+      0.9975977359866036,
       1.0,
-      0.8067765522336499,
-      0.9999816346044194,
-      1.0,
+      0.9999825014787868,
       1.0,
       1.0,
-      0.9981889998387427,
-      0.999984212572692,
-      0.999593188360353,
+      1.0,
+      0.9981816894613258,
+      0.999984166181746,
+      0.9995931968645568,
       1.0
     ],
     "P_far_r2_vector": [
-      0.9999996840147334,
-      0.9977866432767902,
-      0.8319700023570568,
-      0.9971263011851379,
-      0.9995252571158928,
-      -7.474693766510308,
+      0.9999999918976998,
+      0.9979506109784965,
+      0.9999411797654434,
+      0.9995851948960158,
+      0.9999901637970896,
       1.0,
-      0.998201371631871,
-      0.9999822516634082,
-      0.9999987221308553,
+      0.9981693986114859,
+      0.999983515483966,
+      0.9999988546804015,
       1.0
     ],
     "subdomain_breakdown": {
@@ -75,29 +73,28 @@
         "h_wins": 0,
         "ties": 1,
         "p_wins": 0,
-        "mean_delta": -0.002403547874277767,
+        "mean_delta": -0.0024022559110962183,
         "equations": [
           "Rate Law"
         ]
       },
       "Biology": {
-        "n": 3,
+        "n": 2,
         "h_wins": 0,
         "ties": 2,
-        "p_wins": 1,
-        "mean_delta": -0.006708253326971891,
+        "p_wins": 0,
+        "mean_delta": 0.0010453553674234506,
         "equations": [
           "Allometric Scaling",
-          "Michaelis-Menten",
           "Logistic Growth"
         ]
       },
       "Physics": {
         "n": 2,
-        "h_wins": 1,
-        "ties": 1,
+        "h_wins": 0,
+        "ties": 2,
         "p_wins": 0,
-        "mean_delta": 4.237584254697207,
+        "mean_delta": 0.00021232065344728435,
         "equations": [
           "Kinetic Energy",
           "Gravitational Force"
@@ -108,7 +105,7 @@
         "h_wins": 0,
         "ties": 2,
         "p_wins": 0,
-        "mean_delta": -6.185896564148141e-06,
+        "mean_delta": 6.145424919945519e-06,
         "equations": [
           "Price Impact",
           "Constant Product"
@@ -119,7 +116,7 @@
         "h_wins": 0,
         "ties": 3,
         "p_wins": 0,
-        "mean_delta": -0.0001345242870727977,
+        "mean_delta": -0.00013500237268822732,
         "equations": [
           "Value at Risk",
           "Liquidation Price",
@@ -127,11 +124,7 @@
         ]
       }
     },
-    "driving_domains": [
-      "Physics"
-    ],
-    "p_dominant_domains": [
-      "Biology"
-    ]
+    "driving_domains": [],
+    "p_dominant_domains": []
   }
 }

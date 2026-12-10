@@ -12,17 +12,24 @@
   "engine_version": "5.4",
   "seed": 2024,
   "seed_is_paper_primary": false,
+  "checkpoint_protocol_signature": "6df8c125f8eb6724f7fd52ebf04cb9557c2910d11c22056b478d771cd190d7d2",
+  "dataset_fingerprint_schema_version": 1,
   "populations": 30,
   "niterations": 1000,
   "model_string": "claude-sonnet-4-6",
-  "search_profile": "baseline",
+  "search_profile": "arrhenius_fold_search_v1",
   "search_overrides": {
     "Kinetic Energy": {},
     "Gravitational Force": {},
-    "Ideal Gas Law": {}
+    "Ideal Gas Law": {},
+    "Arrhenius": {
+      "hypatia_max_retries": 5,
+      "llm_n_candidates": 5,
+      "select_search_configuration": true
+    }
   },
-  "github_run_id": "46172900582",
-  "timestamp": "2026-11-28T21:43:42.204238",
+  "github_run_id": "48673271299",
+  "timestamp": "2026-12-10T23:35:36.130569",
   "outputs": {
     "results_json": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_results.json",
     "checkpoint_json": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint.json",
@@ -54,15 +61,22 @@
     "FIX-D: extreme-scale log-transform active inside discover()",
     "FIX-POW: auto pow for non-negative X active inside discover()",
     "FIX-SEED: env-driven seed; output files namespaced per seed",
-    "FIX-RESTORE: VariableNameSanitizer.restore() sorts keys longest-first"
+    "FIX-RESTORE: VariableNameSanitizer.restore() sorts keys longest-first",
+    "AUDIT: protocol fingerprint prevents stale checkpoint reuse",
+    "AUDIT: independent in-domain holdout is required for successful fit status",
+    "AUDIT: paper comparisons require scientific validation eligibility",
+    "AUDIT: metric shape/finite guards and atomic checkpoint writes"
   ],
-  "source_revision": "a0a437d7708bbcb61cfbafb8bc772bebc72b74c9",
-  "benchmark_script_sha256": "2718378ec71adf04e01d113121b0434a55fbdd5625133471f1daba4820999d4e",
+  "source_revision": "f4b0ca86e1ef736d58a5c4b71f8bd8356f42764a",
+  "benchmark_script_sha256": "3a72010e91ce0a48c49212f319481c8d61240b8795e9dbd8bdfd1d32329ff8ad",
   "benchmark_script_path": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/exp1_ablation.py",
   "benchmark_script_tracked": true,
   "git_dirty": true,
   "git_dirty_scope": "tracked_and_untracked_worktree_excl_data_results",
   "git_dirty_files": [
+    "?? ablation_artifacts/results-exp1_ablation-shard0/_isolated/run_48354186704_attempt1_9e2cd468912f_worker-1/README.md",
+    "?? ablation_artifacts/results-exp1_ablation-shard0/_isolated/run_48354186704_attempt1_9e2cd468912f_worker-1/archive_manifest.json",
+    "?? ablation_artifacts/results-exp1_ablation-shard0/_isolated/run_48354186704_attempt1_9e2cd468912f_worker-1/exp1_ablation_run_shard1.log",
     "?? ablation_artifacts/results-exp1_ablation-shard0/exp1_ablation_aggregate_run.log",
     "?? ablation_artifacts/results-exp1_ablation-shard0/exp1_ablation_run_shard0.log",
     "?? ablation_artifacts/results-exp1_ablation-shard0/exp1_ablation_run_shard1.log",
@@ -74,14 +88,11 @@
     "?? ablation_artifacts/results-exp1_ablation-shard0/fixc3_baseline__shard1_rescued_1795743555.json",
     "?? ablation_artifacts/results-exp1_ablation-shard0/fixc3_baseline__shard3_rescued_1795746707.json",
     "?? ablation_artifacts/results-exp1_ablation-shard0/fixc3_baseline__shard4_rescued_1795743676.json",
-    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard0_rescued_1795749691_shard0.json",
-    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard0_rescued_1795749691_shard1.json",
-    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard0_rescued_1795749691_shard2.json",
-    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard0_rescued_1795749691_shard3.json",
-    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard0_rescued_1795749691_shard4.json",
-    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard1_rescued_1795743555_shard0.json",
-    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard1_rescued_1795743555_shard1.json",
-    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard1_rescued_1795743555_shard2.json",
-    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard1_rescued_1795743555_shard3.json"
+    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/_isolated/run_48354186704_attempt1_9e2cd468912f_worker-1/README.md",
+    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/_isolated/run_48354186704_attempt1_9e2cd468912f_worker-1/archive_manifest.json",
+    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/_isolated/run_48354186704_attempt1_9e2cd468912f_worker-1/instability_extrapolation_v2_shard1.csv",
+    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/_isolated/run_48354186704_attempt1_9e2cd468912f_worker-1/provenance_map_exp1_shard1.json",
+    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/_isolated/run_48354186704_attempt1_9e2cd468912f_worker-1/wall_clock_flags_shard1.json",
+    "?? ablation_artifacts/results-exp1_ablation-shard0/shards/fixc3_baseline__shard0_rescued_1795749691_shard0.json"
   ]
 }
