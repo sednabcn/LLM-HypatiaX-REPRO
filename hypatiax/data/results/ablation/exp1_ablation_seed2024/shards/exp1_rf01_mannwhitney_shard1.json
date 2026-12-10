@@ -24,10 +24,10 @@
     "wilcoxon_p_two": 0.5,
     "wilcoxon_p_greater": 1.0,
     "rank_biserial_r": -1.0,
-    "H_median_far_r2": 0.999984212572692,
-    "P_median_far_r2": 0.9999987826846295,
-    "H_mean_far_r2": 0.9998591540728975,
-    "P_mean_far_r2": 0.9999947749517893,
+    "H_median_far_r2": 0.999984166181746,
+    "P_median_far_r2": 0.9999985344318106,
+    "H_mean_far_r2": 0.9998591210154343,
+    "P_mean_far_r2": 0.9999955402818747,
     "h_wins": 0,
     "p_wins": 0,
     "ties": 3,
@@ -44,13 +44,13 @@
       "Portfolio Std Dev"
     ],
     "H_far_r2_vector": [
-      0.999984212572692,
-      0.9995932496460007,
+      0.999984166181746,
+      0.9995931968645568,
       1.0
     ],
     "P_far_r2_vector": [
-      0.9999855421707387,
-      0.9999987826846295,
+      0.9999880864138133,
+      0.9999985344318106,
       1.0
     ],
     "subdomain_breakdown": {
@@ -59,7 +59,7 @@
         "h_wins": 0,
         "ties": 3,
         "p_wins": 0,
-        "mean_delta": -0.00013562087889181415,
+        "mean_delta": -0.0001364192664403685,
         "equations": [
           "Value at Risk",
           "Liquidation Price",
