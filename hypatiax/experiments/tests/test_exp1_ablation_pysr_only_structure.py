@@ -330,6 +330,16 @@ def test_gravity_feature_back_substitution_passes_unchanged_physical_gate():
     assert all(name in expression for name in ("m1", "m2", "r"))
 
 
+def test_gravity_gate_rejects_fractional_power_of_mass_distance_product():
+    expression = "1.0e-12*(m1*m2/r**2)**1.5"
+    audit = audit_core15_expression(GRAVITY, expression, seed=2024)
+    assert not audit["eligible"]
+    reasons = " ".join(audit["rejection_reasons"])
+    assert "gravity_linear_mass_1" in reasons
+    assert "gravity_linear_mass_2" in reasons
+    assert "gravity_inverse_square_distance" in reasons
+
+
 def test_run_condition_pysr_only_gravity_selects_a_gate_passing_member(monkeypatch):
     monkeypatch.setattr(
         _FakePySR, "FRONT",
