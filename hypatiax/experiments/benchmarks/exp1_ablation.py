@@ -1342,9 +1342,20 @@ def run_condition(eq, condition, seed=42, niterations=None,
         # may prefix a fit-space formula with display-only X-normalisation
         # metadata; keep the scales separately and parse only the math body.
         _formula_safe_raw = res.get("formula", "N/A")
-        _formula_safe, _x_normalization_scales, _formula_display_annotation = (
-            _split_engine_formula_annotation(_formula_safe_raw, safe_var_names)
-        )
+        _formula_parse_error = None
+        try:
+            _formula_safe, _x_normalization_scales, _formula_display_annotation = (
+                _split_engine_formula_annotation(_formula_safe_raw, safe_var_names)
+            )
+        except Exception as _annotation_exc:
+            # Keep a malformed annotation as failed predictor evidence rather
+            # than letting one row abort the remaining assigned equations.
+            _formula_safe = str(_formula_safe_raw)
+            _x_normalization_scales = {}
+            _formula_display_annotation = None
+            _formula_parse_error = (
+                f"{type(_annotation_exc).__name__}: {_annotation_exc}"
+            )
         best_expr_raw = sanitizer.restore(_formula_safe)
         train_r2      = res.get("r2")
         train_rmse    = res.get("rmse")   # FIX-A: original-unit RMSE; AUDIT L38: None (not inf) when absent
@@ -1371,6 +1382,8 @@ def run_condition(eq, condition, seed=42, niterations=None,
         try:
             import sympy as _sp_ood
             from hypatiax.core.constants import PHYSICAL_CONSTANTS as _PHYS_CONST
+            if _formula_parse_error is not None:
+                raise ValueError(f"invalid engine formula annotation: {_formula_parse_error}")
             if str(_formula_safe).strip() in ("", "N/A", "None"):
                 # sympify("N/A") parses as sympy.N / Symbol('A') -> misleading TypeError
                 raise _NoCredibleCandidate(f"engine returned formula {_formula_safe!r}")
