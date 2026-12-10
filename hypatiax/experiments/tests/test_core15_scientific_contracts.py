@@ -172,3 +172,24 @@ def test_ideal_gas_contract_accepts_declared_physical_constants():
     assert record.eligible
     assert gas_constant_form.eligible
     assert grouped_denominator_form.eligible
+
+def test_michaelis_menten_accepts_algebraically_equivalent_saturation_forms():
+    """Equivalent rational forms must satisfy the same saturation contract."""
+    problem = _problem("Michaelis-Menten", ["S"], [(0.1, 5.0)])
+    equivalent_forms = (
+        "10*S/(2+S)",
+        "10/(1+2/S)",
+        "10 - 20/(2+S)",
+        "10*S/(S+2)",
+    )
+    for expression in equivalent_forms:
+        record = _validate(problem, expression)
+        assert record.eligible, (expression, _reasons(record))
+
+
+def test_michaelis_menten_rejects_high_fit_shape_without_saturation_structure():
+    """A curved-looking expression is not accepted merely for fitting well."""
+    problem = _problem("Michaelis-Menten", ["S"], [(0.1, 5.0)])
+    non_saturating = _validate(problem, "3.5153751131612*sqrt(S*sin(sqrt(S)))")
+    assert not non_saturating.eligible
+    assert "michaelis_menten_saturation_denominator" in _reasons(non_saturating)
