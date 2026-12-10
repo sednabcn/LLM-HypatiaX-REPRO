@@ -4,17 +4,29 @@
     "pysr_only": {
       "timed_out": false,
       "excluded_from_timing": false,
+<<<<<<< Updated upstream
       "wall_secs": 877.5881516933441
+=======
+      "wall_secs": 911.3286092281342
+>>>>>>> Stashed changes
     },
     "hypatia": {
       "timed_out": false,
       "excluded_from_timing": false,
+<<<<<<< Updated upstream
       "wall_secs": 377.4669363498688
+=======
+      "wall_secs": 1571.7177929878235
+>>>>>>> Stashed changes
     },
     "hypatia_nollm": {
       "timed_out": false,
       "excluded_from_timing": false,
+<<<<<<< Updated upstream
       "wall_secs": 368.9785039424896
+=======
+      "wall_secs": 1587.4019403457642
+>>>>>>> Stashed changes
     }
   },
   "1": {
@@ -22,17 +34,29 @@
     "pysr_only": {
       "timed_out": false,
       "excluded_from_timing": false,
+<<<<<<< Updated upstream
       "wall_secs": 904.5969378948212
+=======
+      "wall_secs": 905.0924315452576
+>>>>>>> Stashed changes
     },
     "hypatia": {
       "timed_out": false,
       "excluded_from_timing": false,
+<<<<<<< Updated upstream
       "wall_secs": 285.52361249923706
+=======
+      "wall_secs": 625.7173202037811
+>>>>>>> Stashed changes
     },
     "hypatia_nollm": {
       "timed_out": false,
       "excluded_from_timing": false,
+<<<<<<< Updated upstream
       "wall_secs": 279.29829621315
+=======
+      "wall_secs": 625.7128415107727
+>>>>>>> Stashed changes
     }
   },
   "2": {
@@ -40,17 +64,29 @@
     "pysr_only": {
       "timed_out": false,
       "excluded_from_timing": false,
+<<<<<<< Updated upstream
       "wall_secs": 901.163313627243
+=======
+      "wall_secs": 901.289873123169
+>>>>>>> Stashed changes
     },
     "hypatia": {
       "timed_out": false,
       "excluded_from_timing": false,
+<<<<<<< Updated upstream
       "wall_secs": 561.8800477981567
+=======
+      "wall_secs": 640.2151746749878
+>>>>>>> Stashed changes
     },
     "hypatia_nollm": {
       "timed_out": false,
       "excluded_from_timing": false,
+<<<<<<< Updated upstream
       "wall_secs": 294.4570174217224
+=======
+      "wall_secs": 596.58611536026
+>>>>>>> Stashed changes
     }
   },
   "3": {
