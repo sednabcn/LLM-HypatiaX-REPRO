@@ -858,7 +858,7 @@ The common complete-case population contains nine equations for which
 all three arms produced a far-$R^2$ value. Arm-specific failures were
 $P=2$, $H=4$, and $N=2$ out of 15; these remain failures and are excluded
 only from the paired tests. The primary paired comparisons use a
-pre-specified $0.01$ tie tolerance and a one-sided Wilcoxon signed-rank
+configured $0.01$ tie tolerance and a one-sided Wilcoxon signed-rank
 test, with Holm adjustment across the three pairwise contrasts.
 Mann--Whitney results are sensitivity analyses.
 
@@ -871,7 +871,7 @@ declared 0.01 tie tolerance.}
 \label{tab:exp1-core15-three-arm}
 \begin{tabular}{lrrrrrr}
 \toprule
-Contrast & Median $R^2$ (A/B) & W/T/L & MWU $p_{>} $ & MWU $p_{2s}$ &
+Contrast & Median $R^2$ (first/second) & W/T/L & MWU $p_{>}$ & MWU $p_{2s}$ &
 Wilcoxon $p_{>}$ & Holm $p$ \\
 \midrule
 $H$ vs.\ $P$ & 0.999984 / 0.999984 & 0/9/0 & 0.5178 & 1.0000 & n.d.$^{a}$ & n.d. \\
@@ -884,7 +884,7 @@ $H$ vs.\ $N$ & 0.999984 / 0.999593 & 1/8/0 & 0.2527 & 0.5054 & 0.2500 & 0.5000 \
 For $H$ versus $N$, the primary LLM-toggle contrast, the paired test
 does not establish a far-extrapolation advantage ($p=0.25$; Holm-adjusted
 $p=0.50$). The two contrasts against PySR-only are dominated by ties:
-all nine paired differences fall within the pre-specified tolerance, so
+all nine paired differences fall within the configured tolerance, so
 the Wilcoxon statistic is undefined rather than significant or equal
 to zero. The Mann--Whitney sensitivity tests are also non-significant.
 These results do not demonstrate a predictive-performance gain from
