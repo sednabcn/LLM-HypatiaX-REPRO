@@ -45,8 +45,22 @@ def main() -> int:
     arms = ["pysr_only", "hypatia"] + (["hypatia_nollm"] if a.nollm else [])
     want = [str(i) for i in range(a.n_equations)]
 
-    new_files = sorted(glob.glob(os.path.join(a.artifacts_dir, "*", f"{CKPT}_shard*.json")),
-                       key=_shard_no)
+    # Artifact directories are named for the worker shard. Each worker artifact may
+    # also contain tracked checkpoint files from the checkout (including other shard
+    # numbers); those are historical inputs, not outputs of this worker. Select exactly
+    # the checkpoint whose suffix matches its artifact directory.
+    new_files = []
+    for artifact_dir in sorted(glob.glob(os.path.join(a.artifacts_dir, "results-exp1_ablation-shard*"))):
+        match = re.search(r"results-exp1_ablation-shard(\d+)$", os.path.basename(artifact_dir))
+        if not match:
+            continue
+        shard = int(match.group(1))
+        expected = os.path.join(artifact_dir, f"{CKPT}_shard{shard}.json")
+        if os.path.isfile(expected):
+            new_files.append(expected)
+        else:
+            print(f"::error::artifact {os.path.basename(artifact_dir)} is missing its assigned checkpoint {os.path.basename(expected)}")
+            return 1
     new, new_src = {}, {}
     reproducibility_manifest = None
     for p in new_files:
