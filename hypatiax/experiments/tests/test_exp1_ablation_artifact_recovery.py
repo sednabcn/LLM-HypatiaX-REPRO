@@ -114,6 +114,13 @@ def test_recovery_validator_exports_source_seed_and_profile(tmp_path):
     output = tmp_path / "github_output"
     env_file = tmp_path / "github_env"
     env = os.environ.copy()
+    repo_root = str(ROOT)
+    existing_pythonpath = env.get("PYTHONPATH")
+    env["PYTHONPATH"] = (
+        repo_root
+        if not existing_pythonpath
+        else repo_root + os.pathsep + existing_pythonpath
+    )
     env["GITHUB_OUTPUT"] = str(output)
     env["GITHUB_ENV"] = str(env_file)
     result = subprocess.run(
