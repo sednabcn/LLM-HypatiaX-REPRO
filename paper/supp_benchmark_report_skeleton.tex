@@ -676,6 +676,96 @@ $\sigma$ (\%) & M3 ensemble & M3 NN & M4 LLM & M4 ensemble\\
 
 \subsection*{Experiment 1 (exp1\_five, Core-15)}
 
+
+\subsection*{Core-15 three-arm LLM-contribution ablation (exp1\_ablation, seed 2024)}
+\label{app:core15-llm-ablation}
+
+This ablation is distinct from the DeFi 74-task split and matched
+proposal ablation in the preceding section. It uses the 15-equation
+Core-15 suite, three arms, and a seeded random 80/20 train/holdout
+partition. Each equation has 200 generated training-domain samples
+with 5\% noise (160 training and 40 random holdout rows); far-OOD
+evaluation uses a separate set of 100 generated samples per OOD regime.
+The per-equation seed is the campaign seed for this run (2024), combined
+with the equation-specific offset defined by the runner. The five
+domain shards are parallel partitions of one seed's equation workload,
+not five independent random seeds.
+
+The common complete-case far-OOD population comprises nine equations:
+Rate Law, Allometric Scaling, Logistic Growth, Kinetic Energy, Price
+Impact, Constant Product, Value at Risk, Liquidation Price, and
+Portfolio Std Dev. The other six equations are not silently imputed.
+Failures per arm were $P=2$, $H=4$, and $N=2$; the resulting complete-case
+intersection is smaller than each arm's individual completion count.
+Here $P$ denotes \texttt{pysr\_only}, $H$ denotes \texttt{hypatia}, and
+$N$ denotes \texttt{hypatia\_nollm}. In particular, $N$ is not a
+standalone neural-network baseline.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Per-equation far-OOD $R^2$ for the nine complete Core-15
+three-arm cases, seed 2024.}
+\label{tab:app-exp1-core15-far}
+\begin{tabular}{lrrr}
+\toprule
+Equation & $H$ (LLM) & $N$ (no LLM) & $P$ (PySR-only) \\
+\midrule
+Rate Law & 0.997598 & 0.997388 & 1.000000 \\
+Allometric Scaling & 1.000000 & 0.988693 & 0.997951 \\
+Logistic Growth & 0.999983 & 0.999982 & 0.999941 \\
+Kinetic Energy & 1.000000 & 0.995578 & 0.999585 \\
+Price Impact & 1.000000 & 1.000000 & 1.000000 \\
+Constant Product & 0.998182 & 0.998182 & 0.998169 \\
+Value at Risk & 0.999984 & 0.999984 & 0.999984 \\
+Liquidation Price & 0.999593 & 0.999593 & 0.999999 \\
+Portfolio Std Dev & 1.000000 & 0.999950 & 1.000000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Paired far-OOD comparisons. W/T/L uses a 0.01 tie tolerance;
+MWU is sensitivity-only; Wilcoxon is the primary test.}
+\label{tab:app-exp1-core15-tests}
+\begin{tabular}{lrrrrrr}
+\toprule
+Contrast & Median A/B & W/T/L & MWU $p_{>}$ & MWU $p_{2s}$ &
+Wilcoxon $p_{>}$ & Holm $p$ \\
+\midrule
+$H$ vs.\ $P$ & 0.999984 / 0.999984 & 0/9/0 & 0.5178 & 1.0000 & n.d. & n.d. \\
+$N$ vs.\ $P$ & 0.999593 / 0.999984 & 0/9/0 & 0.5178 & 1.0000 & n.d. & n.d. \\
+$H$ vs.\ $N$ & 0.999984 / 0.999593 & 1/8/0 & 0.2527 & 0.5054 & 0.2500 & 0.5000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The W/T/L classification is based on the runner's $0.01$ tie tolerance;
+it does not mean the underlying floating-point scores are identical.
+For $H$ versus $P$ and $N$ versus $P$, every paired difference is within
+that tolerance, so the primary Wilcoxon test is undefined (the saved
+JSON records an explicit all-ties note and a null adjusted $p$ value).
+This is not a zero $p$ value and is not evidence of significance.
+For the direct LLM toggle $H$ versus $N$, the one-sided Wilcoxon result
+is $p=0.25$ and Holm-adjusted $p=0.50$. No contrast is statistically
+significant. The available evidence therefore supports no demonstrated
+far-OOD predictive improvement attributable to LLM proposals in this
+seed-2024 Core-15 run.
+
+The source workflow run
+\href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/48621259822}{48621259822}
+completed all five domain-shard workers, but its first aggregation attempt
+failed in the artifact-overlay step. The archived shards were subsequently
+validated and aggregated without rerunning workers in recovery workflow
+\href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/48673271299}{48673271299}.
+The recovery run passed exact five-shard coverage, aggregate analysis,
+artifact upload, and commit/push. The recovered output is stored under
+\path{hypatiax/data/results/ablation/exp1\_ablation\_seed2024/}.
+This establishes successful recovery of the archived seed-2024 result;
+it is not a new five-seed campaign.
+
 \subsection{Mann-Whitney U Test for Extrapolation Performance}
 
 \paragraph{Test Setup:}
