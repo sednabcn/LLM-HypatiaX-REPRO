@@ -149,6 +149,16 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+
+def _finite_numeric_score(value: Any) -> float | None:
+    """Return a finite numeric score, or None when the score is unavailable."""
+    if isinstance(value, (bool, np.bool_)) or not isinstance(
+        value, (int, float, np.integer, np.floating)
+    ):
+        return None
+    score = float(value)
+    return score if np.isfinite(score) else None
+
 _env_path = Path(__file__).parent.parent.parent / ".env"
 load_dotenv(_env_path)
 
@@ -2190,11 +2200,27 @@ class HybridDiscoverySystem:
             # standard PySR kwargs via pysr_kwargs.update(kwargs) (line 1203 of
             # symbolic_engine.py).
             _WS_THRESHOLD = -1.0   # PIN-3: disabled (set to R2_STANDARD to re-enable)
-            _p1_r2 = discovery_result.get("r2_score", 0.0)
+            _p1_r2_raw = discovery_result.get("r2_score")
+            _p1_r2 = _finite_numeric_score(_p1_r2_raw)
+            if _p1_r2 is None:
+                discovery_result["r2_score_validation"] = {
+                    "status": "failed",
+                    "reason": "missing_or_non_finite_r2",
+                    "observed_value": repr(_p1_r2_raw),
+                }
+                logger.warning(
+                    "[DISCOVERY] R² is missing or non-finite; warm-start comparison "
+                    "is skipped and the result cannot be accepted."
+                )
+            else:
+                discovery_result["r2_score_validation"] = {
+                    "status": "passed", "score": _p1_r2
+                }
             _p1_expr = discovery_result.get("expression", "")
 
             if (
-                _p1_r2 < _WS_THRESHOLD
+                _p1_r2 is not None
+                and _p1_r2 < _WS_THRESHOLD
                 and _p1_expr
                 and _p1_expr not in ("DISCOVERY_FAILED", "NO_VALID_EQUATIONS", "VALIDATION_FAILED")
                 and hasattr(self.symbolic_engine, "_extract_operators_from_equation")
@@ -2236,12 +2262,14 @@ class HybridDiscoverySystem:
                         # Always restore — even if _discover_with_retry raises.
                         self.symbolic_engine.config = _saved_config
 
-                    _p2_r2 = _p2_result.get("r2_score", 0.0)
+                    _p2_r2_raw = _p2_result.get("r2_score")
+                    _p2_r2 = _finite_numeric_score(_p2_r2_raw)
+                    _p2_display = f"{_p2_r2:.4f}" if _p2_r2 is not None else "unavailable"
                     logger.info(
-                        f"   [WARM-START] Phase 2 R²={_p2_r2:.4f} vs Phase 1 R²={_p1_r2:.4f}"
+                        f"   [WARM-START] Phase 2 R²={_p2_display} vs Phase 1 R²={_p1_r2:.4f}"
                     )
 
-                    if _p2_r2 > _p1_r2:
+                    if _p2_r2 is not None and _p2_r2 > _p1_r2:
                         logger.info("   [WARM-START] Phase 2 is better — adopting result.")
                         _p2_result["warm_start_phase"] = 2
                         _p2_result["phase1_r2"] = _p1_r2
@@ -2262,7 +2290,12 @@ class HybridDiscoverySystem:
             llm_info = discovery_result.get("llm_mode", "")
             print("\n[OK] Discovery complete")
             print(f"   Expression: {discovery_result['expression']}")
-            print(f"   R2 Score: {discovery_result['r2_score']:.4f}")
+            _display_r2 = _finite_numeric_score(discovery_result.get("r2_score"))
+            print(
+                f"   R2 Score: {_display_r2:.4f}"
+                if _display_r2 is not None
+                else "   R2 Score: unavailable (missing or non-finite)"
+            )
             print(f"   Engine: {engine}")
             if llm_info:
                 print(f"   LLM mode used: {llm_info}")
@@ -2319,11 +2352,23 @@ class HybridDiscoverySystem:
             )
 
         validation_score = validation_result["total_score"]
-        r2_score = discovery_result["r2_score"]
+        r2_score = _finite_numeric_score(discovery_result.get("r2_score"))
+        r2_validation = discovery_result.get("r2_score_validation")
+        if r2_score is None:
+            r2_validation = {
+                "status": "failed",
+                "reason": "missing_or_non_finite_r2",
+                "observed_value": repr(discovery_result.get("r2_score")),
+            }
+        else:
+            r2_validation = {"status": "passed", "score": r2_score}
+        validation_result["fit_metric_validation"] = r2_validation
+
         accepted = False
         accept_reason = None
-
-        if self.discovery_mode == DiscoveryMode.STRICT:
+        if r2_score is None:
+            accept_reason = "missing_or_non_finite_r2"
+        elif self.discovery_mode == DiscoveryMode.STRICT:
             accepted = validation_score >= min_validation_score
         elif self.discovery_mode == DiscoveryMode.CALIBRATED:
             accepted = r2_score >= R2_STANDARD and validation_score >= 30.0
