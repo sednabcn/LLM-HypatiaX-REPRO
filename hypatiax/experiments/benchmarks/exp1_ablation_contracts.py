@@ -569,6 +569,34 @@ def validate_integrated_protocol_events(events: dict) -> list[str]:
     return errors
 
 
+def scientific_audit_readiness(fit_rows):
+    """Summarize explicit scientific outcomes without treating rejection as incompletion.
+
+    Each row is (equation_key, condition, scientific_status). Only explicit
+    pass/failed outcomes complete the audit; missing or unknown values fail closed.
+    """
+    passed, rejected, missing = [], [], []
+    for equation_key, condition, status in fit_rows:
+        item = (equation_key, condition)
+        if status == "pass":
+            passed.append(item)
+        elif status == "failed":
+            rejected.append(item)
+        else:
+            missing.append(item)
+    total = len(passed) + len(rejected) + len(missing)
+    complete = total > 0 and not missing
+    validity_rate = len(passed) / total if total else None
+    return {
+        "complete": complete,
+        "passed": passed,
+        "rejected": rejected,
+        "missing": missing,
+        "total": total,
+        "validity_rate": validity_rate,
+    }
+
+
 def formula_pathology_reasons(code: str | None) -> list[str]:
     """v3c-style, non-operative formula pathology diagnostics for Exp1 records.
 

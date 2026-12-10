@@ -74,6 +74,7 @@ from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
     build_core15_reproducibility_manifest,
     core15_llm_execution_controls,
     validate_core15_reproducibility_manifest,
+    scientific_audit_readiness,
 )
 
 
@@ -3041,12 +3042,13 @@ def check_readiness() -> bool:
     # Successful model fits must carry finite scores on the untouched in-domain test split.
     c4_ok = False
     c4_detail = f"missing {RESULTS_PATH}"
-    _successful_fits, _invalid_holdouts, _invalid_science = [], [], []
+    _successful_fits, _invalid_holdouts, _scientific_fit_rows = [], [], []
+    _audit_summary = scientific_audit_readiness([])
     if RESULTS_PATH.exists():
         try:
             with open(RESULTS_PATH, encoding="utf-8") as _rf:
                 _saved_results = json.load(_rf)
-            _successful_fits, _invalid_holdouts, _invalid_science = [], [], []
+            _successful_fits, _invalid_holdouts, _scientific_fit_rows = [], [], []
             for _eq_key, _entry in _saved_results.items():
                 if not isinstance(_entry, dict):
                     continue
@@ -3054,8 +3056,9 @@ def check_readiness() -> bool:
                     _row = _entry.get(_arm)
                     if isinstance(_row, dict) and _row.get("fit_status") == "success":
                         _successful_fits.append((_eq_key, _arm))
-                        if _row.get("scientific_status") != "pass":
-                            _invalid_science.append((_eq_key, _arm))
+                        _scientific_fit_rows.append(
+                            (_eq_key, _arm, _row.get("scientific_status"))
+                        )
                         _valid_holdout = (
                             _row.get("test_scope") == "untouched_outer_test"
                             and _row.get("test_r2") is not None
@@ -3071,15 +3074,25 @@ def check_readiness() -> bool:
                 if c4_ok else
                 f"successful fits={len(_successful_fits)}; invalid holdouts={_invalid_holdouts}"
             )
+            _audit_summary = scientific_audit_readiness(_scientific_fit_rows)
         except Exception as _holdout_exc:
             c4_detail = f"could not read/validate results: {_holdout_exc}"
     checks.append(("C4 independent holdout coverage", c4_ok, c4_detail))
 
-    c5_ok = bool(_successful_fits) and not _invalid_science if RESULTS_PATH.exists() else False
+    c5_ok = _audit_summary["complete"]
+    _rate = _audit_summary["validity_rate"]
+    _rate_text = f"{100.0 * _rate:.1f}%" if _rate is not None else "n/a"
     c5_detail = (
-        f"all {len(_successful_fits)} successful fit(s) passed scientific validation"
+        f"audit complete: pass={len(_audit_summary['passed'])}, "
+        f"rejected={len(_audit_summary['rejected'])}, "
+        f"missing/unknown={len(_audit_summary['missing'])}; "
+        f"physical-validity rate={_rate_text} "
+        f"({len(_audit_summary['passed'])}/{_audit_summary['total']})"
         if c5_ok else
-        f"scientific validation failed or missing for {_invalid_science}"
+        f"audit incomplete: pass={len(_audit_summary['passed'])}, "
+        f"rejected={len(_audit_summary['rejected'])}, "
+        f"missing/unknown={len(_audit_summary['missing'])}; "
+        f"physical-validity rate={_rate_text}"
     )
     checks.append(("C5 scientific validation coverage", c5_ok, c5_detail))
 

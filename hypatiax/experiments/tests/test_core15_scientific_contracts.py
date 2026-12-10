@@ -193,3 +193,38 @@ def test_michaelis_menten_rejects_high_fit_shape_without_saturation_structure():
     non_saturating = _validate(problem, "3.5153751131612*sqrt(S*sin(sqrt(S)))")
     assert not non_saturating.eligible
     assert "michaelis_menten_saturation_denominator" in _reasons(non_saturating)
+
+
+
+def test_scientific_audit_readiness_counts_explicit_rejections_as_complete():
+    from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
+        scientific_audit_readiness,
+    )
+
+    summary = scientific_audit_readiness([
+        ("0", "pysr_only", "pass"),
+        ("1", "pysr_only", "failed"),
+        ("2", "hypatia", "pass"),
+    ])
+    assert summary["complete"] is True
+    assert summary["passed"] == [("0", "pysr_only"), ("2", "hypatia")]
+    assert summary["rejected"] == [("1", "pysr_only")]
+    assert summary["missing"] == []
+    assert summary["total"] == 3
+    assert summary["validity_rate"] == 2 / 3
+
+
+def test_scientific_audit_readiness_fails_closed_for_missing_or_unknown_status():
+    from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
+        scientific_audit_readiness,
+    )
+
+    for status in (None, "", "unknown", "pending"):
+        summary = scientific_audit_readiness([("0", "pysr_only", status)])
+        assert summary["complete"] is False
+        assert summary["missing"] == [("0", "pysr_only")]
+        assert summary["validity_rate"] == 0.0
+
+    empty = scientific_audit_readiness([])
+    assert empty["complete"] is False
+    assert empty["validity_rate"] is None
