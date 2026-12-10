@@ -159,16 +159,16 @@ def main() -> int:
     github_env = os.environ.get("GITHUB_ENV")
     if github_env:
         with open(github_env, "a", encoding="utf-8") as stream:
-            stream.write(f"PYSR_SEED={seed}\\n")
-            stream.write(f"HYPATIAX_SEARCH_PROFILE={search_profile}\\n")
-            stream.write(f"RESULT_SUBDIR={result_subdir}\\n")
-            stream.write(f"ABLATION_SUBDIR={result_subdir}\\n")
+            stream.write(f"PYSR_SEED={seed}\n")
+            stream.write(f"HYPATIAX_SEARCH_PROFILE={search_profile}\n")
+            stream.write(f"RESULT_SUBDIR={result_subdir}\n")
+            stream.write(f"ABLATION_SUBDIR={result_subdir}\n")
     github_output = os.environ.get("GITHUB_OUTPUT")
     if github_output:
         with open(github_output, "a", encoding="utf-8") as stream:
-            stream.write(f"seed={seed}\\n")
-            stream.write(f"search_profile={search_profile}\\n")
-            stream.write(f"result_subdir={result_subdir}\\n")
+            stream.write(f"seed={seed}\n")
+            stream.write(f"search_profile={search_profile}\n")
+            stream.write(f"result_subdir={result_subdir}\n")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     path = args.output_dir / "exp1_ablation_recovery_manifest.json"
     path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
