@@ -59,9 +59,9 @@
     {
       "equation": "Ideal Gas Law",
       "domain": "Physics",
-      "extrap_r2_near": null,
-      "extrap_r2_far": null,
-      "instability_index": null
+      "extrap_r2_near": 0.9999902726928503,
+      "extrap_r2_far": 0.9999902726928503,
+      "instability_index": 0.0
     },
     {
       "equation": "Impermanent Loss",
