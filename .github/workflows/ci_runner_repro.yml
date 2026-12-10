@@ -5317,7 +5317,9 @@ jobs:
             seaborn \
             pmlb \
             pint \
-            psutil
+            psutil \
+            "julia==0.6.2"
+          python -c "from importlib.metadata import version; actual = version('julia'); assert actual == '0.6.2', f'Expected julia==0.6.2, found {actual}'; print(f'Verified manifest dependency julia=={actual}')"
 
       - name: Download archived five-shard artifacts
         uses: actions/download-artifact@v4
