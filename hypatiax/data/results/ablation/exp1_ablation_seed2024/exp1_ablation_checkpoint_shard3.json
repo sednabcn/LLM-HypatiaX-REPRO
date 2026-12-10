@@ -54,6 +54,64 @@
         "Gravitational Force": {},
         "Ideal Gas Law": {}
       },
+      "pysr_only_declared_structure": {
+        "Arrhenius": {
+          "kind": "reciprocal_feature",
+          "variable": "T",
+          "feature": "inv_T",
+          "definition": "1/T",
+          "unary_operators": [
+            "exp"
+          ],
+          "extra_binary_operators": [],
+          "operator_constraints": {},
+          "contract_constraints": [
+            "core15.arrhenius_exponential",
+            "core15.arrhenius_reciprocal_temperature",
+            "core15.arrhenius_no_nested_exponential"
+          ]
+        },
+        "Gravitational Force": {
+          "kind": "gravity_product_inverse_square_invariant",
+          "variables": [
+            "m1",
+            "m2",
+            "r"
+          ],
+          "feature": "u_gravity",
+          "feature_scale": 100000000.0,
+          "definition": "m1*m2/(r**2*1e8)",
+          "unary_operators": [],
+          "extra_binary_operators": [],
+          "operator_constraints": {},
+          "contract_constraints": [
+            "core15.required_variables",
+            "core15.gravity_linear_mass_1",
+            "core15.gravity_linear_mass_2",
+            "core15.gravity_inverse_square_distance"
+          ]
+        },
+        "Impermanent Loss": {
+          "kind": "reciprocal_sqrt_invariant",
+          "variable": "r",
+          "feature": "u_recip_sqrt_r",
+          "definition": "sqrt(r) + 1/sqrt(r)",
+          "extra_binary_operators": [
+            "^"
+          ],
+          "operator_constraints": {
+            "^": [
+              -1,
+              1
+            ]
+          },
+          "contract_constraints": [
+            "core15.impermanent_loss_square_root",
+            "core15.impermanent_loss_reciprocal_symmetry"
+          ]
+        }
+      },
+      "pysr_only_selection_policy": "pysr_default_then_lowest_training_loss_gate_passing",
       "physics_fallback_enabled": false,
       "llm_execution_controls": {
         "engine_search_max_retries": 3,
@@ -97,18 +155,18 @@
       }
     },
     "sources_sha256": {
-      "benchmark": "c3dc94dcb2b3f3157eda76cc5574944e1ae0cbfa22bef710d25db260ed3d4193",
+      "benchmark": "81f0bcb2f535e78ea9b2d993e5ae204b7e4a189e53a77326a9ed07b22ab9ab45",
       "hybrid_engine": "11b699e3f1535b4830c159562b3e4a5e6478132fe5c6a13b8b4f80daa65eea3c",
       "contracts": "898a091f63fa01522d3a2821926bcc7441fbbeb13c23d690a4c5732e824910a2",
       "symbolic_engine": "74f054743f8d7f8581120b2edd2e8464389717ce5c796f5dab4c56f201f695ff",
       "llm_call": "9d770c2683d2680c61da5535a7cfb7b6f3a81429058c2052c59145faafc52477"
     },
-    "fingerprint_sha256": "da510fef190e5de292181bfc3126be844cd47d1dd08797127d32198626ad9e06"
+    "fingerprint_sha256": "eefe153c02ef7228c8075ff32fbf8a859c77720c888e7049278e9de6af4d5837"
   },
   "6": {
     "name": "Kinetic Energy",
     "domain": "Physics",
-    "_protocol_signature": "da510fef190e5de292181bfc3126be844cd47d1dd08797127d32198626ad9e06",
+    "_protocol_signature": "eefe153c02ef7228c8075ff32fbf8a859c77720c888e7049278e9de6af4d5837",
     "dataset_fingerprint": {
       "sha256": "a128e9bfe71c1db6f5ee4cce95c67f5cde6760b18ef6c15913f5c3222a51c2f3",
       "equation_seed": 2066,
@@ -133,40 +191,40 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.9972868944427182,
-      "train_rmse": 19.459994422272135,
-      "test_r2": 0.9981094965565331,
-      "test_rmse": 16.748885213567004,
-      "test_mae": 13.472063499660015,
+      "train_r2": 0.9972868306521346,
+      "train_rmse": 19.46022319278598,
+      "test_r2": 0.9981111154206119,
+      "test_rmse": 16.741712527431382,
+      "test_mae": 13.467889756552797,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": 0.9995400018948123,
-      "extrap_r2_medium": 0.9999293077843802,
-      "extrap_r2_far": 0.9995400018948123,
+      "extrap_r2_near": 0.9995763603884806,
+      "extrap_r2_medium": 0.9999348953345136,
+      "extrap_r2_far": 0.9995763603884806,
       "extrap_r2_raw": {
-        "near": 0.9995400018948123,
-        "medium": 0.9999293077843802,
-        "far": 0.9995400018948123
+        "near": 0.9995763603884806,
+        "medium": 0.9999348953345136,
+        "far": 0.9995763603884806
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 20.973367354196235,
-      "extrap_rmse_medium": 399.2966661881281,
-      "extrap_rmse_far": 1342.295510668559,
-      "extrap_mae_near": 20.36321506478069,
-      "extrap_mae_medium": 316.15212331664236,
-      "extrap_mae_far": 1303.2457641459641,
-      "sr_time_s": 917.852867603302,
+      "extrap_rmse_near": 20.12743454054655,
+      "extrap_rmse_medium": 383.191567440508,
+      "extrap_rmse_far": 1288.1558105949791,
+      "extrap_mae_near": 19.541891930360066,
+      "extrap_mae_medium": 303.4005488697733,
+      "extrap_mae_far": 1250.6810835430442,
+      "sr_time_s": 916.9281103610992,
       "llm_time_s": 0.0,
-      "total_time_s": 917.8989140987396,
-      "best_expression": "v*v*m*0.49743217",
+      "total_time_s": 917.0643885135651,
+      "best_expression": "v*v*m*0.49753574",
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "2b68d9bc4c99cdeac874",
-        "expression": "v*v*m*0.49743217",
-        "normalized_expression": "v*v*m*0.49743217",
+        "candidate_id": "bcad7e2f9e673581c92b",
+        "expression": "v*v*m*0.49753574",
+        "normalized_expression": "v*v*m*0.49753574",
         "source": "unknown",
         "search_strategy": "audit_only",
         "seed": 2066,
@@ -216,8 +274,8 @@
               "sample_count": 25,
               "expected_grid_size": 25,
               "finite_sample_count": 25,
-              "sample_min": 0.248716085,
-              "sample_max": 1989.72868,
+              "sample_min": 0.24876787,
+              "sample_max": 1990.1429600000001,
               "evaluation_count": 25,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -237,8 +295,8 @@
               "sample_count": 9,
               "expected_grid_size": 9,
               "finite_sample_count": 9,
-              "sample_min": 0.248716085,
-              "sample_max": 1989.72868,
+              "sample_min": 0.24876787,
+              "sample_max": 1990.1429600000001,
               "evaluation_count": 9,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -312,7 +370,17 @@
       "llm_called": false,
       "wall_clock_budget_s": 1400,
       "pysr_attempts_allowed": 1,
-      "bypass_kind": "none"
+      "bypass_kind": "none",
+      "pysr_declared_structure": null,
+      "pysr_feature_expression": "v*v*m*0.49753574",
+      "pysr_selection": {
+        "policy": "pysr_default_then_lowest_training_loss_gate_passing",
+        "default_expression": "v*v*m*0.49753574",
+        "default_eligible": true,
+        "default_rejection_reasons": [],
+        "audited_pareto_members": 0,
+        "selected": "pysr_default"
+      }
     },
     "hypatia": {
       "condition": "hypatia",
@@ -348,11 +416,13 @@
       "extrap_mae_near": 0.0,
       "extrap_mae_medium": 0.0,
       "extrap_mae_far": 0.0,
-      "sr_time_s": 4.888627767562866,
-      "llm_time_s": 4.58962345123291,
-      "total_time_s": 4.888627767562866,
-      "best_expression": "(1*(0.5 * m * v**2))",
-      "complexity": 20,
+      "sr_time_s": 4.683212757110596,
+      "llm_time_s": 4.412988185882568,
+      "total_time_s": 4.683212757110596,
+      "best_expression": "0.5*m*v**2",
+      "formula_display_annotation": null,
+      "x_normalization_scales": {},
+      "complexity": 10,
       "llm_expression": "0.5 * m * v**2",
       "llm_confidence": 0.85,
       "engine_version": "5.4",
@@ -1198,7 +1268,7 @@
       "llm_attempt_info": [
         {
           "llm_mode": "hybrid_llm_only",
-          "llm_time": 4.58962345123291,
+          "llm_time": 4.412988185882568,
           "llm_best_expression": "0.5 * m * v**2",
           "llm_best_r2": 0.9972352727962518,
           "llm_confidence": 0.85,
@@ -1436,11 +1506,13 @@
       "extrap_mae_near": 4.262039846189145,
       "extrap_mae_medium": 743.7090587898819,
       "extrap_mae_far": 4025.9136152001247,
-      "sr_time_s": 475.263295173645,
+      "sr_time_s": 481.67959451675415,
       "llm_time_s": 0.0,
-      "total_time_s": 475.263295173645,
-      "best_expression": "(m * (v ^ 2.0112212)) / 2.0738084",
-      "complexity": 33,
+      "total_time_s": 481.67959451675415,
+      "best_expression": "0.482204624110887*m*v**2.0112212",
+      "formula_display_annotation": null,
+      "x_normalization_scales": {},
+      "complexity": 32,
       "llm_expression": null,
       "llm_confidence": null,
       "engine_version": "5.4",
@@ -2018,7 +2090,7 @@
   "7": {
     "name": "Gravitational Force",
     "domain": "Physics",
-    "_protocol_signature": "da510fef190e5de292181bfc3126be844cd47d1dd08797127d32198626ad9e06",
+    "_protocol_signature": "eefe153c02ef7228c8075ff32fbf8a859c77720c888e7049278e9de6af4d5837",
     "dataset_fingerprint": {
       "sha256": "6b583bf8665488f92ddde4c2e1cf15d2b60a3218f854fda1d171cea873344cb6",
       "equation_seed": 2073,
@@ -2043,40 +2115,40 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.9084829164786886,
-      "train_rmse": 0.5294019824688772,
-      "test_r2": 0.9386345533210333,
-      "test_rmse": 0.24027111205631174,
-      "test_mae": 0.10772242098446547,
+      "train_r2": 0.9981085503676621,
+      "train_rmse": 0.07610827311470135,
+      "test_r2": 0.9963762807383479,
+      "test_rmse": 0.05838709674012887,
+      "test_mae": 0.04695772120974934,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": -1.0412959252199632,
-      "extrap_r2_medium": -0.03573922278597652,
-      "extrap_r2_far": -6.882486007588884,
+      "extrap_r2_near": 0.9999902394510007,
+      "extrap_r2_medium": 0.9999990500037859,
+      "extrap_r2_far": 0.9999902394510007,
       "extrap_r2_raw": {
-        "near": -1.0412959252199632,
-        "medium": -0.03573922278597652,
-        "far": -6.882486007588884
+        "near": 0.9999902394510007,
+        "medium": 0.9999990500037859,
+        "far": 0.9999902394510007
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 0.003130840626912866,
-      "extrap_rmse_medium": 1.001863913886142,
-      "extrap_rmse_far": 0.0061523294117009865,
-      "extrap_mae_near": 0.0027594028990775314,
-      "extrap_mae_medium": 0.22764024905654406,
-      "extrap_mae_far": 0.005845358442686948,
-      "sr_time_s": 901.4388711452484,
+      "extrap_rmse_near": 6.846129334875856e-06,
+      "extrap_rmse_medium": 0.000959498852785398,
+      "extrap_rmse_far": 6.846129334875856e-06,
+      "extrap_mae_near": 6.52260315234529e-06,
+      "extrap_mae_medium": 0.00021855355034798975,
+      "extrap_mae_far": 6.52260315234529e-06,
+      "sr_time_s": 903.9775383472443,
       "llm_time_s": 0.0,
-      "total_time_s": 901.4750955104828,
-      "best_expression": "m1/(0.028330581*r*r*cos(cos(m2/0.58734864)))",
+      "total_time_s": 904.0880305767059,
+      "best_expression": "6.667666e-11*m1*m2/r**2",
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "4507f96e8f48763b50b1",
-        "expression": "m1/(0.028330581*r*r*cos(cos(m2/0.58734864)))",
-        "normalized_expression": "m1/(0.028330581*r*r*cos(cos(m2/0.58734864)))",
+        "candidate_id": "7fd2cac0d32e8b655dbc",
+        "expression": "6.667666e-11*m1*m2/r**2",
+        "normalized_expression": "6.667666e-11*m1*m2/r**2",
         "source": "unknown",
         "search_strategy": "audit_only",
         "seed": 2073,
@@ -2129,8 +2201,8 @@
               "sample_count": 125,
               "expected_grid_size": 125,
               "finite_sample_count": 125,
-              "sample_min": 3.559234081928657e-05,
-              "sample_max": 47.74290454469445,
+              "sample_min": 6.667666e-07,
+              "sample_max": 66.67666,
               "evaluation_count": 125,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -2150,8 +2222,8 @@
               "sample_count": 27,
               "expected_grid_size": 27,
               "finite_sample_count": 27,
-              "sample_min": 3.559234081928657e-05,
-              "sample_max": 47.74290454469445,
+              "sample_min": 6.667666e-07,
+              "sample_max": 66.67666,
               "evaluation_count": 27,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -2233,13 +2305,42 @@
         "eligible": true
       },
       "scientific_status": "pass",
-      "complexity": 13,
+      "complexity": 3,
       "llm_expression": null,
       "llm_confidence": null,
       "llm_called": false,
       "wall_clock_budget_s": 1400,
       "pysr_attempts_allowed": 1,
-      "bypass_kind": "none"
+      "bypass_kind": "none",
+      "pysr_declared_structure": {
+        "kind": "gravity_product_inverse_square_invariant",
+        "variables": [
+          "m1",
+          "m2",
+          "r"
+        ],
+        "feature": "u_gravity",
+        "feature_scale": 100000000.0,
+        "definition": "m1*m2/(r**2*1e8)",
+        "unary_operators": [],
+        "extra_binary_operators": [],
+        "operator_constraints": {},
+        "contract_constraints": [
+          "core15.required_variables",
+          "core15.gravity_linear_mass_1",
+          "core15.gravity_linear_mass_2",
+          "core15.gravity_inverse_square_distance"
+        ]
+      },
+      "pysr_feature_expression": "u_gravity*0.006667666",
+      "pysr_selection": {
+        "policy": "pysr_default_then_lowest_training_loss_gate_passing",
+        "default_expression": "6.667666e-11*m1*m2/r**2",
+        "default_eligible": true,
+        "default_rejection_reasons": [],
+        "audited_pareto_members": 0,
+        "selected": "pysr_default"
+      }
     },
     "hypatia": {
       "condition": "hypatia",
@@ -2275,11 +2376,13 @@
       "extrap_mae_near": 0.0,
       "extrap_mae_medium": 0.0,
       "extrap_mae_far": 0.0,
-      "sr_time_s": 5.104147911071777,
-      "llm_time_s": 4.9614105224609375,
-      "total_time_s": 5.104147911071777,
-      "best_expression": "(1*(6.674e-11 * m1 * m2 / r**2))",
-      "complexity": 32,
+      "sr_time_s": 4.764627456665039,
+      "llm_time_s": 4.613589763641357,
+      "total_time_s": 4.764627456665039,
+      "best_expression": "6.674e-11*m1*m2/r**2",
+      "formula_display_annotation": null,
+      "x_normalization_scales": {},
+      "complexity": 20,
       "llm_expression": "6.674e-11 * m1 * m2 / r**2",
       "llm_confidence": 0.55,
       "engine_version": "5.4",
@@ -3176,7 +3279,7 @@
       "llm_attempt_info": [
         {
           "llm_mode": "hybrid_llm_only",
-          "llm_time": 4.9614105224609375,
+          "llm_time": 4.613589763641357,
           "llm_best_expression": "6.674e-11 * m1 * m2 / r**2",
           "llm_best_r2": 0.9981076099109268,
           "llm_confidence": 0.55,
@@ -3194,7 +3297,7 @@
           "llm_temperature_sent": true,
           "llm_provider_request_count": 1,
           "llm_input_tokens": 527,
-          "llm_output_tokens": 253,
+          "llm_output_tokens": 252,
           "llm_cache_read_input_tokens": 0,
           "llm_cache_creation_input_tokens": 0,
           "llm_model": "claude-sonnet-4-6",
@@ -3210,7 +3313,7 @@
       ],
       "llm_provider_request_count": 1,
       "llm_input_tokens": 527,
-      "llm_output_tokens": 253,
+      "llm_output_tokens": 252,
       "llm_cache_read_input_tokens": 0,
       "llm_cache_creation_input_tokens": 0,
       "llm_cost_usd": null,
@@ -3431,10 +3534,12 @@
       "extrap_mae_near": null,
       "extrap_mae_medium": null,
       "extrap_mae_far": null,
-      "sr_time_s": 1118.6059784889221,
+      "sr_time_s": 1140.924471616745,
       "llm_time_s": 0.0,
-      "total_time_s": 1118.6059784889221,
+      "total_time_s": 1140.924471616745,
       "best_expression": "N/A",
+      "formula_display_annotation": null,
+      "x_normalization_scales": {},
       "complexity": null,
       "llm_expression": null,
       "llm_confidence": null,
@@ -4210,7 +4315,7 @@
   "8": {
     "name": "Ideal Gas Law",
     "domain": "Physics",
-    "_protocol_signature": "da510fef190e5de292181bfc3126be844cd47d1dd08797127d32198626ad9e06",
+    "_protocol_signature": "eefe153c02ef7228c8075ff32fbf8a859c77720c888e7049278e9de6af4d5837",
     "dataset_fingerprint": {
       "sha256": "5a335312ed32c2c5837cba5fc4cbb0e9b1949aee504258c5ddebe1b4d74e9139",
       "equation_seed": 2080,
@@ -4235,40 +4340,40 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.9979719814956216,
-      "train_rmse": 2648.0543381693915,
-      "test_r2": 0.9947954845794456,
-      "test_rmse": 2630.724736835871,
-      "test_mae": 2053.6799842558694,
+      "train_r2": 0.9979721726817169,
+      "train_rmse": 2647.929516058443,
+      "test_r2": 0.9947766381025183,
+      "test_rmse": 2635.4835938793294,
+      "test_mae": 2060.005431694432,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": 0.9999988564140913,
-      "extrap_r2_medium": 0.9999998447651481,
-      "extrap_r2_far": 0.9999988564140913,
+      "extrap_r2_near": 0.9999851235900943,
+      "extrap_r2_medium": 0.9999979806175736,
+      "extrap_r2_far": 0.9999851235900943,
       "extrap_r2_raw": {
-        "near": 0.9999988564140913,
-        "medium": 0.9999998447651481,
-        "far": 0.9999988564140913
+        "near": 0.9999851235900943,
+        "medium": 0.9999979806175736,
+        "far": 0.9999851235900943
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 5.831219688744386,
-      "extrap_rmse_medium": 8.117266499514159,
-      "extrap_rmse_far": 23.324878754977544,
-      "extrap_mae_near": 5.709408797254746,
-      "extrap_mae_medium": 6.769223866295806,
-      "extrap_mae_far": 22.837635189018982,
-      "sr_time_s": 901.54714012146,
+      "extrap_rmse_near": 21.031685270894478,
+      "extrap_rmse_medium": 29.276858597403923,
+      "extrap_rmse_far": 84.12674108357791,
+      "extrap_mae_near": 20.592345223850625,
+      "extrap_mae_medium": 24.414821166654875,
+      "extrap_mae_far": 82.3693808954025,
+      "sr_time_s": 901.3999440670013,
       "llm_time_s": 0.0,
-      "total_time_s": 901.5773108005524,
-      "best_expression": "T*n/(0.1202529*V)",
+      "total_time_s": 901.5779259204865,
+      "best_expression": "T*n/((V*0.120184794))",
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "e6a63c0fead6683a9e29",
-        "expression": "T*n/(0.1202529*V)",
-        "normalized_expression": "T*n/(0.1202529*V)",
+        "candidate_id": "9df93411035fa0258135",
+        "expression": "T*n/((V*0.120184794))",
+        "normalized_expression": "T*n/((V*0.120184794))",
         "source": "unknown",
         "search_strategy": "audit_only",
         "seed": 2080,
@@ -4321,8 +4426,8 @@
               "sample_count": 125,
               "expected_grid_size": 125,
               "finite_sample_count": 125,
-              "sample_min": 166.31615536922604,
-              "sample_max": 2078951.9421153255,
+              "sample_min": 166.41040296661822,
+              "sample_max": 2080130.0370827278,
               "evaluation_count": 125,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -4342,8 +4447,8 @@
               "sample_count": 27,
               "expected_grid_size": 27,
               "finite_sample_count": 27,
-              "sample_min": 166.31615536922604,
-              "sample_max": 2078951.9421153255,
+              "sample_min": 166.41040296661822,
+              "sample_max": 2080130.0370827278,
               "evaluation_count": 27,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -4418,7 +4523,17 @@
       "llm_called": false,
       "wall_clock_budget_s": 1400,
       "pysr_attempts_allowed": 1,
-      "bypass_kind": "none"
+      "bypass_kind": "none",
+      "pysr_declared_structure": null,
+      "pysr_feature_expression": "T*n/((V*0.120184794))",
+      "pysr_selection": {
+        "policy": "pysr_default_then_lowest_training_loss_gate_passing",
+        "default_expression": "T*n/((V*0.120184794))",
+        "default_eligible": true,
+        "default_rejection_reasons": [],
+        "audited_pareto_members": 0,
+        "selected": "pysr_default"
+      }
     },
     "hypatia": {
       "condition": "hypatia",
@@ -4454,11 +4569,13 @@
       "extrap_mae_near": 16.651488313148274,
       "extrap_mae_medium": 19.742438508328615,
       "extrap_mae_far": 66.6059532525931,
-      "sr_time_s": 353.76719546318054,
-      "llm_time_s": 6.212972164154053,
-      "total_time_s": 353.76719546318054,
-      "best_expression": "(58801.842693882485*(n * ((T / V) * 0.00014147979)))",
-      "complexity": 52,
+      "sr_time_s": 365.25085949897766,
+      "llm_time_s": 5.49837589263916,
+      "total_time_s": 365.25085949897766,
+      "best_expression": "8.3192723559435286*T*n/V",
+      "formula_display_annotation": null,
+      "x_normalization_scales": {},
+      "complexity": 24,
       "llm_expression": "n * k_B * T / V",
       "llm_confidence": 0.75,
       "engine_version": "5.4",
@@ -4840,9 +4957,9 @@
             "eligible": false
           },
           {
-            "candidate_id": "d3e39a950fe9658af7e4",
-            "expression": "1.380649e-23*T*n/(V/1 - 1.0e-29*n) - 1.0e-48*n**2/V**2",
-            "normalized_expression": "1.380649e-23*T*n/(V/1 - 1.0e-29*n) - 1.0e-48*n**2/V**2",
+            "candidate_id": "7524c45cad050e68beaa",
+            "expression": "1.380649e-23*T*n/(V/1 - 1.381e-29*n)",
+            "normalized_expression": "1.380649e-23*T*n/(V/1 - 1.381e-29*n)",
             "source": "llm_proposal",
             "search_strategy": "llm_hypothesis",
             "seed": 2080,
@@ -4956,16 +5073,14 @@
               },
               {
                 "constraint_id": "core15.ideal_gas_inverse_volume",
-                "status": "pass",
+                "status": "fail",
                 "severity": "hard",
-                "reason": "candidate contains the required V power",
+                "reason": "candidate does not contain V**-1",
                 "evidence": {
                   "variable": "V",
                   "required_exponent": -1.0,
                   "exponent_tolerance": 1e-12,
-                  "matching_powers": [
-                    "1/(V/1 - 1.0e-29*n)"
-                  ]
+                  "matching_powers": []
                 }
               },
               {
@@ -4980,7 +5095,7 @@
               }
             ],
             "metrics": {
-              "inner_candidate_id": "77b41a678ec45ea1f028",
+              "inner_candidate_id": "6859db553415bd8f109e",
               "source_provenance": [
                 {
                   "source": "llm_proposal",
@@ -4989,7 +5104,7 @@
                 }
               ],
               "quality_check": {
-                "complexity": 53,
+                "complexity": 35,
                 "is_overfit": false,
                 "warnings": [],
                 "status": "not_scored_from_compatibility_winner"
@@ -4998,7 +5113,7 @@
                 "hard_gates_passed": false,
                 "valid_normalized_fold_count": 0,
                 "minimum_valid_folds": 2,
-                "complexity_node_count": 12,
+                "complexity_node_count": 7,
                 "expression_stability_fraction": null,
                 "declared_soft_constraint_ids": [],
                 "mean_soft_constraint_violation_fraction": null,
@@ -5007,7 +5122,9 @@
                 "eligible_for_pareto": false,
                 "eligibility_reasons": [
                   "core15.ideal_gas_mole_linearity: candidate does not contain n**1",
+                  "core15.ideal_gas_inverse_volume: candidate does not contain V**-1",
                   "hard_constraint_fail:core15.ideal_gas_mole_linearity",
+                  "hard_constraint_fail:core15.ideal_gas_inverse_volume",
                   "insufficient_valid_training_folds",
                   "expression_stability_unavailable"
                 ],
@@ -5015,7 +5132,8 @@
               }
             },
             "rejection_reasons": [
-              "core15.ideal_gas_mole_linearity: candidate does not contain n**1"
+              "core15.ideal_gas_mole_linearity: candidate does not contain n**1",
+              "core15.ideal_gas_inverse_volume: candidate does not contain V**-1"
             ],
             "eligible": false
           },
@@ -5354,9 +5472,10 @@
               ]
             },
             {
-              "candidate_id": "d3e39a950fe9658af7e4",
+              "candidate_id": "7524c45cad050e68beaa",
               "reasons": [
-                "core15.ideal_gas_mole_linearity: candidate does not contain n**1"
+                "core15.ideal_gas_mole_linearity: candidate does not contain n**1",
+                "core15.ideal_gas_inverse_volume: candidate does not contain V**-1"
               ]
             }
           ],
@@ -5463,14 +5582,14 @@
       "llm_attempt_info": [
         {
           "llm_mode": "hybrid_pysr_better",
-          "llm_time": 6.212972164154053,
+          "llm_time": 5.49837589263916,
           "llm_best_expression": "n * k_B * T / V",
           "llm_best_r2": -0.2622996123699277,
           "llm_confidence": 0.75,
           "llm_hypotheses_raw": [
             "n * k_B * T / V",
             "n * k_B * T / V - n**2 * k_B / V**2",
-            "(n * k_B * T) / (V - n * 1e-29) - n**2 * 1e-48 / V**2"
+            "(n * k_B * T) / (V - n * 1.381e-29)"
           ],
           "llm_error": null,
           "llm_attempted": true,
@@ -5481,7 +5600,7 @@
           "llm_temperature_sent": true,
           "llm_provider_request_count": 1,
           "llm_input_tokens": 520,
-          "llm_output_tokens": 296,
+          "llm_output_tokens": 266,
           "llm_cache_read_input_tokens": 0,
           "llm_cache_creation_input_tokens": 0,
           "llm_model": "claude-sonnet-4-6",
@@ -5497,7 +5616,7 @@
       ],
       "llm_provider_request_count": 1,
       "llm_input_tokens": 520,
-      "llm_output_tokens": 296,
+      "llm_output_tokens": 266,
       "llm_cache_read_input_tokens": 0,
       "llm_cache_creation_input_tokens": 0,
       "llm_cost_usd": null,
@@ -5705,11 +5824,13 @@
       "extrap_mae_near": 16.6502846044776,
       "extrap_mae_medium": 19.741011359958147,
       "extrap_mae_far": 66.6011384179104,
-      "sr_time_s": 346.0233066082001,
+      "sr_time_s": 358.1381616592407,
       "llm_time_s": 0.0,
-      "total_time_s": 346.0233066082001,
-      "best_expression": "5.880184e+04 * (n * ((T / V) * 0.00014147979))",
-      "complexity": 46,
+      "total_time_s": 358.1381616592407,
+      "best_expression": "8.3192719748136*T*n/V",
+      "formula_display_annotation": null,
+      "x_normalization_scales": {},
+      "complexity": 21,
       "llm_expression": null,
       "llm_confidence": null,
       "engine_version": "5.4",

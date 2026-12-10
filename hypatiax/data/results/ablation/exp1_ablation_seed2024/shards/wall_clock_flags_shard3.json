@@ -112,17 +112,17 @@
     "pysr_only": {
       "timed_out": false,
       "excluded_from_timing": false,
-      "wall_secs": 917.8989140987396
+      "wall_secs": 917.0643885135651
     },
     "hypatia": {
       "timed_out": false,
       "excluded_from_timing": false,
-      "wall_secs": 4.888627767562866
+      "wall_secs": 4.683212757110596
     },
     "hypatia_nollm": {
       "timed_out": false,
       "excluded_from_timing": false,
-      "wall_secs": 475.263295173645
+      "wall_secs": 481.67959451675415
     }
   },
   "7": {
@@ -130,17 +130,17 @@
     "pysr_only": {
       "timed_out": false,
       "excluded_from_timing": false,
-      "wall_secs": 901.4750955104828
+      "wall_secs": 904.0880305767059
     },
     "hypatia": {
       "timed_out": false,
       "excluded_from_timing": false,
-      "wall_secs": 5.104147911071777
+      "wall_secs": 4.764627456665039
     },
     "hypatia_nollm": {
       "timed_out": false,
       "excluded_from_timing": false,
-      "wall_secs": 1118.6059784889221
+      "wall_secs": 1140.924471616745
     }
   },
   "8": {
@@ -148,17 +148,17 @@
     "pysr_only": {
       "timed_out": false,
       "excluded_from_timing": false,
-      "wall_secs": 901.5773108005524
+      "wall_secs": 901.5779259204865
     },
     "hypatia": {
       "timed_out": false,
       "excluded_from_timing": false,
-      "wall_secs": 353.76719546318054
+      "wall_secs": 365.25085949897766
     },
     "hypatia_nollm": {
       "timed_out": false,
       "excluded_from_timing": false,
-      "wall_secs": 346.0233066082001
+      "wall_secs": 358.1381616592407
     }
   },
   "9": {
