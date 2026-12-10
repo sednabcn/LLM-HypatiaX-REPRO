@@ -840,6 +840,63 @@ medium (canonical), and far ($5\times$) out-of-distribution ranges.
 \end{tabular}
 \end{table*}
 
+
+\subsubsection{Three-arm Core-15 LLM-contribution ablation (seed 2024)}
+\label{subsubsec:exp1-core15-three-arm}
+
+A separate three-arm ablation compares PySR-only ($P$), the LLM-enabled
+Hypatia pipeline ($H$), and the same Hypatia symbolic-discovery pipeline
+with LLM proposals disabled ($N$; \texttt{hypatia\_nollm}). This is a
+Core-15 experiment and is not the DeFi 74-equation 40/60 experiment or
+the five-system adapter comparison above. For each equation, 200
+training-domain samples were generated with 5\% noise and a seeded
+random 80/20 train/holdout partition. Far-extrapolation scores were
+computed on separately generated OOD samples (100 per regime); the
+random holdout is not the far-OOD evaluation set.
+
+The common complete-case population contains nine equations for which
+all three arms produced a far-$R^2$ value. Arm-specific failures were
+$P=2$, $H=4$, and $N=2$ out of 15; these remain failures and are excluded
+only from the paired tests. The primary paired comparisons use a
+pre-specified $0.01$ tie tolerance and a one-sided Wilcoxon signed-rank
+test, with Holm adjustment across the three pairwise contrasts.
+Mann--Whitney results are sensitivity analyses.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Core-15 three-arm far-extrapolation ablation, seed 2024.
+All comparisons use the same nine complete equations. W/T/L uses the
+declared 0.01 tie tolerance.}
+\label{tab:exp1-core15-three-arm}
+\begin{tabular}{lrrrrrr}
+\toprule
+Contrast & Median $R^2$ (A/B) & W/T/L & MWU $p_{>} $ & MWU $p_{2s}$ &
+Wilcoxon $p_{>}$ & Holm $p$ \\
+\midrule
+$H$ vs.\ $P$ & 0.999984 / 0.999984 & 0/9/0 & 0.5178 & 1.0000 & n.d.$^{a}$ & n.d. \\
+$N$ vs.\ $P$ & 0.999593 / 0.999984 & 0/9/0 & 0.5178 & 1.0000 & n.d.$^{a}$ & n.d. \\
+$H$ vs.\ $N$ & 0.999984 / 0.999593 & 1/8/0 & 0.2527 & 0.5054 & 0.2500 & 0.5000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $H$ versus $N$, the primary LLM-toggle contrast, the paired test
+does not establish a far-extrapolation advantage ($p=0.25$; Holm-adjusted
+$p=0.50$). The two contrasts against PySR-only are dominated by ties:
+all nine paired differences fall within the pre-specified tolerance, so
+the Wilcoxon statistic is undefined rather than significant or equal
+to zero. The Mann--Whitney sensitivity tests are also non-significant.
+These results do not demonstrate a predictive-performance gain from
+LLM proposal generation on this evaluation. They also do not imply that
+all discovered expressions must pass the physical gate: candidate
+rejections and arm failures are reported as outcomes, not silently
+removed from the experiment's completion denominator.
+
+\noindent\footnotesize{$^{a}$Not defined because all nine paired differences
+are within the tie tolerance. The MWU tests are sensitivity analyses;
+the Wilcoxon signed-rank test is primary.}\normalsize
+
 \subsection{Protocol-30 Extrapolation Benchmark ($n=30$)}
 \label{subsec:feynman-extrapolation-benchmark-n30}
 \label{sec:feynman30}
