@@ -81,3 +81,14 @@ def test_reciprocal_source_is_not_signed_log_transformed():
         pipeline.transform(X_validation)[:, 0],
         1.0 / X_validation[:, 0],
     )
+
+
+def test_variable_name_validation_returns_owned_list_for_engine_features():
+    from hypatiax.tools.symbolic.symbolic_engine import SymbolicEngine
+
+    raw_names = ["T"]
+    safe_names, mapping = SymbolicEngine.validate_variable_names(raw_names)
+
+    assert mapping == {}
+    safe_names.append("inv_T")
+    assert raw_names == ["T"]
