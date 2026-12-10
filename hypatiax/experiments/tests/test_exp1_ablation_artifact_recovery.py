@@ -27,6 +27,7 @@ def _record(*, hypatia_llm_called=True, nollm_llm_called=False):
 
 
 def _make_artifacts(root: Path):
+    root.mkdir(parents=True, exist_ok=True)
     assignments = {
         0: (0, 1, 2),
         1: (12, 13, 14),
