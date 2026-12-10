@@ -79,12 +79,14 @@ def test_parser_caret_keeps_power_precedence_and_pow_arity():
         parse_sympy_expression("pow(x, -1001)", ["x"])
 
 
-def test_only_equations_0_and_9_get_declared_structure():
+def test_only_declared_equations_get_structure_search():
     assert m.pysr_only_structure_for("Impermanent Loss")["feature"] == "u_recip_sqrt_r"
     assert m.pysr_only_structure_for("Arrhenius")["feature"] == "inv_T"
+    assert m.pysr_only_structure_for("Gravitational Force")["feature"] == "u_gravity"
     assert all(
         m.pysr_only_structure_for(eq["name"]) is None
-        for eq in m.CORE_15 if eq["name"] not in ("Impermanent Loss", "Arrhenius")
+        for eq in m.CORE_15
+        if eq["name"] not in ("Impermanent Loss", "Arrhenius", "Gravitational Force")
     )
 
 
@@ -259,3 +261,97 @@ def test_run_condition_pysr_only_arrhenius_uses_fallback_and_passes(monkeypatch)
     assert row["pysr_selection"]["selected_index"] == 1
     assert "exp(" in row["best_expression"] and "inv_T" not in row["best_expression"]
     assert row["test_r2"] > 0.99 and row["extrap_r2_far"] > 0.99
+
+
+GRAVITY = next(eq for eq in m.CORE_15 if eq["name"] == "Gravitational Force")
+
+
+def test_engine_normalization_annotation_is_parsed_and_replayed_for_original_space():
+    formula = (
+        "[X-normalised: m1÷5.000e+11, m2÷5.000e+11, r÷5.000e+07] "
+        "0.006674*m1*m2/r**2"
+    )
+    expression, scales, annotation = m._split_engine_formula_annotation(
+        formula, ["m1", "m2", "r"]
+    )
+    assert "÷" not in expression
+    assert scales == {"m1": 5.0e11, "m2": 5.0e11, "r": 5.0e7}
+    assert annotation.startswith("[X-normalised:")
+    expr = sp.sympify(expression)
+    physical_expr = m._apply_x_normalization_scales(expr, scales)
+    predictor = m._hs_mod._make_original_space_predictor(
+        physical_expr, ["m1", "m2", "r"], ["m1", "m2", "r"],
+        [False, False, False], False, ["numpy"]
+    )
+    actual = predictor(np.array([[5.0e11, 5.0e11, 5.0e7]]))
+    expected = np.array([6.674e-11 * 5.0e11 * 5.0e11 / (5.0e7 ** 2)])
+    np.testing.assert_allclose(actual, expected, rtol=1e-12, atol=0.0)
+
+
+def test_engine_normalization_parser_fails_closed_on_bad_metadata():
+    with pytest.raises(ValueError, match="unknown input"):
+        m._split_engine_formula_annotation(
+            "[X-normalised: alien÷2.0] x + 1", ["x"]
+        )
+    with pytest.raises(ValueError, match="finite and positive"):
+        m._split_engine_formula_annotation(
+            "[X-normalised: x÷0] x + 1", ["x"]
+        )
+
+
+def test_gravity_invariant_feature_is_exact_and_positive_domain_only():
+    structure = m.pysr_only_structure_for("Gravitational Force")
+    X = np.array([[2.0, 3.0, 4.0], [5.0, 7.0, 10.0]])
+    transformed = m._pysr_only_structure_inputs(structure, X, ["m1", "m2", "r"])
+    assert transformed.shape == (2, 1)
+    np.testing.assert_allclose(
+        transformed[:, 0], X[:, 0] * X[:, 1] / X[:, 2] ** 2
+    )
+    for bad in (
+        np.array([[0.0, 3.0, 4.0]]),
+        np.array([[2.0, -3.0, 4.0]]),
+        np.array([[2.0, 3.0, 0.0]]),
+        np.array([[2.0, 3.0, np.nan]]),
+    ):
+        with pytest.raises(ValueError, match="strictly positive"):
+            m._pysr_only_structure_inputs(structure, bad, ["m1", "m2", "r"])
+
+
+def test_gravity_feature_back_substitution_passes_unchanged_physical_gate():
+    structure = m.pysr_only_structure_for("Gravitational Force")
+    feature_expr = sp.sympify(
+        "6.674e-11*u_gravity",
+        locals={"u_gravity": sp.Symbol("u_gravity")}
+    )
+    expression = m._pysr_only_expression_in_inputs(
+        structure, feature_expr, ["m1", "m2", "r"], ["m1", "m2", "r"]
+    )
+    audit = audit_core15_expression(GRAVITY, expression, seed=2024)
+    assert audit["eligible"], (expression, audit["rejection_reasons"])
+    assert all(name in expression for name in ("m1", "m2", "r"))
+
+
+def test_run_condition_pysr_only_gravity_selects_a_gate_passing_member(monkeypatch):
+    monkeypatch.setattr(
+        _FakePySR, "FRONT",
+        ("u_gravity", ["F**1.5", "6.674e-11*F"], 0)
+    )
+    monkeypatch.setattr(m, "PYSR_AVAILABLE", True)
+    monkeypatch.setattr(m, "PySRRegressor", _FakePySR, raising=False)
+    monkeypatch.setattr(m, "_PYSR_VALID_PARAMS", None)
+    _FakePySR.instances.clear()
+
+    row = m.run_condition(
+        GRAVITY, "pysr_only", seed=2024, niterations=1, timeout_secs=5, populations=1
+    )
+
+    model = _FakePySR.instances[-1]
+    assert model.variable_names == ["u_gravity"]
+    assert model.fit_X.shape[1] == 1
+    assert model.kwargs["unary_operators"] == []
+    assert row["fit_status"] == "success"
+    assert row["scientific_status"] == "pass", row["scientific_validation"]["rejection_reasons"]
+    assert row["pysr_selection"]["selected"] == "gate_passing_pareto_member"
+    assert row["pysr_selection"]["selected_index"] == 1
+    assert all(name in row["best_expression"] for name in ("m1", "m2", "r"))
+    assert row["test_r2"] is not None and row["test_r2"] > 0.9
