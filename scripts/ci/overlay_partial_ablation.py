@@ -51,7 +51,7 @@ def main() -> int:
     # the checkpoint whose suffix matches its artifact directory.
     new_files = []
     for artifact_dir in sorted(glob.glob(os.path.join(a.artifacts_dir, "results-exp1_ablation-shard*"))):
-        match = re.search(r"results-exp1_ablation-shard(\\d+)$", os.path.basename(artifact_dir))
+        match = re.search(r"results-exp1_ablation-shard(\d+)$", os.path.basename(artifact_dir))
         if not match:
             continue
         shard = int(match.group(1))
