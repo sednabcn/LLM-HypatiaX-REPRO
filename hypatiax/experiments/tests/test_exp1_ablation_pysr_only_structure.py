@@ -1,10 +1,9 @@
-"""FIX-EQ9/EQ0: Core-15 eq 9 (Impermanent Loss) and eq 0 (Arrhenius) pysr_only gate.
+"""Core-15 declared-structure PySR search and original-space predictor contracts.
 
-Shard-4 seed-2024 failure: PySR returned ``c1*r + c2/r + c3`` (train R2 ~ 0.9975),
-which lacks ``r**0.5`` and is only approximately reciprocal-symmetric, so C5
-failed closed. These tests pin (a) spelling-independent recognition of the
-square-root term, (b) the declared-structure search for the pysr_only arm, and
-(c) fail-closed gated Pareto selection.
+Covers the Impermanent Loss and Arrhenius structure-informed searches, the
+Gravitational Force mass-product/inverse-square search, fail-closed scientific
+selection, and replay of the engine's X-normalisation metadata for holdout/OOD
+prediction.
 """
 import numpy as np
 import pandas as pd
