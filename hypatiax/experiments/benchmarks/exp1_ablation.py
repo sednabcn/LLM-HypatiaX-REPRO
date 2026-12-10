@@ -740,6 +740,67 @@ def _safe_mae(y_true, y_pred):
         return None
     return float(np.mean(np.abs(y_true - y_pred)))
 
+
+_X_NORMALIZATION_PREFIX = re.compile(
+    r"^\\s*\\[X-normalis[ez]ed:\\s*(?P<scales>[^\\]]*)\\]\\s*(?P<expression>.+?)\\s*$",
+    flags=re.IGNORECASE | re.DOTALL,
+)
+_X_NORMALIZATION_ENTRY = re.compile(
+    r"^\\s*([A-Za-z_]\\w*)\\s*÷\\s*"
+    r"([+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?)\\s*$"
+)
+
+
+def _split_engine_formula_annotation(formula, variable_names):
+    """Separate the engine's display-only X-normalisation prefix from its formula.
+
+    The prefix is provenance, not SymPy syntax. Its scales describe the exact
+    column normalisation applied during fitting and must be replayed when
+    evaluating the formula on original-space holdout/OOD inputs.
+    """
+    raw = str(formula).strip()
+    match = _X_NORMALIZATION_PREFIX.match(raw)
+    if match is None:
+        if raw.lower().startswith(("[x-normalised:", "[x-normalized:")):
+            raise ValueError("malformed engine X-normalisation annotation")
+        return raw, {}, None
+
+    allowed = set(str(name) for name in variable_names)
+    scales = {}
+    for entry in match.group("scales").split(","):
+        parsed = _X_NORMALIZATION_ENTRY.fullmatch(entry)
+        if parsed is None:
+            raise ValueError(f"malformed X-normalisation scale entry: {entry!r}")
+        name, raw_scale = parsed.groups()
+        if name not in allowed:
+            raise ValueError(f"X-normalisation annotation references unknown input {name!r}")
+        if name in scales:
+            raise ValueError(f"duplicate X-normalisation scale for {name!r}")
+        scale = float(raw_scale)
+        if not np.isfinite(scale) or scale <= 0.0:
+            raise ValueError(f"X-normalisation scale for {name!r} must be finite and positive")
+        scales[name] = scale
+
+    expression = match.group("expression").strip()
+    if not expression:
+        raise ValueError("engine X-normalisation annotation has no expression")
+    annotation = f"[X-normalised: {match.group('scales')}]"
+    return expression, scales, annotation
+
+
+def _apply_x_normalization_scales(expression, scales):
+    """Rewrite a fit-space expression so it accepts original-space inputs."""
+    if not scales:
+        return expression
+    import sympy as _sp
+    substitutions = {
+        _sp.Symbol(name): _sp.Mul(
+            _sp.Symbol(name), _sp.Float(1.0 / float(scale)), evaluate=False
+        )
+        for name, scale in scales.items()
+    }
+    return expression.xreplace(substitutions)
+
 # =============================================================================
 # §12 · PySR builder (pysr_only condition)
 # =============================================================================
@@ -862,6 +923,25 @@ _PYSR_ONLY_DECLARED_STRUCTURE = {
             "core15.impermanent_loss_reciprocal_symmetry",
         ],
     },
+    "Gravitational Force": {
+        # The declared gravity contract requires m1^1 * m2^1 * r^-2.
+        # Searching on this invariant leaves the coefficient and any additive
+        # structure to PySR; the back-substituted candidate is still audited
+        # against the unchanged original-variable scientific gate.
+        "kind": "gravity_product_inverse_square_invariant",
+        "variables": ["m1", "m2", "r"],
+        "feature": "u_gravity",
+        "definition": "m1*m2/r**2",
+        "unary_operators": [],
+        "extra_binary_operators": [],
+        "operator_constraints": {},
+        "contract_constraints": [
+            "core15.required_variables",
+            "core15.gravity_linear_mass_1",
+            "core15.gravity_linear_mass_2",
+            "core15.gravity_inverse_square_distance",
+        ],
+    },
 }
 
 
@@ -879,6 +959,19 @@ def _pysr_only_structure_inputs(structure, X, var_names):
     X = np.asarray(X, dtype=float)
     if structure is None:
         return X
+    if structure["kind"] == "gravity_product_inverse_square_invariant":
+        indices = [list(var_names).index(name) for name in structure["variables"]]
+        values = X[:, indices]
+        if not np.all(np.isfinite(values)) or np.any(values <= 0.0):
+            raise ValueError(
+                "m1, m2, and r must be finite and strictly positive for the "
+                "gravity invariant; refusing declared-structure search"
+            )
+        m1, m2, distance = values.T
+        invariant = m1 * m2 / np.square(distance)
+        if not np.all(np.isfinite(invariant)):
+            raise ValueError("gravity invariant produced non-finite values")
+        return invariant.reshape(-1, 1)
     if structure["kind"] not in ("reciprocal_sqrt_invariant", "reciprocal_feature"):
         raise ValueError(f"unsupported pysr_only structure kind: {structure['kind']}")
     index = list(var_names).index(structure["variable"])
@@ -900,6 +993,8 @@ def _pysr_only_structure_inputs(structure, X, var_names):
 def _pysr_only_structure_names(structure, safe_var_names, original_names):
     if structure is None:
         return list(safe_var_names)
+    if structure["kind"] == "gravity_product_inverse_square_invariant":
+        return [structure["feature"]]
     names = list(safe_var_names)
     names[list(original_names).index(structure["variable"])] = structure["feature"]
     return names
@@ -910,16 +1005,25 @@ def _pysr_only_expression_in_inputs(structure, expression, safe_var_names, origi
     import sympy as _sp
     if structure is None:
         return str(expression)
-    safe_variable = safe_var_names[list(original_names).index(structure["variable"])]
-    variable = _sp.Symbol(safe_variable, real=True)
-    if structure["kind"] == "reciprocal_feature":
-        invariant = _sp.Pow(variable, -1, evaluate=False)
-    else:
-        invariant = _sp.Add(
-            _sp.sqrt(variable),
-            _sp.Pow(_sp.sqrt(variable), -1, evaluate=False),
-            evaluate=False,
+    if structure["kind"] == "gravity_product_inverse_square_invariant":
+        m1, m2, distance = [
+            _sp.Symbol(safe_var_names[list(original_names).index(name)], real=True)
+            for name in structure["variables"]
+        ]
+        invariant = _sp.Mul(
+            m1, m2, _sp.Pow(distance, -2, evaluate=False), evaluate=False
         )
+    else:
+        safe_variable = safe_var_names[list(original_names).index(structure["variable"])]
+        variable = _sp.Symbol(safe_variable, real=True)
+        if structure["kind"] == "reciprocal_feature":
+            invariant = _sp.Pow(variable, -1, evaluate=False)
+        else:
+            invariant = _sp.Add(
+                _sp.sqrt(variable),
+                _sp.Pow(_sp.sqrt(variable), -1, evaluate=False),
+                evaluate=False,
+            )
     replacements = {
         symbol: invariant for symbol in expression.free_symbols
         if symbol.name == structure["feature"]
@@ -1234,8 +1338,14 @@ def run_condition(eq, condition, seed=42, niterations=None,
             else:
                 os.environ["HYPATIAX_ARRHENIUS_RECIPROCAL_FEATURE"] = _prior_arrhenius_reciprocal
 
-        # FIX-B: resolve key aliases from v5.1 discover() result
-        best_expr_raw = sanitizer.restore(res.get("formula", "N/A"))
+        # FIX-B: resolve key aliases from v5.1 discover() result. The engine
+        # may prefix a fit-space formula with display-only X-normalisation
+        # metadata; keep the scales separately and parse only the math body.
+        _formula_safe_raw = res.get("formula", "N/A")
+        _formula_safe, _x_normalization_scales, _formula_display_annotation = (
+            _split_engine_formula_annotation(_formula_safe_raw, safe_var_names)
+        )
+        best_expr_raw = sanitizer.restore(_formula_safe)
         train_r2      = res.get("r2")
         train_rmse    = res.get("rmse")   # FIX-A: original-unit RMSE; AUDIT L38: None (not inf) when absent
         scale_log     = res.get("scale_log", False)     # FIX-D flag
@@ -1261,7 +1371,6 @@ def run_condition(eq, condition, seed=42, niterations=None,
         try:
             import sympy as _sp_ood
             from hypatiax.core.constants import PHYSICAL_CONSTANTS as _PHYS_CONST
-            _formula_safe = res.get("formula", "N/A")
             if str(_formula_safe).strip() in ("", "N/A", "None"):
                 # sympify("N/A") parses as sympy.N / Symbol('A') -> misleading TypeError
                 raise _NoCredibleCandidate(f"engine returned formula {_formula_safe!r}")
@@ -1269,6 +1378,13 @@ def run_condition(eq, condition, seed=42, niterations=None,
                 HybridDiscoverySystem._normalise_expression_numeric(_formula_safe),
                 locals={_n: _sp_ood.Symbol(_n) for _n in safe_var_names},
             )
+            _expr_sym = _apply_x_normalization_scales(
+                _expr_sym, _x_normalization_scales
+            )
+            # Persist a clean, original-input-space expression rather than
+            # leaking the engine's human-readable annotation into result rows.
+            best_expr_raw = sanitizer.restore(str(_expr_sym))
+            complexity = len(best_expr_raw) if best_expr_raw not in ("N/A", "") else None
             _predict = _hs_mod._make_original_space_predictor(
                 _expr_sym, safe_var_names, safe_var_names,
                 _x_log_flags, _y_log,
@@ -1434,6 +1550,8 @@ def run_condition(eq, condition, seed=42, niterations=None,
             "llm_time_s":            _llm_m["llm_time_s"],
             "total_time_s":          sr_time,  # discover() wall time includes LLM; llm_time_s is a subset.
             "best_expression":       best_expr_raw,
+            "formula_display_annotation": _formula_display_annotation,
+            "x_normalization_scales": _x_normalization_scales,
             "complexity":            complexity,
             "llm_expression":        _llm_m["llm_expression"],
             "llm_confidence":        _llm_m["llm_confidence"],
