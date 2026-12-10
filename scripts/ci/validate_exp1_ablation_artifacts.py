@@ -28,6 +28,22 @@ SHARDS = {
 ARMS = ("pysr_only", "hypatia", "hypatia_nollm")
 
 
+def _select_canonical_checkpoint(artifact: Path, expected_name: str) -> tuple[Path | None, list[Path]]:
+    """Prefer the worker's top-level checkpoint; report nested historical copies.
+
+    Worker artifacts may retain nested checkpoint backups or isolated snapshots.
+    Those files are useful provenance, but they must not make the canonical
+    worker output ambiguous. If the top-level worker output is absent, fail
+    closed rather than promoting an arbitrary nested copy.
+    """
+    canonical = artifact / expected_name
+    nested = sorted(
+        path for path in artifact.rglob(expected_name)
+        if path != canonical
+    )
+    return (canonical if canonical.is_file() else None), nested
+
+
 def validate_artifacts(root: Path) -> tuple[list[str], list[str], dict]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -42,14 +58,18 @@ def validate_artifacts(root: Path) -> tuple[list[str], list[str], dict]:
             continue
 
         expected_name = f"exp1_ablation_checkpoint_shard{shard}.json"
-        matches = sorted(artifact.rglob(expected_name))
-        if len(matches) != 1:
+        path, nested_copies = _select_canonical_checkpoint(artifact, expected_name)
+        if path is None:
             errors.append(
-                f"{artifact.name}: expected exactly one {expected_name}, found {len(matches)}"
+                f"{artifact.name}: missing canonical top-level {expected_name}; "
+                f"found {len(nested_copies)} nested copy/copies that cannot substitute for worker output"
             )
             continue
-
-        path = matches[0]
+        if nested_copies:
+            warnings.append(
+                f"{artifact.name}: using canonical top-level {expected_name}; "
+                f"ignoring {len(nested_copies)} nested historical/backup copy/copies"
+            )
         try:
             checkpoint = json.loads(path.read_text(encoding="utf-8"))
         except Exception as exc:

@@ -113,6 +113,48 @@ def test_ci_requires_terminal_records_and_preserves_tables():
     assert "find \"${abl_dir}\" -maxdepth 1 -name '*.tex' -delete" not in runner
 
 
+def test_recovery_validator_prefers_canonical_worker_checkpoint_over_nested_backups(tmp_path):
+    import importlib.util
+
+    validator_path = ROOT / "scripts/ci/validate_exp1_ablation_artifacts.py"
+    spec = importlib.util.spec_from_file_location("exp1_recovery_validator", validator_path)
+    validator = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(validator)
+
+    artifact = tmp_path / "results-exp1_ablation-shard2"
+    artifact.mkdir()
+    name = "exp1_ablation_checkpoint_shard2.json"
+    canonical = artifact / name
+    canonical.write_text("{}", encoding="utf-8")
+    backup = artifact / "checkpoint_backups" / "old" / name
+    backup.parent.mkdir(parents=True)
+    backup.write_text('{"historical": true}', encoding="utf-8")
+
+    selected, nested = validator._select_canonical_checkpoint(artifact, name)
+    assert selected == canonical
+    assert nested == [backup]
+
+
+def test_recovery_validator_fails_closed_without_canonical_worker_checkpoint(tmp_path):
+    import importlib.util
+
+    validator_path = ROOT / "scripts/ci/validate_exp1_ablation_artifacts.py"
+    spec = importlib.util.spec_from_file_location("exp1_recovery_validator_missing", validator_path)
+    validator = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(validator)
+
+    artifact = tmp_path / "results-exp1_ablation-shard2"
+    backup = artifact / "checkpoint_backups" / "old" / "exp1_ablation_checkpoint_shard2.json"
+    backup.parent.mkdir(parents=True)
+    backup.write_text("{}", encoding="utf-8")
+
+    selected, nested = validator._select_canonical_checkpoint(
+        artifact, "exp1_ablation_checkpoint_shard2.json"
+    )
+    assert selected is None
+    assert nested == [backup]
+
+
 def test_exp1_preserve_step_never_copies_master_checkpoint_over_shard_checkpoint():
     runner = RUNNER_PATH.read_text(encoding="utf-8")
     preserve = runner.split("# exp1_ablation: full run", 1)[1].split("# exp1_ablation_aggregate:", 1)[0]
