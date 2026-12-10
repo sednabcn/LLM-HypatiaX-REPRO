@@ -12,7 +12,7 @@
   "engine_version": "5.4",
   "seed": 2024,
   "seed_is_paper_primary": false,
-  "checkpoint_protocol_signature": "04ed1877bd7a1aaffd5cac31549a25cc9d894f9d28167518e8fabae2389c2328",
+  "checkpoint_protocol_signature": "7af4bbc22a6a0d2c755695b8bc2c0419d0e45f7dbc4bb5b764456bf2411c8331",
   "dataset_fingerprint_schema_version": 1,
   "populations": 30,
   "niterations": 1000,
@@ -28,8 +28,8 @@
       "select_search_configuration": true
     }
   },
-  "github_run_id": "48354186704",
-  "timestamp": "2026-12-09T18:17:37.952673",
+  "github_run_id": "48430567685",
+  "timestamp": "2026-12-10T00:41:32.781682",
   "outputs": {
     "results_json": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_results.json",
     "checkpoint_json": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard1.json",
@@ -67,8 +67,8 @@
     "AUDIT: paper comparisons require scientific validation eligibility",
     "AUDIT: metric shape/finite guards and atomic checkpoint writes"
   ],
-  "source_revision": "9e2cd468912f899d90aa7c2df9e667685b28ca2b",
-  "benchmark_script_sha256": "49badb37b17453b9a2c6ad22cf1095afca62c0a1fb637104ff4194dfe64bea8b",
+  "source_revision": "51ee41b82cff3641ca2ec4594503722af8ea2c78",
+  "benchmark_script_sha256": "c3dc94dcb2b3f3157eda76cc5574944e1ae0cbfa22bef710d25db260ed3d4193",
   "benchmark_script_path": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/exp1_ablation.py",
   "benchmark_script_tracked": true,
   "git_dirty": false,
