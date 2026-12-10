@@ -5335,6 +5335,7 @@ jobs:
           SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
         run: |
           set -euo pipefail
+          export PYTHONPATH="${GITHUB_WORKSPACE}${PYTHONPATH:+:${PYTHONPATH}}"
           python3 scripts/ci/validate_exp1_ablation_artifacts.py \
             --artifacts-dir "${{ github.workspace }}/ablation_artifacts" \
             --output-dir "${RUNNER_TEMP}/exp1_ablation_recovery_metadata" \
