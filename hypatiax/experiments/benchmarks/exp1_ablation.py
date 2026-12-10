@@ -1666,10 +1666,15 @@ def run_condition(eq, condition, seed=42, niterations=None,
             "pysr_only", f"model construction failed: {type(_build_exc).__name__}: {_build_exc}", 0.0
         )
     if _structure is not None:
+        _positive_inputs = (
+            ", ".join(_structure["variables"])
+            if _structure["kind"] == "gravity_product_inverse_square_invariant"
+            else _structure["variable"]
+        )
         print(f"  [pysr_only] declared structure: {_structure['feature']} = "
               f"{_structure['definition']}  (+binary {_structure['extra_binary_operators']}; "
               f"unary {_structure.get('unary_operators', 'default')}; "
-              f"{_structure['variable']} > 0 verified on train/test/extrapolation)")
+              f"{_positive_inputs} > 0 verified on train/test/extrapolation)")
     _selected_index = None
 
     def _predict_pysr(X_value):
