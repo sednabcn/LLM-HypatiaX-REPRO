@@ -721,3 +721,47 @@ def test_candidate_selection_engine_telemetry_preserves_timeout_and_exception_wi
             expected_status == "timed_out"
         )
         assert validate_integrated_protocol_events(events) == []
+
+
+
+def test_missing_or_non_finite_discovery_r2_is_recorded_and_fails_acceptance():
+    from hypatiax.tools.symbolic.hybrid_system_v50_2 import DiscoveryMode
+
+    for missing_score in (None, float("nan"), float("inf")):
+        system = HybridDiscoverySystem.__new__(HybridDiscoverySystem)
+        system.use_llm = False
+        system.llm_mode = "none"
+        system.domain = "Chemistry"
+        system.discovery_mode = DiscoveryMode.STRICT
+        system.max_retries = 1
+        system.stats = {"discoveries": 0, "validations": 0}
+        system.results = []
+        system._discover_with_retry = lambda *args, _score=missing_score, **kwargs: {
+            "expression": "2*x",
+            "r2_score": _score,
+            "discovery_engine": "pysr_only",
+        }
+        system._safe_validate = lambda **kwargs: {
+            "valid": True,
+            "total_score": 100.0,
+            "errors": [],
+            "warnings": [],
+        }
+
+        result = system.discover_validate_interpret(
+            X=np.array([[1.0], [2.0], [3.0], [4.0]]),
+            y=np.array([2.0, 4.0, 6.0, 8.0]),
+            variable_names=["x"],
+            variable_descriptions={"x": "input"},
+            variable_units={},
+            description="linear smoke fixture",
+            show_formatted=False,
+        )
+
+        assert result["validation"]["fit_metric_validation"]["status"] == "failed"
+        assert (
+            result["validation"]["fit_metric_validation"]["reason"]
+            == "missing_or_non_finite_r2"
+        )
+        assert result["acceptance"]["accepted"] is False
+        assert result["acceptance"]["reason"] == "missing_or_non_finite_r2"
