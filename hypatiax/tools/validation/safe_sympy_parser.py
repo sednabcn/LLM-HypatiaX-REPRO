@@ -11,6 +11,11 @@ ALLOWED_UNARY_FUNCTIONS = frozenset({
     "acos_of_cos", "atan_of_tan",
 })
 
+# Two-argument power spellings emitted by PySR/Julia exports and LLM prompts.
+# They build the same sympy Pow node as ``a**b`` so structural gates (for
+# example a required ``r**0.5`` term) do not depend on the textual spelling.
+ALLOWED_BINARY_FUNCTIONS = frozenset({"pow", "safe_pow"})
+
 
 def _insert_implicit_multiplication(source):
     """Insert multiplication only between adjacent mathematical operands."""
@@ -49,6 +54,12 @@ def _insert_implicit_multiplication(source):
 
             previous = token
 
+        if token.type == tokenize.OP and token.string == "^":
+            # Mathematical/Julia exponentiation, never bitwise XOR. Rewriting
+            # the token (not the AST) keeps Python's ``**`` precedence, so
+            # ``x ^ 2 + 1`` means ``x**2 + 1`` rather than ``x ^ (2 + 1)``.
+            output.append((tokenize.OP, "**"))
+            continue
         output.append((token.type, token.string))
 
     return tokenize.untokenize(output)
@@ -162,6 +173,23 @@ def parse_sympy_expression(source, variable_names=None, constants=None):
             if not isinstance(node.func, ast.Name):
                 raise ValueError("Only direct calls to approved math functions are allowed")
             name = node.func.id
+            if name in ALLOWED_BINARY_FUNCTIONS:
+                if len(node.args) != 2 or node.keywords:
+                    raise ValueError(f"{name} requires exactly two positional arguments")
+                exponent_node = node.args[1]
+                if (
+                    isinstance(exponent_node, ast.UnaryOp)
+                    and isinstance(exponent_node.op, (ast.UAdd, ast.USub))
+                ):
+                    exponent_node = exponent_node.operand
+                if (
+                    isinstance(exponent_node, ast.Constant)
+                    and isinstance(exponent_node.value, (int, float))
+                    and not isinstance(exponent_node.value, bool)
+                    and abs(float(exponent_node.value)) > 1000
+                ):
+                    raise ValueError("Numeric exponent magnitude exceeds 1000")
+                return sp.Pow(build(node.args[0]), build(node.args[1]), evaluate=False)
             if name not in functions:
                 raise ValueError(f"Function is not allowed: {name}")
             if len(node.args) != 1 or node.keywords:

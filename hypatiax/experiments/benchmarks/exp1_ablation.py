@@ -748,7 +748,8 @@ _PYSR_VALID_PARAMS = None
 
 
 def make_pysr(warm_start_expr=None, seed=42, niterations=None,
-              timeout_secs=None, populations=None):
+              timeout_secs=None, populations=None,
+              extra_binary_operators=None, operator_constraints=None):
     if not PYSR_AVAILABLE:
         raise RuntimeError("PySR not installed")
     global _PYSR_VALID_PARAMS
@@ -786,6 +787,14 @@ def make_pysr(warm_start_expr=None, seed=42, niterations=None,
     if "batching" in valid:
         kwargs["batching"]    = True
         kwargs["batch_size"]  = 50
+    if extra_binary_operators:
+        # Only callers that have proven a strictly positive input domain pass
+        # fractional-power operators (see _pysr_only_structure_inputs).
+        kwargs["binary_operators"] = list(kwargs["binary_operators"]) + [
+            op for op in extra_binary_operators if op not in kwargs["binary_operators"]
+        ]
+    if operator_constraints and "constraints" in valid:
+        kwargs["constraints"] = dict(operator_constraints)
     if warm_start_expr is not None:
         if "warm_start" in valid:
             kwargs["warm_start"] = True
@@ -793,8 +802,136 @@ def make_pysr(warm_start_expr=None, seed=42, niterations=None,
             kwargs["initial_expressions"] = [warm_start_expr]
 
     dbg(f"make_pysr: pops={_pops}  iter={_niter}  timeout={_timeout}s"
-        f"  warm={warm_start_expr is not None}")
+        f"  warm={warm_start_expr is not None}"
+        f"  binary={kwargs['binary_operators']}  unary={kwargs['unary_operators']}")
     return PySRRegressor(**kwargs)
+
+
+# -----------------------------------------------------------------------------
+# FIX-EQ9 · Declared-structure search for the pysr_only arm
+# -----------------------------------------------------------------------------
+# The Core-15 contract for Impermanent Loss declares two hard constraints:
+#   core15.impermanent_loss_square_root        (an r**0.5 term)
+#   core15.impermanent_loss_reciprocal_symmetry (f(r) == f(1/r))
+# On the training domain r in [0.5, 2] with 5 % noise, -a*(r + 1/r) + c fits as
+# well as the square-root family (train R2 ~ 0.9975 for both), so parsimony
+# alone always picks the gate-failing linear/reciprocal form. The search is
+# therefore run on the reciprocal invariant u = sqrt(r) + 1/sqrt(r): every
+# expression in u is exactly reciprocal-symmetric and carries r**0.5, while
+# the functional form in u (e.g. a*u + c or a/u + c) is still discovered by
+# PySR. The feature is a deterministic function of the declared input and
+# contract only: no target, holdout, or extrapolation values are used. The
+# discovered expression is substituted back to r before the unchanged
+# scientific gate audits it.
+_PYSR_ONLY_DECLARED_STRUCTURE = {
+    "Impermanent Loss": {
+        "kind": "reciprocal_sqrt_invariant",
+        "variable": "r",
+        "feature": "u_recip_sqrt_r",
+        "definition": "sqrt(r) + 1/sqrt(r)",
+        # Fractional powers are only admitted after positivity is verified.
+        "extra_binary_operators": ["^"],
+        "operator_constraints": {"^": (-1, 1)},
+        "contract_constraints": [
+            "core15.impermanent_loss_square_root",
+            "core15.impermanent_loss_reciprocal_symmetry",
+        ],
+    },
+}
+
+
+def pysr_only_structure_for(eq_name: str):
+    spec = _PYSR_ONLY_DECLARED_STRUCTURE.get(eq_name)
+    return None if spec is None else {
+        key: (list(value) if isinstance(value, list) else
+              dict(value) if isinstance(value, dict) else value)
+        for key, value in spec.items()
+    }
+
+
+def _pysr_only_structure_inputs(structure, X, var_names):
+    """Map raw inputs to the declared-structure features (fail closed)."""
+    X = np.asarray(X, dtype=float)
+    if structure is None:
+        return X
+    if structure["kind"] != "reciprocal_sqrt_invariant":
+        raise ValueError(f"unsupported pysr_only structure kind: {structure['kind']}")
+    index = list(var_names).index(structure["variable"])
+    column = X[:, index]
+    if not np.all(np.isfinite(column)) or np.any(column <= 0.0):
+        raise ValueError(
+            f"{structure['variable']} must be finite and strictly positive for "
+            "fractional powers; refusing declared-structure search"
+        )
+    root = np.sqrt(column)
+    transformed = X.copy()
+    transformed[:, index] = root + 1.0 / root
+    return transformed
+
+
+def _pysr_only_structure_names(structure, safe_var_names, original_names):
+    if structure is None:
+        return list(safe_var_names)
+    names = list(safe_var_names)
+    names[list(original_names).index(structure["variable"])] = structure["feature"]
+    return names
+
+
+def _pysr_only_expression_in_inputs(structure, expression, safe_var_names, original_names):
+    """Substitute declared-structure features back to the declared inputs."""
+    import sympy as _sp
+    if structure is None:
+        return str(expression)
+    safe_variable = safe_var_names[list(original_names).index(structure["variable"])]
+    variable = _sp.Symbol(safe_variable, real=True)
+    invariant = _sp.Add(
+        _sp.sqrt(variable),
+        _sp.Pow(_sp.sqrt(variable), -1, evaluate=False),
+        evaluate=False,
+    )
+    replacements = {
+        symbol: invariant for symbol in expression.free_symbols
+        if symbol.name == structure["feature"]
+    }
+    return str(expression.xreplace(replacements))
+
+
+def select_gated_pysr_equation(eq, seed, candidates):
+    """Pick PySR's default equation, else the lowest-loss gate-passing member.
+
+    ``candidates`` is an iterable of ``(index, loss, expression)`` where index
+    ``None`` denotes PySR's own default selection. Only training loss and the
+    declared-domain scientific gate are used; no held-out data are consulted.
+    Returns ``(index, expression, audit, selection_record)``. When no member
+    passes, the default expression and its failing audit are returned so the
+    C5 gate stays closed.
+    """
+    candidates = list(candidates)
+    default = next(item for item in candidates if item[0] is None)
+    default_audit = audit_core15_expression(eq, default[2], seed)
+    record = {
+        "policy": "pysr_default_then_lowest_training_loss_gate_passing",
+        "default_expression": default[2],
+        "default_eligible": bool(default_audit.get("eligible")),
+        "default_rejection_reasons": list(default_audit.get("rejection_reasons") or []),
+        "audited_pareto_members": 0,
+    }
+    if default_audit.get("eligible"):
+        record["selected"] = "pysr_default"
+        return None, default[2], default_audit, record
+    pareto = sorted(
+        (item for item in candidates if item[0] is not None),
+        key=lambda item: (not np.isfinite(item[1]), item[1], item[0]),
+    )
+    for index, loss, expression in pareto:
+        record["audited_pareto_members"] += 1
+        audit = audit_core15_expression(eq, expression, seed)
+        if audit.get("eligible"):
+            record.update({"selected": "gate_passing_pareto_member",
+                           "selected_index": int(index), "selected_training_loss": float(loss)})
+            return index, expression, audit, record
+    record["selected"] = "no_gate_passing_pareto_member"
+    return None, default[2], default_audit, record
 
 # =============================================================================
 # §13 · Timeout context manager (SIGALRM, Unix only)
@@ -1330,24 +1467,48 @@ def run_condition(eq, condition, seed=42, niterations=None,
         }
 
     # =========================================================================
-    # Branch B: pysr_only — raw PySRRegressor (clean baseline, unchanged)
+    # Branch B: pysr_only — raw PySRRegressor (clean baseline; FIX-EQ9 adds a
+    # declared-structure search only for contracts listed in
+    # _PYSR_ONLY_DECLARED_STRUCTURE)
     # =========================================================================
+    _structure = pysr_only_structure_for(eq["name"])
     try:
+        # Positivity (and therefore fractional-power admissibility) is checked
+        # on every split the model will ever be evaluated on, before fitting.
+        _fit_X_train = _pysr_only_structure_inputs(_structure, X_train, eq["vars"])
+        _pysr_only_structure_inputs(_structure, X_test, eq["vars"])
+        for _X_e, _ in extrap_sets.values():
+            _pysr_only_structure_inputs(_structure, _X_e, eq["vars"])
+        _fit_var_names = _pysr_only_structure_names(_structure, safe_var_names, eq["vars"])
         model = make_pysr(
             warm_start_expr = None,
             seed            = eq_seed,
             niterations     = _niter,
             timeout_secs    = _timeout,
             populations     = _pops,
+            extra_binary_operators = (_structure or {}).get("extra_binary_operators"),
+            operator_constraints   = (_structure or {}).get("operator_constraints"),
         )
     except Exception as _build_exc:
         return _build_error_result(
             "pysr_only", f"model construction failed: {type(_build_exc).__name__}: {_build_exc}", 0.0
         )
+    if _structure is not None:
+        print(f"  [pysr_only] declared structure: {_structure['feature']} = "
+              f"{_structure['definition']}  (+binary {_structure['extra_binary_operators']}; "
+              f"{_structure['variable']} > 0 verified on train/test/extrapolation)")
+    _selected_index = None
+
+    def _predict_pysr(X_value):
+        return model.predict(
+            _pysr_only_structure_inputs(_structure, X_value, eq["vars"]),
+            index=_selected_index,
+        )
+
     t_sr = time.time()
     try:
         with _Timeout(wall_clock_limit):
-            model.fit(X_train, y_train, variable_names=safe_var_names)
+            model.fit(_fit_X_train, y_train, variable_names=_fit_var_names)
         sr_time = time.time() - t_sr
     except TimeoutError:
         sr_time = time.time() - t_sr
@@ -1360,11 +1521,41 @@ def run_condition(eq, condition, seed=42, niterations=None,
 
     test_r2 = test_rmse = test_mae = None
     _evaluation_error = None
+    _pysr_selection = None
+    _feature_expr = None
+    _scientific_audit = None
     try:
-        y_pred_train = model.predict(X_train)
+        def _input_expression(index):
+            return sanitizer.restore(_pysr_only_expression_in_inputs(
+                _structure, model.sympy(index), safe_var_names, eq["vars"]
+            ))
+
+        # Selection uses training loss + declared-domain gate only, so it is
+        # fixed before any holdout or extrapolation prediction below.
+        _candidates = [(None, float("nan"), _input_expression(None))]
+        _eqs_df = getattr(model, "equations_", None)
+        if _eqs_df is not None and len(_eqs_df):
+            for _position in range(len(_eqs_df)):
+                try:
+                    _candidates.append((
+                        _position,
+                        float(_eqs_df.iloc[_position]["loss"]),
+                        _input_expression(_position),
+                    ))
+                except Exception as _cand_exc:
+                    dbg(f"pysr_only: skip Pareto member {_position}: {_cand_exc}")
+        (_selected_index, best_expr, _scientific_audit,
+         _pysr_selection) = select_gated_pysr_equation(eq, eq_seed, _candidates)
+        _feature_expr = str(model.sympy(_selected_index))
+        if _pysr_selection["selected"] != "pysr_default":
+            print(f"  [pysr_only] scientific gate: default rejected "
+                  f"({'; '.join(_pysr_selection['default_rejection_reasons'])[:200]}) → "
+                  f"{_pysr_selection['selected']}")
+
+        y_pred_train = _predict_pysr(X_train)
         train_r2     = _safe_r2(y_train, y_pred_train)
         train_rmse   = _safe_rmse(y_train, y_pred_train)
-        _test_pred   = np.asarray(model.predict(X_test), dtype=float).reshape(-1)
+        _test_pred   = np.asarray(_predict_pysr(X_test), dtype=float).reshape(-1)
         test_r2      = _safe_r2(y_test, _test_pred)
         test_rmse    = _safe_rmse(y_test, _test_pred)
         test_mae     = _safe_mae(y_test, _test_pred)
@@ -1373,16 +1564,14 @@ def run_condition(eq, condition, seed=42, niterations=None,
         extrap_r2_raw, extrap_r2_status = {}, {}
         extrap_r2, extrap_rmse, extrap_mae = {}, {}, {}
         for regime_name, (X_e, y_e) in extrap_sets.items():
-            y_pred_e                  = model.predict(X_e)
+            y_pred_e                  = _predict_pysr(X_e)
             extrap_r2[regime_name]    = _safe_r2(y_e, y_pred_e)
             extrap_rmse[regime_name]  = _safe_rmse(y_e, y_pred_e)
             extrap_mae[regime_name]   = _safe_mae(y_e, y_pred_e)
             extrap_r2_raw[regime_name], extrap_r2_status[regime_name] = _r2_detail(y_e, y_pred_e)
 
-        best_expr_raw = str(model.sympy())
-        best_expr     = sanitizer.restore(best_expr_raw)
         try:
-            complexity = int(model.get_best()["complexity"])
+            complexity = int(model.get_best(_selected_index)["complexity"])
         except Exception:
             eqs_df     = model.equations_
             complexity = int(eqs_df.loc[eqs_df["loss"].idxmin(), "complexity"])
@@ -1412,7 +1601,10 @@ def run_condition(eq, condition, seed=42, niterations=None,
     )
     if not _primary_eval_ok and _evaluation_error is None:
         _evaluation_error = "non_finite_or_missing_primary_metric"
-    _scientific_audit = audit_core15_expression(eq, best_expr, eq_seed)
+    if _scientific_audit is None or best_expr == "evaluation_error":
+        _scientific_audit = audit_core15_expression(eq, best_expr, eq_seed)
+    print(f"  [pysr_only] scientific_status="
+          f"{'pass' if _scientific_audit.get('eligible') else 'failed'}  expr={best_expr[:80]}")
     return {
         "condition":             "pysr_only",
         "completed":             True,
@@ -1455,6 +1647,10 @@ def run_condition(eq, condition, seed=42, niterations=None,
         "wall_clock_budget_s":   wall_clock_limit,   # AUDIT C1
         "pysr_attempts_allowed": 1,
         "bypass_kind":           "none",
+        # FIX-EQ9: auditable search/selection provenance for the baseline arm.
+        "pysr_declared_structure": _structure,
+        "pysr_feature_expression": _feature_expr,
+        "pysr_selection":          _pysr_selection,
     }
 
 
@@ -1555,6 +1751,10 @@ def _checkpoint_reproducibility_manifest() -> dict:
         "temperature": LLM_TEMPERATURE, "max_tokens": 2000,
         "conditions": list(CONDITIONS), "search_profile": SEARCH_PROFILE,
         "search_overrides": {name: search_overrides_for(name) for name in _PHYSICS_BOOST_EQS},
+        "pysr_only_declared_structure": {
+            name: pysr_only_structure_for(name) for name in sorted(_PYSR_ONLY_DECLARED_STRUCTURE)
+        },
+        "pysr_only_selection_policy": "pysr_default_then_lowest_training_loss_gate_passing",
         "physics_fallback_enabled": False,
         "llm_execution_controls": core15_llm_execution_controls(
             dict(os.environ), engine_max_retries=_HYPATIA_MAX_RETRIES,

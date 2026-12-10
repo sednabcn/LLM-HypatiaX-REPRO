@@ -1,0 +1,200 @@
+"""FIX-EQ9: Core-15 equation 9 (Impermanent Loss) pysr_only scientific gate.
+
+Shard-4 seed-2024 failure: PySR returned ``c1*r + c2/r + c3`` (train R2 ~ 0.9975),
+which lacks ``r**0.5`` and is only approximately reciprocal-symmetric, so C5
+failed closed. These tests pin (a) spelling-independent recognition of the
+square-root term, (b) the declared-structure search for the pysr_only arm, and
+(c) fail-closed gated Pareto selection.
+"""
+import numpy as np
+import pandas as pd
+import pytest
+import sympy as sp
+
+from hypatiax.experiments.benchmarks import exp1_ablation as m
+from hypatiax.experiments.benchmarks.exp1_ablation_contracts import audit_core15_expression
+from hypatiax.tools.validation.safe_sympy_parser import parse_sympy_expression
+
+IL = next(eq for eq in m.CORE_15 if eq["name"] == "Impermanent Loss")
+
+# Verbatim candidates rejected in exp1_ablation_run_shard4.log (seed 2024).
+OBSERVED_REJECTED = [
+    "((-11.590867 / r) + 23.176592) + (r * -11.608029)",
+    "(-11.5911045 / r) - ((1.9966065 - r) * -11.608222)",
+    "(23.177128 - (r * 11.6082535)) - (11.5911455 / r)",
+    "(r * -11.608158) + (-11.591021 / r) + 23.176893",
+]
+
+
+def _audit(expression):
+    return audit_core15_expression(IL, expression, seed=2087)
+
+
+def test_core15_index_9_is_impermanent_loss():
+    assert m.EQ_ID["Impermanent Loss"] == 9
+
+
+@pytest.mark.parametrize("expression", OBSERVED_REJECTED)
+def test_observed_linear_reciprocal_candidates_stay_rejected(expression):
+    audit = _audit(expression)
+    assert not audit["eligible"]
+    reasons = " ".join(audit["rejection_reasons"])
+    assert "impermanent_loss_square_root" in reasons
+    assert "impermanent_loss_reciprocal_symmetry" in reasons
+
+
+@pytest.mark.parametrize("expression", [
+    "200*sqrt(r)/(1 + r) - 100",
+    "200*r**0.5/(1 + r) - 100",
+    "200*r**(1/2)/(1 + r) - 100",
+    "200*r^0.5/(1 + r) - 100",
+    "200*pow(r, 0.5)/(1 + r) - 100",
+    "200*safe_pow(r, 0.5)/(1 + r) - 100",
+    "-11.6*sqrt(r) - 11.6/sqrt(r) + 23.2",
+    "-11.6*(r^0.5 + r^-0.5) + 23.2",
+    "-11.6*(pow(r, 0.5) + pow(r, -0.5)) + 23.2",
+    "200/(sqrt(r) + 1/sqrt(r)) - 100",
+])
+def test_gate_recognises_square_root_independent_of_spelling(expression):
+    audit = _audit(expression)
+    assert audit["eligible"], audit["rejection_reasons"]
+
+
+def test_asymmetric_square_root_family_still_fails_symmetry():
+    audit = _audit("-11.6*sqrt(r) - 11.59/sqrt(r) + 23.2")
+    assert not audit["eligible"]
+    assert any("reciprocal_symmetry" in r for r in audit["rejection_reasons"])
+
+
+def test_parser_caret_keeps_power_precedence_and_pow_arity():
+    x = sp.Symbol("x", real=True)
+    assert parse_sympy_expression("x ^ 2 + 1", ["x"]).subs(x, 3) == 10
+    assert parse_sympy_expression("-x ^ 2", ["x"]).subs(x, 3) == -9
+    assert parse_sympy_expression("pow(x, 2) + 1", ["x"]).subs(x, 3) == 10
+    with pytest.raises(ValueError):
+        parse_sympy_expression("pow(x)", ["x"])
+    with pytest.raises(ValueError, match="exponent"):
+        parse_sympy_expression("pow(x, 1001)", ["x"])
+    with pytest.raises(ValueError, match="exponent"):
+        parse_sympy_expression("pow(x, -1001)", ["x"])
+
+
+def test_only_equation_9_gets_declared_structure():
+    assert m.pysr_only_structure_for("Impermanent Loss")["feature"] == "u_recip_sqrt_r"
+    assert all(
+        m.pysr_only_structure_for(eq["name"]) is None
+        for eq in m.CORE_15 if eq["name"] != "Impermanent Loss"
+    )
+
+
+def test_structure_feature_is_reciprocal_invariant_and_positive_only():
+    structure = m.pysr_only_structure_for("Impermanent Loss")
+    r = np.array([[0.5], [0.8], [1.0], [1.25], [2.0]])
+    u = m._pysr_only_structure_inputs(structure, r, ["r"])
+    u_mirror = m._pysr_only_structure_inputs(structure, 1.0 / r, ["r"])
+    np.testing.assert_allclose(u, u_mirror)
+    np.testing.assert_allclose(u[:, 0], np.sqrt(r[:, 0]) + 1 / np.sqrt(r[:, 0]))
+    for bad in (np.array([[0.0]]), np.array([[-1.0]]), np.array([[np.nan]])):
+        with pytest.raises(ValueError, match="strictly positive"):
+            m._pysr_only_structure_inputs(structure, bad, ["r"])
+
+
+@pytest.mark.parametrize("feature_expression", [
+    "199.7/u_recip_sqrt_r - 99.8",
+    "-11.6*u_recip_sqrt_r + 23.2",
+    "u_recip_sqrt_r**(-1.0)*200.0 - 100.0",
+])
+def test_feature_expressions_back_substitute_to_gate_passing_r_expressions(feature_expression):
+    structure = m.pysr_only_structure_for("Impermanent Loss")
+    expr = sp.sympify(feature_expression, locals={"u_recip_sqrt_r": sp.Symbol("u_recip_sqrt_r")})
+    in_r = m._pysr_only_expression_in_inputs(structure, expr, ["r"], ["r"])
+    assert "u_recip_sqrt_r" not in in_r
+    audit = _audit(in_r)
+    assert audit["eligible"], (in_r, audit["rejection_reasons"])
+
+
+def test_gated_selection_prefers_default_then_falls_back_then_fails_closed():
+    good, bad = "200*sqrt(r)/(1 + r) - 100", OBSERVED_REJECTED[0]
+    idx, expr, audit, rec = m.select_gated_pysr_equation(
+        IL, 1, [(None, np.nan, good), (0, 1.0, bad)])
+    assert (idx, expr, rec["selected"]) == (None, good, "pysr_default") and audit["eligible"]
+
+    idx, expr, audit, rec = m.select_gated_pysr_equation(
+        IL, 1, [(None, np.nan, bad), (0, 0.5, bad), (1, 2.0, good), (2, 3.0, good)])
+    assert (idx, expr, rec["selected"]) == (1, good, "gate_passing_pareto_member")
+    assert audit["eligible"] and not rec["default_eligible"]
+
+    idx, expr, audit, rec = m.select_gated_pysr_equation(
+        IL, 1, [(None, np.nan, bad), (0, 0.5, bad)])
+    assert (idx, expr, rec["selected"]) == (None, bad, "no_gate_passing_pareto_member")
+    assert not audit["eligible"]
+
+
+class _FakePySR:
+    """Deterministic stand-in for PySRRegressor fitted in feature space."""
+
+    instances = []
+
+    def __init__(self, **kwargs):
+        self.kwargs = kwargs
+        self.feature = sp.Symbol("u_recip_sqrt_r")
+        # Pareto front: gate-failing linear default (in u that is still symmetric
+        # and contains sqrt, so it passes) plus the true family.
+        self.front = [
+            sp.Float(-11.6) * self.feature + sp.Float(23.2),
+            sp.Float(200.0) / self.feature - sp.Float(100.0),
+        ]
+        _FakePySR.instances.append(self)
+
+    def fit(self, X, y, variable_names=None):
+        self.fit_X, self.variable_names = np.asarray(X), list(variable_names)
+        self.equations_ = pd.DataFrame({"loss": [0.3, 0.1], "complexity": [5, 5]})
+        return self
+
+    def _best(self, index):
+        return 1 if index is None else index
+
+    def sympy(self, index=None):
+        return self.front[self._best(index)]
+
+    def get_best(self, index=None):
+        return self.equations_.iloc[self._best(index)]
+
+    def predict(self, X, index=None):
+        fn = sp.lambdify(self.feature, self.sympy(index), "numpy")
+        return np.asarray(fn(np.asarray(X)[:, 0]), dtype=float)
+
+
+def test_run_condition_pysr_only_eq9_passes_scientific_validation(monkeypatch):
+    monkeypatch.setattr(m, "PYSR_AVAILABLE", True)
+    monkeypatch.setattr(m, "PySRRegressor", _FakePySR, raising=False)
+    monkeypatch.setattr(m, "_PYSR_VALID_PARAMS", None)
+    _FakePySR.instances.clear()
+
+    row = m.run_condition(IL, "pysr_only", seed=2024, niterations=1, timeout_secs=5, populations=1)
+
+    model = _FakePySR.instances[-1]
+    assert "^" in model.kwargs["binary_operators"]
+    assert "sqrt" in model.kwargs["unary_operators"]
+    assert model.variable_names == ["u_recip_sqrt_r"]
+    assert np.all(model.fit_X >= 2.0 - 1e-12)  # u = sqrt(r) + 1/sqrt(r) >= 2
+
+    assert row["fit_status"] == "success"
+    assert row["scientific_status"] == "pass", row["scientific_validation"]["rejection_reasons"]
+    assert row["scientific_validation"]["eligible"] is True
+    assert "u_recip_sqrt_r" not in row["best_expression"]
+    assert "sqrt(r)" in row["best_expression"]
+    assert row["pysr_selection"]["selected"] == "pysr_default"
+    assert row["train_r2"] > 0.99 and row["test_r2"] > 0.99
+    # The true family extrapolates; the old r + 1/r form gave far R2 ~ -67.
+    assert row["extrap_r2_far"] > 0.99
+
+
+def test_other_equations_keep_historical_pysr_only_operator_set(monkeypatch):
+    monkeypatch.setattr(m, "PYSR_AVAILABLE", True)
+    monkeypatch.setattr(m, "PySRRegressor", _FakePySR, raising=False)
+    monkeypatch.setattr(m, "_PYSR_VALID_PARAMS", None)
+    model = m.make_pysr(seed=1, niterations=1, timeout_secs=1, populations=1)
+    assert model.kwargs["binary_operators"] == ["+", "-", "*", "/"]
+    assert model.kwargs["unary_operators"] == ["exp", "log", "sin", "cos", "sqrt"]
+    assert "constraints" not in model.kwargs
