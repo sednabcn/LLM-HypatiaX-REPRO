@@ -742,7 +742,7 @@ def _safe_mae(y_true, y_pred):
 
 
 _X_NORMALIZATION_PREFIX = re.compile(
-    r"^\s*\[X-normalis[ez]ed:\s*(?P<scales>[^\]]*)\]\s*(?P<expression>.+?)\s*$",
+    r"^\s*\[X-normali[sz]ed:\s*(?P<scales>[^\]]*)\]\s*(?P<expression>.+?)\s*$",
     flags=re.IGNORECASE | re.DOTALL,
 )
 _X_NORMALIZATION_ENTRY = re.compile(
