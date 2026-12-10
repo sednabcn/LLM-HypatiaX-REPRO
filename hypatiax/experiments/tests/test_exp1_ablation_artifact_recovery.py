@@ -37,7 +37,17 @@ def _make_artifacts(root: Path):
     for shard, task in SHARDS.items():
         folder = root / f"results-exp1_ablation-shard{shard}"
         folder.mkdir(parents=True)
-        payload = {str(eq_id): _record() for eq_id in assignments[shard]}
+        reproducibility_manifest = {
+            "fingerprint_sha256": "a" * 64,
+            "experiment_config": {
+                "seed": 2024,
+                "search_profile": "arrhenius_fold_search_v1",
+            },
+        }
+        payload = {
+            "__reproducibility_manifest__": reproducibility_manifest,
+            **{str(eq_id): _record() for eq_id in assignments[shard]},
+        }
         (folder / f"exp1_ablation_checkpoint_shard{shard}.json").write_text(
             json.dumps(payload), encoding="utf-8"
         )
@@ -88,7 +98,47 @@ def test_recovery_dispatch_is_aggregate_only_and_downloads_source_run_artifacts(
     assert "validate_exp1_ablation_artifacts.py" in job
     assert "bash run_all.sh --step exp1_ablation_aggregate" in job
     assert "needs.worker.result" not in job
-    assert "PYSR_SEED: \"42\"" in job
+    assert "PYSR_SEED:              ${{ steps.validate.outputs.seed }}" in job
+    assert "HYPATIAX_SEARCH_PROFILE: ${{ steps.validate.outputs.search_profile }}" in job
+    assert "steps.validate.outputs.result_subdir" in job
+    assert 'PYSR_SEED: "42"' not in job
+
+
+def test_recovery_validator_exports_source_seed_and_profile(tmp_path):
+    import os
+    import subprocess
+    import sys
+
+    _make_artifacts(tmp_path / "artifacts")
+    output = tmp_path / "github_output"
+    env_file = tmp_path / "github_env"
+    env = os.environ.copy()
+    env["GITHUB_OUTPUT"] = str(output)
+    env["GITHUB_ENV"] = str(env_file)
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/ci/validate_exp1_ablation_artifacts.py"),
+            "--artifacts-dir", str(tmp_path / "artifacts"),
+            "--output-dir", str(tmp_path / "metadata"),
+            "--source-run-id", "48621259822",
+            "--source-commit", "a" * 40,
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    outputs = output.read_text(encoding="utf-8")
+    environment = env_file.read_text(encoding="utf-8")
+    assert "seed=2024" in outputs
+    assert "search_profile=arrhenius_fold_search_v1" in outputs
+    assert "result_subdir=ablation/exp1_ablation_seed2024" in outputs
+    assert "PYSR_SEED=2024" in environment
+    assert "HYPATIAX_SEARCH_PROFILE=arrhenius_fold_search_v1" in environment
+    assert "RESULT_SUBDIR=ablation/exp1_ablation_seed2024" in environment
+
 
 def test_core15_aggregate_job_is_not_selected_for_ablation_recovery():
     workflow = WORKFLOW.read_text(encoding="utf-8")
