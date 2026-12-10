@@ -423,13 +423,15 @@ class CandidateValidator:
                     matches.append(sp.sstr(node))
                 else:
                     invalid_powers.append(sp.sstr(node))
-            # A direct occurrence is the required power only when it is not
-            # captured by a powered composite.  Any nonlinear/ambiguous powered
-            # occurrence makes this requirement fail closed.
-            if variable_symbol in expression.free_symbols and not outermost_powers:
+            # A bare linear occurrence satisfies only a first-power
+            # requirement.  It must never make a quadratic (or inverse-power)
+            # requirement pass merely because the variable is present.
+            if (
+                variable_symbol in expression.free_symbols
+                and not outermost_powers
+                and math.isclose(expected, 1.0, rel_tol=0.0, abs_tol=exponent_tolerance)
+            ):
                 matches.append(str(variable))
-            if invalid_powers:
-                matches = []
             evidence = {
                 "variable": variable, "required_exponent": expected,
                 "exponent_tolerance": exponent_tolerance,
