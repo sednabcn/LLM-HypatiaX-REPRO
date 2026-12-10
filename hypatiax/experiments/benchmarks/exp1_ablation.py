@@ -931,7 +931,11 @@ _PYSR_ONLY_DECLARED_STRUCTURE = {
         "kind": "gravity_product_inverse_square_invariant",
         "variables": ["m1", "m2", "r"],
         "feature": "u_gravity",
-        "definition": "m1*m2/r**2",
+        # Geometric midpoint of the declared training ranges:
+        # (sqrt(1e10*1e12))**2 / (sqrt(1e6*1e8))**2 = 1e8.
+        # This deterministic unit scale keeps the PySR feature O(1).
+        "feature_scale": 1.0e8,
+        "definition": "m1*m2/(r**2*1e8)",
         "unary_operators": [],
         "extra_binary_operators": [],
         "operator_constraints": {},
@@ -968,7 +972,10 @@ def _pysr_only_structure_inputs(structure, X, var_names):
                 "gravity invariant; refusing declared-structure search"
             )
         m1, m2, distance = values.T
-        invariant = m1 * m2 / np.square(distance)
+        feature_scale = float(structure["feature_scale"])
+        if not np.isfinite(feature_scale) or feature_scale <= 0.0:
+            raise ValueError("gravity feature scale must be finite and positive")
+        invariant = m1 * m2 / (np.square(distance) * feature_scale)
         if not np.all(np.isfinite(invariant)):
             raise ValueError("gravity invariant produced non-finite values")
         return invariant.reshape(-1, 1)
@@ -1010,8 +1017,10 @@ def _pysr_only_expression_in_inputs(structure, expression, safe_var_names, origi
             _sp.Symbol(safe_var_names[list(original_names).index(name)], real=True)
             for name in structure["variables"]
         ]
+        feature_scale = float(structure["feature_scale"])
         invariant = _sp.Mul(
-            m1, m2, _sp.Pow(distance, -2, evaluate=False), evaluate=False
+            m1, m2, _sp.Pow(distance, -2, evaluate=False),
+            _sp.Float(1.0 / feature_scale), evaluate=False
         )
     else:
         safe_variable = safe_var_names[list(original_names).index(structure["variable"])]
