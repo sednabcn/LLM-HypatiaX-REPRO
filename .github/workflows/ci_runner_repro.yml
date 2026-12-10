@@ -4348,7 +4348,7 @@ jobs:
           set -euo pipefail
           python3 scripts/ci/aggregate_exp1_pca_seeds_five.py \
             --artifacts-dir "${{ github.workspace }}/pca_seed_artifacts" \
-            --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \
+            --output-dir "${RUNNER_TEMP}/exp1_ablation_recovery_metadata" \
             --run-id "${{ github.run_id }}" \
             --commit "${{ github.sha }}"
 
@@ -5257,9 +5257,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      RESULT_SUBDIR: ablation/exp1_ablation
-      ABLATION_SUBDIR: ablation/exp1_ablation
-      PYSR_SEED: "42"
       EXP1_ABLATION_SEED_IN_DIR: "1"
       N_SHARDS: "1"
 
@@ -5332,6 +5329,7 @@ jobs:
           merge-multiple: false
 
       - name: Validate exact five-shard coverage and arm completion
+        id: validate
         env:
           SOURCE_RUN_ID: ${{ github.event.inputs.aggregate_run_id }}
           SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
@@ -5347,6 +5345,8 @@ jobs:
         env:
           ANTHROPIC_API_KEY:      ${{ secrets.ANTHROPIC_API_KEY }}
           RESULTS_DIR:            ${{ env.OUT_BASE }}
+          PYSR_SEED:              ${{ steps.validate.outputs.seed }}
+          HYPATIAX_SEARCH_PROFILE: ${{ steps.validate.outputs.search_profile }}
           ABLATION_ARTIFACTS_DIR: ${{ github.workspace }}/ablation_artifacts
         run: |
           set -euo pipefail
@@ -5358,7 +5358,7 @@ jobs:
         uses: actions/upload-artifact@v4.3.6
         with:
           name: results-exp1_ablation-recovered-from-${{ github.event.inputs.aggregate_run_id }}
-          path: ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/
+          path: ${{ env.OUT_BASE }}/${{ steps.validate.outputs.result_subdir }}/
           if-no-files-found: warn
           retention-days: 30
 
