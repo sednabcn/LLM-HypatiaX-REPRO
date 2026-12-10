@@ -304,7 +304,7 @@ def test_gravity_invariant_feature_is_exact_and_positive_domain_only():
     transformed = m._pysr_only_structure_inputs(structure, X, ["m1", "m2", "r"])
     assert transformed.shape == (2, 1)
     np.testing.assert_allclose(
-        transformed[:, 0], X[:, 0] * X[:, 1] / X[:, 2] ** 2
+        transformed[:, 0], X[:, 0] * X[:, 1] / (X[:, 2] ** 2 * 1.0e8)
     )
     for bad in (
         np.array([[0.0, 3.0, 4.0]]),
@@ -319,7 +319,7 @@ def test_gravity_invariant_feature_is_exact_and_positive_domain_only():
 def test_gravity_feature_back_substitution_passes_unchanged_physical_gate():
     structure = m.pysr_only_structure_for("Gravitational Force")
     feature_expr = sp.sympify(
-        "6.674e-11*u_gravity",
+        "6.674e-3*u_gravity",
         locals={"u_gravity": sp.Symbol("u_gravity")}
     )
     expression = m._pysr_only_expression_in_inputs(
@@ -333,7 +333,7 @@ def test_gravity_feature_back_substitution_passes_unchanged_physical_gate():
 def test_run_condition_pysr_only_gravity_selects_a_gate_passing_member(monkeypatch):
     monkeypatch.setattr(
         _FakePySR, "FRONT",
-        ("u_gravity", ["F**1.5", "6.674e-11*F"], 0)
+        ("u_gravity", ["F**1.5", "6.674e-3*F"], 0)
     )
     monkeypatch.setattr(m, "PYSR_AVAILABLE", True)
     monkeypatch.setattr(m, "PySRRegressor", _FakePySR, raising=False)
