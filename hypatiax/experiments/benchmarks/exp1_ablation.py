@@ -3094,7 +3094,7 @@ def check_readiness() -> bool:
         f"missing/unknown={len(_audit_summary['missing'])}; "
         f"physical-validity rate={_rate_text}"
     )
-    checks.append(("C5 scientific audit completeness", c5_ok, c5_detail))
+    checks.append(("C5 scientific validation coverage", c5_ok, c5_detail))
 
     pv_path = OUTPUT_DIR / f"portfolio_variance_seed_sweep{_seed_suffix}.json"
     c6_ok = pv_path.exists()
