@@ -4348,7 +4348,7 @@ jobs:
           set -euo pipefail
           python3 scripts/ci/aggregate_exp1_pca_seeds_five.py \
             --artifacts-dir "${{ github.workspace }}/pca_seed_artifacts" \
-            --output-dir "${RUNNER_TEMP}/exp1_ablation_recovery_metadata" \
+            --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \
             --run-id "${{ github.run_id }}" \
             --commit "${{ github.sha }}"
 
@@ -4467,7 +4467,7 @@ jobs:
           set -euo pipefail
           python3 scripts/ci/aggregate_exp1_pca_seeds_five.py \
             --artifacts-dir "${PCA_ARTIFACTS_DIR}" \
-            --output-dir "${RUNNER_TEMP}/exp1_ablation_recovery_metadata" \
+            --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \
             --run-id "${{ github.event.inputs.aggregate_run_id }}" \
             --commit "${{ steps.source.outputs.commit }}"
 
@@ -5337,7 +5337,7 @@ jobs:
           set -euo pipefail
           python3 scripts/ci/validate_exp1_ablation_artifacts.py \
             --artifacts-dir "${{ github.workspace }}/ablation_artifacts" \
-            --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \
+            --output-dir "${RUNNER_TEMP}/exp1_ablation_recovery_metadata" \
             --source-run-id "${SOURCE_RUN_ID}" \
             --source-commit "${SOURCE_COMMIT}"
 
