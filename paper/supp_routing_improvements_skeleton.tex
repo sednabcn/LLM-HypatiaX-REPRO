@@ -272,6 +272,19 @@ are archived under workflow run
 the reconstruction script is
 \path{scripts/analysis/reconstruct_exp1_4060_components.py}.
 
+
+\paragraph{Separation from the Core-15 symbolic-discovery ablation.}
+The route decomposition above concerns the DeFi predictor-routing
+pipeline and reconstructed saved predictions. It is not the three-arm
+Core-15 symbolic-discovery experiment that toggles LLM proposal
+generation between \texttt{hypatia} and \texttt{hypatia\_nollm}, with
+\texttt{pysr\_only} as an external reference. The Core-15 ablation uses
+a different task population, split protocol, and estimand; its
+nine-case far-OOD paired analysis and failure denominators are reported
+in Supplementary Material~B, Appendix~\ref{app:core15-llm-ablation}.
+The two analyses must not be pooled or interpreted as replications of
+one another.
+
 \section{Interaction Between Fixes}
 \label{sec:interactions}
 
