@@ -979,7 +979,10 @@ class SymbolicEngine:
         ]
 
         if not conflicts:
-            return variable_names, {}
+            # Callers may append engine-local derived features (for example inv_T).
+            # Return an owned list so those additions cannot mutate the caller's raw
+            # feature schema across retries or typed DiscoveryProblem validation.
+            return list(variable_names), {}
 
         if not auto_fix:
             raise ValueError(
