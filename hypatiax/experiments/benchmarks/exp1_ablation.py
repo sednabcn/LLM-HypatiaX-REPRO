@@ -749,7 +749,8 @@ _PYSR_VALID_PARAMS = None
 
 def make_pysr(warm_start_expr=None, seed=42, niterations=None,
               timeout_secs=None, populations=None,
-              extra_binary_operators=None, operator_constraints=None):
+              extra_binary_operators=None, operator_constraints=None,
+              unary_operators_override=None):
     if not PYSR_AVAILABLE:
         raise RuntimeError("PySR not installed")
     global _PYSR_VALID_PARAMS
@@ -793,6 +794,8 @@ def make_pysr(warm_start_expr=None, seed=42, niterations=None,
         kwargs["binary_operators"] = list(kwargs["binary_operators"]) + [
             op for op in extra_binary_operators if op not in kwargs["binary_operators"]
         ]
+    if unary_operators_override is not None:
+        kwargs["unary_operators"] = list(unary_operators_override)
     if operator_constraints and "constraints" in valid:
         kwargs["constraints"] = dict(operator_constraints)
     if warm_start_expr is not None:
@@ -808,7 +811,8 @@ def make_pysr(warm_start_expr=None, seed=42, niterations=None,
 
 
 # -----------------------------------------------------------------------------
-# FIX-EQ9 · Declared-structure search for the pysr_only arm
+# FIX-EQ9/EQ0 · Declared-structure search for the pysr_only arm
+# (Arrhenius rationale is in its registry entry below.)
 # -----------------------------------------------------------------------------
 # The Core-15 contract for Impermanent Loss declares two hard constraints:
 #   core15.impermanent_loss_square_root        (an r**0.5 term)
@@ -824,6 +828,27 @@ def make_pysr(warm_start_expr=None, seed=42, niterations=None,
 # discovered expression is substituted back to r before the unchanged
 # scientific gate audits it.
 _PYSR_ONLY_DECLARED_STRUCTURE = {
+    "Arrhenius": {
+        # Contract: exp required, exp argument must depend on reciprocal T,
+        # no nested exp. On T in [300, 500] PySR otherwise prefers power laws
+        # ((c*T)**12.8, exp(c*log(T))) that fit train R2 ~ 0.996 but fail the
+        # gate and extrapolate badly. Searching on inv_T = 1/T with exp as the
+        # only unary operator makes A*exp(k*inv_T) the cheapest accurate form
+        # and removes the log/pow routes to a power law. log(y) fitting is not
+        # used: low-T targets are below the noise floor and can be negative.
+        "kind": "reciprocal_feature",
+        "variable": "T",
+        "feature": "inv_T",
+        "definition": "1/T",
+        "unary_operators": ["exp"],
+        "extra_binary_operators": [],
+        "operator_constraints": {},
+        "contract_constraints": [
+            "core15.arrhenius_exponential",
+            "core15.arrhenius_reciprocal_temperature",
+            "core15.arrhenius_no_nested_exponential",
+        ],
+    },
     "Impermanent Loss": {
         "kind": "reciprocal_sqrt_invariant",
         "variable": "r",
@@ -854,18 +879,21 @@ def _pysr_only_structure_inputs(structure, X, var_names):
     X = np.asarray(X, dtype=float)
     if structure is None:
         return X
-    if structure["kind"] != "reciprocal_sqrt_invariant":
+    if structure["kind"] not in ("reciprocal_sqrt_invariant", "reciprocal_feature"):
         raise ValueError(f"unsupported pysr_only structure kind: {structure['kind']}")
     index = list(var_names).index(structure["variable"])
     column = X[:, index]
     if not np.all(np.isfinite(column)) or np.any(column <= 0.0):
         raise ValueError(
             f"{structure['variable']} must be finite and strictly positive for "
-            "fractional powers; refusing declared-structure search"
+            "reciprocal/fractional-power features; refusing declared-structure search"
         )
-    root = np.sqrt(column)
     transformed = X.copy()
-    transformed[:, index] = root + 1.0 / root
+    if structure["kind"] == "reciprocal_feature":
+        transformed[:, index] = 1.0 / column
+    else:
+        root = np.sqrt(column)
+        transformed[:, index] = root + 1.0 / root
     return transformed
 
 
@@ -884,11 +912,14 @@ def _pysr_only_expression_in_inputs(structure, expression, safe_var_names, origi
         return str(expression)
     safe_variable = safe_var_names[list(original_names).index(structure["variable"])]
     variable = _sp.Symbol(safe_variable, real=True)
-    invariant = _sp.Add(
-        _sp.sqrt(variable),
-        _sp.Pow(_sp.sqrt(variable), -1, evaluate=False),
-        evaluate=False,
-    )
+    if structure["kind"] == "reciprocal_feature":
+        invariant = _sp.Pow(variable, -1, evaluate=False)
+    else:
+        invariant = _sp.Add(
+            _sp.sqrt(variable),
+            _sp.Pow(_sp.sqrt(variable), -1, evaluate=False),
+            evaluate=False,
+        )
     replacements = {
         symbol: invariant for symbol in expression.free_symbols
         if symbol.name == structure["feature"]
@@ -1488,6 +1519,7 @@ def run_condition(eq, condition, seed=42, niterations=None,
             populations     = _pops,
             extra_binary_operators = (_structure or {}).get("extra_binary_operators"),
             operator_constraints   = (_structure or {}).get("operator_constraints"),
+            unary_operators_override = (_structure or {}).get("unary_operators"),
         )
     except Exception as _build_exc:
         return _build_error_result(
@@ -1496,6 +1528,7 @@ def run_condition(eq, condition, seed=42, niterations=None,
     if _structure is not None:
         print(f"  [pysr_only] declared structure: {_structure['feature']} = "
               f"{_structure['definition']}  (+binary {_structure['extra_binary_operators']}; "
+              f"unary {_structure.get('unary_operators', 'default')}; "
               f"{_structure['variable']} > 0 verified on train/test/extrapolation)")
     _selected_index = None
 

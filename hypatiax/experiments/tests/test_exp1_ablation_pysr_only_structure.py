@@ -1,4 +1,4 @@
-"""FIX-EQ9: Core-15 equation 9 (Impermanent Loss) pysr_only scientific gate.
+"""FIX-EQ9/EQ0: Core-15 eq 9 (Impermanent Loss) and eq 0 (Arrhenius) pysr_only gate.
 
 Shard-4 seed-2024 failure: PySR returned ``c1*r + c2/r + c3`` (train R2 ~ 0.9975),
 which lacks ``r**0.5`` and is only approximately reciprocal-symmetric, so C5
@@ -79,11 +79,12 @@ def test_parser_caret_keeps_power_precedence_and_pow_arity():
         parse_sympy_expression("pow(x, -1001)", ["x"])
 
 
-def test_only_equation_9_gets_declared_structure():
+def test_only_equations_0_and_9_get_declared_structure():
     assert m.pysr_only_structure_for("Impermanent Loss")["feature"] == "u_recip_sqrt_r"
+    assert m.pysr_only_structure_for("Arrhenius")["feature"] == "inv_T"
     assert all(
         m.pysr_only_structure_for(eq["name"]) is None
-        for eq in m.CORE_15 if eq["name"] != "Impermanent Loss"
+        for eq in m.CORE_15 if eq["name"] not in ("Impermanent Loss", "Arrhenius")
     )
 
 
@@ -131,28 +132,31 @@ def test_gated_selection_prefers_default_then_falls_back_then_fails_closed():
 
 
 class _FakePySR:
-    """Deterministic stand-in for PySRRegressor fitted in feature space."""
+    """Deterministic stand-in for PySRRegressor fitted in feature space.
+
+    ``FRONT`` is (feature name, [expression strings], default position).
+    """
 
     instances = []
+    FRONT = ("u_recip_sqrt_r", ["-11.6*F + 23.2", "200.0/F - 100.0"], 1)
 
     def __init__(self, **kwargs):
         self.kwargs = kwargs
-        self.feature = sp.Symbol("u_recip_sqrt_r")
-        # Pareto front: gate-failing linear default (in u that is still symmetric
-        # and contains sqrt, so it passes) plus the true family.
-        self.front = [
-            sp.Float(-11.6) * self.feature + sp.Float(23.2),
-            sp.Float(200.0) / self.feature - sp.Float(100.0),
-        ]
+        name, exprs, self.default = _FakePySR.FRONT
+        self.feature = sp.Symbol(name)
+        self.front = [sp.sympify(e, locals={"F": self.feature}) for e in exprs]
         _FakePySR.instances.append(self)
 
     def fit(self, X, y, variable_names=None):
         self.fit_X, self.variable_names = np.asarray(X), list(variable_names)
-        self.equations_ = pd.DataFrame({"loss": [0.3, 0.1], "complexity": [5, 5]})
+        self.equations_ = pd.DataFrame({
+            "loss": [float(len(self.front) - i) for i in range(len(self.front))],
+            "complexity": [5] * len(self.front),
+        })
         return self
 
     def _best(self, index):
-        return 1 if index is None else index
+        return self.default if index is None else index
 
     def sympy(self, index=None):
         return self.front[self._best(index)]
@@ -166,6 +170,8 @@ class _FakePySR:
 
 
 def test_run_condition_pysr_only_eq9_passes_scientific_validation(monkeypatch):
+    monkeypatch.setattr(_FakePySR, "FRONT",
+                        ("u_recip_sqrt_r", ["-11.6*F + 23.2", "200.0/F - 100.0"], 1))
     monkeypatch.setattr(m, "PYSR_AVAILABLE", True)
     monkeypatch.setattr(m, "PySRRegressor", _FakePySR, raising=False)
     monkeypatch.setattr(m, "_PYSR_VALID_PARAMS", None)
@@ -198,3 +204,58 @@ def test_other_equations_keep_historical_pysr_only_operator_set(monkeypatch):
     assert model.kwargs["binary_operators"] == ["+", "-", "*", "/"]
     assert model.kwargs["unary_operators"] == ["exp", "log", "sin", "cos", "sqrt"]
     assert "constraints" not in model.kwargs
+
+
+ARR = next(eq for eq in m.CORE_15 if eq["name"] == "Arrhenius")
+
+
+@pytest.mark.parametrize("expression", [
+    "(0.0023029447 * T) ^ 12.757717",
+    "980267.56 ^ ((T + -435.3256) / T)",
+    "(log(T) + -5.0760098) ^ 13.758948",
+    "(inv_T * 434.9463) ^ -12.949417",
+])
+def test_observed_arrhenius_power_laws_stay_rejected(expression):
+    eq = dict(ARR, vars=["T", "inv_T"], train_range=[(300, 500), (0.002, 0.0034)]) \
+        if "inv_T" in expression else ARR
+    assert not audit_core15_expression(eq, expression, seed=2024)["eligible"]
+
+
+@pytest.mark.parametrize("feature_expression", [
+    "1.0e6*exp(-6014.0*inv_T)",
+    "exp(13.8155 - 6014.0*inv_T)",
+    "exp(inv_T*-6014.0)*999500.0",
+])
+def test_arrhenius_feature_expressions_back_substitute_to_gate_passing(feature_expression):
+    structure = m.pysr_only_structure_for("Arrhenius")
+    expr = sp.sympify(feature_expression, locals={"inv_T": sp.Symbol("inv_T")})
+    in_T = m._pysr_only_expression_in_inputs(structure, expr, ["T"], ["T"])
+    assert "inv_T" not in in_T
+    audit = audit_core15_expression(ARR, in_T, seed=2024)
+    assert audit["eligible"], (in_T, audit["rejection_reasons"])
+
+
+def test_run_condition_pysr_only_arrhenius_uses_fallback_and_passes(monkeypatch):
+    # PySR default (position 0) is a gate-failing polynomial in inv_T; the
+    # gate-passing exp member must be selected and used for every prediction.
+    monkeypatch.setattr(_FakePySR, "FRONT",
+                        ("inv_T", ["-2400.0*F + 7.5", "1.0e6*exp(-6014.0*F)"], 0))
+    monkeypatch.setattr(m, "PYSR_AVAILABLE", True)
+    monkeypatch.setattr(m, "PySRRegressor", _FakePySR, raising=False)
+    monkeypatch.setattr(m, "_PYSR_VALID_PARAMS", None)
+    _FakePySR.instances.clear()
+
+    row = m.run_condition(ARR, "pysr_only", seed=2024, niterations=1, timeout_secs=5, populations=1)
+
+    model = _FakePySR.instances[-1]
+    assert model.kwargs["unary_operators"] == ["exp"]
+    assert model.kwargs["binary_operators"] == ["+", "-", "*", "/"]
+    assert model.variable_names == ["inv_T"]
+    np.testing.assert_array_less(model.fit_X, 1 / 300 + 1e-12)
+
+    assert row["fit_status"] == "success"
+    assert row["scientific_status"] == "pass", row["scientific_validation"]["rejection_reasons"]
+    assert row["pysr_selection"]["selected"] == "gate_passing_pareto_member"
+    assert row["pysr_selection"]["selected_index"] == 1
+    assert "exp(" in row["best_expression"] and "inv_T" not in row["best_expression"]
+    assert row["test_r2"] > 0.99 and row["extrap_r2_far"] > 0.99
