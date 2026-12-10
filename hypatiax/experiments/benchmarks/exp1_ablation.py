@@ -74,6 +74,7 @@ from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
     build_core15_reproducibility_manifest,
     core15_llm_execution_controls,
     validate_core15_reproducibility_manifest,
+    validate_archived_core15_reproducibility_manifest,
     scientific_audit_readiness,
 )
 
@@ -3205,14 +3206,18 @@ if __name__ == "__main__":
     # Run main experiment (or, in CI aggregation, load the merged shard checkpoint)
     if args.aggregate_only:
         all_results = load_checkpoint(CKPT_PATH)
-        _current_manifest = _checkpoint_reproducibility_manifest()
-        _manifest_errors = validate_core15_reproducibility_manifest(all_results, _current_manifest)
-        if _manifest_errors: raise RuntimeError("Core-15 aggregate checkpoint blocked: " + "; ".join(_manifest_errors))
+        # Aggregation is a read-only operation over completed worker outputs. Validate
+        # the archived manifest's own content hash instead of rebuilding a manifest
+        # from this recovery host (whose packages/runtime may legitimately differ).
+        _manifest_errors = validate_archived_core15_reproducibility_manifest(all_results)
+        if _manifest_errors: raise RuntimeError("Core-15 archived aggregate checkpoint blocked: " + "; ".join(_manifest_errors))
+        _archived_manifest = all_results["__reproducibility_manifest__"]
+        _archived_fingerprint = _archived_manifest["fingerprint_sha256"]
         _missing = []
         for _eq in CORE_15:
             _e = all_results.get(str(EQ_ID[_eq["name"]]), {}) or {}
             _lack = [c for c in CONDITIONS
-                     if _e.get("_protocol_signature") != _current_manifest["fingerprint_sha256"]
+                     if _e.get("_protocol_signature") != _archived_fingerprint
                      or not isinstance(_e.get(c), dict)
                      or _e[c].get("completed") is not True]
             _fingerprint = _e.get("dataset_fingerprint")
