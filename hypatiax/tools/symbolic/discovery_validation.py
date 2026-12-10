@@ -387,44 +387,61 @@ class CandidateValidator:
             if not math.isfinite(exponent_tolerance) or exponent_tolerance < 0:
                 return "unknown", "required_power tolerance must be finite and non-negative", {}
             expanded_for_power_check = sp.expand(expression, deep=False)
-            variable_powers = [
+            variable_symbol = sp.Symbol(str(variable), real=True)
+            # Audit the effective exponent at the outermost powered expression
+            # containing this variable.  Looking only at an inner factor such
+            # as r**-2 would incorrectly accept (m1*m2/r**2)**1.5: the outer
+            # power changes r's effective exponent to -3.
+            powered_nodes = [
                 node for node in sp.preorder_traversal(expanded_for_power_check)
-                if isinstance(node, sp.Pow) and str(node.base) == str(variable)
+                if isinstance(node, sp.Pow)
+                and variable_symbol in node.base.free_symbols
             ]
-            if math.isclose(expected, 1.0, rel_tol=0.0, abs_tol=1e-12):
-                matches = (
-                    [str(variable)] if variable in free_names and all(
-                        node.exp.is_number
-                        and math.isclose(float(node.exp), 1.0, rel_tol=0.0, abs_tol=1e-12)
-                        for node in variable_powers
-                    ) else []
+            outermost_powers = [
+                node for node in powered_nodes
+                if not any(
+                    parent != node and parent.base.has(node)
+                    for parent in powered_nodes
                 )
-            else:
-                matches = []
-                for node in sp.preorder_traversal(expanded_for_power_check):
-                    if not isinstance(node, sp.Pow) or not node.exp.is_number:
-                        continue
-                    if str(node.base) == str(variable):
-                        effective_exponent = float(node.exp)
-                    elif expected < 0.0 and str(variable) in {
-                        str(symbol) for symbol in node.base.free_symbols
-                    }:
-                        try:
-                            degree = sp.degree(
-                                node.base, sp.Symbol(str(variable), real=True)
-                            )
-                            if degree in (sp.S.NegativeInfinity, sp.S.ComplexInfinity):
-                                continue
-                            effective_exponent = float(node.exp) * float(degree)
-                        except Exception:
-                            continue
-                    else:
-                        continue
-                    if math.isclose(
-                        effective_exponent, expected,
-                        rel_tol=0.0, abs_tol=exponent_tolerance,
-                    ):
-                        matches.append(sp.sstr(node))
+            ]
+            matches = []
+            invalid_powers = []
+            # A required square-root atom may sit inside a reciprocal
+            # denominator, e.g. 1/(sqrt(r) + 1/sqrt(r)). In that case the
+            # enclosing reciprocal power must not hide the positive r**0.5
+            # occurrence. Keep the stricter outermost/effective-exponent
+            # audit for every other required power (notably Gravity).
+            powers_to_check = (
+                powered_nodes
+                if math.isclose(expected, 0.5, rel_tol=0.0, abs_tol=exponent_tolerance)
+                else outermost_powers
+            )
+            for node in powers_to_check:
+                try:
+                    base_powers = node.base.as_powers_dict()
+                    base_exponent = base_powers.get(variable_symbol)
+                    if base_exponent is None or not sp.sympify(base_exponent).is_number:
+                        raise ValueError("variable exponent in composite base is not separable")
+                    effective_exponent = float(node.exp) * float(base_exponent)
+                except Exception:
+                    invalid_powers.append(sp.sstr(node))
+                    continue
+                if math.isclose(
+                    effective_exponent, expected,
+                    rel_tol=0.0, abs_tol=exponent_tolerance,
+                ):
+                    matches.append(sp.sstr(node))
+                else:
+                    invalid_powers.append(sp.sstr(node))
+            # A bare linear occurrence satisfies only a first-power
+            # requirement.  It must never make a quadratic (or inverse-power)
+            # requirement pass merely because the variable is present.
+            if (
+                variable_symbol in expression.free_symbols
+                and not outermost_powers
+                and math.isclose(expected, 1.0, rel_tol=0.0, abs_tol=exponent_tolerance)
+            ):
+                matches.append(str(variable))
             evidence = {
                 "variable": variable, "required_exponent": expected,
                 "exponent_tolerance": exponent_tolerance,

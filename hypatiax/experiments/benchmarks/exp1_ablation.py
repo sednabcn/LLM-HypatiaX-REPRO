@@ -740,6 +740,67 @@ def _safe_mae(y_true, y_pred):
         return None
     return float(np.mean(np.abs(y_true - y_pred)))
 
+
+_X_NORMALIZATION_PREFIX = re.compile(
+    r"^\s*\[X-normali[sz]ed:\s*(?P<scales>[^\]]*)\]\s*(?P<expression>.+?)\s*$",
+    flags=re.IGNORECASE | re.DOTALL,
+)
+_X_NORMALIZATION_ENTRY = re.compile(
+    r"^\s*([A-Za-z_]\w*)\s*÷\s*"
+    r"([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*$"
+)
+
+
+def _split_engine_formula_annotation(formula, variable_names):
+    """Separate the engine's display-only X-normalisation prefix from its formula.
+
+    The prefix is provenance, not SymPy syntax. Its scales describe the exact
+    column normalisation applied during fitting and must be replayed when
+    evaluating the formula on original-space holdout/OOD inputs.
+    """
+    raw = str(formula).strip()
+    match = _X_NORMALIZATION_PREFIX.match(raw)
+    if match is None:
+        if raw.lower().startswith(("[x-normalised:", "[x-normalized:")):
+            raise ValueError("malformed engine X-normalisation annotation")
+        return raw, {}, None
+
+    allowed = set(str(name) for name in variable_names)
+    scales = {}
+    for entry in match.group("scales").split(","):
+        parsed = _X_NORMALIZATION_ENTRY.fullmatch(entry)
+        if parsed is None:
+            raise ValueError(f"malformed X-normalisation scale entry: {entry!r}")
+        name, raw_scale = parsed.groups()
+        if name not in allowed:
+            raise ValueError(f"X-normalisation annotation references unknown input {name!r}")
+        if name in scales:
+            raise ValueError(f"duplicate X-normalisation scale for {name!r}")
+        scale = float(raw_scale)
+        if not np.isfinite(scale) or scale <= 0.0:
+            raise ValueError(f"X-normalisation scale for {name!r} must be finite and positive")
+        scales[name] = scale
+
+    expression = match.group("expression").strip()
+    if not expression:
+        raise ValueError("engine X-normalisation annotation has no expression")
+    annotation = f"[X-normalised: {match.group('scales')}]"
+    return expression, scales, annotation
+
+
+def _apply_x_normalization_scales(expression, scales):
+    """Rewrite a fit-space expression so it accepts original-space inputs."""
+    if not scales:
+        return expression
+    import sympy as _sp
+    substitutions = {
+        _sp.Symbol(name): _sp.Mul(
+            _sp.Symbol(name), _sp.Float(1.0 / float(scale)), evaluate=False
+        )
+        for name, scale in scales.items()
+    }
+    return expression.xreplace(substitutions)
+
 # =============================================================================
 # §12 · PySR builder (pysr_only condition)
 # =============================================================================
@@ -748,7 +809,9 @@ _PYSR_VALID_PARAMS = None
 
 
 def make_pysr(warm_start_expr=None, seed=42, niterations=None,
-              timeout_secs=None, populations=None):
+              timeout_secs=None, populations=None,
+              extra_binary_operators=None, operator_constraints=None,
+              unary_operators_override=None):
     if not PYSR_AVAILABLE:
         raise RuntimeError("PySR not installed")
     global _PYSR_VALID_PARAMS
@@ -786,6 +849,16 @@ def make_pysr(warm_start_expr=None, seed=42, niterations=None,
     if "batching" in valid:
         kwargs["batching"]    = True
         kwargs["batch_size"]  = 50
+    if extra_binary_operators:
+        # Only callers that have proven a strictly positive input domain pass
+        # fractional-power operators (see _pysr_only_structure_inputs).
+        kwargs["binary_operators"] = list(kwargs["binary_operators"]) + [
+            op for op in extra_binary_operators if op not in kwargs["binary_operators"]
+        ]
+    if unary_operators_override is not None:
+        kwargs["unary_operators"] = list(unary_operators_override)
+    if operator_constraints and "constraints" in valid:
+        kwargs["constraints"] = dict(operator_constraints)
     if warm_start_expr is not None:
         if "warm_start" in valid:
             kwargs["warm_start"] = True
@@ -793,8 +866,216 @@ def make_pysr(warm_start_expr=None, seed=42, niterations=None,
             kwargs["initial_expressions"] = [warm_start_expr]
 
     dbg(f"make_pysr: pops={_pops}  iter={_niter}  timeout={_timeout}s"
-        f"  warm={warm_start_expr is not None}")
+        f"  warm={warm_start_expr is not None}"
+        f"  binary={kwargs['binary_operators']}  unary={kwargs['unary_operators']}")
     return PySRRegressor(**kwargs)
+
+
+# -----------------------------------------------------------------------------
+# FIX-EQ9/EQ0 · Declared-structure search for the pysr_only arm
+# (Arrhenius rationale is in its registry entry below.)
+# -----------------------------------------------------------------------------
+# The Core-15 contract for Impermanent Loss declares two hard constraints:
+#   core15.impermanent_loss_square_root        (an r**0.5 term)
+#   core15.impermanent_loss_reciprocal_symmetry (f(r) == f(1/r))
+# On the training domain r in [0.5, 2] with 5 % noise, -a*(r + 1/r) + c fits as
+# well as the square-root family (train R2 ~ 0.9975 for both), so parsimony
+# alone always picks the gate-failing linear/reciprocal form. The search is
+# therefore run on the reciprocal invariant u = sqrt(r) + 1/sqrt(r): every
+# expression in u is exactly reciprocal-symmetric and carries r**0.5, while
+# the functional form in u (e.g. a*u + c or a/u + c) is still discovered by
+# PySR. The feature is a deterministic function of the declared input and
+# contract only: no target, holdout, or extrapolation values are used. The
+# discovered expression is substituted back to r before the unchanged
+# scientific gate audits it.
+_PYSR_ONLY_DECLARED_STRUCTURE = {
+    "Arrhenius": {
+        # Contract: exp required, exp argument must depend on reciprocal T,
+        # no nested exp. On T in [300, 500] PySR otherwise prefers power laws
+        # ((c*T)**12.8, exp(c*log(T))) that fit train R2 ~ 0.996 but fail the
+        # gate and extrapolate badly. Searching on inv_T = 1/T with exp as the
+        # only unary operator makes A*exp(k*inv_T) the cheapest accurate form
+        # and removes the log/pow routes to a power law. log(y) fitting is not
+        # used: low-T targets are below the noise floor and can be negative.
+        "kind": "reciprocal_feature",
+        "variable": "T",
+        "feature": "inv_T",
+        "definition": "1/T",
+        "unary_operators": ["exp"],
+        "extra_binary_operators": [],
+        "operator_constraints": {},
+        "contract_constraints": [
+            "core15.arrhenius_exponential",
+            "core15.arrhenius_reciprocal_temperature",
+            "core15.arrhenius_no_nested_exponential",
+        ],
+    },
+    "Impermanent Loss": {
+        "kind": "reciprocal_sqrt_invariant",
+        "variable": "r",
+        "feature": "u_recip_sqrt_r",
+        "definition": "sqrt(r) + 1/sqrt(r)",
+        # Fractional powers are only admitted after positivity is verified.
+        "extra_binary_operators": ["^"],
+        "operator_constraints": {"^": (-1, 1)},
+        "contract_constraints": [
+            "core15.impermanent_loss_square_root",
+            "core15.impermanent_loss_reciprocal_symmetry",
+        ],
+    },
+    "Gravitational Force": {
+        # The declared gravity contract requires m1^1 * m2^1 * r^-2.
+        # Searching on this invariant leaves the coefficient and any additive
+        # structure to PySR; the back-substituted candidate is still audited
+        # against the unchanged original-variable scientific gate.
+        "kind": "gravity_product_inverse_square_invariant",
+        "variables": ["m1", "m2", "r"],
+        "feature": "u_gravity",
+        # Geometric midpoint of the declared training ranges:
+        # (sqrt(1e10*1e12))**2 / (sqrt(1e6*1e8))**2 = 1e8.
+        # This deterministic unit scale keeps the PySR feature O(1).
+        "feature_scale": 1.0e8,
+        "definition": "m1*m2/(r**2*1e8)",
+        "unary_operators": [],
+        "extra_binary_operators": [],
+        "operator_constraints": {},
+        "contract_constraints": [
+            "core15.required_variables",
+            "core15.gravity_linear_mass_1",
+            "core15.gravity_linear_mass_2",
+            "core15.gravity_inverse_square_distance",
+        ],
+    },
+}
+
+
+def pysr_only_structure_for(eq_name: str):
+    spec = _PYSR_ONLY_DECLARED_STRUCTURE.get(eq_name)
+    return None if spec is None else {
+        key: (list(value) if isinstance(value, list) else
+              dict(value) if isinstance(value, dict) else value)
+        for key, value in spec.items()
+    }
+
+
+def _pysr_only_structure_inputs(structure, X, var_names):
+    """Map raw inputs to the declared-structure features (fail closed)."""
+    X = np.asarray(X, dtype=float)
+    if structure is None:
+        return X
+    if structure["kind"] == "gravity_product_inverse_square_invariant":
+        indices = [list(var_names).index(name) for name in structure["variables"]]
+        values = X[:, indices]
+        if not np.all(np.isfinite(values)) or np.any(values <= 0.0):
+            raise ValueError(
+                "m1, m2, and r must be finite and strictly positive for the "
+                "gravity invariant; refusing declared-structure search"
+            )
+        m1, m2, distance = values.T
+        feature_scale = float(structure["feature_scale"])
+        if not np.isfinite(feature_scale) or feature_scale <= 0.0:
+            raise ValueError("gravity feature scale must be finite and positive")
+        invariant = m1 * m2 / (np.square(distance) * feature_scale)
+        if not np.all(np.isfinite(invariant)):
+            raise ValueError("gravity invariant produced non-finite values")
+        return invariant.reshape(-1, 1)
+    if structure["kind"] not in ("reciprocal_sqrt_invariant", "reciprocal_feature"):
+        raise ValueError(f"unsupported pysr_only structure kind: {structure['kind']}")
+    index = list(var_names).index(structure["variable"])
+    column = X[:, index]
+    if not np.all(np.isfinite(column)) or np.any(column <= 0.0):
+        raise ValueError(
+            f"{structure['variable']} must be finite and strictly positive for "
+            "reciprocal/fractional-power features; refusing declared-structure search"
+        )
+    transformed = X.copy()
+    if structure["kind"] == "reciprocal_feature":
+        transformed[:, index] = 1.0 / column
+    else:
+        root = np.sqrt(column)
+        transformed[:, index] = root + 1.0 / root
+    return transformed
+
+
+def _pysr_only_structure_names(structure, safe_var_names, original_names):
+    if structure is None:
+        return list(safe_var_names)
+    if structure["kind"] == "gravity_product_inverse_square_invariant":
+        return [structure["feature"]]
+    names = list(safe_var_names)
+    names[list(original_names).index(structure["variable"])] = structure["feature"]
+    return names
+
+
+def _pysr_only_expression_in_inputs(structure, expression, safe_var_names, original_names):
+    """Substitute declared-structure features back to the declared inputs."""
+    import sympy as _sp
+    if structure is None:
+        return str(expression)
+    if structure["kind"] == "gravity_product_inverse_square_invariant":
+        m1, m2, distance = [
+            _sp.Symbol(safe_var_names[list(original_names).index(name)], real=True)
+            for name in structure["variables"]
+        ]
+        feature_scale = float(structure["feature_scale"])
+        invariant = _sp.Mul(
+            m1, m2, _sp.Pow(distance, -2, evaluate=False),
+            _sp.Float(1.0 / feature_scale), evaluate=False
+        )
+    else:
+        safe_variable = safe_var_names[list(original_names).index(structure["variable"])]
+        variable = _sp.Symbol(safe_variable, real=True)
+        if structure["kind"] == "reciprocal_feature":
+            invariant = _sp.Pow(variable, -1, evaluate=False)
+        else:
+            invariant = _sp.Add(
+                _sp.sqrt(variable),
+                _sp.Pow(_sp.sqrt(variable), -1, evaluate=False),
+                evaluate=False,
+            )
+    replacements = {
+        symbol: invariant for symbol in expression.free_symbols
+        if symbol.name == structure["feature"]
+    }
+    return str(expression.xreplace(replacements))
+
+
+def select_gated_pysr_equation(eq, seed, candidates):
+    """Pick PySR's default equation, else the lowest-loss gate-passing member.
+
+    ``candidates`` is an iterable of ``(index, loss, expression)`` where index
+    ``None`` denotes PySR's own default selection. Only training loss and the
+    declared-domain scientific gate are used; no held-out data are consulted.
+    Returns ``(index, expression, audit, selection_record)``. When no member
+    passes, the default expression and its failing audit are returned so the
+    C5 gate stays closed.
+    """
+    candidates = list(candidates)
+    default = next(item for item in candidates if item[0] is None)
+    default_audit = audit_core15_expression(eq, default[2], seed)
+    record = {
+        "policy": "pysr_default_then_lowest_training_loss_gate_passing",
+        "default_expression": default[2],
+        "default_eligible": bool(default_audit.get("eligible")),
+        "default_rejection_reasons": list(default_audit.get("rejection_reasons") or []),
+        "audited_pareto_members": 0,
+    }
+    if default_audit.get("eligible"):
+        record["selected"] = "pysr_default"
+        return None, default[2], default_audit, record
+    pareto = sorted(
+        (item for item in candidates if item[0] is not None),
+        key=lambda item: (not np.isfinite(item[1]), item[1], item[0]),
+    )
+    for index, loss, expression in pareto:
+        record["audited_pareto_members"] += 1
+        audit = audit_core15_expression(eq, expression, seed)
+        if audit.get("eligible"):
+            record.update({"selected": "gate_passing_pareto_member",
+                           "selected_index": int(index), "selected_training_loss": float(loss)})
+            return index, expression, audit, record
+    record["selected"] = "no_gate_passing_pareto_member"
+    return None, default[2], default_audit, record
 
 # =============================================================================
 # §13 · Timeout context manager (SIGALRM, Unix only)
@@ -1066,8 +1347,25 @@ def run_condition(eq, condition, seed=42, niterations=None,
             else:
                 os.environ["HYPATIAX_ARRHENIUS_RECIPROCAL_FEATURE"] = _prior_arrhenius_reciprocal
 
-        # FIX-B: resolve key aliases from v5.1 discover() result
-        best_expr_raw = sanitizer.restore(res.get("formula", "N/A"))
+        # FIX-B: resolve key aliases from v5.1 discover() result. The engine
+        # may prefix a fit-space formula with display-only X-normalisation
+        # metadata; keep the scales separately and parse only the math body.
+        _formula_safe_raw = res.get("formula", "N/A")
+        _formula_parse_error = None
+        try:
+            _formula_safe, _x_normalization_scales, _formula_display_annotation = (
+                _split_engine_formula_annotation(_formula_safe_raw, safe_var_names)
+            )
+        except Exception as _annotation_exc:
+            # Keep a malformed annotation as failed predictor evidence rather
+            # than letting one row abort the remaining assigned equations.
+            _formula_safe = str(_formula_safe_raw)
+            _x_normalization_scales = {}
+            _formula_display_annotation = None
+            _formula_parse_error = (
+                f"{type(_annotation_exc).__name__}: {_annotation_exc}"
+            )
+        best_expr_raw = sanitizer.restore(_formula_safe)
         train_r2      = res.get("r2")
         train_rmse    = res.get("rmse")   # FIX-A: original-unit RMSE; AUDIT L38: None (not inf) when absent
         scale_log     = res.get("scale_log", False)     # FIX-D flag
@@ -1093,7 +1391,8 @@ def run_condition(eq, condition, seed=42, niterations=None,
         try:
             import sympy as _sp_ood
             from hypatiax.core.constants import PHYSICAL_CONSTANTS as _PHYS_CONST
-            _formula_safe = res.get("formula", "N/A")
+            if _formula_parse_error is not None:
+                raise ValueError(f"invalid engine formula annotation: {_formula_parse_error}")
             if str(_formula_safe).strip() in ("", "N/A", "None"):
                 # sympify("N/A") parses as sympy.N / Symbol('A') -> misleading TypeError
                 raise _NoCredibleCandidate(f"engine returned formula {_formula_safe!r}")
@@ -1101,6 +1400,13 @@ def run_condition(eq, condition, seed=42, niterations=None,
                 HybridDiscoverySystem._normalise_expression_numeric(_formula_safe),
                 locals={_n: _sp_ood.Symbol(_n) for _n in safe_var_names},
             )
+            _expr_sym = _apply_x_normalization_scales(
+                _expr_sym, _x_normalization_scales
+            )
+            # Persist a clean, original-input-space expression rather than
+            # leaking the engine's human-readable annotation into result rows.
+            best_expr_raw = sanitizer.restore(str(_expr_sym))
+            complexity = len(best_expr_raw) if best_expr_raw not in ("N/A", "") else None
             _predict = _hs_mod._make_original_space_predictor(
                 _expr_sym, safe_var_names, safe_var_names,
                 _x_log_flags, _y_log,
@@ -1266,6 +1572,8 @@ def run_condition(eq, condition, seed=42, niterations=None,
             "llm_time_s":            _llm_m["llm_time_s"],
             "total_time_s":          sr_time,  # discover() wall time includes LLM; llm_time_s is a subset.
             "best_expression":       best_expr_raw,
+            "formula_display_annotation": _formula_display_annotation,
+            "x_normalization_scales": _x_normalization_scales,
             "complexity":            complexity,
             "llm_expression":        _llm_m["llm_expression"],
             "llm_confidence":        _llm_m["llm_confidence"],
@@ -1330,24 +1638,55 @@ def run_condition(eq, condition, seed=42, niterations=None,
         }
 
     # =========================================================================
-    # Branch B: pysr_only — raw PySRRegressor (clean baseline, unchanged)
+    # Branch B: pysr_only — raw PySRRegressor (clean baseline; FIX-EQ9 adds a
+    # declared-structure search only for contracts listed in
+    # _PYSR_ONLY_DECLARED_STRUCTURE)
     # =========================================================================
+    _structure = pysr_only_structure_for(eq["name"])
     try:
+        # Positivity (and therefore fractional-power admissibility) is checked
+        # on every split the model will ever be evaluated on, before fitting.
+        _fit_X_train = _pysr_only_structure_inputs(_structure, X_train, eq["vars"])
+        _pysr_only_structure_inputs(_structure, X_test, eq["vars"])
+        for _X_e, _ in extrap_sets.values():
+            _pysr_only_structure_inputs(_structure, _X_e, eq["vars"])
+        _fit_var_names = _pysr_only_structure_names(_structure, safe_var_names, eq["vars"])
         model = make_pysr(
             warm_start_expr = None,
             seed            = eq_seed,
             niterations     = _niter,
             timeout_secs    = _timeout,
             populations     = _pops,
+            extra_binary_operators = (_structure or {}).get("extra_binary_operators"),
+            operator_constraints   = (_structure or {}).get("operator_constraints"),
+            unary_operators_override = (_structure or {}).get("unary_operators"),
         )
     except Exception as _build_exc:
         return _build_error_result(
             "pysr_only", f"model construction failed: {type(_build_exc).__name__}: {_build_exc}", 0.0
         )
+    if _structure is not None:
+        _positive_inputs = (
+            ", ".join(_structure["variables"])
+            if _structure["kind"] == "gravity_product_inverse_square_invariant"
+            else _structure["variable"]
+        )
+        print(f"  [pysr_only] declared structure: {_structure['feature']} = "
+              f"{_structure['definition']}  (+binary {_structure['extra_binary_operators']}; "
+              f"unary {_structure.get('unary_operators', 'default')}; "
+              f"{_positive_inputs} > 0 verified on train/test/extrapolation)")
+    _selected_index = None
+
+    def _predict_pysr(X_value):
+        return model.predict(
+            _pysr_only_structure_inputs(_structure, X_value, eq["vars"]),
+            index=_selected_index,
+        )
+
     t_sr = time.time()
     try:
         with _Timeout(wall_clock_limit):
-            model.fit(X_train, y_train, variable_names=safe_var_names)
+            model.fit(_fit_X_train, y_train, variable_names=_fit_var_names)
         sr_time = time.time() - t_sr
     except TimeoutError:
         sr_time = time.time() - t_sr
@@ -1360,11 +1699,41 @@ def run_condition(eq, condition, seed=42, niterations=None,
 
     test_r2 = test_rmse = test_mae = None
     _evaluation_error = None
+    _pysr_selection = None
+    _feature_expr = None
+    _scientific_audit = None
     try:
-        y_pred_train = model.predict(X_train)
+        def _input_expression(index):
+            return sanitizer.restore(_pysr_only_expression_in_inputs(
+                _structure, model.sympy(index), safe_var_names, eq["vars"]
+            ))
+
+        # Selection uses training loss + declared-domain gate only, so it is
+        # fixed before any holdout or extrapolation prediction below.
+        _candidates = [(None, float("nan"), _input_expression(None))]
+        _eqs_df = getattr(model, "equations_", None)
+        if _eqs_df is not None and len(_eqs_df):
+            for _position in range(len(_eqs_df)):
+                try:
+                    _candidates.append((
+                        _position,
+                        float(_eqs_df.iloc[_position]["loss"]),
+                        _input_expression(_position),
+                    ))
+                except Exception as _cand_exc:
+                    dbg(f"pysr_only: skip Pareto member {_position}: {_cand_exc}")
+        (_selected_index, best_expr, _scientific_audit,
+         _pysr_selection) = select_gated_pysr_equation(eq, eq_seed, _candidates)
+        _feature_expr = str(model.sympy(_selected_index))
+        if _pysr_selection["selected"] != "pysr_default":
+            print(f"  [pysr_only] scientific gate: default rejected "
+                  f"({'; '.join(_pysr_selection['default_rejection_reasons'])[:200]}) → "
+                  f"{_pysr_selection['selected']}")
+
+        y_pred_train = _predict_pysr(X_train)
         train_r2     = _safe_r2(y_train, y_pred_train)
         train_rmse   = _safe_rmse(y_train, y_pred_train)
-        _test_pred   = np.asarray(model.predict(X_test), dtype=float).reshape(-1)
+        _test_pred   = np.asarray(_predict_pysr(X_test), dtype=float).reshape(-1)
         test_r2      = _safe_r2(y_test, _test_pred)
         test_rmse    = _safe_rmse(y_test, _test_pred)
         test_mae     = _safe_mae(y_test, _test_pred)
@@ -1373,16 +1742,14 @@ def run_condition(eq, condition, seed=42, niterations=None,
         extrap_r2_raw, extrap_r2_status = {}, {}
         extrap_r2, extrap_rmse, extrap_mae = {}, {}, {}
         for regime_name, (X_e, y_e) in extrap_sets.items():
-            y_pred_e                  = model.predict(X_e)
+            y_pred_e                  = _predict_pysr(X_e)
             extrap_r2[regime_name]    = _safe_r2(y_e, y_pred_e)
             extrap_rmse[regime_name]  = _safe_rmse(y_e, y_pred_e)
             extrap_mae[regime_name]   = _safe_mae(y_e, y_pred_e)
             extrap_r2_raw[regime_name], extrap_r2_status[regime_name] = _r2_detail(y_e, y_pred_e)
 
-        best_expr_raw = str(model.sympy())
-        best_expr     = sanitizer.restore(best_expr_raw)
         try:
-            complexity = int(model.get_best()["complexity"])
+            complexity = int(model.get_best(_selected_index)["complexity"])
         except Exception:
             eqs_df     = model.equations_
             complexity = int(eqs_df.loc[eqs_df["loss"].idxmin(), "complexity"])
@@ -1412,7 +1779,10 @@ def run_condition(eq, condition, seed=42, niterations=None,
     )
     if not _primary_eval_ok and _evaluation_error is None:
         _evaluation_error = "non_finite_or_missing_primary_metric"
-    _scientific_audit = audit_core15_expression(eq, best_expr, eq_seed)
+    if _scientific_audit is None or best_expr == "evaluation_error":
+        _scientific_audit = audit_core15_expression(eq, best_expr, eq_seed)
+    print(f"  [pysr_only] scientific_status="
+          f"{'pass' if _scientific_audit.get('eligible') else 'failed'}  expr={best_expr[:80]}")
     return {
         "condition":             "pysr_only",
         "completed":             True,
@@ -1455,6 +1825,10 @@ def run_condition(eq, condition, seed=42, niterations=None,
         "wall_clock_budget_s":   wall_clock_limit,   # AUDIT C1
         "pysr_attempts_allowed": 1,
         "bypass_kind":           "none",
+        # FIX-EQ9: auditable search/selection provenance for the baseline arm.
+        "pysr_declared_structure": _structure,
+        "pysr_feature_expression": _feature_expr,
+        "pysr_selection":          _pysr_selection,
     }
 
 
@@ -1555,6 +1929,10 @@ def _checkpoint_reproducibility_manifest() -> dict:
         "temperature": LLM_TEMPERATURE, "max_tokens": 2000,
         "conditions": list(CONDITIONS), "search_profile": SEARCH_PROFILE,
         "search_overrides": {name: search_overrides_for(name) for name in _PHYSICS_BOOST_EQS},
+        "pysr_only_declared_structure": {
+            name: pysr_only_structure_for(name) for name in sorted(_PYSR_ONLY_DECLARED_STRUCTURE)
+        },
+        "pysr_only_selection_policy": "pysr_default_then_lowest_training_loss_gate_passing",
         "physics_fallback_enabled": False,
         "llm_execution_controls": core15_llm_execution_controls(
             dict(os.environ), engine_max_retries=_HYPATIA_MAX_RETRIES,
