@@ -392,13 +392,42 @@ class CandidateValidator:
                 if isinstance(node, sp.Pow) and str(node.base) == str(variable)
             ]
             if math.isclose(expected, 1.0, rel_tol=0.0, abs_tol=1e-12):
-                matches = (
-                    [str(variable)] if variable in free_names and all(
-                        node.exp.is_number
-                        and math.isclose(float(node.exp), 1.0, rel_tol=0.0, abs_tol=1e-12)
-                        for node in variable_powers
-                    ) else []
-                )
+                # A variable hidden inside a powered composite base is not
+                # necessarily linear.  In particular, (m1*m2/r**2)**1.5
+                # must not satisfy the m1**1 and m2**1 gravity constraints.
+                # The former implementation inspected only powers whose base
+                # was exactly the variable; an empty list made all([]) true.
+                variable_symbol = sp.Symbol(str(variable), real=True)
+                enclosing_powers = [
+                    node for node in sp.preorder_traversal(expanded_for_power_check)
+                    if isinstance(node, sp.Pow)
+                    and variable_symbol in node.base.free_symbols
+                ]
+                matches = []
+                invalid_powers = []
+                for node in enclosing_powers:
+                    try:
+                        degree = sp.degree(node.base, variable_symbol)
+                        if degree in (None, sp.S.NegativeInfinity, sp.ComplexInfinity):
+                            raise ValueError("degree is not finite")
+                        effective_exponent = float(node.exp) * float(degree)
+                    except Exception:
+                        invalid_powers.append(sp.sstr(node))
+                        continue
+                    if math.isclose(
+                        effective_exponent, expected,
+                        rel_tol=0.0, abs_tol=exponent_tolerance,
+                    ):
+                        matches.append(sp.sstr(node))
+                    else:
+                        invalid_powers.append(sp.sstr(node))
+                # A direct occurrence is linear unless it is enclosed by one
+                # of the powers audited above.  Fail closed if every occurrence
+                # is only inside a non-linear powered composite.
+                if variable in free_names and not invalid_powers:
+                    matches.append(str(variable))
+                elif invalid_powers:
+                    matches = []
             else:
                 matches = []
                 for node in sp.preorder_traversal(expanded_for_power_check):
