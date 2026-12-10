@@ -406,7 +406,17 @@ class CandidateValidator:
             ]
             matches = []
             invalid_powers = []
-            for node in outermost_powers:
+            # A required square-root atom may sit inside a reciprocal
+            # denominator, e.g. 1/(sqrt(r) + 1/sqrt(r)). In that case the
+            # enclosing reciprocal power must not hide the positive r**0.5
+            # occurrence. Keep the stricter outermost/effective-exponent
+            # audit for every other required power (notably Gravity).
+            powers_to_check = (
+                powered_nodes
+                if math.isclose(expected, 0.5, rel_tol=0.0, abs_tol=exponent_tolerance)
+                else outermost_powers
+            )
+            for node in powers_to_check:
                 try:
                     base_powers = node.base.as_powers_dict()
                     base_exponent = base_powers.get(variable_symbol)
