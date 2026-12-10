@@ -12,19 +12,24 @@
   "engine_version": "5.4",
   "seed": 2024,
   "seed_is_paper_primary": false,
-  "checkpoint_protocol_signature": "c698f7233ebfc144b4fc2161707b0f23a09b03927be760d9cb0703f7a122c875",
+  "checkpoint_protocol_signature": "7af4bbc22a6a0d2c755695b8bc2c0419d0e45f7dbc4bb5b764456bf2411c8331",
   "dataset_fingerprint_schema_version": 1,
   "populations": 30,
   "niterations": 1000,
   "model_string": "claude-sonnet-4-6",
-  "search_profile": "baseline",
+  "search_profile": "arrhenius_fold_search_v1",
   "search_overrides": {
     "Kinetic Energy": {},
     "Gravitational Force": {},
-    "Ideal Gas Law": {}
+    "Ideal Gas Law": {},
+    "Arrhenius": {
+      "hypatia_max_retries": 5,
+      "llm_n_candidates": 5,
+      "select_search_configuration": true
+    }
   },
-  "github_run_id": "48189103486",
-  "timestamp": "2026-12-09T02:28:14.183292",
+  "github_run_id": "48430567685",
+  "timestamp": "2026-12-10T00:59:35.103076",
   "outputs": {
     "results_json": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_results.json",
     "checkpoint_json": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard2.json",
@@ -62,8 +67,8 @@
     "AUDIT: paper comparisons require scientific validation eligibility",
     "AUDIT: metric shape/finite guards and atomic checkpoint writes"
   ],
-  "source_revision": "865026612e5ccbfe8ce5bba9ed7b67519f5050ca",
-  "benchmark_script_sha256": "02c17cb9bfa429d5fcbcf2e4f4e67a036a1226f4afdb8c72f15b8c10b5d97b79",
+  "source_revision": "51ee41b82cff3641ca2ec4594503722af8ea2c78",
+  "benchmark_script_sha256": "c3dc94dcb2b3f3157eda76cc5574944e1ae0cbfa22bef710d25db260ed3d4193",
   "benchmark_script_path": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/exp1_ablation.py",
   "benchmark_script_tracked": true,
   "git_dirty": false,

@@ -48,7 +48,7 @@
         "hypatia",
         "hypatia_nollm"
       ],
-      "search_profile": "baseline",
+      "search_profile": "arrhenius_fold_search_v1",
       "search_overrides": {
         "Kinetic Energy": {},
         "Gravitational Force": {},
@@ -97,18 +97,18 @@
       }
     },
     "sources_sha256": {
-      "benchmark": "02c17cb9bfa429d5fcbcf2e4f4e67a036a1226f4afdb8c72f15b8c10b5d97b79",
-      "hybrid_engine": "e99d6245d630e29c5a378da12988cfcf862400efb0c09756ac5c37eb810a5312",
+      "benchmark": "c3dc94dcb2b3f3157eda76cc5574944e1ae0cbfa22bef710d25db260ed3d4193",
+      "hybrid_engine": "f42c65a4a497d2b0603d42120af043ae5a35d41450dfe1a9ef46de354247ad50",
       "contracts": "898a091f63fa01522d3a2821926bcc7441fbbeb13c23d690a4c5732e824910a2",
-      "symbolic_engine": "cf79efb6dcc5b73f8fc403929466f2aedf7fb0431efae66b550279f8dd6159e5",
+      "symbolic_engine": "38c4642e16ee4cfc07856eccef86591ed3379dd88abd3e3f77887b99b2935d49",
       "llm_call": "9d770c2683d2680c61da5535a7cfb7b6f3a81429058c2052c59145faafc52477"
     },
-    "fingerprint_sha256": "c698f7233ebfc144b4fc2161707b0f23a09b03927be760d9cb0703f7a122c875"
+    "fingerprint_sha256": "7af4bbc22a6a0d2c755695b8bc2c0419d0e45f7dbc4bb5b764456bf2411c8331"
   },
   "3": {
     "name": "Allometric Scaling",
     "domain": "Biology",
-    "_protocol_signature": "c698f7233ebfc144b4fc2161707b0f23a09b03927be760d9cb0703f7a122c875",
+    "_protocol_signature": "7af4bbc22a6a0d2c755695b8bc2c0419d0e45f7dbc4bb5b764456bf2411c8331",
     "dataset_fingerprint": {
       "sha256": "6b12e545770a36f24d808413090192e682dad94598e8c69ae2ed0fc8e3f93326",
       "equation_seed": 2045,
@@ -133,40 +133,40 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.9971344954547589,
-      "train_rmse": 0.045272299369019754,
-      "test_r2": 0.9963781259709472,
-      "test_rmse": 0.04705474712069083,
-      "test_mae": 0.0354177474140718,
+      "train_r2": 0.9971244554724483,
+      "train_rmse": 0.04535154119750146,
+      "test_r2": 0.9964062210876737,
+      "test_rmse": 0.046871888423600495,
+      "test_mae": 0.03554344652041583,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": 0.997921874938276,
-      "extrap_r2_medium": 0.9997972399718216,
-      "extrap_r2_far": 0.997921874938276,
+      "extrap_r2_near": 0.9990393743259522,
+      "extrap_r2_medium": 0.9999062729706087,
+      "extrap_r2_far": 0.9990393743259522,
       "extrap_r2_raw": {
-        "near": 0.997921874938276,
-        "medium": 0.9997972399718216,
-        "far": 0.997921874938276
+        "near": 0.9990393743259522,
+        "medium": 0.9999062729706087,
+        "far": 0.9990393743259522
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 0.01452220801359644,
-      "extrap_rmse_medium": 0.029454671519439396,
-      "extrap_rmse_far": 0.04107500705686279,
-      "extrap_mae_near": 0.014470950412177497,
-      "extrap_mae_medium": 0.028371081720540793,
-      "extrap_mae_far": 0.04093002866666001,
-      "sr_time_s": 913.7318966388702,
+      "extrap_rmse_near": 0.00987356314700015,
+      "extrap_rmse_medium": 0.020026056571359446,
+      "extrap_rmse_far": 0.027926653822869688,
+      "extrap_mae_near": 0.009838713407628567,
+      "extrap_mae_medium": 0.019289330290145616,
+      "extrap_mae_far": 0.02782808387474077,
+      "sr_time_s": 914.5809969902039,
       "llm_time_s": 0.0,
-      "total_time_s": 913.7681448459625,
-      "best_expression": "0.099617325*sqrt(M**(3/2))",
+      "total_time_s": 914.6178736686707,
+      "best_expression": "0.0997398215358339*sqrt(M**(3/2))",
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "b44e2e637cdccb523104",
-        "expression": "0.099617325*sqrt(M**(3/2))",
-        "normalized_expression": "0.099617325*sqrt(M**(3/2))",
+        "candidate_id": "a67316aa88e257ddb567",
+        "expression": "0.0997398215358339*sqrt(M**(3/2))",
+        "normalized_expression": "0.0997398215358339*sqrt(M**(3/2))",
         "source": "unknown",
         "search_strategy": "audit_only",
         "seed": 2045,
@@ -213,8 +213,8 @@
               "sample_count": 5,
               "expected_grid_size": 5,
               "finite_sample_count": 5,
-              "sample_min": 0.099617325,
-              "sample_max": 3.1501764141323303,
+              "sample_min": 0.0997398215358339,
+              "sample_max": 3.1540500947194854,
               "evaluation_count": 5,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -234,8 +234,8 @@
               "sample_count": 3,
               "expected_grid_size": 3,
               "finite_sample_count": 3,
-              "sample_min": 0.099617325,
-              "sample_max": 3.1501764141323303,
+              "sample_min": 0.0997398215358339,
+              "sample_max": 3.1540500947194854,
               "evaluation_count": 3,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -294,9 +294,9 @@
       "extrap_mae_near": 0.0,
       "extrap_mae_medium": 0.0,
       "extrap_mae_far": 0.0,
-      "sr_time_s": 4.452853679656982,
-      "llm_time_s": 4.1933183670043945,
-      "total_time_s": 4.452853679656982,
+      "sr_time_s": 4.915989637374878,
+      "llm_time_s": 4.668193340301514,
+      "total_time_s": 4.915989637374878,
       "best_expression": "(1*(0.1 * M ** 0.75))",
       "complexity": 21,
       "llm_expression": "0.1 * M ** 0.75",
@@ -483,170 +483,6 @@
             "eligible": true
           },
           {
-            "candidate_id": "7270df50775c30fdd0a1",
-            "expression": "0.04*M**1.0",
-            "normalized_expression": "0.04*M**1.0",
-            "source": "llm_proposal",
-            "search_strategy": "llm_hypothesis",
-            "seed": 2045,
-            "constraint_outcomes": [
-              {
-                "constraint_id": "builtin.symbolic_validity",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "Expression parsed with the restricted mathematical grammar",
-                "evidence": {
-                  "free_variables": [
-                    "M"
-                  ]
-                }
-              },
-              {
-                "constraint_id": "builtin.dimensional_consistency",
-                "status": "not_applicable",
-                "severity": "hard",
-                "reason": "No units were declared; dimensional consistency was not inferred",
-                "evidence": {}
-              },
-              {
-                "constraint_id": "core15.required_variables",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate includes every required input variable",
-                "evidence": {
-                  "required_variables": [
-                    "M"
-                  ],
-                  "present_variables": [
-                    "M"
-                  ],
-                  "missing_variables": []
-                }
-              },
-              {
-                "constraint_id": "core15.finite_training_domain",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate passed the sampled finite_output_screen screen",
-                "evidence": {
-                  "sample_count": 5,
-                  "expected_grid_size": 5,
-                  "finite_sample_count": 5,
-                  "sample_min": 0.04,
-                  "sample_max": 4.0,
-                  "evaluation_count": 5,
-                  "violation_count": 0,
-                  "violation_fraction": 0.0,
-                  "sampling": "deterministic_5_point_cartesian_domain_screen",
-                  "sampled_screening_status": "pass",
-                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
-                  "continuous_domain_proof_established": false,
-                  "grid_is_exhaustive": true
-                }
-              },
-              {
-                "constraint_id": "core15.core15_positive_output",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate passed the sampled positive_output_screen screen",
-                "evidence": {
-                  "sample_count": 3,
-                  "expected_grid_size": 3,
-                  "finite_sample_count": 3,
-                  "sample_min": 0.04,
-                  "sample_max": 4.0,
-                  "evaluation_count": 3,
-                  "violation_count": 0,
-                  "violation_fraction": 0.0,
-                  "sampling": "deterministic_cartesian_bounds_grid",
-                  "sampled_screening_status": "pass",
-                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
-                  "continuous_domain_proof_established": false,
-                  "grid_is_exhaustive": true
-                }
-              }
-            ],
-            "metrics": {
-              "inner_candidate_id": "9ea81debdb30d540f9b4",
-              "source_provenance": [
-                {
-                  "source": "llm_proposal",
-                  "strategy": "llm_hypothesis",
-                  "proposal_index": 1
-                }
-              ],
-              "quality_check": {
-                "complexity": 15,
-                "is_overfit": false,
-                "warnings": [],
-                "status": "not_scored_from_compatibility_winner"
-              },
-              "training_validation": {
-                "expression": "0.04 * M ** 1.0",
-                "fold_metrics": [
-                  {
-                    "repeat": 0,
-                    "fold": 0,
-                    "rmse": 0.19188192470369286,
-                    "normalized_rmse": 0.22574791158287422,
-                    "validation_size": 32,
-                    "fitted_expression": "0.0343855970274524*M**1.0",
-                    "normalized_residual_bias": 0.09003707334588532,
-                    "normalized_residual_std": 0.2070155670652255,
-                    "max_abs_normalized_residual": 0.36730126670207625
-                  },
-                  {
-                    "repeat": 0,
-                    "fold": 1,
-                    "rmse": 0.1842270751221853,
-                    "normalized_rmse": 0.2249919459190682,
-                    "validation_size": 32,
-                    "fitted_expression": "0.034445830886248*M**1.0",
-                    "normalized_residual_bias": 0.07765637779232366,
-                    "normalized_residual_std": 0.21116548656592726,
-                    "max_abs_normalized_residual": 0.3641338947379662
-                  }
-                ],
-                "mean_rmse": 0.1880544999129391,
-                "rmse_std": 0.003827424790753778,
-                "worst_fold_rmse": 0.19188192470369286,
-                "mean_normalized_rmse": 0.22536992875097123,
-                "valid_fold_count": 2,
-                "failed_fold_count": 0,
-                "selection_data_scope": "training_region_only",
-                "expression_stability": {
-                  "status": "measured",
-                  "expression_count": 2,
-                  "unique_expression_count": 2,
-                  "dominant_expression": "0.0343855970274524*M**1.0",
-                  "dominant_fraction": 0.5,
-                  "normalization": "whitespace_and_power_operator_only"
-                }
-              },
-              "pareto_selection": {
-                "hard_gates_passed": true,
-                "valid_normalized_fold_count": 2,
-                "minimum_valid_folds": 2,
-                "complexity_node_count": 2,
-                "expression_stability_fraction": 0.5,
-                "declared_soft_constraint_ids": [],
-                "mean_soft_constraint_violation_fraction": null,
-                "nested_structure_evidence_required": false,
-                "nested_structure_evidence_passed": false,
-                "eligible_for_pareto": true,
-                "eligibility_reasons": [],
-                "objectives": {
-                  "mean_normalized_rmse": 0.22536992875097123,
-                  "worst_normalized_rmse": 0.22574791158287422,
-                  "complexity": 2.0,
-                  "negative_expression_stability": -0.5
-                }
-              }
-            },
-            "rejection_reasons": [],
-            "eligible": true
-          },
-          {
             "candidate_id": "b162b59e2ab837d973b7",
             "expression": "0.073*M**0.75",
             "normalized_expression": "0.073*M**0.75",
@@ -736,7 +572,7 @@
                 {
                   "source": "llm_proposal",
                   "strategy": "llm_hypothesis",
-                  "proposal_index": 2
+                  "proposal_index": 1
                 }
               ],
               "quality_check": {
@@ -802,6 +638,170 @@
                 "objectives": {
                   "mean_normalized_rmse": 0.054855253986673486,
                   "worst_normalized_rmse": 0.05817782726929412,
+                  "complexity": 2.0,
+                  "negative_expression_stability": -0.5
+                }
+              }
+            },
+            "rejection_reasons": [],
+            "eligible": true
+          },
+          {
+            "candidate_id": "c15c2cd851db03040db8",
+            "expression": "0.1*M**0.67",
+            "normalized_expression": "0.1*M**0.67",
+            "source": "llm_proposal",
+            "search_strategy": "llm_hypothesis",
+            "seed": 2045,
+            "constraint_outcomes": [
+              {
+                "constraint_id": "builtin.symbolic_validity",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "Expression parsed with the restricted mathematical grammar",
+                "evidence": {
+                  "free_variables": [
+                    "M"
+                  ]
+                }
+              },
+              {
+                "constraint_id": "builtin.dimensional_consistency",
+                "status": "not_applicable",
+                "severity": "hard",
+                "reason": "No units were declared; dimensional consistency was not inferred",
+                "evidence": {}
+              },
+              {
+                "constraint_id": "core15.required_variables",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate includes every required input variable",
+                "evidence": {
+                  "required_variables": [
+                    "M"
+                  ],
+                  "present_variables": [
+                    "M"
+                  ],
+                  "missing_variables": []
+                }
+              },
+              {
+                "constraint_id": "core15.finite_training_domain",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate passed the sampled finite_output_screen screen",
+                "evidence": {
+                  "sample_count": 5,
+                  "expected_grid_size": 5,
+                  "finite_sample_count": 5,
+                  "sample_min": 0.1,
+                  "sample_max": 2.187761623949553,
+                  "evaluation_count": 5,
+                  "violation_count": 0,
+                  "violation_fraction": 0.0,
+                  "sampling": "deterministic_5_point_cartesian_domain_screen",
+                  "sampled_screening_status": "pass",
+                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
+                  "continuous_domain_proof_established": false,
+                  "grid_is_exhaustive": true
+                }
+              },
+              {
+                "constraint_id": "core15.core15_positive_output",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate passed the sampled positive_output_screen screen",
+                "evidence": {
+                  "sample_count": 3,
+                  "expected_grid_size": 3,
+                  "finite_sample_count": 3,
+                  "sample_min": 0.1,
+                  "sample_max": 2.187761623949553,
+                  "evaluation_count": 3,
+                  "violation_count": 0,
+                  "violation_fraction": 0.0,
+                  "sampling": "deterministic_cartesian_bounds_grid",
+                  "sampled_screening_status": "pass",
+                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
+                  "continuous_domain_proof_established": false,
+                  "grid_is_exhaustive": true
+                }
+              }
+            ],
+            "metrics": {
+              "inner_candidate_id": "7447b3d7622177503d78",
+              "source_provenance": [
+                {
+                  "source": "llm_proposal",
+                  "strategy": "llm_hypothesis",
+                  "proposal_index": 2
+                }
+              ],
+              "quality_check": {
+                "complexity": 15,
+                "is_overfit": false,
+                "warnings": [],
+                "status": "not_scored_from_compatibility_winner"
+              },
+              "training_validation": {
+                "expression": "0.1 * M ** 0.67",
+                "fold_metrics": [
+                  {
+                    "repeat": 0,
+                    "fold": 0,
+                    "rmse": 0.0845239346773471,
+                    "normalized_rmse": 0.09944189251615926,
+                    "validation_size": 32,
+                    "fitted_expression": "0.139086476871213*M**0.67",
+                    "normalized_residual_bias": -0.014978992967126117,
+                    "normalized_residual_std": 0.09830727214650072,
+                    "max_abs_normalized_residual": 0.23610594867683318
+                  },
+                  {
+                    "repeat": 0,
+                    "fold": 1,
+                    "rmse": 0.08338689596059475,
+                    "normalized_rmse": 0.10183834256654159,
+                    "validation_size": 32,
+                    "fitted_expression": "0.139458780778008*M**0.67",
+                    "normalized_residual_bias": -0.0501266009637193,
+                    "normalized_residual_std": 0.0886474584662433,
+                    "max_abs_normalized_residual": 0.25364781159128175
+                  }
+                ],
+                "mean_rmse": 0.08395541531897092,
+                "rmse_std": 0.0005685193583761794,
+                "worst_fold_rmse": 0.0845239346773471,
+                "mean_normalized_rmse": 0.10064011754135042,
+                "valid_fold_count": 2,
+                "failed_fold_count": 0,
+                "selection_data_scope": "training_region_only",
+                "expression_stability": {
+                  "status": "measured",
+                  "expression_count": 2,
+                  "unique_expression_count": 2,
+                  "dominant_expression": "0.139086476871213*M**0.67",
+                  "dominant_fraction": 0.5,
+                  "normalization": "whitespace_and_power_operator_only"
+                }
+              },
+              "pareto_selection": {
+                "hard_gates_passed": true,
+                "valid_normalized_fold_count": 2,
+                "minimum_valid_folds": 2,
+                "complexity_node_count": 2,
+                "expression_stability_fraction": 0.5,
+                "declared_soft_constraint_ids": [],
+                "mean_soft_constraint_violation_fraction": null,
+                "nested_structure_evidence_required": false,
+                "nested_structure_evidence_passed": false,
+                "eligible_for_pareto": true,
+                "eligibility_reasons": [],
+                "objectives": {
+                  "mean_normalized_rmse": 0.10064011754135042,
+                  "worst_normalized_rmse": 0.10183834256654159,
                   "complexity": 2.0,
                   "negative_expression_stability": -0.5
                 }
@@ -1017,14 +1017,14 @@
       "llm_attempt_info": [
         {
           "llm_mode": "hybrid_llm_only",
-          "llm_time": 4.1933183670043945,
+          "llm_time": 4.668193340301514,
           "llm_best_expression": "0.1 * M ** 0.75",
           "llm_best_r2": 0.9970460361910928,
           "llm_confidence": 0.55,
           "llm_hypotheses_raw": [
             "0.1 * M ** 0.75",
-            "0.04 * M ** 1.0",
-            "0.073 * M ** 0.75"
+            "0.073 * M ** 0.75",
+            "0.1 * M ** 0.67"
           ],
           "llm_error": null,
           "llm_attempted": true,
@@ -1035,7 +1035,7 @@
           "llm_temperature_sent": true,
           "llm_provider_request_count": 1,
           "llm_input_tokens": 483,
-          "llm_output_tokens": 240,
+          "llm_output_tokens": 239,
           "llm_cache_read_input_tokens": 0,
           "llm_cache_creation_input_tokens": 0,
           "llm_model": "claude-sonnet-4-6",
@@ -1051,7 +1051,7 @@
       ],
       "llm_provider_request_count": 1,
       "llm_input_tokens": 483,
-      "llm_output_tokens": 240,
+      "llm_output_tokens": 239,
       "llm_cache_read_input_tokens": 0,
       "llm_cache_creation_input_tokens": 0,
       "llm_cost_usd": null,
@@ -1064,7 +1064,7 @@
       "llm_temperature_sent": true,
       "wall_clock_budget_s": 3600,
       "pysr_attempts_allowed": 3,
-      "search_profile": "baseline",
+      "search_profile": "arrhenius_fold_search_v1",
       "search_overrides": {},
       "search_diagnostics": null,
       "validation_score": 100.0,
@@ -1170,41 +1170,41 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.9971689993402237,
-      "train_rmse": 0.044998909290317926,
-      "test_r2": 0.9963852805706896,
-      "test_rmse": 0.04700824849861413,
-      "test_mae": 0.035250490556303096,
+      "train_r2": 0.997169012749688,
+      "train_rmse": 0.044998802718109854,
+      "test_r2": 0.9963835373321404,
+      "test_rmse": 0.04701958225701386,
+      "test_mae": 0.035251048598346386,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": 0.9999281827506258,
-      "extrap_r2_medium": 0.9993410867248778,
-      "extrap_r2_far": 0.9886927121368146,
+      "extrap_r2_near": 0.9999319000158592,
+      "extrap_r2_medium": 0.9993621128216272,
+      "extrap_r2_far": 0.9890061122078208,
       "extrap_r2_raw": {
-        "near": 0.9999281827506258,
-        "medium": 0.9993410867248778,
-        "far": 0.9886927121368146
+        "near": 0.9999319000158592,
+        "medium": 0.9993621128216272,
+        "far": 0.9890061122078208
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 0.0026996732109548296,
-      "extrap_rmse_medium": 0.05309787503295273,
-      "extrap_rmse_far": 0.09581224825795169,
-      "extrap_mae_near": 0.002326092391023189,
-      "extrap_mae_medium": 0.04533234765255445,
-      "extrap_mae_far": 0.09455708725457203,
-      "sr_time_s": 570.1387782096863,
+      "extrap_rmse_near": 0.002628877314016262,
+      "extrap_rmse_medium": 0.052243822925105106,
+      "extrap_rmse_far": 0.0944751210002889,
+      "extrap_mae_near": 0.002284597821471457,
+      "extrap_mae_medium": 0.04454808025551273,
+      "extrap_mae_far": 0.09322690909881517,
+      "sr_time_s": 556.752607345581,
       "llm_time_s": 0.0,
-      "total_time_s": 570.1387782096863,
-      "best_expression": "(M ^ 0.7562656) * 0.097019084",
+      "total_time_s": 556.752607345581,
+      "best_expression": "0.09702648 / (M ^ -0.7562336)",
       "complexity": 29,
       "llm_expression": null,
       "llm_confidence": null,
       "engine_version": "5.4",
       "scale_log": false,
-      "rmse_original_units": 0.044998909290317926,
+      "rmse_original_units": 0.044998802718109854,
       "llm_mode_used": "none",
       "structural_risk_flag": false,
       "structural_risk_tokens": [],
@@ -1213,15 +1213,15 @@
       "discovery_report": {
         "schema_version": "1.0",
         "status": "accepted",
-        "selected_candidate_id": "369933d3b609d14564ab",
+        "selected_candidate_id": "71f43643571f285eda9b",
         "pareto_candidate_ids": [
-          "369933d3b609d14564ab"
+          "71f43643571f285eda9b"
         ],
         "candidates": [
           {
-            "candidate_id": "369933d3b609d14564ab",
-            "expression": "0.097019084*M**0.7562656",
-            "normalized_expression": "0.097019084*M**0.7562656",
+            "candidate_id": "71f43643571f285eda9b",
+            "expression": "0.09702648*M**0.7562336",
+            "normalized_expression": "0.09702648*M**0.7562336",
             "source": "pysr_search",
             "search_strategy": "retry_search",
             "seed": 2045,
@@ -1268,8 +1268,8 @@
                   "sample_count": 5,
                   "expected_grid_size": 5,
                   "finite_sample_count": 5,
-                  "sample_min": 0.097019084,
-                  "sample_max": 3.157827263428639,
+                  "sample_min": 0.09702648,
+                  "sample_max": 3.15760263644871,
                   "evaluation_count": 5,
                   "violation_count": 0,
                   "violation_fraction": 0.0,
@@ -1289,8 +1289,8 @@
                   "sample_count": 3,
                   "expected_grid_size": 3,
                   "finite_sample_count": 3,
-                  "sample_min": 0.097019084,
-                  "sample_max": 3.157827263428639,
+                  "sample_min": 0.09702648,
+                  "sample_max": 3.15760263644871,
                   "evaluation_count": 3,
                   "violation_count": 0,
                   "violation_fraction": 0.0,
@@ -1303,42 +1303,42 @@
               }
             ],
             "metrics": {
-              "training_r2": 0.9971689993402237,
+              "training_r2": 0.997169012749688,
               "quality_check": {
                 "is_overfit": false,
-                "complexity": 5,
+                "complexity": 6,
                 "warnings": []
               },
               "training_validation": {
-                "expression": "(M ^ 0.7562656) * 0.097019084",
+                "expression": "0.09702648 / (M ^ -0.7562336)",
                 "fold_metrics": [
                   {
                     "repeat": 0,
                     "fold": 0,
-                    "rmse": 0.04370724669792832,
-                    "normalized_rmse": 0.051421308590328625,
+                    "rmse": 0.043738544207726736,
+                    "normalized_rmse": 0.05145812991930814,
                     "validation_size": 32,
-                    "fitted_expression": "0.0969347737906271*M**0.7562656",
-                    "normalized_residual_bias": 0.010102600855961074,
-                    "normalized_residual_std": 0.05041912765099114,
-                    "max_abs_normalized_residual": 0.11217092201680147
+                    "fitted_expression": "0.0966216258355696*M**0.75703494594256",
+                    "normalized_residual_bias": 0.010337544310076052,
+                    "normalized_residual_std": 0.05040906974374364,
+                    "max_abs_normalized_residual": 0.11110369582919888
                   },
                   {
                     "repeat": 0,
                     "fold": 1,
-                    "rmse": 0.047798556626167325,
-                    "normalized_rmse": 0.05837518866492109,
+                    "rmse": 0.04790554057105461,
+                    "normalized_rmse": 0.05850584549658562,
                     "validation_size": 32,
-                    "fitted_expression": "0.0971669388566113*M**0.7562656",
-                    "normalized_residual_bias": -0.01599067736718272,
-                    "normalized_residual_std": 0.056142327071504634,
-                    "max_abs_normalized_residual": 0.14206957686046548
+                    "fitted_expression": "0.096602371216774*M**0.757650136469402",
+                    "normalized_residual_bias": -0.015445204026487113,
+                    "normalized_residual_std": 0.056430307724223285,
+                    "max_abs_normalized_residual": 0.14368449487859597
                   }
                 ],
-                "mean_rmse": 0.04575290166204782,
-                "rmse_std": 0.002045654964119504,
-                "worst_fold_rmse": 0.047798556626167325,
-                "mean_normalized_rmse": 0.05489824862762486,
+                "mean_rmse": 0.04582204238939067,
+                "rmse_std": 0.002083498181663937,
+                "worst_fold_rmse": 0.04790554057105461,
+                "mean_normalized_rmse": 0.05498198770794688,
                 "valid_fold_count": 2,
                 "failed_fold_count": 0,
                 "selection_data_scope": "training_region_only",
@@ -1346,7 +1346,7 @@
                   "status": "measured",
                   "expression_count": 2,
                   "unique_expression_count": 2,
-                  "dominant_expression": "0.0969347737906271*M**0.7562656",
+                  "dominant_expression": "0.096602371216774*M**0.757650136469402",
                   "dominant_fraction": 0.5,
                   "normalization": "whitespace_and_power_operator_only"
                 }
@@ -1364,8 +1364,8 @@
                 "eligible_for_pareto": true,
                 "eligibility_reasons": [],
                 "objectives": {
-                  "mean_normalized_rmse": 0.05489824862762486,
-                  "worst_normalized_rmse": 0.05837518866492109,
+                  "mean_normalized_rmse": 0.05498198770794688,
+                  "worst_normalized_rmse": 0.05850584549658562,
                   "complexity": 2.0,
                   "negative_expression_stability": -0.5
                 }
@@ -1474,9 +1474,9 @@
         "routing": {
           "selected_route": "symbolic",
           "routing_reason": null,
-          "selected_candidate_id": "369933d3b609d14564ab",
+          "selected_candidate_id": "71f43643571f285eda9b",
           "selected_candidate_source": "pysr_search",
-          "selected_predictor_identity": "6d19c07eedc8ddc07bf46fa843db5129f76272844c43f35261b1e829f8fed4be",
+          "selected_predictor_identity": "d0f913fd7ae71e5b1841be7220b51688c5430dc806750a277cd4a3990a111fb2",
           "selected_candidate_predictor_identity": null,
           "selection_status": "accepted",
           "selection_unknown_reason": null
@@ -1485,7 +1485,7 @@
           "candidate_selection": {
             "report_available": true,
             "status": "accepted",
-            "selected_candidate_id": "369933d3b609d14564ab",
+            "selected_candidate_id": "71f43643571f285eda9b",
             "reason": null,
             "engine_telemetry": {
               "schema_version": "candidate_selection_engine_v1",
@@ -1497,7 +1497,7 @@
               "provider_unavailable_fallback_used": false,
               "report_status": "accepted",
               "timed_out": false,
-              "selected_candidate_id": "369933d3b609d14564ab",
+              "selected_candidate_id": "71f43643571f285eda9b",
               "selected_candidate_source": "pysr_search",
               "error": null
             },
@@ -1529,7 +1529,7 @@
         "provider_unavailable_fallback_used": false,
         "report_status": "accepted",
         "timed_out": false,
-        "selected_candidate_id": "369933d3b609d14564ab",
+        "selected_candidate_id": "71f43643571f285eda9b",
         "selected_candidate_source": "pysr_search",
         "error": null
       },
@@ -1545,8 +1545,8 @@
       },
       "predictor_valid": true,
       "selected_route": "symbolic",
-      "selected_candidate_id": "369933d3b609d14564ab",
-      "selected_predictor_identity": "6d19c07eedc8ddc07bf46fa843db5129f76272844c43f35261b1e829f8fed4be",
+      "selected_candidate_id": "71f43643571f285eda9b",
+      "selected_predictor_identity": "d0f913fd7ae71e5b1841be7220b51688c5430dc806750a277cd4a3990a111fb2",
       "protocol_events_required": true,
       "llm_attempted": false,
       "llm_called": false,
@@ -1568,7 +1568,7 @@
       "llm_temperature_sent": false,
       "wall_clock_budget_s": 3600,
       "pysr_attempts_allowed": 3,
-      "search_profile": "baseline",
+      "search_profile": "arrhenius_fold_search_v1",
       "search_overrides": {},
       "search_diagnostics": null,
       "validation_score": 100.0,
@@ -1576,9 +1576,9 @@
       "sanitized_vars": {},
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "369933d3b609d14564ab",
-        "expression": "0.097019084*M**0.7562656",
-        "normalized_expression": "0.097019084*M**0.7562656",
+        "candidate_id": "71f43643571f285eda9b",
+        "expression": "0.09702648*M**0.7562336",
+        "normalized_expression": "0.09702648*M**0.7562336",
         "source": "pysr_search",
         "search_strategy": "retry_search",
         "seed": 2045,
@@ -1625,8 +1625,8 @@
               "sample_count": 5,
               "expected_grid_size": 5,
               "finite_sample_count": 5,
-              "sample_min": 0.097019084,
-              "sample_max": 3.157827263428639,
+              "sample_min": 0.09702648,
+              "sample_max": 3.15760263644871,
               "evaluation_count": 5,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -1646,8 +1646,8 @@
               "sample_count": 3,
               "expected_grid_size": 3,
               "finite_sample_count": 3,
-              "sample_min": 0.097019084,
-              "sample_max": 3.157827263428639,
+              "sample_min": 0.09702648,
+              "sample_max": 3.15760263644871,
               "evaluation_count": 3,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -1669,7 +1669,7 @@
   "4": {
     "name": "Michaelis-Menten",
     "domain": "Biology",
-    "_protocol_signature": "c698f7233ebfc144b4fc2161707b0f23a09b03927be760d9cb0703f7a122c875",
+    "_protocol_signature": "7af4bbc22a6a0d2c755695b8bc2c0419d0e45f7dbc4bb5b764456bf2411c8331",
     "dataset_fingerprint": {
       "sha256": "6bb420c4e948eb16dce5e571fe7445f59ea2e2646e630e3a5807a954bf79cf88",
       "equation_seed": 2052,
@@ -1694,40 +1694,40 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.9972615297092413,
-      "train_rmse": 0.0915629711278649,
-      "test_r2": 0.9979004808831125,
-      "test_rmse": 0.08280199271395887,
-      "test_mae": 0.06413714192033111,
+      "train_r2": 0.99579816698635,
+      "train_rmse": 0.11341885386942793,
+      "test_r2": 0.9953589057956445,
+      "test_rmse": 0.12310935723602143,
+      "test_mae": 0.10091965376700152,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": 0.9884300645182575,
-      "extrap_r2_medium": 0.9922017287590355,
-      "extrap_r2_far": 0.24802632812795722,
+      "extrap_r2_near": 0.45337160136259236,
+      "extrap_r2_medium": 0.6412537761994629,
+      "extrap_r2_far": -33.929128419863225,
       "extrap_r2_raw": {
-        "near": 0.9884300645182575,
-        "medium": 0.9922017287590355,
-        "far": 0.24802632812795722
+        "near": 0.45337160136259236,
+        "medium": 0.6412537761994629,
+        "far": -33.929128419863225
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 0.024040364039543044,
-      "extrap_rmse_medium": 0.05039521912868753,
-      "extrap_rmse_far": 0.07336212668843944,
-      "extrap_mae_near": 0.023509610513656146,
-      "extrap_mae_medium": 0.04784320281496972,
-      "extrap_mae_far": 0.07329919068432364,
-      "sr_time_s": 901.2092504501343,
+      "extrap_rmse_near": 0.16524246561044031,
+      "extrap_rmse_medium": 0.34180927151010654,
+      "extrap_rmse_far": 0.49999362766287037,
+      "extrap_mae_near": 0.16202860226698565,
+      "extrap_mae_medium": 0.32486666584422785,
+      "extrap_mae_far": 0.49953700660692435,
+      "sr_time_s": 901.3632245063782,
       "llm_time_s": 0.0,
-      "total_time_s": 901.2285349369049,
-      "best_expression": "10.102675 - 20.840193/(S + 2.076334)",
+      "total_time_s": 901.3954253196716,
+      "best_expression": "10.709784 - 26.111494/(S + 2.544457)",
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "8afcb6a0d52103ea5e83",
-        "expression": "10.102675 - 20.840193/(S + 2.076334)",
-        "normalized_expression": "10.102675 - 20.840193/(S + 2.076334)",
+        "candidate_id": "0690b37e16c755d218f0",
+        "expression": "10.709784 - 26.111494/(S + 2.544457)",
+        "normalized_expression": "10.709784 - 26.111494/(S + 2.544457)",
         "source": "unknown",
         "search_strategy": "audit_only",
         "seed": 2052,
@@ -1774,8 +1774,8 @@
               "sample_count": 5,
               "expected_grid_size": 5,
               "finite_sample_count": 5,
-              "sample_min": 0.526850241484075,
-              "sample_max": 7.157619975745916,
+              "sample_min": 0.8357365112338755,
+              "sample_max": 7.24876699108869,
               "evaluation_count": 5,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -1795,8 +1795,8 @@
               "sample_count": 3,
               "expected_grid_size": 3,
               "finite_sample_count": 3,
-              "sample_min": 0.526850241484075,
-              "sample_max": 7.157619975745916,
+              "sample_min": 0.8357365112338755,
+              "sample_max": 7.24876699108869,
               "evaluation_count": 3,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -1814,7 +1814,7 @@
             "reason": "candidate denominator depends on S",
             "evidence": {
               "variable": "S",
-              "denominator": "S + 2.076334",
+              "denominator": "S + 2.544457",
               "variable_present_in_denominator": true
             }
           },
@@ -1830,23 +1830,23 @@
               "monotone_non_decreasing": true,
               "concave_down": true,
               "first_differences": [
-                2.1030985223900025,
-                1.345661678514115,
-                0.9349731557252321,
-                0.6874030244369571,
-                0.5266671231018005,
-                0.4164072702546182,
-                0.33749142772804497,
-                0.27906753211107027
+                1.8569032648786123,
+                1.2690413246951975,
+                0.9221893529445495,
+                0.7004420779440785,
+                0.5500919797250985,
+                0.443458977053627,
+                0.36509189444034984,
+                0.30581160817330133
               ],
               "second_differences": [
-                -0.7574368438758876,
-                -0.4106885227888828,
-                -0.24757013128827499,
-                -0.16073590133515658,
-                -0.11025985284718232,
-                -0.07891584252657324,
-                -0.0584238956169747
+                -0.5878619401834149,
+                -0.34685197175064797,
+                -0.22174727500047098,
+                -0.15035009821898004,
+                -0.10663300267147147,
+                -0.07836708261327718,
+                -0.05928028626704851
               ],
               "violation_count": 0,
               "sampling": "deterministic_9_point_training_domain_screen",
@@ -1877,41 +1877,41 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.9971939345692226,
-      "train_rmse": 0.0926861315981895,
-      "test_r2": 0.9979387387520076,
-      "test_rmse": 0.08204410678685722,
-      "test_mae": 0.0625944368462042,
+      "train_r2": 0.997239907712256,
+      "train_rmse": 0.09192373489882986,
+      "test_r2": 0.9977917108165931,
+      "test_rmse": 0.08491977690513057,
+      "test_mae": 0.06609149047382541,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": 0.9959595777616969,
-      "extrap_r2_medium": 0.9978261396526116,
-      "extrap_r2_far": 0.8067765522336499,
+      "extrap_r2_near": 0.9509426680325564,
+      "extrap_r2_medium": 0.953148574795502,
+      "extrap_r2_far": -4.301943985649371,
       "extrap_r2_raw": {
-        "near": 0.9959595777616969,
-        "medium": 0.9978261396526116,
-        "far": 0.8067765522336499
+        "near": 0.9509426680325564,
+        "medium": 0.953148574795502,
+        "far": -4.301943985649371
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 0.014206560581231677,
-      "extrap_rmse_medium": 0.026607617576423187,
-      "extrap_rmse_far": 0.037187801872442826,
-      "extrap_mae_near": 0.013977140357252988,
-      "extrap_mae_medium": 0.025532170184925027,
-      "extrap_mae_far": 0.03716368904133807,
-      "sr_time_s": 448.6609079837799,
-      "llm_time_s": 4.296750783920288,
-      "total_time_s": 448.6609079837799,
-      "best_expression": "(1*(6.7426896 / ((1.3589956 / S) + 0.6709244)))",
-      "complexity": 47,
-      "llm_expression": "2.5 * var_S ** 0.5",
-      "llm_confidence": 0.45,
+      "extrap_rmse_near": 0.04950254574048087,
+      "extrap_rmse_medium": 0.12352406430342762,
+      "extrap_rmse_far": 0.1947996456255655,
+      "extrap_mae_near": 0.04799646173098881,
+      "extrap_mae_medium": 0.1152546671197638,
+      "extrap_mae_far": 0.19450278101865826,
+      "sr_time_s": 588.7647523880005,
+      "llm_time_s": 5.793548583984375,
+      "total_time_s": 588.7647523880005,
+      "best_expression": "(1*(4.904536 / ((S ** -0.9727246) + 0.47504473)))",
+      "complexity": 49,
+      "llm_expression": "k_B * var_S / (1.381e-23 * 0.5) + 0.8",
+      "llm_confidence": 0.1,
       "engine_version": "5.4",
       "scale_log": false,
-      "rmse_original_units": 0.0926861315981895,
+      "rmse_original_units": 0.09192373489882986,
       "llm_mode_used": "hybrid_pysr_better",
       "structural_risk_flag": false,
       "structural_risk_tokens": [],
@@ -1920,15 +1920,15 @@
       "discovery_report": {
         "schema_version": "1.0",
         "status": "accepted",
-        "selected_candidate_id": "f1a1b00be91386ba6660",
+        "selected_candidate_id": "9bcf6237e99b07b85a93",
         "pareto_candidate_ids": [
-          "f1a1b00be91386ba6660"
+          "9bcf6237e99b07b85a93"
         ],
         "candidates": [
           {
-            "candidate_id": "fde683ffccc56f3284e9",
-            "expression": "2.5*var_S**0.5",
-            "normalized_expression": "2.5*var_S**0.5",
+            "candidate_id": "f0c764fe7d6df24a3890",
+            "expression": "1.99949167270094*var_S + 0.8",
+            "normalized_expression": "1.99949167270094*var_S + 0.8",
             "source": "llm_proposal",
             "search_strategy": "llm_hypothesis",
             "seed": 2052,
@@ -1975,8 +1975,8 @@
                   "sample_count": 5,
                   "expected_grid_size": 5,
                   "finite_sample_count": 5,
-                  "sample_min": 0.7905694150420949,
-                  "sample_max": 5.5901699437494745,
+                  "sample_min": 0.9999491672700941,
+                  "sample_max": 10.7974583635047,
                   "evaluation_count": 5,
                   "violation_count": 0,
                   "violation_fraction": 0.0,
@@ -1996,8 +1996,8 @@
                   "sample_count": 3,
                   "expected_grid_size": 3,
                   "finite_sample_count": 3,
-                  "sample_min": 0.7905694150420949,
-                  "sample_max": 5.5901699437494745,
+                  "sample_min": 0.9999491672700941,
+                  "sample_max": 10.7974583635047,
                   "evaluation_count": 3,
                   "violation_count": 0,
                   "violation_fraction": 0.0,
@@ -2031,23 +2031,23 @@
                   "monotone_non_decreasing": true,
                   "concave_down": true,
                   "first_differences": [
-                    1.3196734619746717,
-                    0.7674732312885681,
-                    0.6021366184634291,
-                    0.5123271288990643,
-                    0.4536749552768562,
-                    0.41148499598667776,
-                    0.37925020948199073,
-                    0.35357992733612154
+                    1.2246886495293254,
+                    1.2246886495293259,
+                    1.2246886495293259,
+                    1.2246886495293259,
+                    1.224688649529325,
+                    1.2246886495293268,
+                    1.2246886495293268,
+                    1.224688649529325
                   ],
                   "second_differences": [
-                    -0.5522002306861037,
-                    -0.165336612825139,
-                    -0.08980948956436485,
-                    -0.05865217362220809,
-                    -0.042189959290178436,
-                    -0.03223478650468703,
-                    -0.025670282145869194
+                    3.3306690738754696e-16,
+                    0.0,
+                    0.0,
+                    -8.881784197001252e-16,
+                    1.7763568394002505e-15,
+                    0.0,
+                    -1.7763568394002505e-15
                   ],
                   "violation_count": 0,
                   "sampling": "deterministic_9_point_training_domain_screen",
@@ -2057,12 +2057,354 @@
               }
             ],
             "metrics": {
-              "inner_candidate_id": "889bdbfce1d9a55830ae",
+              "inner_candidate_id": "b9e24fa202736ade0fd9",
               "source_provenance": [
                 {
                   "source": "llm_proposal",
                   "strategy": "llm_hypothesis",
                   "proposal_index": 0
+                }
+              ],
+              "quality_check": {
+                "complexity": 37,
+                "is_overfit": false,
+                "warnings": [],
+                "status": "not_scored_from_compatibility_winner"
+              },
+              "pareto_selection": {
+                "hard_gates_passed": false,
+                "valid_normalized_fold_count": 0,
+                "minimum_valid_folds": 2,
+                "complexity_node_count": 2,
+                "expression_stability_fraction": null,
+                "declared_soft_constraint_ids": [],
+                "mean_soft_constraint_violation_fraction": null,
+                "nested_structure_evidence_required": false,
+                "nested_structure_evidence_passed": false,
+                "eligible_for_pareto": false,
+                "eligibility_reasons": [
+                  "core15.michaelis_menten_saturation_denominator: candidate denominator does not depend on var_S",
+                  "hard_constraint_fail:core15.michaelis_menten_saturation_denominator",
+                  "insufficient_valid_training_folds",
+                  "expression_stability_unavailable"
+                ],
+                "objectives": null
+              }
+            },
+            "rejection_reasons": [
+              "core15.michaelis_menten_saturation_denominator: candidate denominator does not depend on var_S"
+            ],
+            "eligible": false
+          },
+          {
+            "candidate_id": "936a31a35fbf322c886c",
+            "expression": "2.5*var_S**0.333333333333333",
+            "normalized_expression": "2.5*var_S**0.333333333333333",
+            "source": "llm_proposal",
+            "search_strategy": "llm_hypothesis",
+            "seed": 2052,
+            "constraint_outcomes": [
+              {
+                "constraint_id": "builtin.symbolic_validity",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "Expression parsed with the restricted mathematical grammar",
+                "evidence": {
+                  "free_variables": [
+                    "var_S"
+                  ]
+                }
+              },
+              {
+                "constraint_id": "builtin.dimensional_consistency",
+                "status": "not_applicable",
+                "severity": "hard",
+                "reason": "No units were declared; dimensional consistency was not inferred",
+                "evidence": {}
+              },
+              {
+                "constraint_id": "core15.required_variables",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate includes every required input variable",
+                "evidence": {
+                  "required_variables": [
+                    "var_S"
+                  ],
+                  "present_variables": [
+                    "var_S"
+                  ],
+                  "missing_variables": []
+                }
+              },
+              {
+                "constraint_id": "core15.finite_training_domain",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate passed the sampled finite_output_screen screen",
+                "evidence": {
+                  "sample_count": 5,
+                  "expected_grid_size": 5,
+                  "finite_sample_count": 5,
+                  "sample_min": 1.1603972084031957,
+                  "sample_max": 4.2749398666917395,
+                  "evaluation_count": 5,
+                  "violation_count": 0,
+                  "violation_fraction": 0.0,
+                  "sampling": "deterministic_5_point_cartesian_domain_screen",
+                  "sampled_screening_status": "pass",
+                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
+                  "continuous_domain_proof_established": false,
+                  "grid_is_exhaustive": true
+                }
+              },
+              {
+                "constraint_id": "core15.core15_positive_output",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate passed the sampled positive_output_screen screen",
+                "evidence": {
+                  "sample_count": 3,
+                  "expected_grid_size": 3,
+                  "finite_sample_count": 3,
+                  "sample_min": 1.1603972084031957,
+                  "sample_max": 4.2749398666917395,
+                  "evaluation_count": 3,
+                  "violation_count": 0,
+                  "violation_fraction": 0.0,
+                  "sampling": "deterministic_cartesian_bounds_grid",
+                  "sampled_screening_status": "pass",
+                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
+                  "continuous_domain_proof_established": false,
+                  "grid_is_exhaustive": true
+                }
+              },
+              {
+                "constraint_id": "core15.michaelis_menten_saturation_denominator",
+                "status": "fail",
+                "severity": "hard",
+                "reason": "candidate denominator does not depend on var_S",
+                "evidence": {
+                  "variable": "var_S",
+                  "denominator": "1",
+                  "variable_present_in_denominator": false
+                }
+              },
+              {
+                "constraint_id": "core15.michaelis_menten_saturating_shape",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate passed sampled monotone-concave shape screen",
+                "evidence": {
+                  "variable": "var_S",
+                  "sample_count": 9,
+                  "finite": true,
+                  "monotone_non_decreasing": true,
+                  "concave_down": true,
+                  "first_differences": [
+                    1.0724977762318755,
+                    0.5129665591496062,
+                    0.37078280136447583,
+                    0.29884867496893186,
+                    0.2540911477615686,
+                    0.22306855624503097,
+                    0.20007058735446037,
+                    0.1822165552125945
+                  ],
+                  "second_differences": [
+                    -0.5595312170822693,
+                    -0.14218375778513037,
+                    -0.07193412639554397,
+                    -0.04475752720736326,
+                    -0.031022591516537634,
+                    -0.022997968890570597,
+                    -0.017854032141865872
+                  ],
+                  "violation_count": 0,
+                  "sampling": "deterministic_9_point_training_domain_screen",
+                  "proof_scope": "finite_sample_shape_screening_only",
+                  "grid_is_exhaustive": false
+                }
+              }
+            ],
+            "metrics": {
+              "inner_candidate_id": "c0a4a114c190e72131ff",
+              "source_provenance": [
+                {
+                  "source": "llm_proposal",
+                  "strategy": "llm_hypothesis",
+                  "proposal_index": 1
+                }
+              ],
+              "quality_check": {
+                "complexity": 26,
+                "is_overfit": false,
+                "warnings": [],
+                "status": "not_scored_from_compatibility_winner"
+              },
+              "pareto_selection": {
+                "hard_gates_passed": false,
+                "valid_normalized_fold_count": 0,
+                "minimum_valid_folds": 2,
+                "complexity_node_count": 2,
+                "expression_stability_fraction": null,
+                "declared_soft_constraint_ids": [],
+                "mean_soft_constraint_violation_fraction": null,
+                "nested_structure_evidence_required": false,
+                "nested_structure_evidence_passed": false,
+                "eligible_for_pareto": false,
+                "eligibility_reasons": [
+                  "core15.michaelis_menten_saturation_denominator: candidate denominator does not depend on var_S",
+                  "hard_constraint_fail:core15.michaelis_menten_saturation_denominator",
+                  "insufficient_valid_training_folds",
+                  "expression_stability_unavailable"
+                ],
+                "objectives": null
+              }
+            },
+            "rejection_reasons": [
+              "core15.michaelis_menten_saturation_denominator: candidate denominator does not depend on var_S"
+            ],
+            "eligible": false
+          },
+          {
+            "candidate_id": "5e2d2e068bcfd18907b3",
+            "expression": "1.5*var_S**0.5",
+            "normalized_expression": "1.5*var_S**0.5",
+            "source": "llm_proposal",
+            "search_strategy": "llm_hypothesis",
+            "seed": 2052,
+            "constraint_outcomes": [
+              {
+                "constraint_id": "builtin.symbolic_validity",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "Expression parsed with the restricted mathematical grammar",
+                "evidence": {
+                  "free_variables": [
+                    "var_S"
+                  ]
+                }
+              },
+              {
+                "constraint_id": "builtin.dimensional_consistency",
+                "status": "not_applicable",
+                "severity": "hard",
+                "reason": "No units were declared; dimensional consistency was not inferred",
+                "evidence": {}
+              },
+              {
+                "constraint_id": "core15.required_variables",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate includes every required input variable",
+                "evidence": {
+                  "required_variables": [
+                    "var_S"
+                  ],
+                  "present_variables": [
+                    "var_S"
+                  ],
+                  "missing_variables": []
+                }
+              },
+              {
+                "constraint_id": "core15.finite_training_domain",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate passed the sampled finite_output_screen screen",
+                "evidence": {
+                  "sample_count": 5,
+                  "expected_grid_size": 5,
+                  "finite_sample_count": 5,
+                  "sample_min": 0.4743416490252569,
+                  "sample_max": 3.3541019662496847,
+                  "evaluation_count": 5,
+                  "violation_count": 0,
+                  "violation_fraction": 0.0,
+                  "sampling": "deterministic_5_point_cartesian_domain_screen",
+                  "sampled_screening_status": "pass",
+                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
+                  "continuous_domain_proof_established": false,
+                  "grid_is_exhaustive": true
+                }
+              },
+              {
+                "constraint_id": "core15.core15_positive_output",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate passed the sampled positive_output_screen screen",
+                "evidence": {
+                  "sample_count": 3,
+                  "expected_grid_size": 3,
+                  "finite_sample_count": 3,
+                  "sample_min": 0.4743416490252569,
+                  "sample_max": 3.3541019662496847,
+                  "evaluation_count": 3,
+                  "violation_count": 0,
+                  "violation_fraction": 0.0,
+                  "sampling": "deterministic_cartesian_bounds_grid",
+                  "sampled_screening_status": "pass",
+                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
+                  "continuous_domain_proof_established": false,
+                  "grid_is_exhaustive": true
+                }
+              },
+              {
+                "constraint_id": "core15.michaelis_menten_saturation_denominator",
+                "status": "fail",
+                "severity": "hard",
+                "reason": "candidate denominator does not depend on var_S",
+                "evidence": {
+                  "variable": "var_S",
+                  "denominator": "1",
+                  "variable_present_in_denominator": false
+                }
+              },
+              {
+                "constraint_id": "core15.michaelis_menten_saturating_shape",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate passed sampled monotone-concave shape screen",
+                "evidence": {
+                  "variable": "var_S",
+                  "sample_count": 9,
+                  "finite": true,
+                  "monotone_non_decreasing": true,
+                  "concave_down": true,
+                  "first_differences": [
+                    0.7918040771848031,
+                    0.460483938773141,
+                    0.3612819710780575,
+                    0.30739627733943875,
+                    0.2722049731661138,
+                    0.2468909975920064,
+                    0.22755012568919408,
+                    0.21214795640167328
+                  ],
+                  "second_differences": [
+                    -0.3313201384116621,
+                    -0.09920196769508349,
+                    -0.053885693738618734,
+                    -0.035191304173324944,
+                    -0.025313975574107417,
+                    -0.019340871902812307,
+                    -0.015402169287520806
+                  ],
+                  "violation_count": 0,
+                  "sampling": "deterministic_9_point_training_domain_screen",
+                  "proof_scope": "finite_sample_shape_screening_only",
+                  "grid_is_exhaustive": false
+                }
+              }
+            ],
+            "metrics": {
+              "inner_candidate_id": "517f2a45d0073467fcf1",
+              "source_provenance": [
+                {
+                  "source": "llm_proposal",
+                  "strategy": "llm_hypothesis",
+                  "proposal_index": 2
                 }
               ],
               "quality_check": {
@@ -2097,351 +2439,9 @@
             "eligible": false
           },
           {
-            "candidate_id": "4dae2c2575ff347aa129",
-            "expression": "0.999745836350471*var_S + 0.8",
-            "normalized_expression": "0.999745836350471*var_S + 0.8",
-            "source": "llm_proposal",
-            "search_strategy": "llm_hypothesis",
-            "seed": 2052,
-            "constraint_outcomes": [
-              {
-                "constraint_id": "builtin.symbolic_validity",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "Expression parsed with the restricted mathematical grammar",
-                "evidence": {
-                  "free_variables": [
-                    "var_S"
-                  ]
-                }
-              },
-              {
-                "constraint_id": "builtin.dimensional_consistency",
-                "status": "not_applicable",
-                "severity": "hard",
-                "reason": "No units were declared; dimensional consistency was not inferred",
-                "evidence": {}
-              },
-              {
-                "constraint_id": "core15.required_variables",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate includes every required input variable",
-                "evidence": {
-                  "required_variables": [
-                    "var_S"
-                  ],
-                  "present_variables": [
-                    "var_S"
-                  ],
-                  "missing_variables": []
-                }
-              },
-              {
-                "constraint_id": "core15.finite_training_domain",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate passed the sampled finite_output_screen screen",
-                "evidence": {
-                  "sample_count": 5,
-                  "expected_grid_size": 5,
-                  "finite_sample_count": 5,
-                  "sample_min": 0.8999745836350471,
-                  "sample_max": 5.798729181752354,
-                  "evaluation_count": 5,
-                  "violation_count": 0,
-                  "violation_fraction": 0.0,
-                  "sampling": "deterministic_5_point_cartesian_domain_screen",
-                  "sampled_screening_status": "pass",
-                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
-                  "continuous_domain_proof_established": false,
-                  "grid_is_exhaustive": true
-                }
-              },
-              {
-                "constraint_id": "core15.core15_positive_output",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate passed the sampled positive_output_screen screen",
-                "evidence": {
-                  "sample_count": 3,
-                  "expected_grid_size": 3,
-                  "finite_sample_count": 3,
-                  "sample_min": 0.8999745836350471,
-                  "sample_max": 5.798729181752354,
-                  "evaluation_count": 3,
-                  "violation_count": 0,
-                  "violation_fraction": 0.0,
-                  "sampling": "deterministic_cartesian_bounds_grid",
-                  "sampled_screening_status": "pass",
-                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
-                  "continuous_domain_proof_established": false,
-                  "grid_is_exhaustive": true
-                }
-              },
-              {
-                "constraint_id": "core15.michaelis_menten_saturation_denominator",
-                "status": "fail",
-                "severity": "hard",
-                "reason": "candidate denominator does not depend on var_S",
-                "evidence": {
-                  "variable": "var_S",
-                  "denominator": "1",
-                  "variable_present_in_denominator": false
-                }
-              },
-              {
-                "constraint_id": "core15.michaelis_menten_saturating_shape",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate passed sampled monotone-concave shape screen",
-                "evidence": {
-                  "variable": "var_S",
-                  "sample_count": 9,
-                  "finite": true,
-                  "monotone_non_decreasing": true,
-                  "concave_down": true,
-                  "first_differences": [
-                    0.6123443247646635,
-                    0.6123443247646634,
-                    0.6123443247646638,
-                    0.6123443247646638,
-                    0.6123443247646634,
-                    0.6123443247646634,
-                    0.6123443247646634,
-                    0.6123443247646625
-                  ],
-                  "second_differences": [
-                    -1.1102230246251565e-16,
-                    4.440892098500626e-16,
-                    0.0,
-                    -4.440892098500626e-16,
-                    0.0,
-                    0.0,
-                    -8.881784197001252e-16
-                  ],
-                  "violation_count": 0,
-                  "sampling": "deterministic_9_point_training_domain_screen",
-                  "proof_scope": "finite_sample_shape_screening_only",
-                  "grid_is_exhaustive": false
-                }
-              }
-            ],
-            "metrics": {
-              "inner_candidate_id": "ef4c2ec4d5bfaffc9301",
-              "source_provenance": [
-                {
-                  "source": "llm_proposal",
-                  "strategy": "llm_hypothesis",
-                  "proposal_index": 1
-                }
-              ],
-              "quality_check": {
-                "complexity": 31,
-                "is_overfit": false,
-                "warnings": [],
-                "status": "not_scored_from_compatibility_winner"
-              },
-              "pareto_selection": {
-                "hard_gates_passed": false,
-                "valid_normalized_fold_count": 0,
-                "minimum_valid_folds": 2,
-                "complexity_node_count": 2,
-                "expression_stability_fraction": null,
-                "declared_soft_constraint_ids": [],
-                "mean_soft_constraint_violation_fraction": null,
-                "nested_structure_evidence_required": false,
-                "nested_structure_evidence_passed": false,
-                "eligible_for_pareto": false,
-                "eligibility_reasons": [
-                  "core15.michaelis_menten_saturation_denominator: candidate denominator does not depend on var_S",
-                  "hard_constraint_fail:core15.michaelis_menten_saturation_denominator",
-                  "insufficient_valid_training_folds",
-                  "expression_stability_unavailable"
-                ],
-                "objectives": null
-              }
-            },
-            "rejection_reasons": [
-              "core15.michaelis_menten_saturation_denominator: candidate denominator does not depend on var_S"
-            ],
-            "eligible": false
-          },
-          {
-            "candidate_id": "1a46453977e5b893e0d7",
-            "expression": "1.2*var_S**0.75",
-            "normalized_expression": "1.2*var_S**0.75",
-            "source": "llm_proposal",
-            "search_strategy": "llm_hypothesis",
-            "seed": 2052,
-            "constraint_outcomes": [
-              {
-                "constraint_id": "builtin.symbolic_validity",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "Expression parsed with the restricted mathematical grammar",
-                "evidence": {
-                  "free_variables": [
-                    "var_S"
-                  ]
-                }
-              },
-              {
-                "constraint_id": "builtin.dimensional_consistency",
-                "status": "not_applicable",
-                "severity": "hard",
-                "reason": "No units were declared; dimensional consistency was not inferred",
-                "evidence": {}
-              },
-              {
-                "constraint_id": "core15.required_variables",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate includes every required input variable",
-                "evidence": {
-                  "required_variables": [
-                    "var_S"
-                  ],
-                  "present_variables": [
-                    "var_S"
-                  ],
-                  "missing_variables": []
-                }
-              },
-              {
-                "constraint_id": "core15.finite_training_domain",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate passed the sampled finite_output_screen screen",
-                "evidence": {
-                  "sample_count": 5,
-                  "expected_grid_size": 5,
-                  "finite_sample_count": 5,
-                  "sample_min": 0.21339352920467075,
-                  "sample_max": 4.012441829858532,
-                  "evaluation_count": 5,
-                  "violation_count": 0,
-                  "violation_fraction": 0.0,
-                  "sampling": "deterministic_5_point_cartesian_domain_screen",
-                  "sampled_screening_status": "pass",
-                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
-                  "continuous_domain_proof_established": false,
-                  "grid_is_exhaustive": true
-                }
-              },
-              {
-                "constraint_id": "core15.core15_positive_output",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate passed the sampled positive_output_screen screen",
-                "evidence": {
-                  "sample_count": 3,
-                  "expected_grid_size": 3,
-                  "finite_sample_count": 3,
-                  "sample_min": 0.21339352920467075,
-                  "sample_max": 4.012441829858532,
-                  "evaluation_count": 3,
-                  "violation_count": 0,
-                  "violation_fraction": 0.0,
-                  "sampling": "deterministic_cartesian_bounds_grid",
-                  "sampled_screening_status": "pass",
-                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
-                  "continuous_domain_proof_established": false,
-                  "grid_is_exhaustive": true
-                }
-              },
-              {
-                "constraint_id": "core15.michaelis_menten_saturation_denominator",
-                "status": "fail",
-                "severity": "hard",
-                "reason": "candidate denominator does not depend on var_S",
-                "evidence": {
-                  "variable": "var_S",
-                  "denominator": "1",
-                  "variable_present_in_denominator": false
-                }
-              },
-              {
-                "constraint_id": "core15.michaelis_menten_saturating_shape",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate passed sampled monotone-concave shape screen",
-                "evidence": {
-                  "variable": "var_S",
-                  "sample_count": 9,
-                  "finite": true,
-                  "monotone_non_decreasing": true,
-                  "concave_down": true,
-                  "first_differences": [
-                    0.7172211476233283,
-                    0.5513680942792198,
-                    0.488680985872632,
-                    0.4508468814450368,
-                    0.4242878652673254,
-                    0.4040937523974488,
-                    0.38795192549368673,
-                    0.3745976482751834
-                  ],
-                  "second_differences": [
-                    -0.16585305334410844,
-                    -0.06268710840658787,
-                    -0.03783410442759516,
-                    -0.026559016177711392,
-                    -0.0201941128698766,
-                    -0.01614182690376209,
-                    -0.013354277218503352
-                  ],
-                  "violation_count": 0,
-                  "sampling": "deterministic_9_point_training_domain_screen",
-                  "proof_scope": "finite_sample_shape_screening_only",
-                  "grid_is_exhaustive": false
-                }
-              }
-            ],
-            "metrics": {
-              "inner_candidate_id": "b541351658e06f9b519b",
-              "source_provenance": [
-                {
-                  "source": "llm_proposal",
-                  "strategy": "llm_hypothesis",
-                  "proposal_index": 2
-                }
-              ],
-              "quality_check": {
-                "complexity": 19,
-                "is_overfit": false,
-                "warnings": [],
-                "status": "not_scored_from_compatibility_winner"
-              },
-              "pareto_selection": {
-                "hard_gates_passed": false,
-                "valid_normalized_fold_count": 0,
-                "minimum_valid_folds": 2,
-                "complexity_node_count": 2,
-                "expression_stability_fraction": null,
-                "declared_soft_constraint_ids": [],
-                "mean_soft_constraint_violation_fraction": null,
-                "nested_structure_evidence_required": false,
-                "nested_structure_evidence_passed": false,
-                "eligible_for_pareto": false,
-                "eligibility_reasons": [
-                  "core15.michaelis_menten_saturation_denominator: candidate denominator does not depend on var_S",
-                  "hard_constraint_fail:core15.michaelis_menten_saturation_denominator",
-                  "insufficient_valid_training_folds",
-                  "expression_stability_unavailable"
-                ],
-                "objectives": null
-              }
-            },
-            "rejection_reasons": [
-              "core15.michaelis_menten_saturation_denominator: candidate denominator does not depend on var_S"
-            ],
-            "eligible": false
-          },
-          {
-            "candidate_id": "f1a1b00be91386ba6660",
-            "expression": "6.7426896/(0.6709244 + 1.3589956/var_S)",
-            "normalized_expression": "6.7426896/(0.6709244 + 1.3589956/var_S)",
+            "candidate_id": "9bcf6237e99b07b85a93",
+            "expression": "4.904536/(0.47504473 + (var_S/1)**(-1*0.9727246))",
+            "normalized_expression": "4.904536/(0.47504473 + (var_S/1)**(-1*0.9727246))",
             "source": "pysr_search",
             "search_strategy": "pysr_refinement",
             "seed": 2052,
@@ -2488,8 +2488,8 @@
                   "sample_count": 5,
                   "expected_grid_size": 5,
                   "finite_sample_count": 5,
-                  "sample_min": 0.4728101919990858,
-                  "sample_max": 7.152351094412072,
+                  "sample_min": 0.49709878478739145,
+                  "sample_max": 7.170165688926388,
                   "evaluation_count": 5,
                   "violation_count": 0,
                   "violation_fraction": 0.0,
@@ -2509,8 +2509,8 @@
                   "sample_count": 3,
                   "expected_grid_size": 3,
                   "finite_sample_count": 3,
-                  "sample_min": 0.4728101919990858,
-                  "sample_max": 7.152351094412072,
+                  "sample_min": 0.49709878478739145,
+                  "sample_max": 7.170165688926388,
                   "evaluation_count": 3,
                   "violation_count": 0,
                   "violation_fraction": 0.0,
@@ -2528,7 +2528,7 @@
                 "reason": "candidate denominator depends on var_S",
                 "evidence": {
                   "variable": "var_S",
-                  "denominator": "0.6709244*var_S + 1.3589956",
+                  "denominator": "0.47504473*var_S**0.9727246 + 1",
                   "variable_present_in_denominator": true
                 }
               },
@@ -2544,23 +2544,23 @@
                   "monotone_non_decreasing": true,
                   "concave_down": true,
                   "first_differences": [
-                    2.1423721080256604,
-                    1.3590976107657173,
-                    0.9389939931513416,
-                    0.68759997769269,
-                    0.525244402902949,
-                    0.41431981479562996,
-                    0.33517787439479463,
-                    0.2767351206842035
+                    2.1317814649442455,
+                    1.3405496288108205,
+                    0.93231617513963,
+                    0.6884677636171208,
+                    0.5302204326137598,
+                    0.4213941948148934,
+                    0.34322143465105714,
+                    0.2851158095474693
                   ],
                   "second_differences": [
-                    -0.7832744972599431,
-                    -0.42010361761437576,
-                    -0.2513940154586516,
-                    -0.16235557478974094,
-                    -0.11092458810731909,
-                    -0.07914194040083533,
-                    -0.058442753710591155
+                    -0.7912318361334248,
+                    -0.40823345367119046,
+                    -0.24384841152250925,
+                    -0.15824733100336097,
+                    -0.10882623779886647,
+                    -0.07817276016383623,
+                    -0.058105625103587855
                   ],
                   "violation_count": 0,
                   "sampling": "deterministic_9_point_training_domain_screen",
@@ -2570,7 +2570,7 @@
               }
             ],
             "metrics": {
-              "inner_candidate_id": "5e890f1b473ac1aec86f",
+              "inner_candidate_id": "b322ed887596466fdb15",
               "source_provenance": [
                 {
                   "source": "pysr_search",
@@ -2579,41 +2579,41 @@
                 }
               ],
               "quality_check": {
-                "complexity": 45,
+                "complexity": 47,
                 "is_overfit": false,
                 "warnings": [],
                 "status": "not_scored_from_compatibility_winner"
               },
               "training_validation": {
-                "expression": "6.7426896 / ((1.3589956 / var_S) + 0.6709244)",
+                "expression": "4.904536 / ((var_S ** -0.9727246) + 0.47504473)",
                 "fold_metrics": [
                   {
                     "repeat": 0,
                     "fold": 0,
-                    "rmse": 0.08371455248208523,
-                    "normalized_rmse": 0.048292761376787334,
+                    "rmse": 0.08253846858238661,
+                    "normalized_rmse": 0.04761430897582179,
                     "validation_size": 32,
-                    "fitted_expression": "12.4405102815663/(1.23595051545815 + 2.51568484187851/var_S)",
-                    "normalized_residual_bias": 0.010173218171909401,
-                    "normalized_residual_std": 0.0472090715162039,
-                    "max_abs_normalized_residual": 0.10477031825522255
+                    "fitted_expression": "4.89423196685878/(var_S**(-0.974145856881035) + 0.474110980920443)",
+                    "normalized_residual_bias": 0.008426128483674264,
+                    "normalized_residual_std": 0.04686280804669772,
+                    "max_abs_normalized_residual": 0.11024038376692326
                   },
                   {
                     "repeat": 0,
                     "fold": 1,
-                    "rmse": 0.09185952292191622,
-                    "normalized_rmse": 0.05438808815791729,
+                    "rmse": 0.09223635884330376,
+                    "normalized_rmse": 0.054611204767513855,
                     "validation_size": 32,
-                    "fitted_expression": "13.4867714282583/(1.34311621011537 + 2.71046042328913/var_S)",
-                    "normalized_residual_bias": -0.009610264752623934,
-                    "normalized_residual_std": 0.053532298146612915,
-                    "max_abs_normalized_residual": 0.15482731663095647
+                    "fitted_expression": "4.90930939983746/(var_S**(-0.967350644060369) + 0.473463423400314)",
+                    "normalized_residual_bias": -0.011939302476510861,
+                    "normalized_residual_std": 0.05329011862000036,
+                    "max_abs_normalized_residual": 0.17225071500663988
                   }
                 ],
-                "mean_rmse": 0.08778703770200072,
-                "rmse_std": 0.004072485219915496,
-                "worst_fold_rmse": 0.09185952292191622,
-                "mean_normalized_rmse": 0.051340424767352316,
+                "mean_rmse": 0.0873874137128452,
+                "rmse_std": 0.004848945130458575,
+                "worst_fold_rmse": 0.09223635884330376,
+                "mean_normalized_rmse": 0.051112756871667823,
                 "valid_fold_count": 2,
                 "failed_fold_count": 0,
                 "selection_data_scope": "training_region_only",
@@ -2621,7 +2621,7 @@
                   "status": "measured",
                   "expression_count": 2,
                   "unique_expression_count": 2,
-                  "dominant_expression": "12.4405102815663/(1.23595051545815+2.51568484187851/var_S)",
+                  "dominant_expression": "4.89423196685878/(var_S**(-0.974145856881035)+0.474110980920443)",
                   "dominant_fraction": 0.5,
                   "normalization": "whitespace_and_power_operator_only"
                 }
@@ -2630,7 +2630,7 @@
                 "hard_gates_passed": true,
                 "valid_normalized_fold_count": 2,
                 "minimum_valid_folds": 2,
-                "complexity_node_count": 3,
+                "complexity_node_count": 8,
                 "expression_stability_fraction": 0.5,
                 "declared_soft_constraint_ids": [],
                 "mean_soft_constraint_violation_fraction": null,
@@ -2639,9 +2639,9 @@
                 "eligible_for_pareto": true,
                 "eligibility_reasons": [],
                 "objectives": {
-                  "mean_normalized_rmse": 0.051340424767352316,
-                  "worst_normalized_rmse": 0.05438808815791729,
-                  "complexity": 3.0,
+                  "mean_normalized_rmse": 0.051112756871667823,
+                  "worst_normalized_rmse": 0.054611204767513855,
+                  "complexity": 8.0,
                   "negative_expression_stability": -0.5
                 }
               }
@@ -2755,19 +2755,19 @@
           "rejected_count": 3,
           "rejection_reasons": [
             {
-              "candidate_id": "fde683ffccc56f3284e9",
+              "candidate_id": "f0c764fe7d6df24a3890",
               "reasons": [
                 "core15.michaelis_menten_saturation_denominator: candidate denominator does not depend on var_S"
               ]
             },
             {
-              "candidate_id": "4dae2c2575ff347aa129",
+              "candidate_id": "936a31a35fbf322c886c",
               "reasons": [
                 "core15.michaelis_menten_saturation_denominator: candidate denominator does not depend on var_S"
               ]
             },
             {
-              "candidate_id": "1a46453977e5b893e0d7",
+              "candidate_id": "5e2d2e068bcfd18907b3",
               "reasons": [
                 "core15.michaelis_menten_saturation_denominator: candidate denominator does not depend on var_S"
               ]
@@ -2795,9 +2795,9 @@
         "routing": {
           "selected_route": "pysr_search",
           "routing_reason": "ordinary_llm_acceptance_policy",
-          "selected_candidate_id": "f1a1b00be91386ba6660",
+          "selected_candidate_id": "9bcf6237e99b07b85a93",
           "selected_candidate_source": "pysr_search",
-          "selected_predictor_identity": "03ccb4b189fc69c4f95d25490a86ef58536c38aacd1af1bab0b31407f1fa654a",
+          "selected_predictor_identity": "c1d81d7196c8bb7b7e5b1d0dfb8c3e07aa38bd170f9e4bda3c635445511e4194",
           "selected_candidate_predictor_identity": null,
           "selection_status": "accepted",
           "selection_unknown_reason": null
@@ -2806,7 +2806,7 @@
           "candidate_selection": {
             "report_available": true,
             "status": "accepted",
-            "selected_candidate_id": "f1a1b00be91386ba6660",
+            "selected_candidate_id": "9bcf6237e99b07b85a93",
             "reason": null,
             "engine_telemetry": {
               "schema_version": "candidate_selection_engine_v1",
@@ -2818,7 +2818,7 @@
               "provider_unavailable_fallback_used": false,
               "report_status": "accepted",
               "timed_out": false,
-              "selected_candidate_id": "f1a1b00be91386ba6660",
+              "selected_candidate_id": "9bcf6237e99b07b85a93",
               "selected_candidate_source": "pysr_search",
               "error": null
             },
@@ -2850,7 +2850,7 @@
         "provider_unavailable_fallback_used": false,
         "report_status": "accepted",
         "timed_out": false,
-        "selected_candidate_id": "f1a1b00be91386ba6660",
+        "selected_candidate_id": "9bcf6237e99b07b85a93",
         "selected_candidate_source": "pysr_search",
         "error": null
       },
@@ -2866,8 +2866,8 @@
       },
       "predictor_valid": true,
       "selected_route": "pysr_search",
-      "selected_candidate_id": "f1a1b00be91386ba6660",
-      "selected_predictor_identity": "03ccb4b189fc69c4f95d25490a86ef58536c38aacd1af1bab0b31407f1fa654a",
+      "selected_candidate_id": "9bcf6237e99b07b85a93",
+      "selected_predictor_identity": "c1d81d7196c8bb7b7e5b1d0dfb8c3e07aa38bd170f9e4bda3c635445511e4194",
       "protocol_events_required": true,
       "llm_attempted": true,
       "llm_called": true,
@@ -2876,14 +2876,14 @@
       "llm_attempt_info": [
         {
           "llm_mode": "hybrid_pysr_better",
-          "llm_time": 4.296750783920288,
-          "llm_best_expression": "2.5 * var_S ** 0.5",
-          "llm_best_r2": 0.3654628538575847,
-          "llm_confidence": 0.45,
+          "llm_time": 5.793548583984375,
+          "llm_best_expression": "k_B * var_S / (1.381e-23 * 0.5) + 0.8",
+          "llm_best_r2": 0.3355796802201403,
+          "llm_confidence": 0.1,
           "llm_hypotheses_raw": [
-            "2.5 * var_S ** 0.5",
-            "k_B * var_S / (1.381e-23) + 0.8",
-            "1.2 * var_S ** 0.75"
+            "k_B * var_S / (1.381e-23 * 0.5) + 0.8",
+            "2.5 * (var_S) ** (1.0/3.0)",
+            "1.5 * var_S ** 0.5"
           ],
           "llm_error": null,
           "llm_attempted": true,
@@ -2894,7 +2894,7 @@
           "llm_temperature_sent": true,
           "llm_provider_request_count": 1,
           "llm_input_tokens": 489,
-          "llm_output_tokens": 239,
+          "llm_output_tokens": 257,
           "llm_cache_read_input_tokens": 0,
           "llm_cache_creation_input_tokens": 0,
           "llm_model": "claude-sonnet-4-6",
@@ -2910,7 +2910,7 @@
       ],
       "llm_provider_request_count": 1,
       "llm_input_tokens": 489,
-      "llm_output_tokens": 239,
+      "llm_output_tokens": 257,
       "llm_cache_read_input_tokens": 0,
       "llm_cache_creation_input_tokens": 0,
       "llm_cost_usd": null,
@@ -2923,7 +2923,7 @@
       "llm_temperature_sent": true,
       "wall_clock_budget_s": 3600,
       "pysr_attempts_allowed": 3,
-      "search_profile": "baseline",
+      "search_profile": "arrhenius_fold_search_v1",
       "search_overrides": {},
       "search_diagnostics": null,
       "validation_score": 84.9,
@@ -2933,9 +2933,9 @@
       },
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "f1a1b00be91386ba6660",
-        "expression": "6.7426896/(0.6709244 + 1.3589956/var_S)",
-        "normalized_expression": "6.7426896/(0.6709244 + 1.3589956/var_S)",
+        "candidate_id": "9bcf6237e99b07b85a93",
+        "expression": "4.904536/(0.47504473 + (var_S/1)**(-1*0.9727246))",
+        "normalized_expression": "4.904536/(0.47504473 + (var_S/1)**(-1*0.9727246))",
         "source": "pysr_search",
         "search_strategy": "pysr_refinement",
         "seed": 2052,
@@ -2982,8 +2982,8 @@
               "sample_count": 5,
               "expected_grid_size": 5,
               "finite_sample_count": 5,
-              "sample_min": 0.4728101919990858,
-              "sample_max": 7.152351094412072,
+              "sample_min": 0.49709878478739145,
+              "sample_max": 7.170165688926388,
               "evaluation_count": 5,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -3003,8 +3003,8 @@
               "sample_count": 3,
               "expected_grid_size": 3,
               "finite_sample_count": 3,
-              "sample_min": 0.4728101919990858,
-              "sample_max": 7.152351094412072,
+              "sample_min": 0.49709878478739145,
+              "sample_max": 7.170165688926388,
               "evaluation_count": 3,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -3022,7 +3022,7 @@
             "reason": "candidate denominator depends on var_S",
             "evidence": {
               "variable": "var_S",
-              "denominator": "0.6709244*var_S + 1.3589956",
+              "denominator": "0.47504473*var_S**0.9727246 + 1",
               "variable_present_in_denominator": true
             }
           },
@@ -3038,23 +3038,23 @@
               "monotone_non_decreasing": true,
               "concave_down": true,
               "first_differences": [
-                2.1423721080256604,
-                1.3590976107657173,
-                0.9389939931513416,
-                0.68759997769269,
-                0.525244402902949,
-                0.41431981479562996,
-                0.33517787439479463,
-                0.2767351206842035
+                2.1317814649442455,
+                1.3405496288108205,
+                0.93231617513963,
+                0.6884677636171208,
+                0.5302204326137598,
+                0.4213941948148934,
+                0.34322143465105714,
+                0.2851158095474693
               ],
               "second_differences": [
-                -0.7832744972599431,
-                -0.42010361761437576,
-                -0.2513940154586516,
-                -0.16235557478974094,
-                -0.11092458810731909,
-                -0.07914194040083533,
-                -0.058442753710591155
+                -0.7912318361334248,
+                -0.40823345367119046,
+                -0.24384841152250925,
+                -0.15824733100336097,
+                -0.10882623779886647,
+                -0.07817276016383623,
+                -0.058105625103587855
               ],
               "violation_count": 0,
               "sampling": "deterministic_9_point_training_domain_screen",
@@ -3078,41 +3078,41 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.9971939345692226,
-      "train_rmse": 0.0926861315981895,
-      "test_r2": 0.9979387387520076,
-      "test_rmse": 0.08204410678685722,
-      "test_mae": 0.0625944368462042,
+      "train_r2": 0.997239907712256,
+      "train_rmse": 0.09192373489882986,
+      "test_r2": 0.9977917108165931,
+      "test_rmse": 0.08491977690513057,
+      "test_mae": 0.06609149047382541,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": 0.9959595777616969,
-      "extrap_r2_medium": 0.9978261396526116,
-      "extrap_r2_far": 0.8067765522336499,
+      "extrap_r2_near": 0.9509426680325564,
+      "extrap_r2_medium": 0.953148574795502,
+      "extrap_r2_far": -4.301943985649371,
       "extrap_r2_raw": {
-        "near": 0.9959595777616969,
-        "medium": 0.9978261396526116,
-        "far": 0.8067765522336499
+        "near": 0.9509426680325564,
+        "medium": 0.953148574795502,
+        "far": -4.301943985649371
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 0.014206560581231677,
-      "extrap_rmse_medium": 0.026607617576423187,
-      "extrap_rmse_far": 0.037187801872442826,
-      "extrap_mae_near": 0.013977140357252988,
-      "extrap_mae_medium": 0.025532170184925027,
-      "extrap_mae_far": 0.03716368904133807,
-      "sr_time_s": 470.5356481075287,
+      "extrap_rmse_near": 0.04950254574048087,
+      "extrap_rmse_medium": 0.12352406430342762,
+      "extrap_rmse_far": 0.1947996456255655,
+      "extrap_mae_near": 0.04799646173098881,
+      "extrap_mae_medium": 0.1152546671197638,
+      "extrap_mae_far": 0.19450278101865826,
+      "sr_time_s": 580.2396879196167,
       "llm_time_s": 0.0,
-      "total_time_s": 470.5356481075287,
-      "best_expression": "6.7426896 / ((1.3589956 / S) + 0.6709244)",
-      "complexity": 41,
+      "total_time_s": 580.2396879196167,
+      "best_expression": "4.904536 / ((S ^ -0.9727246) + 0.47504473)",
+      "complexity": 42,
       "llm_expression": null,
       "llm_confidence": null,
       "engine_version": "5.4",
       "scale_log": false,
-      "rmse_original_units": 0.0926861315981895,
+      "rmse_original_units": 0.09192373489882986,
       "llm_mode_used": "none",
       "structural_risk_flag": false,
       "structural_risk_tokens": [],
@@ -3121,15 +3121,15 @@
       "discovery_report": {
         "schema_version": "1.0",
         "status": "accepted",
-        "selected_candidate_id": "60750686fb2b50dbff62",
+        "selected_candidate_id": "a5a7ea1d09527906efba",
         "pareto_candidate_ids": [
-          "60750686fb2b50dbff62"
+          "a5a7ea1d09527906efba"
         ],
         "candidates": [
           {
-            "candidate_id": "60750686fb2b50dbff62",
-            "expression": "6.7426896/(0.6709244 + 1.3589956/var_S)",
-            "normalized_expression": "6.7426896/(0.6709244 + 1.3589956/var_S)",
+            "candidate_id": "a5a7ea1d09527906efba",
+            "expression": "4.904536/(0.47504473 + (var_S/1)**(-1*0.9727246))",
+            "normalized_expression": "4.904536/(0.47504473 + (var_S/1)**(-1*0.9727246))",
             "source": "pysr_search",
             "search_strategy": "retry_search",
             "seed": 2052,
@@ -3176,8 +3176,8 @@
                   "sample_count": 5,
                   "expected_grid_size": 5,
                   "finite_sample_count": 5,
-                  "sample_min": 0.4728101919990858,
-                  "sample_max": 7.152351094412072,
+                  "sample_min": 0.49709878478739145,
+                  "sample_max": 7.170165688926388,
                   "evaluation_count": 5,
                   "violation_count": 0,
                   "violation_fraction": 0.0,
@@ -3197,8 +3197,8 @@
                   "sample_count": 3,
                   "expected_grid_size": 3,
                   "finite_sample_count": 3,
-                  "sample_min": 0.4728101919990858,
-                  "sample_max": 7.152351094412072,
+                  "sample_min": 0.49709878478739145,
+                  "sample_max": 7.170165688926388,
                   "evaluation_count": 3,
                   "violation_count": 0,
                   "violation_fraction": 0.0,
@@ -3216,7 +3216,7 @@
                 "reason": "candidate denominator depends on var_S",
                 "evidence": {
                   "variable": "var_S",
-                  "denominator": "0.6709244*var_S + 1.3589956",
+                  "denominator": "0.47504473*var_S**0.9727246 + 1",
                   "variable_present_in_denominator": true
                 }
               },
@@ -3232,23 +3232,23 @@
                   "monotone_non_decreasing": true,
                   "concave_down": true,
                   "first_differences": [
-                    2.1423721080256604,
-                    1.3590976107657173,
-                    0.9389939931513416,
-                    0.68759997769269,
-                    0.525244402902949,
-                    0.41431981479562996,
-                    0.33517787439479463,
-                    0.2767351206842035
+                    2.1317814649442455,
+                    1.3405496288108205,
+                    0.93231617513963,
+                    0.6884677636171208,
+                    0.5302204326137598,
+                    0.4213941948148934,
+                    0.34322143465105714,
+                    0.2851158095474693
                   ],
                   "second_differences": [
-                    -0.7832744972599431,
-                    -0.42010361761437576,
-                    -0.2513940154586516,
-                    -0.16235557478974094,
-                    -0.11092458810731909,
-                    -0.07914194040083533,
-                    -0.058442753710591155
+                    -0.7912318361334248,
+                    -0.40823345367119046,
+                    -0.24384841152250925,
+                    -0.15824733100336097,
+                    -0.10882623779886647,
+                    -0.07817276016383623,
+                    -0.058105625103587855
                   ],
                   "violation_count": 0,
                   "sampling": "deterministic_9_point_training_domain_screen",
@@ -3258,42 +3258,42 @@
               }
             ],
             "metrics": {
-              "training_r2": 0.9971939345692226,
+              "training_r2": 0.997239907712256,
               "quality_check": {
                 "is_overfit": false,
-                "complexity": 7,
+                "complexity": 8,
                 "warnings": []
               },
               "training_validation": {
-                "expression": "6.7426896 / ((1.3589956 / var_S) + 0.6709244)",
+                "expression": "4.904536 / ((var_S ^ -0.9727246) + 0.47504473)",
                 "fold_metrics": [
                   {
                     "repeat": 0,
                     "fold": 0,
-                    "rmse": 0.08371455248208523,
-                    "normalized_rmse": 0.048292761376787334,
+                    "rmse": 0.08253846858238661,
+                    "normalized_rmse": 0.04761430897582179,
                     "validation_size": 32,
-                    "fitted_expression": "12.4405102815663/(1.23595051545815 + 2.51568484187851/var_S)",
-                    "normalized_residual_bias": 0.010173218171909401,
-                    "normalized_residual_std": 0.0472090715162039,
-                    "max_abs_normalized_residual": 0.10477031825522255
+                    "fitted_expression": "4.89423196685878/(var_S**(-0.974145856881035) + 0.474110980920443)",
+                    "normalized_residual_bias": 0.008426128483674264,
+                    "normalized_residual_std": 0.04686280804669772,
+                    "max_abs_normalized_residual": 0.11024038376692326
                   },
                   {
                     "repeat": 0,
                     "fold": 1,
-                    "rmse": 0.09185952292191622,
-                    "normalized_rmse": 0.05438808815791729,
+                    "rmse": 0.09223635884330376,
+                    "normalized_rmse": 0.054611204767513855,
                     "validation_size": 32,
-                    "fitted_expression": "13.4867714282583/(1.34311621011537 + 2.71046042328913/var_S)",
-                    "normalized_residual_bias": -0.009610264752623934,
-                    "normalized_residual_std": 0.053532298146612915,
-                    "max_abs_normalized_residual": 0.15482731663095647
+                    "fitted_expression": "4.90930939983746/(var_S**(-0.967350644060369) + 0.473463423400314)",
+                    "normalized_residual_bias": -0.011939302476510861,
+                    "normalized_residual_std": 0.05329011862000036,
+                    "max_abs_normalized_residual": 0.17225071500663988
                   }
                 ],
-                "mean_rmse": 0.08778703770200072,
-                "rmse_std": 0.004072485219915496,
-                "worst_fold_rmse": 0.09185952292191622,
-                "mean_normalized_rmse": 0.051340424767352316,
+                "mean_rmse": 0.0873874137128452,
+                "rmse_std": 0.004848945130458575,
+                "worst_fold_rmse": 0.09223635884330376,
+                "mean_normalized_rmse": 0.051112756871667823,
                 "valid_fold_count": 2,
                 "failed_fold_count": 0,
                 "selection_data_scope": "training_region_only",
@@ -3301,7 +3301,7 @@
                   "status": "measured",
                   "expression_count": 2,
                   "unique_expression_count": 2,
-                  "dominant_expression": "12.4405102815663/(1.23595051545815+2.51568484187851/var_S)",
+                  "dominant_expression": "4.89423196685878/(var_S**(-0.974145856881035)+0.474110980920443)",
                   "dominant_fraction": 0.5,
                   "normalization": "whitespace_and_power_operator_only"
                 }
@@ -3310,7 +3310,7 @@
                 "hard_gates_passed": true,
                 "valid_normalized_fold_count": 2,
                 "minimum_valid_folds": 2,
-                "complexity_node_count": 3,
+                "complexity_node_count": 8,
                 "expression_stability_fraction": 0.5,
                 "declared_soft_constraint_ids": [],
                 "mean_soft_constraint_violation_fraction": null,
@@ -3319,9 +3319,9 @@
                 "eligible_for_pareto": true,
                 "eligibility_reasons": [],
                 "objectives": {
-                  "mean_normalized_rmse": 0.051340424767352316,
-                  "worst_normalized_rmse": 0.05438808815791729,
-                  "complexity": 3.0,
+                  "mean_normalized_rmse": 0.051112756871667823,
+                  "worst_normalized_rmse": 0.054611204767513855,
+                  "complexity": 8.0,
                   "negative_expression_stability": -0.5
                 }
               }
@@ -3429,9 +3429,9 @@
         "routing": {
           "selected_route": "symbolic",
           "routing_reason": null,
-          "selected_candidate_id": "60750686fb2b50dbff62",
+          "selected_candidate_id": "a5a7ea1d09527906efba",
           "selected_candidate_source": "pysr_search",
-          "selected_predictor_identity": "7c43eb300b5ebeb6c8a08e822430390c81251a897dac97f4d1c9777aa960bb7d",
+          "selected_predictor_identity": "beab0b2e76ec2c7c5d7327eb23cf56c8d4ce3d67e5a1403b2eb5f25b38a01823",
           "selected_candidate_predictor_identity": null,
           "selection_status": "accepted",
           "selection_unknown_reason": null
@@ -3440,7 +3440,7 @@
           "candidate_selection": {
             "report_available": true,
             "status": "accepted",
-            "selected_candidate_id": "60750686fb2b50dbff62",
+            "selected_candidate_id": "a5a7ea1d09527906efba",
             "reason": null,
             "engine_telemetry": {
               "schema_version": "candidate_selection_engine_v1",
@@ -3452,7 +3452,7 @@
               "provider_unavailable_fallback_used": false,
               "report_status": "accepted",
               "timed_out": false,
-              "selected_candidate_id": "60750686fb2b50dbff62",
+              "selected_candidate_id": "a5a7ea1d09527906efba",
               "selected_candidate_source": "pysr_search",
               "error": null
             },
@@ -3484,7 +3484,7 @@
         "provider_unavailable_fallback_used": false,
         "report_status": "accepted",
         "timed_out": false,
-        "selected_candidate_id": "60750686fb2b50dbff62",
+        "selected_candidate_id": "a5a7ea1d09527906efba",
         "selected_candidate_source": "pysr_search",
         "error": null
       },
@@ -3500,8 +3500,8 @@
       },
       "predictor_valid": true,
       "selected_route": "symbolic",
-      "selected_candidate_id": "60750686fb2b50dbff62",
-      "selected_predictor_identity": "7c43eb300b5ebeb6c8a08e822430390c81251a897dac97f4d1c9777aa960bb7d",
+      "selected_candidate_id": "a5a7ea1d09527906efba",
+      "selected_predictor_identity": "beab0b2e76ec2c7c5d7327eb23cf56c8d4ce3d67e5a1403b2eb5f25b38a01823",
       "protocol_events_required": true,
       "llm_attempted": false,
       "llm_called": false,
@@ -3523,7 +3523,7 @@
       "llm_temperature_sent": false,
       "wall_clock_budget_s": 3600,
       "pysr_attempts_allowed": 3,
-      "search_profile": "baseline",
+      "search_profile": "arrhenius_fold_search_v1",
       "search_overrides": {},
       "search_diagnostics": null,
       "validation_score": 84.9,
@@ -3533,9 +3533,9 @@
       },
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "60750686fb2b50dbff62",
-        "expression": "6.7426896/(0.6709244 + 1.3589956/var_S)",
-        "normalized_expression": "6.7426896/(0.6709244 + 1.3589956/var_S)",
+        "candidate_id": "a5a7ea1d09527906efba",
+        "expression": "4.904536/(0.47504473 + (var_S/1)**(-1*0.9727246))",
+        "normalized_expression": "4.904536/(0.47504473 + (var_S/1)**(-1*0.9727246))",
         "source": "pysr_search",
         "search_strategy": "retry_search",
         "seed": 2052,
@@ -3582,8 +3582,8 @@
               "sample_count": 5,
               "expected_grid_size": 5,
               "finite_sample_count": 5,
-              "sample_min": 0.4728101919990858,
-              "sample_max": 7.152351094412072,
+              "sample_min": 0.49709878478739145,
+              "sample_max": 7.170165688926388,
               "evaluation_count": 5,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -3603,8 +3603,8 @@
               "sample_count": 3,
               "expected_grid_size": 3,
               "finite_sample_count": 3,
-              "sample_min": 0.4728101919990858,
-              "sample_max": 7.152351094412072,
+              "sample_min": 0.49709878478739145,
+              "sample_max": 7.170165688926388,
               "evaluation_count": 3,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -3622,7 +3622,7 @@
             "reason": "candidate denominator depends on var_S",
             "evidence": {
               "variable": "var_S",
-              "denominator": "0.6709244*var_S + 1.3589956",
+              "denominator": "0.47504473*var_S**0.9727246 + 1",
               "variable_present_in_denominator": true
             }
           },
@@ -3638,23 +3638,23 @@
               "monotone_non_decreasing": true,
               "concave_down": true,
               "first_differences": [
-                2.1423721080256604,
-                1.3590976107657173,
-                0.9389939931513416,
-                0.68759997769269,
-                0.525244402902949,
-                0.41431981479562996,
-                0.33517787439479463,
-                0.2767351206842035
+                2.1317814649442455,
+                1.3405496288108205,
+                0.93231617513963,
+                0.6884677636171208,
+                0.5302204326137598,
+                0.4213941948148934,
+                0.34322143465105714,
+                0.2851158095474693
               ],
               "second_differences": [
-                -0.7832744972599431,
-                -0.42010361761437576,
-                -0.2513940154586516,
-                -0.16235557478974094,
-                -0.11092458810731909,
-                -0.07914194040083533,
-                -0.058442753710591155
+                -0.7912318361334248,
+                -0.40823345367119046,
+                -0.24384841152250925,
+                -0.15824733100336097,
+                -0.10882623779886647,
+                -0.07817276016383623,
+                -0.058105625103587855
               ],
               "violation_count": 0,
               "sampling": "deterministic_9_point_training_domain_screen",
@@ -3673,7 +3673,7 @@
   "5": {
     "name": "Logistic Growth",
     "domain": "Biology",
-    "_protocol_signature": "c698f7233ebfc144b4fc2161707b0f23a09b03927be760d9cb0703f7a122c875",
+    "_protocol_signature": "7af4bbc22a6a0d2c755695b8bc2c0419d0e45f7dbc4bb5b764456bf2411c8331",
     "dataset_fingerprint": {
       "sha256": "b51e741dbd466598fa8138e2d2d43b28eedb85d39754ac433209f1faac785738",
       "equation_seed": 2059,
@@ -3698,40 +3698,40 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.9972674956752065,
-      "train_rmse": 1.2220412854118299,
-      "test_r2": 0.9969011314384586,
-      "test_rmse": 1.302416271009405,
-      "test_mae": 1.0748432090141855,
+      "train_r2": 0.9972660869824725,
+      "train_rmse": 1.222356245364769,
+      "test_r2": 0.9969176513206115,
+      "test_rmse": 1.298940080525491,
+      "test_mae": 1.0712370962366564,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": 0.9908956453229898,
-      "extrap_r2_medium": 0.9990158663007291,
-      "extrap_r2_far": 0.9998560152461435,
+      "extrap_r2_near": 0.9890946727196503,
+      "extrap_r2_medium": 0.9986349692046754,
+      "extrap_r2_far": 0.9996112473951856,
       "extrap_r2_raw": {
-        "near": 0.9908956453229898,
-        "medium": 0.9990158663007291,
-        "far": 0.9998560152461435
+        "near": 0.9890946727196503,
+        "medium": 0.9986349692046754,
+        "far": 0.9996112473951856
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 0.5074916192129355,
-      "extrap_rmse_medium": 0.6674078855507175,
-      "extrap_rmse_far": 3.7947694641823304,
-      "extrap_mae_near": 0.5032453666422434,
-      "extrap_mae_medium": 0.6518452418306384,
-      "extrap_mae_far": 3.7454167401062786,
-      "sr_time_s": 901.5713384151459,
+      "extrap_rmse_near": 0.5554227219459139,
+      "extrap_rmse_medium": 0.7860234566618532,
+      "extrap_rmse_far": 6.235392540595127,
+      "extrap_mae_near": 0.5483584623390896,
+      "extrap_mae_medium": 0.758932910110383,
+      "extrap_mae_far": 6.129561680631014,
+      "sr_time_s": 901.6909472942352,
       "llm_time_s": 0.0,
-      "total_time_s": 901.5922040939331,
-      "best_expression": "N*(0.3005645 + N*(-0.00029964646))",
+      "total_time_s": 901.7181541919708,
+      "best_expression": "N*(0.3003466 + N*(-0.00029919675))",
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "e07ad758db262c1f92ac",
-        "expression": "N*(0.3005645 + N*(-0.00029964646))",
-        "normalized_expression": "N*(0.3005645 + N*(-0.00029964646))",
+        "candidate_id": "38bd02894795df3ab6a5",
+        "expression": "N*(0.3003466 + N*(-0.00029919675))",
+        "normalized_expression": "N*(0.3003466 + N*(-0.00029919675))",
         "source": "unknown",
         "search_strategy": "audit_only",
         "seed": 2059,
@@ -3778,8 +3778,8 @@
               "sample_count": 5,
               "expected_grid_size": 5,
               "finite_sample_count": 5,
-              "sample_min": 2.9756803539999996,
-              "sample_max": 75.37063500000001,
+              "sample_min": 2.973546325,
+              "sample_max": 75.37411250000001,
               "evaluation_count": 5,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -3799,8 +3799,8 @@
               "sample_count": 3,
               "expected_grid_size": 3,
               "finite_sample_count": 3,
-              "sample_min": 2.9756803539999996,
-              "sample_max": 75.37063500000001,
+              "sample_min": 2.973546325,
+              "sample_max": 75.37411250000001,
               "evaluation_count": 3,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -3837,23 +3837,23 @@
               "monotone_non_decreasing": true,
               "concave_down": true,
               "first_differences": [
-                16.91836628890625,
-                14.670081443718747,
-                12.421796598531252,
-                10.173511753343753,
-                7.9252269081562545,
-                5.676942062968749,
-                3.42865721778125,
-                1.1803723725937516
+                16.907257923828126,
+                14.662347308984373,
+                12.417436694140633,
+                10.172526079296865,
+                7.92761546445314,
+                5.682704849609365,
+                3.437794234765633,
+                1.1928836199218722
               ],
               "second_differences": [
-                -2.248284845187504,
-                -2.248284845187495,
-                -2.2482848451874986,
-                -2.2482848451874986,
-                -2.2482848451875057,
-                -2.2482848451874986,
-                -2.2482848451874986
+                -2.2449106148437545,
+                -2.2449106148437394,
+                -2.244910614843768,
+                -2.2449106148437252,
+                -2.244910614843775,
+                -2.2449106148437323,
+                -2.2449106148437608
               ],
               "violation_count": 0,
               "sampling": "deterministic_9_point_training_domain_screen",
@@ -3884,398 +3884,54 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.9972688465443019,
-      "train_rmse": 1.2217391775852882,
-      "test_r2": 0.9969335123417241,
-      "test_rmse": 1.295593754316165,
-      "test_mae": 1.0687914058303911,
+      "train_r2": 0.9972688465611598,
+      "train_rmse": 1.2217391738147434,
+      "test_r2": 0.9969337676479745,
+      "test_rmse": 1.295539819634962,
+      "test_mae": 1.0687406210518593,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": 0.9960012018706448,
-      "extrap_r2_medium": 0.9997355690275528,
-      "extrap_r2_far": 0.9999816346044194,
+      "extrap_r2_near": 0.996012772515957,
+      "extrap_r2_medium": 0.9997366897176855,
+      "extrap_r2_far": 0.9999814165921449,
       "extrap_r2_raw": {
-        "near": 0.9960012018706448,
-        "medium": 0.9997355690275528,
-        "far": 0.9999816346044194
+        "near": 0.996012772515957,
+        "medium": 0.9997366897176855,
+        "far": 0.9999814165921449
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 0.33633265121117406,
-      "extrap_rmse_medium": 0.3459556621586215,
-      "extrap_rmse_far": 1.3552745615349802,
-      "extrap_mae_near": 0.336085734646214,
-      "extrap_mae_medium": 0.3457659862980053,
-      "extrap_mae_far": 1.2693047444117156,
-      "sr_time_s": 602.6502103805542,
-      "llm_time_s": 4.979564428329468,
-      "total_time_s": 602.6502103805542,
-      "best_expression": "(1*((N * -0.00030053337) * (N + -1001.12427)))",
-      "complexity": 46,
-      "llm_expression": "0.8 * var_N ** 0.75",
-      "llm_confidence": 0.4,
+      "extrap_rmse_near": 0.33584570427436033,
+      "extrap_rmse_medium": 0.3452217830000305,
+      "extrap_rmse_far": 1.3632949386983428,
+      "extrap_mae_near": 0.33560211655870015,
+      "extrap_mae_medium": 0.3450359470146019,
+      "extrap_mae_far": 1.2772665273531596,
+      "sr_time_s": 444.4361152648926,
+      "llm_time_s": 5.044142961502075,
+      "total_time_s": 444.4361152648926,
+      "best_expression": "(1*(N * (0.30087128 - (N * 0.0003005346))))",
+      "complexity": 43,
+      "llm_expression": "2.5 * var_N ** 0.5",
+      "llm_confidence": 0.45,
       "engine_version": "5.4",
       "scale_log": false,
-      "rmse_original_units": 1.2217391775852882,
-      "llm_mode_used": "hybrid_llm_failed",
+      "rmse_original_units": 1.2217391738147434,
+      "llm_mode_used": "hybrid_pysr_better",
       "structural_risk_flag": false,
       "structural_risk_tokens": [],
       "complexity_routing_enabled": true,
-      "routing_reason": null,
+      "routing_reason": "ordinary_llm_acceptance_policy",
       "discovery_report": {
         "schema_version": "1.0",
         "status": "accepted",
-        "selected_candidate_id": "22203ba487d26054a44d",
+        "selected_candidate_id": "933a6c26c27c444aea8f",
         "pareto_candidate_ids": [
-          "22203ba487d26054a44d"
+          "933a6c26c27c444aea8f"
         ],
         "candidates": [
-          {
-            "candidate_id": "4b2f6293f52f2012db16",
-            "expression": "0.8*var_N**0.75",
-            "normalized_expression": "0.8*var_N**0.75",
-            "source": "llm_proposal",
-            "search_strategy": "llm_hypothesis",
-            "seed": 2059,
-            "constraint_outcomes": [
-              {
-                "constraint_id": "builtin.symbolic_validity",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "Expression parsed with the restricted mathematical grammar",
-                "evidence": {
-                  "free_variables": [
-                    "var_N"
-                  ]
-                }
-              },
-              {
-                "constraint_id": "builtin.dimensional_consistency",
-                "status": "not_applicable",
-                "severity": "hard",
-                "reason": "No units were declared; dimensional consistency was not inferred",
-                "evidence": {}
-              },
-              {
-                "constraint_id": "core15.required_variables",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate includes every required input variable",
-                "evidence": {
-                  "required_variables": [
-                    "var_N"
-                  ],
-                  "present_variables": [
-                    "var_N"
-                  ],
-                  "missing_variables": []
-                }
-              },
-              {
-                "constraint_id": "core15.finite_training_domain",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate passed the sampled finite_output_screen screen",
-                "evidence": {
-                  "sample_count": 5,
-                  "expected_grid_size": 5,
-                  "finite_sample_count": 5,
-                  "sample_min": 4.4987306015227935,
-                  "sample_max": 84.58970107524513,
-                  "evaluation_count": 5,
-                  "violation_count": 0,
-                  "violation_fraction": 0.0,
-                  "sampling": "deterministic_5_point_cartesian_domain_screen",
-                  "sampled_screening_status": "pass",
-                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
-                  "continuous_domain_proof_established": false,
-                  "grid_is_exhaustive": true
-                }
-              },
-              {
-                "constraint_id": "core15.core15_positive_output",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate passed the sampled positive_output_screen screen",
-                "evidence": {
-                  "sample_count": 3,
-                  "expected_grid_size": 3,
-                  "finite_sample_count": 3,
-                  "sample_min": 4.4987306015227935,
-                  "sample_max": 84.58970107524513,
-                  "evaluation_count": 3,
-                  "violation_count": 0,
-                  "violation_fraction": 0.0,
-                  "sampling": "deterministic_cartesian_bounds_grid",
-                  "sampled_screening_status": "pass",
-                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
-                  "continuous_domain_proof_established": false,
-                  "grid_is_exhaustive": true
-                }
-              },
-              {
-                "constraint_id": "core15.logistic_quadratic_population",
-                "status": "fail",
-                "severity": "hard",
-                "reason": "candidate does not contain var_N**2",
-                "evidence": {
-                  "variable": "var_N",
-                  "required_exponent": 2.0,
-                  "exponent_tolerance": 1e-12,
-                  "matching_powers": []
-                }
-              },
-              {
-                "constraint_id": "core15.logistic_training_domain_shape",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate passed sampled monotone-concave shape screen",
-                "evidence": {
-                  "variable": "var_N",
-                  "sample_count": 9,
-                  "finite": true,
-                  "monotone_non_decreasing": true,
-                  "concave_down": true,
-                  "first_differences": [
-                    15.120349416863856,
-                    11.623860047125266,
-                    10.302299763827222,
-                    9.504686809001477,
-                    8.944773585435968,
-                    8.519044305467098,
-                    8.178744714719954,
-                    7.897211831281496
-                  ],
-                  "second_differences": [
-                    -3.4964893697385913,
-                    -1.3215602832980444,
-                    -0.7976129548257447,
-                    -0.5599132235655091,
-                    -0.4257292799688699,
-                    -0.34029959074714355,
-                    -0.2815328834384587
-                  ],
-                  "violation_count": 0,
-                  "sampling": "deterministic_9_point_training_domain_screen",
-                  "proof_scope": "finite_sample_shape_screening_only",
-                  "grid_is_exhaustive": false
-                }
-              }
-            ],
-            "metrics": {
-              "inner_candidate_id": "1f8b3410085d695cc20c",
-              "source_provenance": [
-                {
-                  "source": "llm_proposal",
-                  "strategy": "llm_hypothesis",
-                  "proposal_index": 0
-                }
-              ],
-              "quality_check": {
-                "complexity": 19,
-                "is_overfit": false,
-                "warnings": [],
-                "status": "not_scored_from_compatibility_winner"
-              },
-              "pareto_selection": {
-                "hard_gates_passed": false,
-                "valid_normalized_fold_count": 0,
-                "minimum_valid_folds": 2,
-                "complexity_node_count": 2,
-                "expression_stability_fraction": null,
-                "declared_soft_constraint_ids": [],
-                "mean_soft_constraint_violation_fraction": null,
-                "nested_structure_evidence_required": false,
-                "nested_structure_evidence_passed": false,
-                "eligible_for_pareto": false,
-                "eligibility_reasons": [
-                  "core15.logistic_quadratic_population: candidate does not contain var_N**2",
-                  "hard_constraint_fail:core15.logistic_quadratic_population",
-                  "insufficient_valid_training_folds",
-                  "expression_stability_unavailable"
-                ],
-                "objectives": null
-              }
-            },
-            "rejection_reasons": [
-              "core15.logistic_quadratic_population: candidate does not contain var_N**2"
-            ],
-            "eligible": false
-          },
-          {
-            "candidate_id": "49c9fa7fb483a01166f9",
-            "expression": "1.5*var_N**0.6",
-            "normalized_expression": "1.5*var_N**0.6",
-            "source": "llm_proposal",
-            "search_strategy": "llm_hypothesis",
-            "seed": 2059,
-            "constraint_outcomes": [
-              {
-                "constraint_id": "builtin.symbolic_validity",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "Expression parsed with the restricted mathematical grammar",
-                "evidence": {
-                  "free_variables": [
-                    "var_N"
-                  ]
-                }
-              },
-              {
-                "constraint_id": "builtin.dimensional_consistency",
-                "status": "not_applicable",
-                "severity": "hard",
-                "reason": "No units were declared; dimensional consistency was not inferred",
-                "evidence": {}
-              },
-              {
-                "constraint_id": "core15.required_variables",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate includes every required input variable",
-                "evidence": {
-                  "required_variables": [
-                    "var_N"
-                  ],
-                  "present_variables": [
-                    "var_N"
-                  ],
-                  "missing_variables": []
-                }
-              },
-              {
-                "constraint_id": "core15.finite_training_domain",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate passed the sampled finite_output_screen screen",
-                "evidence": {
-                  "sample_count": 5,
-                  "expected_grid_size": 5,
-                  "finite_sample_count": 5,
-                  "sample_min": 5.971607558302458,
-                  "sample_max": 62.441490555140476,
-                  "evaluation_count": 5,
-                  "violation_count": 0,
-                  "violation_fraction": 0.0,
-                  "sampling": "deterministic_5_point_cartesian_domain_screen",
-                  "sampled_screening_status": "pass",
-                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
-                  "continuous_domain_proof_established": false,
-                  "grid_is_exhaustive": true
-                }
-              },
-              {
-                "constraint_id": "core15.core15_positive_output",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate passed the sampled positive_output_screen screen",
-                "evidence": {
-                  "sample_count": 3,
-                  "expected_grid_size": 3,
-                  "finite_sample_count": 3,
-                  "sample_min": 5.971607558302458,
-                  "sample_max": 62.441490555140476,
-                  "evaluation_count": 3,
-                  "violation_count": 0,
-                  "violation_fraction": 0.0,
-                  "sampling": "deterministic_cartesian_bounds_grid",
-                  "sampled_screening_status": "pass",
-                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
-                  "continuous_domain_proof_established": false,
-                  "grid_is_exhaustive": true
-                }
-              },
-              {
-                "constraint_id": "core15.logistic_quadratic_population",
-                "status": "fail",
-                "severity": "hard",
-                "reason": "candidate does not contain var_N**2",
-                "evidence": {
-                  "variable": "var_N",
-                  "required_exponent": 2.0,
-                  "exponent_tolerance": 1e-12,
-                  "matching_powers": []
-                }
-              },
-              {
-                "constraint_id": "core15.logistic_training_domain_shape",
-                "status": "pass",
-                "severity": "hard",
-                "reason": "candidate passed sampled monotone-concave shape screen",
-                "evidence": {
-                  "variable": "var_N",
-                  "sample_count": 9,
-                  "finite": true,
-                  "monotone_non_decreasing": true,
-                  "concave_down": true,
-                  "first_differences": [
-                    13.426625832584065,
-                    8.74803249970818,
-                    7.207549170800974,
-                    6.334598385409336,
-                    5.747752486067284,
-                    5.316138077370169,
-                    4.980351856188577,
-                    4.70883468870943
-                  ],
-                  "second_differences": [
-                    -4.678593332875885,
-                    -1.5404833289072073,
-                    -0.8729507853916374,
-                    -0.5868458993420518,
-                    -0.431614408697115,
-                    -0.33578622118159274,
-                    -0.27151716747914634
-                  ],
-                  "violation_count": 0,
-                  "sampling": "deterministic_9_point_training_domain_screen",
-                  "proof_scope": "finite_sample_shape_screening_only",
-                  "grid_is_exhaustive": false
-                }
-              }
-            ],
-            "metrics": {
-              "inner_candidate_id": "adeb38e629129d4c8dc4",
-              "source_provenance": [
-                {
-                  "source": "llm_proposal",
-                  "strategy": "llm_hypothesis",
-                  "proposal_index": 1
-                }
-              ],
-              "quality_check": {
-                "complexity": 18,
-                "is_overfit": false,
-                "warnings": [],
-                "status": "not_scored_from_compatibility_winner"
-              },
-              "pareto_selection": {
-                "hard_gates_passed": false,
-                "valid_normalized_fold_count": 0,
-                "minimum_valid_folds": 2,
-                "complexity_node_count": 2,
-                "expression_stability_fraction": null,
-                "declared_soft_constraint_ids": [],
-                "mean_soft_constraint_violation_fraction": null,
-                "nested_structure_evidence_required": false,
-                "nested_structure_evidence_passed": false,
-                "eligible_for_pareto": false,
-                "eligibility_reasons": [
-                  "core15.logistic_quadratic_population: candidate does not contain var_N**2",
-                  "hard_constraint_fail:core15.logistic_quadratic_population",
-                  "insufficient_valid_training_folds",
-                  "expression_stability_unavailable"
-                ],
-                "objectives": null
-              }
-            },
-            "rejection_reasons": [
-              "core15.logistic_quadratic_population: candidate does not contain var_N**2"
-            ],
-            "eligible": false
-          },
           {
             "candidate_id": "6948f1bef51d8c88ffe7",
             "expression": "2.5*var_N**0.5",
@@ -4414,7 +4070,7 @@
                 {
                   "source": "llm_proposal",
                   "strategy": "llm_hypothesis",
-                  "proposal_index": 2
+                  "proposal_index": 0
                 }
               ],
               "quality_check": {
@@ -4449,12 +4105,12 @@
             "eligible": false
           },
           {
-            "candidate_id": "22203ba487d26054a44d",
-            "expression": "-0.00030053337*var_N*(var_N/1 - 1001.12427)",
-            "normalized_expression": "-0.00030053337*var_N*(var_N/1 - 1001.12427)",
-            "source": "pysr_search",
-            "search_strategy": "pysr_refinement",
-            "seed": 2060,
+            "candidate_id": "38d88de2a77012a011b6",
+            "expression": "1.2*var_N**0.75",
+            "normalized_expression": "1.2*var_N**0.75",
+            "source": "llm_proposal",
+            "search_strategy": "llm_hypothesis",
+            "seed": 2059,
             "constraint_outcomes": [
               {
                 "constraint_id": "builtin.symbolic_validity",
@@ -4498,8 +4154,8 @@
                   "sample_count": 5,
                   "expected_grid_size": 5,
                   "finite_sample_count": 5,
-                  "sample_min": 2.9786591695188993,
-                  "sample_max": 75.30228282594496,
+                  "sample_min": 6.748095902284189,
+                  "sample_max": 126.88455161286768,
                   "evaluation_count": 5,
                   "violation_count": 0,
                   "violation_fraction": 0.0,
@@ -4519,8 +4175,352 @@
                   "sample_count": 3,
                   "expected_grid_size": 3,
                   "finite_sample_count": 3,
-                  "sample_min": 2.9786591695188993,
-                  "sample_max": 75.30228282594496,
+                  "sample_min": 6.748095902284189,
+                  "sample_max": 126.88455161286768,
+                  "evaluation_count": 3,
+                  "violation_count": 0,
+                  "violation_fraction": 0.0,
+                  "sampling": "deterministic_cartesian_bounds_grid",
+                  "sampled_screening_status": "pass",
+                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
+                  "continuous_domain_proof_established": false,
+                  "grid_is_exhaustive": true
+                }
+              },
+              {
+                "constraint_id": "core15.logistic_quadratic_population",
+                "status": "fail",
+                "severity": "hard",
+                "reason": "candidate does not contain var_N**2",
+                "evidence": {
+                  "variable": "var_N",
+                  "required_exponent": 2.0,
+                  "exponent_tolerance": 1e-12,
+                  "matching_powers": []
+                }
+              },
+              {
+                "constraint_id": "core15.logistic_training_domain_shape",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate passed sampled monotone-concave shape screen",
+                "evidence": {
+                  "variable": "var_N",
+                  "sample_count": 9,
+                  "finite": true,
+                  "monotone_non_decreasing": true,
+                  "concave_down": true,
+                  "first_differences": [
+                    22.680524125295783,
+                    17.435790070687897,
+                    15.453449645740832,
+                    14.257030213502219,
+                    13.417160378153952,
+                    12.778566458200658,
+                    12.268117072079917,
+                    11.845817746922236
+                  ],
+                  "second_differences": [
+                    -5.244734054607885,
+                    -1.9823404249470649,
+                    -1.1964194322386135,
+                    -0.8398698353482672,
+                    -0.6385939199532942,
+                    -0.5104493861207402,
+                    -0.422299325157681
+                  ],
+                  "violation_count": 0,
+                  "sampling": "deterministic_9_point_training_domain_screen",
+                  "proof_scope": "finite_sample_shape_screening_only",
+                  "grid_is_exhaustive": false
+                }
+              }
+            ],
+            "metrics": {
+              "inner_candidate_id": "63f4f3f204ce00fcf3f5",
+              "source_provenance": [
+                {
+                  "source": "llm_proposal",
+                  "strategy": "llm_hypothesis",
+                  "proposal_index": 1
+                }
+              ],
+              "quality_check": {
+                "complexity": 19,
+                "is_overfit": false,
+                "warnings": [],
+                "status": "not_scored_from_compatibility_winner"
+              },
+              "pareto_selection": {
+                "hard_gates_passed": false,
+                "valid_normalized_fold_count": 0,
+                "minimum_valid_folds": 2,
+                "complexity_node_count": 2,
+                "expression_stability_fraction": null,
+                "declared_soft_constraint_ids": [],
+                "mean_soft_constraint_violation_fraction": null,
+                "nested_structure_evidence_required": false,
+                "nested_structure_evidence_passed": false,
+                "eligible_for_pareto": false,
+                "eligibility_reasons": [
+                  "core15.logistic_quadratic_population: candidate does not contain var_N**2",
+                  "hard_constraint_fail:core15.logistic_quadratic_population",
+                  "insufficient_valid_training_folds",
+                  "expression_stability_unavailable"
+                ],
+                "objectives": null
+              }
+            },
+            "rejection_reasons": [
+              "core15.logistic_quadratic_population: candidate does not contain var_N**2"
+            ],
+            "eligible": false
+          },
+          {
+            "candidate_id": "1122c456be6792851245",
+            "expression": "0.8*var_N + 1.5",
+            "normalized_expression": "0.8*var_N + 1.5",
+            "source": "llm_proposal",
+            "search_strategy": "llm_hypothesis",
+            "seed": 2059,
+            "constraint_outcomes": [
+              {
+                "constraint_id": "builtin.symbolic_validity",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "Expression parsed with the restricted mathematical grammar",
+                "evidence": {
+                  "free_variables": [
+                    "var_N"
+                  ]
+                }
+              },
+              {
+                "constraint_id": "builtin.dimensional_consistency",
+                "status": "not_applicable",
+                "severity": "hard",
+                "reason": "No units were declared; dimensional consistency was not inferred",
+                "evidence": {}
+              },
+              {
+                "constraint_id": "core15.required_variables",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate includes every required input variable",
+                "evidence": {
+                  "required_variables": [
+                    "var_N"
+                  ],
+                  "present_variables": [
+                    "var_N"
+                  ],
+                  "missing_variables": []
+                }
+              },
+              {
+                "constraint_id": "core15.finite_training_domain",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate passed the sampled finite_output_screen screen",
+                "evidence": {
+                  "sample_count": 5,
+                  "expected_grid_size": 5,
+                  "finite_sample_count": 5,
+                  "sample_min": 9.5,
+                  "sample_max": 401.5,
+                  "evaluation_count": 5,
+                  "violation_count": 0,
+                  "violation_fraction": 0.0,
+                  "sampling": "deterministic_5_point_cartesian_domain_screen",
+                  "sampled_screening_status": "pass",
+                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
+                  "continuous_domain_proof_established": false,
+                  "grid_is_exhaustive": true
+                }
+              },
+              {
+                "constraint_id": "core15.core15_positive_output",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate passed the sampled positive_output_screen screen",
+                "evidence": {
+                  "sample_count": 3,
+                  "expected_grid_size": 3,
+                  "finite_sample_count": 3,
+                  "sample_min": 9.5,
+                  "sample_max": 401.5,
+                  "evaluation_count": 3,
+                  "violation_count": 0,
+                  "violation_fraction": 0.0,
+                  "sampling": "deterministic_cartesian_bounds_grid",
+                  "sampled_screening_status": "pass",
+                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
+                  "continuous_domain_proof_established": false,
+                  "grid_is_exhaustive": true
+                }
+              },
+              {
+                "constraint_id": "core15.logistic_quadratic_population",
+                "status": "fail",
+                "severity": "hard",
+                "reason": "candidate does not contain var_N**2",
+                "evidence": {
+                  "variable": "var_N",
+                  "required_exponent": 2.0,
+                  "exponent_tolerance": 1e-12,
+                  "matching_powers": []
+                }
+              },
+              {
+                "constraint_id": "core15.logistic_training_domain_shape",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate passed sampled monotone-concave shape screen",
+                "evidence": {
+                  "variable": "var_N",
+                  "sample_count": 9,
+                  "finite": true,
+                  "monotone_non_decreasing": true,
+                  "concave_down": true,
+                  "first_differences": [
+                    49.0,
+                    49.0,
+                    49.0,
+                    49.0,
+                    49.0,
+                    49.0,
+                    49.0,
+                    49.0
+                  ],
+                  "second_differences": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "violation_count": 0,
+                  "sampling": "deterministic_9_point_training_domain_screen",
+                  "proof_scope": "finite_sample_shape_screening_only",
+                  "grid_is_exhaustive": false
+                }
+              }
+            ],
+            "metrics": {
+              "inner_candidate_id": "8ee15d1c5f4c9a8e62c5",
+              "source_provenance": [
+                {
+                  "source": "llm_proposal",
+                  "strategy": "llm_hypothesis",
+                  "proposal_index": 2
+                }
+              ],
+              "quality_check": {
+                "complexity": 17,
+                "is_overfit": false,
+                "warnings": [],
+                "status": "not_scored_from_compatibility_winner"
+              },
+              "pareto_selection": {
+                "hard_gates_passed": false,
+                "valid_normalized_fold_count": 0,
+                "minimum_valid_folds": 2,
+                "complexity_node_count": 2,
+                "expression_stability_fraction": null,
+                "declared_soft_constraint_ids": [],
+                "mean_soft_constraint_violation_fraction": null,
+                "nested_structure_evidence_required": false,
+                "nested_structure_evidence_passed": false,
+                "eligible_for_pareto": false,
+                "eligibility_reasons": [
+                  "core15.logistic_quadratic_population: candidate does not contain var_N**2",
+                  "hard_constraint_fail:core15.logistic_quadratic_population",
+                  "insufficient_valid_training_folds",
+                  "expression_stability_unavailable"
+                ],
+                "objectives": null
+              }
+            },
+            "rejection_reasons": [
+              "core15.logistic_quadratic_population: candidate does not contain var_N**2"
+            ],
+            "eligible": false
+          },
+          {
+            "candidate_id": "933a6c26c27c444aea8f",
+            "expression": "var_N*(0.30087128 - 0.0003005346*var_N)",
+            "normalized_expression": "var_N*(0.30087128 - 0.0003005346*var_N)",
+            "source": "pysr_search",
+            "search_strategy": "pysr_refinement",
+            "seed": 2059,
+            "constraint_outcomes": [
+              {
+                "constraint_id": "builtin.symbolic_validity",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "Expression parsed with the restricted mathematical grammar",
+                "evidence": {
+                  "free_variables": [
+                    "var_N"
+                  ]
+                }
+              },
+              {
+                "constraint_id": "builtin.dimensional_consistency",
+                "status": "not_applicable",
+                "severity": "hard",
+                "reason": "No units were declared; dimensional consistency was not inferred",
+                "evidence": {}
+              },
+              {
+                "constraint_id": "core15.required_variables",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate includes every required input variable",
+                "evidence": {
+                  "required_variables": [
+                    "var_N"
+                  ],
+                  "present_variables": [
+                    "var_N"
+                  ],
+                  "missing_variables": []
+                }
+              },
+              {
+                "constraint_id": "core15.finite_training_domain",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate passed the sampled finite_output_screen screen",
+                "evidence": {
+                  "sample_count": 5,
+                  "expected_grid_size": 5,
+                  "finite_sample_count": 5,
+                  "sample_min": 2.97865934,
+                  "sample_max": 75.30199,
+                  "evaluation_count": 5,
+                  "violation_count": 0,
+                  "violation_fraction": 0.0,
+                  "sampling": "deterministic_5_point_cartesian_domain_screen",
+                  "sampled_screening_status": "pass",
+                  "proof_scope": "finite_sample_screening_only_not_continuous_domain_proof",
+                  "continuous_domain_proof_established": false,
+                  "grid_is_exhaustive": true
+                }
+              },
+              {
+                "constraint_id": "core15.core15_positive_output",
+                "status": "pass",
+                "severity": "hard",
+                "reason": "candidate passed the sampled positive_output_screen screen",
+                "evidence": {
+                  "sample_count": 3,
+                  "expected_grid_size": 3,
+                  "finite_sample_count": 3,
+                  "sample_min": 2.97865934,
+                  "sample_max": 75.30199,
                   "evaluation_count": 3,
                   "violation_count": 0,
                   "violation_fraction": 0.0,
@@ -4557,23 +4557,23 @@
                   "monotone_non_decreasing": true,
                   "concave_down": true,
                   "first_differences": [
-                    16.93274100328763,
-                    14.677801561506385,
-                    12.422862119725124,
-                    10.167922677943892,
-                    7.912983236162624,
-                    5.658043794381385,
-                    3.4031043526001383,
-                    1.1481649108188776
+                    16.9327366796875,
+                    14.677788009062496,
+                    12.422839338437505,
+                    10.1678906678125,
+                    7.912941997187495,
+                    5.657993326562504,
+                    3.4030446559375065,
+                    1.1480959853124943
                   ],
                   "second_differences": [
-                    -2.254939441781246,
-                    -2.2549394417812607,
-                    -2.2549394417812323,
-                    -2.254939441781268,
-                    -2.2549394417812394,
-                    -2.2549394417812465,
-                    -2.2549394417812607
+                    -2.254948670625005,
+                    -2.254948670624991,
+                    -2.254948670625005,
+                    -2.254948670625005,
+                    -2.254948670624991,
+                    -2.254948670624998,
+                    -2.254948670625012
                   ],
                   "violation_count": 0,
                   "sampling": "deterministic_9_point_training_domain_screen",
@@ -4583,7 +4583,7 @@
               }
             ],
             "metrics": {
-              "inner_candidate_id": "ebe8511b8e41561ae3bb",
+              "inner_candidate_id": "b3c28317dcf2883e7e57",
               "source_provenance": [
                 {
                   "source": "pysr_search",
@@ -4592,41 +4592,41 @@
                 }
               ],
               "quality_check": {
-                "complexity": 48,
+                "complexity": 45,
                 "is_overfit": false,
                 "warnings": [],
                 "status": "not_scored_from_compatibility_winner"
               },
               "training_validation": {
-                "expression": "(var_N * -0.00030053337) * (var_N + -1001.12427)",
+                "expression": "var_N * (0.30087128 - (var_N * 0.0003005346))",
                 "fold_metrics": [
                   {
                     "repeat": 0,
                     "fold": 0,
-                    "rmse": 1.2601959199230939,
-                    "normalized_rmse": 0.05540425562886785,
+                    "rmse": 1.2601959210911386,
+                    "normalized_rmse": 0.055404255680220706,
                     "validation_size": 32,
-                    "fitted_expression": "-0.000303330430438285*var_N*(var_N - 995.754689396767)",
-                    "normalized_residual_bias": -0.018950145461571435,
-                    "normalized_residual_std": 0.052062688451272085,
-                    "max_abs_normalized_residual": 0.1306772474413427
+                    "fitted_expression": "var_N*(0.302042698594863 - 0.000303330430573621*var_N)",
+                    "normalized_residual_bias": -0.018950145490245436,
+                    "normalized_residual_std": 0.05206268849548396,
+                    "max_abs_normalized_residual": 0.130677247467122
                   },
                   {
                     "repeat": 0,
                     "fold": 1,
-                    "rmse": 1.0337723395270284,
-                    "normalized_rmse": 0.0446659039956584,
+                    "rmse": 1.033772340403299,
+                    "normalized_rmse": 0.04466590403351917,
                     "validation_size": 32,
-                    "fitted_expression": "-0.000300385912256468*var_N*(var_N - 1002.90743324694)",
-                    "normalized_residual_bias": -0.024096614255150087,
-                    "normalized_residual_std": 0.03760845863882048,
-                    "max_abs_normalized_residual": 0.0971332859699924
+                    "fitted_expression": "var_N*(0.301259264282279 - 0.00030038591234118*var_N)",
+                    "normalized_residual_bias": -0.024096614344816265,
+                    "normalized_residual_std": 0.03760845862633484,
+                    "max_abs_normalized_residual": 0.09713328599300959
                   }
                 ],
-                "mean_rmse": 1.1469841297250611,
-                "rmse_std": 0.11321179019803274,
-                "worst_fold_rmse": 1.2601959199230939,
-                "mean_normalized_rmse": 0.05003507981226313,
+                "mean_rmse": 1.1469841307472188,
+                "rmse_std": 0.11321179034391982,
+                "worst_fold_rmse": 1.2601959210911386,
+                "mean_normalized_rmse": 0.05003507985686994,
                 "valid_fold_count": 2,
                 "failed_fold_count": 0,
                 "selection_data_scope": "training_region_only",
@@ -4634,7 +4634,7 @@
                   "status": "measured",
                   "expression_count": 2,
                   "unique_expression_count": 2,
-                  "dominant_expression": "-0.000300385912256468*var_N*(var_N-1002.90743324694)",
+                  "dominant_expression": "var_N*(0.301259264282279-0.00030038591234118*var_N)",
                   "dominant_fraction": 0.5,
                   "normalization": "whitespace_and_power_operator_only"
                 }
@@ -4643,7 +4643,7 @@
                 "hard_gates_passed": true,
                 "valid_normalized_fold_count": 2,
                 "minimum_valid_folds": 2,
-                "complexity_node_count": 6,
+                "complexity_node_count": 3,
                 "expression_stability_fraction": 0.5,
                 "declared_soft_constraint_ids": [],
                 "mean_soft_constraint_violation_fraction": null,
@@ -4652,9 +4652,9 @@
                 "eligible_for_pareto": true,
                 "eligibility_reasons": [],
                 "objectives": {
-                  "mean_normalized_rmse": 0.05003507981226313,
-                  "worst_normalized_rmse": 0.05540425562886785,
-                  "complexity": 6.0,
+                  "mean_normalized_rmse": 0.05003507985686994,
+                  "worst_normalized_rmse": 0.055404255680220706,
+                  "complexity": 3.0,
                   "negative_expression_stability": -0.5
                 }
               }
@@ -4702,14 +4702,14 @@
           "candidate_envelope_audit": {
             "schema": "discovery_candidates_v1",
             "container_valid": true,
-            "declared_item_count": 1,
-            "retained_item_count": 1,
+            "declared_item_count": 4,
+            "retained_item_count": 4,
             "malformed_item_count": 0,
             "ingestion_failure_count": 0,
-            "generation_reported_candidate_count": 1,
+            "generation_reported_candidate_count": 4,
             "producer_generation": {
-              "llm_hypotheses_observed": 0,
-              "llm_hypotheses_admitted": 0,
+              "llm_hypotheses_observed": 3,
+              "llm_hypotheses_admitted": 3,
               "llm_hypotheses_missing_expression": 0,
               "llm_hypotheses_deduplicated": 0,
               "pysr_search_generated_candidate": true,
@@ -4717,8 +4717,8 @@
               "pysr_candidate_deduplicated": false,
               "pysr_search_attempted": true,
               "pysr_skipped_by_llm_acceptance": false,
-              "raw_proposal_count": 1,
-              "deduplicated_candidate_count": 1,
+              "raw_proposal_count": 4,
+              "deduplicated_candidate_count": 4,
               "deduplication_count": 0,
               "missing_expression_count": 0,
               "selection_status": "generation_only_outer_validation_required"
@@ -4768,19 +4768,19 @@
           "rejected_count": 3,
           "rejection_reasons": [
             {
-              "candidate_id": "4b2f6293f52f2012db16",
-              "reasons": [
-                "core15.logistic_quadratic_population: candidate does not contain var_N**2"
-              ]
-            },
-            {
-              "candidate_id": "49c9fa7fb483a01166f9",
-              "reasons": [
-                "core15.logistic_quadratic_population: candidate does not contain var_N**2"
-              ]
-            },
-            {
               "candidate_id": "6948f1bef51d8c88ffe7",
+              "reasons": [
+                "core15.logistic_quadratic_population: candidate does not contain var_N**2"
+              ]
+            },
+            {
+              "candidate_id": "38d88de2a77012a011b6",
+              "reasons": [
+                "core15.logistic_quadratic_population: candidate does not contain var_N**2"
+              ]
+            },
+            {
+              "candidate_id": "1122c456be6792851245",
               "reasons": [
                 "core15.logistic_quadratic_population: candidate does not contain var_N**2"
               ]
@@ -4807,10 +4807,10 @@
         },
         "routing": {
           "selected_route": "pysr_search",
-          "routing_reason": null,
-          "selected_candidate_id": "22203ba487d26054a44d",
+          "routing_reason": "ordinary_llm_acceptance_policy",
+          "selected_candidate_id": "933a6c26c27c444aea8f",
           "selected_candidate_source": "pysr_search",
-          "selected_predictor_identity": "f5669eb545845ffeaf05cf687539ffa71706f0f9164cf9853b68a36d802a6e55",
+          "selected_predictor_identity": "aba6398080889a34cab26fb0ba5d4dbc5885388edece207c1653620f5fce2c18",
           "selected_candidate_predictor_identity": null,
           "selection_status": "accepted",
           "selection_unknown_reason": null
@@ -4819,19 +4819,19 @@
           "candidate_selection": {
             "report_available": true,
             "status": "accepted",
-            "selected_candidate_id": "22203ba487d26054a44d",
+            "selected_candidate_id": "933a6c26c27c444aea8f",
             "reason": null,
             "engine_telemetry": {
               "schema_version": "candidate_selection_engine_v1",
               "status": "selected",
-              "attempt_count": 2,
+              "attempt_count": 1,
               "candidate_count": 4,
               "rejected_candidate_count": 3,
               "provider_unavailable": false,
               "provider_unavailable_fallback_used": false,
               "report_status": "accepted",
               "timed_out": false,
-              "selected_candidate_id": "22203ba487d26054a44d",
+              "selected_candidate_id": "933a6c26c27c444aea8f",
               "selected_candidate_source": "pysr_search",
               "error": null
             },
@@ -4856,14 +4856,14 @@
       "candidate_selection_telemetry": {
         "schema_version": "candidate_selection_engine_v1",
         "status": "selected",
-        "attempt_count": 2,
+        "attempt_count": 1,
         "candidate_count": 4,
         "rejected_candidate_count": 3,
         "provider_unavailable": false,
         "provider_unavailable_fallback_used": false,
         "report_status": "accepted",
         "timed_out": false,
-        "selected_candidate_id": "22203ba487d26054a44d",
+        "selected_candidate_id": "933a6c26c27c444aea8f",
         "selected_candidate_source": "pysr_search",
         "error": null
       },
@@ -4879,8 +4879,8 @@
       },
       "predictor_valid": true,
       "selected_route": "pysr_search",
-      "selected_candidate_id": "22203ba487d26054a44d",
-      "selected_predictor_identity": "f5669eb545845ffeaf05cf687539ffa71706f0f9164cf9853b68a36d802a6e55",
+      "selected_candidate_id": "933a6c26c27c444aea8f",
+      "selected_predictor_identity": "aba6398080889a34cab26fb0ba5d4dbc5885388edece207c1653620f5fce2c18",
       "protocol_events_required": true,
       "llm_attempted": true,
       "llm_called": true,
@@ -4888,15 +4888,15 @@
       "llm_response_replayed": false,
       "llm_attempt_info": [
         {
-          "llm_mode": "hybrid_llm_only",
-          "llm_time": 4.979564428329468,
-          "llm_best_expression": "0.8 * var_N ** 0.75",
-          "llm_best_r2": 0.9615200976331502,
-          "llm_confidence": 0.4,
+          "llm_mode": "hybrid_pysr_better",
+          "llm_time": 5.044142961502075,
+          "llm_best_expression": "2.5 * var_N ** 0.5",
+          "llm_best_r2": 0.5532937036688149,
+          "llm_confidence": 0.45,
           "llm_hypotheses_raw": [
-            "0.8 * var_N ** 0.75",
-            "1.5 * var_N ** 0.6",
-            "2.5 * var_N ** 0.5"
+            "2.5 * var_N ** 0.5",
+            "1.2 * var_N ** 0.75",
+            "0.8 * var_N + 1.5"
           ],
           "llm_error": null,
           "llm_attempted": true,
@@ -4907,7 +4907,7 @@
           "llm_temperature_sent": true,
           "llm_provider_request_count": 1,
           "llm_input_tokens": 488,
-          "llm_output_tokens": 253,
+          "llm_output_tokens": 255,
           "llm_cache_read_input_tokens": 0,
           "llm_cache_creation_input_tokens": 0,
           "llm_model": "claude-sonnet-4-6",
@@ -4919,40 +4919,11 @@
           "llm_returned_candidate_count": 3,
           "llm_max_tokens_requested": 2000,
           "llm_cost_usd": null
-        },
-        {
-          "llm_mode": "hybrid_llm_failed",
-          "llm_time": 0.0017168521881103516,
-          "llm_best_expression": null,
-          "llm_best_r2": null,
-          "llm_confidence": null,
-          "llm_hypotheses_raw": null,
-          "llm_error": "discovery_budget_exhausted:llm_call_or_token_or_wall_time",
-          "llm_attempted": false,
-          "llm_called": false,
-          "llm_proposal_generated": false,
-          "llm_response_replayed": false,
-          "llm_temperature_requested": 0.25,
-          "llm_temperature_sent": null,
-          "llm_provider_request_count": 0,
-          "llm_input_tokens": null,
-          "llm_output_tokens": null,
-          "llm_cache_read_input_tokens": null,
-          "llm_cache_creation_input_tokens": null,
-          "llm_model": "claude-sonnet-4-6",
-          "llm_prompt_sha256": "36da236a477a8a88bb6487dce2b32aff5a06277adef8c70999ebf828fca8dd8e",
-          "llm_response_source": "not_called",
-          "llm_sdk_max_retries": 0,
-          "llm_sdk_retries_disabled": true,
-          "llm_parsed_candidate_count": null,
-          "llm_returned_candidate_count": 0,
-          "llm_max_tokens_requested": 2000,
-          "llm_cost_usd": null
         }
       ],
       "llm_provider_request_count": 1,
       "llm_input_tokens": 488,
-      "llm_output_tokens": 253,
+      "llm_output_tokens": 255,
       "llm_cache_read_input_tokens": 0,
       "llm_cache_creation_input_tokens": 0,
       "llm_cost_usd": null,
@@ -4965,7 +4936,7 @@
       "llm_temperature_sent": true,
       "wall_clock_budget_s": 3600,
       "pysr_attempts_allowed": 3,
-      "search_profile": "baseline",
+      "search_profile": "arrhenius_fold_search_v1",
       "search_overrides": {},
       "search_diagnostics": null,
       "validation_score": 100.0,
@@ -4975,12 +4946,12 @@
       },
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "22203ba487d26054a44d",
-        "expression": "-0.00030053337*var_N*(var_N/1 - 1001.12427)",
-        "normalized_expression": "-0.00030053337*var_N*(var_N/1 - 1001.12427)",
+        "candidate_id": "933a6c26c27c444aea8f",
+        "expression": "var_N*(0.30087128 - 0.0003005346*var_N)",
+        "normalized_expression": "var_N*(0.30087128 - 0.0003005346*var_N)",
         "source": "pysr_search",
         "search_strategy": "pysr_refinement",
-        "seed": 2060,
+        "seed": 2059,
         "constraint_outcomes": [
           {
             "constraint_id": "builtin.symbolic_validity",
@@ -5024,8 +4995,8 @@
               "sample_count": 5,
               "expected_grid_size": 5,
               "finite_sample_count": 5,
-              "sample_min": 2.9786591695188993,
-              "sample_max": 75.30228282594496,
+              "sample_min": 2.97865934,
+              "sample_max": 75.30199,
               "evaluation_count": 5,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -5045,8 +5016,8 @@
               "sample_count": 3,
               "expected_grid_size": 3,
               "finite_sample_count": 3,
-              "sample_min": 2.9786591695188993,
-              "sample_max": 75.30228282594496,
+              "sample_min": 2.97865934,
+              "sample_max": 75.30199,
               "evaluation_count": 3,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -5083,23 +5054,23 @@
               "monotone_non_decreasing": true,
               "concave_down": true,
               "first_differences": [
-                16.93274100328763,
-                14.677801561506385,
-                12.422862119725124,
-                10.167922677943892,
-                7.912983236162624,
-                5.658043794381385,
-                3.4031043526001383,
-                1.1481649108188776
+                16.9327366796875,
+                14.677788009062496,
+                12.422839338437505,
+                10.1678906678125,
+                7.912941997187495,
+                5.657993326562504,
+                3.4030446559375065,
+                1.1480959853124943
               ],
               "second_differences": [
-                -2.254939441781246,
-                -2.2549394417812607,
-                -2.2549394417812323,
-                -2.254939441781268,
-                -2.2549394417812394,
-                -2.2549394417812465,
-                -2.2549394417812607
+                -2.254948670625005,
+                -2.254948670624991,
+                -2.254948670625005,
+                -2.254948670625005,
+                -2.254948670624991,
+                -2.254948670624998,
+                -2.254948670625012
               ],
               "violation_count": 0,
               "sampling": "deterministic_9_point_training_domain_screen",
@@ -5123,41 +5094,41 @@
       "success": true,
       "timed_out": false,
       "excluded_from_timing": false,
-      "train_r2": 0.9972688465386335,
-      "train_rmse": 1.221739178853145,
-      "test_r2": 0.9969335245930155,
-      "test_rmse": 1.2955911662228394,
-      "test_mae": 1.0687887014683075,
+      "train_r2": 0.9972688465384575,
+      "train_rmse": 1.2217391788924947,
+      "test_r2": 0.9969336971275286,
+      "test_rmse": 1.2955547176449789,
+      "test_mae": 1.068755370815275,
       "test_scope": "untouched_outer_test",
-      "extrap_r2_near": 0.9959958799986215,
-      "extrap_r2_medium": 0.999734868819086,
-      "extrap_r2_far": 0.9999818734961612,
+      "extrap_r2_near": 0.996025550532419,
+      "extrap_r2_medium": 0.9997384247172209,
+      "extrap_r2_far": 0.9999807860926835,
       "extrap_r2_raw": {
-        "near": 0.9959958799986215,
-        "medium": 0.999734868819086,
-        "far": 0.9999818734961612
+        "near": 0.996025550532419,
+        "medium": 0.9997384247172209,
+        "far": 0.9999807860926835
       },
       "extrap_r2_status": {
         "near": "ok",
         "medium": "ok",
         "far": "ok"
       },
-      "extrap_rmse_near": 0.3365563839589292,
-      "extrap_rmse_medium": 0.3464134015281662,
-      "extrap_rmse_far": 1.3464312001224867,
-      "extrap_mae_near": 0.33630638337582147,
-      "extrap_mae_medium": 0.3462199726983634,
-      "extrap_mae_far": 1.2605817454720534,
-      "sr_time_s": 475.35067343711853,
+      "extrap_rmse_near": 0.3353071238056664,
+      "extrap_rmse_medium": 0.34408253853993426,
+      "extrap_rmse_far": 1.3862290278530447,
+      "extrap_mae_near": 0.3350713160051836,
+      "extrap_mae_medium": 0.3439052975800354,
+      "extrap_mae_far": 1.299872785072631,
+      "sr_time_s": 424.19156789779663,
       "llm_time_s": 0.0,
-      "total_time_s": 475.35067343711853,
-      "best_expression": "((N * -0.00030053177) - -0.30087057) * N",
-      "complexity": 40,
+      "total_time_s": 424.19156789779663,
+      "best_expression": "N * ((N * -0.00030053878) + 0.30087313)",
+      "complexity": 39,
       "llm_expression": null,
       "llm_confidence": null,
       "engine_version": "5.4",
       "scale_log": false,
-      "rmse_original_units": 1.221739178853145,
+      "rmse_original_units": 1.2217391788924947,
       "llm_mode_used": "none",
       "structural_risk_flag": false,
       "structural_risk_tokens": [],
@@ -5166,15 +5137,15 @@
       "discovery_report": {
         "schema_version": "1.0",
         "status": "accepted",
-        "selected_candidate_id": "50c27a199b6be4d0af83",
+        "selected_candidate_id": "3084ead31131b2cbb636",
         "pareto_candidate_ids": [
-          "50c27a199b6be4d0af83"
+          "3084ead31131b2cbb636"
         ],
         "candidates": [
           {
-            "candidate_id": "50c27a199b6be4d0af83",
-            "expression": "var_N*(-0.00030053177*var_N - 1*(-1)*0.30087057)",
-            "normalized_expression": "var_N*(-0.00030053177*var_N - 1*(-1)*0.30087057)",
+            "candidate_id": "3084ead31131b2cbb636",
+            "expression": "var_N*(0.30087313 - 0.00030053878*var_N)",
+            "normalized_expression": "var_N*(0.30087313 - 0.00030053878*var_N)",
             "source": "pysr_search",
             "search_strategy": "retry_search",
             "seed": 2059,
@@ -5221,8 +5192,8 @@
                   "sample_count": 5,
                   "expected_grid_size": 5,
                   "finite_sample_count": 5,
-                  "sample_min": 2.978652523,
-                  "sample_max": 75.30234250000001,
+                  "sample_min": 2.978677422,
+                  "sample_max": 75.30187,
                   "evaluation_count": 5,
                   "violation_count": 0,
                   "violation_fraction": 0.0,
@@ -5242,8 +5213,8 @@
                   "sample_count": 3,
                   "expected_grid_size": 3,
                   "finite_sample_count": 3,
-                  "sample_min": 2.978652523,
-                  "sample_max": 75.30234250000001,
+                  "sample_min": 2.978677422,
+                  "sample_max": 75.30187,
                   "evaluation_count": 3,
                   "violation_count": 0,
                   "violation_fraction": 0.0,
@@ -5280,23 +5251,23 @@
                   "monotone_non_decreasing": true,
                   "concave_down": true,
                   "first_differences": [
-                    16.932707275859375,
-                    14.677779839078124,
-                    12.422852402296876,
-                    10.167924965515624,
-                    7.91299752873438,
-                    5.658070091953135,
-                    3.4031426551718624,
-                    1.1482152183906322
+                    16.93282919015625,
+                    14.677849156468746,
+                    12.42286912278125,
+                    10.167889089093748,
+                    7.912909055406246,
+                    5.657929021718758,
+                    3.402948988031241,
+                    1.147968954343753
                   ],
                   "second_differences": [
-                    -2.2549274367812524,
-                    -2.254927436781248,
-                    -2.2549274367812515,
-                    -2.2549274367812444,
-                    -2.2549274367812444,
-                    -2.254927436781273,
-                    -2.25492743678123
+                    -2.2549800336875063,
+                    -2.2549800336874952,
+                    -2.2549800336875023,
+                    -2.2549800336875023,
+                    -2.254980033687488,
+                    -2.2549800336875165,
+                    -2.254980033687488
                   ],
                   "violation_count": 0,
                   "sampling": "deterministic_9_point_training_domain_screen",
@@ -5306,44 +5277,44 @@
               }
             ],
             "metrics": {
-              "training_r2": 0.9972688465386335,
+              "training_r2": 0.9972688465384575,
               "quality_check": {
                 "is_overfit": false,
-                "complexity": 9,
+                "complexity": 8,
                 "warnings": [
-                  "Suspicious constants: ['0.00030053177']"
+                  "Suspicious constants: ['0.00030053878']"
                 ]
               },
               "training_validation": {
-                "expression": "((var_N * -0.00030053177) - -0.30087057) * var_N",
+                "expression": "var_N * ((var_N * -0.00030053878) + 0.30087313)",
                 "fold_metrics": [
                   {
                     "repeat": 0,
                     "fold": 0,
-                    "rmse": 1.2601959215777587,
-                    "normalized_rmse": 0.055404255701614856,
+                    "rmse": 1.2601959210511975,
+                    "normalized_rmse": 0.0554042556784647,
                     "validation_size": 32,
-                    "fitted_expression": "var_N*(0.302042698608004 - 0.0003033304305629*var_N)",
-                    "normalized_residual_bias": -0.018950145663183548,
-                    "normalized_residual_std": 0.05206268845530403,
-                    "max_abs_normalized_residual": 0.13067724747432094
+                    "fitted_expression": "var_N*(0.302042698588429 - 0.000303330430525652*var_N)",
+                    "normalized_residual_bias": -0.01895014559324748,
+                    "normalized_residual_std": 0.05206268845612384,
+                    "max_abs_normalized_residual": 0.13067724746395337
                   },
                   {
                     "repeat": 0,
                     "fold": 1,
-                    "rmse": 1.0337723403281913,
-                    "normalized_rmse": 0.04466590403027402,
+                    "rmse": 1.0337723392840088,
+                    "normalized_rmse": 0.04466590398515832,
                     "validation_size": 32,
-                    "fitted_expression": "var_N*(0.301259264275818 - 0.000300385912325501*var_N)",
-                    "normalized_residual_bias": -0.024096614333873258,
-                    "normalized_residual_std": 0.03760845862949216,
-                    "max_abs_normalized_residual": 0.09713328599800451
+                    "fitted_expression": "var_N*(0.301259264266658 - 0.000300385912317243*var_N)",
+                    "normalized_residual_bias": -0.024096614262890656,
+                    "normalized_residual_std": 0.03760845862139044,
+                    "max_abs_normalized_residual": 0.09713328589386079
                   }
                 ],
-                "mean_rmse": 1.146984130952975,
-                "rmse_std": 0.1132117906247837,
-                "worst_fold_rmse": 1.2601959215777587,
-                "mean_normalized_rmse": 0.05003507986594444,
+                "mean_rmse": 1.1469841301676031,
+                "rmse_std": 0.11321179088359434,
+                "worst_fold_rmse": 1.2601959210511975,
+                "mean_normalized_rmse": 0.05003507983181151,
                 "valid_fold_count": 2,
                 "failed_fold_count": 0,
                 "selection_data_scope": "training_region_only",
@@ -5351,7 +5322,7 @@
                   "status": "measured",
                   "expression_count": 2,
                   "unique_expression_count": 2,
-                  "dominant_expression": "var_N*(0.301259264275818-0.000300385912325501*var_N)",
+                  "dominant_expression": "var_N*(0.301259264266658-0.000300385912317243*var_N)",
                   "dominant_fraction": 0.5,
                   "normalization": "whitespace_and_power_operator_only"
                 }
@@ -5360,7 +5331,7 @@
                 "hard_gates_passed": true,
                 "valid_normalized_fold_count": 2,
                 "minimum_valid_folds": 2,
-                "complexity_node_count": 8,
+                "complexity_node_count": 3,
                 "expression_stability_fraction": 0.5,
                 "declared_soft_constraint_ids": [],
                 "mean_soft_constraint_violation_fraction": null,
@@ -5369,9 +5340,9 @@
                 "eligible_for_pareto": true,
                 "eligibility_reasons": [],
                 "objectives": {
-                  "mean_normalized_rmse": 0.05003507986594444,
-                  "worst_normalized_rmse": 0.055404255701614856,
-                  "complexity": 8.0,
+                  "mean_normalized_rmse": 0.05003507983181151,
+                  "worst_normalized_rmse": 0.0554042556784647,
+                  "complexity": 3.0,
                   "negative_expression_stability": -0.5
                 }
               }
@@ -5479,9 +5450,9 @@
         "routing": {
           "selected_route": "symbolic",
           "routing_reason": null,
-          "selected_candidate_id": "50c27a199b6be4d0af83",
+          "selected_candidate_id": "3084ead31131b2cbb636",
           "selected_candidate_source": "pysr_search",
-          "selected_predictor_identity": "e77def59b6dfc8f443c278751588c3388a4369e49c682fc780ae495bdab2ab9a",
+          "selected_predictor_identity": "7b34818979d99a513e261000d9ea420647c452dcbc1abe1aa7f7fc5163acbe88",
           "selected_candidate_predictor_identity": null,
           "selection_status": "accepted",
           "selection_unknown_reason": null
@@ -5490,7 +5461,7 @@
           "candidate_selection": {
             "report_available": true,
             "status": "accepted",
-            "selected_candidate_id": "50c27a199b6be4d0af83",
+            "selected_candidate_id": "3084ead31131b2cbb636",
             "reason": null,
             "engine_telemetry": {
               "schema_version": "candidate_selection_engine_v1",
@@ -5502,7 +5473,7 @@
               "provider_unavailable_fallback_used": false,
               "report_status": "accepted",
               "timed_out": false,
-              "selected_candidate_id": "50c27a199b6be4d0af83",
+              "selected_candidate_id": "3084ead31131b2cbb636",
               "selected_candidate_source": "pysr_search",
               "error": null
             },
@@ -5534,7 +5505,7 @@
         "provider_unavailable_fallback_used": false,
         "report_status": "accepted",
         "timed_out": false,
-        "selected_candidate_id": "50c27a199b6be4d0af83",
+        "selected_candidate_id": "3084ead31131b2cbb636",
         "selected_candidate_source": "pysr_search",
         "error": null
       },
@@ -5550,8 +5521,8 @@
       },
       "predictor_valid": true,
       "selected_route": "symbolic",
-      "selected_candidate_id": "50c27a199b6be4d0af83",
-      "selected_predictor_identity": "e77def59b6dfc8f443c278751588c3388a4369e49c682fc780ae495bdab2ab9a",
+      "selected_candidate_id": "3084ead31131b2cbb636",
+      "selected_predictor_identity": "7b34818979d99a513e261000d9ea420647c452dcbc1abe1aa7f7fc5163acbe88",
       "protocol_events_required": true,
       "llm_attempted": false,
       "llm_called": false,
@@ -5573,7 +5544,7 @@
       "llm_temperature_sent": false,
       "wall_clock_budget_s": 3600,
       "pysr_attempts_allowed": 3,
-      "search_profile": "baseline",
+      "search_profile": "arrhenius_fold_search_v1",
       "search_overrides": {},
       "search_diagnostics": null,
       "validation_score": 100.0,
@@ -5583,9 +5554,9 @@
       },
       "formula_pathology_reasons": [],
       "scientific_validation": {
-        "candidate_id": "50c27a199b6be4d0af83",
-        "expression": "var_N*(-0.00030053177*var_N - 1*(-1)*0.30087057)",
-        "normalized_expression": "var_N*(-0.00030053177*var_N - 1*(-1)*0.30087057)",
+        "candidate_id": "3084ead31131b2cbb636",
+        "expression": "var_N*(0.30087313 - 0.00030053878*var_N)",
+        "normalized_expression": "var_N*(0.30087313 - 0.00030053878*var_N)",
         "source": "pysr_search",
         "search_strategy": "retry_search",
         "seed": 2059,
@@ -5632,8 +5603,8 @@
               "sample_count": 5,
               "expected_grid_size": 5,
               "finite_sample_count": 5,
-              "sample_min": 2.978652523,
-              "sample_max": 75.30234250000001,
+              "sample_min": 2.978677422,
+              "sample_max": 75.30187,
               "evaluation_count": 5,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -5653,8 +5624,8 @@
               "sample_count": 3,
               "expected_grid_size": 3,
               "finite_sample_count": 3,
-              "sample_min": 2.978652523,
-              "sample_max": 75.30234250000001,
+              "sample_min": 2.978677422,
+              "sample_max": 75.30187,
               "evaluation_count": 3,
               "violation_count": 0,
               "violation_fraction": 0.0,
@@ -5691,23 +5662,23 @@
               "monotone_non_decreasing": true,
               "concave_down": true,
               "first_differences": [
-                16.932707275859375,
-                14.677779839078124,
-                12.422852402296876,
-                10.167924965515624,
-                7.91299752873438,
-                5.658070091953135,
-                3.4031426551718624,
-                1.1482152183906322
+                16.93282919015625,
+                14.677849156468746,
+                12.42286912278125,
+                10.167889089093748,
+                7.912909055406246,
+                5.657929021718758,
+                3.402948988031241,
+                1.147968954343753
               ],
               "second_differences": [
-                -2.2549274367812524,
-                -2.254927436781248,
-                -2.2549274367812515,
-                -2.2549274367812444,
-                -2.2549274367812444,
-                -2.254927436781273,
-                -2.25492743678123
+                -2.2549800336875063,
+                -2.2549800336874952,
+                -2.2549800336875023,
+                -2.2549800336875023,
+                -2.254980033687488,
+                -2.2549800336875165,
+                -2.254980033687488
               ],
               "violation_count": 0,
               "sampling": "deterministic_9_point_training_domain_screen",
