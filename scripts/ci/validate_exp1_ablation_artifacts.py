@@ -111,6 +111,7 @@ def validate_artifacts(root: Path) -> tuple[list[str], list[str], dict]:
 
     return errors, warnings, {
         "experiment": "exp1_ablation",
+        "source_reproducibility_manifest": reproducibility_manifest,
         "expected_shards": 5,
         "arms": list(ARMS),
         "shards": manifest_shards,
@@ -133,8 +134,14 @@ def main() -> int:
             print(f"::error::{error}")
         return 1
 
+    reproducibility_manifest = manifest.get("source_reproducibility_manifest")
     if not isinstance(reproducibility_manifest, dict):
         raise SystemExit("validated shards do not contain a reproducibility manifest")
+    fingerprint = reproducibility_manifest.get("fingerprint_sha256")
+    if not isinstance(fingerprint, str) or len(fingerprint) != 64 or any(
+        char not in "0123456789abcdef" for char in fingerprint
+    ):
+        raise SystemExit("reproducibility manifest has an invalid fingerprint_sha256")
     config = reproducibility_manifest.get("experiment_config")
     if not isinstance(config, dict):
         raise SystemExit("reproducibility manifest has no experiment_config")
