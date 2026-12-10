@@ -31,48 +31,51 @@ seed        : 2024  (source: PYSR_SEED)
 =================================================================
 EXPERIMENT 1: LLM ABLATION  (§10.6 Core-15)
 Engine      : hybrid_system_v50_2 (v5.1)
-Equations   : 15  |  Conditions: ['pysr_only', 'hypatia', 'hypatia_nollm']
+Equations   : 3 assigned (Core-15 size 15)  |  Conditions: ['pysr_only', 'hypatia', 'hypatia_nollm']
 populations : 30  |  iterations: 1000  |  timeout: 900s
-Resuming    : 0 checkpointed entries
+Resuming    : 0 checkpointed equations
 =================================================================
+  [    0.0s] generate_data: Impermanent Loss  N=200  noise=0.05  seed=2087
+  [    0.0s] generate_data done: X_train=(160, 1)
+  [    0.0s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
 
 ────────────────────────────────────────────────────────────
 ▶  [09] Impermanent Loss  [DeFi AMM]
 ────────────────────────────────────────────────────────────
   [    0.0s] run_condition START: Impermanent Loss [pysr_only]  seed=2087  wall_clock=1400s
-  [    0.0s] generate_data: Impermanent Loss  N=200  noise=0.05  seed=2087
-  [    0.0s] generate_data done: X_train=(160, 1)
-  [    0.0s] make_pysr: pops=30  iter=1000  timeout=1100s  warm=False
-  [pysr_only] train_R²=0.9978  extrap(near=0.9153 med=-0.5674 far=-67.7547)  time=1048.5s
-  [ 1048.5s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
+  [    0.0s] make_pysr: pops=30  iter=1000  timeout=900s  warm=False  binary=['+', '-', '*', '/', '^']  unary=['exp', 'log', 'sin', 'cos', 'sqrt']
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/.venv/lib/python3.12/site-packages/pysr/sr.py:1977: UserWarning: Note: Setting `random_state` without also setting `deterministic=True` and `parallelism='serial'` will result in non-deterministic searches.
+  warnings.warn(
+  [pysr_only] declared structure: u_recip_sqrt_r = sqrt(r) + 1/sqrt(r)  (+binary ['^']; unary default; r > 0 verified on train/test/extrapolation)
+  [pysr_only] train_R²=0.9980  extrap(near=1.0000 med=1.0000 far=1.0000)  time=916.1s
+  [pysr_only] scientific_status=pass  expr=-100.00121 + 200.03227/(sqrt(r) + 1/(sqrt(r)))
+  [  916.1s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
   ✓ pysr_only saved to checkpoint
-  [ 1048.5s] run_condition START: Impermanent Loss [hypatia]  seed=2087  wall_clock=3600s
-  [ 1048.5s] generate_data: Impermanent Loss  N=200  noise=0.05  seed=2087
-  [ 1048.5s] generate_data done: X_train=(160, 1)
-2026-11-28 19:45:22,997 - INFO - ======================================================================
-2026-11-28 19:45:22,997 - INFO - HybridDiscoverySystem v5.4 — LLM WIRING + OUTPUT FIXES + NaN RMSE FIXES
-2026-11-28 19:45:22,997 - INFO - ======================================================================
-2026-11-28 19:45:22,997 - INFO - Domain: defi_amm
-2026-11-28 19:45:22,997 - INFO - Discovery mode: strict
-2026-11-28 19:45:22,997 - INFO - Primary LLM: anthropic
-2026-11-28 19:45:22,997 - INFO - use_llm: True  |  llm_mode: hybrid
-2026-11-28 19:45:22,997 - INFO - Auto-config: True
-2026-11-28 19:45:22,997 - INFO - Max retries: 3
-2026-11-28 19:45:22,997 - INFO - PhysicsAware fallback: False
-2026-11-28 19:45:22,997 - INFO - Complexity threshold: 20
-2026-11-28 19:45:22,997 - INFO - Deterministic PySR: True
-2026-11-28 19:45:22,997 - INFO - ======================================================================
-2026-11-28 19:45:22,997 - INFO - Using provided iterations: 1000
-2026-11-28 19:45:22,997 - INFO - Parsimony: 0.01
-2026-11-28 19:45:22,997 - INFO - Transcendental compositions: False
-2026-11-28 19:45:22,997 - INFO - [AUTO-v5.1] Skipping safe_asin/safe_acos injection (domain='defi_amm', use_tc=False)
-2026-11-28 19:45:23,085 - INFO - [LLM] SymbolicEngineWithLLM instantiated (mode=hybrid, candidates=3)
-2026-11-28 19:45:23,171 - INFO - [OK] HybridDiscoverySystem v5.1 initialized
+  [  916.1s] run_condition START: Impermanent Loss [hypatia]  seed=2087  wall_clock=3600s
+2026-12-10 19:11:07,200 - INFO - ======================================================================
+2026-12-10 19:11:07,200 - INFO - HybridDiscoverySystem v5.4 — LLM WIRING + OUTPUT FIXES + NaN RMSE FIXES
+2026-12-10 19:11:07,200 - INFO - ======================================================================
+2026-12-10 19:11:07,200 - INFO - Domain: defi_amm
+2026-12-10 19:11:07,200 - INFO - Discovery mode: strict
+2026-12-10 19:11:07,200 - INFO - Primary LLM: anthropic
+2026-12-10 19:11:07,200 - INFO - use_llm: True  |  llm_mode: hybrid
+2026-12-10 19:11:07,200 - INFO - Auto-config: True
+2026-12-10 19:11:07,200 - INFO - Max retries: 3
+2026-12-10 19:11:07,200 - INFO - PhysicsAware fallback: False
+2026-12-10 19:11:07,201 - INFO - Complexity threshold: 20
+2026-12-10 19:11:07,201 - INFO - Deterministic PySR: True
+2026-12-10 19:11:07,201 - INFO - ======================================================================
+2026-12-10 19:11:07,201 - INFO - Using provided iterations: 1000
+2026-12-10 19:11:07,201 - INFO - Parsimony: 0.01
+2026-12-10 19:11:07,201 - INFO - Transcendental compositions: False
+2026-12-10 19:11:07,201 - INFO - [AUTO-v5.1] Skipping safe_asin/safe_acos injection (domain='defi_amm', use_tc=False)
+2026-12-10 19:11:07,225 - INFO - [LLM] SymbolicEngineWithLLM instantiated (mode=hybrid, candidates=3)
+2026-12-10 19:11:07,379 - INFO - [OK] HybridDiscoverySystem v5.1 initialized
 
-2026-11-28 19:45:23,173 - INFO - [FIX-POW] X is non-negative — adding 'pow' to binary_operators (was: ['+', '-', '*', '/'])
-2026-11-28 19:45:23,173 - INFO - 
+2026-12-10 19:11:07,381 - INFO - [FIX-POW] X is non-negative — adding 'pow' to binary_operators (was: ['+', '-', '*', '/'])
+2026-12-10 19:11:07,381 - INFO - 
 [SYMBOLIC] Attempt 1/3 (seed=2087)
-2026-11-28 19:45:29,370 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-10 19:11:12,643 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
    ✓ LLM engine initialized (claude-sonnet-4-6)
    ✓ LLM mode: hybrid
 
@@ -90,10 +93,10 @@ Equation hint: Impermanent Loss
 [DISCOVER] Running symbolic regression...
 
 [HYBRID MODE] LLM first, PySR refinement...
-   LLM best: -1/r + 0.15
-   LLM R²: -0.4425
-   LLM time: 6.20s
-   ⚠ LLM R²=-0.442 < 0.5 — discarding LLM prior, running pure PySR
+   LLM best: -1.5 * r**(-0.5) + 0.15
+   LLM R²: -0.1891
+   LLM time: 5.27s
+   ⚠ LLM R²=-0.189 < 0.5 — discarding LLM prior, running pure PySR
    → Refining with PySR...
 
 [DISCOVERY] Starting symbolic regression...
@@ -109,22 +112,20 @@ Equation hint: Impermanent Loss
    [PySR] define_operators = NOT SET (old PySR path)
    [PySR] PySRRegressor constructed OK
    [POP-SCALE] populations=30 > baseline=10; niterations 1000 → 333 (keeps total evals ≤ 330,000)
-   [MEM] before PySR: RSS=1.07 GB
-   [MEM] after PySR: RSS=1.05 GB
-2026-11-28 19:51:23,483 - INFO -    Result: ((-11.590867 / r) + 23.176592) + (r * -11.608029)
-2026-11-28 19:51:23,483 - INFO -    R2 = 0.9975
-2026-11-28 19:51:23,483 - INFO -    LLM mode: hybrid_pysr_better
-2026-11-28 19:51:23,495 - INFO -    [BEST] New eligible candidate!
-2026-11-28 19:51:23,495 - INFO -    [EARLY STOP] Excellent result (R²=0.997518); candidate pool has 1 distinct eligible expression(s)
-2026-11-28 19:51:23,519 - WARNING - [PARTIAL] Returning best result with R2=-1.0329. If R2 is very low, check that the right unary operators are enabled.
-2026-11-28 19:51:23,519 - INFO - 
-[WARM-START] Phase 1 R²=-1.0329 < -1.0. Running constrained Phase 2...
-2026-11-28 19:51:23,519 - INFO -    [WARM-START] Constraints: {'binary_operators': ['*', '-', '/', '+'], 'unary_operators': []}
-2026-11-28 19:51:23,519 - INFO - 
-[SYMBOLIC] Attempt 1/3 (seed=2087)
-   ✅ Found: ((-11.590867 / r) + 23.176592) + (r * -11.608029)
-   R²: 0.9975  (selected index 5/11 by pysr_default)
-   PySR time: 354.04s
+   [MEM] before PySR: RSS=1.09 GB
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/.venv/lib/python3.12/site-packages/pysr/sr.py:100: UserWarning: You are using the `^` operator, but have not set up `constraints` for it. This may lead to overly complex expressions. One typical constraint is to use `constraints={..., '^': (-1, 1)}`, which will allow arbitrary-complexity base (-1) but only powers such as a constant or variable (1). For more tips, please see https://ai.damtp.cam.ac.uk/pysr/tuning/
+  warnings.warn(
+   [MEM] after PySR: RSS=1.07 GB
+2026-12-10 19:17:58,754 - INFO -    Result: ((-11.591035 / r) - (r * 11.608173)) + 23.176926
+2026-12-10 19:17:58,754 - INFO -    R2 = 0.9975
+2026-12-10 19:17:58,754 - INFO -    LLM mode: hybrid_pysr_better
+2026-12-10 19:17:58,771 - INFO -    [BEST] New eligible candidate!
+2026-12-10 19:17:58,771 - INFO - [EARLY STOP DEFERRED] Typed Pareto pool coverage 0/1 distinct eligible expressions
+2026-12-10 19:17:58,771 - INFO - 
+[SYMBOLIC] Attempt 2/3 (seed=2088)
+   ✅ Found: ((-11.591035 / r) - (r * 11.608173)) + 23.176926
+   R²: 0.9975  (selected index 5/16 by pysr_default)
+   PySR time: 406.02s
    PySR R²: 0.9975
    ✅ PySR refinement improved result
 
@@ -136,7 +137,7 @@ Equation hint: Impermanent Loss
    Samples: 160
    Iterations: 1000
    [PySR] unary_operators   = ['sqrt']
-   [PySR] binary_operators  = ['*', '-', '/', '+']
+   [PySR] binary_operators  = ['+', '-', '*', '/', 'pow']
    [PySR] niterations       = 1000
    [PySR] parsimony         = 0.01
    [PySR] timeout_in_seconds= 1100
@@ -144,17 +145,18 @@ Equation hint: Impermanent Loss
    [PySR] define_operators = NOT SET (old PySR path)
    [PySR] PySRRegressor constructed OK
    [POP-SCALE] populations=30 > baseline=10; niterations 1000 → 333 (keeps total evals ≤ 330,000)
-   [MEM] before PySR: RSS=1.05 GB
+   [MEM] before PySR: RSS=1.07 GB
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/.venv/lib/python3.12/site-packages/pysr/sr.py:100: UserWarning: You are using the `^` operator, but have not set up `constraints` for it. This may lead to overly complex expressions. One typical constraint is to use `constraints={..., '^': (-1, 1)}`, which will allow arbitrary-complexity base (-1) but only powers such as a constant or variable (1). For more tips, please see https://ai.damtp.cam.ac.uk/pysr/tuning/
+  warnings.warn(
    [MEM] after PySR: RSS=1.08 GB
-2026-11-28 19:54:37,743 - INFO -    Result: ((r * -11.608184) + (-11.591053 / r)) + 23.176954
-2026-11-28 19:54:37,743 - INFO -    R2 = 0.9975
-2026-11-28 19:54:37,743 - INFO -    LLM mode: hybrid_llm_failed
-2026-11-28 19:54:37,747 - INFO -    [BEST] New eligible candidate!
-2026-11-28 19:54:37,747 - INFO - [EARLY STOP DEFERRED] Typed Pareto pool coverage 0/1 distinct eligible expressions
-2026-11-28 19:54:37,747 - INFO - 
-[SYMBOLIC] Attempt 2/3 (seed=2088)
-   ✅ Found: ((r * -11.608184) + (-11.591053 / r)) + 23.176954
-   R²: 0.9975  (selected index 4/15 by pysr_default)
+2026-12-10 19:26:46,262 - INFO -    Result: ((r * -11.608063) - (11.590885 / r)) + 23.176651
+2026-12-10 19:26:46,262 - INFO -    R2 = 0.9975
+2026-12-10 19:26:46,262 - INFO -    LLM mode: hybrid_llm_failed
+2026-12-10 19:26:46,267 - INFO - [EARLY STOP DEFERRED] Typed Pareto pool coverage 0/1 distinct eligible expressions
+2026-12-10 19:26:46,267 - INFO - 
+[SYMBOLIC] Attempt 3/3 (seed=2089)
+   ✅ Found: ((r * -11.608063) - (11.590885 / r)) + 23.176651
+   R²: 0.9975  (selected index 5/18 by pysr_default)
 
 [HYBRID MODE] LLM first, PySR refinement...
    ⚠️  No LLM hypotheses, falling back to PySR
@@ -164,7 +166,7 @@ Equation hint: Impermanent Loss
    Samples: 160
    Iterations: 1000
    [PySR] unary_operators   = ['sqrt']
-   [PySR] binary_operators  = ['*', '-', '/', '+']
+   [PySR] binary_operators  = ['+', '-', '*', '/', 'pow']
    [PySR] niterations       = 1000
    [PySR] parsimony         = 0.01
    [PySR] timeout_in_seconds= 1100
@@ -173,57 +175,56 @@ Equation hint: Impermanent Loss
    [PySR] PySRRegressor constructed OK
    [POP-SCALE] populations=30 > baseline=10; niterations 1000 → 333 (keeps total evals ≤ 330,000)
    [MEM] before PySR: RSS=1.08 GB
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/.venv/lib/python3.12/site-packages/pysr/sr.py:100: UserWarning: You are using the `^` operator, but have not set up `constraints` for it. This may lead to overly complex expressions. One typical constraint is to use `constraints={..., '^': (-1, 1)}`, which will allow arbitrary-complexity base (-1) but only powers such as a constant or variable (1). For more tips, please see https://ai.damtp.cam.ac.uk/pysr/tuning/
+  warnings.warn(
    [MEM] after PySR: RSS=1.08 GB
-2026-11-28 19:57:47,145 - INFO -    Result: ((-11.591213 / r) - (r * 11.608304)) - -23.177252
-2026-11-28 19:57:47,145 - INFO -    R2 = 0.9975
-2026-11-28 19:57:47,145 - INFO -    LLM mode: hybrid_llm_failed
-2026-11-28 19:57:47,149 - INFO - [EARLY STOP DEFERRED] Typed Pareto pool coverage 0/1 distinct eligible expressions
-2026-11-28 19:57:47,151 - WARNING -    [WARM-START] Phase 2 failed (NO_CREDIBLE_CANDIDATE: training-only candidate report did not select an equation (all_candidates_failed_physical_gates)) — keeping Phase 1.
-   ✅ Found: ((-11.591213 / r) - (r * 11.608304)) - -23.177252
-   R²: 0.9975  (selected index 4/15 by pysr_default)
+2026-12-10 19:32:41,293 - INFO -    Result: -11.607909 * ((r + -1.996589) + (0.99851215 / r))
+2026-12-10 19:32:41,293 - INFO -    R2 = 0.9975
+2026-12-10 19:32:41,293 - INFO -    LLM mode: hybrid_llm_failed
+2026-12-10 19:32:41,300 - INFO - [EARLY STOP DEFERRED] Typed Pareto pool coverage 0/1 distinct eligible expressions
+2026-12-10 19:32:41,335 - ERROR - Discovery failed: NO_CREDIBLE_CANDIDATE: training-only candidate report did not select an equation (all_candidates_failed_physical_gates)
+2026-12-10 19:32:41,335 - ERROR - Traceback (most recent call last):
+  File "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/tools/symbolic/hybrid_system_v50_2.py", line 2190, in discover_validate_interpret
+    discovery_result = self._discover_with_retry(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/tools/symbolic/hybrid_system_v50_2.py", line 1911, in _discover_with_retry
+    raise ValueError(
+ValueError: NO_CREDIBLE_CANDIDATE: training-only candidate report did not select an equation (all_candidates_failed_physical_gates)
 
-[OK] Discovery complete
-   Expression: (1*(2 * (r**0.5) / (1 + r) - 1))
-   R2 Score: -1.0329
-   Engine: unknown
-   LLM mode used: hybrid_pysr_better
-
-[VALIDATE] Checking expression quality...
-[OK] Validation complete
-   Score: 70.0/100
-
-======================================================================
-[OK] WORKFLOW COMPLETE
-======================================================================
-
-  [hypatia] (1*(2 * (r**0.5) / (1 + r) - 1))  R²=-1.0329  extrap(near=-20.4124 med=-9.0328 far=N/A)  744.1s  scale_log=False  llm=hybrid_pysr_better
-  [ 1792.7s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
+2026-12-10 19:32:41,335 - ERROR - discover() caught top-level exception — RuntimeError: NO_CREDIBLE_CANDIDATE: training-only candidate report did not select an equation (all_candidates_failed_physical_gates)
+Traceback (most recent call last):
+  File "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/tools/symbolic/hybrid_system_v50_2.py", line 2715, in discover
+    raise RuntimeError(full_result.get("message", "Discovery failed"))
+RuntimeError: NO_CREDIBLE_CANDIDATE: training-only candidate report did not select an equation (all_candidates_failed_physical_gates)
+   ✅ Found: -11.607909 * ((r + -1.996589) + (0.99851215 / r))
+   R²: 0.9975  (selected index 5/17 by pysr_default)
+  [hypatia] WARN Impermanent Loss: no credible candidate: engine returned formula 'N/A'
+  [hypatia] N/A  R²=N/A  extrap(near=N/A med=N/A far=N/A)  1294.0s  scale_log=False  llm=hybrid_pysr_better
+  [ 2210.3s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
   ✓ hypatia saved to checkpoint
-  [ 1792.7s] run_condition START: Impermanent Loss [hypatia_nollm]  seed=2087  wall_clock=3600s
-  [ 1792.7s] generate_data: Impermanent Loss  N=200  noise=0.05  seed=2087
-  [ 1792.7s] generate_data done: X_train=(160, 1)
-2026-11-28 19:57:47,228 - INFO - ======================================================================
-2026-11-28 19:57:47,228 - INFO - HybridDiscoverySystem v5.4 — LLM WIRING + OUTPUT FIXES + NaN RMSE FIXES
-2026-11-28 19:57:47,228 - INFO - ======================================================================
-2026-11-28 19:57:47,228 - INFO - Domain: defi_amm
-2026-11-28 19:57:47,228 - INFO - Discovery mode: strict
-2026-11-28 19:57:47,228 - INFO - Primary LLM: anthropic
-2026-11-28 19:57:47,228 - INFO - use_llm: False  |  llm_mode: none
-2026-11-28 19:57:47,228 - INFO - Auto-config: True
-2026-11-28 19:57:47,228 - INFO - Max retries: 3
-2026-11-28 19:57:47,228 - INFO - PhysicsAware fallback: False
-2026-11-28 19:57:47,228 - INFO - Complexity threshold: 20
-2026-11-28 19:57:47,228 - INFO - Deterministic PySR: True
-2026-11-28 19:57:47,228 - INFO - ======================================================================
-2026-11-28 19:57:47,228 - INFO - Using provided iterations: 1000
-2026-11-28 19:57:47,228 - INFO - Parsimony: 0.01
-2026-11-28 19:57:47,228 - INFO - Transcendental compositions: False
-2026-11-28 19:57:47,228 - INFO - [AUTO-v5.1] Skipping safe_asin/safe_acos injection (domain='defi_amm', use_tc=False)
-2026-11-28 19:57:47,228 - INFO - [LLM] API key found but use_llm=False — running pure PySR. Pass use_llm=True to enable LLM guidance.
-2026-11-28 19:57:47,314 - INFO - [OK] HybridDiscoverySystem v5.1 initialized
+  [ 2210.3s] run_condition START: Impermanent Loss [hypatia_nollm]  seed=2087  wall_clock=3600s
+2026-12-10 19:32:41,341 - INFO - ======================================================================
+2026-12-10 19:32:41,341 - INFO - HybridDiscoverySystem v5.4 — LLM WIRING + OUTPUT FIXES + NaN RMSE FIXES
+2026-12-10 19:32:41,341 - INFO - ======================================================================
+2026-12-10 19:32:41,341 - INFO - Domain: defi_amm
+2026-12-10 19:32:41,341 - INFO - Discovery mode: strict
+2026-12-10 19:32:41,341 - INFO - Primary LLM: anthropic
+2026-12-10 19:32:41,341 - INFO - use_llm: False  |  llm_mode: none
+2026-12-10 19:32:41,341 - INFO - Auto-config: True
+2026-12-10 19:32:41,341 - INFO - Max retries: 3
+2026-12-10 19:32:41,341 - INFO - PhysicsAware fallback: False
+2026-12-10 19:32:41,341 - INFO - Complexity threshold: 20
+2026-12-10 19:32:41,341 - INFO - Deterministic PySR: True
+2026-12-10 19:32:41,341 - INFO - ======================================================================
+2026-12-10 19:32:41,341 - INFO - Using provided iterations: 1000
+2026-12-10 19:32:41,341 - INFO - Parsimony: 0.01
+2026-12-10 19:32:41,342 - INFO - Transcendental compositions: False
+2026-12-10 19:32:41,342 - INFO - [AUTO-v5.1] Skipping safe_asin/safe_acos injection (domain='defi_amm', use_tc=False)
+2026-12-10 19:32:41,342 - INFO - [LLM] API key found but use_llm=False — running pure PySR. Pass use_llm=True to enable LLM guidance.
+2026-12-10 19:32:41,493 - INFO - [OK] HybridDiscoverySystem v5.1 initialized
 
-2026-11-28 19:57:47,315 - INFO - [FIX-POW] X is non-negative — adding 'pow' to binary_operators (was: ['+', '-', '*', '/'])
-2026-11-28 19:57:47,315 - INFO - 
+2026-12-10 19:32:41,493 - INFO - [FIX-POW] X is non-negative — adding 'pow' to binary_operators (was: ['+', '-', '*', '/'])
+2026-12-10 19:32:41,493 - INFO - 
 [SYMBOLIC] Attempt 1/3 (seed=2087)
 
 ======================================================================
@@ -252,15 +253,17 @@ Equation hint: Impermanent Loss
    [PySR] define_operators = NOT SET (old PySR path)
    [PySR] PySRRegressor constructed OK
    [POP-SCALE] populations=30 > baseline=10; niterations 1000 → 333 (keeps total evals ≤ 330,000)
-   [MEM] before PySR: RSS=1.08 GB
+   [MEM] before PySR: RSS=1.09 GB
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/.venv/lib/python3.12/site-packages/pysr/sr.py:100: UserWarning: You are using the `^` operator, but have not set up `constraints` for it. This may lead to overly complex expressions. One typical constraint is to use `constraints={..., '^': (-1, 1)}`, which will allow arbitrary-complexity base (-1) but only powers such as a constant or variable (1). For more tips, please see https://ai.damtp.cam.ac.uk/pysr/tuning/
+  warnings.warn(
    [MEM] after PySR: RSS=1.08 GB
-2026-11-28 20:03:41,015 - INFO -    Result: ((-11.590867 / r) + 23.176592) + (r * -11.608029)
-2026-11-28 20:03:41,015 - INFO -    R2 = 0.9975
-2026-11-28 20:03:41,017 - WARNING -    [REJECTED] Candidate failed declared scientific gates: ['core15.impermanent_loss_square_root: candidate does not contain r**0.5', 'core15.impermanent_loss_reciprocal_symmetry: candidate violates declared reciprocal symmetry on training-domain samples']
-2026-11-28 20:03:41,017 - INFO - 
+2026-12-10 19:39:23,021 - INFO -    Result: ((-11.591035 / r) - (r * 11.608173)) + 23.176926
+2026-12-10 19:39:23,021 - INFO -    R2 = 0.9975
+2026-12-10 19:39:23,025 - WARNING -    [REJECTED] Candidate failed declared scientific gates: ['core15.impermanent_loss_square_root: candidate does not contain r**0.5', 'core15.impermanent_loss_reciprocal_symmetry: candidate violates declared reciprocal symmetry on training-domain samples']
+2026-12-10 19:39:23,026 - INFO - 
 [SYMBOLIC] Attempt 2/3 (seed=2088)
-   ✅ Found: ((-11.590867 / r) + 23.176592) + (r * -11.608029)
-   R²: 0.9975  (selected index 5/11 by pysr_default)
+   ✅ Found: ((-11.591035 / r) - (r * 11.608173)) + 23.176926
+   R²: 0.9975  (selected index 5/16 by pysr_default)
 
 [DISCOVERY] Starting symbolic regression...
    Variables: r
@@ -276,14 +279,16 @@ Equation hint: Impermanent Loss
    [PySR] PySRRegressor constructed OK
    [POP-SCALE] populations=30 > baseline=10; niterations 1000 → 333 (keeps total evals ≤ 330,000)
    [MEM] before PySR: RSS=1.08 GB
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/.venv/lib/python3.12/site-packages/pysr/sr.py:100: UserWarning: You are using the `^` operator, but have not set up `constraints` for it. This may lead to overly complex expressions. One typical constraint is to use `constraints={..., '^': (-1, 1)}`, which will allow arbitrary-complexity base (-1) but only powers such as a constant or variable (1). For more tips, please see https://ai.damtp.cam.ac.uk/pysr/tuning/
+  warnings.warn(
    [MEM] after PySR: RSS=1.08 GB
-2026-11-28 20:08:19,930 - INFO -    Result: (-11.5911045 / r) - ((1.9966065 - r) * -11.608222)
-2026-11-28 20:08:19,930 - INFO -    R2 = 0.9975
-2026-11-28 20:08:19,934 - WARNING -    [REJECTED] Candidate failed declared scientific gates: ['core15.impermanent_loss_square_root: candidate does not contain r**0.5', 'core15.impermanent_loss_reciprocal_symmetry: candidate violates declared reciprocal symmetry on training-domain samples']
-2026-11-28 20:08:19,934 - INFO - 
+2026-12-10 19:48:13,252 - INFO -    Result: ((r * -11.608063) - (11.590885 / r)) + 23.176651
+2026-12-10 19:48:13,252 - INFO -    R2 = 0.9975
+2026-12-10 19:48:13,256 - WARNING -    [REJECTED] Candidate failed declared scientific gates: ['core15.impermanent_loss_square_root: candidate does not contain r**0.5', 'core15.impermanent_loss_reciprocal_symmetry: candidate violates declared reciprocal symmetry on training-domain samples']
+2026-12-10 19:48:13,256 - INFO - 
 [SYMBOLIC] Attempt 3/3 (seed=2089)
-   ✅ Found: (-11.5911045 / r) - ((1.9966065 - r) * -11.608222)
-   R²: 0.9975  (selected index 5/14 by pysr_default)
+   ✅ Found: ((r * -11.608063) - (11.590885 / r)) + 23.176651
+   R²: 0.9975  (selected index 5/18 by pysr_default)
 
 [DISCOVERY] Starting symbolic regression...
    Variables: r
@@ -299,78 +304,80 @@ Equation hint: Impermanent Loss
    [PySR] PySRRegressor constructed OK
    [POP-SCALE] populations=30 > baseline=10; niterations 1000 → 333 (keeps total evals ≤ 330,000)
    [MEM] before PySR: RSS=1.08 GB
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/.venv/lib/python3.12/site-packages/pysr/sr.py:100: UserWarning: You are using the `^` operator, but have not set up `constraints` for it. This may lead to overly complex expressions. One typical constraint is to use `constraints={..., '^': (-1, 1)}`, which will allow arbitrary-complexity base (-1) but only powers such as a constant or variable (1). For more tips, please see https://ai.damtp.cam.ac.uk/pysr/tuning/
+  warnings.warn(
    [MEM] after PySR: RSS=1.08 GB
-2026-11-28 20:13:08,791 - INFO -    Result: (23.177128 - (r * 11.6082535)) - (11.5911455 / r)
-2026-11-28 20:13:08,791 - INFO -    R2 = 0.9975
-2026-11-28 20:13:08,794 - WARNING -    [REJECTED] Candidate failed declared scientific gates: ['core15.impermanent_loss_square_root: candidate does not contain r**0.5', 'core15.impermanent_loss_reciprocal_symmetry: candidate violates declared reciprocal symmetry on training-domain samples']
-2026-11-28 20:13:08,794 - WARNING - 
+2026-12-10 19:54:04,696 - INFO -    Result: -11.607909 * ((r + -1.996589) + (0.99851215 / r))
+2026-12-10 19:54:04,696 - INFO -    R2 = 0.9975
+2026-12-10 19:54:04,700 - WARNING -    [REJECTED] Candidate failed declared scientific gates: ['core15.impermanent_loss_square_root: candidate does not contain r**0.5', 'core15.impermanent_loss_reciprocal_symmetry: candidate violates declared reciprocal symmetry on training-domain samples']
+2026-12-10 19:54:04,700 - WARNING - 
 [WARNING] SymbolicEngine best R2=-inf
-2026-11-28 20:13:08,797 - ERROR - Discovery failed: NO_CREDIBLE_CANDIDATE: training-only candidate report did not select an equation (all_candidates_failed_physical_gates)
-2026-11-28 20:13:08,798 - ERROR - Traceback (most recent call last):
-  File "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/tools/symbolic/hybrid_system_v50_2.py", line 1925, in discover_validate_interpret
+2026-12-10 19:54:04,703 - ERROR - Discovery failed: NO_CREDIBLE_CANDIDATE: training-only candidate report did not select an equation (all_candidates_failed_physical_gates)
+2026-12-10 19:54:04,704 - ERROR - Traceback (most recent call last):
+  File "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/tools/symbolic/hybrid_system_v50_2.py", line 2190, in discover_validate_interpret
     discovery_result = self._discover_with_retry(
                        ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/tools/symbolic/hybrid_system_v50_2.py", line 1725, in _discover_with_retry
+  File "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/tools/symbolic/hybrid_system_v50_2.py", line 1911, in _discover_with_retry
     raise ValueError(
 ValueError: NO_CREDIBLE_CANDIDATE: training-only candidate report did not select an equation (all_candidates_failed_physical_gates)
 
-2026-11-28 20:13:08,798 - ERROR - discover() caught top-level exception — RuntimeError: NO_CREDIBLE_CANDIDATE: training-only candidate report did not select an equation (all_candidates_failed_physical_gates)
+2026-12-10 19:54:04,704 - ERROR - discover() caught top-level exception — RuntimeError: NO_CREDIBLE_CANDIDATE: training-only candidate report did not select an equation (all_candidates_failed_physical_gates)
 Traceback (most recent call last):
-  File "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/tools/symbolic/hybrid_system_v50_2.py", line 2400, in discover
+  File "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/tools/symbolic/hybrid_system_v50_2.py", line 2715, in discover
     raise RuntimeError(full_result.get("message", "Discovery failed"))
 RuntimeError: NO_CREDIBLE_CANDIDATE: training-only candidate report did not select an equation (all_candidates_failed_physical_gates)
-   ✅ Found: (23.177128 - (r * 11.6082535)) - (11.5911455 / r)
+   ✅ Found: -11.607909 * ((r + -1.996589) + (0.99851215 / r))
    R²: 0.9975  (selected index 5/17 by pysr_default)
   [hypatia] WARN Impermanent Loss: no credible candidate: engine returned formula 'N/A'
-  [hypatia] N/A  R²=N/A  extrap(near=N/A med=N/A far=N/A)  921.5s  scale_log=False  llm=none
-  [ 2714.3s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
+  [hypatia] N/A  R²=N/A  extrap(near=N/A med=N/A far=N/A)  1283.2s  scale_log=False  llm=none
+  [ 3493.6s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
   ✓ hypatia_nollm saved to checkpoint
-
-  ⚠️  FAILURE MODE — Impermanent Loss: HypatiaX R²=-1.033 < PySR-only R²=0.998  (Arrhenius pattern — document in §Analysis)
+  [ 3493.6s] generate_data: Price Impact  N=200  noise=0.05  seed=2094
+  [ 3493.6s] generate_data done: X_train=(160, 2)
+  [ 3493.6s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
 
 ────────────────────────────────────────────────────────────
 ▶  [10] Price Impact  [DeFi AMM]
 ────────────────────────────────────────────────────────────
-  [ 2714.3s] run_condition START: Price Impact [pysr_only]  seed=2094  wall_clock=1400s
-  [ 2714.3s] generate_data: Price Impact  N=200  noise=0.05  seed=2094
-  [ 2714.3s] generate_data done: X_train=(160, 2)
-  [ 2714.3s] make_pysr: pops=30  iter=1000  timeout=1100s  warm=False
-  [pysr_only] train_R²=0.9973  extrap(near=1.0000 med=1.0000 far=1.0000)  time=871.3s
-  [ 3585.6s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
+  [ 3493.6s] run_condition START: Price Impact [pysr_only]  seed=2094  wall_clock=1400s
+  [ 3493.6s] make_pysr: pops=30  iter=1000  timeout=900s  warm=False  binary=['+', '-', '*', '/']  unary=['exp', 'log', 'sin', 'cos', 'sqrt']
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/.venv/lib/python3.12/site-packages/pysr/sr.py:1977: UserWarning: Note: Setting `random_state` without also setting `deterministic=True` and `parallelism='serial'` will result in non-deterministic searches.
+  warnings.warn(
+  [pysr_only] train_R²=0.9973  extrap(near=1.0000 med=1.0000 far=1.0000)  time=904.2s
+  [pysr_only] scientific_status=pass  expr=dx/(dx + x)
+  [ 4397.9s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
   ✓ pysr_only saved to checkpoint
-  [ 3585.6s] run_condition START: Price Impact [hypatia]  seed=2094  wall_clock=3600s
-  [ 3585.6s] generate_data: Price Impact  N=200  noise=0.05  seed=2094
-  [ 3585.6s] generate_data done: X_train=(160, 2)
-2026-11-28 20:27:40,064 - INFO - ======================================================================
-2026-11-28 20:27:40,064 - INFO - HybridDiscoverySystem v5.4 — LLM WIRING + OUTPUT FIXES + NaN RMSE FIXES
-2026-11-28 20:27:40,064 - INFO - ======================================================================
-2026-11-28 20:27:40,064 - INFO - Domain: defi_amm
-2026-11-28 20:27:40,064 - INFO - Discovery mode: strict
-2026-11-28 20:27:40,064 - INFO - Primary LLM: anthropic
-2026-11-28 20:27:40,064 - INFO - use_llm: True  |  llm_mode: hybrid
-2026-11-28 20:27:40,064 - INFO - Auto-config: True
-2026-11-28 20:27:40,064 - INFO - Max retries: 3
-2026-11-28 20:27:40,064 - INFO - PhysicsAware fallback: False
-2026-11-28 20:27:40,064 - INFO - Complexity threshold: 20
-2026-11-28 20:27:40,064 - INFO - Deterministic PySR: True
-2026-11-28 20:27:40,064 - INFO - ======================================================================
-2026-11-28 20:27:40,064 - INFO - Using provided iterations: 1000
-2026-11-28 20:27:40,064 - INFO - Parsimony: 0.01
-2026-11-28 20:27:40,064 - INFO - Transcendental compositions: False
-2026-11-28 20:27:40,064 - INFO - [AUTO-v5.1] Skipping safe_asin/safe_acos injection (domain='defi_amm', use_tc=False)
-2026-11-28 20:27:40,068 - INFO - [LLM] SymbolicEngineWithLLM instantiated (mode=hybrid, candidates=3)
-2026-11-28 20:27:40,154 - INFO - [OK] HybridDiscoverySystem v5.1 initialized
+  [ 4397.9s] run_condition START: Price Impact [hypatia]  seed=2094  wall_clock=3600s
+2026-12-10 20:09:08,971 - INFO - ======================================================================
+2026-12-10 20:09:08,971 - INFO - HybridDiscoverySystem v5.4 — LLM WIRING + OUTPUT FIXES + NaN RMSE FIXES
+2026-12-10 20:09:08,971 - INFO - ======================================================================
+2026-12-10 20:09:08,971 - INFO - Domain: defi_amm
+2026-12-10 20:09:08,971 - INFO - Discovery mode: strict
+2026-12-10 20:09:08,971 - INFO - Primary LLM: anthropic
+2026-12-10 20:09:08,971 - INFO - use_llm: True  |  llm_mode: hybrid
+2026-12-10 20:09:08,972 - INFO - Auto-config: True
+2026-12-10 20:09:08,972 - INFO - Max retries: 3
+2026-12-10 20:09:08,972 - INFO - PhysicsAware fallback: False
+2026-12-10 20:09:08,972 - INFO - Complexity threshold: 20
+2026-12-10 20:09:08,972 - INFO - Deterministic PySR: True
+2026-12-10 20:09:08,972 - INFO - ======================================================================
+2026-12-10 20:09:08,972 - INFO - Using provided iterations: 1000
+2026-12-10 20:09:08,972 - INFO - Parsimony: 0.01
+2026-12-10 20:09:08,972 - INFO - Transcendental compositions: False
+2026-12-10 20:09:08,972 - INFO - [AUTO-v5.1] Skipping safe_asin/safe_acos injection (domain='defi_amm', use_tc=False)
+2026-12-10 20:09:08,978 - INFO - [LLM] SymbolicEngineWithLLM instantiated (mode=hybrid, candidates=3)
+2026-12-10 20:09:09,128 - INFO - [OK] HybridDiscoverySystem v5.1 initialized
 
-2026-11-28 20:27:40,155 - INFO - [FIX-POW] X is non-negative — adding 'pow' to binary_operators (was: ['+', '-', '*', '/'])
-2026-11-28 20:27:40,155 - INFO - 
+2026-12-10 20:09:09,129 - INFO - [FIX-POW] X is non-negative — adding 'pow' to binary_operators (was: ['+', '-', '*', '/'])
+2026-12-10 20:09:09,129 - INFO - 
 [SYMBOLIC] Attempt 1/3 (seed=2094)
-2026-11-28 20:27:45,388 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
-2026-11-28 20:27:45,470 - INFO -    Result: dx / (x + dx)
-2026-11-28 20:27:45,470 - INFO -    R2 = 0.9973
-2026-11-28 20:27:45,470 - INFO -    LLM mode: hybrid_llm_only
-2026-11-28 20:27:45,475 - INFO -    [BEST] New eligible candidate!
-2026-11-28 20:27:45,475 - INFO -    [EARLY STOP] Excellent result (R²=0.997343); candidate pool has 3 distinct eligible expression(s)
-2026-11-28 20:27:45,482 - INFO - [SUCCESS] Returning Pareto-selected candidate with R2=0.9973.
+2026-12-10 20:09:13,923 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-10 20:09:14,014 - INFO -    Result: dx / (x + dx)
+2026-12-10 20:09:14,014 - INFO -    R2 = 0.9973
+2026-12-10 20:09:14,014 - INFO -    LLM mode: hybrid_llm_only
+2026-12-10 20:09:14,022 - INFO -    [BEST] New eligible candidate!
+2026-12-10 20:09:14,022 - INFO -    [EARLY STOP] Excellent result (R²=0.997343); candidate pool has 3 distinct eligible expression(s)
+2026-12-10 20:09:14,033 - INFO - [SUCCESS] Returning Pareto-selected candidate with R2=0.9973.
    ✓ LLM engine initialized (claude-sonnet-4-6)
    ✓ LLM mode: hybrid
 
@@ -390,7 +397,7 @@ Equation hint: Price Impact
 [HYBRID MODE] LLM first, PySR refinement...
    LLM best: dx / (x + dx)
    LLM R²: 0.9973
-   LLM time: 5.23s
+   LLM time: 4.79s
    ✅ LLM solution excellent, skipping PySR
 
 [OK] Discovery complete
@@ -407,34 +414,32 @@ Equation hint: Price Impact
 [OK] WORKFLOW COMPLETE
 ======================================================================
 
-  [hypatia] (1*(dx / (x + dx)))  R²=0.9973  extrap(near=1.0000 med=1.0000 far=1.0000)  5.3s  scale_log=False  llm=hybrid_llm_only
-  [ 3591.0s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
+  [hypatia] dx/(dx + x)  R²=0.9973  extrap(near=1.0000 med=1.0000 far=1.0000)  5.0s  scale_log=False  llm=hybrid_llm_only
+  [ 4403.1s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
   ✓ hypatia saved to checkpoint
-  [ 3591.0s] run_condition START: Price Impact [hypatia_nollm]  seed=2094  wall_clock=3600s
-  [ 3591.0s] generate_data: Price Impact  N=200  noise=0.05  seed=2094
-  [ 3591.0s] generate_data done: X_train=(160, 2)
-2026-11-28 20:27:45,495 - INFO - ======================================================================
-2026-11-28 20:27:45,495 - INFO - HybridDiscoverySystem v5.4 — LLM WIRING + OUTPUT FIXES + NaN RMSE FIXES
-2026-11-28 20:27:45,495 - INFO - ======================================================================
-2026-11-28 20:27:45,495 - INFO - Domain: defi_amm
-2026-11-28 20:27:45,495 - INFO - Discovery mode: strict
-2026-11-28 20:27:45,495 - INFO - Primary LLM: anthropic
-2026-11-28 20:27:45,495 - INFO - use_llm: False  |  llm_mode: none
-2026-11-28 20:27:45,495 - INFO - Auto-config: True
-2026-11-28 20:27:45,495 - INFO - Max retries: 3
-2026-11-28 20:27:45,495 - INFO - PhysicsAware fallback: False
-2026-11-28 20:27:45,495 - INFO - Complexity threshold: 20
-2026-11-28 20:27:45,495 - INFO - Deterministic PySR: True
-2026-11-28 20:27:45,495 - INFO - ======================================================================
-2026-11-28 20:27:45,495 - INFO - Using provided iterations: 1000
-2026-11-28 20:27:45,495 - INFO - Parsimony: 0.01
-2026-11-28 20:27:45,495 - INFO - Transcendental compositions: False
-2026-11-28 20:27:45,495 - INFO - [AUTO-v5.1] Skipping safe_asin/safe_acos injection (domain='defi_amm', use_tc=False)
-2026-11-28 20:27:45,495 - INFO - [LLM] API key found but use_llm=False — running pure PySR. Pass use_llm=True to enable LLM guidance.
-2026-11-28 20:27:45,580 - INFO - [OK] HybridDiscoverySystem v5.1 initialized
+  [ 4403.1s] run_condition START: Price Impact [hypatia_nollm]  seed=2094  wall_clock=3600s
+2026-12-10 20:09:14,142 - INFO - ======================================================================
+2026-12-10 20:09:14,142 - INFO - HybridDiscoverySystem v5.4 — LLM WIRING + OUTPUT FIXES + NaN RMSE FIXES
+2026-12-10 20:09:14,142 - INFO - ======================================================================
+2026-12-10 20:09:14,142 - INFO - Domain: defi_amm
+2026-12-10 20:09:14,143 - INFO - Discovery mode: strict
+2026-12-10 20:09:14,143 - INFO - Primary LLM: anthropic
+2026-12-10 20:09:14,143 - INFO - use_llm: False  |  llm_mode: none
+2026-12-10 20:09:14,143 - INFO - Auto-config: True
+2026-12-10 20:09:14,143 - INFO - Max retries: 3
+2026-12-10 20:09:14,143 - INFO - PhysicsAware fallback: False
+2026-12-10 20:09:14,143 - INFO - Complexity threshold: 20
+2026-12-10 20:09:14,143 - INFO - Deterministic PySR: True
+2026-12-10 20:09:14,143 - INFO - ======================================================================
+2026-12-10 20:09:14,143 - INFO - Using provided iterations: 1000
+2026-12-10 20:09:14,143 - INFO - Parsimony: 0.01
+2026-12-10 20:09:14,143 - INFO - Transcendental compositions: False
+2026-12-10 20:09:14,143 - INFO - [AUTO-v5.1] Skipping safe_asin/safe_acos injection (domain='defi_amm', use_tc=False)
+2026-12-10 20:09:14,143 - INFO - [LLM] API key found but use_llm=False — running pure PySR. Pass use_llm=True to enable LLM guidance.
+2026-12-10 20:09:14,296 - INFO - [OK] HybridDiscoverySystem v5.1 initialized
 
-2026-11-28 20:27:45,580 - INFO - [FIX-POW] X is non-negative — adding 'pow' to binary_operators (was: ['+', '-', '*', '/'])
-2026-11-28 20:27:45,580 - INFO - 
+2026-12-10 20:09:14,297 - INFO - [FIX-POW] X is non-negative — adding 'pow' to binary_operators (was: ['+', '-', '*', '/'])
+2026-12-10 20:09:14,297 - INFO - 
 [SYMBOLIC] Attempt 1/3 (seed=2094)
 
 ======================================================================
@@ -463,15 +468,17 @@ Equation hint: Price Impact
    [PySR] define_operators = NOT SET (old PySR path)
    [PySR] PySRRegressor constructed OK
    [POP-SCALE] populations=30 > baseline=10; niterations 1000 → 333 (keeps total evals ≤ 330,000)
-   [MEM] before PySR: RSS=1.08 GB
-   [MEM] after PySR: RSS=1.08 GB
-2026-11-28 20:32:05,228 - INFO -    Result: dx / (dx + x)
-2026-11-28 20:32:05,228 - INFO -    R2 = 0.9973
-2026-11-28 20:32:05,230 - INFO -    [BEST] New eligible candidate!
-2026-11-28 20:32:05,230 - INFO -    [EARLY STOP] Excellent result (R²=0.997343); candidate pool has 1 distinct eligible expression(s)
-2026-11-28 20:32:05,233 - INFO - [SUCCESS] Returning Pareto-selected candidate with R2=0.9973.
+   [MEM] before PySR: RSS=1.12 GB
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/.venv/lib/python3.12/site-packages/pysr/sr.py:100: UserWarning: You are using the `^` operator, but have not set up `constraints` for it. This may lead to overly complex expressions. One typical constraint is to use `constraints={..., '^': (-1, 1)}`, which will allow arbitrary-complexity base (-1) but only powers such as a constant or variable (1). For more tips, please see https://ai.damtp.cam.ac.uk/pysr/tuning/
+  warnings.warn(
+   [MEM] after PySR: RSS=1.13 GB
+2026-12-10 20:14:50,147 - INFO -    Result: dx / (dx + x)
+2026-12-10 20:14:50,147 - INFO -    R2 = 0.9973
+2026-12-10 20:14:50,150 - INFO -    [BEST] New eligible candidate!
+2026-12-10 20:14:50,151 - INFO -    [EARLY STOP] Excellent result (R²=0.997343); candidate pool has 1 distinct eligible expression(s)
+2026-12-10 20:14:50,155 - INFO - [SUCCESS] Returning Pareto-selected candidate with R2=0.9973.
    ✅ Found: dx / (dx + x)
-   R²: 0.9973  (selected index 2/13 by pysr_default)
+   R²: 0.9973  (selected index 2/14 by pysr_default)
 
 [OK] Discovery complete
    Expression: dx / (dx + x)
@@ -487,47 +494,49 @@ Equation hint: Price Impact
 [OK] WORKFLOW COMPLETE
 ======================================================================
 
-  [hypatia] dx / (dx + x)  R²=0.9973  extrap(near=1.0000 med=1.0000 far=1.0000)  259.7s  scale_log=False  llm=none
-  [ 3850.8s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
+  [hypatia] dx/(dx + x)  R²=0.9973  extrap(near=1.0000 med=1.0000 far=1.0000)  335.9s  scale_log=False  llm=none
+  [ 4739.1s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
   ✓ hypatia_nollm saved to checkpoint
+  [ 4739.1s] generate_data: Constant Product  N=200  noise=0.05  seed=2101
+  [ 4739.1s] generate_data done: X_train=(160, 1)
+  [ 4739.1s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
 
 ────────────────────────────────────────────────────────────
 ▶  [11] Constant Product  [DeFi AMM]
 ────────────────────────────────────────────────────────────
-  [ 3850.8s] run_condition START: Constant Product [pysr_only]  seed=2101  wall_clock=1400s
-  [ 3850.8s] generate_data: Constant Product  N=200  noise=0.05  seed=2101
-  [ 3850.8s] generate_data done: X_train=(160, 1)
-  [ 3850.8s] make_pysr: pops=30  iter=1000  timeout=1100s  warm=False
-  [pysr_only] train_R²=0.9980  extrap(near=0.9982 med=0.9999 far=0.9982)  time=935.6s
-  [ 4786.3s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
+  [ 4739.1s] run_condition START: Constant Product [pysr_only]  seed=2101  wall_clock=1400s
+  [ 4739.1s] make_pysr: pops=30  iter=1000  timeout=900s  warm=False  binary=['+', '-', '*', '/']  unary=['exp', 'log', 'sin', 'cos', 'sqrt']
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/.venv/lib/python3.12/site-packages/pysr/sr.py:1977: UserWarning: Note: Setting `random_state` without also setting `deterministic=True` and `parallelism='serial'` will result in non-deterministic searches.
+  warnings.warn(
+  [pysr_only] train_R²=0.9980  extrap(near=0.9982 med=0.9999 far=0.9982)  time=901.3s
+  [pysr_only] scientific_status=pass  expr=10049.365/x
+  [ 5640.4s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
   ✓ pysr_only saved to checkpoint
-  [ 4786.3s] run_condition START: Constant Product [hypatia]  seed=2101  wall_clock=3600s
-  [ 4786.3s] generate_data: Constant Product  N=200  noise=0.05  seed=2101
-  [ 4786.3s] generate_data done: X_train=(160, 1)
-2026-11-28 20:47:40,834 - INFO - ======================================================================
-2026-11-28 20:47:40,834 - INFO - HybridDiscoverySystem v5.4 — LLM WIRING + OUTPUT FIXES + NaN RMSE FIXES
-2026-11-28 20:47:40,834 - INFO - ======================================================================
-2026-11-28 20:47:40,834 - INFO - Domain: defi_amm
-2026-11-28 20:47:40,834 - INFO - Discovery mode: strict
-2026-11-28 20:47:40,834 - INFO - Primary LLM: anthropic
-2026-11-28 20:47:40,834 - INFO - use_llm: True  |  llm_mode: hybrid
-2026-11-28 20:47:40,834 - INFO - Auto-config: True
-2026-11-28 20:47:40,834 - INFO - Max retries: 3
-2026-11-28 20:47:40,834 - INFO - PhysicsAware fallback: False
-2026-11-28 20:47:40,834 - INFO - Complexity threshold: 20
-2026-11-28 20:47:40,834 - INFO - Deterministic PySR: True
-2026-11-28 20:47:40,834 - INFO - ======================================================================
-2026-11-28 20:47:40,834 - INFO - Using provided iterations: 1000
-2026-11-28 20:47:40,834 - INFO - Parsimony: 0.01
-2026-11-28 20:47:40,834 - INFO - Transcendental compositions: False
-2026-11-28 20:47:40,834 - INFO - [AUTO-v5.1] Skipping safe_asin/safe_acos injection (domain='defi_amm', use_tc=False)
-2026-11-28 20:47:40,838 - INFO - [LLM] SymbolicEngineWithLLM instantiated (mode=hybrid, candidates=3)
-2026-11-28 20:47:40,924 - INFO - [OK] HybridDiscoverySystem v5.1 initialized
+  [ 5640.4s] run_condition START: Constant Product [hypatia]  seed=2101  wall_clock=3600s
+2026-12-10 20:29:51,523 - INFO - ======================================================================
+2026-12-10 20:29:51,523 - INFO - HybridDiscoverySystem v5.4 — LLM WIRING + OUTPUT FIXES + NaN RMSE FIXES
+2026-12-10 20:29:51,523 - INFO - ======================================================================
+2026-12-10 20:29:51,523 - INFO - Domain: defi_amm
+2026-12-10 20:29:51,523 - INFO - Discovery mode: strict
+2026-12-10 20:29:51,523 - INFO - Primary LLM: anthropic
+2026-12-10 20:29:51,523 - INFO - use_llm: True  |  llm_mode: hybrid
+2026-12-10 20:29:51,523 - INFO - Auto-config: True
+2026-12-10 20:29:51,523 - INFO - Max retries: 3
+2026-12-10 20:29:51,523 - INFO - PhysicsAware fallback: False
+2026-12-10 20:29:51,523 - INFO - Complexity threshold: 20
+2026-12-10 20:29:51,523 - INFO - Deterministic PySR: True
+2026-12-10 20:29:51,523 - INFO - ======================================================================
+2026-12-10 20:29:51,523 - INFO - Using provided iterations: 1000
+2026-12-10 20:29:51,523 - INFO - Parsimony: 0.01
+2026-12-10 20:29:51,523 - INFO - Transcendental compositions: False
+2026-12-10 20:29:51,523 - INFO - [AUTO-v5.1] Skipping safe_asin/safe_acos injection (domain='defi_amm', use_tc=False)
+2026-12-10 20:29:51,529 - INFO - [LLM] SymbolicEngineWithLLM instantiated (mode=hybrid, candidates=3)
+2026-12-10 20:29:51,679 - INFO - [OK] HybridDiscoverySystem v5.1 initialized
 
-2026-11-28 20:47:40,924 - INFO - [FIX-POW] X is non-negative — adding 'pow' to binary_operators (was: ['+', '-', '*', '/'])
-2026-11-28 20:47:40,925 - INFO - 
+2026-12-10 20:29:51,679 - INFO - [FIX-POW] X is non-negative — adding 'pow' to binary_operators (was: ['+', '-', '*', '/'])
+2026-12-10 20:29:51,679 - INFO - 
 [SYMBOLIC] Attempt 1/3 (seed=2101)
-2026-11-28 20:47:46,131 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-10 20:29:57,049 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
    ✓ LLM engine initialized (claude-sonnet-4-6)
    ✓ LLM mode: hybrid
 
@@ -545,10 +554,10 @@ Equation hint: Constant Product
 [DISCOVER] Running symbolic regression...
 
 [HYBRID MODE] LLM first, PySR refinement...
-   LLM best: 1000 / x
-   LLM R²: -0.0518
-   LLM time: 5.21s
-   ⚠ LLM R²=-0.052 < 0.5 — discarding LLM prior, running pure PySR
+   LLM best: 10000 * x**(-0.8)
+   LLM R²: 0.8036
+   LLM time: 5.37s
+   → Seeding PySR operator set from LLM candidate: {'binary_operators': ['*', '-'], 'unary_operators': []}
    → Refining with PySR...
 
 [DISCOVERY] Starting symbolic regression...
@@ -557,6 +566,7 @@ Equation hint: Constant Product
    Iterations: 1000
    [AUTO-EXP] data heuristic: R²(log y ~ X)=0.821 >> R²(y ~ X)=0.258 — injecting exp/log (exponential relationship detected)
    [AUTO-EXP] domain='defi_amm' → injected exp, log (exp/log domain; required for Boltzmann/Planck/Arrhenius forms)
+   [PySR] guesses param available — seeding with ['(10000 * (x ^ (0 - 0.8)))']
    [PySR] unary_operators   = ['sqrt', 'exp', 'log']
    [PySR] binary_operators  = ['+', '-', '*', '/', 'pow']
    [PySR] niterations       = 1000
@@ -566,22 +576,24 @@ Equation hint: Constant Product
    [PySR] define_operators = NOT SET (old PySR path)
    [PySR] PySRRegressor constructed OK
    [POP-SCALE] populations=30 > baseline=10; niterations 1000 → 333 (keeps total evals ≤ 330,000)
-   [MEM] before PySR: RSS=1.08 GB
-   [MEM] after PySR: RSS=1.09 GB
-2026-11-28 20:52:45,231 - INFO -    Result: 10049.1 / x
-2026-11-28 20:52:45,231 - INFO -    R2 = 0.9980
-2026-11-28 20:52:45,231 - INFO -    LLM mode: hybrid_pysr_better
-2026-11-28 20:52:45,236 - INFO -    [BEST] New eligible candidate!
-2026-11-28 20:52:45,236 - INFO -    [EARLY STOP] Excellent result (R²=0.998037); candidate pool has 4 distinct eligible expression(s)
-2026-11-28 20:52:45,262 - INFO - [SUCCESS] Returning Pareto-selected candidate with R2=0.9980.
-   ✅ Found: 10049.1 / x
+   [MEM] before PySR: RSS=1.12 GB
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/.venv/lib/python3.12/site-packages/pysr/sr.py:100: UserWarning: You are using the `^` operator, but have not set up `constraints` for it. This may lead to overly complex expressions. One typical constraint is to use `constraints={..., '^': (-1, 1)}`, which will allow arbitrary-complexity base (-1) but only powers such as a constant or variable (1). For more tips, please see https://ai.damtp.cam.ac.uk/pysr/tuning/
+  warnings.warn(
+   [MEM] after PySR: RSS=1.18 GB
+2026-12-10 20:38:55,775 - INFO -    Result: 10049.199 / x
+2026-12-10 20:38:55,775 - INFO -    R2 = 0.9980
+2026-12-10 20:38:55,775 - INFO -    LLM mode: hybrid_pysr_better
+2026-12-10 20:38:55,785 - INFO -    [BEST] New eligible candidate!
+2026-12-10 20:38:55,785 - INFO -    [EARLY STOP] Excellent result (R²=0.998037); candidate pool has 4 distinct eligible expression(s)
+2026-12-10 20:38:55,828 - INFO - [SUCCESS] Returning Pareto-selected candidate with R2=0.9980.
+   ✅ Found: 10049.199 / x
    R²: 0.9980  (selected index 1/20 by pysr_default)
-   PySR time: 299.01s
+   PySR time: 538.62s
    PySR R²: 0.9980
    ✅ PySR refinement improved result
 
 [OK] Discovery complete
-   Expression: (1*(10049.1 / x))
+   Expression: (1*(10049.199 / x))
    R2 Score: 0.9980
    Engine: unknown
    LLM mode used: hybrid_pysr_better
@@ -594,34 +606,32 @@ Equation hint: Constant Product
 [OK] WORKFLOW COMPLETE
 ======================================================================
 
-  [hypatia] (1*(10049.1 / x))  R²=0.9980  extrap(near=0.9982 med=0.9999 far=0.9982)  304.3s  scale_log=False  llm=hybrid_pysr_better
-  [ 5090.8s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
+  [hypatia] 10049.199/x  R²=0.9980  extrap(near=0.9982 med=0.9999 far=0.9982)  544.2s  scale_log=False  llm=hybrid_pysr_better
+  [ 6184.8s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
   ✓ hypatia saved to checkpoint
-  [ 5090.8s] run_condition START: Constant Product [hypatia_nollm]  seed=2101  wall_clock=3600s
-  [ 5090.8s] generate_data: Constant Product  N=200  noise=0.05  seed=2101
-  [ 5090.8s] generate_data done: X_train=(160, 1)
-2026-11-28 20:52:45,274 - INFO - ======================================================================
-2026-11-28 20:52:45,274 - INFO - HybridDiscoverySystem v5.4 — LLM WIRING + OUTPUT FIXES + NaN RMSE FIXES
-2026-11-28 20:52:45,274 - INFO - ======================================================================
-2026-11-28 20:52:45,274 - INFO - Domain: defi_amm
-2026-11-28 20:52:45,274 - INFO - Discovery mode: strict
-2026-11-28 20:52:45,275 - INFO - Primary LLM: anthropic
-2026-11-28 20:52:45,275 - INFO - use_llm: False  |  llm_mode: none
-2026-11-28 20:52:45,275 - INFO - Auto-config: True
-2026-11-28 20:52:45,275 - INFO - Max retries: 3
-2026-11-28 20:52:45,275 - INFO - PhysicsAware fallback: False
-2026-11-28 20:52:45,275 - INFO - Complexity threshold: 20
-2026-11-28 20:52:45,275 - INFO - Deterministic PySR: True
-2026-11-28 20:52:45,275 - INFO - ======================================================================
-2026-11-28 20:52:45,275 - INFO - Using provided iterations: 1000
-2026-11-28 20:52:45,275 - INFO - Parsimony: 0.01
-2026-11-28 20:52:45,275 - INFO - Transcendental compositions: False
-2026-11-28 20:52:45,275 - INFO - [AUTO-v5.1] Skipping safe_asin/safe_acos injection (domain='defi_amm', use_tc=False)
-2026-11-28 20:52:45,275 - INFO - [LLM] API key found but use_llm=False — running pure PySR. Pass use_llm=True to enable LLM guidance.
-2026-11-28 20:52:45,360 - INFO - [OK] HybridDiscoverySystem v5.1 initialized
+  [ 6184.8s] run_condition START: Constant Product [hypatia_nollm]  seed=2101  wall_clock=3600s
+2026-12-10 20:38:55,854 - INFO - ======================================================================
+2026-12-10 20:38:55,855 - INFO - HybridDiscoverySystem v5.4 — LLM WIRING + OUTPUT FIXES + NaN RMSE FIXES
+2026-12-10 20:38:55,855 - INFO - ======================================================================
+2026-12-10 20:38:55,855 - INFO - Domain: defi_amm
+2026-12-10 20:38:55,855 - INFO - Discovery mode: strict
+2026-12-10 20:38:55,855 - INFO - Primary LLM: anthropic
+2026-12-10 20:38:55,855 - INFO - use_llm: False  |  llm_mode: none
+2026-12-10 20:38:55,855 - INFO - Auto-config: True
+2026-12-10 20:38:55,855 - INFO - Max retries: 3
+2026-12-10 20:38:55,855 - INFO - PhysicsAware fallback: False
+2026-12-10 20:38:55,855 - INFO - Complexity threshold: 20
+2026-12-10 20:38:55,855 - INFO - Deterministic PySR: True
+2026-12-10 20:38:55,855 - INFO - ======================================================================
+2026-12-10 20:38:55,855 - INFO - Using provided iterations: 1000
+2026-12-10 20:38:55,855 - INFO - Parsimony: 0.01
+2026-12-10 20:38:55,855 - INFO - Transcendental compositions: False
+2026-12-10 20:38:55,855 - INFO - [AUTO-v5.1] Skipping safe_asin/safe_acos injection (domain='defi_amm', use_tc=False)
+2026-12-10 20:38:55,855 - INFO - [LLM] API key found but use_llm=False — running pure PySR. Pass use_llm=True to enable LLM guidance.
+2026-12-10 20:38:56,007 - INFO - [OK] HybridDiscoverySystem v5.1 initialized
 
-2026-11-28 20:52:45,360 - INFO - [FIX-POW] X is non-negative — adding 'pow' to binary_operators (was: ['+', '-', '*', '/'])
-2026-11-28 20:52:45,360 - INFO - 
+2026-12-10 20:38:56,008 - INFO - [FIX-POW] X is non-negative — adding 'pow' to binary_operators (was: ['+', '-', '*', '/'])
+2026-12-10 20:38:56,008 - INFO - 
 [SYMBOLIC] Attempt 1/3 (seed=2101)
 
 ======================================================================
@@ -652,18 +662,20 @@ Equation hint: Constant Product
    [PySR] define_operators = NOT SET (old PySR path)
    [PySR] PySRRegressor constructed OK
    [POP-SCALE] populations=30 > baseline=10; niterations 1000 → 333 (keeps total evals ≤ 330,000)
-   [MEM] before PySR: RSS=1.09 GB
-   [MEM] after PySR: RSS=1.09 GB
-2026-11-28 20:57:39,740 - INFO -    Result: 10049.1 / x
-2026-11-28 20:57:39,740 - INFO -    R2 = 0.9980
-2026-11-28 20:57:39,741 - INFO -    [BEST] New eligible candidate!
-2026-11-28 20:57:39,741 - INFO -    [EARLY STOP] Excellent result (R²=0.998037); candidate pool has 1 distinct eligible expression(s)
-2026-11-28 20:57:39,747 - INFO - [SUCCESS] Returning Pareto-selected candidate with R2=0.9980.
-   ✅ Found: 10049.1 / x
-   R²: 0.9980  (selected index 1/20 by pysr_default)
+   [MEM] before PySR: RSS=1.18 GB
+/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/.venv/lib/python3.12/site-packages/pysr/sr.py:100: UserWarning: You are using the `^` operator, but have not set up `constraints` for it. This may lead to overly complex expressions. One typical constraint is to use `constraints={..., '^': (-1, 1)}`, which will allow arbitrary-complexity base (-1) but only powers such as a constant or variable (1). For more tips, please see https://ai.damtp.cam.ac.uk/pysr/tuning/
+  warnings.warn(
+   [MEM] after PySR: RSS=1.18 GB
+2026-12-10 20:45:31,298 - INFO -    Result: 10049.199 / x
+2026-12-10 20:45:31,298 - INFO -    R2 = 0.9980
+2026-12-10 20:45:31,300 - INFO -    [BEST] New eligible candidate!
+2026-12-10 20:45:31,300 - INFO -    [EARLY STOP] Excellent result (R²=0.998037); candidate pool has 1 distinct eligible expression(s)
+2026-12-10 20:45:31,310 - INFO - [SUCCESS] Returning Pareto-selected candidate with R2=0.9980.
+   ✅ Found: 10049.199 / x
+   R²: 0.9980  (selected index 1/19 by pysr_default)
 
 [OK] Discovery complete
-   Expression: 10049.1 / x
+   Expression: 10049.199 / x
    R2 Score: 0.9980
    Engine: symbolic
    Attempt: 1/3
@@ -676,12 +688,12 @@ Equation hint: Constant Product
 [OK] WORKFLOW COMPLETE
 ======================================================================
 
-  [hypatia] 10049.1 / x  R²=0.9980  extrap(near=0.9982 med=0.9999 far=0.9982)  294.4s  scale_log=False  llm=none
-  [ 5385.3s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
+  [hypatia] 10049.199/x  R²=0.9980  extrap(near=0.9982 med=0.9999 far=0.9982)  395.3s  scale_log=False  llm=none
+  [ 6580.3s] Checkpoint saved: /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json
   ✓ hypatia_nollm saved to checkpoint
 
 ✅ Results saved → /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_results.json
-   Complete: 3/15 equations (both conditions)
+   Successful in this assignment: 2/3 equations (all active conditions: pysr_only, hypatia, hypatia_nollm)
 
 ────────────────────────────────────────────────────────────────────────────────
 Eq                          P_near  H_near    P_med   H_med    P_far   H_far    P_time   H_time
@@ -695,16 +707,16 @@ Logistic Growth                N/A     N/A      N/A     N/A      N/A     N/A    
 Kinetic Energy                 N/A     N/A      N/A     N/A      N/A     N/A       0.0      0.0
 Gravitational Force            N/A     N/A      N/A     N/A      N/A     N/A       0.0      0.0
 Ideal Gas Law                  N/A     N/A      N/A     N/A      N/A     N/A       0.0      0.0
-Impermanent Loss            0.9153 -20.4124  -0.5674 -9.0328  -67.7547     N/A    1048.5    744.1
-Price Impact                1.0000  1.0000   1.0000  1.0000   1.0000  1.0000     871.3      5.3
-Constant Product            0.9982  0.9982   0.9999  0.9999   0.9982  0.9982     935.6    304.3
+Impermanent Loss            1.0000     N/A   1.0000     N/A   1.0000     N/A     916.1   1294.0
+Price Impact                1.0000  1.0000   1.0000  1.0000   1.0000  1.0000     904.2      5.0
+Constant Product            0.9982  0.9982   0.9999  0.9999   0.9982  0.9982     901.3    544.2
 Value at Risk                  N/A     N/A      N/A     N/A      N/A     N/A       0.0      0.0
 Liquidation Price              N/A     N/A      N/A     N/A      N/A     N/A       0.0      0.0
 Portfolio Std Dev              N/A     N/A      N/A     N/A      N/A     N/A       0.0      0.0
 ────────────────────────────────────────────────────────────────────────────────
-Mean (far OOD)                                               -21.9188    -inf
+Mean (far OOD)                                                0.9991  0.9991
 
-Speedup (PySR-time / HypatiaX-time):  mean=55.91×  median=3.07×  n=3
+Speedup (PySR-time / HypatiaX-time):  mean=91.16×  median=91.16×  n=2
 
 RF-01 pairs: 2  skipped: ['Arrhenius', 'Henderson-Hasselbalch', 'Rate Law', 'Allometric Scaling', 'Michaelis-Menten', 'Logistic Growth', 'Kinetic Energy', 'Gravitational Force', 'Ideal Gas Law', 'Impermanent Loss', 'Value at Risk', 'Liquidation Price', 'Portfolio Std Dev']
 ⚠  Only 2 pair(s) — need ≥ 3 to compute statistics.
@@ -744,15 +756,15 @@ Equation                     Condition       timed_out  excl_timing   wall_s
   Ideal Gas Law              pysr_only           False        False      0.0
   Ideal Gas Law              hypatia             False        False      0.0
   Ideal Gas Law              hypatia_nollm       False        False      0.0
-  Impermanent Loss           pysr_only           False        False   1048.5
-  Impermanent Loss           hypatia             False        False    744.1
-  Impermanent Loss           hypatia_nollm       False        False    921.5
-  Price Impact               pysr_only           False        False    871.3
-  Price Impact               hypatia             False        False      5.3
-  Price Impact               hypatia_nollm       False        False    259.7
-  Constant Product           pysr_only           False        False    935.6
-  Constant Product           hypatia             False        False    304.3
-  Constant Product           hypatia_nollm       False        False    294.4
+  Impermanent Loss           pysr_only           False        False    916.1
+  Impermanent Loss           hypatia             False        False   1294.0
+  Impermanent Loss           hypatia_nollm       False        False   1283.2
+  Price Impact               pysr_only           False        False    904.2
+  Price Impact               hypatia             False        False      5.0
+  Price Impact               hypatia_nollm       False        False    335.9
+  Constant Product           pysr_only           False        False    901.3
+  Constant Product           hypatia             False        False    544.2
+  Constant Product           hypatia_nollm       False        False    395.3
   Value at Risk              pysr_only           False        False      0.0
   Value at Risk              hypatia             False        False      0.0
   Value at Risk              hypatia_nollm       False        False      0.0
@@ -766,14 +778,16 @@ Equation                     Condition       timed_out  excl_timing   wall_s
 ✅ C3: wall_clock_flags.json saved → /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/wall_clock_flags.json
   ℹ️  No equations flagged — all completed within wall-clock cap.
 ✅ Provenance → /home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/provenance_map_exp1.json
-  ℹ️  C4 Portfolio seed sweep: optional diagnostic not run; --seed-sweep performs 15 additional model fits
+  ℹ️  C6 Portfolio seed sweep: optional diagnostic not run; --seed-sweep performs 15 additional model fits
 
 ======================================================================
 SUBMISSION READINESS — BLOCKER CHECKLIST
 ======================================================================
-  ✅  C1 True OOD eval (sympy)             sympy + formula_sympy on all 15 eqs
+  ✅  C1 OOD predictor prerequisites       SymPy available and canonical target functions callable
   ✅  C2 instability CSV                   shard-local near/far R2 diagnostics present; non-zero instability is checked after all shards are merged
-  ✅  C3 wall-clock dag tags               flags JSON present
+  ✅  C3 wall-clock dag tags               flags JSON and results JSON present
+  ✅  C4 independent holdout coverage      7 successful fit(s) have finite untouched holdout metrics
+  ✅  C5 scientific validation coverage    audit complete: pass=7, rejected=0, missing/unknown=0; physical-validity rate=100.0% (7/7)
 ======================================================================
   🟢  All blockers resolved — proceed to submission.
 

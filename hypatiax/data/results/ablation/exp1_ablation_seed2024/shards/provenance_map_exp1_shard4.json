@@ -12,17 +12,24 @@
   "engine_version": "5.4",
   "seed": 2024,
   "seed_is_paper_primary": false,
+  "checkpoint_protocol_signature": "65b025d9349cd3e6d561b193ef3bc81966f6ff0a5e4088810f2048441b8594b4",
+  "dataset_fingerprint_schema_version": 1,
   "populations": 30,
   "niterations": 1000,
   "model_string": "claude-sonnet-4-6",
-  "search_profile": "baseline",
+  "search_profile": "arrhenius_fold_search_v1",
   "search_overrides": {
     "Kinetic Energy": {},
     "Gravitational Force": {},
-    "Ideal Gas Law": {}
+    "Ideal Gas Law": {},
+    "Arrhenius": {
+      "hypatia_max_retries": 5,
+      "llm_n_candidates": 5,
+      "select_search_configuration": true
+    }
   },
-  "github_run_id": "46172900582",
-  "timestamp": "2026-11-28T20:57:40.273401",
+  "github_run_id": "48621259822",
+  "timestamp": "2026-12-10T20:45:32.606909",
   "outputs": {
     "results_json": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_results.json",
     "checkpoint_json": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_checkpoint_shard4.json",
@@ -54,10 +61,14 @@
     "FIX-D: extreme-scale log-transform active inside discover()",
     "FIX-POW: auto pow for non-negative X active inside discover()",
     "FIX-SEED: env-driven seed; output files namespaced per seed",
-    "FIX-RESTORE: VariableNameSanitizer.restore() sorts keys longest-first"
+    "FIX-RESTORE: VariableNameSanitizer.restore() sorts keys longest-first",
+    "AUDIT: protocol fingerprint prevents stale checkpoint reuse",
+    "AUDIT: independent in-domain holdout is required for successful fit status",
+    "AUDIT: paper comparisons require scientific validation eligibility",
+    "AUDIT: metric shape/finite guards and atomic checkpoint writes"
   ],
-  "source_revision": "a0a437d7708bbcb61cfbafb8bc772bebc72b74c9",
-  "benchmark_script_sha256": "2718378ec71adf04e01d113121b0434a55fbdd5625133471f1daba4820999d4e",
+  "source_revision": "b1f2048a880f04e9ad3276b8a8e70c668746fa1f",
+  "benchmark_script_sha256": "6ec426cb8508b03fbb0754a749574a1cd706aa0ab8f14e6838b233d126b6ae0d",
   "benchmark_script_path": "/home/runner/work/LLM-HypatiaX-REPRO/LLM-HypatiaX-REPRO/hypatiax/experiments/benchmarks/exp1_ablation.py",
   "benchmark_script_tracked": true,
   "git_dirty": false,
