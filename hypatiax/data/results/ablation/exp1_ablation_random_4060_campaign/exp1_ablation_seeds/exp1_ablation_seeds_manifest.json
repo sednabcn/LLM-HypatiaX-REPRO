@@ -1,0 +1,77 @@
+{
+  "all_complete": false,
+  "cross_seed_problems": [],
+  "expected_arms": [
+    "pysr_only",
+    "hypatia",
+    "hypatia_nollm"
+  ],
+  "expected_equations": 15,
+  "experiment": "exp1_ablation_seeds",
+  "generated_at": "2026-12-11T13:35:32Z",
+  "per_seed": {
+    "123": {
+      "directory": "hypatiax/data/results/ablation/exp1_ablation_random_4060_campaign/exp1_ablation_seed123",
+      "files": {},
+      "problems": [
+        "results directory missing: hypatiax/data/results/ablation/exp1_ablation_random_4060_campaign/exp1_ablation_seed123"
+      ],
+      "status": "incomplete",
+      "workflow_run_id": "48792818044"
+    },
+    "2024": {
+      "directory": "hypatiax/data/results/ablation/exp1_ablation_random_4060_campaign/exp1_ablation_seed2024",
+      "files": {},
+      "problems": [
+        "results directory missing: hypatiax/data/results/ablation/exp1_ablation_random_4060_campaign/exp1_ablation_seed2024"
+      ],
+      "status": "incomplete",
+      "workflow_run_id": "48792828729"
+    },
+    "42": {
+      "directory": "hypatiax/data/results/ablation/exp1_ablation_random_4060_campaign/exp1_ablation",
+      "files": {},
+      "problems": [
+        "results directory missing: hypatiax/data/results/ablation/exp1_ablation_random_4060_campaign/exp1_ablation"
+      ],
+      "status": "incomplete",
+      "workflow_run_id": "48792807101"
+    },
+    "777": {
+      "directory": "hypatiax/data/results/ablation/exp1_ablation_random_4060_campaign/exp1_ablation_seed777",
+      "files": {},
+      "problems": [
+        "results directory missing: hypatiax/data/results/ablation/exp1_ablation_random_4060_campaign/exp1_ablation_seed777"
+      ],
+      "status": "incomplete",
+      "workflow_run_id": "48792824079"
+    },
+    "99": {
+      "directory": "hypatiax/data/results/ablation/exp1_ablation_random_4060_campaign/exp1_ablation_seed99",
+      "files": {},
+      "problems": [
+        "results directory missing: hypatiax/data/results/ablation/exp1_ablation_random_4060_campaign/exp1_ablation_seed99"
+      ],
+      "status": "incomplete",
+      "workflow_run_id": "48792813116"
+    }
+  },
+  "required_files": [
+    "exp1_ablation_results.json",
+    "exp1_rf01_mannwhitney.json",
+    "exp1_llm_contribution.json",
+    "provenance_map_exp1.json"
+  ],
+  "results_root": "hypatiax/data/results/ablation/exp1_ablation_random_4060_campaign",
+  "schema_version": 2,
+  "seeds": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "split_label": "random_4060",
+  "split_method": "random",
+  "test_size": 0.6
+}
