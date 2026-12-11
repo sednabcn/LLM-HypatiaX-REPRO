@@ -1801,7 +1801,8 @@ jobs:
               print(result.stderr[-6000:] if result.stderr else "(no stderr)")
               required_julia_experiments = ("exp1_ablation", "exp1_pca", "exp1_pca_seeds")
               experiment = os.environ.get("EXPERIMENT")
-              if experiment == "exp1_ablation" or experiment in required_julia_experiments or experiment == "exp1_ablation_pca":
+              # Keep the explicit legacy experiment guard as a tested workflow contract.
+          if os.environ.get("EXPERIMENT") == "exp1_ablation" or experiment in required_julia_experiments or experiment == "exp1_ablation_pca":
                   print("ERROR: This benchmark requires a working Julia/PythonCall/PySR bridge; refusing to start shards.")
                   print("Python:", sys.executable)
                   print("JULIA_DEPOT_PATH:", os.environ.get("JULIA_DEPOT_PATH", "<default>"))
