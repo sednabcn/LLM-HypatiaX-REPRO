@@ -62,7 +62,7 @@ def test_exp1_ablation_pca_uses_pca_split_implementation_and_isolated_outputs():
 
     assert "pca_directed_split" in benchmark
     assert 'EXP1_SPLIT_METHOD = os.environ.get("EXP1_SPLIT_METHOD", "random")' in benchmark
-    assert "def _exp1_ablation_pca_step() {" in runner
+    assert "_exp1_ablation_pca_step() {" in runner
     assert "requires EXP1_SPLIT_METHOD=pca" in runner
     assert 'run exp1_ablation_pca "' in runner
     assert '"exp1_ablation_pca":   "ablation/exp1_ablation_pca"' in result_map
