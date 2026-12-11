@@ -156,18 +156,6 @@ if EXP1_TEST_SIZE not in (0.2, 0.6):
 EXP1_SPLIT_LABEL = f"{EXP1_SPLIT_METHOD}_{int(round((1.0-EXP1_TEST_SIZE)*100))}{int(round(EXP1_TEST_SIZE*100))}"
 CONDITIONS         = ["pysr_only", "hypatia"] + (
     ["hypatia_nollm"] if os.environ.get("HYPATIAX_NOLLM_ARM") == "1" else [])
-# A matrix worker executes exactly one arm in its own process and output namespace.
-# The ordinary experiment path remains multi-arm and backward-compatible.
-_CORE15_ARM_WORKER = os.environ.get("CORE15_ARM_WORKER", "0") == "1"
-_CORE15_ARM = os.environ.get("CORE15_ARM", "").strip().lower()
-if _CORE15_ARM_WORKER:
-    if _CORE15_ARM not in ("pysr_only", "hypatia", "hypatia_nollm"):
-        raise ValueError("CORE15_ARM_WORKER=1 requires CORE15_ARM to be one of: pysr_only, hypatia, hypatia_nollm")
-    if _CORE15_ARM == "hypatia_nollm" and os.environ.get("HYPATIAX_NOLLM_ARM") != "1":
-        raise ValueError("hypatia_nollm worker requires HYPATIAX_NOLLM_ARM=1")
-    CONDITIONS = [_CORE15_ARM]
-elif _CORE15_ARM:
-    raise ValueError("CORE15_ARM is reserved for isolated workers; set CORE15_ARM_WORKER=1")
 MODEL_STRING       = os.environ.get("LLM_MODEL", "claude-sonnet-4-6")
 # Core-15 protocol: read the shared runner setting, then fail closed if it drifts.
 LLM_TEMPERATURE    = float(os.environ.get("LLM_TEMPERATURE", "0.25"))
@@ -3342,56 +3330,24 @@ if __name__ == "__main__":
     else:
         all_results = run_experiment()
 
-    if _CORE15_ARM_WORKER:
-        # A seed worker is complete only when every Core-15 equation has a
-        # terminal record for its one assigned arm. Scientific failures remain
-        # in the checkpoint; orchestration decides whether the worker completed.
-        _incomplete = []
-        for _eq in CORE_15:
-            _entry = all_results.get(str(EQ_ID[_eq["name"]]), {}) or {}
-            _row = _entry.get(_CORE15_ARM)
-            if not isinstance(_row, dict) or _row.get("completed") is not True:
-                _incomplete.append(_eq["name"])
-        if _incomplete:
-            print("::error::Core-15 arm worker incomplete; equations without terminal records: "
-                  + ", ".join(_incomplete))
-            sys.exit(3)
-        _worker_manifest = {
-            "schema_version": 1,
-            "status": "complete",
-            "arm": _CORE15_ARM,
-            "split_protocol": EXP1_SPLIT_LABEL,
-            "seed": int(SEED),
-            "equations_expected": len(CORE_15),
-            "equations_terminal": len(CORE_15) - len(_incomplete),
-            "checkpoint": str(CKPT_PATH),
-            "results": str(RESULTS_PATH),
-            "reproducibility_fingerprint": all_results["__reproducibility_manifest__"]["fingerprint_sha256"],
-        }
-        _worker_path = OUTPUT_DIR / "core15_arm_worker_complete.json"
-        with open(_worker_path, "w", encoding="utf-8") as _wf:
-            json.dump(_worker_manifest, _wf, indent=2)
-        print(f"✅ Core-15 arm worker complete: {_CORE15_ARM}/{EXP1_SPLIT_LABEL}/seed={SEED}")
-    else:
-        # Statistical post-processing is intentionally excluded from isolated
-        # arm workers; it runs only after the complete matrix has been validated.
-        print_summary(all_results)
-        run_rf01(all_results)
-        run_llm_contribution(all_results)
+    # Post-processing
+    print_summary(all_results)
+    run_rf01(all_results)
+    run_llm_contribution(all_results)
 
-        latex = make_latex_table(all_results)
-        with open(TEX_PATH, "w") as f:
-            f.write(latex)
-        print(f"✅ Table 5 LaTeX → {TEX_PATH}")
+    latex = make_latex_table(all_results)
+    with open(TEX_PATH, "w") as f:
+        f.write(latex)
+    print(f"✅ Table 5 LaTeX → {TEX_PATH}")
 
-        run_instability_stats(all_results)
-        audit_wall_clock_flags(all_results)
-        write_provenance(all_results)
+    run_instability_stats(all_results)
+    audit_wall_clock_flags(all_results)
+    write_provenance(all_results)
 
-        if args.seed_sweep:
-            run_portfolio_seed_sweep()
+    if args.seed_sweep:
+        run_portfolio_seed_sweep()
 
-        if not check_readiness():
-            print("::error::Exp1 ablation outputs failed the required readiness checks.")
-            sys.exit(2)
-        print("\n✅ exp1_ablation.py complete — all outputs written.")
+    if not check_readiness():
+        print("::error::Exp1 ablation outputs failed the required readiness checks.")
+        sys.exit(2)
+    print("\n✅ exp1_ablation.py complete — all outputs written.")
