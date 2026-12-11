@@ -859,8 +859,10 @@ jobs:
             EXP="exp1_ablation_matrix_${ARM}"
             DEST="${ROOT}/${SPLIT}/${ARM}"
             mkdir -p "${DEST}"
-            gh run download "${RUN_ID}" --repo "${REPO}" \
-              --name "results-${EXP}-shard0" --dir "${DEST}"
+            for SHARD in 0 1 2 3 4; do
+              gh run download "${RUN_ID}" --repo "${REPO}" \
+                --name "results-${EXP}-shard${SHARD}" --dir "${DEST}"
+            done
           done < "${RUNNER_TEMP}/core15_child_runs.txt"
 
       - name: Strictly validate all children, seed workers, and equation records
@@ -1412,7 +1414,7 @@ jobs:
               "exp1_ablation":      1,   # one worker runs all 15 Core-15 equations for one seed
               "exp1_ablation_pca":  1,   # same Core-15 ablation under a PCA-directed split
               "exp1_ablation_seeds": 1,   # legacy seed dispatcher
-              "exp1_ablation_matrix_pysr_only": 1, "exp1_ablation_matrix_hypatia_nollm": 1, "exp1_ablation_matrix_hypatia": 1, # arm×split child
+              "exp1_ablation_matrix_pysr_only": 5, "exp1_ablation_matrix_hypatia_nollm": 5, "exp1_ablation_matrix_hypatia": 5, # one Actions worker per seed
                "exp1_llm_sens":      6,   # one shard per preregistered arm/description condition
               "exp1_four_way_matched": 5, # Core-15 equation IDs partitioned into five isolated workers
               "exp2_protocol30_random_8020": 5, # 30 manuscript equations, five isolated workers
@@ -1464,7 +1466,7 @@ jobs:
           SEEDS        = [s.strip() for s in os.environ["EFFECTIVE_SEEDS"].split(",") if s.strip()]
           NOISE_LEVELS = [l.strip() for l in os.environ["NOISE_LEVELS"].split(",") if l.strip()]
 
-          if EXP in ("exp1-provenance", "exp1_ablation_seeds", "exp1_five"):
+          if EXP in ("exp1-provenance", "exp1_ablation_seeds", "exp1_five", "exp1_ablation_matrix_pysr_only", "exp1_ablation_matrix_hypatia_nollm", "exp1_ablation_matrix_hypatia"):
               required_seeds = ["42", "99", "123", "777", "2024"]
               if SEEDS != required_seeds:
                   print(f"ERROR: {EXP} requires the fixed seed set {required_seeds}; got {SEEDS}", file=sys.stderr)
@@ -1546,7 +1548,7 @@ jobs:
               "exp1_ablation":     ABLATION_DOMAINS,
               "exp1_ablation_pca": ABLATION_DOMAINS,
               "exp1_ablation_seeds": [f"{d}_seed{s}" for s in SEEDS for d in ABLATION_DOMAINS],
-              "exp1_ablation_matrix_pysr_only": ABLATION_DOMAINS, "exp1_ablation_matrix_hypatia_nollm": ABLATION_DOMAINS, "exp1_ablation_matrix_hypatia": ABLATION_DOMAINS,
+              "exp1_ablation_matrix_pysr_only": [f"seed{s}" for s in SEEDS], "exp1_ablation_matrix_hypatia_nollm": [f"seed{s}" for s in SEEDS], "exp1_ablation_matrix_hypatia": [f"seed{s}" for s in SEEDS],
                "exp1_llm_sens":     ["pysr_only__na", "hypatia_nollm__na", "pure_llm__named", "pure_llm__neutral", "hypatia__named", "hypatia__neutral"],
               "exp1_four_way_matched": [str(i) for i in range(15)],
               "exp2_protocol30_random_8020": MULTI30,
@@ -1660,7 +1662,7 @@ jobs:
                   "shard":    orig_j,
                   "shard_id": orig_j + 1,
                   "ids":      json.dumps(s),
-                  "seed":     (s[0][4:] if EXP == "exp1_five" and len(s) == 1 and s[0].startswith("seed") else ""),
+                  "seed":     (s[0][4:] if EXP in ("exp1_five", "exp1_ablation_matrix_pysr_only", "exp1_ablation_matrix_hypatia_nollm", "exp1_ablation_matrix_hypatia") and len(s) == 1 and s[0].startswith("seed") else ""),
                   "run_ids":  json.dumps([f"{EXP}-{global_index[t]}" for t in s]),
               }
               for orig_j, s in raw_shards_indexed
@@ -2302,10 +2304,11 @@ jobs:
           PYEOF
 
       - name: Validate Core-15 seed-worker wall-clock budget
-        if: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' }}
+        if: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' || startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
         env:
           SEARCH_PROFILE: ${{ github.event.inputs.search_profile || 'baseline' }}
           N_SHARDS: ${{ needs.plan.outputs.n_shards }}
+          CORE15_MATRIX_WORKER: ${{ startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') && 'true' || 'false' }}
           PYSR_TIMEOUT: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '300' || '1100' }}
           METHOD_TIMEOUT: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '300' || '900' }}
           HYPATIA_MAX_RETRIES: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '1' || '3' }}
@@ -2321,19 +2324,28 @@ jobs:
           post = int(os.environ["PYSR_POST_PROC_BUDGET"])
           if os.environ["SEARCH_PROFILE"] != "baseline":
               raise SystemExit("Core-15 five-seed worker requires search_profile=baseline.")
-          if int(os.environ["N_SHARDS"]) != 1:
-              raise SystemExit(f"Expected one all-equations worker, got N_SHARDS={os.environ['N_SHARDS']}.")
-          if pysr != 300 or method != 300 or retries != 1 or post != 60:
-              raise SystemExit("Core-15 runtime caps drifted; expected PYSR_TIMEOUT=300, METHOD_TIMEOUT=300, HYPATIA_MAX_RETRIES=1, PYSR_POST_PROC_BUDGET=60.")
-          per_arm = pysr + post
-          per_equation = per_arm + retries * pysr + post + retries * pysr + post
-          total_seconds = equations * per_equation
-          total_minutes = total_seconds / 60
-          if total_minutes > worker_limit_min - reserve_min:
-              raise SystemExit(f"Core-15 worst-case budget {total_minutes:.1f} min exceeds {worker_limit_min-reserve_min} min work allowance.")
-          print(f"Core-15 budget OK: {equations} equations x {arms} arms; "
-                f"{per_equation/60:.1f} min/equation; {total_minutes:.1f} min configured work; "
-                f"{worker_limit_min-total_minutes:.1f} min reserve in {worker_limit_min}-min worker.")
+          exp = os.environ.get("GITHUB_WORKFLOW", "")
+          is_matrix = os.environ.get("CORE15_MATRIX_WORKER", "false").lower() == "true"
+          expected_shards = 5 if is_matrix else 1
+          if int(os.environ["N_SHARDS"]) != expected_shards:
+              raise SystemExit(f"Expected {expected_shards} seed job(s) for this worker plan, got N_SHARDS={os.environ['N_SHARDS']}.")
+          expected = (1100, 900, 3, 300) if is_matrix else (300, 300, 1, 60)
+          actual = (pysr, method, retries, post)
+          if actual != expected:
+              raise SystemExit(f"Core-15 runtime profile drifted: got {actual}, expected {expected}.")
+          if is_matrix:
+              print("Core-15 matrix plan confirmed: five distinct GitHub Actions seed jobs; "
+                    "each job runs all 15 equations sequentially with the configured 1100/900/3/300-second profile.")
+          else:
+              per_arm = pysr + post
+              per_equation = per_arm + retries * pysr + post + retries * pysr + post
+              total_seconds = equations * per_equation
+              total_minutes = total_seconds / 60
+              if total_minutes > worker_limit_min - reserve_min:
+                  raise SystemExit(f"Core-15 worst-case budget {total_minutes:.1f} min exceeds {worker_limit_min-reserve_min} min work allowance.")
+              print(f"Core-15 budget OK: {equations} equations x {arms} arms; "
+                    f"{per_equation/60:.1f} min/equation; {total_minutes:.1f} min configured work; "
+                    f"{worker_limit_min-total_minutes:.1f} min reserve in {worker_limit_min}-min worker.")
           PYBUDGET
 
       - name: Run experiment tasks
@@ -2557,7 +2569,7 @@ jobs:
             CORE15_MATRIX_RUN_ID="${CORE15_MATRIX_RUN_ID}" \
             RESULTS_DIR="${RESULTS_DIR}" OUT_BASE="${RESULTS_DIR}" \
             REPO_ROOT="${{ github.workspace }}" \
-            PYSR_POPULATIONS="${PYSR_POPULATIONS}" PYSR_SEED="42" \
+            PYSR_POPULATIONS="${PYSR_POPULATIONS}" PYSR_SEED="${{ matrix.seed || '42' }}" SHARD_SEEDS="${{ matrix.seed }}" \
             FEYNMAN_TIMEOUT="${FEYNMAN_TIMEOUT}" METHOD_TIMEOUT="${METHOD_TIMEOUT}" \
             JOB_DEADLINE="${JOB_DEADLINE}" NUMERICAL_ONLY="true" \
               bash run_all.sh --step exp1_ablation_matrix_child 2>&1 | tee /tmp/run_all_step.log
@@ -4557,7 +4569,7 @@ jobs:
           done
 
       - name: Verify results committed to repo
-        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' }}
+        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
         env:
           EXP:           ${{ needs.plan.outputs.exp_id }}
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
