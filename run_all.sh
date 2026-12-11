@@ -907,6 +907,7 @@ _exp1_ablation_matrix_child_step() {
   if [[ ! "${campaign}" =~ ^[A-Za-z0-9._-]+$ ]]; then echo "::error::Invalid CORE15_MATRIX_RUN_ID."; return 2; fi
   local root="ablation/core15_matrix/${campaign}/${protocol}/${arm}"
   mkdir -p "${RESULTS_DIR}/${root}"
+  rm -f "${RESULTS_DIR}/${root}/core15_arm_split_child_complete.json"
   local -a pids=()
   local seed
   for seed in "${seeds[@]}"; do
@@ -917,6 +918,7 @@ _exp1_ablation_matrix_child_step() {
       export ABLATION_SUBDIR="${root}/seed${seed}"
       export EXP1_ABLATION_CHECKPOINT="${RESULTS_DIR}/${ABLATION_SUBDIR}/exp1_ablation_checkpoint.json"
       mkdir -p "${RESULTS_DIR}/${ABLATION_SUBDIR}"
+      rm -f "${RESULTS_DIR}/${ABLATION_SUBDIR}/core15_arm_worker_complete.json"
       _exp1_ablation_step
       [[ -s "${RESULTS_DIR}/${ABLATION_SUBDIR}/core15_arm_worker_complete.json" ]] || {
         echo "::error::Missing completion marker for ${arm}/${protocol}/seed=${seed}"; exit 1;
