@@ -95,7 +95,7 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
                 fingerprints = [row["dataset_fingerprint"] for row in source_rows]
                 if any(fp != fingerprints[0] for fp in fingerprints[1:]):
                     raise ValueError(f"{protocol}/seed{seed}/equation{eq_id}: arm dataset fingerprints differ")
-                combined = dict(source_rows[0])
+                combined = {key: value for key, value in source_rows[0].items() if key not in ARMS}
                 for arm, row in zip(ARMS, source_rows):
                     if arm in combined:
                         raise ValueError(f"{protocol}/seed{seed}/equation{eq_id}: duplicate arm {arm}")
@@ -103,7 +103,7 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
                 merged[eq_id] = combined
             dest = output_dir / protocol / f"seed{seed}" / "exp1_ablation_checkpoint.json"
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text(json.dumps(merged, indent=2) + "\\n", encoding="utf-8")
+            dest.write_text(json.dumps(merged, indent=2) + "\n", encoding="utf-8")
             merged_paths.append(str(dest))
 
     summary = {"schema_version": 1, "status": "complete",
@@ -115,7 +115,7 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
                "statistics_executed": False}
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "core15_matrix_validation.json").write_text(
-        json.dumps(summary, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(summary, indent=2) + "\n", encoding="utf-8"
     )
     return summary
 
