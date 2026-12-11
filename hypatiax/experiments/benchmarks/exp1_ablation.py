@@ -155,8 +155,9 @@ if EXP1_SPLIT_METHOD not in ("random", "pca"):
 if EXP1_TEST_SIZE not in (0.2, 0.6):
     raise ValueError(f"EXP1_TEST_SIZE must be 0.2 or 0.6; got {EXP1_TEST_SIZE!r}")
 EXP1_SPLIT_LABEL = f"{EXP1_SPLIT_METHOD}_{int(round((1.0-EXP1_TEST_SIZE)*100))}{int(round(EXP1_TEST_SIZE*100))}"
-_ALL_CONDITIONS = ["pysr_only", "hypatia"] + (
+CONDITIONS         = ["pysr_only", "hypatia"] + (
     ["hypatia_nollm"] if os.environ.get("HYPATIAX_NOLLM_ARM") == "1" else [])
+_ALL_CONDITIONS = list(CONDITIONS)
 _CORE15_ARM_WORKER = None
 if os.environ.get("CORE15_ARM_WORKER") == "1":
     _CORE15_ARM_WORKER = os.environ.get("CORE15_ARM", "").strip()
@@ -164,9 +165,9 @@ if os.environ.get("CORE15_ARM_WORKER") == "1":
         raise ValueError("CORE15_ARM_WORKER=1 requires CORE15_ARM to name one supported Core-15 arm")
     if _CORE15_ARM_WORKER not in _ALL_CONDITIONS:
         raise ValueError(f"CORE15_ARM={_CORE15_ARM_WORKER!r} is not enabled by the current arm configuration")
-    CONDITIONS = [_CORE15_ARM_WORKER]
+    ACTIVE_CONDITIONS = [_CORE15_ARM_WORKER]
 else:
-    CONDITIONS = list(_ALL_CONDITIONS)
+    ACTIVE_CONDITIONS = list(CONDITIONS)
 MODEL_STRING       = os.environ.get("LLM_MODEL", "claude-sonnet-4-6")
 # Core-15 protocol: read the shared runner setting, then fail closed if it drifts.
 LLM_TEMPERATURE    = float(os.environ.get("LLM_TEMPERATURE", "0.25"))
@@ -2025,7 +2026,7 @@ def _checkpoint_reproducibility_manifest() -> dict:
         "temperature": LLM_TEMPERATURE, "max_tokens": 2000,
         # Keep the archived protocol identity identical across arm-isolated workers.
         # The selected arm is recorded in the worker marker, not in this shared manifest.
-        "conditions": list(_ALL_CONDITIONS), "worker_condition": None, "search_profile": SEARCH_PROFILE,
+        "conditions": list(CONDITIONS), "worker_condition": None, "search_profile": SEARCH_PROFILE,
         "search_overrides": {name: search_overrides_for(name) for name in _PHYSICS_BOOST_EQS},
         "pysr_only_declared_structure": {
             name: pysr_only_structure_for(name) for name in sorted(_PYSR_ONLY_DECLARED_STRUCTURE)
