@@ -48,10 +48,17 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
                 raise ValueError(f"{child_manifest_path}: expected five worker manifest records")
             if sorted(w.get("seed") for w in child_workers if isinstance(w, dict)) != list(SEEDS):
                 raise ValueError(f"{child_manifest_path}: child manifest seed list is incomplete or duplicated")
+            child_workers_by_seed = {}
             for worker in child_workers:
                 if (not isinstance(worker, dict) or worker.get("status") != "complete"
-                        or worker.get("arm") != arm or worker.get("split_protocol") != protocol):
+                        or worker.get("arm") != arm or worker.get("split_protocol") != protocol
+                        or worker.get("equations_expected") != 15
+                        or worker.get("equations_terminal") != 15):
                     raise ValueError(f"{child_manifest_path}: invalid child worker manifest entry")
+                worker_seed = worker.get("seed")
+                if worker_seed in child_workers_by_seed:
+                    raise ValueError(f"{child_manifest_path}: duplicate child worker seed {worker_seed}")
+                child_workers_by_seed[worker_seed] = worker
             for seed in SEEDS:
                 worker_dir = child_dir / f"seed{seed}"
                 marker_path = worker_dir / "core15_arm_worker_complete.json"
@@ -73,8 +80,23 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
                 fingerprint = archived_manifest.get("fingerprint_sha256")
                 if not isinstance(fingerprint, str) or not fingerprint:
                     raise ValueError(f"{checkpoint_path}: missing manifest fingerprint")
+                experiment_config = archived_manifest.get("experiment_config")
+                if (not isinstance(experiment_config, dict)
+                        or experiment_config.get("conditions") != list(ARMS)
+                        or experiment_config.get("worker_condition") is not None):
+                    raise ValueError(
+                        f"{checkpoint_path}: arm worker manifest must declare the shared three-arm "
+                        "protocol and keep worker_condition out of shared provenance"
+                    )
                 if marker.get("reproducibility_fingerprint") != fingerprint:
                     raise ValueError(f"{marker_path}: reproducibility fingerprint differs from checkpoint")
+                child_worker = child_workers_by_seed.get(seed)
+                if (not isinstance(child_worker, dict)
+                        or child_worker.get("reproducibility_fingerprint") != fingerprint
+                        or child_worker.get("seed") != seed):
+                    raise ValueError(
+                        f"{child_manifest_path}: seed {seed} child record does not match its worker checkpoint"
+                    )
                 rows = {}
                 for eq_id in EQUATION_IDS:
                     row = checkpoint.get(eq_id)
