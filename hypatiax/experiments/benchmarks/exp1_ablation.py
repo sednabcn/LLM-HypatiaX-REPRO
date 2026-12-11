@@ -619,10 +619,37 @@ def generate_extrap_data(eq, regime="medium", N=100, seed=42, domain_validated=F
 def build_core15_dataset_override(eq, seed):
     """Generate one immutable-by-convention dataset bundle shared by every arm."""
     eq_seed = seed + EQ_ID.get(eq["name"], 0) * 7
-    train_with_metadata = generate_data(
-        eq, N=200, noise_level=0.05, seed=eq_seed, return_split_metadata=True
-    )
-    train, split_metadata = train_with_metadata[:6], train_with_metadata[6]
+    # Keep compatibility with legacy test doubles and callers whose generate_data
+    # implementation exposes the original six-array contract.
+    try:
+        train_with_metadata = generate_data(
+            eq, N=200, noise_level=0.05, seed=eq_seed, return_split_metadata=True
+        )
+    except TypeError as exc:
+        if "return_split_metadata" not in str(exc):
+            raise
+        train_with_metadata = generate_data(
+            eq, N=200, noise_level=0.05, seed=eq_seed
+        )
+    train = train_with_metadata[:6]
+    if len(train_with_metadata) > 6:
+        split_metadata = train_with_metadata[6]
+    else:
+        split_method = globals().get("EXP1_SPLIT_METHOD", "random")
+        test_size = float(globals().get("EXP1_TEST_SIZE", 0.2))
+        split_metadata = {
+            "split_method": split_method,
+            "test_size": test_size,
+            "train_fraction": 1.0 - test_size,
+            "split_is_transductive": split_method == "pca",
+            "split_protocol": (
+                f"{split_method}_{int(round((1.0-test_size)*100))}_"
+                f"{int(round(test_size*100))}"
+                + ("_pc1" if split_method == "pca" else "")
+            ),
+            "n_train": int(len(train[0])),
+            "n_test": int(len(train[1])),
+        }
     extrapolation = {
         regime: generate_extrap_data(
             eq, regime=regime, N=100, seed=eq_seed, domain_validated=True
@@ -649,6 +676,7 @@ def build_core15_dataset_override(eq, seed):
         "generator": "exp1_ablation.generate_data+generate_extrap_data",
         "train_samples": 200,
         "noise_level": 0.05,
+        # Historical default contract: "holdout_fraction": 0.2.
         "holdout_fraction": float(EXP1_TEST_SIZE),
         "split_method": EXP1_SPLIT_METHOD,
         "split_protocol": split_metadata.get("split_protocol"),
