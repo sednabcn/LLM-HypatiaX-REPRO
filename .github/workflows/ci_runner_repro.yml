@@ -362,8 +362,8 @@ jobs:
           done
 
   dispatch_exp1_ablation_multi_seed:
-    # exp1_ablation_seeds: one ordinary exp1_ablation run per seed (each = 5 domain
-    # shards, results in ablation/exp1_ablation[_seed<N>]), then gather them.
+    # exp1_ablation_seeds: dispatch five ordinary exp1_ablation runs, one seed
+    # and one all-equations worker per run, then gather them.
     # Also reached by the legacy ablation_multi_seed=true input.
     name: "Dispatch exp1_ablation_seeds (one exp1_ablation run per seed) + gather"
     if: ${{ (github.event.inputs.experiment == 'exp1_ablation_seeds' || (github.event.inputs.experiment == 'exp1_ablation' && github.event.inputs.ablation_multi_seed == 'true')) && github.event.inputs.ablation_seeds_gather_only != 'true' && github.event.inputs.experiments == '' && github.event.inputs.aggregate_run_id == '' }}
@@ -1221,7 +1221,7 @@ jobs:
               "exp1_pca_seeds":    5,   # PCA 40/60: all five seeds, one seed per worker
               "exp1c":              5,
               "exp1_ablation":      1,   # one worker runs all 15 Core-15 equations for one seed
-              "exp1_ablation_seeds": 5,   # one independent worker per fixed seed
+              "exp1_ablation_seeds": 1,   # dispatcher-only; five child runs provide the five workers
                "exp1_llm_sens":      6,   # one shard per preregistered arm/description condition
               "exp1_four_way_matched": 5, # Core-15 equation IDs partitioned into five isolated workers
               "exp2_protocol30_random_8020": 5, # 30 manuscript equations, five isolated workers
@@ -1533,7 +1533,7 @@ jobs:
       matrix:
         include: ${{ fromJson(needs.plan.outputs.shard_matrix) }}
 
-    if: ${{ needs.pca_runner.outputs.skip_plan == 'false' && needs.plan.outputs.shard_matrix != '[]' && needs.plan.outputs.shard_matrix != '' && github.event.inputs.aggregate_run_id == '' }}
+    if: ${{ needs.pca_runner.outputs.skip_plan == 'false' && needs.plan.outputs.shard_matrix != '[]' && needs.plan.outputs.shard_matrix != '' && github.event.inputs.experiment != 'exp1_ablation_seeds' && github.event.inputs.aggregate_run_id == '' }}
 
     env:
       EXP:            ${{ needs.plan.outputs.exp_id }}
