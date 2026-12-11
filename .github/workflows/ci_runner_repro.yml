@@ -2111,7 +2111,7 @@ jobs:
           PYSR_TIMEOUT: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '300' || '1100' }}
           METHOD_TIMEOUT: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '300' || '900' }}
           HYPATIA_MAX_RETRIES: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '1' || '3' }}
-          PYSR_POST_PROC_BUDGET: ${{ needs.plan.outputs.exp1_ablation == 'exp1_ablation' && '60' || '300' }}
+          PYSR_POST_PROC_BUDGET: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '60' || '300' }}
         run: |
           set -euo pipefail
           python3 - <<'PYBUDGET'
