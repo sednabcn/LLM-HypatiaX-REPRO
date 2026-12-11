@@ -46,7 +46,7 @@ jobs:
               START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
               echo "Dispatching child ${KEY}"
               OUTPUT="$(gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \
-                -f experiment=exp1_ablation_matrix_child \
+                -f experiment="exp1_ablation_matrix_${ARM}" \
                 -f core15_arm="${ARM}" \
                 -f exp1_split_protocol="${SPLIT}" \
                 -f core15_matrix_run_id="${CAMPAIGN_ID}" \

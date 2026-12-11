@@ -2012,7 +2012,7 @@ def _checkpoint_reproducibility_manifest() -> dict:
         "llm_enabled": bool(os.environ.get("ANTHROPIC_API_KEY", "").startswith("sk-")),
         "model_identifier": MODEL_STRING, "provider_model_build_id": _model_build_id,
         "temperature": LLM_TEMPERATURE, "max_tokens": 2000,
-        "conditions": (["pysr_only", "hypatia", "hypatia_nollm"] if _CORE15_ARM_WORKER else list(CONDITIONS)), "search_profile": SEARCH_PROFILE,
+        "conditions": list(CONDITIONS), "worker_condition": _CORE15_ARM_WORKER, "search_profile": SEARCH_PROFILE,
         "search_overrides": {name: search_overrides_for(name) for name in _PHYSICS_BOOST_EQS},
         "pysr_only_declared_structure": {
             name: pysr_only_structure_for(name) for name in sorted(_PYSR_ONLY_DECLARED_STRUCTURE)

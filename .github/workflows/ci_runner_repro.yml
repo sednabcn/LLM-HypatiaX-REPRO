@@ -24,7 +24,9 @@ on:
           - exp1_ablation
           - exp1_ablation_pca
           - exp1_ablation_seeds
-          - exp1_ablation_matrix_child
+          - exp1_ablation_matrix_pysr_only
+          - exp1_ablation_matrix_hypatia_nollm
+          - exp1_ablation_matrix_hypatia
           - exp1_llm_sens
           - exp1_four_way_matched
           - exp2_protocol30_random_8020
@@ -118,21 +120,6 @@ on:
           - pca_4060
         default: random_8020
 
-      core15_arm:
-        description: "Single Core-15 arm for exp1_ablation_matrix_child."
-        required: false
-        type: choice
-        options:
-          - pysr_only
-          - hypatia_nollm
-          - hypatia
-        default: hypatia
-
-      core15_matrix_run_id:
-        description: "Parent campaign identifier used to isolate all 12 child outputs."
-        required: false
-        type: string
-        default: ""
 
       n_samples:
         description: "Samples per equation (Feynman / suppB noise experiments)"
@@ -307,7 +294,7 @@ jobs:
             exit 1
           fi
 
-          VALID_IDS="exp1 exp1b exp1b_seeds exp1-provenance portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1c exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_ablation_matrix_child exp1_llm_sens exp1_four_way_matched exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_pca_seeds exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds \
+          VALID_IDS="exp1 exp1b exp1b_seeds exp1-provenance portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1c exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_ablation_matrix_pysr_only exp1_ablation_matrix_hypatia_nollm exp1_ablation_matrix_hypatia exp1_llm_sens exp1_four_way_matched exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_pca_seeds exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds \
             exp2_feynman_pca exp2_feynman exp2_feynman_extrap exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2 exp2_five \
             exp3 exp3b suppA suppB suppB_sc hybrid_all_domains instability extrap"
 
@@ -996,18 +983,15 @@ jobs:
               echo "ablation_seed=${ABL_SEED}" >> "$GITHUB_OUTPUT"
               ;;
 
-            exp1_ablation_matrix_child)
+            exp1_ablation_matrix_pysr_only|exp1_ablation_matrix_hypatia_nollm|exp1_ablation_matrix_hypatia)
               SCRIPT="hypatiax/experiments/benchmarks/exp1_ablation.py"
               NEEDS_JULIA=true
-              CORE15_ARM_IN="${{ github.event.inputs.core15_arm }}"
-              case "${CORE15_ARM_IN}" in pysr_only|hypatia_nollm|hypatia) ;;
-                *) echo "::error::exp1_ablation_matrix_child requires core15_arm."; exit 1 ;;
-              esac
+              CORE15_ARM_IN="${EXP#exp1_ablation_matrix_}"
               case "${EXP1_SPLIT_PROTOCOL}" in
                 random_8020|random_4060|pca_8020|pca_4060) ;;
                 *) echo "::error::Invalid Core-15 split protocol: ${EXP1_SPLIT_PROTOCOL}"; exit 1 ;;
               esac
-              RESULT_SUBDIR="ablation/core15_matrix/${{ github.event.inputs.core15_matrix_run_id || github.run_id }}/${EXP1_SPLIT_PROTOCOL}/${CORE15_ARM_IN}"
+              RESULT_SUBDIR="ablation/core15_matrix/${{ github.event.inputs.aggregate_run_id || github.run_id }}/${EXP1_SPLIT_PROTOCOL}/${CORE15_ARM_IN}"
               DEFAULT_SEEDS="42,99,123,777,2024"
               ;;
             exp1_ablation_pca)
@@ -1605,8 +1589,8 @@ jobs:
       EXP1_SPLIT_METHOD: ${{ needs.plan.outputs.exp_id == 'exp1_ablation_pca' && 'pca' || (contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random') }}
       EXP1_TEST_SIZE: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
       EXP1_SPLIT_PROTOCOL: ${{ github.event.inputs.exp1_split_protocol || 'random_8020' }}
-      CORE15_ARM: ${{ github.event.inputs.core15_arm || '' }}
-      CORE15_MATRIX_RUN_ID: ${{ github.event.inputs.core15_matrix_run_id || github.run_id }}
+      CORE15_ARM: ${{ startsWith(github.event.inputs.experiment, 'exp1_ablation_matrix_') && replace(github.event.inputs.experiment, 'exp1_ablation_matrix_', '') || '' }}
+      CORE15_MATRIX_RUN_ID: ${{ github.event.inputs.aggregate_run_id || github.run_id }}
       SHARD_IDS:      ${{ matrix.ids }}
       SHARD_INDEX:    ${{ matrix.shard }}
       SHARD_ID:       ${{ matrix.shard_id }}
