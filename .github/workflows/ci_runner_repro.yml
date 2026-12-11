@@ -3818,7 +3818,7 @@ jobs:
           COMBINED_OUTPUT_EXPS = {"exp1", "exp1b", "portfolio", "exp1b_seeds", "exp1_pca_seeds", "exp1c", "suppB", "suppB_sc"}
           search_dirs = [result_dir, "."]
 
-          if EXP == "exp1_ablation":
+          if EXP in ("exp1_ablation", "exp1_ablation_pca"):
               # Only this shard's assigned Core-15 equation IDs count. Legacy/master
               # rows outside the assignment are intentionally ignored.
               from hypatiax.experiments.benchmarks.exp1_ablation_contracts import expected_equation_ids
