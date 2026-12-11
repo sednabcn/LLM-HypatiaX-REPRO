@@ -1255,7 +1255,7 @@ jobs:
               "exp1_ablation":      1,   # one worker runs all 15 Core-15 equations for one seed
               "exp1_ablation_pca":  1,   # same Core-15 ablation under a PCA-directed split
               "exp1_ablation_seeds": 1,   # legacy seed dispatcher
-              "exp1_ablation_matrix_child": 1, # one arm×split child; five seed processes run inside it
+              "exp1_ablation_matrix_pysr_only": 1, "exp1_ablation_matrix_hypatia_nollm": 1, "exp1_ablation_matrix_hypatia": 1, # arm×split child
                "exp1_llm_sens":      6,   # one shard per preregistered arm/description condition
               "exp1_four_way_matched": 5, # Core-15 equation IDs partitioned into five isolated workers
               "exp2_protocol30_random_8020": 5, # 30 manuscript equations, five isolated workers
@@ -1389,7 +1389,7 @@ jobs:
               "exp1_ablation":     ABLATION_DOMAINS,
               "exp1_ablation_pca": ABLATION_DOMAINS,
               "exp1_ablation_seeds": [f"{d}_seed{s}" for s in SEEDS for d in ABLATION_DOMAINS],
-              "exp1_ablation_matrix_child": ABLATION_DOMAINS,
+              "exp1_ablation_matrix_pysr_only": ABLATION_DOMAINS, "exp1_ablation_matrix_hypatia_nollm": ABLATION_DOMAINS, "exp1_ablation_matrix_hypatia": ABLATION_DOMAINS,
                "exp1_llm_sens":     ["pysr_only__na", "hypatia_nollm__na", "pure_llm__named", "pure_llm__neutral", "hypatia__named", "hypatia__neutral"],
               "exp1_four_way_matched": [str(i) for i in range(15)],
               "exp2_protocol30_random_8020": MULTI30,
@@ -1589,7 +1589,7 @@ jobs:
       EXP1_SPLIT_METHOD: ${{ needs.plan.outputs.exp_id == 'exp1_ablation_pca' && 'pca' || (contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random') }}
       EXP1_TEST_SIZE: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
       EXP1_SPLIT_PROTOCOL: ${{ github.event.inputs.exp1_split_protocol || 'random_8020' }}
-      CORE15_ARM: ${{ startsWith(github.event.inputs.experiment, 'exp1_ablation_matrix_') && replace(github.event.inputs.experiment, 'exp1_ablation_matrix_', '') || '' }}
+      CORE15_ARM: ${{ github.event.inputs.experiment || '' }}
       CORE15_MATRIX_RUN_ID: ${{ github.event.inputs.aggregate_run_id || github.run_id }}
       SHARD_IDS:      ${{ matrix.ids }}
       SHARD_INDEX:    ${{ matrix.shard }}
@@ -2395,8 +2395,8 @@ jobs:
               echo "::error::exp1_pca_seeds seed ${SHARD_SEEDS}: ${SCRIPT_PATH} exited ${_PCA_RC} (any partial results were copied above)."
               exit "${_PCA_RC}"
             fi
-          elif [[ "${EXP}" == "exp1_ablation_matrix_child" ]]; then
-            CORE15_ARM="${CORE15_ARM}" EXP1_SPLIT_PROTOCOL="${EXP1_SPLIT_PROTOCOL}" \
+          elif [[ "${EXP}" == "exp1_ablation_matrix_pysr_only" || "${EXP}" == "exp1_ablation_matrix_hypatia_nollm" || "${EXP}" == "exp1_ablation_matrix_hypatia" ]]; then
+            CORE15_ARM="${CORE15_ARM#exp1_ablation_matrix_}" EXP1_SPLIT_PROTOCOL="${EXP1_SPLIT_PROTOCOL}" \
             CORE15_MATRIX_RUN_ID="${CORE15_MATRIX_RUN_ID}" \
             RESULTS_DIR="${RESULTS_DIR}" OUT_BASE="${RESULTS_DIR}" \
             REPO_ROOT="${{ github.workspace }}" \
@@ -4165,7 +4165,7 @@ jobs:
           retention-days: ${{ github.event.inputs.experiment == 'exp1-provenance' && 90 || 30 }}
 
       - name: Commit and push shard results to repo
-        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && github.event.inputs.four_way_smoke != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && needs.plan.outputs.exp_id != 'exp1_ablation_matrix_child' }}
+        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && github.event.inputs.four_way_smoke != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
         env:
           EXP:           ${{ needs.plan.outputs.exp_id }}
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
