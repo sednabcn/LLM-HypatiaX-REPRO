@@ -105,6 +105,24 @@ on:
           - arrhenius_fold_search_v1
         default: baseline
 
+      exp1_split_method:
+        description: "Core-15 split: random preserves the historical split; pca uses raw-feature PC1 ordering (transductive split design)."
+        required: false
+        type: choice
+        options:
+          - random
+          - pca
+        default: random
+
+      exp1_test_size:
+        description: "Core-15 holdout fraction: 0.2 means 80/20 train/test; 0.6 means 40/60 train/test."
+        required: false
+        type: choice
+        options:
+          - "0.2"
+          - "0.6"
+        default: "0.2"
+
       n_samples:
         description: "Samples per equation (Feynman / suppB noise experiments)"
         required: false
@@ -400,6 +418,8 @@ jobs:
           DRY_RUN:            ${{ github.event.inputs.dry_run || 'false' }}
           FORCE_RERUN:        ${{ github.event.inputs.force_rerun || 'false' }}
           SEARCH_PROFILE:     ${{ github.event.inputs.search_profile || 'baseline' }}
+          SPLIT_METHOD:       ${{ github.event.inputs.exp1_split_method || 'random' }}
+          TEST_SIZE:          ${{ github.event.inputs.exp1_test_size || '0.2' }}
         run: |
           set -euo pipefail
 
@@ -441,6 +461,8 @@ jobs:
               -f pysr_generations="${PYSR_GENERATIONS}" \
               -f pysr_populations="${PYSR_POPULATIONS}" \
               -f search_profile="${SEARCH_PROFILE}" \
+              -f exp1_split_method="${SPLIT_METHOD}" \
+              -f exp1_test_size="${TEST_SIZE}" \
               -f resume=false \
               -f dry_run="${DRY_RUN}" \
               -f force_rerun="${FORCE_RERUN}" 2>&1)"
@@ -579,12 +601,20 @@ jobs:
           # The seed runs committed their results to ${REF} after this job checked out.
           git fetch --depth=1 origin "${REF}"
           git reset --hard FETCH_HEAD
-          ROOT="hypatiax/data/results/ablation"
+          if [[ "${SPLIT_METHOD}" == "random" && "${TEST_SIZE}" == "0.2" ]]; then
+            ROOT="hypatiax/data/results/ablation"
+          else
+            _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${TEST_SIZE}")"
+            _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${TEST_SIZE}")"
+            ROOT="hypatiax/data/results/ablation/exp1_ablation_${SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}"
+          fi
           set +e
           python3 scripts/ci/gather_ablation_seeds.py \
             --results-root "${ROOT}" \
             --seeds "${SEEDS_CSV}" \
             --search-profile "${SEARCH_PROFILE}" \
+            --split-method "${SPLIT_METHOD}" \
+            --test-size "${TEST_SIZE}" \
             ${RUN_MAP:+--run-map "${RUN_MAP}"}
           GATHER_STATUS=$?
           AGGREGATE_STATUS=0
@@ -799,6 +829,8 @@ jobs:
         id: meta
         env:
           N_SAMPLES: ${{ github.event.inputs.n_samples || '200' }}
+          EXP1_SPLIT_METHOD: ${{ github.event.inputs.exp1_split_method || 'random' }}
+          EXP1_TEST_SIZE: ${{ github.event.inputs.exp1_test_size || '0.2' }}
         run: |
           EXP="${{ github.event.inputs.experiment }}"
           SEEDS_IN="${{ github.event.inputs.seeds }}"
@@ -945,13 +977,21 @@ jobs:
             exp1_ablation)
               SCRIPT="hypatiax/experiments/benchmarks/exp1_ablation.py"
               NEEDS_JULIA=true
-              RESULT_SUBDIR="ablation/exp1_ablation"
               ABL_SEED="${SEEDS_IN:-42}"
               if [[ ! "${ABL_SEED}" =~ ^[0-9]+$ ]]; then
                 echo "::error::exp1_ablation takes exactly ONE seed per dispatch."
                 exit 1
               fi
-              if [[ "${ABL_SEED}" != "42" ]]; then RESULT_SUBDIR="ablation/exp1_ablation_seed${ABL_SEED}"; fi
+              if [[ "${EXP1_SPLIT_METHOD}" == "random" && "${EXP1_TEST_SIZE}" == "0.2" ]]; then
+                RESULT_SUBDIR="ablation/exp1_ablation"
+                if [[ "${ABL_SEED}" != "42" ]]; then RESULT_SUBDIR="ablation/exp1_ablation_seed${ABL_SEED}"; fi
+              else
+                _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${EXP1_TEST_SIZE}")"
+                _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${EXP1_TEST_SIZE}")"
+                _CAMPAIGN="exp1_ablation_${EXP1_SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}"
+                RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation"
+                if [[ "${ABL_SEED}" != "42" ]]; then RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation_seed${ABL_SEED}"; fi
+              fi
               DEFAULT_SEEDS="${ABL_SEED}"
               echo "ablation_seed=${ABL_SEED}" >> "$GITHUB_OUTPUT"
               ;;
@@ -959,7 +999,13 @@ jobs:
             exp1_ablation_seeds)
               SCRIPT="hypatiax/experiments/benchmarks/exp1_ablation.py"
               NEEDS_JULIA=true
-              RESULT_SUBDIR="ablation/exp1_ablation_seeds"
+              if [[ "${EXP1_SPLIT_METHOD}" == "random" && "${EXP1_TEST_SIZE}" == "0.2" ]]; then
+                RESULT_SUBDIR="ablation/exp1_ablation_seeds"
+              else
+                _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${EXP1_TEST_SIZE}")"
+                _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${EXP1_TEST_SIZE}")"
+                RESULT_SUBDIR="ablation/exp1_ablation_${EXP1_SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}_seeds"
+              fi
               DEFAULT_SEEDS="${SEEDS_IN:-42,99,123,777,2024}"
               ;;
 
@@ -1511,6 +1557,8 @@ jobs:
       PYSR_SEED:      ${{ matrix.seed || needs.plan.outputs.ablation_seed || '42' }}
       ABLATION_SUBDIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && needs.plan.outputs.result_subdir || '' }}
       EXP1_ABLATION_SEED_IN_DIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && '1' || '0' }}
+      EXP1_SPLIT_METHOD: ${{ github.event.inputs.exp1_split_method || 'random' }}
+      EXP1_TEST_SIZE: ${{ github.event.inputs.exp1_test_size || '0.2' }}
       SHARD_IDS:      ${{ matrix.ids }}
       SHARD_INDEX:    ${{ matrix.shard }}
       SHARD_ID:       ${{ matrix.shard_id }}
