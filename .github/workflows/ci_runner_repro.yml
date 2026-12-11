@@ -584,6 +584,8 @@ jobs:
           RUN_MAP:   ${{ steps.dispatch.outputs.run_map }}
           DISPATCH_STATE: ${{ steps.dispatch.outputs.state }}
           REF:       ${{ github.ref_name }}
+          SPLIT_METHOD: ${{ github.event.inputs.exp1_split_method || 'random' }}
+          TEST_SIZE:    ${{ github.event.inputs.exp1_test_size || '0.2' }}
         run: |
           set -euo pipefail
           git config user.name  "github-actions[bot]"
@@ -671,6 +673,8 @@ jobs:
           REF:            ${{ github.ref_name }}
           SEEDS_IN:       ${{ github.event.inputs.seeds }}
           SEARCH_PROFILE: ${{ github.event.inputs.search_profile || 'baseline' }}
+          SPLIT_METHOD:   ${{ github.event.inputs.exp1_split_method || 'random' }}
+          TEST_SIZE:      ${{ github.event.inputs.exp1_test_size || '0.2' }}
         run: |
           set -euo pipefail
           CANONICAL_SEEDS="42,99,123,777,2024"
@@ -699,12 +703,20 @@ jobs:
           git fetch --depth=1 origin "${REF}"
           git reset --hard FETCH_HEAD
 
-          ROOT="hypatiax/data/results/ablation"
+          if [[ "${SPLIT_METHOD}" == "random" && "${TEST_SIZE}" == "0.2" ]]; then
+            ROOT="hypatiax/data/results/ablation"
+          else
+            _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${TEST_SIZE}")"
+            _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${TEST_SIZE}")"
+            ROOT="hypatiax/data/results/ablation/exp1_ablation_${SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}"
+          fi
           set +e
           python3 scripts/ci/gather_ablation_seeds.py \
             --results-root "${ROOT}" \
             --seeds "${SEEDS_CSV}" \
-            --search-profile "${SEARCH_PROFILE}"
+            --search-profile "${SEARCH_PROFILE}" \
+            --split-method "${SPLIT_METHOD}" \
+            --test-size "${TEST_SIZE}"
           GATHER_STATUS=$?
           AGGREGATE_STATUS=0
           if [[ "${GATHER_STATUS}" -eq 0 ]]; then
