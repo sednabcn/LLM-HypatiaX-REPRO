@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Validate and index the fixed five-seed Core-15 Exp1 ablation replication.
 
-Each seed is an ordinary exp1_ablation workflow with five domain shards.
-This gatherer verifies the 15 x 3 terminal result records and provenance for
+Each seed is an ordinary exp1_ablation workflow with one worker running
+all 15 Core-15 equations. This gatherer verifies the 15 x 3 terminal result records and provenance for
 every seed, then writes a manifest even when the collection is incomplete.
 Cross-seed descriptive statistics are produced by
 aggregate_exp1_ablation_multiseed.py after this validation succeeds.
@@ -25,8 +25,9 @@ REQUIRED = (
     "exp1_llm_contribution.json",
     "provenance_map_exp1.json",
 )
-PROTOCOL_FIELDS = ("engine_version", "populations", "niterations", "model_string", "flags",
-                   "search_profile", "search_overrides")
+PROTOCOL_FIELDS = ("engine_version", "populations", "niterations", "pysr_timeout_s",
+                   "method_timeout_s", "hypatia_max_retries", "post_process_budget_s",
+                   "model_string", "flags", "search_profile", "search_overrides")
 CANONICAL_SEED = 42
 OUT_SUBDIR = "exp1_ablation_seeds"
 MANIFEST_NAME = "exp1_ablation_seeds_manifest.json"
