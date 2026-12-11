@@ -1,6 +1,6 @@
 
 name: "HypatiaX - runner (repro)"
-run-name: "HypatiaX - runner (repro) · ${{ inputs.experiment }}${{ inputs.experiment == 'exp1_ablation' && format(' · seed={0}', inputs.seeds || '42') || '' }}${{ inputs.aggregate_run_id != '' && format(' · campaign={0}', inputs.aggregate_run_id) || '' }}${{ endsWith(inputs.defi_stats_config, ':A') && ' · family=A' || endsWith(inputs.defi_stats_config, ':B') && ' · family=B' || endsWith(inputs.defi_stats_config, ':C') && ' · family=C' || endsWith(inputs.defi_stats_config, ':D') && ' · family=D' || '' }}"
+run-name: "HypatiaX - runner (repro) · ${{ inputs.experiment }}${{ (inputs.experiment == 'exp1_ablation' || inputs.experiment == 'exp1_ablation_pca') && format(' · seed={0}', inputs.seeds || '42') || '' }}${{ inputs.aggregate_run_id != '' && format(' · campaign={0}', inputs.aggregate_run_id) || '' }}${{ endsWith(inputs.defi_stats_config, ':A') && ' · family=A' || endsWith(inputs.defi_stats_config, ':B') && ' · family=B' || endsWith(inputs.defi_stats_config, ':C') && ' · family=C' || endsWith(inputs.defi_stats_config, ':D') && ' · family=D' || '' }}"
 
 on:
   workflow_dispatch:
@@ -22,6 +22,7 @@ on:
           - portfolio_pca_tail_error
 #         - exp1c
           - exp1_ablation
+          - exp1_ablation_pca
           - exp1_ablation_seeds
           - exp1_llm_sens
           - exp1_four_way_matched
@@ -289,7 +290,7 @@ jobs:
             exit 1
           fi
 
-          VALID_IDS="exp1 exp1b exp1b_seeds exp1-provenance portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1c exp1_ablation exp1_ablation_seeds exp1_llm_sens exp1_four_way_matched exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_pca_seeds exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds \
+          VALID_IDS="exp1 exp1b exp1b_seeds exp1-provenance portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1c exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_llm_sens exp1_four_way_matched exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_pca_seeds exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds \
             exp2_feynman_pca exp2_feynman exp2_feynman_extrap exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2 exp2_five \
             exp3 exp3b suppA suppB suppB_sc hybrid_all_domains instability extrap"
 
@@ -810,9 +811,17 @@ jobs:
           N_SAMPLES: ${{ github.event.inputs.n_samples || '200' }}
           EXP1_SPLIT_METHOD: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
           EXP1_TEST_SIZE: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
+          EXP1_SPLIT_PROTOCOL: ${{ github.event.inputs.exp1_split_protocol || 'random_8020' }}
         run: |
           EXP="${{ github.event.inputs.experiment }}"
           SEEDS_IN="${{ github.event.inputs.seeds }}"
+
+          if [[ "$EXP" == "exp1_ablation_pca" ]]; then
+            case "${EXP1_SPLIT_PROTOCOL}" in
+              pca_8020|pca_4060) EXP1_SPLIT_METHOD="pca" ;;
+              *) echo "::error::exp1_ablation_pca requires exp1_split_protocol=pca_8020 or pca_4060 (got ${EXP1_SPLIT_PROTOCOL})."; exit 1 ;;
+            esac
+          fi
 
           if [[ "$EXP" == "exp2_protocol30_random_8020" || "$EXP" == "exp2_protocol30_pca_4060" || "$EXP" == "exp2_protocol30_smoke_random_8020" || "$EXP" == "exp2_protocol30_smoke_pca_4060" ]]; then
             if [[ "$N_SAMPLES" != "200" ]]; then
@@ -964,6 +973,27 @@ jobs:
               _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${EXP1_TEST_SIZE}")"
               _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${EXP1_TEST_SIZE}")"
               _CAMPAIGN="exp1_ablation_${EXP1_SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}_campaign"
+              RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation"
+              if [[ "${ABL_SEED}" != "42" ]]; then RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation_seed${ABL_SEED}"; fi
+              DEFAULT_SEEDS="${ABL_SEED}"
+              echo "ablation_seed=${ABL_SEED}" >> "$GITHUB_OUTPUT"
+              ;;
+
+            exp1_ablation_pca)
+              SCRIPT="hypatiax/experiments/benchmarks/exp1_ablation.py"
+              NEEDS_JULIA=true
+              ABL_SEED="${SEEDS_IN:-42}"
+              if [[ ! "${ABL_SEED}" =~ ^[0-9]+$ ]]; then
+                echo "::error::exp1_ablation_pca takes exactly ONE seed per dispatch."
+                exit 1
+              fi
+              if [[ "${EXP1_SPLIT_METHOD}" != "pca" ]]; then
+                echo "::error::exp1_ablation_pca is PCA-only; refusing split method ${EXP1_SPLIT_METHOD}."
+                exit 1
+              fi
+              _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${EXP1_TEST_SIZE}")"
+              _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${EXP1_TEST_SIZE}")"
+              _CAMPAIGN="exp1_ablation_pca_${_TRAIN_PCT}${_TEST_PCT}_campaign"
               RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation"
               if [[ "${ABL_SEED}" != "42" ]]; then RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation_seed${ABL_SEED}"; fi
               DEFAULT_SEEDS="${ABL_SEED}"
@@ -1208,6 +1238,7 @@ jobs:
               "exp1_pca_seeds":    5,   # PCA 40/60: all five seeds, one seed per worker
               "exp1c":              5,
               "exp1_ablation":      1,   # one worker runs all 15 Core-15 equations for one seed
+              "exp1_ablation_pca":  1,   # same Core-15 ablation under a PCA-directed split
               "exp1_ablation_seeds": 1,   # dispatcher-only; five child runs provide the five workers
                "exp1_llm_sens":      6,   # one shard per preregistered arm/description condition
               "exp1_four_way_matched": 5, # Core-15 equation IDs partitioned into five isolated workers
@@ -1340,6 +1371,7 @@ jobs:
               "exp1_pca_seeds":   [f"{d}_seed{s}" for s in SEEDS for d in DEFI_TASKS],
               "exp1c":             [f"seed{s}" for s in SEEDS],
               "exp1_ablation":     ABLATION_DOMAINS,
+              "exp1_ablation_pca": ABLATION_DOMAINS,
               "exp1_ablation_seeds": [f"{d}_seed{s}" for s in SEEDS for d in ABLATION_DOMAINS],
                "exp1_llm_sens":     ["pysr_only__na", "hypatia_nollm__na", "pure_llm__named", "pure_llm__neutral", "hypatia__named", "hypatia__neutral"],
               "exp1_four_way_matched": [str(i) for i in range(15)],
@@ -1535,9 +1567,9 @@ jobs:
       METHOD_TIMEOUT: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '300' || '900' }}
       HYPATIA_MAX_RETRIES: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '1' || '3' }}
       PYSR_POST_PROC_BUDGET: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '60' || '300' }}
-      ABLATION_SUBDIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && needs.plan.outputs.result_subdir || '' }}
-      EXP1_ABLATION_SEED_IN_DIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && '1' || '0' }}
-      EXP1_SPLIT_METHOD: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
+      ABLATION_SUBDIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && needs.plan.outputs.result_subdir || '' }}
+      EXP1_ABLATION_SEED_IN_DIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && '1' || '0' }}
+      EXP1_SPLIT_METHOD: ${{ needs.plan.outputs.exp_id == 'exp1_ablation_pca' && 'pca' || (contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random') }}
       EXP1_TEST_SIZE: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
       SHARD_IDS:      ${{ matrix.ids }}
       SHARD_INDEX:    ${{ matrix.shard }}
@@ -1767,8 +1799,8 @@ jobs:
           if result.returncode != 0:
               print("Julia/PythonCall/PySR bootstrap failed:")
               print(result.stderr[-6000:] if result.stderr else "(no stderr)")
-              required_julia_experiments = ("exp1_ablation", "exp1_pca", "exp1_pca_seeds")
-              if os.environ.get("EXPERIMENT") == "exp1_ablation" or os.environ.get("EXPERIMENT") in required_julia_experiments:
+              required_julia_experiments = ("exp1_ablation", "exp1_ablation_pca", "exp1_pca", "exp1_pca_seeds")
+              if os.environ.get("EXPERIMENT") in required_julia_experiments:
                   print("ERROR: This benchmark requires a working Julia/PythonCall/PySR bridge; refusing to start shards.")
                   print("Python:", sys.executable)
                   print("JULIA_DEPOT_PATH:", os.environ.get("JULIA_DEPOT_PATH", "<default>"))
@@ -1883,7 +1915,7 @@ jobs:
           for d in "${DIRS[@]}"; do
             [[ -d "$d" ]] || continue
             echo "[clean_llm_rerun] stale checkpoints under $d:"
-            if [[ "${EXP}" == "exp1_ablation" || "$d" == */exp1_ablation || "$d" == */exp1_ablation_seed* ]]; then
+            if [[ "${EXP}" == "exp1_ablation" || "${EXP}" == "exp1_ablation_pca" || "$d" == */exp1_ablation || "$d" == */exp1_ablation_seed* ]]; then
               echo "[clean_llm_rerun] SCOPED delete, shard ${{ matrix.shard }}"
               # shard-scoped: never touch other shards' checkpoints or stale_* dirs
               find "$d" -type f -name "exp1_ablation_checkpoint*_shard${{ matrix.shard }}.json" \
@@ -2512,7 +2544,7 @@ jobs:
               print(f'OK {condition} seed={seed}: {len(rows)} cases; live_llm_calls={sum(flags)}')
           PY
       - name: Preserve shard-specific exp1_ablation output
-        if: always() && env.EXP == 'exp1_ablation'
+        if: always() && (env.EXP == 'exp1_ablation' || env.EXP == 'exp1_ablation_pca')
         run: |
           # Each worker writes its own checkpoint path; other top-level outputs may
           # still be shared/committed. Copy those outputs to a per-shard name, then restore
@@ -2721,7 +2753,7 @@ jobs:
                               shutil.move(src, dst)
                               print(f"  rescued [{EXP}]: {src}  ->  {dst}")
                               rescued += 1
-              elif EXP == "exp1_ablation":
+              elif EXP in ("exp1_ablation", "exp1_ablation_pca"):
                   print("  [exp1_ablation] rescue skipped: outputs are shard-suffixed in the result dir; domain-name globs would pick up unrelated files.")
               else:
                   for tid in completed:
@@ -3321,7 +3353,7 @@ jobs:
           echo "  OK exp1c output files present in canonical path."
 
       - name: Verify exp1_ablation shard output (assigned equations only; arm isolation)
-        if: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && steps.resolve_ids.outputs.has_work == 'true' && github.event.inputs.dry_run != 'true' }}
+        if: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca') && steps.resolve_ids.outputs.has_work == 'true' && github.event.inputs.dry_run != 'true' }}
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
           SHARD_IDS: ${{ matrix.ids }}
@@ -5199,7 +5231,7 @@ jobs:
     name: "Aggregate - exp1_ablation (merge shards + LLM-CONTRIBUTION)"
     needs: [plan, worker]
     # Only after EVERY shard succeeded: a failed shard must stop the aggregate, not be back-filled from committed results.
-    if: ${{ always() && github.event.inputs.dry_run != 'true' && needs.plan.outputs.exp_id == 'exp1_ablation' && needs.worker.result == 'success' }}
+    if: ${{ always() && github.event.inputs.dry_run != 'true' && (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca') && needs.worker.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
