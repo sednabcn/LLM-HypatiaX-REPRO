@@ -74,7 +74,7 @@ on:
         default: false
 
       n_shards:
-        description: "Parallel workers: exp1_ablation uses five domain shards for one seed; exp1_ablation_seeds uses five independent seed workers (42,99,123,777,2024), each running all five Core-15 domains. Per-experiment shard rules override this input."
+        description: "Parallel workers: exp1_ablation uses one all-equations worker for one seed; exp1_ablation_seeds dispatches five seed runs (42,99,123,777,2024), each with one worker running all 15 Core-15 equations. Per-experiment shard rules override this input."
         required: false
         default: "1"
 
