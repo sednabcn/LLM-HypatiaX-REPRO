@@ -15,9 +15,6 @@ def test_exp1_ablation_pca_is_a_registered_single_seed_experiment():
     workflow = yaml.safe_load(workflow_text)
 
     assert "- exp1_ablation_pca" in workflow_text
-    assert "exp1_ablation_pca" in workflow["jobs"]["plan"]["steps"][0].get("run", "") or (
-        "exp1_ablation_pca" in workflow_text
-    )
     assert '"exp1_ablation_pca":  1' in workflow_text
     assert '"exp1_ablation_pca": ABLATION_DOMAINS' in workflow_text
 
