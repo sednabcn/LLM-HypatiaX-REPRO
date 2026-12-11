@@ -105,23 +105,16 @@ on:
           - arrhenius_fold_search_v1
         default: baseline
 
-      exp1_split_method:
-        description: "Core-15 split: random preserves the historical split; pca uses raw-feature PC1 ordering (transductive split design)."
+      exp1_split_protocol:
+        description: "Core-15 split protocol: random_8020 (historical default), random_4060, pca_8020, or pca_4060."
         required: false
         type: choice
         options:
-          - random
-          - pca
-        default: random
-
-      exp1_test_size:
-        description: "Core-15 holdout fraction: 0.2 means 80/20 train/test; 0.6 means 40/60 train/test."
-        required: false
-        type: choice
-        options:
-          - "0.2"
-          - "0.6"
-        default: "0.2"
+          - random_8020
+          - random_4060
+          - pca_8020
+          - pca_4060
+        default: random_8020
 
       n_samples:
         description: "Samples per equation (Feynman / suppB noise experiments)"
@@ -167,28 +160,6 @@ on:
         description: "Optional DeFi tuning: case:iterations:populations:timeout[:family]. Omit [:family] for the automatic A-D campaign; use A, B, C, or D to select one family manually. Append ':all' only to request the legacy monolithic all-74 run."
         required: false
         default: "Value at Risk at 95%:100:20:300"
-
-      four_way_smoke_case:
-        description: "Core-15 one-case smoke equation ID (0-14). Default 3 = Allometric Scaling, a simple one-variable power law."
-        required: false
-        type: choice
-        options:
-          - "0"
-          - "1"
-          - "2"
-          - "3"
-          - "4"
-          - "5"
-          - "6"
-          - "7"
-          - "8"
-          - "9"
-          - "10"
-          - "11"
-          - "12"
-          - "13"
-          - "14"
-        default: "3"
 
       methods_override:
         description: "Protocol-30 smoke only: optional space-separated method IDs 1-6 (e.g. 6 to rerun HybridDiscoverySystem only). Blank runs all six methods."
@@ -418,8 +389,8 @@ jobs:
           DRY_RUN:            ${{ github.event.inputs.dry_run || 'false' }}
           FORCE_RERUN:        ${{ github.event.inputs.force_rerun || 'false' }}
           SEARCH_PROFILE:     ${{ github.event.inputs.search_profile || 'baseline' }}
-          SPLIT_METHOD:       ${{ github.event.inputs.exp1_split_method || 'random' }}
-          TEST_SIZE:          ${{ github.event.inputs.exp1_test_size || '0.2' }}
+          SPLIT_METHOD:       ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
+          TEST_SIZE:          ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
         run: |
           set -euo pipefail
 
@@ -585,8 +556,8 @@ jobs:
           DISPATCH_STATE: ${{ steps.dispatch.outputs.state }}
           REF:       ${{ github.ref_name }}
           SEARCH_PROFILE: ${{ github.event.inputs.search_profile || 'baseline' }}
-          SPLIT_METHOD: ${{ github.event.inputs.exp1_split_method || 'random' }}
-          TEST_SIZE:    ${{ github.event.inputs.exp1_test_size || '0.2' }}
+          SPLIT_METHOD: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
+          TEST_SIZE:    ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
         run: |
           set -euo pipefail
           git config user.name  "github-actions[bot]"
@@ -674,8 +645,8 @@ jobs:
           REF:            ${{ github.ref_name }}
           SEEDS_IN:       ${{ github.event.inputs.seeds }}
           SEARCH_PROFILE: ${{ github.event.inputs.search_profile || 'baseline' }}
-          SPLIT_METHOD:   ${{ github.event.inputs.exp1_split_method || 'random' }}
-          TEST_SIZE:      ${{ github.event.inputs.exp1_test_size || '0.2' }}
+          SPLIT_METHOD:   ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
+          TEST_SIZE:      ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
         run: |
           set -euo pipefail
           CANONICAL_SEEDS="42,99,123,777,2024"
@@ -842,8 +813,8 @@ jobs:
         id: meta
         env:
           N_SAMPLES: ${{ github.event.inputs.n_samples || '200' }}
-          EXP1_SPLIT_METHOD: ${{ github.event.inputs.exp1_split_method || 'random' }}
-          EXP1_TEST_SIZE: ${{ github.event.inputs.exp1_test_size || '0.2' }}
+          EXP1_SPLIT_METHOD: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
+          EXP1_TEST_SIZE: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
         run: |
           EXP="${{ github.event.inputs.experiment }}"
           SEEDS_IN="${{ github.event.inputs.seeds }}"
@@ -1220,7 +1191,7 @@ jobs:
           EXP:            ${{ steps.meta.outputs.exp_id }}
           ORIG_EXP:       ${{ github.event.inputs.experiment }}
           FOUR_WAY_SMOKE: ${{ github.event.inputs.four_way_smoke || 'false' }}
-          FOUR_WAY_SMOKE_CASE: ${{ github.event.inputs.four_way_smoke_case || '3' }}
+          FOUR_WAY_SMOKE_CASE: 3
         run: |
           python3 - <<'PYEOF'
           import json, os, sys
@@ -1570,8 +1541,8 @@ jobs:
       PYSR_SEED:      ${{ matrix.seed || needs.plan.outputs.ablation_seed || '42' }}
       ABLATION_SUBDIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && needs.plan.outputs.result_subdir || '' }}
       EXP1_ABLATION_SEED_IN_DIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && '1' || '0' }}
-      EXP1_SPLIT_METHOD: ${{ github.event.inputs.exp1_split_method || 'random' }}
-      EXP1_TEST_SIZE: ${{ github.event.inputs.exp1_test_size || '0.2' }}
+      EXP1_SPLIT_METHOD: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
+      EXP1_TEST_SIZE: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
       SHARD_IDS:      ${{ matrix.ids }}
       SHARD_INDEX:    ${{ matrix.shard }}
       SHARD_ID:       ${{ matrix.shard_id }}
