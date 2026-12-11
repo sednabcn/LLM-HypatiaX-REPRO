@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 ARMS = ("pysr_only", "hypatia_nollm", "hypatia")
@@ -56,6 +57,8 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
                         or worker.get("equations_terminal") != 15):
                     raise ValueError(f"{child_manifest_path}: invalid child worker manifest entry")
                 worker_seed = worker.get("seed")
+                if not isinstance(worker_seed, int) or worker_seed not in SEEDS:
+                    raise ValueError(f"{child_manifest_path}: invalid child worker seed {worker_seed!r}")
                 if worker_seed in child_workers_by_seed:
                     raise ValueError(f"{child_manifest_path}: duplicate child worker seed {worker_seed}")
                 child_workers_by_seed[worker_seed] = worker
@@ -78,12 +81,16 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
                 if not isinstance(archived_manifest, dict):
                     raise ValueError(f"{checkpoint_path}: missing reproducibility manifest")
                 fingerprint = archived_manifest.get("fingerprint_sha256")
-                if not isinstance(fingerprint, str) or not fingerprint:
-                    raise ValueError(f"{checkpoint_path}: missing manifest fingerprint")
+                if not isinstance(fingerprint, str) or not re.fullmatch(r"[0-9a-f]{64}", fingerprint):
+                    raise ValueError(f"{checkpoint_path}: invalid manifest fingerprint")
                 experiment_config = archived_manifest.get("experiment_config")
-                if (not isinstance(experiment_config, dict)
-                        or set(experiment_config.get("conditions", [])) != set(ARMS)
-                        or len(experiment_config.get("conditions", [])) != len(ARMS)
+                shared_conditions = (
+                    experiment_config.get("conditions")
+                    if isinstance(experiment_config, dict) else None
+                )
+                if (not isinstance(shared_conditions, list)
+                        or set(shared_conditions) != set(ARMS)
+                        or len(shared_conditions) != len(ARMS)
                         or experiment_config.get("worker_condition") is not None):
                     raise ValueError(
                         f"{checkpoint_path}: arm worker manifest must declare the shared three-arm "
@@ -110,6 +117,14 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
                         raise ValueError(f"{checkpoint_path}: equation {eq_id} has no terminal {arm} record")
                     if not isinstance(row.get("dataset_fingerprint"), dict):
                         raise ValueError(f"{checkpoint_path}: equation {eq_id} lacks dataset fingerprint")
+                    unexpected_arms = [
+                        other for other in ARMS
+                        if other != arm and isinstance(row.get(other), dict)
+                    ]
+                    if unexpected_arms:
+                        raise ValueError(
+                            f"{checkpoint_path}: equation {eq_id} contains results for unassigned arms {unexpected_arms}"
+                        )
                     rows[eq_id] = row
                 validated.append((protocol, arm, seed, checkpoint_path, archived_manifest, rows))
 
