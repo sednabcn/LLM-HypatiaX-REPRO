@@ -47,9 +47,8 @@ jobs:
               echo "Dispatching child ${KEY}"
               OUTPUT="$(gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \
                 -f experiment="exp1_ablation_matrix_${ARM}" \
-                -f core15_arm="${ARM}" \
                 -f exp1_split_protocol="${SPLIT}" \
-                -f core15_matrix_run_id="${CAMPAIGN_ID}" \
+                -f aggregate_run_id="${CAMPAIGN_ID}" \
                 -f seeds=42,99,123,777,2024 \
                 -f resume=false 2>&1)"
               printf '%s\n' "${OUTPUT}"
