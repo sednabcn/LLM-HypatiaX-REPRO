@@ -578,13 +578,9 @@ jobs:
           # The seed runs committed their results to ${REF} after this job checked out.
           git fetch --depth=1 origin "${REF}"
           git reset --hard FETCH_HEAD
-          if [[ "${SPLIT_METHOD}" == "random" && "${TEST_SIZE}" == "0.2" ]]; then
-            ROOT="hypatiax/data/results/ablation"
-          else
-            _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${TEST_SIZE}")"
-            _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${TEST_SIZE}")"
-            ROOT="hypatiax/data/results/ablation/exp1_ablation_${SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}"
-          fi
+          _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${TEST_SIZE}")"
+          _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${TEST_SIZE}")"
+          ROOT="hypatiax/data/results/ablation/exp1_ablation_${SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}_campaign"
           set +e
           python3 scripts/ci/gather_ablation_seeds.py \
             --results-root "${ROOT}" \
@@ -678,13 +674,9 @@ jobs:
           git fetch --depth=1 origin "${REF}"
           git reset --hard FETCH_HEAD
 
-          if [[ "${SPLIT_METHOD}" == "random" && "${TEST_SIZE}" == "0.2" ]]; then
-            ROOT="hypatiax/data/results/ablation"
-          else
-            _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${TEST_SIZE}")"
-            _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${TEST_SIZE}")"
-            ROOT="hypatiax/data/results/ablation/exp1_ablation_${SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}"
-          fi
+          _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${TEST_SIZE}")"
+          _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${TEST_SIZE}")"
+          ROOT="hypatiax/data/results/ablation/exp1_ablation_${SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}_campaign"
           set +e
           python3 scripts/ci/gather_ablation_seeds.py \
             --results-root "${ROOT}" \
@@ -969,16 +961,11 @@ jobs:
                 echo "::error::exp1_ablation takes exactly ONE seed per dispatch."
                 exit 1
               fi
-              if [[ "${EXP1_SPLIT_METHOD}" == "random" && "${EXP1_TEST_SIZE}" == "0.2" ]]; then
-                RESULT_SUBDIR="ablation/exp1_ablation"
-                if [[ "${ABL_SEED}" != "42" ]]; then RESULT_SUBDIR="ablation/exp1_ablation_seed${ABL_SEED}"; fi
-              else
-                _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${EXP1_TEST_SIZE}")"
-                _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${EXP1_TEST_SIZE}")"
-                _CAMPAIGN="exp1_ablation_${EXP1_SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}"
-                RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation"
-                if [[ "${ABL_SEED}" != "42" ]]; then RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation_seed${ABL_SEED}"; fi
-              fi
+              _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${EXP1_TEST_SIZE}")"
+              _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${EXP1_TEST_SIZE}")"
+              _CAMPAIGN="exp1_ablation_${EXP1_SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}_campaign"
+              RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation"
+              if [[ "${ABL_SEED}" != "42" ]]; then RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation_seed${ABL_SEED}"; fi
               DEFAULT_SEEDS="${ABL_SEED}"
               echo "ablation_seed=${ABL_SEED}" >> "$GITHUB_OUTPUT"
               ;;
