@@ -199,8 +199,8 @@ def build_summary(results_by_seed, provenance_by_seed):
         "protocol": protocol,
         "split_design": {
             "method": protocol.get("split_method"),
-            "test_size": protocol.get("split_test_size"),
-            "train_fraction": (1.0 - protocol["split_test_size"]) if protocol.get("split_test_size") is not None else None,
+            "test_size": protocol.get("split_test_size", 0.2) if protocol.get("split_test_size") is not None else 0.2,
+            "train_fraction": (1.0 - float(protocol["split_test_size"])) if protocol.get("split_test_size") is not None else 0.8,
             "label": protocol.get("split_label"),
             "pca_note": ("PCA PC1 is fit on all raw feature rows solely to define a transductive split; targets do not determine indices."
                          if protocol.get("split_method") == "pca" else None),
