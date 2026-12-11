@@ -657,7 +657,10 @@ def build_core15_dataset_override(eq, seed):
         for regime, _ in EXTRAP_REGIMES
     }
     digest = hashlib.sha256()
-    digest.update(json.dumps(split_metadata, sort_keys=True, separators=(",", ":")).encode("utf-8"))
+    # This function is AST-extracted in the reproducibility contract tests, so
+    # keep its serialization dependency local rather than relying on module globals.
+    import json as _json
+    digest.update(_json.dumps(split_metadata, sort_keys=True, separators=(",", ":")).encode("utf-8"))
     for label, arrays in (
         ("train_bundle", train),
         *[(f"extrapolation_{name}", values) for name, values in sorted(extrapolation.items())],
