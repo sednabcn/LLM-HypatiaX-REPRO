@@ -162,10 +162,17 @@ def validate_dataset_fingerprints(results, provenance):
             )
         elif type(fingerprint.get("equation_seed")) is not int:
             problems.append(f"equation {eq_id}: dataset fingerprint has no integer equation_seed")
+        elif provenance.get("dataset_fingerprint_schema_version", 0) >= 2:
+            if fingerprint.get("split_method") != provenance.get("split_method"):
+                problems.append(f"equation {eq_id}: dataset fingerprint split_method disagrees with provenance")
+            if fingerprint.get("holdout_fraction") != provenance.get("split_test_size"):
+                problems.append(f"equation {eq_id}: dataset fingerprint holdout_fraction disagrees with provenance")
+            if not isinstance(fingerprint.get("split_metadata"), dict):
+                problems.append(f"equation {eq_id}: missing split_metadata in dataset fingerprint")
     return problems
 
 
-def validate_provenance(data, seed, expected_search_profile=None):
+def validate_provenance(data, seed, expected_search_profile=None, expected_split_method="random", expected_test_size=0.2):
     problems = []
     if not isinstance(data, dict):
         return ["provenance_map_exp1.json: expected a JSON object"]
@@ -180,6 +187,22 @@ def validate_provenance(data, seed, expected_search_profile=None):
             problems.append(f"provenance_map_exp1.json: invalid {field}")
     if not isinstance(data.get("flags"), dict):
         problems.append("provenance_map_exp1.json: missing flags object")
+    # Schema v2 records the split as a first-class protocol dimension. Legacy
+    # schema-v1 results are accepted only for the historical random 80/20 feed.
+    if data.get("dataset_fingerprint_schema_version", 0) >= 2:
+        if data.get("split_method") != expected_split_method:
+            problems.append(f"provenance_map_exp1.json: split_method={data.get('split_method')!r}, expected {expected_split_method!r}")
+        try:
+            actual_test_size = float(data.get("split_test_size"))
+        except (TypeError, ValueError):
+            actual_test_size = None
+        if actual_test_size != expected_test_size:
+            problems.append(f"provenance_map_exp1.json: split_test_size={data.get('split_test_size')!r}, expected {expected_test_size!r}")
+        expected_label = f"{expected_split_method}_{int(round((1-expected_test_size)*100))}{int(round(expected_test_size*100))}"
+        if data.get("split_label") != expected_label:
+            problems.append(f"provenance_map_exp1.json: split_label={data.get('split_label')!r}, expected {expected_label!r}")
+    elif expected_split_method != "random" or expected_test_size != 0.2:
+        problems.append("provenance_map_exp1.json: legacy schema-v1 result cannot certify a non-default split protocol")
 
     # Search profile is part of the experimental condition, not optional
     # descriptive metadata. Reject missing/unknown values even when every seed
@@ -255,7 +278,7 @@ def validate_provenance(data, seed, expected_search_profile=None):
     return problems
 
 
-def gather_seed(root: Path, seed: int, run_id=None, expected_search_profile=None):
+def gather_seed(root: Path, seed: int, run_id=None, expected_search_profile=None, expected_split_method="random", expected_test_size=0.2):
     directory = seed_dir(root, seed)
     entry = {"directory": str(directory), "files": {}, "problems": []}
     parsed = {}
@@ -281,7 +304,8 @@ def gather_seed(root: Path, seed: int, run_id=None, expected_search_profile=None
             entry["problems"].extend(validate_core15_results(parsed["exp1_ablation_results.json"]))
         if "provenance_map_exp1.json" in parsed:
             entry["problems"].extend(validate_provenance(
-                parsed["provenance_map_exp1.json"], seed, expected_search_profile
+                parsed["provenance_map_exp1.json"], seed, expected_search_profile,
+                expected_split_method, expected_test_size
             ))
             entry["problems"].extend(validate_dataset_fingerprints(
                 parsed.get("exp1_ablation_results.json"),
@@ -295,7 +319,8 @@ def gather_seed(root: Path, seed: int, run_id=None, expected_search_profile=None
         entry["provenance"] = {
             key: provenance.get(key)
             for key in ("seed", "source_revision", "benchmark_script_sha256",
-                        "github_run_id", *PROTOCOL_FIELDS)
+                        "github_run_id", "split_method", "split_test_size", "split_label",
+                        "split_protocol_version", *PROTOCOL_FIELDS)
         }
         if run_id and provenance.get("github_run_id") != run_id:
             entry["problems"].append(
@@ -313,7 +338,8 @@ def cross_seed_problems(per_seed, seeds):
     if len(available) < 2:
         return []
     problems = []
-    for field in ("source_revision", "benchmark_script_sha256", *PROTOCOL_FIELDS):
+    for field in ("source_revision", "benchmark_script_sha256", *PROTOCOL_FIELDS,
+                  "split_method", "split_test_size", "split_label", "split_protocol_version"):
         groups = {}
         for seed in seeds:
             item = per_seed[str(seed)].get("provenance")
@@ -334,6 +360,8 @@ def main(argv=None):
         "--search-profile", choices=("baseline", "physics_boost", "arrhenius_fold_search_v1"), required=True,
         help="search profile requested for this five-seed replication; every seed must match",
     )
+    parser.add_argument("--split-method", choices=("random", "pca"), default="random")
+    parser.add_argument("--test-size", type=float, choices=(0.2, 0.6), default=0.2)
     args = parser.parse_args(argv)
 
     root = Path(args.results_root)
@@ -341,7 +369,8 @@ def main(argv=None):
     run_map = parse_run_map(args.run_map)
     per_seed = {}
     for seed in seeds:
-        entry = gather_seed(root, seed, run_map.get(seed), args.search_profile)
+        entry = gather_seed(root, seed, run_map.get(seed), args.search_profile,
+                            args.split_method, args.test_size)
         if seed in run_map:
             entry["workflow_run_id"] = run_map[seed]
         per_seed[str(seed)] = entry
@@ -350,6 +379,9 @@ def main(argv=None):
     manifest = {
         "schema_version": 2,
         "experiment": "exp1_ablation_seeds",
+        "split_method": args.split_method,
+        "test_size": args.test_size,
+        "split_label": f"{args.split_method}_{int(round((1-args.test_size)*100))}{int(round(args.test_size*100))}",
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "results_root": str(root),
         "seeds": seeds,
