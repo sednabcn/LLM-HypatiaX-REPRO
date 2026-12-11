@@ -953,7 +953,7 @@ manifest = {"schema_version": 1, "status": "complete", "arm": arm,
             "seed_workers_expected": 5, "seed_workers_complete": len(workers),
             "workers": workers}
 (root / "core15_arm_split_child_complete.json").write_text(
-    json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+    json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 print(f"Core-15 child complete: {arm} x {protocol} x 5 seeds")
 PYMATRIX
 }
