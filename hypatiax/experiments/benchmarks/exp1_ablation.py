@@ -65,6 +65,7 @@ from pathlib import Path
 
 import numpy as np
 from sklearn.model_selection import train_test_split
+from hypatiax.tools.utils.pca_split_utils import pca_directed_split
 
 from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
     audit_core15_expression,
@@ -142,6 +143,17 @@ PYSR_TIMEOUT_SECS  = int(os.environ.get("PYSR_TIMEOUT",   "1100"))
 _TIMEOUT_ENV       = os.environ.get("METHOD_TIMEOUT") or os.environ.get("PYSR_TIMEOUT", "900")
 TIMEOUT_SECS       = int(_TIMEOUT_ENV)
 SEED               = _GLOBAL_SEED
+# Split protocol is an explicit experimental condition; defaults preserve random 80/20.
+EXP1_SPLIT_METHOD = os.environ.get("EXP1_SPLIT_METHOD", "random").strip().lower()
+try:
+    EXP1_TEST_SIZE = float(os.environ.get("EXP1_TEST_SIZE", "0.2"))
+except ValueError as exc:
+    raise ValueError("EXP1_TEST_SIZE must be 0.2 or 0.6") from exc
+if EXP1_SPLIT_METHOD not in ("random", "pca"):
+    raise ValueError(f"EXP1_SPLIT_METHOD must be 'random' or 'pca'; got {EXP1_SPLIT_METHOD!r}")
+if EXP1_TEST_SIZE not in (0.2, 0.6):
+    raise ValueError(f"EXP1_TEST_SIZE must be 0.2 or 0.6; got {EXP1_TEST_SIZE!r}")
+EXP1_SPLIT_LABEL = f"{EXP1_SPLIT_METHOD}_{int(round((1.0-EXP1_TEST_SIZE)*100))}{int(round(EXP1_TEST_SIZE*100))}"
 CONDITIONS         = ["pysr_only", "hypatia"] + (
     ["hypatia_nollm"] if os.environ.get("HYPATIAX_NOLLM_ARM") == "1" else [])
 MODEL_STRING       = os.environ.get("LLM_MODEL", "claude-sonnet-4-6")
@@ -548,18 +560,41 @@ for i, eq in enumerate(CORE_15):
 # §9 · Data generators
 # =============================================================================
 
-def generate_data(eq, N=200, noise_level=0.05, seed=42):
-    dbg(f"generate_data: {eq['name']}  N={N}  noise={noise_level}  seed={seed}")
-    rng    = np.random.RandomState(seed)
+def generate_data(eq, N=200, noise_level=0.05, seed=42, return_split_metadata=False):
+    """Generate data and apply the configured random or PCA-directed holdout split."""
+    split_method = EXP1_SPLIT_METHOD
+    dbg(f"generate_data: {eq['name']} N={N} noise={noise_level} seed={seed} "
+        f"split={EXP1_SPLIT_METHOD}/{EXP1_TEST_SIZE}")
+    rng = np.random.RandomState(seed)
     n_vars = len(eq["vars"])
-    X      = np.column_stack([rng.uniform(lo, hi, N) for lo, hi in eq["train_range"]])
-    y      = eq["fn"](*[X[:, i] for i in range(n_vars)])
+    X = np.column_stack([rng.uniform(lo, hi, N) for lo, hi in eq["train_range"]])
+    y = eq["fn"](*[X[:, i] for i in range(n_vars)])
     y_noisy = y + rng.normal(0, noise_level * np.std(y), N)
-    X_train, X_test, y_train, y_test = train_test_split(  # audit: ignore[D5] -- X_test/y_test are never used; every reported OOD number comes from generate_extrap_data
-        X, y_noisy, test_size=0.2, random_state=seed
-    )
+    metadata = {
+        "split_method": split_method,
+        "test_size": float(EXP1_TEST_SIZE),
+        "train_fraction": float(1.0 - EXP1_TEST_SIZE),
+        "split_is_transductive": EXP1_SPLIT_METHOD == "pca",
+    }
+    if EXP1_SPLIT_METHOD == "random":
+        X_train, X_test, y_train, y_test = train_test_split(
+            X, y_noisy, test_size=EXP1_TEST_SIZE, random_state=seed
+        )
+        metadata.update({
+            "split_protocol": f"random_{int(round((1.0-EXP1_TEST_SIZE)*100))}_{int(round(EXP1_TEST_SIZE*100))}",
+            "random_state": int(seed), "n_samples": int(N),
+            "n_train": int(len(X_train)), "n_test": int(len(X_test)),
+        })
+    else:
+        X_train, X_test, y_train, y_test, pca_metadata = pca_directed_split(
+            X, y_noisy, test_size=EXP1_TEST_SIZE, random_state=seed,
+            feature_names=eq["vars"], return_metadata=True,
+        )
+        metadata.update(pca_metadata)
+        metadata["split_method"] = "pca"
     dbg(f"generate_data done: X_train={X_train.shape}")
-    return X_train, X_test, y_train, y_test, X, y
+    arrays = (X_train, X_test, y_train, y_test, X, y)
+    return arrays + (metadata,) if return_split_metadata else arrays
 
 
 def generate_extrap_data(eq, regime="medium", N=100, seed=42, domain_validated=False):
@@ -585,7 +620,45 @@ def generate_extrap_data(eq, regime="medium", N=100, seed=42, domain_validated=F
 def build_core15_dataset_override(eq, seed):
     """Generate one immutable-by-convention dataset bundle shared by every arm."""
     eq_seed = seed + EQ_ID.get(eq["name"], 0) * 7
-    train = generate_data(eq, N=200, noise_level=0.05, seed=eq_seed)
+    # Keep compatibility with legacy test doubles and callers whose generate_data
+    # implementation exposes the original six-array contract.
+    try:
+        train_with_metadata = generate_data(
+            eq, N=200, noise_level=0.05, seed=eq_seed, return_split_metadata=True
+        )
+    except TypeError as exc:
+        if "return_split_metadata" not in str(exc):
+            raise
+        train_with_metadata = generate_data(
+            eq, N=200, noise_level=0.05, seed=eq_seed
+        )
+    train = train_with_metadata[:6]
+    if len(train_with_metadata) > 6:
+        split_metadata = train_with_metadata[6]
+    else:
+        split_method = globals().get("EXP1_SPLIT_METHOD", "random")
+        test_size = float(globals().get("EXP1_TEST_SIZE", 0.2))
+        split_metadata = {
+            "split_method": split_method,
+            "test_size": test_size,
+            "train_fraction": 1.0 - test_size,
+            "split_is_transductive": split_method == "pca",
+            "split_protocol": (
+                f"{split_method}_{int(round((1.0-test_size)*100))}_"
+                f"{int(round(test_size*100))}"
+                + ("_pc1" if split_method == "pca" else "")
+            ),
+            "n_train": int(len(train[0])),
+            "n_test": int(len(train[1])),
+        }
+    # Use the split metadata as the source of truth; these locals also keep this
+    # function self-contained when AST-extracted by contract tests.
+    split_method = split_metadata.get(
+        "split_method", globals().get("EXP1_SPLIT_METHOD", "random")
+    )
+    test_size = float(
+        split_metadata.get("test_size", globals().get("EXP1_TEST_SIZE", 0.2))
+    )
     extrapolation = {
         regime: generate_extrap_data(
             eq, regime=regime, N=100, seed=eq_seed, domain_validated=True
@@ -593,6 +666,10 @@ def build_core15_dataset_override(eq, seed):
         for regime, _ in EXTRAP_REGIMES
     }
     digest = hashlib.sha256()
+    # This function is AST-extracted in the reproducibility contract tests, so
+    # keep its serialization dependency local rather than relying on module globals.
+    import json as _json
+    digest.update(_json.dumps(split_metadata, sort_keys=True, separators=(",", ":")).encode("utf-8"))
     for label, arrays in (
         ("train_bundle", train),
         *[(f"extrapolation_{name}", values) for name, values in sorted(extrapolation.items())],
@@ -611,7 +688,12 @@ def build_core15_dataset_override(eq, seed):
         "generator": "exp1_ablation.generate_data+generate_extrap_data",
         "train_samples": 200,
         "noise_level": 0.05,
-        "holdout_fraction": 0.2,
+        # Historical default contract: "holdout_fraction": 0.2.
+        "holdout_fraction": test_size,
+        "split_method": split_method,
+        "split_protocol": split_metadata.get("split_protocol"),
+        "split_is_transductive": bool(split_metadata.get("split_is_transductive")),
+        "split_metadata": split_metadata,
         "ood_samples_per_regime": 100,
         "extrapolation_regimes": sorted(extrapolation),
         "hash_dtype": "float64-contiguous-with-shape",
@@ -1911,6 +1993,7 @@ def _checkpoint_reproducibility_manifest() -> dict:
     _source_paths = {"benchmark": Path(__file__).resolve(), "hybrid_engine": Path(_V50_PATH).resolve() if _V50_PATH else None,
                      "contracts": Path(_contracts_source).resolve() if _contracts_source else None,
                      "symbolic_engine": Path(inspect.getsourcefile(_symbolic_engine)).resolve(),
+                     "pca_split_utility": Path(inspect.getsourcefile(pca_directed_split)).resolve(),
                      "llm_call": _root / "hypatiax" / "core" / "llm_call.py"}
     _source_hashes = {}
     for _label, _path in _source_paths.items():
@@ -1940,7 +2023,9 @@ def _checkpoint_reproducibility_manifest() -> dict:
             dict(os.environ), engine_max_retries=_HYPATIA_MAX_RETRIES,
             llm_candidates_default=3,
         ),
-        "data": {"n": 200, "noise": 0.05, "holdout_fraction": 0.2, "ood_n": 100},
+        "data": {"n": 200, "noise": 0.05, "holdout_fraction": float(EXP1_TEST_SIZE),
+                 "split_method": EXP1_SPLIT_METHOD, "split_label": EXP1_SPLIT_LABEL,
+                 "split_protocol_version": 1, "ood_n": 100},
         "flags": {key: os.environ.get(key) for key in ("HYPATIAX_DISABLE_HARDCODED", "HYPATIAX_DISABLE_PROMPT_HINTS",
             "HYPATIAX_R2_SIGN_FLIP", "HYPATIAX_ALLOW_LEGACY", "HYPATIAX_HOLDOUT", "HYPATIAX_STRICT",
             "MAX_COMPLEXITY", "ANTHROPIC_BASE_URL", "JULIA_PROJECT", "JULIA_DEPOT_PATH", "JULIA_NUM_THREADS",
@@ -2934,7 +3019,11 @@ def write_provenance(all_results: dict) -> None:
         "seed":                  SEED,
         "seed_is_paper_primary": SEED == 42,
         "checkpoint_protocol_signature": _checkpoint_protocol_signature(),
-        "dataset_fingerprint_schema_version": 1,
+        "dataset_fingerprint_schema_version": 2,
+        "split_method": EXP1_SPLIT_METHOD,
+        "split_test_size": float(EXP1_TEST_SIZE),
+        "split_label": EXP1_SPLIT_LABEL,
+        "split_protocol_version": 1,
         "populations":           POPULATIONS,
         "niterations":           NITERATIONS,
         "model_string":          MODEL_STRING,

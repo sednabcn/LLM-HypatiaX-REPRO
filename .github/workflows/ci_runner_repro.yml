@@ -105,6 +105,17 @@ on:
           - arrhenius_fold_search_v1
         default: baseline
 
+      exp1_split_protocol:
+        description: "Core-15 split protocol: random_8020 (historical default), random_4060, pca_8020, or pca_4060."
+        required: false
+        type: choice
+        options:
+          - random_8020
+          - random_4060
+          - pca_8020
+          - pca_4060
+        default: random_8020
+
       n_samples:
         description: "Samples per equation (Feynman / suppB noise experiments)"
         required: false
@@ -149,28 +160,6 @@ on:
         description: "Optional DeFi tuning: case:iterations:populations:timeout[:family]. Omit [:family] for the automatic A-D campaign; use A, B, C, or D to select one family manually. Append ':all' only to request the legacy monolithic all-74 run."
         required: false
         default: "Value at Risk at 95%:100:20:300"
-
-      four_way_smoke_case:
-        description: "Core-15 one-case smoke equation ID (0-14). Default 3 = Allometric Scaling, a simple one-variable power law."
-        required: false
-        type: choice
-        options:
-          - "0"
-          - "1"
-          - "2"
-          - "3"
-          - "4"
-          - "5"
-          - "6"
-          - "7"
-          - "8"
-          - "9"
-          - "10"
-          - "11"
-          - "12"
-          - "13"
-          - "14"
-        default: "3"
 
       methods_override:
         description: "Protocol-30 smoke only: optional space-separated method IDs 1-6 (e.g. 6 to rerun HybridDiscoverySystem only). Blank runs all six methods."
@@ -400,6 +389,8 @@ jobs:
           DRY_RUN:            ${{ github.event.inputs.dry_run || 'false' }}
           FORCE_RERUN:        ${{ github.event.inputs.force_rerun || 'false' }}
           SEARCH_PROFILE:     ${{ github.event.inputs.search_profile || 'baseline' }}
+          SPLIT_METHOD:       ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
+          TEST_SIZE:          ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
         run: |
           set -euo pipefail
 
@@ -441,6 +432,8 @@ jobs:
               -f pysr_generations="${PYSR_GENERATIONS}" \
               -f pysr_populations="${PYSR_POPULATIONS}" \
               -f search_profile="${SEARCH_PROFILE}" \
+              -f exp1_split_method="${SPLIT_METHOD}" \
+              -f exp1_test_size="${TEST_SIZE}" \
               -f resume=false \
               -f dry_run="${DRY_RUN}" \
               -f force_rerun="${FORCE_RERUN}" 2>&1)"
@@ -562,6 +555,9 @@ jobs:
           RUN_MAP:   ${{ steps.dispatch.outputs.run_map }}
           DISPATCH_STATE: ${{ steps.dispatch.outputs.state }}
           REF:       ${{ github.ref_name }}
+          SEARCH_PROFILE: ${{ github.event.inputs.search_profile || 'baseline' }}
+          SPLIT_METHOD: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
+          TEST_SIZE:    ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
         run: |
           set -euo pipefail
           git config user.name  "github-actions[bot]"
@@ -579,12 +575,20 @@ jobs:
           # The seed runs committed their results to ${REF} after this job checked out.
           git fetch --depth=1 origin "${REF}"
           git reset --hard FETCH_HEAD
-          ROOT="hypatiax/data/results/ablation"
+          if [[ "${SPLIT_METHOD}" == "random" && "${TEST_SIZE}" == "0.2" ]]; then
+            ROOT="hypatiax/data/results/ablation"
+          else
+            _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${TEST_SIZE}")"
+            _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${TEST_SIZE}")"
+            ROOT="hypatiax/data/results/ablation/exp1_ablation_${SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}"
+          fi
           set +e
           python3 scripts/ci/gather_ablation_seeds.py \
             --results-root "${ROOT}" \
             --seeds "${SEEDS_CSV}" \
             --search-profile "${SEARCH_PROFILE}" \
+            --split-method "${SPLIT_METHOD}" \
+            --test-size "${TEST_SIZE}" \
             ${RUN_MAP:+--run-map "${RUN_MAP}"}
           GATHER_STATUS=$?
           AGGREGATE_STATUS=0
@@ -641,6 +645,8 @@ jobs:
           REF:            ${{ github.ref_name }}
           SEEDS_IN:       ${{ github.event.inputs.seeds }}
           SEARCH_PROFILE: ${{ github.event.inputs.search_profile || 'baseline' }}
+          SPLIT_METHOD:   ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
+          TEST_SIZE:      ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
         run: |
           set -euo pipefail
           CANONICAL_SEEDS="42,99,123,777,2024"
@@ -669,12 +675,20 @@ jobs:
           git fetch --depth=1 origin "${REF}"
           git reset --hard FETCH_HEAD
 
-          ROOT="hypatiax/data/results/ablation"
+          if [[ "${SPLIT_METHOD}" == "random" && "${TEST_SIZE}" == "0.2" ]]; then
+            ROOT="hypatiax/data/results/ablation"
+          else
+            _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${TEST_SIZE}")"
+            _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${TEST_SIZE}")"
+            ROOT="hypatiax/data/results/ablation/exp1_ablation_${SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}"
+          fi
           set +e
           python3 scripts/ci/gather_ablation_seeds.py \
             --results-root "${ROOT}" \
             --seeds "${SEEDS_CSV}" \
-            --search-profile "${SEARCH_PROFILE}"
+            --search-profile "${SEARCH_PROFILE}" \
+            --split-method "${SPLIT_METHOD}" \
+            --test-size "${TEST_SIZE}"
           GATHER_STATUS=$?
           AGGREGATE_STATUS=0
           if [[ "${GATHER_STATUS}" -eq 0 ]]; then
@@ -799,6 +813,8 @@ jobs:
         id: meta
         env:
           N_SAMPLES: ${{ github.event.inputs.n_samples || '200' }}
+          EXP1_SPLIT_METHOD: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
+          EXP1_TEST_SIZE: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
         run: |
           EXP="${{ github.event.inputs.experiment }}"
           SEEDS_IN="${{ github.event.inputs.seeds }}"
@@ -945,13 +961,21 @@ jobs:
             exp1_ablation)
               SCRIPT="hypatiax/experiments/benchmarks/exp1_ablation.py"
               NEEDS_JULIA=true
-              RESULT_SUBDIR="ablation/exp1_ablation"
               ABL_SEED="${SEEDS_IN:-42}"
               if [[ ! "${ABL_SEED}" =~ ^[0-9]+$ ]]; then
                 echo "::error::exp1_ablation takes exactly ONE seed per dispatch."
                 exit 1
               fi
-              if [[ "${ABL_SEED}" != "42" ]]; then RESULT_SUBDIR="ablation/exp1_ablation_seed${ABL_SEED}"; fi
+              if [[ "${EXP1_SPLIT_METHOD}" == "random" && "${EXP1_TEST_SIZE}" == "0.2" ]]; then
+                RESULT_SUBDIR="ablation/exp1_ablation"
+                if [[ "${ABL_SEED}" != "42" ]]; then RESULT_SUBDIR="ablation/exp1_ablation_seed${ABL_SEED}"; fi
+              else
+                _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${EXP1_TEST_SIZE}")"
+                _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${EXP1_TEST_SIZE}")"
+                _CAMPAIGN="exp1_ablation_${EXP1_SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}"
+                RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation"
+                if [[ "${ABL_SEED}" != "42" ]]; then RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation_seed${ABL_SEED}"; fi
+              fi
               DEFAULT_SEEDS="${ABL_SEED}"
               echo "ablation_seed=${ABL_SEED}" >> "$GITHUB_OUTPUT"
               ;;
@@ -959,7 +983,13 @@ jobs:
             exp1_ablation_seeds)
               SCRIPT="hypatiax/experiments/benchmarks/exp1_ablation.py"
               NEEDS_JULIA=true
-              RESULT_SUBDIR="ablation/exp1_ablation_seeds"
+              if [[ "${EXP1_SPLIT_METHOD}" == "random" && "${EXP1_TEST_SIZE}" == "0.2" ]]; then
+                RESULT_SUBDIR="ablation/exp1_ablation_seeds"
+              else
+                _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${EXP1_TEST_SIZE}")"
+                _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${EXP1_TEST_SIZE}")"
+                RESULT_SUBDIR="ablation/exp1_ablation_${EXP1_SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}_seeds"
+              fi
               DEFAULT_SEEDS="${SEEDS_IN:-42,99,123,777,2024}"
               ;;
 
@@ -1161,7 +1191,7 @@ jobs:
           EXP:            ${{ steps.meta.outputs.exp_id }}
           ORIG_EXP:       ${{ github.event.inputs.experiment }}
           FOUR_WAY_SMOKE: ${{ github.event.inputs.four_way_smoke || 'false' }}
-          FOUR_WAY_SMOKE_CASE: ${{ github.event.inputs.four_way_smoke_case || '3' }}
+          FOUR_WAY_SMOKE_CASE: 3
         run: |
           python3 - <<'PYEOF'
           import json, os, sys
@@ -1234,7 +1264,7 @@ jobs:
                   print(f"ERROR: invalid four_way_smoke_case={FOUR_WAY_SMOKE_CASE!r}; expected 0..14.", file=sys.stderr)
                   sys.exit(1)
               if OVERRIDE:
-                  print("ERROR: use four_way_smoke_case, not task_ids_override, for Core-15 smoke.", file=sys.stderr)
+                  print("ERROR: Core-15 smoke case must be the configured equation ID 3.", file=sys.stderr)
                   sys.exit(1)
               OVERRIDE = [FOUR_WAY_SMOKE_CASE]
           SEEDS        = [s.strip() for s in os.environ["EFFECTIVE_SEEDS"].split(",") if s.strip()]
@@ -1511,6 +1541,8 @@ jobs:
       PYSR_SEED:      ${{ matrix.seed || needs.plan.outputs.ablation_seed || '42' }}
       ABLATION_SUBDIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && needs.plan.outputs.result_subdir || '' }}
       EXP1_ABLATION_SEED_IN_DIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && '1' || '0' }}
+      EXP1_SPLIT_METHOD: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
+      EXP1_TEST_SIZE: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
       SHARD_IDS:      ${{ matrix.ids }}
       SHARD_INDEX:    ${{ matrix.shard }}
       SHARD_ID:       ${{ matrix.shard_id }}
