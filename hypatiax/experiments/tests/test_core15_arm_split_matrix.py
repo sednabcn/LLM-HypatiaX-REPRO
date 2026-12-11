@@ -28,7 +28,8 @@ class Core15MatrixValidationTests(unittest.TestCase):
                         }
                     (worker_dir / "exp1_ablation_checkpoint.json").write_text(json.dumps(checkpoint))
                     marker = {"status": "complete", "arm": arm, "split_protocol": protocol,
-                              "seed": seed, "equations_expected": 15, "equations_terminal": 15}
+                              "seed": seed, "equations_expected": 15, "equations_terminal": 15,
+                              "reproducibility_fingerprint": "same-protocol"}
                     (worker_dir / "core15_arm_worker_complete.json").write_text(json.dumps(marker))
                     workers.append(marker)
                 child = {"status": "complete", "arm": arm, "split_protocol": protocol,

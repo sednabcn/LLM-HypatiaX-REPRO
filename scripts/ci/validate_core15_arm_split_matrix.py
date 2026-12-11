@@ -43,6 +43,15 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
                     raise ValueError(
                         f"{child_manifest_path}: {key}={child.get(key)!r}, expected {expected!r}"
                     )
+            child_workers = child.get("workers")
+            if not isinstance(child_workers, list) or len(child_workers) != len(SEEDS):
+                raise ValueError(f"{child_manifest_path}: expected five worker manifest records")
+            if sorted(w.get("seed") for w in child_workers if isinstance(w, dict)) != list(SEEDS):
+                raise ValueError(f"{child_manifest_path}: child manifest seed list is incomplete or duplicated")
+            for worker in child_workers:
+                if (not isinstance(worker, dict) or worker.get("status") != "complete"
+                        or worker.get("arm") != arm or worker.get("split_protocol") != protocol):
+                    raise ValueError(f"{child_manifest_path}: invalid child worker manifest entry")
             for seed in SEEDS:
                 worker_dir = child_dir / f"seed{seed}"
                 marker_path = worker_dir / "core15_arm_worker_complete.json"
@@ -64,6 +73,8 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
                 fingerprint = archived_manifest.get("fingerprint_sha256")
                 if not isinstance(fingerprint, str) or not fingerprint:
                     raise ValueError(f"{checkpoint_path}: missing manifest fingerprint")
+                if marker.get("reproducibility_fingerprint") != fingerprint:
+                    raise ValueError(f"{marker_path}: reproducibility fingerprint differs from checkpoint")
                 rows = {}
                 for eq_id in EQUATION_IDS:
                     row = checkpoint.get(eq_id)
