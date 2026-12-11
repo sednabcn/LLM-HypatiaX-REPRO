@@ -82,9 +82,10 @@ jobs:
             done
           done
 
-          printf '%s\n' "${!RUN_IDS[@]}" | sort | while IFS= read -r KEY; do
-            echo "${KEY}=${RUN_IDS[${KEY}]}"
-          done > "${RUNNER_TEMP}/core15_child_runs.env"
+          : > "${RUNNER_TEMP}/core15_child_runs.env"
+          for KEY in "${!RUN_IDS[@]}"; do
+            printf '%s=%s\n' "${KEY}" "${RUN_IDS[${KEY}]}" >> "${RUNNER_TEMP}/core15_child_runs.env"
+          done
           cat "${RUNNER_TEMP}/core15_child_runs.env"
 
           # Every child has a 330-minute worker deadline. Poll the 12 already
