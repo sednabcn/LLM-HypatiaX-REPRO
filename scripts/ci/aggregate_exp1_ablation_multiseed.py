@@ -63,7 +63,8 @@ def build_summary(results_by_seed, provenance_by_seed):
         raise ValueError(f"benchmark script hashes differ across seeds: {sorted(hashes)}")
     if len(revisions) != 1 or None in revisions:
         raise ValueError(f"source revisions differ or are missing across seeds: {sorted(str(x) for x in revisions)}")
-    protocol_fields = ("engine_version", "populations", "niterations", "model_string", "flags")
+    protocol_fields = ("engine_version", "populations", "niterations", "model_string", "flags",
+                       "split_method", "split_test_size", "split_label", "split_protocol_version")
     protocol = {}
     for field in protocol_fields:
         values = {json.dumps(p.get(field), sort_keys=True) for p in provenance_by_seed.values()}
@@ -196,6 +197,14 @@ def build_summary(results_by_seed, provenance_by_seed):
         "benchmark_script_sha256": next(iter(hashes)),
         "source_revision": next(iter(revisions)),
         "protocol": protocol,
+        "split_design": {
+            "method": protocol.get("split_method"),
+            "test_size": protocol.get("split_test_size"),
+            "train_fraction": (1.0 - protocol["split_test_size"]) if protocol.get("split_test_size") is not None else None,
+            "label": protocol.get("split_label"),
+            "pca_note": ("PCA PC1 is fit on all raw feature rows solely to define a transductive split; targets do not determine indices."
+                         if protocol.get("split_method") == "pca" else None),
+        },
         "seed_level_summary": seed_summaries,
         "equation_level_summary": equation_summaries,
         "across_seed_descriptive_summary": across_seed,
@@ -228,6 +237,8 @@ def write_outputs(summary, records, output_dir: Path):
         writer.writerows(records)
     lines = [
         "# Exp1 Core-15 five-seed descriptive summary", "",
+        f"- Split protocol: {summary.get('split_design', {}).get('label', 'legacy random_80_20')}",
+        f"- Train/test fractions: {summary.get('split_design', {}).get('train_fraction', 0.8):.1%}/{summary.get('split_design', {}).get('test_size', 0.2):.1%}",
         f"- Equation families: {summary['n_equation_families']}",
         f"- Repeated seeds: {', '.join(map(str, summary['seeds']))}",
         f"- Preserved arm records: {summary['n_arm_records']}",
