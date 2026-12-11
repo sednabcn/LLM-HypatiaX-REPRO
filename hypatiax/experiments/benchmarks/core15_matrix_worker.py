@@ -56,6 +56,14 @@ def write_worker_completion_marker(
             raise ValueError(f"{checkpoint_path}: equation {eq_id} protocol signature mismatch")
         if not isinstance(row.get("dataset_fingerprint"), dict):
             raise ValueError(f"{checkpoint_path}: equation {eq_id} lacks dataset fingerprint")
+        unexpected_arms = [
+            other for other in ARMS
+            if other != arm and isinstance(row.get(other), dict)
+        ]
+        if unexpected_arms:
+            raise ValueError(
+                f"{checkpoint_path}: equation {eq_id} contains unassigned arms {unexpected_arms}"
+            )
         result = row.get(arm)
         if not isinstance(result, dict) or result.get("completed") is not True:
             raise ValueError(f"{checkpoint_path}: equation {eq_id} has no terminal {arm} evaluation")
