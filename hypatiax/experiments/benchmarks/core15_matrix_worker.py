@@ -41,8 +41,9 @@ def write_worker_completion_marker(
     if not isinstance(fingerprint, str) or not re.fullmatch(r"[0-9a-f]{64}", fingerprint):
         raise ValueError(f"{checkpoint_path}: invalid reproducibility fingerprint")
     config = manifest.get("experiment_config")
-    if (not isinstance(config, dict) or config.get("conditions") != list(ARMS)
-            or config.get("worker_condition") is not None):
+    conditions = config.get("conditions") if isinstance(config, dict) else None
+    if (not isinstance(conditions, list) or len(conditions) != len(ARMS)
+            or set(conditions) != set(ARMS) or config.get("worker_condition") is not None):
         raise ValueError(
             f"{checkpoint_path}: manifest must identify the shared three-arm protocol, "
             "not a worker-specific arm"
