@@ -62,6 +62,12 @@ def test_exp1b_pca_uses_the_pca_portfolio_directory():
     )
 
 
+def test_exp1_ablation_pca_has_a_separate_result_directory():
+    assert mod.resolve_result_subdir("exp1_ablation_pca") == (
+        "ablation/exp1_ablation_pca"
+    )
+
+
 def test_noise_sweep_maps_to_single_canonical_directory():
     assert mod.resolve_result_subdir("suppB") == (
         "comparison_results/feynman-tests/noise-sweep"
