@@ -78,6 +78,7 @@ from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
     validate_archived_core15_reproducibility_manifest,
     scientific_audit_readiness,
 )
+from hypatiax.experiments.benchmarks.core15_matrix_worker import write_worker_completion_marker
 
 
 # =============================================================================
@@ -154,8 +155,18 @@ if EXP1_SPLIT_METHOD not in ("random", "pca"):
 if EXP1_TEST_SIZE not in (0.2, 0.6):
     raise ValueError(f"EXP1_TEST_SIZE must be 0.2 or 0.6; got {EXP1_TEST_SIZE!r}")
 EXP1_SPLIT_LABEL = f"{EXP1_SPLIT_METHOD}_{int(round((1.0-EXP1_TEST_SIZE)*100))}{int(round(EXP1_TEST_SIZE*100))}"
-CONDITIONS         = ["pysr_only", "hypatia"] + (
+_ALL_CONDITIONS = ["pysr_only", "hypatia"] + (
     ["hypatia_nollm"] if os.environ.get("HYPATIAX_NOLLM_ARM") == "1" else [])
+_CORE15_ARM_WORKER = None
+if os.environ.get("CORE15_ARM_WORKER") == "1":
+    _CORE15_ARM_WORKER = os.environ.get("CORE15_ARM", "").strip()
+    if _CORE15_ARM_WORKER not in ("pysr_only", "hypatia", "hypatia_nollm"):
+        raise ValueError("CORE15_ARM_WORKER=1 requires CORE15_ARM to name one supported Core-15 arm")
+    if _CORE15_ARM_WORKER not in _ALL_CONDITIONS:
+        raise ValueError(f"CORE15_ARM={_CORE15_ARM_WORKER!r} is not enabled by the current arm configuration")
+    CONDITIONS = [_CORE15_ARM_WORKER]
+else:
+    CONDITIONS = list(_ALL_CONDITIONS)
 MODEL_STRING       = os.environ.get("LLM_MODEL", "claude-sonnet-4-6")
 # Core-15 protocol: read the shared runner setting, then fail closed if it drifts.
 LLM_TEMPERATURE    = float(os.environ.get("LLM_TEMPERATURE", "0.25"))
@@ -2012,7 +2023,9 @@ def _checkpoint_reproducibility_manifest() -> dict:
         "llm_enabled": bool(os.environ.get("ANTHROPIC_API_KEY", "").startswith("sk-")),
         "model_identifier": MODEL_STRING, "provider_model_build_id": _model_build_id,
         "temperature": LLM_TEMPERATURE, "max_tokens": 2000,
-        "conditions": list(CONDITIONS), "worker_condition": _CORE15_ARM_WORKER, "search_profile": SEARCH_PROFILE,
+        # Keep the archived protocol identity identical across arm-isolated workers.
+        # The selected arm is recorded in the worker marker, not in this shared manifest.
+        "conditions": list(_ALL_CONDITIONS), "worker_condition": None, "search_profile": SEARCH_PROFILE,
         "search_overrides": {name: search_overrides_for(name) for name in _PHYSICS_BOOST_EQS},
         "pysr_only_declared_structure": {
             name: pysr_only_structure_for(name) for name in sorted(_PYSR_ONLY_DECLARED_STRUCTURE)
@@ -3329,6 +3342,24 @@ if __name__ == "__main__":
         print(f"✅ aggregate-only: {len(CORE_15)} equations x {CONDITIONS} -> {RESULTS_PATH}")
     else:
         all_results = run_experiment()
+
+    # Matrix workers stop after the scientific checkpoint is complete. The
+    # completion marker is written only after all 15 equation records have been
+    # checked against this worker's arm and shared reproducibility fingerprint.
+    if _CORE15_ARM_WORKER is not None:
+        _split_protocol = os.environ.get("EXP1_SPLIT_PROTOCOL", "").strip()
+        if not _split_protocol:
+            raise RuntimeError("Core-15 matrix worker requires EXP1_SPLIT_PROTOCOL")
+        _marker_path = OUTPUT_DIR / "core15_arm_worker_complete.json"
+        write_worker_completion_marker(
+            checkpoint_path=CKPT_PATH,
+            marker_path=_marker_path,
+            arm=_CORE15_ARM_WORKER,
+            split_protocol=_split_protocol,
+            seed=SEED,
+        )
+        print(f"Core-15 arm worker marker written: {_marker_path}")
+        raise SystemExit(0)
 
     # Post-processing
     print_summary(all_results)
