@@ -78,6 +78,7 @@ from hypatiax.experiments.benchmarks.exp1_ablation_contracts import (
     validate_archived_core15_reproducibility_manifest,
     scientific_audit_readiness,
 )
+from hypatiax.experiments.benchmarks.core15_matrix_worker import write_worker_completion_marker
 
 
 # =============================================================================
@@ -156,6 +157,17 @@ if EXP1_TEST_SIZE not in (0.2, 0.6):
 EXP1_SPLIT_LABEL = f"{EXP1_SPLIT_METHOD}_{int(round((1.0-EXP1_TEST_SIZE)*100))}{int(round(EXP1_TEST_SIZE*100))}"
 CONDITIONS         = ["pysr_only", "hypatia"] + (
     ["hypatia_nollm"] if os.environ.get("HYPATIAX_NOLLM_ARM") == "1" else [])
+_ALL_CONDITIONS = list(CONDITIONS)
+_CORE15_ARM_WORKER = None
+if os.environ.get("CORE15_ARM_WORKER") == "1":
+    _CORE15_ARM_WORKER = os.environ.get("CORE15_ARM", "").strip()
+    if _CORE15_ARM_WORKER not in ("pysr_only", "hypatia", "hypatia_nollm"):
+        raise ValueError("CORE15_ARM_WORKER=1 requires CORE15_ARM to name one supported Core-15 arm")
+    if _CORE15_ARM_WORKER not in _ALL_CONDITIONS:
+        raise ValueError(f"CORE15_ARM={_CORE15_ARM_WORKER!r} is not enabled by the current arm configuration")
+    ACTIVE_CONDITIONS = [_CORE15_ARM_WORKER]
+else:
+    ACTIVE_CONDITIONS = list(CONDITIONS)
 MODEL_STRING       = os.environ.get("LLM_MODEL", "claude-sonnet-4-6")
 # Core-15 protocol: read the shared runner setting, then fail closed if it drifts.
 LLM_TEMPERATURE    = float(os.environ.get("LLM_TEMPERATURE", "0.25"))
@@ -2012,7 +2024,9 @@ def _checkpoint_reproducibility_manifest() -> dict:
         "llm_enabled": bool(os.environ.get("ANTHROPIC_API_KEY", "").startswith("sk-")),
         "model_identifier": MODEL_STRING, "provider_model_build_id": _model_build_id,
         "temperature": LLM_TEMPERATURE, "max_tokens": 2000,
-        "conditions": list(CONDITIONS), "worker_condition": _CORE15_ARM_WORKER, "search_profile": SEARCH_PROFILE,
+        # Keep the archived protocol identity identical across arm-isolated workers.
+        # The selected arm is recorded in the worker marker, not in this shared manifest.
+        "conditions": list(CONDITIONS), "worker_condition": None, "search_profile": SEARCH_PROFILE,
         "search_overrides": {name: search_overrides_for(name) for name in _PHYSICS_BOOST_EQS},
         "pysr_only_declared_structure": {
             name: pysr_only_structure_for(name) for name in sorted(_PYSR_ONLY_DECLARED_STRUCTURE)
@@ -2181,7 +2195,7 @@ def run_experiment():
     print("=" * 65)
     print("EXPERIMENT 1: LLM ABLATION  (§10.6 Core-15)")
     print(f"Engine      : hybrid_system_v50_2 (v5.1)")
-    print(f"Equations   : {len(_CORE_15_RUN)} assigned (Core-15 size {_n_run})  |  Conditions: {CONDITIONS}")
+    print(f"Equations   : {len(_CORE_15_RUN)} assigned (Core-15 size {_n_run})  |  Conditions: {ACTIVE_CONDITIONS}")
     print(f"populations : {POPULATIONS}  |  iterations: {NITERATIONS}  |  timeout: {TIMEOUT_SECS}s")
     print(f"Resuming    : {sum(1 for k in all_results if not str(k).startswith("__"))} checkpointed equations")
     print("=" * 65)
@@ -2216,7 +2230,7 @@ def run_experiment():
 
         # A successful legacy checkpoint without a contemporaneous input fingerprint
         # cannot be retroactively certified. Refuse to mix it with newly fingerprinted work.
-        _prior_arms = [entry.get(name) for name in CONDITIONS]
+        _prior_arms = [entry.get(name) for name in ACTIVE_CONDITIONS]
         _has_prior_results = any(
             isinstance(row, dict) and row.get("completed") is True
             for row in _prior_arms
@@ -2238,7 +2252,7 @@ def run_experiment():
         # Failed terminal attempts are retained unless RETRY_FAILED=1 is explicit.
         _retry_failed = os.environ.get("HYPATIAX_RETRY_FAILED", "0") == "1"
         to_run = [
-            c for c in CONDITIONS
+            c for c in ACTIVE_CONDITIONS
             if not (
                 isinstance(entry.get(c), dict)
                 and entry[c].get("completed") is True
@@ -2283,12 +2297,12 @@ def run_experiment():
         1 for v in all_results.values()
         if isinstance(v, dict) and v.get("_protocol_signature") == protocol_signature
         and all(isinstance(v.get(name), dict) and v[name].get("success") is True
-                for name in CONDITIONS)
+                for name in ACTIVE_CONDITIONS)
     )
     print(f"\n✅ Results saved → {RESULTS_PATH}")
     print(
         f"   Successful in this assignment: {n_done}/{len(_CORE_15_RUN)} equations "
-        f"(all active conditions: {', '.join(CONDITIONS)})"
+        f"(all active conditions: {', '.join(ACTIVE_CONDITIONS)})"
     )
     return all_results
 
@@ -2672,7 +2686,7 @@ def run_llm_contribution(all_results: dict) -> None:
     H-P is the total Hybrid+LLM vs PySR contrast; N-P is Hybrid without LLM vs PySR;
     H-N estimates the incremental effect of enabling LLM inside Hybrid, not a
     standalone Pure-LLM effect. Active only when the no-LLM arm was run."""
-    if "hypatia_nollm" not in CONDITIONS:
+    if "hypatia_nollm" not in ACTIVE_CONDITIONS:
         return
     from scipy import stats as scipy_stats
 
@@ -2933,7 +2947,7 @@ def run_portfolio_seed_sweep(n_iter=300, timeout_secs=90):
     sweep = {}
     for s in SEEDS_5:
         print(f"\n── Seed {s} ──")
-        for cond in CONDITIONS:
+        for cond in ACTIVE_CONDITIONS:
             r = run_condition(
                 PV_EQ, cond, seed=s,
                 niterations=n_iter, timeout_secs=timeout_secs,
@@ -3146,7 +3160,7 @@ def check_readiness() -> bool:
             for _eq_key, _entry in _saved_results.items():
                 if not isinstance(_entry, dict):
                     continue
-                for _arm in CONDITIONS:
+                for _arm in ACTIVE_CONDITIONS:
                     _row = _entry.get(_arm)
                     if isinstance(_row, dict) and _row.get("fit_status") == "success":
                         _successful_fits.append((_eq_key, _arm))
@@ -3224,7 +3238,7 @@ def audit_wall_clock_flags(all_results: dict) -> None:
         eq_key = str(eq_idx)
         res    = all_results.get(eq_key, {})
         flags[eq_key] = {"name": eq["name"]}
-        for cond in CONDITIONS:
+        for cond in ACTIVE_CONDITIONS:
             d    = res.get(cond, {}) or {}
             to   = d.get("timed_out", False)
             excl = d.get("excluded_from_timing", False)
@@ -3309,7 +3323,7 @@ if __name__ == "__main__":
         _missing = []
         for _eq in CORE_15:
             _e = all_results.get(str(EQ_ID[_eq["name"]]), {}) or {}
-            _lack = [c for c in CONDITIONS
+            _lack = [c for c in ACTIVE_CONDITIONS
                      if _e.get("_protocol_signature") != _archived_fingerprint
                      or not isinstance(_e.get(c), dict)
                      or _e[c].get("completed") is not True]
@@ -3326,9 +3340,27 @@ if __name__ == "__main__":
             sys.exit(2)
         with open(RESULTS_PATH, "w") as _f:
             json.dump(all_results, _f, indent=2)
-        print(f"✅ aggregate-only: {len(CORE_15)} equations x {CONDITIONS} -> {RESULTS_PATH}")
+        print(f"✅ aggregate-only: {len(CORE_15)} equations x {ACTIVE_CONDITIONS} -> {RESULTS_PATH}")
     else:
         all_results = run_experiment()
+
+    # Matrix workers stop after the scientific checkpoint is complete. The
+    # completion marker is written only after all 15 equation records have been
+    # checked against this worker's arm and shared reproducibility fingerprint.
+    if _CORE15_ARM_WORKER is not None:
+        _split_protocol = os.environ.get("EXP1_SPLIT_PROTOCOL", "").strip()
+        if not _split_protocol:
+            raise RuntimeError("Core-15 matrix worker requires EXP1_SPLIT_PROTOCOL")
+        _marker_path = OUTPUT_DIR / "core15_arm_worker_complete.json"
+        write_worker_completion_marker(
+            checkpoint_path=CKPT_PATH,
+            marker_path=_marker_path,
+            arm=_CORE15_ARM_WORKER,
+            split_protocol=_split_protocol,
+            seed=SEED,
+        )
+        print(f"Core-15 arm worker marker written: {_marker_path}")
+        raise SystemExit(0)
 
     # Post-processing
     print_summary(all_results)

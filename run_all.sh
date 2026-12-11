@@ -913,8 +913,12 @@ _exp1_ablation_matrix_child_step() {
   for seed in "${seeds[@]}"; do
     (
       export PYSR_SEED="${seed}" EXPERIMENT_SEED="${seed}"
-      export CORE15_ARM_WORKER=1 CORE15_ARM="${arm}"
+      export CORE15_ARM_WORKER=1 CORE15_ARM="${arm}" EXP1_SPLIT_PROTOCOL="${protocol}"
       export EXP1_ABLATION_SEED_IN_DIR=1
+      # A seed worker owns the complete Core-15 set: no inherited shard or
+      # smoke-test selector may silently reduce its equation coverage.
+      export N_SHARDS=1 SHARD_INDEX=0 SHARD=0 SHARD_ID=1
+      unset DOMAIN_FILTER PENDING_IDS N_CORE15_TASKS ONE_EQUATION
       export ABLATION_SUBDIR="${root}/seed${seed}"
       export EXP1_ABLATION_CHECKPOINT="${RESULTS_DIR}/${ABLATION_SUBDIR}/exp1_ablation_checkpoint.json"
       mkdir -p "${RESULTS_DIR}/${ABLATION_SUBDIR}"

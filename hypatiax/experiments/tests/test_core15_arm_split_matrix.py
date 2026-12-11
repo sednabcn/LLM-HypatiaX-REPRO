@@ -4,11 +4,15 @@ import unittest
 from pathlib import Path
 
 from scripts.ci.validate_core15_arm_split_matrix import ARMS, PROTOCOLS, SEEDS, validate_matrix
+from hypatiax.experiments.benchmarks.core15_matrix_worker import write_worker_completion_marker
 
 
 class Core15MatrixValidationTests(unittest.TestCase):
     def _fixture(self, root: Path):
-        manifest = {"fingerprint_sha256": "same-protocol"}
+        manifest = {
+            "fingerprint_sha256": "a" * 64,
+            "experiment_config": {"conditions": list(ARMS), "worker_condition": None},
+        }
         for protocol in PROTOCOLS:
             for arm in ARMS:
                 child_dir = root / protocol / arm
@@ -20,7 +24,7 @@ class Core15MatrixValidationTests(unittest.TestCase):
                     checkpoint = {"__reproducibility_manifest__": manifest}
                     for eq_id in map(str, range(15)):
                         checkpoint[eq_id] = {
-                            "_protocol_signature": "same-protocol",
+                            "_protocol_signature": "a" * 64,
                             "dataset_fingerprint": {"seed": seed, "eq": eq_id},
                             # A terminal scientific failure is still a completed evaluation;
                             # downstream statistics must exclude it by success/status fields.
@@ -29,7 +33,7 @@ class Core15MatrixValidationTests(unittest.TestCase):
                     (worker_dir / "exp1_ablation_checkpoint.json").write_text(json.dumps(checkpoint))
                     marker = {"status": "complete", "arm": arm, "split_protocol": protocol,
                               "seed": seed, "equations_expected": 15, "equations_terminal": 15,
-                              "reproducibility_fingerprint": "same-protocol"}
+                              "reproducibility_fingerprint": "a" * 64}
                     (worker_dir / "core15_arm_worker_complete.json").write_text(json.dumps(marker))
                     workers.append(marker)
                 child = {"status": "complete", "arm": arm, "split_protocol": protocol,
@@ -50,6 +54,59 @@ class Core15MatrixValidationTests(unittest.TestCase):
             self.assertTrue(set(ARMS).issubset(merged["0"]))
             self.assertFalse(merged["0"]["pysr_only"]["success"])
             self.assertTrue(merged["0"]["pysr_only"]["completed"])
+
+    def test_worker_marker_is_written_only_for_all_fifteen_terminal_records(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            checkpoint = {
+                "__reproducibility_manifest__": {
+                    "fingerprint_sha256": "b" * 64,
+                    "experiment_config": {"conditions": list(ARMS), "worker_condition": None},
+                }
+            }
+            for eq_id in map(str, range(15)):
+                checkpoint[eq_id] = {
+                    "_protocol_signature": "b" * 64,
+                    "dataset_fingerprint": {"sha256": "c" * 64},
+                    "pysr_only": {"completed": True, "success": eq_id != "0"},
+                }
+            checkpoint_path = root / "checkpoint.json"
+            marker_path = root / "marker.json"
+            checkpoint_path.write_text(json.dumps(checkpoint))
+            marker = write_worker_completion_marker(
+                checkpoint_path, marker_path, "pysr_only", "random_8020", 42
+            )
+            self.assertEqual(marker["equations_terminal"], 15)
+            self.assertEqual(marker["reproducibility_fingerprint"], "b" * 64)
+            self.assertTrue(marker_path.is_file())
+            del checkpoint["14"]
+            checkpoint_path.write_text(json.dumps(checkpoint))
+            with self.assertRaises(ValueError):
+                write_worker_completion_marker(
+                    checkpoint_path, marker_path, "pysr_only", "random_8020", 42
+                )
+
+    def test_worker_marker_rejects_wrong_arm_identity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            checkpoint = {
+                "__reproducibility_manifest__": {
+                    "fingerprint_sha256": "d" * 64,
+                    "experiment_config": {"conditions": list(ARMS), "worker_condition": None},
+                }
+            }
+            for eq_id in map(str, range(15)):
+                checkpoint[eq_id] = {
+                    "_protocol_signature": "d" * 64,
+                    "dataset_fingerprint": {"sha256": "e" * 64},
+                    "hypatia": {"completed": True},
+                }
+            checkpoint_path = root / "checkpoint.json"
+            checkpoint_path.write_text(json.dumps(checkpoint))
+            with self.assertRaises(ValueError):
+                write_worker_completion_marker(
+                    checkpoint_path, root / "marker.json", "pysr_only", "pca_4060", 777
+                )
 
     def test_missing_worker_is_fatal(self):
         with tempfile.TemporaryDirectory() as temp:
