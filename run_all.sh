@@ -290,7 +290,7 @@ ONLY_STEP=""
 FROM_STEP=""
 DRY_RUN=false
 
-_STEP_ORDER="exp1_hypatiax_stats_defi exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds env_check gt_leak_guard exp1 exp1b portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1_ablation exp1_ablation_seeds exp1_llm_sens exp1_ablation_aggregate exp1_four_way_matched exp1_four_way_matched_aggregate exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_8020_seeds extrap hybrid_all_domains instability exp2_regression_tests exp2_feynman exp2_feynman_pca_4060 exp2_feynman_extrap exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2_protocol30_random_8020_aggregate exp2_protocol30_pca_4060_aggregate exp2 exp2_all_domains_pca_4060 exp2_five exp3 exp3b suppA suppB suppB_sc validate qualify audit_paper audit_setup audit_nb01 audit_nb02 audit_nb03 audit_nb04 audit_nb05 audit_nb06_fixc3_disclosure audit_nb06_fixc3_rerun audit_guard audit_print_verify audit_print_findings audit_figures_tables audit_final_gate"
+_STEP_ORDER="exp1_hypatiax_stats_defi exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds env_check gt_leak_guard exp1 exp1b portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_llm_sens exp1_ablation_aggregate exp1_four_way_matched exp1_four_way_matched_aggregate exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_8020_seeds extrap hybrid_all_domains instability exp2_regression_tests exp2_feynman exp2_feynman_pca_4060 exp2_feynman_extrap exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2_protocol30_random_8020_aggregate exp2_protocol30_pca_4060_aggregate exp2 exp2_all_domains_pca_4060 exp2_five exp3 exp3b suppA suppB suppB_sc validate qualify audit_paper audit_setup audit_nb01 audit_nb02 audit_nb03 audit_nb04 audit_nb05 audit_nb06_fixc3_disclosure audit_nb06_fixc3_rerun audit_guard audit_print_verify audit_print_findings audit_figures_tables audit_final_gate"
 _DEFERRED_STEPS="exp1_hypatiax_stats_defi instability exp2_all_domains_pca_4060 exp1_four_way_matched_aggregate exp2_protocol30_random_8020_aggregate exp2_protocol30_pca_4060_aggregate"
 RUN_DEFERRED="${RUN_DEFERRED:-0}"
 
@@ -854,6 +854,21 @@ _exp1_ablation_step() {
 
 # PYPROV: exp1_ablation checkpoint policy is complete.
 run exp1_ablation "Core-15 LLM ablation: PySR-only vs HypatiaX vs HypatiaX-noLLM (Tab 5, §10.6)" _exp1_ablation_step
+
+# PCA-only counterpart; reuse the audited Core-15 implementation while keeping
+# its result tree separate from the random-split experiment.
+_exp1_ablation_pca_step() {
+  if [[ "${EXP1_SPLIT_METHOD:-}" != "pca" ]]; then
+    echo "::error::exp1_ablation_pca requires EXP1_SPLIT_METHOD=pca; refusing to run." >&2
+    return 1
+  fi
+  local train_pct test_pct
+  train_pct="$(python3 -c 'import os; print(int(round((1-float(os.environ.get("EXP1_TEST_SIZE", "0.2")))*100)))')"
+  test_pct="$(python3 -c 'import os; print(int(round(float(os.environ.get("EXP1_TEST_SIZE", "0.2"))*100)))')"
+  export ABLATION_SUBDIR="${ABLATION_SUBDIR:-ablation/exp1_ablation_pca_${train_pct}${test_pct}}"
+  _exp1_ablation_step
+}
+run exp1_ablation_pca "Core-15 LLM ablation: PCA-directed split (PySR-only vs HypatiaX vs HypatiaX-noLLM)" _exp1_ablation_pca_step
 # Five-seed replication: one workflow matrix worker owns one complete seed.
 # Within each worker the five Core-15 domains run as one local shard; outputs
 # and checkpoints are isolated below ablation/exp1_ablation_seeds/seed<N>.

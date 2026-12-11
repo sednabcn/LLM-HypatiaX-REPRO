@@ -47,6 +47,7 @@ def test_seed_override_bypass_is_scoped_to_seeded_core15_experiments():
     worker_env = workflow["jobs"]["worker"]["env"]
     assert worker_env["EXP1_ABLATION_SEED_IN_DIR"] == (
         "${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || "
+        "needs.plan.outputs.exp_id == 'exp1_ablation_pca' || "
         "needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || "
         "needs.plan.outputs.exp_id == 'exp1_five') && '1' || '0' }}"
     )
@@ -57,6 +58,7 @@ def test_seed_override_bypass_is_scoped_to_seeded_core15_experiments():
     # The workflow must populate ABLATION_SUBDIR only for seed-varying Core-15 runs.
     workflow_text = (repo_root / ".github/workflows/ci_runner_repro.yml").read_text(encoding="utf-8")
     assert "needs.plan.outputs.exp_id == 'exp1_ablation'" in workflow_text
+    assert "needs.plan.outputs.exp_id == 'exp1_ablation_pca'" in workflow_text
     assert "needs.plan.outputs.exp_id == 'exp1_ablation_seeds'" in workflow_text
     assert "needs.plan.outputs.exp_id == 'exp1_five'" in workflow_text
 
