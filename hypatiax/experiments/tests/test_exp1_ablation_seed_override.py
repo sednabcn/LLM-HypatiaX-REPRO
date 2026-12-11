@@ -76,6 +76,7 @@ def test_exp1_ablation_seeds_dispatches_five_isolated_single_seed_runs():
     assert 'for SEED in "${SEEDS[@]}"; do' in script
     assert "-f experiment=exp1_ablation" in script
     assert '-f seeds="${SEED}"' in script
-    assert "-f n_shards=5" in script
+    # Each dispatched seed is one worker running the complete Core-15 equation set.
+    assert "-f n_shards=1" in script
     assert "-f resume=false" in script
     assert "gather-only recovery" in script

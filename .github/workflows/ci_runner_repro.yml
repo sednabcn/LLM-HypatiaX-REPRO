@@ -74,7 +74,7 @@ on:
         default: false
 
       n_shards:
-        description: "Parallel workers: exp1_ablation uses five domain shards for one seed; exp1_ablation_seeds uses five independent seed workers (42,99,123,777,2024), each running all five Core-15 domains. Per-experiment shard rules override this input."
+        description: "Parallel workers: exp1_ablation uses one all-equations worker for one seed; exp1_ablation_seeds dispatches five seed runs (42,99,123,777,2024), each with one worker running all 15 Core-15 equations. Per-experiment shard rules override this input."
         required: false
         default: "1"
 
@@ -362,8 +362,8 @@ jobs:
           done
 
   dispatch_exp1_ablation_multi_seed:
-    # exp1_ablation_seeds: one ordinary exp1_ablation run per seed (each = 5 domain
-    # shards, results in ablation/exp1_ablation[_seed<N>]), then gather them.
+    # exp1_ablation_seeds: dispatch five ordinary exp1_ablation runs, one seed
+    # and one all-equations worker per run, then gather them.
     # Also reached by the legacy ablation_multi_seed=true input.
     name: "Dispatch exp1_ablation_seeds (one exp1_ablation run per seed) + gather"
     if: ${{ (github.event.inputs.experiment == 'exp1_ablation_seeds' || (github.event.inputs.experiment == 'exp1_ablation' && github.event.inputs.ablation_multi_seed == 'true')) && github.event.inputs.ablation_seeds_gather_only != 'true' && github.event.inputs.experiments == '' && github.event.inputs.aggregate_run_id == '' }}
@@ -412,11 +412,16 @@ jobs:
             echo "::error::exp1_ablation_seeds is a fixed five-seed protocol. Expected ${CANONICAL_SEEDS}; received ${SEEDS_CSV}. Do not change the seed set or order."
             exit 1
           fi
+          if [[ "${SEARCH_PROFILE}" != "baseline" ]]; then
+            echo "::error::The five-worker 330-minute Core-15 budget is validated only for search_profile=baseline."
+            exit 1
+          fi
           echo "seeds=${SEEDS_CSV}" >> "${GITHUB_OUTPUT}"
 
           RUN_IDS=()
           echo "::notice::Starting exp1_ablation_seeds: ${SEEDS[*]}"
-          echo "::notice::Each seed is a separate exp1_ablation dispatch with exactly five domain shards."
+          echo "::notice::Each seed is a separate exp1_ablation dispatch with ONE worker running all 15 Core-15 equations."
+          echo "::notice::Each worker is capped at 270 minutes of configured work inside a 330-minute job (60-minute reserve)."
           echo "::notice::resume=false is forced so every seed is a fresh independent replication."
 
           for SEED in "${SEEDS[@]}"; do
@@ -426,14 +431,13 @@ jobs:
               --repo "${REPO}" --ref "${REF}" \
               -f experiment=exp1_ablation \
               -f seeds="${SEED}" \
-              -f n_shards=5 \
+              -f n_shards=1 \
               -f n_samples="${N_SAMPLES}" \
               -f noise_levels="${NOISE_LEVELS}" \
               -f pysr_generations="${PYSR_GENERATIONS}" \
               -f pysr_populations="${PYSR_POPULATIONS}" \
               -f search_profile="${SEARCH_PROFILE}" \
-              -f exp1_split_method="${SPLIT_METHOD}" \
-              -f exp1_test_size="${TEST_SIZE}" \
+              -f exp1_split_protocol="${SPLIT_METHOD}_$( [[ "${TEST_SIZE}" == "0.6" ]] && echo 4060 || echo 8020 )" \
               -f resume=false \
               -f dry_run="${DRY_RUN}" \
               -f force_rerun="${FORCE_RERUN}" 2>&1)"
@@ -471,9 +475,8 @@ jobs:
           echo "run_map=${RUN_MAP}" >> "${GITHUB_OUTPUT}"
           echo "All ${#SEEDS[@]} seed runs dispatched: ${RUN_MAP}"
 
-          # One shared wait window for ALL runs. A hosted job is capped at 6h and a seed
-          # run can take longer than that end-to-end (workers <=5.5h + aggregate), so
-          # this job must not pretend it can always wait. WAIT_SECS leaves ~10 min to gather.
+          # One shared wait window for all five seed workflows. Each has one 330-minute
+          # worker with a 270-minute configured compute budget; leave time for setup and polling.
           WAIT_SECS="${WAIT_SECS:-21000}"
           WAIT_DEADLINE=$(( $(date +%s) + WAIT_SECS ))
           FAILED_RUNS=()
@@ -575,13 +578,9 @@ jobs:
           # The seed runs committed their results to ${REF} after this job checked out.
           git fetch --depth=1 origin "${REF}"
           git reset --hard FETCH_HEAD
-          if [[ "${SPLIT_METHOD}" == "random" && "${TEST_SIZE}" == "0.2" ]]; then
-            ROOT="hypatiax/data/results/ablation"
-          else
-            _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${TEST_SIZE}")"
-            _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${TEST_SIZE}")"
-            ROOT="hypatiax/data/results/ablation/exp1_ablation_${SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}"
-          fi
+          _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${TEST_SIZE}")"
+          _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${TEST_SIZE}")"
+          ROOT="hypatiax/data/results/ablation/exp1_ablation_${SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}_campaign"
           set +e
           python3 scripts/ci/gather_ablation_seeds.py \
             --results-root "${ROOT}" \
@@ -675,13 +674,9 @@ jobs:
           git fetch --depth=1 origin "${REF}"
           git reset --hard FETCH_HEAD
 
-          if [[ "${SPLIT_METHOD}" == "random" && "${TEST_SIZE}" == "0.2" ]]; then
-            ROOT="hypatiax/data/results/ablation"
-          else
-            _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${TEST_SIZE}")"
-            _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${TEST_SIZE}")"
-            ROOT="hypatiax/data/results/ablation/exp1_ablation_${SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}"
-          fi
+          _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${TEST_SIZE}")"
+          _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${TEST_SIZE}")"
+          ROOT="hypatiax/data/results/ablation/exp1_ablation_${SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}_campaign"
           set +e
           python3 scripts/ci/gather_ablation_seeds.py \
             --results-root "${ROOT}" \
@@ -966,16 +961,11 @@ jobs:
                 echo "::error::exp1_ablation takes exactly ONE seed per dispatch."
                 exit 1
               fi
-              if [[ "${EXP1_SPLIT_METHOD}" == "random" && "${EXP1_TEST_SIZE}" == "0.2" ]]; then
-                RESULT_SUBDIR="ablation/exp1_ablation"
-                if [[ "${ABL_SEED}" != "42" ]]; then RESULT_SUBDIR="ablation/exp1_ablation_seed${ABL_SEED}"; fi
-              else
-                _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${EXP1_TEST_SIZE}")"
-                _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${EXP1_TEST_SIZE}")"
-                _CAMPAIGN="exp1_ablation_${EXP1_SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}"
-                RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation"
-                if [[ "${ABL_SEED}" != "42" ]]; then RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation_seed${ABL_SEED}"; fi
-              fi
+              _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${EXP1_TEST_SIZE}")"
+              _TEST_PCT="$(python3 -c 'import sys; print(int(round(float(sys.argv[1])*100)))' "${EXP1_TEST_SIZE}")"
+              _CAMPAIGN="exp1_ablation_${EXP1_SPLIT_METHOD}_${_TRAIN_PCT}${_TEST_PCT}_campaign"
+              RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation"
+              if [[ "${ABL_SEED}" != "42" ]]; then RESULT_SUBDIR="ablation/${_CAMPAIGN}/exp1_ablation_seed${ABL_SEED}"; fi
               DEFAULT_SEEDS="${ABL_SEED}"
               echo "ablation_seed=${ABL_SEED}" >> "$GITHUB_OUTPUT"
               ;;
@@ -1217,8 +1207,8 @@ jobs:
               "exp1b_seeds":        4,   # documented default; enforced below as one shard per seed
               "exp1_pca_seeds":    5,   # PCA 40/60: all five seeds, one seed per worker
               "exp1c":              5,
-              "exp1_ablation":      5,   # one domain shard for one seed
-              "exp1_ablation_seeds": 5,   # one independent worker per fixed seed
+              "exp1_ablation":      1,   # one worker runs all 15 Core-15 equations for one seed
+              "exp1_ablation_seeds": 1,   # dispatcher-only; five child runs provide the five workers
                "exp1_llm_sens":      6,   # one shard per preregistered arm/description condition
               "exp1_four_way_matched": 5, # Core-15 equation IDs partitioned into five isolated workers
               "exp2_protocol30_random_8020": 5, # 30 manuscript equations, five isolated workers
@@ -1530,7 +1520,7 @@ jobs:
       matrix:
         include: ${{ fromJson(needs.plan.outputs.shard_matrix) }}
 
-    if: ${{ needs.pca_runner.outputs.skip_plan == 'false' && needs.plan.outputs.shard_matrix != '[]' && needs.plan.outputs.shard_matrix != '' && github.event.inputs.aggregate_run_id == '' }}
+    if: ${{ needs.pca_runner.outputs.skip_plan == 'false' && needs.plan.outputs.shard_matrix != '[]' && needs.plan.outputs.shard_matrix != '' && github.event.inputs.experiment != 'exp1_ablation_seeds' && github.event.inputs.aggregate_run_id == '' }}
 
     env:
       EXP:            ${{ needs.plan.outputs.exp_id }}
@@ -1539,6 +1529,12 @@ jobs:
       RESULT_SUBDIR:  ${{ needs.plan.outputs.result_subdir }}
       # Explicit seed override is permitted only for the seed-varying Core-15 protocols.
       PYSR_SEED:      ${{ matrix.seed || needs.plan.outputs.ablation_seed || '42' }}
+      # Fixed wall-clock profile for the 15-equation, three-arm Core-15 seed worker.
+      # Provenance records these values in experiment_config.
+      PYSR_TIMEOUT:   ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '300' || '1100' }}
+      METHOD_TIMEOUT: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '300' || '900' }}
+      HYPATIA_MAX_RETRIES: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '1' || '3' }}
+      PYSR_POST_PROC_BUDGET: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '60' || '300' }}
       ABLATION_SUBDIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && needs.plan.outputs.result_subdir || '' }}
       EXP1_ABLATION_SEED_IN_DIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && '1' || '0' }}
       EXP1_SPLIT_METHOD: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
@@ -2093,6 +2089,41 @@ jobs:
               sys.exit(1)
           print(f"Preflight OK: {script} parses cleanly; {len(tracked)} tracked .py file(s) free of NUL bytes.")
           PYEOF
+
+      - name: Validate Core-15 seed-worker wall-clock budget
+        if: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' }}
+        env:
+          SEARCH_PROFILE: ${{ github.event.inputs.search_profile || 'baseline' }}
+          N_SHARDS: ${{ needs.plan.outputs.n_shards }}
+          PYSR_TIMEOUT: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '300' || '1100' }}
+          METHOD_TIMEOUT: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '300' || '900' }}
+          HYPATIA_MAX_RETRIES: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '1' || '3' }}
+          PYSR_POST_PROC_BUDGET: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '60' || '300' }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PYBUDGET'
+          import os
+          equations, arms, worker_limit_min, reserve_min = 15, 3, 330, 60
+          pysr = int(os.environ["PYSR_TIMEOUT"])
+          method = int(os.environ["METHOD_TIMEOUT"])
+          retries = int(os.environ["HYPATIA_MAX_RETRIES"])
+          post = int(os.environ["PYSR_POST_PROC_BUDGET"])
+          if os.environ["SEARCH_PROFILE"] != "baseline":
+              raise SystemExit("Core-15 five-seed worker requires search_profile=baseline.")
+          if int(os.environ["N_SHARDS"]) != 1:
+              raise SystemExit(f"Expected one all-equations worker, got N_SHARDS={os.environ['N_SHARDS']}.")
+          if pysr != 300 or method != 300 or retries != 1 or post != 60:
+              raise SystemExit("Core-15 runtime caps drifted; expected PYSR_TIMEOUT=300, METHOD_TIMEOUT=300, HYPATIA_MAX_RETRIES=1, PYSR_POST_PROC_BUDGET=60.")
+          per_arm = pysr + post
+          per_equation = per_arm + retries * pysr + post + retries * pysr + post
+          total_seconds = equations * per_equation
+          total_minutes = total_seconds / 60
+          if total_minutes > worker_limit_min - reserve_min:
+              raise SystemExit(f"Core-15 worst-case budget {total_minutes:.1f} min exceeds {worker_limit_min-reserve_min} min work allowance.")
+          print(f"Core-15 budget OK: {equations} equations x {arms} arms; "
+                f"{per_equation/60:.1f} min/equation; {total_minutes:.1f} min configured work; "
+                f"{worker_limit_min-total_minutes:.1f} min reserve in {worker_limit_min}-min worker.")
+          PYBUDGET
 
       - name: Run experiment tasks
         id: run_experiment
