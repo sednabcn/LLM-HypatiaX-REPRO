@@ -1799,8 +1799,9 @@ jobs:
           if result.returncode != 0:
               print("Julia/PythonCall/PySR bootstrap failed:")
               print(result.stderr[-6000:] if result.stderr else "(no stderr)")
-              required_julia_experiments = ("exp1_ablation", "exp1_ablation_pca", "exp1_pca", "exp1_pca_seeds")
-              if os.environ.get("EXPERIMENT") in required_julia_experiments:
+              required_julia_experiments = ("exp1_ablation", "exp1_pca", "exp1_pca_seeds")
+              experiment = os.environ.get("EXPERIMENT")
+              if experiment == "exp1_ablation" or experiment in required_julia_experiments or experiment == "exp1_ablation_pca":
                   print("ERROR: This benchmark requires a working Julia/PythonCall/PySR bridge; refusing to start shards.")
                   print("Python:", sys.executable)
                   print("JULIA_DEPOT_PATH:", os.environ.get("JULIA_DEPOT_PATH", "<default>"))
