@@ -2195,7 +2195,7 @@ def run_experiment():
     print("=" * 65)
     print("EXPERIMENT 1: LLM ABLATION  (§10.6 Core-15)")
     print(f"Engine      : hybrid_system_v50_2 (v5.1)")
-    print(f"Equations   : {len(_CORE_15_RUN)} assigned (Core-15 size {_n_run})  |  Conditions: {CONDITIONS}")
+    print(f"Equations   : {len(_CORE_15_RUN)} assigned (Core-15 size {_n_run})  |  Conditions: {ACTIVE_CONDITIONS}")
     print(f"populations : {POPULATIONS}  |  iterations: {NITERATIONS}  |  timeout: {TIMEOUT_SECS}s")
     print(f"Resuming    : {sum(1 for k in all_results if not str(k).startswith("__"))} checkpointed equations")
     print("=" * 65)
@@ -2230,7 +2230,7 @@ def run_experiment():
 
         # A successful legacy checkpoint without a contemporaneous input fingerprint
         # cannot be retroactively certified. Refuse to mix it with newly fingerprinted work.
-        _prior_arms = [entry.get(name) for name in CONDITIONS]
+        _prior_arms = [entry.get(name) for name in ACTIVE_CONDITIONS]
         _has_prior_results = any(
             isinstance(row, dict) and row.get("completed") is True
             for row in _prior_arms
@@ -2252,7 +2252,7 @@ def run_experiment():
         # Failed terminal attempts are retained unless RETRY_FAILED=1 is explicit.
         _retry_failed = os.environ.get("HYPATIAX_RETRY_FAILED", "0") == "1"
         to_run = [
-            c for c in CONDITIONS
+            c for c in ACTIVE_CONDITIONS
             if not (
                 isinstance(entry.get(c), dict)
                 and entry[c].get("completed") is True
@@ -2297,12 +2297,12 @@ def run_experiment():
         1 for v in all_results.values()
         if isinstance(v, dict) and v.get("_protocol_signature") == protocol_signature
         and all(isinstance(v.get(name), dict) and v[name].get("success") is True
-                for name in CONDITIONS)
+                for name in ACTIVE_CONDITIONS)
     )
     print(f"\n✅ Results saved → {RESULTS_PATH}")
     print(
         f"   Successful in this assignment: {n_done}/{len(_CORE_15_RUN)} equations "
-        f"(all active conditions: {', '.join(CONDITIONS)})"
+        f"(all active conditions: {', '.join(ACTIVE_CONDITIONS)})"
     )
     return all_results
 
@@ -2686,7 +2686,7 @@ def run_llm_contribution(all_results: dict) -> None:
     H-P is the total Hybrid+LLM vs PySR contrast; N-P is Hybrid without LLM vs PySR;
     H-N estimates the incremental effect of enabling LLM inside Hybrid, not a
     standalone Pure-LLM effect. Active only when the no-LLM arm was run."""
-    if "hypatia_nollm" not in CONDITIONS:
+    if "hypatia_nollm" not in ACTIVE_CONDITIONS:
         return
     from scipy import stats as scipy_stats
 
@@ -2947,7 +2947,7 @@ def run_portfolio_seed_sweep(n_iter=300, timeout_secs=90):
     sweep = {}
     for s in SEEDS_5:
         print(f"\n── Seed {s} ──")
-        for cond in CONDITIONS:
+        for cond in ACTIVE_CONDITIONS:
             r = run_condition(
                 PV_EQ, cond, seed=s,
                 niterations=n_iter, timeout_secs=timeout_secs,
@@ -3160,7 +3160,7 @@ def check_readiness() -> bool:
             for _eq_key, _entry in _saved_results.items():
                 if not isinstance(_entry, dict):
                     continue
-                for _arm in CONDITIONS:
+                for _arm in ACTIVE_CONDITIONS:
                     _row = _entry.get(_arm)
                     if isinstance(_row, dict) and _row.get("fit_status") == "success":
                         _successful_fits.append((_eq_key, _arm))
@@ -3238,7 +3238,7 @@ def audit_wall_clock_flags(all_results: dict) -> None:
         eq_key = str(eq_idx)
         res    = all_results.get(eq_key, {})
         flags[eq_key] = {"name": eq["name"]}
-        for cond in CONDITIONS:
+        for cond in ACTIVE_CONDITIONS:
             d    = res.get(cond, {}) or {}
             to   = d.get("timed_out", False)
             excl = d.get("excluded_from_timing", False)
@@ -3323,7 +3323,7 @@ if __name__ == "__main__":
         _missing = []
         for _eq in CORE_15:
             _e = all_results.get(str(EQ_ID[_eq["name"]]), {}) or {}
-            _lack = [c for c in CONDITIONS
+            _lack = [c for c in ACTIVE_CONDITIONS
                      if _e.get("_protocol_signature") != _archived_fingerprint
                      or not isinstance(_e.get(c), dict)
                      or _e[c].get("completed") is not True]
@@ -3340,7 +3340,7 @@ if __name__ == "__main__":
             sys.exit(2)
         with open(RESULTS_PATH, "w") as _f:
             json.dump(all_results, _f, indent=2)
-        print(f"✅ aggregate-only: {len(CORE_15)} equations x {CONDITIONS} -> {RESULTS_PATH}")
+        print(f"✅ aggregate-only: {len(CORE_15)} equations x {ACTIVE_CONDITIONS} -> {RESULTS_PATH}")
     else:
         all_results = run_experiment()
 
