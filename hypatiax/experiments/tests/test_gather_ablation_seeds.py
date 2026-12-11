@@ -148,8 +148,9 @@ def test_workflow_configures_exactly_five_single_worker_seed_runs_within_budget(
     assert 'HYPATIA_MAX_RETRIES: ${{ needs.plan.outputs.exp_id == \'exp1_ablation\' && \'1\'' in workflow
     assert 'PYSR_POST_PROC_BUDGET: ${{ needs.plan.outputs.exp_id == \'exp1_ablation\' && \'60\'' in workflow
     assert 'timeout-minutes: 330' in workflow
-    assert '270.0 min configured work' in workflow
-    assert '_campaign' in workflow
+    assert 'equations, arms, worker_limit_min, reserve_min = 15, 3, 330, 60' in workflow
+    assert '_CAMPAIGN=' in workflow
+    assert 'for SEED in "${SEEDS[@]}"; do' in workflow
 
 
 def test_gatherer_accepts_arrhenius_fold_search_profile_only_with_training_fold_selection(tmp_path):
