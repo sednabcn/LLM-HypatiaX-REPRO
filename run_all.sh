@@ -903,7 +903,9 @@ _exp1_ablation_matrix_child_step() {
     *) echo "::error::Unsupported Core-15 split protocol: ${protocol}"; return 2 ;;
   esac
   export HYPATIAX_NOLLM_ARM=1 HYPATIAX_STRICT=1
-  local root="ablation/core15_matrix/${protocol}/${arm}"
+  local campaign="${CORE15_MATRIX_RUN_ID:-local}"
+  if [[ ! "${campaign}" =~ ^[A-Za-z0-9._-]+$ ]]; then echo "::error::Invalid CORE15_MATRIX_RUN_ID."; return 2; fi
+  local root="ablation/core15_matrix/${campaign}/${protocol}/${arm}"
   local -a pids=()
   local seed
   for seed in "${seeds[@]}"; do
