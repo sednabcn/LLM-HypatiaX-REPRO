@@ -562,6 +562,7 @@ for i, eq in enumerate(CORE_15):
 
 def generate_data(eq, N=200, noise_level=0.05, seed=42, return_split_metadata=False):
     """Generate data and apply the configured random or PCA-directed holdout split."""
+    split_method = EXP1_SPLIT_METHOD
     dbg(f"generate_data: {eq['name']} N={N} noise={noise_level} seed={seed} "
         f"split={EXP1_SPLIT_METHOD}/{EXP1_TEST_SIZE}")
     rng = np.random.RandomState(seed)
@@ -689,7 +690,7 @@ def build_core15_dataset_override(eq, seed):
         "noise_level": 0.05,
         # Historical default contract: "holdout_fraction": 0.2.
         "holdout_fraction": test_size,
-        "split_method": EXP1_SPLIT_METHOD,
+        "split_method": split_method,
         "split_protocol": split_metadata.get("split_protocol"),
         "split_is_transductive": bool(split_metadata.get("split_is_transductive")),
         "split_metadata": split_metadata,
