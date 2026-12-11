@@ -570,7 +570,7 @@ def generate_data(eq, N=200, noise_level=0.05, seed=42, return_split_metadata=Fa
     y = eq["fn"](*[X[:, i] for i in range(n_vars)])
     y_noisy = y + rng.normal(0, noise_level * np.std(y), N)
     metadata = {
-        "split_method": EXP1_SPLIT_METHOD,
+        "split_method": split_method,
         "test_size": float(EXP1_TEST_SIZE),
         "train_fraction": float(1.0 - EXP1_TEST_SIZE),
         "split_is_transductive": EXP1_SPLIT_METHOD == "pca",
@@ -650,6 +650,14 @@ def build_core15_dataset_override(eq, seed):
             "n_train": int(len(train[0])),
             "n_test": int(len(train[1])),
         }
+    # Use the split metadata as the source of truth; these locals also keep this
+    # function self-contained when AST-extracted by contract tests.
+    split_method = split_metadata.get(
+        "split_method", globals().get("EXP1_SPLIT_METHOD", "random")
+    )
+    test_size = float(
+        split_metadata.get("test_size", globals().get("EXP1_TEST_SIZE", 0.2))
+    )
     extrapolation = {
         regime: generate_extrap_data(
             eq, regime=regime, N=100, seed=eq_seed, domain_validated=True
@@ -680,7 +688,7 @@ def build_core15_dataset_override(eq, seed):
         "train_samples": 200,
         "noise_level": 0.05,
         # Historical default contract: "holdout_fraction": 0.2.
-        "holdout_fraction": float(EXP1_TEST_SIZE),
+        "holdout_fraction": test_size,
         "split_method": EXP1_SPLIT_METHOD,
         "split_protocol": split_metadata.get("split_protocol"),
         "split_is_transductive": bool(split_metadata.get("split_is_transductive")),
