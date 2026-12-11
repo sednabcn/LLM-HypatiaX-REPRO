@@ -128,6 +128,12 @@ on:
           - hypatia
         default: hypatia
 
+      core15_matrix_run_id:
+        description: "Parent campaign identifier used to isolate all 12 child outputs."
+        required: false
+        type: string
+        default: ""
+
       n_samples:
         description: "Samples per equation (Feynman / suppB noise experiments)"
         required: false
@@ -1001,7 +1007,7 @@ jobs:
                 random_8020|random_4060|pca_8020|pca_4060) ;;
                 *) echo "::error::Invalid Core-15 split protocol: ${EXP1_SPLIT_PROTOCOL}"; exit 1 ;;
               esac
-              RESULT_SUBDIR="ablation/core15_matrix/${EXP1_SPLIT_PROTOCOL}/${CORE15_ARM_IN}"
+              RESULT_SUBDIR="ablation/core15_matrix/${{ github.event.inputs.core15_matrix_run_id || github.run_id }}/${EXP1_SPLIT_PROTOCOL}/${CORE15_ARM_IN}"
               DEFAULT_SEEDS="42,99,123,777,2024"
               ;;
             exp1_ablation_pca)
@@ -1600,6 +1606,7 @@ jobs:
       EXP1_TEST_SIZE: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
       EXP1_SPLIT_PROTOCOL: ${{ github.event.inputs.exp1_split_protocol || 'random_8020' }}
       CORE15_ARM: ${{ github.event.inputs.core15_arm || '' }}
+      CORE15_MATRIX_RUN_ID: ${{ github.event.inputs.core15_matrix_run_id || github.run_id }}
       SHARD_IDS:      ${{ matrix.ids }}
       SHARD_INDEX:    ${{ matrix.shard }}
       SHARD_ID:       ${{ matrix.shard_id }}
@@ -2406,6 +2413,7 @@ jobs:
             fi
           elif [[ "${EXP}" == "exp1_ablation_matrix_child" ]]; then
             CORE15_ARM="${CORE15_ARM}" EXP1_SPLIT_PROTOCOL="${EXP1_SPLIT_PROTOCOL}" \
+            CORE15_MATRIX_RUN_ID="${CORE15_MATRIX_RUN_ID}" \
             RESULTS_DIR="${RESULTS_DIR}" OUT_BASE="${RESULTS_DIR}" \
             REPO_ROOT="${{ github.workspace }}" \
             PYSR_POPULATIONS="${PYSR_POPULATIONS}" PYSR_SEED="42" \
