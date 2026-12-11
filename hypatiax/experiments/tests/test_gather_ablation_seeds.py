@@ -37,6 +37,10 @@ def _write_seed(root: Path, seed: int):
         "engine_version": "5.4",
         "populations": 30,
         "niterations": 1000,
+        "pysr_timeout_s": 300,
+        "method_timeout_s": 300,
+        "hypatia_max_retries": 1,
+        "post_process_budget_s": 60,
         "model_string": "test-model",
         "flags": {"clean_run": True},
         "search_profile": "baseline",
@@ -119,6 +123,33 @@ def test_gatherer_detects_cross_seed_source_and_protocol_mismatch(tmp_path):
 
 
 
+
+
+def test_gatherer_detects_cross_seed_runtime_budget_mismatch(tmp_path):
+    _write_all(tmp_path)
+    path = MODULE.seed_dir(tmp_path, 2024) / "provenance_map_exp1.json"
+    provenance = json.loads(path.read_text())
+    provenance["hypatia_max_retries"] = 3
+    path.write_text(json.dumps(provenance))
+
+    entries = {
+        str(seed): MODULE.gather_seed(tmp_path, seed)
+        for seed in MODULE.CANONICAL_SEEDS
+    }
+    problems = MODULE.cross_seed_problems(entries, MODULE.CANONICAL_SEEDS)
+    assert any("hypatia_max_retries" in problem for problem in problems)
+
+
+def test_workflow_configures_exactly_five_single_worker_seed_runs_within_budget():
+    workflow = (ROOT / ".github/workflows/ci_runner_repro.yml").read_text()
+    assert '              "exp1_ablation":      1,' in workflow
+    assert '-f n_shards=1 \\' in workflow
+    assert 'PYSR_TIMEOUT:   ${{ needs.plan.outputs.exp_id == \'exp1_ablation\' && \'300\'' in workflow
+    assert 'HYPATIA_MAX_RETRIES: ${{ needs.plan.outputs.exp_id == \'exp1_ablation\' && \'1\'' in workflow
+    assert 'PYSR_POST_PROC_BUDGET: ${{ needs.plan.outputs.exp_id == \'exp1_ablation\' && \'60\'' in workflow
+    assert 'timeout-minutes: 330' in workflow
+    assert '270.0 min configured work' in workflow
+    assert '_campaign' in workflow
 
 
 def test_gatherer_accepts_arrhenius_fold_search_profile_only_with_training_fold_selection(tmp_path):
