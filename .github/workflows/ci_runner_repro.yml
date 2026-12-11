@@ -24,6 +24,9 @@ on:
           - exp1_ablation
           - exp1_ablation_pca
           - exp1_ablation_seeds
+          - exp1_ablation_matrix_pysr_only
+          - exp1_ablation_matrix_hypatia_nollm
+          - exp1_ablation_matrix_hypatia
           - exp1_llm_sens
           - exp1_four_way_matched
           - exp2_protocol30_random_8020
@@ -107,7 +110,7 @@ on:
         default: baseline
 
       exp1_split_protocol:
-        description: "Core-15 split protocol: random_8020 (historical default), random_4060, pca_8020, or pca_4060."
+        description: "Core-15 split protocol for ablation matrix child."
         required: false
         type: choice
         options:
@@ -116,6 +119,7 @@ on:
           - pca_8020
           - pca_4060
         default: random_8020
+
 
       n_samples:
         description: "Samples per equation (Feynman / suppB noise experiments)"
@@ -290,7 +294,7 @@ jobs:
             exit 1
           fi
 
-          VALID_IDS="exp1 exp1b exp1b_seeds exp1-provenance portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1c exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_llm_sens exp1_four_way_matched exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_pca_seeds exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds \
+          VALID_IDS="exp1 exp1b exp1b_seeds exp1-provenance portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1c exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_ablation_matrix_pysr_only exp1_ablation_matrix_hypatia_nollm exp1_ablation_matrix_hypatia exp1_llm_sens exp1_four_way_matched exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_pca_seeds exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds \
             exp2_feynman_pca exp2_feynman exp2_feynman_extrap exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2 exp2_five \
             exp3 exp3b suppA suppB suppB_sc hybrid_all_domains instability extrap"
 
@@ -979,6 +983,17 @@ jobs:
               echo "ablation_seed=${ABL_SEED}" >> "$GITHUB_OUTPUT"
               ;;
 
+            exp1_ablation_matrix_pysr_only|exp1_ablation_matrix_hypatia_nollm|exp1_ablation_matrix_hypatia)
+              SCRIPT="hypatiax/experiments/benchmarks/exp1_ablation.py"
+              NEEDS_JULIA=true
+              CORE15_ARM_IN="${EXP#exp1_ablation_matrix_}"
+              case "${EXP1_SPLIT_PROTOCOL}" in
+                random_8020|random_4060|pca_8020|pca_4060) ;;
+                *) echo "::error::Invalid Core-15 split protocol: ${EXP1_SPLIT_PROTOCOL}"; exit 1 ;;
+              esac
+              RESULT_SUBDIR="ablation/core15_matrix/${{ github.event.inputs.aggregate_run_id || github.run_id }}/${EXP1_SPLIT_PROTOCOL}/${CORE15_ARM_IN}"
+              DEFAULT_SEEDS="42,99,123,777,2024"
+              ;;
             exp1_ablation_pca)
               SCRIPT="hypatiax/experiments/benchmarks/exp1_ablation.py"
               NEEDS_JULIA=true
@@ -1239,7 +1254,8 @@ jobs:
               "exp1c":              5,
               "exp1_ablation":      1,   # one worker runs all 15 Core-15 equations for one seed
               "exp1_ablation_pca":  1,   # same Core-15 ablation under a PCA-directed split
-              "exp1_ablation_seeds": 1,   # dispatcher-only; five child runs provide the five workers
+              "exp1_ablation_seeds": 1,   # legacy seed dispatcher
+              "exp1_ablation_matrix_pysr_only": 1, "exp1_ablation_matrix_hypatia_nollm": 1, "exp1_ablation_matrix_hypatia": 1, # arm×split child
                "exp1_llm_sens":      6,   # one shard per preregistered arm/description condition
               "exp1_four_way_matched": 5, # Core-15 equation IDs partitioned into five isolated workers
               "exp2_protocol30_random_8020": 5, # 30 manuscript equations, five isolated workers
@@ -1373,6 +1389,7 @@ jobs:
               "exp1_ablation":     ABLATION_DOMAINS,
               "exp1_ablation_pca": ABLATION_DOMAINS,
               "exp1_ablation_seeds": [f"{d}_seed{s}" for s in SEEDS for d in ABLATION_DOMAINS],
+              "exp1_ablation_matrix_pysr_only": ABLATION_DOMAINS, "exp1_ablation_matrix_hypatia_nollm": ABLATION_DOMAINS, "exp1_ablation_matrix_hypatia": ABLATION_DOMAINS,
                "exp1_llm_sens":     ["pysr_only__na", "hypatia_nollm__na", "pure_llm__named", "pure_llm__neutral", "hypatia__named", "hypatia__neutral"],
               "exp1_four_way_matched": [str(i) for i in range(15)],
               "exp2_protocol30_random_8020": MULTI30,
@@ -1571,6 +1588,9 @@ jobs:
       EXP1_ABLATION_SEED_IN_DIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && '1' || '0' }}
       EXP1_SPLIT_METHOD: ${{ needs.plan.outputs.exp_id == 'exp1_ablation_pca' && 'pca' || (contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random') }}
       EXP1_TEST_SIZE: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
+      EXP1_SPLIT_PROTOCOL: ${{ github.event.inputs.exp1_split_protocol || 'random_8020' }}
+      CORE15_ARM: ${{ github.event.inputs.experiment || '' }}
+      CORE15_MATRIX_RUN_ID: ${{ github.event.inputs.aggregate_run_id || github.run_id }}
       SHARD_IDS:      ${{ matrix.ids }}
       SHARD_INDEX:    ${{ matrix.shard }}
       SHARD_ID:       ${{ matrix.shard_id }}
@@ -2375,6 +2395,15 @@ jobs:
               echo "::error::exp1_pca_seeds seed ${SHARD_SEEDS}: ${SCRIPT_PATH} exited ${_PCA_RC} (any partial results were copied above)."
               exit "${_PCA_RC}"
             fi
+          elif [[ "${EXP}" == "exp1_ablation_matrix_pysr_only" || "${EXP}" == "exp1_ablation_matrix_hypatia_nollm" || "${EXP}" == "exp1_ablation_matrix_hypatia" ]]; then
+            CORE15_ARM="${CORE15_ARM#exp1_ablation_matrix_}" EXP1_SPLIT_PROTOCOL="${EXP1_SPLIT_PROTOCOL}" \
+            CORE15_MATRIX_RUN_ID="${CORE15_MATRIX_RUN_ID}" \
+            RESULTS_DIR="${RESULTS_DIR}" OUT_BASE="${RESULTS_DIR}" \
+            REPO_ROOT="${{ github.workspace }}" \
+            PYSR_POPULATIONS="${PYSR_POPULATIONS}" PYSR_SEED="42" \
+            FEYNMAN_TIMEOUT="${FEYNMAN_TIMEOUT}" METHOD_TIMEOUT="${METHOD_TIMEOUT}" \
+            JOB_DEADLINE="${JOB_DEADLINE}" NUMERICAL_ONLY="true" \
+              bash run_all.sh --step exp1_ablation_matrix_child 2>&1 | tee /tmp/run_all_step.log
           elif [[ "${EXP}" == "exp1_ablation_seeds" ]]; then
             # One matrix worker owns one seed and runs all five Core-15 domains.
             _SEED_OUT="${RESULT_SUBDIR}/seed${SHARD_SEEDS}"
@@ -4136,7 +4165,7 @@ jobs:
           retention-days: ${{ github.event.inputs.experiment == 'exp1-provenance' && 90 || 30 }}
 
       - name: Commit and push shard results to repo
-        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && github.event.inputs.four_way_smoke != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' }}
+        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && github.event.inputs.four_way_smoke != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
         env:
           EXP:           ${{ needs.plan.outputs.exp_id }}
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
