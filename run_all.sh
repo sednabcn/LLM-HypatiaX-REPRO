@@ -906,6 +906,7 @@ _exp1_ablation_matrix_child_step() {
   local campaign="${CORE15_MATRIX_RUN_ID:-local}"
   if [[ ! "${campaign}" =~ ^[A-Za-z0-9._-]+$ ]]; then echo "::error::Invalid CORE15_MATRIX_RUN_ID."; return 2; fi
   local root="ablation/core15_matrix/${campaign}/${protocol}/${arm}"
+  mkdir -p "${RESULTS_DIR}/${root}"
   local -a pids=()
   local seed
   for seed in "${seeds[@]}"; do
