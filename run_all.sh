@@ -891,7 +891,7 @@ run exp1_ablation_seeds "Core-15 five-seed replication (one independent worker p
 _exp1_ablation_matrix_child_step() {
   local arm="${CORE15_ARM:-}"
   local protocol="${EXP1_SPLIT_PROTOCOL:-}"
-  local -a seeds=(42 99 123 777 2024)
+  local seed="${SHARD_SEEDS:-${PYSR_SEED:-}}"
   case "${arm}" in pysr_only|hypatia|hypatia_nollm) ;; *)
     echo "::error::CORE15_ARM must be pysr_only, hypatia, or hypatia_nollm."; return 2 ;;
   esac
@@ -902,69 +902,35 @@ _exp1_ablation_matrix_child_step() {
     pca_4060) export EXP1_SPLIT_METHOD=pca EXP1_TEST_SIZE=0.6 ;;
     *) echo "::error::Unsupported Core-15 split protocol: ${protocol}"; return 2 ;;
   esac
+  if [[ ! "${seed}" =~ ^(42|99|123|777|2024)$ ]]; then
+    echo "::error::Core-15 matrix worker requires exactly one assigned seed (42, 99, 123, 777, 2024); got '${seed}'."; return 2
+  fi
   export HYPATIAX_NOLLM_ARM=1 HYPATIAX_STRICT=1
+  export PYSR_SEED="${seed}" EXPERIMENT_SEED="${seed}"
+  export CORE15_ARM_WORKER=1 CORE15_ARM="${arm}" EXP1_SPLIT_PROTOCOL="${protocol}"
+  export EXP1_ABLATION_SEED_IN_DIR=1
+  # Each GitHub Actions matrix job owns one seed and the complete 15-equation
+  # suite. Equation execution remains sequential inside exp1_ablation.py.
+  export N_SHARDS=1 SHARD_INDEX=0 SHARD=0 SHARD_ID=1
+  unset DOMAIN_FILTER PENDING_IDS N_CORE15_TASKS ONE_EQUATION
   local campaign="${CORE15_MATRIX_RUN_ID:-local}"
   if [[ ! "${campaign}" =~ ^[A-Za-z0-9._-]+$ ]]; then echo "::error::Invalid CORE15_MATRIX_RUN_ID."; return 2; fi
   local root="ablation/core15_matrix/${campaign}/${protocol}/${arm}"
-  mkdir -p "${RESULTS_DIR}/${root}"
-  rm -f "${RESULTS_DIR}/${root}/core15_arm_split_child_complete.json"
-  local -a pids=()
-  local seed
-  for seed in "${seeds[@]}"; do
-    (
-      export PYSR_SEED="${seed}" EXPERIMENT_SEED="${seed}"
-      export CORE15_ARM_WORKER=1 CORE15_ARM="${arm}" EXP1_SPLIT_PROTOCOL="${protocol}"
-      export EXP1_ABLATION_SEED_IN_DIR=1
-      # A seed worker owns the complete Core-15 set: no inherited shard or
-      # smoke-test selector may silently reduce its equation coverage.
-      export N_SHARDS=1 SHARD_INDEX=0 SHARD=0 SHARD_ID=1
-      unset DOMAIN_FILTER PENDING_IDS N_CORE15_TASKS ONE_EQUATION
-      export ABLATION_SUBDIR="${root}/seed${seed}"
-      export EXP1_ABLATION_CHECKPOINT="${RESULTS_DIR}/${ABLATION_SUBDIR}/exp1_ablation_checkpoint.json"
-      mkdir -p "${RESULTS_DIR}/${ABLATION_SUBDIR}"
-      rm -f "${RESULTS_DIR}/${ABLATION_SUBDIR}/core15_arm_worker_complete.json"
-      _exp1_ablation_step
-      [[ -s "${RESULTS_DIR}/${ABLATION_SUBDIR}/core15_arm_worker_complete.json" ]] || {
-        echo "::error::Missing completion marker for ${arm}/${protocol}/seed=${seed}"; exit 1;
-      }
-    ) > "${RESULTS_DIR}/${root}/seed${seed}.worker.log" 2>&1 &
-    pids+=( "$!" )
-  done
-  local failed=0 i=0
-  for seed in "${seeds[@]}"; do
-    if ! wait "${pids[$i]}"; then
-      echo "::error::Seed worker failed: arm=${arm} split=${protocol} seed=${seed}"
-      failed=1
-    fi
-    i=$((i+1))
-  done
-  [[ "${failed}" -eq 0 ]] || return 1
-  CORE15_MATRIX_ROOT="${RESULTS_DIR}/${root}" CORE15_ARM="${arm}" CORE15_SPLIT_PROTOCOL="${protocol}" python3 - <<'PYMATRIX'
-import json, os
-from pathlib import Path
-root = Path(os.environ["CORE15_MATRIX_ROOT"])
-arm, protocol = os.environ["CORE15_ARM"], os.environ["CORE15_SPLIT_PROTOCOL"]
-seeds = [42, 99, 123, 777, 2024]
-workers = []
-for seed in seeds:
-    marker = root / f"seed{seed}" / "core15_arm_worker_complete.json"
-    if not marker.is_file():
-        raise SystemExit(f"missing worker completion marker: {marker}")
-    data = json.loads(marker.read_text(encoding="utf-8"))
-    expected = {"status": "complete", "arm": arm, "split_protocol": protocol,
-                "seed": seed, "equations_expected": 15, "equations_terminal": 15}
-    for key, value in expected.items():
-        if data.get(key) != value:
-            raise SystemExit(f"{marker}: {key}={data.get(key)!r}, expected {value!r}")
-    workers.append(data)
-manifest = {"schema_version": 1, "status": "complete", "arm": arm,
-            "split_protocol": protocol, "seeds": seeds,
-            "seed_workers_expected": 5, "seed_workers_complete": len(workers),
-            "workers": workers}
-(root / "core15_arm_split_child_complete.json").write_text(
-    json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-print(f"Core-15 child complete: {arm} x {protocol} x 5 seeds")
-PYMATRIX
+  export ABLATION_SUBDIR="${root}/seed${seed}"
+  export EXP1_ABLATION_CHECKPOINT="${RESULTS_DIR}/${ABLATION_SUBDIR}/exp1_ablation_checkpoint.json"
+  mkdir -p "${RESULTS_DIR}/${ABLATION_SUBDIR}"
+  rm -f "${RESULTS_DIR}/${ABLATION_SUBDIR}/core15_arm_worker_complete.json"
+  echo "Core-15 seed worker dispatch: arm=${arm} split=${protocol} seed=${seed}"
+  echo "Core-15 equation scope: all 15 equations; no equation-level parallelism."
+  echo "Core-15 seed output: ${RESULTS_DIR}/${ABLATION_SUBDIR}"
+  _exp1_ablation_step || return $?
+  [[ -s "${EXP1_ABLATION_CHECKPOINT}" ]] || {
+    echo "::error::Missing Core-15 checkpoint for ${arm}/${protocol}/seed=${seed}"; return 1;
+  }
+  [[ -s "${RESULTS_DIR}/${ABLATION_SUBDIR}/core15_arm_worker_complete.json" ]] || {
+    echo "::error::Missing validated completion marker for ${arm}/${protocol}/seed=${seed}"; return 1;
+  }
+  echo "Core-15 seed worker complete: arm=${arm} split=${protocol} seed=${seed}"
 }
 run exp1_ablation_matrix_child "Core-15 matrix child: one arm × one split, five independent seed workers" _exp1_ablation_matrix_child_step
 
