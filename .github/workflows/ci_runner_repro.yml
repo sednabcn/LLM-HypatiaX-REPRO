@@ -584,6 +584,7 @@ jobs:
           RUN_MAP:   ${{ steps.dispatch.outputs.run_map }}
           DISPATCH_STATE: ${{ steps.dispatch.outputs.state }}
           REF:       ${{ github.ref_name }}
+          SEARCH_PROFILE: ${{ github.event.inputs.search_profile || 'baseline' }}
           SPLIT_METHOD: ${{ github.event.inputs.exp1_split_method || 'random' }}
           TEST_SIZE:    ${{ github.event.inputs.exp1_test_size || '0.2' }}
         run: |
