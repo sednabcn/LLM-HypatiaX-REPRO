@@ -44,9 +44,11 @@ class Core15MatrixValidationTests(unittest.TestCase):
             self.assertEqual(summary["children_validated"], 12)
             self.assertEqual(summary["seed_workers_validated"], 60)
             self.assertEqual(len(summary["merged_checkpoints"]), 20)
-            merged = json.loads(Path(summary["merged_checkpoints"][0]).read_text())
+            merged = json.loads((out / PROTOCOLS[0] / f"seed{SEEDS[1]}" /
+                                  "exp1_ablation_checkpoint.json").read_text())
             self.assertTrue(set(ARMS).issubset(merged["0"]))
-            self.assertFalse(merged["0"]["pysr_only"]["success"] is False)
+            self.assertFalse(merged["0"]["pysr_only"]["success"])
+            self.assertTrue(merged["0"]["pysr_only"]["completed"])
 
     def test_missing_worker_is_fatal(self):
         with tempfile.TemporaryDirectory() as temp:
