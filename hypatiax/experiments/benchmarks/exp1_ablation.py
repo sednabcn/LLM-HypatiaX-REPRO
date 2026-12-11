@@ -1953,6 +1953,7 @@ def _checkpoint_reproducibility_manifest() -> dict:
     _source_paths = {"benchmark": Path(__file__).resolve(), "hybrid_engine": Path(_V50_PATH).resolve() if _V50_PATH else None,
                      "contracts": Path(_contracts_source).resolve() if _contracts_source else None,
                      "symbolic_engine": Path(inspect.getsourcefile(_symbolic_engine)).resolve(),
+                     "pca_split_utility": Path(inspect.getsourcefile(pca_directed_split)).resolve(),
                      "llm_call": _root / "hypatiax" / "core" / "llm_call.py"}
     _source_hashes = {}
     for _label, _path in _source_paths.items():
