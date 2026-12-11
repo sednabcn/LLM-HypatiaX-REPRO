@@ -41,6 +41,7 @@ RESULT_SUBDIR_MAP: dict[str, str] = {
     "exp1_pca":            "comparison_results/noise-noiseless/noiseless/defi_pca",
     "exp1b_pca":           "comparison_results/noise-noiseless/15_pca",
     "exp1_ablation":       "ablation/exp1_ablation",
+    "exp1_ablation_pca":   "ablation/exp1_ablation_pca",
     "exp2_feynman":        "comparison_results/feynman-tests/exp2",
     "exp2_feynman_extrap": "comparison_results/feynman-tests/exp2_extrap",
     "exp2_feynman_pca":    "comparison_results/feynman-tests/exp2_pca_4060",
