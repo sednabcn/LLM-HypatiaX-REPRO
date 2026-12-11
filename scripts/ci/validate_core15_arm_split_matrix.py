@@ -82,7 +82,8 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
                     raise ValueError(f"{checkpoint_path}: missing manifest fingerprint")
                 experiment_config = archived_manifest.get("experiment_config")
                 if (not isinstance(experiment_config, dict)
-                        or experiment_config.get("conditions") != list(ARMS)
+                        or set(experiment_config.get("conditions", [])) != set(ARMS)
+                        or len(experiment_config.get("conditions", [])) != len(ARMS)
                         or experiment_config.get("worker_condition") is not None):
                     raise ValueError(
                         f"{checkpoint_path}: arm worker manifest must declare the shared three-arm "
