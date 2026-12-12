@@ -49,7 +49,8 @@ class Core15MatrixValidationTests(unittest.TestCase):
         self.assertIn("RESUMED[${KEY}]", dispatch)
         input_section = workflow.split("  workflow_dispatch:", 1)[1].split("concurrency:", 1)[0]
         input_count = sum(1 for line in input_section.splitlines()
-                          if line.startswith("      ") and line.endswith(":"))
+                          if line.startswith("      ") and not line.startswith("       ")
+                          and line.endswith(":"))
         self.assertLessEqual(input_count, 25)
         self.assertIn("DEADLINE=$(( $(date +%s) + 21300 ))", dispatch)
         self.assertNotIn("20700", dispatch)
