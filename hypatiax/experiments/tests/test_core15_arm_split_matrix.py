@@ -42,9 +42,15 @@ class Core15MatrixValidationTests(unittest.TestCase):
         end = workflow.index('      - name: Download all 60 seed-worker artifacts from 12 children', start)
         dispatch = workflow[start:end]
         self.assertIn("WINDOW_SIZE=3", dispatch)
-        self.assertIn("core15_resume_children:", workflow)
-        self.assertIn("core15_resume_campaign_id:", workflow)
+        self.assertIn("core15-resume:", workflow)
+        self.assertNotIn("core15_resume_children:", workflow)
+        self.assertIn("RESUME_SPEC:", dispatch)
+        self.assertIn('RESUME_CAMPAIGN_ID="${RESUME_PAYLOAD%%|*}"', dispatch)
         self.assertIn("RESUMED[${KEY}]", dispatch)
+        input_section = workflow.split("  workflow_dispatch:", 1)[1].split("\\nconcurrency:", 1)[0]
+        input_count = sum(1 for line in input_section.splitlines()
+                          if line.startswith("      ") and line.endswith(":"))
+        self.assertLessEqual(input_count, 25)
         self.assertIn("DEADLINE=$(( $(date +%s) + 21300 ))", dispatch)
         self.assertNotIn("20700", dispatch)
         self.assertIn("declare -A ACTIVE=()", dispatch)
