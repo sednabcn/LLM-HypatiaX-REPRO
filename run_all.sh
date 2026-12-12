@@ -886,8 +886,8 @@ _exp1_ablation_seeds_step() {
 }
 run exp1_ablation_seeds "Core-15 five-seed replication (one independent worker per seed)" _exp1_ablation_seeds_step
 
-# One child owns one (arm, split protocol) pair and launches the five independent
-# seed workers concurrently. Each seed worker runs all 15 equations sequentially.
+# One Actions matrix job owns one (arm, split protocol, seed) tuple. The planner
+# creates five distinct jobs per child; each job runs all 15 equations sequentially.
 _exp1_ablation_matrix_child_step() {
   local arm="${CORE15_ARM:-}"
   local protocol="${EXP1_SPLIT_PROTOCOL:-}"
@@ -932,7 +932,7 @@ _exp1_ablation_matrix_child_step() {
   }
   echo "Core-15 seed worker complete: arm=${arm} split=${protocol} seed=${seed}"
 }
-run exp1_ablation_matrix_child "Core-15 matrix child: one arm × one split, five independent seed workers" _exp1_ablation_matrix_child_step
+run exp1_ablation_matrix_child "Core-15 seed job: one arm × one split × one independent seed; all 15 equations sequentially" _exp1_ablation_matrix_child_step
 
 
 
