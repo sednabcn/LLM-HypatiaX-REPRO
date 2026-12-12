@@ -1744,7 +1744,7 @@ jobs:
       HYPATIA_MAX_RETRIES: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '1' || '3' }}
       PYSR_POST_PROC_BUDGET: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '60' || '300' }}
       ABLATION_SUBDIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && needs.plan.outputs.result_subdir || '' }}
-      EXP1_ABLATION_SEED_IN_DIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && '1' || '0' }}
+      EXP1_ABLATION_SEED_IN_DIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five' || needs.plan.outputs.exp_id == 'exp1_ablation_matrix_pysr_only' || needs.plan.outputs.exp_id == 'exp1_ablation_matrix_hypatia_nollm' || needs.plan.outputs.exp_id == 'exp1_ablation_matrix_hypatia') && '1' || '0' }}
       EXP1_SPLIT_METHOD: ${{ needs.plan.outputs.exp_id == 'exp1_ablation_pca' && 'pca' || (contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random') }}
       EXP1_TEST_SIZE: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
       EXP1_SPLIT_PROTOCOL: ${{ github.event.inputs.exp1_split_protocol || 'random_8020' }}
