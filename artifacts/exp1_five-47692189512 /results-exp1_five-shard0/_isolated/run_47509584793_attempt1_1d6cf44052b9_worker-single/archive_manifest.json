@@ -1,0 +1,57 @@
+{
+  "archived_file_count": 8,
+  "files": [
+    {
+      "bytes": 94,
+      "isolated_path": "hypatiax/data/results/five_systems/exp1_five/_isolated/run_47509584793_attempt1_1d6cf44052b9_worker-single/_checkpoint_shard0.json",
+      "original_path": "hypatiax/data/results/five_systems/exp1_five/_checkpoint_shard0.json",
+      "sha256": "7ea24204347b35e71cdba182a0f974bbd3fbc2fc1e7c83d9b6eaae76550f09bb"
+    },
+    {
+      "bytes": 1448479,
+      "isolated_path": "hypatiax/data/results/five_systems/exp1_five/_isolated/run_47509584793_attempt1_1d6cf44052b9_worker-single/exp1_five_checkpoint.json",
+      "original_path": "hypatiax/data/results/five_systems/exp1_five/exp1_five_checkpoint.json",
+      "sha256": "f6f319356233139c632386d876ed32fe7adea77f7ccac9b5bc658a9477b93ad7"
+    },
+    {
+      "bytes": 8547,
+      "isolated_path": "hypatiax/data/results/five_systems/exp1_five/_isolated/run_47509584793_attempt1_1d6cf44052b9_worker-single/exp1_five_extrapolation.json",
+      "original_path": "hypatiax/data/results/five_systems/exp1_five/exp1_five_extrapolation.json",
+      "sha256": "b7249936b084d642b76188f08b0cedf7f42974a2d89211d572f0f6a34514c658"
+    },
+    {
+      "bytes": 2775,
+      "isolated_path": "hypatiax/data/results/five_systems/exp1_five/_isolated/run_47509584793_attempt1_1d6cf44052b9_worker-single/exp1_five_performance.json",
+      "original_path": "hypatiax/data/results/five_systems/exp1_five/exp1_five_performance.json",
+      "sha256": "ce6d84e117584dc2bb4f88e985a4a8eef058aea7f6af2138c483fd50801f6c9d"
+    },
+    {
+      "bytes": 1448448,
+      "isolated_path": "hypatiax/data/results/five_systems/exp1_five/_isolated/run_47509584793_attempt1_1d6cf44052b9_worker-single/exp1_five_results.json",
+      "original_path": "hypatiax/data/results/five_systems/exp1_five/exp1_five_results.json",
+      "sha256": "cfc2b7b5b2febd8632d366f3b3190812d6da50e35beba493f1fce9db873a39ce"
+    },
+    {
+      "bytes": 73165,
+      "isolated_path": "hypatiax/data/results/five_systems/exp1_five/_isolated/run_47509584793_attempt1_1d6cf44052b9_worker-single/exp1_five_run.log",
+      "original_path": "hypatiax/data/results/five_systems/exp1_five/exp1_five_run.log",
+      "sha256": "7116166fddc162c28d9bfdcea20f79b5908704eff6d58733bac030650cb9761c"
+    },
+    {
+      "bytes": 837,
+      "isolated_path": "hypatiax/data/results/five_systems/exp1_five/_isolated/run_47509584793_attempt1_1d6cf44052b9_worker-single/fixc3_baseline.json",
+      "original_path": "hypatiax/data/results/five_systems/exp1_five/fixc3_baseline.json",
+      "sha256": "47459b29c0afe365284bf9de2379236c4094fb62249a628e533f513394ce0f78"
+    },
+    {
+      "bytes": 2393,
+      "isolated_path": "hypatiax/data/results/five_systems/exp1_five/_isolated/run_47509584793_attempt1_1d6cf44052b9_worker-single/provenance_map_exp1_five.json",
+      "original_path": "hypatiax/data/results/five_systems/exp1_five/provenance_map_exp1_five.json",
+      "sha256": "f98929d0413bf3e5b565fb61fd2c1dcf0364cde53984fff926c3d41b2a377dd3"
+    }
+  ],
+  "job": "worker-single",
+  "run_attempt": "1",
+  "source_commit": "1d6cf44052b9739f045120b4d5507f6f0f25e25f",
+  "workflow_run_id": "47509584793"
+}
