@@ -47,7 +47,7 @@ class Core15MatrixValidationTests(unittest.TestCase):
         self.assertIn("RESUME_SPEC:", dispatch)
         self.assertIn('RESUME_CAMPAIGN_ID="${RESUME_PAYLOAD%%|*}"', dispatch)
         self.assertIn("RESUMED[${KEY}]", dispatch)
-        input_section = workflow.split("  workflow_dispatch:", 1)[1].split("\\nconcurrency:", 1)[0]
+        input_section = workflow.split("  workflow_dispatch:", 1)[1].split("concurrency:", 1)[0]
         input_count = sum(1 for line in input_section.splitlines()
                           if line.startswith("      ") and line.endswith(":"))
         self.assertLessEqual(input_count, 25)
