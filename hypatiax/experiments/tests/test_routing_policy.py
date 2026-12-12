@@ -241,11 +241,11 @@ def test_manuscript_routing_figure_matches_implemented_policy():
     # continue checking that its routing figure matches the implementation.
     if manuscript_path.is_file():
         manuscript = manuscript_path.read_text()
-        start = manuscript.index(r"\\subsection{Component 3:")
-        end = manuscript.index(r"\\subsection{", start + 20)
+        start = manuscript.index(r"\subsection{Component 3:")
+        end = manuscript.index(r"\subsection{", start + 20)
         section = manuscript[start:end]
-        figure_start = section.index(r"\\begin{figure}")
-        figure_end = section.index(r"\\end{figure}", figure_start) + len(r"\\end{figure}")
+        figure_start = section.index(r"\begin{figure}")
+        figure_end = section.index(r"\end{figure}", figure_start) + len(r"\end{figure}")
         figure = section[figure_start:figure_end]
 
         for label in (
@@ -254,8 +254,8 @@ def test_manuscript_routing_figure_matches_implemented_policy():
             "Stage 3: Degradation guard",
             "Stage 4: Training-fitted OOD weighting",
             "Stage 5: Route and combine predictions",
-            r"\\texttt{select\\_hypatiax\\_route}",
-            r"\\texttt{route\\_decision\\_from\\_diagnostics}",
+            r"\texttt{select\_hypatiax\_route}",
+            r"\texttt{route\_decision\_from\_diagnostics}",
         ):
             assert label in figure
 
