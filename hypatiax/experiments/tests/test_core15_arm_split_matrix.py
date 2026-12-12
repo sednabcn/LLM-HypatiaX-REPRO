@@ -35,16 +35,21 @@ class Core15MatrixValidationTests(unittest.TestCase):
                               "reproducibility_fingerprint": "a" * 64}
                     (worker_dir / "core15_arm_worker_complete.json").write_text(json.dumps(marker))
 
-    def test_master_dispatches_only_three_children_before_waiting(self):
+    def test_master_uses_rolling_window_of_three_children(self):
         workflow = (Path(__file__).resolve().parents[3] /
                     ".github" / "workflows" / "ci_runner_repro.yml").read_text()
-        start = workflow.index('      - name: Dispatch Core-15 children in batches of three and wait')
+        start = workflow.index('      - name: Dispatch Core-15 children with a rolling window of three')
         end = workflow.index('      - name: Download all 60 seed-worker artifacts from 12 children', start)
         dispatch = workflow[start:end]
         self.assertIn("BATCH_SIZE=3", dispatch)
-        self.assertIn("wait_for_batch", dispatch)
+        self.assertIn("declare -A ACTIVE=()", dispatch)
+        self.assertIn("while [[ ${NEXT_INDEX} -lt ${TOTAL_CHILDREN} && ${#ACTIVE[@]} -lt ${BATCH_SIZE} ]]", dispatch)
+        self.assertIn("for KEY in \"${COMPLETED_KEYS[@]}\"", dispatch)
+        self.assertIn("unset 'ACTIVE[$KEY]'", dispatch)
+        self.assertIn("Child ${KEY} succeeded; its slot is available for the next queued child.", dispatch)
         self.assertIn("Expected 12 successful Core-15 child runs", dispatch)
-        self.assertNotIn("Dispatch all 12 arm × split children", dispatch)
+        self.assertNotIn("wait_for_batch", dispatch)
+        self.assertNotIn("BATCH_KEYS", dispatch)
 
     def test_complete_matrix_merges_to_twenty_checkpoints(self):
         with tempfile.TemporaryDirectory() as temp:
