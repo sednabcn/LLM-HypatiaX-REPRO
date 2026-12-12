@@ -68,7 +68,7 @@ on:
         default: ""
 
       aggregate_run_id:
-        description: "Optional recovery/campaign ID. For Core-15 resume only, use core15-resume:<prior_master_run_id>|<split/arm=child_run_id,...>. Leave blank for normal runs."
+        description: "Optional recovery/campaign ID. For automatic DeFi A-D campaigns, the workflow generates one shared safe ID and reuses it across all four families. For Core-15 resume only, use core15-resume:<prior_master_run_id>|<split/arm=child_run_id,...>."
         required: false
         default: ""
 
