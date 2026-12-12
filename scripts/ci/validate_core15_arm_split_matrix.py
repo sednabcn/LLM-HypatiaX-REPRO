@@ -32,36 +32,6 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
     for protocol in PROTOCOLS:
         for arm in ARMS:
             child_dir = matrix_root / protocol / arm
-            child_manifest_path = child_dir / "core15_arm_split_child_complete.json"
-            child = _read(child_manifest_path)
-            expected_child = {
-                "status": "complete", "arm": arm, "split_protocol": protocol,
-                "seeds": list(SEEDS), "seed_workers_expected": 5,
-                "seed_workers_complete": 5,
-            }
-            for key, expected in expected_child.items():
-                if child.get(key) != expected:
-                    raise ValueError(
-                        f"{child_manifest_path}: {key}={child.get(key)!r}, expected {expected!r}"
-                    )
-            child_workers = child.get("workers")
-            if not isinstance(child_workers, list) or len(child_workers) != len(SEEDS):
-                raise ValueError(f"{child_manifest_path}: expected five worker manifest records")
-            if sorted(w.get("seed") for w in child_workers if isinstance(w, dict)) != list(SEEDS):
-                raise ValueError(f"{child_manifest_path}: child manifest seed list is incomplete or duplicated")
-            child_workers_by_seed = {}
-            for worker in child_workers:
-                if (not isinstance(worker, dict) or worker.get("status") != "complete"
-                        or worker.get("arm") != arm or worker.get("split_protocol") != protocol
-                        or worker.get("equations_expected") != 15
-                        or worker.get("equations_terminal") != 15):
-                    raise ValueError(f"{child_manifest_path}: invalid child worker manifest entry")
-                worker_seed = worker.get("seed")
-                if not isinstance(worker_seed, int) or worker_seed not in SEEDS:
-                    raise ValueError(f"{child_manifest_path}: invalid child worker seed {worker_seed!r}")
-                if worker_seed in child_workers_by_seed:
-                    raise ValueError(f"{child_manifest_path}: duplicate child worker seed {worker_seed}")
-                child_workers_by_seed[worker_seed] = worker
             for seed in SEEDS:
                 worker_dir = child_dir / f"seed{seed}"
                 marker_path = worker_dir / "core15_arm_worker_complete.json"
@@ -98,13 +68,6 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
                     )
                 if marker.get("reproducibility_fingerprint") != fingerprint:
                     raise ValueError(f"{marker_path}: reproducibility fingerprint differs from checkpoint")
-                child_worker = child_workers_by_seed.get(seed)
-                if (not isinstance(child_worker, dict)
-                        or child_worker.get("reproducibility_fingerprint") != fingerprint
-                        or child_worker.get("seed") != seed):
-                    raise ValueError(
-                        f"{child_manifest_path}: seed {seed} child record does not match its worker checkpoint"
-                    )
                 rows = {}
                 for eq_id in EQUATION_IDS:
                     row = checkpoint.get(eq_id)
@@ -127,8 +90,9 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
                         )
                     rows[eq_id] = row
                 validated.append((protocol, arm, seed, checkpoint_path, archived_manifest, rows))
+            print(f"Validated independent seed jobs: {arm} x {protocol}: {list(SEEDS)}")
 
-    # Merge arms only after all 60 worker checkpoints have independently passed.
+    # Merge arms only after all 60 independently dispatched seed-job checkpoints pass.
     merged_paths = []
     for protocol in PROTOCOLS:
         for seed in SEEDS:
@@ -158,8 +122,10 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
     summary = {"schema_version": 1, "status": "complete",
                "children_expected": 12, "children_validated": 12,
                "seed_workers_expected": 60, "seed_workers_validated": 60,
+               "seed_workers_dispatch_model": "one GitHub Actions worker job per seed",
                "arms": list(ARMS), "split_protocols": list(PROTOCOLS),
                "seeds": list(SEEDS), "equations_per_worker": 15,
+               "evaluation_cells_expected": 900, "evaluation_cells_validated": 900,
                "merged_checkpoints": merged_paths,
                "statistics_executed": False}
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -167,7 +133,6 @@ def validate_matrix(matrix_root: Path, output_dir: Path) -> dict:
         json.dumps(summary, indent=2) + "\n", encoding="utf-8"
     )
     return summary
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)

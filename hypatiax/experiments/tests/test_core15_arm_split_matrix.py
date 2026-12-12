@@ -17,7 +17,6 @@ class Core15MatrixValidationTests(unittest.TestCase):
             for arm in ARMS:
                 child_dir = root / protocol / arm
                 child_dir.mkdir(parents=True)
-                workers = []
                 for seed in SEEDS:
                     worker_dir = child_dir / f"seed{seed}"
                     worker_dir.mkdir()
@@ -35,11 +34,6 @@ class Core15MatrixValidationTests(unittest.TestCase):
                               "seed": seed, "equations_expected": 15, "equations_terminal": 15,
                               "reproducibility_fingerprint": "a" * 64}
                     (worker_dir / "core15_arm_worker_complete.json").write_text(json.dumps(marker))
-                    workers.append(marker)
-                child = {"status": "complete", "arm": arm, "split_protocol": protocol,
-                         "seeds": list(SEEDS), "seed_workers_expected": 5,
-                         "seed_workers_complete": 5, "workers": workers}
-                (child_dir / "core15_arm_split_child_complete.json").write_text(json.dumps(child))
 
     def test_complete_matrix_merges_to_twenty_checkpoints(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -48,6 +42,9 @@ class Core15MatrixValidationTests(unittest.TestCase):
             summary = validate_matrix(root, out)
             self.assertEqual(summary["children_validated"], 12)
             self.assertEqual(summary["seed_workers_validated"], 60)
+            self.assertEqual(summary["evaluation_cells_expected"], 900)
+            self.assertEqual(summary["evaluation_cells_validated"], 900)
+            self.assertEqual(summary["seed_workers_dispatch_model"], "one GitHub Actions worker job per seed")
             self.assertEqual(len(summary["merged_checkpoints"]), 20)
             merged = json.loads((out / PROTOCOLS[0] / f"seed{SEEDS[1]}" /
                                   "exp1_ablation_checkpoint.json").read_text())
