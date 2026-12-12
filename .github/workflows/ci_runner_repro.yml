@@ -744,7 +744,7 @@ jobs:
           ref: ${{ github.ref_name }}
           fetch-depth: 1
 
-      - name: Dispatch Core-15 children in batches of three and wait
+      - name: Dispatch Core-15 children with a rolling window of three
         env:
           GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
           REPO: ${{ github.repository }}
@@ -756,55 +756,24 @@ jobs:
           ARMS=(pysr_only hypatia_nollm hypatia)
           SPLITS=(random_8020 random_4060 pca_8020 pca_4060)
           declare -A RUN_IDS=()
+          declare -A ACTIVE=()
           STARTED_IDS=()
-          BATCH_KEYS=()
-          BATCH_SIZE=3
+          PENDING_KEYS=()
+          WINDOW_SIZE=3
           DEADLINE=$(( $(date +%s) + 20700 ))
 
-          wait_for_batch() {
-            local batch_label="$1"
-            shift
-            local keys=("$@")
-            echo "::group::Waiting for ${batch_label} (${#keys[@]} children)"
-            while true; do
-              local pending=0
-              local failed=()
-              for key in "${keys[@]}"; do
-                local run_id="${RUN_IDS[${key}]}"
-                local status_json status conclusion
-                status_json="$(gh run view "${run_id}" --repo "${REPO}" --json status,conclusion)"
-                status="$(jq -r '.status' <<< "${status_json}")"
-                conclusion="$(jq -r '.conclusion // "none"' <<< "${status_json}")"
-                echo "${key}: run=${run_id} status=${status} conclusion=${conclusion}"
-                if [[ "${status}" != "completed" ]]; then
-                  pending=$((pending+1))
-                elif [[ "${conclusion}" != "success" ]]; then
-                  failed+=("${key}:${conclusion}")
-                fi
-              done
-              if [[ "${pending}" -eq 0 ]]; then
-                if [[ ${#failed[@]} -gt 0 ]]; then
-                  echo "::error::Core-15 ${batch_label} child failures: ${failed[*]}; stopping before the next batch."
-                  echo "::endgroup::"
-                  return 1
-                fi
-                break
-              fi
-              if [[ $(date +%s) -ge ${DEADLINE} ]]; then
-                echo "::error::Timed out waiting for ${batch_label}; no matrix will be certified complete."
-                echo "::endgroup::"
-                return 1
-              fi
-              sleep 60
+          # Queue all 12 combinations in a deterministic order. Refill a
+          # freed slot from this queue without waiting for a fixed cohort.
+          for SPLIT in "${SPLITS[@]}"; do
+            for ARM in "${ARMS[@]}"; do
+              PENDING_KEYS+=("${SPLIT}/${ARM}")
             done
-            echo "::notice::${batch_label} completed successfully."
-            echo "::endgroup::"
-          }
+          done
 
           dispatch_child() {
-            local split="$1"
-            local arm="$2"
-            local key="${split}/${arm}"
+            local key="$1"
+            local split="${key%%/*}"
+            local arm="${key#*/}"
             local exp="exp1_ablation_matrix_${arm}"
             local started run_id output candidates candidate attempt
             started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -841,26 +810,54 @@ jobs:
               return 1
             fi
             RUN_IDS["${key}"]="${run_id}"
+            ACTIVE["${key}"]="${run_id}"
             STARTED_IDS+=("${run_id}")
-            BATCH_KEYS+=("${key}")
             echo "Child ${key} -> run ${run_id}"
           }
 
-          BATCH_NUMBER=0
-          for SPLIT in "${SPLITS[@]}"; do
-            for ARM in "${ARMS[@]}"; do
-              dispatch_child "${SPLIT}" "${ARM}"
-              if [[ ${#BATCH_KEYS[@]} -eq ${BATCH_SIZE} ]]; then
-                BATCH_NUMBER=$((BATCH_NUMBER+1))
-                wait_for_batch "batch ${BATCH_NUMBER}" "${BATCH_KEYS[@]}"
-                BATCH_KEYS=()
+          NEXT_INDEX=0
+          TOTAL_CHILDREN="${#PENDING_KEYS[@]}"
+          while [[ ${NEXT_INDEX} -lt ${TOTAL_CHILDREN} || ${#ACTIVE[@]} -gt 0 ]]; do
+            # Fill available slots first, never exceeding the concurrency cap.
+            while [[ ${NEXT_INDEX} -lt ${TOTAL_CHILDREN} && ${#ACTIVE[@]} -lt ${WINDOW_SIZE} ]]; do
+              dispatch_child "${PENDING_KEYS[${NEXT_INDEX}]}"
+              NEXT_INDEX=$((NEXT_INDEX+1))
+            done
+
+            COMPLETED_KEYS=()
+            FAILED_KEYS=()
+            for KEY in "${!ACTIVE[@]}"; do
+              RUN_ID="${ACTIVE[${KEY}]}"
+              STATUS_JSON="$(gh run view "${RUN_ID}" --repo "${REPO}" --json status,conclusion)"
+              STATUS="$(jq -r '.status' <<< "${STATUS_JSON}")"
+              CONCLUSION="$(jq -r '.conclusion // "none"' <<< "${STATUS_JSON}")"
+              echo "${KEY}: run=${RUN_ID} status=${STATUS} conclusion=${CONCLUSION}"
+              if [[ "${STATUS}" == "completed" ]]; then
+                if [[ "${CONCLUSION}" == "success" ]]; then
+                  COMPLETED_KEYS+=("${KEY}")
+                else
+                  FAILED_KEYS+=("${KEY}:${CONCLUSION}")
+                fi
               fi
             done
+
+            if [[ ${#FAILED_KEYS[@]} -gt 0 ]]; then
+              echo "::error::Core-15 child failure(s): ${FAILED_KEYS[*]}; stopping dispatch and refusing certification."
+              exit 1
+            fi
+            for KEY in "${COMPLETED_KEYS[@]}"; do
+              unset 'ACTIVE[$KEY]'
+              echo "::notice::Child ${KEY} succeeded; its slot is available for the next queued child."
+            done
+
+            if [[ ${NEXT_INDEX} -lt ${TOTAL_CHILDREN} || ${#ACTIVE[@]} -gt 0 ]]; then
+              if [[ $(date +%s) -ge ${DEADLINE} ]]; then
+                echo "::error::Timed out waiting for Core-15 rolling-window children; no matrix will be certified complete."
+                exit 1
+              fi
+              sleep 60
+            fi
           done
-          if [[ ${#BATCH_KEYS[@]} -gt 0 ]]; then
-            BATCH_NUMBER=$((BATCH_NUMBER+1))
-            wait_for_batch "batch ${BATCH_NUMBER}" "${BATCH_KEYS[@]}"
-          fi
 
           : > "${RUNNER_TEMP}/core15_child_runs.txt"
           for KEY in "${!RUN_IDS[@]}"; do
@@ -872,7 +869,7 @@ jobs:
             exit 1
           fi
           {
-            echo "## Core-15 matrix children (four batches of three)"
+            echo "## Core-15 matrix children (rolling window of three)"
             while IFS='|' read -r KEY RUN_ID; do
               echo "- ${KEY}: run ${RUN_ID} (success)"
             done < "${RUNNER_TEMP}/core15_child_runs.txt"
