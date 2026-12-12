@@ -845,7 +845,7 @@ jobs:
             done < "${RUNNER_TEMP}/core15_child_runs.txt"
           } >> "${GITHUB_STEP_SUMMARY}"
 
-      - name: Download all 12 child artifacts
+      - name: Download all 60 seed-worker artifacts from 12 children
         env:
           GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
           REPO: ${{ github.repository }}
@@ -2303,11 +2303,12 @@ jobs:
           print(f"Preflight OK: {script} parses cleanly; {len(tracked)} tracked .py file(s) free of NUL bytes.")
           PYEOF
 
-      - name: Validate Core-15 seed-worker wall-clock budget
+      - name: Validate Core-15 seed-worker dispatch and runtime profile
         if: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' || startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
         env:
           SEARCH_PROFILE: ${{ github.event.inputs.search_profile || 'baseline' }}
           N_SHARDS: ${{ needs.plan.outputs.n_shards }}
+          SEED: ${{ matrix.seed || '' }}
           CORE15_MATRIX_WORKER: ${{ startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') && 'true' || 'false' }}
           PYSR_TIMEOUT: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '300' || '1100' }}
           METHOD_TIMEOUT: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '300' || '900' }}
@@ -2324,8 +2325,9 @@ jobs:
           post = int(os.environ["PYSR_POST_PROC_BUDGET"])
           if os.environ["SEARCH_PROFILE"] != "baseline":
               raise SystemExit("Core-15 five-seed worker requires search_profile=baseline.")
-          exp = os.environ.get("GITHUB_WORKFLOW", "")
           is_matrix = os.environ.get("CORE15_MATRIX_WORKER", "false").lower() == "true"
+          if is_matrix and os.environ.get("SEED") not in {"42", "99", "123", "777", "2024"}:
+              raise SystemExit(f"Matrix worker must own exactly one registered seed; got SEED={os.environ.get('SEED')!r}.")
           expected_shards = 5 if is_matrix else 1
           if int(os.environ["N_SHARDS"]) != expected_shards:
               raise SystemExit(f"Expected {expected_shards} seed job(s) for this worker plan, got N_SHARDS={os.environ['N_SHARDS']}.")
@@ -2334,8 +2336,8 @@ jobs:
           if actual != expected:
               raise SystemExit(f"Core-15 runtime profile drifted: got {actual}, expected {expected}.")
           if is_matrix:
-              print("Core-15 matrix plan confirmed: five distinct GitHub Actions seed jobs; "
-                    "each job runs all 15 equations sequentially with the configured 1100/900/3/300-second profile.")
+              print(f"Core-15 matrix plan confirmed: seed={os.environ['SEED']} is one of five distinct GitHub Actions jobs; "
+                    "this job runs all 15 equations sequentially with the configured 1100/900/3/300-second profile.")
           else:
               per_arm = pysr + post
               per_equation = per_arm + retries * pysr + post + retries * pysr + post
