@@ -18,7 +18,18 @@ def test_exp1_five_is_planned_as_one_full_suite_worker_per_seed():
     )
     assert '"exp1_five":          5' in planner
     assert '"exp1_five":         [f"seed{s}" for s in SEEDS]' in planner
-    assert 'if EXP in ("exp1-provenance", "exp1_ablation_seeds", "exp1_five")' in planner
+    # The planner shares the fixed five-seed contract across the legacy
+    # exp1_five workflow and the three Core-15 arm-specific matrix entries.
+    assert 'if EXP in (' in planner
+    for experiment in (
+        "exp1-provenance",
+        "exp1_ablation_seeds",
+        "exp1_five",
+        "exp1_ablation_matrix_pysr_only",
+        "exp1_ablation_matrix_hypatia_nollm",
+        "exp1_ablation_matrix_hypatia",
+    ):
+        assert f'"{experiment}"' in planner
     assert 'required_seeds = ["42", "99", "123", "777", "2024"]' in planner
 
     meta = next(
