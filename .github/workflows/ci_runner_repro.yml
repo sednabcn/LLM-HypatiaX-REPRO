@@ -121,6 +121,16 @@ on:
           - pca_4060
         default: random_8020
 
+      core15_resume_campaign_id:
+        description: "Core-15 only: prior master campaign ID whose successful child runs are being resumed."
+        required: false
+        default: ""
+
+      core15_resume_children:
+        description: "Core-15 only: comma-separated completed child mappings split/arm=run_id. Reuse only successful children from the campaign ID above."
+        required: false
+        default: ""
+
 
       n_samples:
         description: "Samples per equation (Feynman / suppB noise experiments)"
@@ -750,6 +760,8 @@ jobs:
           REPO: ${{ github.repository }}
           REF: ${{ github.ref_name }}
           CAMPAIGN_ID: ${{ github.run_id }}
+          RESUME_CAMPAIGN_ID: ${{ github.event.inputs.core15_resume_campaign_id || '' }}
+          RESUME_CHILDREN: ${{ github.event.inputs.core15_resume_children || '' }}
         run: |
           set -euo pipefail
           gh auth status
@@ -757,16 +769,68 @@ jobs:
           SPLITS=(random_8020 random_4060 pca_8020 pca_4060)
           declare -A RUN_IDS=()
           declare -A ACTIVE=()
+          declare -A RESUMED=()
           STARTED_IDS=()
           PENDING_KEYS=()
           WINDOW_SIZE=3
-          DEADLINE=$(( $(date +%s) + 20700 ))
+          # The master job is capped at six hours by GitHub Actions. Keep a
+          # five-minute shutdown margin for artifact collection and validation.
+          DEADLINE=$(( $(date +%s) + 21300 ))
 
-          # Queue all 12 combinations in a deterministic order. Refill a
-          # freed slot from this queue without waiting for a fixed cohort.
+          if [[ -n "${RESUME_CHILDREN}" ]]; then
+            if [[ ! "${RESUME_CAMPAIGN_ID}" =~ ^[0-9]+$ ]]; then
+              echo "::error::core15_resume_campaign_id must be set when resuming child runs."
+              exit 1
+            fi
+            IFS=',' read -r -a RESUME_ENTRIES <<< "${RESUME_CHILDREN}"
+            for ENTRY in "${RESUME_ENTRIES[@]}"; do
+              KEY="${ENTRY%%=*}"
+              RUN_ID="${ENTRY#*=}"
+              if [[ "${ENTRY}" != *"="* || ! "${RUN_ID}" =~ ^[0-9]+$ ]]; then
+                echo "::error::Invalid Core-15 resume mapping '${ENTRY}'; expected split/arm=run_id."
+                exit 1
+              fi
+              SPLIT="${KEY%%/*}"
+              ARM="${KEY#*/}"
+              case "${SPLIT}/${ARM}" in
+                random_8020/pysr_only|random_8020/hypatia_nollm|random_8020/hypatia|random_4060/pysr_only|random_4060/hypatia_nollm|random_4060/hypatia|pca_8020/pysr_only|pca_8020/hypatia_nollm|pca_8020/hypatia|pca_4060/pysr_only|pca_4060/hypatia_nollm|pca_4060/hypatia) ;;
+                *) echo "::error::Unsupported Core-15 resume key '${KEY}'."; exit 1 ;;
+              esac
+              if [[ -n "${RESUMED[${KEY}]+x}" ]]; then
+                echo "::error::Duplicate Core-15 resume key '${KEY}'."
+                exit 1
+              fi
+              STATUS_JSON="$(gh run view "${RUN_ID}" --repo "${REPO}" --json status,conclusion,displayTitle,headBranch,event)"
+              STATUS="$(jq -r '.status' <<< "${STATUS_JSON}")"
+              CONCLUSION="$(jq -r '.conclusion // "none"' <<< "${STATUS_JSON}")"
+              TITLE="$(jq -r '.displayTitle' <<< "${STATUS_JSON}")"
+              BRANCH="$(jq -r '.headBranch' <<< "${STATUS_JSON}")"
+              EVENT="$(jq -r '.event' <<< "${STATUS_JSON}")"
+              if [[ "${STATUS}" != "completed" || "${CONCLUSION}" != "success" ||
+                    "${BRANCH}" != "${REF}" || "${EVENT}" != "workflow_dispatch" ||
+                    "${TITLE}" != *"exp1_ablation_matrix_${ARM}"* ||
+                    "${TITLE}" != *"campaign=${RESUME_CAMPAIGN_ID}"* ]]; then
+                echo "::error::Resume child ${RUN_ID} does not match a successful ${KEY} run from campaign ${RESUME_CAMPAIGN_ID} on ${REF}."
+                exit 1
+              fi
+              RUN_IDS["${KEY}"]="${RUN_ID}"
+              RESUMED["${KEY}"]="${RUN_ID}"
+              STARTED_IDS+=("${RUN_ID}")
+              echo "::notice::Reusing successful child ${KEY} from run ${RUN_ID}."
+            done
+          elif [[ -n "${RESUME_CAMPAIGN_ID}" ]]; then
+            echo "::error::core15_resume_campaign_id was supplied without core15_resume_children."
+            exit 1
+          fi
+
+          # Queue only missing combinations. Existing successful children
+          # remain in RUN_IDS and are included in the same strict validation.
           for SPLIT in "${SPLITS[@]}"; do
             for ARM in "${ARMS[@]}"; do
-              PENDING_KEYS+=("${SPLIT}/${ARM}")
+              KEY="${SPLIT}/${ARM}"
+              if [[ -z "${RESUMED[${KEY}]+x}" ]]; then
+                PENDING_KEYS+=("${KEY}")
+              fi
             done
           done
 
