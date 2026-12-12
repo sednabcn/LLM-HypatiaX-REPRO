@@ -49,7 +49,10 @@ def test_seed_override_bypass_is_scoped_to_seeded_core15_experiments():
         "${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || "
         "needs.plan.outputs.exp_id == 'exp1_ablation_pca' || "
         "needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || "
-        "needs.plan.outputs.exp_id == 'exp1_five') && '1' || '0' }}"
+        "needs.plan.outputs.exp_id == 'exp1_five' || "
+        "needs.plan.outputs.exp_id == 'exp1_ablation_matrix_pysr_only' || "
+        "needs.plan.outputs.exp_id == 'exp1_ablation_matrix_hypatia_nollm' || "
+        "needs.plan.outputs.exp_id == 'exp1_ablation_matrix_hypatia') && '1' || '0' }}"
     )
 
     run_all = (repo_root / "run_all.sh").read_text(encoding="utf-8")
