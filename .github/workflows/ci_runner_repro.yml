@@ -68,7 +68,7 @@ on:
         default: ""
 
       aggregate_run_id:
-        description: "Optional recovery/campaign ID. Leave blank for automatic DeFi A-D campaigns; the workflow generates one shared safe ID and reuses it across all four families."
+        description: "Optional recovery/campaign ID. For Core-15 resume only, use core15-resume:<prior_master_run_id>|<split/arm=child_run_id,...>. Leave blank for normal runs."
         required: false
         default: ""
 
@@ -120,17 +120,6 @@ on:
           - pca_8020
           - pca_4060
         default: random_8020
-
-      core15_resume_campaign_id:
-        description: "Core-15 only: prior master campaign ID whose successful child runs are being resumed."
-        required: false
-        default: ""
-
-      core15_resume_children:
-        description: "Core-15 only: comma-separated completed child mappings split/arm=run_id. Reuse only successful children from the campaign ID above."
-        required: false
-        default: ""
-
 
       n_samples:
         description: "Samples per equation (Feynman / suppB noise experiments)"
@@ -741,7 +730,7 @@ jobs:
 
   core15_matrix_master:
     name: "Core-15 master - 12 arm × split children"
-    if: ${{ github.event.inputs.experiment == 'core15_ablation_matrix' && github.event.inputs.experiments == '' && github.event.inputs.aggregate_run_id == '' }}
+    if: ${{ github.event.inputs.experiment == 'core15_ablation_matrix' && github.event.inputs.experiments == '' && (github.event.inputs.aggregate_run_id == '' || startsWith(github.event.inputs.aggregate_run_id, 'core15-resume:')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
@@ -760,8 +749,7 @@ jobs:
           REPO: ${{ github.repository }}
           REF: ${{ github.ref_name }}
           CAMPAIGN_ID: ${{ github.run_id }}
-          RESUME_CAMPAIGN_ID: ${{ github.event.inputs.core15_resume_campaign_id || '' }}
-          RESUME_CHILDREN: ${{ github.event.inputs.core15_resume_children || '' }}
+          RESUME_SPEC: ${{ github.event.inputs.aggregate_run_id || '' }}
         run: |
           set -euo pipefail
           gh auth status
@@ -776,10 +764,24 @@ jobs:
           # The master job is capped at six hours by GitHub Actions. Keep a
           # five-minute shutdown margin for artifact collection and validation.
           DEADLINE=$(( $(date +%s) + 21300 ))
+          RESUME_CAMPAIGN_ID=""
+          RESUME_CHILDREN=""
+          if [[ "${RESUME_SPEC}" == core15-resume:* ]]; then
+            RESUME_PAYLOAD="${RESUME_SPEC#core15-resume:}"
+            if [[ "${RESUME_PAYLOAD}" != *"|"* ]]; then
+              echo "::error::Core-15 resume aggregate_run_id must be core15-resume:<campaign_id>|<child_mappings>."
+              exit 1
+            fi
+            RESUME_CAMPAIGN_ID="${RESUME_PAYLOAD%%|*}"
+            RESUME_CHILDREN="${RESUME_PAYLOAD#*|}"
+          elif [[ -n "${RESUME_SPEC}" ]]; then
+            echo "::error::Core-15 aggregate_run_id must be blank or use the core15-resume:<campaign_id>|<child_mappings> form."
+            exit 1
+          fi
 
           if [[ -n "${RESUME_CHILDREN}" ]]; then
             if [[ ! "${RESUME_CAMPAIGN_ID}" =~ ^[0-9]+$ ]]; then
-              echo "::error::core15_resume_campaign_id must be set when resuming child runs."
+              echo "::error::Core-15 resume spec must include the prior campaign ID."
               exit 1
             fi
             IFS=',' read -r -a RESUME_ENTRIES <<< "${RESUME_CHILDREN}"
@@ -819,7 +821,7 @@ jobs:
               echo "::notice::Reusing successful child ${KEY} from run ${RUN_ID}."
             done
           elif [[ -n "${RESUME_CAMPAIGN_ID}" ]]; then
-            echo "::error::core15_resume_campaign_id was supplied without core15_resume_children."
+            echo "::error::Core-15 resume spec is missing its child mappings."
             exit 1
           fi
 
