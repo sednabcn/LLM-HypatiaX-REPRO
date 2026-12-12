@@ -784,8 +784,8 @@ jobs:
               -f aggregate_run_id="${CAMPAIGN_ID}" \
               -f seeds=42,99,123,777,2024 \
               -f resume=false 2>&1 || true)"
-            printf '%s\\n' "${output}"
-            run_id="$(printf '%s\\n' "${output}" | grep -Eo 'actions/runs/[0-9]+' | cut -d/ -f3 | tail -1 || true)"
+            printf '%s\n' "${output}"
+            run_id="$(printf '%s\n' "${output}" | grep -Eo 'actions/runs/[0-9]+' | cut -d/ -f3 | tail -1 || true)"
             if [[ -z "${run_id}" ]]; then
               for attempt in $(seq 1 30); do
                 candidates="$(gh run list --repo "${REPO}" --workflow ci_runner_repro.yml \
@@ -861,7 +861,7 @@ jobs:
 
           : > "${RUNNER_TEMP}/core15_child_runs.txt"
           for KEY in "${!RUN_IDS[@]}"; do
-            printf '%s|%s\\n' "${KEY}" "${RUN_IDS[${KEY}]}" >> "${RUNNER_TEMP}/core15_child_runs.txt"
+            printf '%s|%s\n' "${KEY}" "${RUN_IDS[${KEY}]}" >> "${RUNNER_TEMP}/core15_child_runs.txt"
           done
           sort -o "${RUNNER_TEMP}/core15_child_runs.txt" "${RUNNER_TEMP}/core15_child_runs.txt"
           if [[ $(wc -l < "${RUNNER_TEMP}/core15_child_runs.txt") -ne 12 ]]; then
