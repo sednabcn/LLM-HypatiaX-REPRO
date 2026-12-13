@@ -2719,16 +2719,25 @@ try:
             _selected_route = "pysr_selected_after_llm"
         elif _route == "hybrid_llm_better":
             _selected_route = "llm_selected_after_pysr"
-        elif _route in ("hybrid_llm_failed", "hybrid_budget_exhausted_structural_risk"):
-            _selected_route = "pysr_fallback"
+        elif _route == "hybrid_llm_failed":
+            _selected_route = "pysr_fallback_after_llm_failure"
+        elif _route == "hybrid_budget_exhausted_structural_risk":
+            _selected_route = "failed_required_pysr_refinement_budget_exhausted"
         elif _llm_mode_active == "none":
             _selected_route = "pysr_only_or_llm_unavailable"
         else:
             _selected_route = "route_unclassified"
+        _pysr_search_used = (
+            _route not in (
+                "hybrid_llm_only",
+                "hybrid_budget_exhausted_llm_better",
+                "hybrid_budget_exhausted_structural_risk",
+            )
+        )
         if isinstance(result, dict):
             result["benchmark_provenance"] = {
                 "engine": "SymbolicEngineWithLLM",
-                "engine_variant": "llm_hybrid" if _llm_mode_active != "none" else "pysr_only",
+                "engine_variant": "llm_hybrid_attempted" if _llm_attempted else "pysr_only",
                 "llm_requested": _use_llm, "llm_mode_requested": _llm_mode_requested,
                 "llm_mode_active": _llm_mode_active, "llm_called": _llm_called,
                 "llm_attempted": _llm_attempted,
@@ -2739,13 +2748,21 @@ try:
                 "llm_temperature_sent": _llm_call_info.get("temperature_sent"),
                 "llm_model": _llm_call_info.get("model", getattr(getattr(_llm_engine, "config", None), "model", None)),
                 "llm_provider_request_count": _llm_call_info.get("provider_request_count", 0),
+                "llm_prompt_sha256": _llm_call_info.get("prompt_sha256"),
+                "llm_parsed_candidate_count": _llm_call_info.get("parsed_candidate_count"),
+                "llm_returned_candidate_count": _llm_call_info.get("returned_candidate_count"),
+                "llm_input_tokens": _llm_call_info.get("input_tokens"),
+                "llm_output_tokens": _llm_call_info.get("output_tokens"),
                 "llm_error": getattr(_llm_engine, "last_error", None),
                 "llm_disabled_reason": (
                     "llm_client_not_initialized_or_disabled"
                     if _use_llm and (_llm_engine is None or not bool(getattr(getattr(_llm_engine, "config", None), "enabled", False)))
                     else None
                 ),
-                "pysr_search_used": _selected_route != "llm_only",
+                "pysr_search_used": _pysr_search_used,
+                "pysr_refinement_used": _route in (
+                    "hybrid_pysr_better", "hybrid_structural_risk_pysr", "hybrid_llm_better"
+                ),
                 "selected_route": _selected_route, "route_reported_by_engine": _route,
                 "fit_predictor_source": "engine_fit_expression_and_frozen_transform",
                 "far_region_used_for_selection": False,
