@@ -3365,6 +3365,31 @@ class SymbolicEngineMethod(BaseMethod):
                         allow_nan=False,
                     ).encode("utf-8")
                 ).hexdigest()
+                # Verify the reconstructed callable reproduces the worker's
+                # training metrics before trusting it on the far region.
+                _fit_replay = np.asarray(_predict_fn(X), dtype=float).reshape(-1)
+                _fit_replay_r2 = self._safe_r2(y, _fit_replay)
+                _fit_replay_rmse = self._safe_rmse(y, _fit_replay)
+                _reported_r2 = float(result["r2"])
+                _reported_rmse = float(result["rmse"])
+                if (
+                    _fit_replay.shape != np.asarray(y).reshape(-1).shape
+                    or not np.isfinite(_fit_replay_r2)
+                    or not np.isfinite(_fit_replay_rmse)
+                    or not np.isclose(_fit_replay_r2, _reported_r2, rtol=1e-6, atol=1e-8)
+                    or not np.isclose(
+                        _fit_replay_rmse, _reported_rmse,
+                        rtol=1e-5, atol=1e-12,
+                    )
+                ):
+                    raise ValueError(
+                        "replayed fit-space predictor does not reproduce worker metrics "
+                        f"(r2={_fit_replay_r2!r} vs {_reported_r2!r}, "
+                        f"rmse={_fit_replay_rmse!r} vs {_reported_rmse!r})"
+                    )
+                _transform_audit["training_replay_r2"] = float(_fit_replay_r2)
+                _transform_audit["training_replay_rmse"] = float(_fit_replay_rmse)
+                _transform_audit["training_replay_verified"] = True
             except Exception as _handoff_exc:
                 return self._unavailable(
                     f"symbolic predictor handoff failed: {type(_handoff_exc).__name__}: {_handoff_exc}",
