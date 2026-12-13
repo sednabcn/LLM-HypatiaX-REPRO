@@ -39,11 +39,13 @@ def test_symbolic_engine_subprocess_enables_configured_llm_and_audits_actual_rou
     assert '"llm_proposal_generated": _llm_proposal_generated' in worker
     assert '"selected_route": _selected_route' in worker
     assert '"fit_predictor_source": "engine_fit_expression_and_frozen_transform"' in worker
+    assert 'method in {"hybrid_v50_2", "symbolic_engine"}' in source
 
     symbolic = _class_source(tree, "SymbolicEngineMethod")
     assert 'HYPATIAX_SYMBOLIC_ENGINE_LLM_MODE", "hybrid"' in symbolic
     assert '"use_llm": _symbolic_use_llm' in symbolic
     assert '"llm_mode": _symbolic_llm_mode' in symbolic
+    assert "_LLM_OVERHEAD = 120 if _symbolic_use_llm else 0" in symbolic
     assert "benchmark_provenance" in symbolic
     assert "frozen_fit_transform_replay" in symbolic
 
