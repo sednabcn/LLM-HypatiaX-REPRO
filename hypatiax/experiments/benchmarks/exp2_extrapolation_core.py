@@ -177,6 +177,13 @@ def build_extrap_split(
             "cannot construct a leakage-safe extrapolation split"
         )
     split = min(valid_boundaries, key=lambda boundary: (abs(boundary - requested_split), boundary))
+    # Keep this post-adjustment guard explicit: the selected strict boundary
+    # must still leave enough observations in both regions.
+    if split < 2 or n - split < 2:
+        raise ValueError(
+            f"adjusted split leaves too few train/far rows: train={split}, "
+            f"far={n - split}"
+        )
     X_train  = Xs[:split]
     y_train  = ys[:split]
 
