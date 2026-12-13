@@ -93,7 +93,7 @@ def test_extrap_split_moves_boundary_to_keep_tied_feature_values_together():
     X = np.repeat(np.arange(10, dtype=float), 4).reshape(-1, 1)
     y = X[:, 0] ** 2
     X_train, _, X_far, _, metadata = build_extrap_split(
-        X, y, train_frac=0.5, multiplier=2.0
+        X, y, train_frac=0.55, multiplier=2.0
     )
     assert X_train[:, 0].max() < X_far[:, 0].min()
     assert metadata["extrap_n_train"] % 4 == 0
@@ -112,7 +112,7 @@ def test_joint_direction_uses_tie_aware_percentiles_and_keeps_identical_rows_tog
     X_train, _, X_far, _, _ = build_extrap_split(
         X, y, train_frac=0.5, multiplier=2.0, feature_index=None
     )
-    assert tuple(X_train.max(axis=0)) < tuple(X_far.min(axis=0))
+    assert np.all(X_train.max(axis=0) < X_far.min(axis=0))
 
 
 def test_extrap_split_rejects_direction_without_any_strict_boundary():
