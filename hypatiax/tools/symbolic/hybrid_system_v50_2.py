@@ -3238,6 +3238,12 @@ class HybridDiscoverySystem:
                 "selected_route": discovery.get("selected_route"),
                 "selected_candidate_id": discovery.get("selected_candidate_id"),
                 "selected_predictor_identity": discovery.get("selected_predictor_identity"),
+                # Preserve the selected candidate's exact fit-space inference contract
+                # across the isolated worker boundary; the parent rebuilds and verifies
+                # this predictor before exposing it to far-region scoring.
+                "fit_expression": discovery.get("fit_expression"),
+                "fit_variable_names": discovery.get("fit_variable_names"),
+                "fit_transform_state": discovery.get("fit_transform_state"),
                 "strategy": discovery.get("discovery_engine", "symbolic"),
                 # FIX: a later pure-PySR retry can win the attempt loop and carries no
                 # llm_mode, which used to hide that the LLM WAS called in attempt 1
