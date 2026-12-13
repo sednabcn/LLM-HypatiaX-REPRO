@@ -2707,6 +2707,11 @@ try:
         _llm_attempted = bool(getattr(_llm_engine, "last_call_attempted", False))
         _llm_proposal_generated = bool(getattr(_llm_engine, "last_proposal_generated", False))
         _llm_mode_active = str(getattr(engine, "llm_mode", "none"))
+        if (
+            not _use_llm or _llm_engine is None
+            or not bool(getattr(getattr(_llm_engine, "config", None), "enabled", False))
+        ):
+            _llm_mode_active = "none"
         _route = str(result.get("llm_mode", _llm_mode_active)) if isinstance(result, dict) else _llm_mode_active
         if _route in ("hybrid_llm_only", "hybrid_budget_exhausted_llm_better"):
             _selected_route = "llm_only"
