@@ -775,6 +775,8 @@ def compute_extrap_r2_far(
                             "residual_correction_applied",
                             "final_predictor_composition",
                             "external_predictor_route",
+                            "predictor_handoff_status",
+                            "symbolic_predictor_audit",
                         )
                         for field in provenance_fields:
                             if field in result_metadata:
