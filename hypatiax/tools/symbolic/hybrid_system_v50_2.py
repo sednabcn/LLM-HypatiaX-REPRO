@@ -174,7 +174,8 @@ def _deduplicate_candidate_attempts(candidate_attempts):
             initial_provenance = []
             seen_initial = set()
             for item in (
-                list(metrics.get("source_provenance") or [])
+                [{"source": str(record.source), "search_strategy": str(record.search_strategy)}]
+                + list(metrics.get("source_provenance") or [])
                 + list(result.get("source_provenance") or [])
             ):
                 if not isinstance(item, Mapping):
@@ -203,7 +204,11 @@ def _deduplicate_candidate_attempts(candidate_attempts):
         provenance = []
         seen_provenance = set()
         for item in (
-            list(metrics.get("source_provenance") or [])
+            [
+                {"source": str(previous.source), "search_strategy": str(previous.search_strategy)},
+                {"source": str(record.source), "search_strategy": str(record.search_strategy)},
+            ]
+            + list(metrics.get("source_provenance") or [])
             + list(result.get("source_provenance") or [])
         ):
             if not isinstance(item, Mapping):
