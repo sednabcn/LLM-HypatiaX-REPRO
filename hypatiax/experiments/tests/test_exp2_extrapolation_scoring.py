@@ -79,16 +79,6 @@ def test_extrap_split_is_disjoint_and_reports_expected_coverage():
     assert metadata["extrap_n_test"] == 40
 
 
-@pytest.mark.parametrize(
-    "kwargs",
-    [
-        {"train_frac": 0.0},
-        {"train_frac": 1.0},
-        {"train_frac": float("nan")},
-        {"multiplier": 0.0},
-        {"multiplier": -1.0},
-    ],
-)
 def test_extrap_split_moves_boundary_to_keep_tied_feature_values_together():
     X = np.repeat(np.arange(10, dtype=float), 4).reshape(-1, 1)
     y = X[:, 0] ** 2
@@ -124,6 +114,16 @@ def test_extrap_split_rejects_direction_without_any_strict_boundary():
         build_extrap_split(X, y, train_frac=0.5, multiplier=2.0, feature_index=None)
 
 
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"train_frac": 0.0},
+        {"train_frac": 1.0},
+        {"train_frac": float("nan")},
+        {"multiplier": 0.0},
+        {"multiplier": -1.0},
+    ],
+)
 def test_extrap_split_rejects_invalid_protocol_parameters(kwargs):
     X = np.arange(20, dtype=float).reshape(-1, 1)
     y = X[:, 0] ** 2
