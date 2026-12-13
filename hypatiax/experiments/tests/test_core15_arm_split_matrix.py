@@ -81,7 +81,7 @@ class Core15MatrixValidationTests(unittest.TestCase):
                    "scripts" / "ci" / "build_core15_dataset_bundle.py").read_text()
         self.assertIn('"artifacts_expected": 300', builder)
         self.assertIn('"artifacts_written": len(files)', builder)
-        experiment = (Path(__file__).resolve().parents[2] /
+        experiment = (Path(__file__).resolve().parents[1] /
                       "benchmarks" / "exp1_ablation.py").read_text()
         self.assertIn("CORE15_DATASET_BUNDLE_DIR", experiment)
         self.assertIn("Shared Core-15 dataset artifact checksum mismatch", experiment)
