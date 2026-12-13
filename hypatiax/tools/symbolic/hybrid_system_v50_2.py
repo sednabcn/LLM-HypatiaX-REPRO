@@ -171,6 +171,21 @@ def _deduplicate_candidate_attempts(candidate_attempts):
             metrics = dict(record.metrics)
             metrics["proposal_lineage"] = [current_lineage]
             metrics["duplicate_proposal_count"] = 1
+            initial_provenance = []
+            seen_initial = set()
+            for item in (
+                list(metrics.get("source_provenance") or [])
+                + list(result.get("source_provenance") or [])
+            ):
+                if not isinstance(item, Mapping):
+                    continue
+                item = dict(item)
+                key = json.dumps(item, sort_keys=True, separators=(",", ":"), default=str)
+                if key not in seen_initial:
+                    seen_initial.add(key)
+                    initial_provenance.append(item)
+            if initial_provenance:
+                metrics["source_provenance"] = initial_provenance
             grouped[candidate_id] = (
                 dataclass_replace(record, metrics=metrics), result
             )
