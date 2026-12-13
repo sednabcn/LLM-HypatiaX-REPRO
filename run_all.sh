@@ -2011,7 +2011,7 @@ PYEOF_FINGERPRINT_2
 run exp2_feynman_extrap "Feynman far-region R² (worker artifacts; paired analysis in DEV)" bash -c "
   _EXP2_RESUME_ARG=--resume
   if [[ "\${RESUME:-true}" != "true" || -n "\${CLEAR_CHECKPOINT:-}" ]]; then
-    _EXP2_RESUME_ARG="--force-fresh"
+    _EXP2_RESUME_ARG="--clear-checkpoint" # supported by run_comparative_suite_benchmark_v2.py
   fi
   set -euo pipefail
   cd '${REPO_ROOT}'
