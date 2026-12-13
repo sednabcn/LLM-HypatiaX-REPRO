@@ -3151,14 +3151,10 @@ def _run_pysr_in_subprocess(
 
     env = os.environ.copy()
     env["PYTHON_JULIACALL_HANDLE_SIGNALS"] = "yes"
-    # The hybrid adapter computes a per-attempt PySR budget from the remaining
-    # method deadline and passes it in extra_kwargs.  symbolic_engine.py reads
-    # PYSR_TIMEOUT before DiscoveryConfig.pysr_timeout, so inheriting the
-    # workflow-wide value (e.g. 1100s) silently overrides the tighter hybrid
-    # budget (e.g. 250s) and lets the child hit its larger outer timeout first.
-    # Make the adapter's explicit budget authoritative inside this isolated
-    # worker.  Keep the SymbolicEngineWithLLM path's existing workflow budget.
-    if method == "hybrid_v50_2" and (extra_kwargs or {}).get("pysr_timeout") is not None:
+    # Both symbolic adapters read PYSR_TIMEOUT before their DiscoveryConfig
+    # timeout. An inherited workflow-wide value (e.g. 1100s) must not override
+    # the tighter per-method budget computed by the parent runner.
+    if method in {"hybrid_v50_2", "symbolic_engine"} and (extra_kwargs or {}).get("pysr_timeout") is not None:
         env["PYSR_TIMEOUT"] = str(int(extra_kwargs["pysr_timeout"]))
 
     proc = None
@@ -3344,8 +3340,9 @@ class SymbolicEngineMethod(BaseMethod):
         import math as _math
         _MAX_RETRIES_SE = 1   # SymbolicEngine does its own internal retry; one subprocess call
         _JULIA_OVERHEAD = 150
-        _t_avail        = max(60, _METHOD_TIMEOUT_SECS - _JULIA_OVERHEAD)
-        _per_to         = max(60, _t_avail // max(_MAX_RETRIES_SE, 1))
+        _LLM_OVERHEAD = 120 if _symbolic_use_llm else 0
+        _t_avail = max(60, _METHOD_TIMEOUT_SECS - _JULIA_OVERHEAD - _LLM_OVERHEAD)
+        _per_to = max(60, _t_avail // max(_MAX_RETRIES_SE, 1))
 
         _y_abs  = np.abs(y)
         _y_max  = float(_y_abs.max()) if _y_abs.max() > 0 else 1.0
@@ -3382,7 +3379,10 @@ class SymbolicEngineMethod(BaseMethod):
             if getattr(_active, "_use_transcendental_compositions", False):
                 _se_kwargs["use_transcendental_compositions"] = True
 
-        _subprocess_timeout = min(_per_to + _JULIA_OVERHEAD, max(60, _METHOD_TIMEOUT_SECS - 30))
+        _subprocess_timeout = min(
+            _per_to + _JULIA_OVERHEAD + _LLM_OVERHEAD,
+            max(60, _METHOD_TIMEOUT_SECS - 30),
+        )
 
         print(f"[ADAPTIVE-SE] {_n_iter} iters  pysr_timeout={_per_to}s  proc_timeout={_subprocess_timeout}s"
               f"  (spread={_spread:.1f}dec, vars={X.shape[1]}, score={_score:.2f})",
