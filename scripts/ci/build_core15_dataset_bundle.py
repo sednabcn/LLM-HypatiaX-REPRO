@@ -26,8 +26,11 @@ def main() -> int:
             for eq_id, equation in enumerate(exp.CORE_15):
                 bundle, fingerprint = exp.build_core15_dataset_override(equation, seed)
                 metadata = fingerprint["split_metadata"]
-                if metadata.get("split_protocol") != protocol:
-                    raise RuntimeError(f"{protocol}/seed{seed}/eq{eq_id}: generated {metadata.get('split_protocol')!r}")
+                train_pct = int(round((1.0-test_size)*100))
+                test_pct = int(round(test_size*100))
+                expected_split_protocol = f"{method}_{train_pct}_{test_pct}" + ("_pc1" if method == "pca" else "")
+                if metadata.get("split_protocol") != expected_split_protocol:
+                    raise RuntimeError(f"{protocol}/seed{seed}/eq{eq_id}: generated {metadata.get('split_protocol')!r}, expected {expected_split_protocol!r}")
                 arrays = {f"train_{i}": value for i, value in enumerate(bundle["train"])}
                 for regime, (x, y) in bundle["extrapolation"].items():
                     arrays[f"extrap_{regime}_X"], arrays[f"extrap_{regime}_y"] = x, y
