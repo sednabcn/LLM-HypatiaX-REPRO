@@ -1,0 +1,106 @@
+name: "Exp2 - Rabi frequency isolated test"
+
+on:
+  pull_request:
+    paths:
+      - "scripts/ci/run_exp2_rabi_frequency_only.sh"
+      - ".github/workflows/exp2_rabi_frequency_only.yml"
+      - "hypatiax/experiments/benchmarks/run_comparative_suite_benchmark_v2.py"
+  workflow_dispatch:
+    inputs:
+      samples:
+        description: "Samples for the single Feynman equation (minimum 20)"
+        required: true
+        default: "160"
+        type: string
+      pysr_populations:
+        description: "PySR populations"
+        required: true
+        default: "30"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate-runner:
+    name: Validate isolated runner (no benchmark/API calls)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate shell syntax
+        run: bash -n scripts/ci/run_exp2_rabi_frequency_only.sh
+      - name: Validate benchmark Python syntax
+        run: python -m py_compile hypatiax/experiments/benchmarks/run_comparative_suite_benchmark_v2.py
+      - name: Check single-equation and isolation flags
+        run: |
+          set -euo pipefail
+          SCRIPT="scripts/ci/run_exp2_rabi_frequency_only.sh"
+          grep -Fq 'FEYNMAN_ID="III.7.38"' "$SCRIPT"
+          grep -Fq -- '--test "${EQUATION_NAME}"' "$SCRIPT"
+          grep -Fq -- '--no-llm-cache' "$SCRIPT"
+          grep -Fq -- '--no-checkpoint' "$SCRIPT"
+          grep -Fq -- '--hybrid-implementation v50_2' "$SCRIPT"
+          grep -Fq 'PureLLM Baseline' "$SCRIPT"
+          grep -Fq 'HybridDiscoverySystem v50_2' "$SCRIPT"
+
+  run-rabi-experiment:
+    name: Run Feynman III.7.38 six-method Exp2 benchmark
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      FEYNMAN_SAMPLES: ${{ inputs.samples }}
+      PYSR_POPULATIONS: ${{ inputs.pysr_populations }}
+      FEYNMAN_TIMEOUT: "1100"
+      METHOD_TIMEOUT: "900"
+      HYPATIAX_ENGINE_SEED: "42"
+      PYSR_SEED: "42"
+      PYTHON_JULIACALL_HANDLE_SIGNALS: "yes"
+      JULIA_NUM_THREADS: "4"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate required secret
+        run: |
+          if [[ -z "${ANTHROPIC_API_KEY}" ]]; then
+            echo "::error::Configure the ANTHROPIC_API_KEY repository Actions secret before dispatching this live benchmark."
+            exit 1
+          fi
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Julia 1.11
+        uses: julia-actions/setup-julia@v2
+        with:
+          version: "1.11"
+      - name: Cache Julia depot
+        uses: actions/cache@v4
+        with:
+          path: ~/.julia
+          key: rabi-julia-depot-${{ runner.os }}-${{ hashFiles('**/Project.toml', '**/Manifest.toml') }}
+      - name: Install benchmark dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "pandas==2.2.3"
+          python -m pip install numpy scipy sympy "anthropic==0.73.0" scikit-learn pyyaml python-dotenv matplotlib seaborn pmlb pint psutil "julia==0.6.2" pytest
+          python -m pip install "pysr==2.0.0a1"
+      - name: Run the isolated one-equation experiment
+        run: |
+          set -euo pipefail
+          OUT="${RUNNER_TEMP}/rabi-frequency-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          bash scripts/ci/run_exp2_rabi_frequency_only.sh "$OUT"
+      - name: Upload benchmark outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rabi-frequency-feynman-III-7-38-${{ github.run_id }}
+          path: ${{ runner.temp }}/rabi-frequency-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: warn
+          retention-days: 30
