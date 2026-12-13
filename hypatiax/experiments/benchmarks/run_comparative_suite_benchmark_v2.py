@@ -2794,13 +2794,17 @@ try:
                     else (
                         "llm_only" if _discovery.get("llm_mode") in {
                             "hybrid_llm_only",
-                            "hybrid_llm_better",
                             "hybrid_budget_exhausted_llm_better",
                         }
-                        else "llm_plus_pysr" if _discovery.get("llm_mode") in {
-                            "hybrid_pysr_better",
-                            "hybrid_structural_risk_pysr",
-                        }
+                        else "llm_plus_pysr" if (
+                            _discovery.get("pysr_time") is not None
+                            or _discovery.get("pysr_candidate") is not None
+                            or _discovery.get("llm_mode") in {
+                                "hybrid_pysr_better",
+                                "hybrid_structural_risk_pysr",
+                                "hybrid_llm_better",
+                            }
+                        )
                         else "pysr_fallback" if _discovery.get("llm_mode") in {
                             "none", "hybrid_llm_failed", "fallback_pysr_only",
                             "fallback_both_failed", "fallback_pysr_better",
@@ -2809,9 +2813,14 @@ try:
                     )
                 ),
                 "engine_route": _discovery.get("llm_mode", "unknown"),
-                "pysr_refinement_used": _discovery.get("llm_mode") in {
-                    "hybrid_pysr_better", "hybrid_structural_risk_pysr",
-                },
+                "pysr_refinement_used": (
+                    _discovery.get("pysr_time") is not None
+                    or _discovery.get("pysr_candidate") is not None
+                    or _discovery.get("llm_mode") in {
+                        "hybrid_pysr_better", "hybrid_structural_risk_pysr",
+                        "hybrid_llm_better",
+                    }
+                ),
                 "domain": _domain,
                 "discovery_problem_contract": _contract_audit,
                 "llm_requested": _use_llm,
