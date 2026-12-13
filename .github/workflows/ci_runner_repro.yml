@@ -743,6 +743,27 @@ jobs:
           ref: ${{ github.ref_name }}
           fetch-depth: 1
 
+      - name: Set up Python for canonical Core-15 dataset generation
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+
+      - name: Build canonical datasets once for all four splits and five seeds
+        env:
+          CORE15_DATASET_BUNDLE_BUILD_ONLY: "1"
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check numpy scipy scikit-learn sympy
+          python scripts/ci/build_core15_dataset_bundle.py --output "${RUNNER_TEMP}/core15_dataset_bundle"
+
+      - name: Upload canonical Core-15 dataset bundle for child workers
+        uses: actions/upload-artifact@v4
+        with:
+          name: core15-dataset-bundle-${{ github.run_id }}
+          path: ${{ runner.temp }}/core15_dataset_bundle/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Dispatch Core-15 children with a rolling window of three
         env:
           GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
@@ -1818,6 +1839,9 @@ jobs:
     needs: [pca_runner, plan, credential_preflight]
     runs-on: ubuntu-latest
     timeout-minutes: 330
+    permissions:
+      contents: read
+      actions: read
 
     strategy:
       fail-fast: false
@@ -1846,6 +1870,7 @@ jobs:
       EXP1_SPLIT_PROTOCOL: ${{ github.event.inputs.exp1_split_protocol || 'random_8020' }}
       CORE15_ARM: ${{ github.event.inputs.experiment || '' }}
       CORE15_MATRIX_RUN_ID: ${{ github.event.inputs.aggregate_run_id || github.run_id }}
+      CORE15_DATASET_BUNDLE_DIR: ${{ runner.temp }}/core15_dataset_bundle
       SHARD_IDS:      ${{ matrix.ids }}
       SHARD_INDEX:    ${{ matrix.shard }}
       SHARD_ID:       ${{ matrix.shard_id }}
@@ -1863,6 +1888,15 @@ jobs:
         uses: actions/checkout@v4.2.2
         with:
           fetch-depth: 1
+
+      - name: Download canonical Core-15 dataset bundle
+        if: ${{ startsWith(github.event.inputs.experiment, 'exp1_ablation_matrix_') }}
+        uses: actions/download-artifact@v4
+        with:
+          name: core15-dataset-bundle-${{ github.event.inputs.aggregate_run_id }}
+          run-id: ${{ github.event.inputs.aggregate_run_id }}
+          github-token: ${{ secrets.DISPATCH_PAT }}
+          path: ${{ runner.temp }}/core15_dataset_bundle
 
       - name: Assert fresh output root is unused
         if: ${{ github.event.inputs.fresh_mode == 'true' }}
