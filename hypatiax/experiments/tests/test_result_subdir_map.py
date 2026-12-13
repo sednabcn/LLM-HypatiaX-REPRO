@@ -363,3 +363,17 @@ def test_exp2_resume_false_skips_cached_and_committed_checkpoints():
     assert '_EXP2_RESUME_ARG="--clear-checkpoint"' in extrap
     assert '--force-fresh' not in extrap
     assert 'if [[ "\\${RESUME:-true}" != "true" || -n "\\${CLEAR_CHECKPOINT:-}" ]]' in extrap
+
+def test_core15_matrix_worker_exports_downloaded_dataset_bundle_path():
+    workflow = (ROOT / ".github/workflows/ci_runner_repro.yml").read_text()
+    download = workflow.index("- name: Download canonical Core-15 dataset bundle")
+    expose = workflow.index("- name: Expose canonical Core-15 dataset bundle to worker")
+    run_tasks = workflow.index("- name: Run experiment tasks")
+    assert download < expose < run_tasks
+
+    handoff = workflow[expose:run_tasks]
+    assert "startsWith(github.event.inputs.experiment, 'exp1_ablation_matrix_')" in handoff
+    assert 'BUNDLE_DIR="${RUNNER_TEMP}/core15_dataset_bundle"' in handoff
+    assert 'MANIFEST="${BUNDLE_DIR}/bundle_manifest.json"' in handoff
+    assert '[[ ! -s "${MANIFEST}" ]]' in handoff
+    assert 'echo "CORE15_DATASET_BUNDLE_DIR=${BUNDLE_DIR}" >> "${GITHUB_ENV}"' in handoff
