@@ -125,7 +125,6 @@ import hashlib
 import json
 import logging
 import os
-import random
 import re
 from collections import deque
 from datetime import datetime
@@ -137,12 +136,6 @@ from typing import Any
 
 import numpy as np
 from dotenv import load_dotenv
-
-# ---------------------------------------------------------------------------
-# Reproducibility
-# ---------------------------------------------------------------------------
-random.seed(42)
-np.random.seed(42)
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -1913,6 +1906,37 @@ class HybridDiscoverySystem:
                     f"did not select an equation ({_report.status})"
                 )
             best_result = _candidate_result_by_id[_report.selected_candidate_id]
+            # Bind the persisted formula to the exact report record selected by
+            # candidate ID. A mismatched/missing record is a hard integrity error.
+            _selected_record = next(
+                (
+                    record for record in _report.candidates
+                    if record.candidate_id == _report.selected_candidate_id
+                ),
+                None,
+            )
+            _selected_raw_expression = best_result.get("raw_candidate_expression")
+            _formula_matches_report = bool(
+                _selected_record is not None
+                and _selected_raw_expression
+                and _selected_record.expression == _selected_raw_expression
+            )
+            if not _formula_matches_report:
+                raise RuntimeError(
+                    "selected candidate formula does not match the selected report record"
+                )
+            self._last_discovery_report.setdefault("provenance", {}).update({
+                "selected_candidate_formula_match": True,
+                "selected_candidate_formula_sha256": hashlib.sha256(
+                    _selected_raw_expression.encode("utf-8")
+                ).hexdigest(),
+            })
+            best_result["selected_candidate_formula_match"] = True
+            best_result["selected_candidate_formula_sha256"] = (
+                self._last_discovery_report["provenance"][
+                    "selected_candidate_formula_sha256"
+                ]
+            )
             # The report is already frozen using fold-only evidence. A full-training
             # R2 may now be recomputed for the selected equation as a diagnostic only;
             # it is never fed back into candidate admission, ranking, or tie-breaking.
