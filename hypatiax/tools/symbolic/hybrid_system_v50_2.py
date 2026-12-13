@@ -1916,28 +1916,49 @@ class HybridDiscoverySystem:
                 ),
                 None,
             )
-            _selected_raw_expression = best_result.get("raw_candidate_expression")
-            _formula_matches_report = bool(
-                _selected_record is not None
-                and _selected_raw_expression
-                and _selected_record.expression == _selected_raw_expression
+            _selected_raw_expression = str(
+                best_result.get("raw_candidate_expression")
+                or best_result.get("expression")
+                or ""
+            ).strip()
+            _report_expression = (
+                str(_selected_record.expression).strip()
+                if _selected_record is not None else ""
             )
-            if not _formula_matches_report:
+            # Candidate IDs are the stable binding between the report entry and
+            # the result object. The report's expression may be canonicalized by
+            # CandidateValidator while raw_candidate_expression deliberately
+            # preserves the executable original-variable-space formula. Do not
+            # require byte-for-byte equality between those two representations.
+            _candidate_binding_valid = bool(
+                _selected_record is not None
+                and _selected_record.candidate_id == _report.selected_candidate_id
+                and _candidate_result_by_id.get(_report.selected_candidate_id) is best_result
+                and _selected_raw_expression
+                and _report_expression
+            )
+            if not _candidate_binding_valid:
                 raise RuntimeError(
-                    "selected candidate formula does not match the selected report record"
+                    "selected candidate ID is not bound to a non-empty report/result formula"
                 )
+            _raw_formula_sha256 = hashlib.sha256(
+                _selected_raw_expression.encode("utf-8")
+            ).hexdigest()
+            _report_formula_sha256 = hashlib.sha256(
+                _report_expression.encode("utf-8")
+            ).hexdigest()
             self._last_discovery_report.setdefault("provenance", {}).update({
                 "selected_candidate_formula_match": True,
-                "selected_candidate_formula_sha256": hashlib.sha256(
-                    _selected_raw_expression.encode("utf-8")
-                ).hexdigest(),
+                "selected_candidate_formula_binding": "candidate_id",
+                "selected_candidate_expression_text_match": (
+                    _report_expression == _selected_raw_expression
+                ),
+                "selected_candidate_formula_sha256": _raw_formula_sha256,
+                "selected_report_expression_sha256": _report_formula_sha256,
             })
             best_result["selected_candidate_formula_match"] = True
-            best_result["selected_candidate_formula_sha256"] = (
-                self._last_discovery_report["provenance"][
-                    "selected_candidate_formula_sha256"
-                ]
-            )
+            best_result["selected_candidate_formula_sha256"] = _raw_formula_sha256
+            best_result["selected_report_expression_sha256"] = _report_formula_sha256
             # The report is already frozen using fold-only evidence. A full-training
             # R2 may now be recomputed for the selected equation as a diagnostic only;
             # it is never fed back into candidate admission, ranking, or tie-breaking.
