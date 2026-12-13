@@ -295,3 +295,100 @@ def test_fixed_candidate_fold_result_returned_after_deadline_is_rejected():
             minimum_valid_folds=2, budget_runtime=deadline,
         )
     assert calls == ["predict"]
+
+
+def test_duplicate_candidate_attempts_coalesce_and_preserve_producer_lineage():
+    from hypatiax.tools.symbolic.discovery_contracts import CandidateRecord
+    from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+        _deduplicate_candidate_attempts,
+    )
+
+    first = CandidateRecord(
+        expression="2*x",
+        normalized_expression="2*x",
+        source="pysr_search",
+        search_strategy="adaptive",
+        seed=42,
+        eligible=True,
+    )
+    duplicate = CandidateRecord(
+        expression="2*x",
+        normalized_expression="2*x",
+        source="pysr_search",
+        search_strategy="adaptive",
+        seed=42,
+        eligible=True,
+    )
+    first_result = {
+        "expression": "2*x",
+        "fit_expression": "2*x",
+        "inner_candidate_id": "native-a",
+        "source_provenance": [{"source": "pysr_search", "search_strategy": "adaptive"}],
+    }
+    duplicate_result = {
+        "expression": "2*x",
+        "fit_expression": "2*x",
+        "inner_candidate_id": "native-b",
+        "source_provenance": [{"source": "llm_proposal", "search_strategy": "adaptive"}],
+    }
+
+    unique, duplicate_count = _deduplicate_candidate_attempts([
+        (first, first_result),
+        (duplicate, duplicate_result),
+    ])
+
+    assert duplicate_count == 1
+    assert len(unique) == 1
+    record, representative = unique[0]
+    assert record.candidate_id == first.candidate_id
+    assert record.eligible is True
+    assert record.metrics["duplicate_proposal_count"] == 2
+    assert [item["inner_candidate_id"] for item in record.metrics["proposal_lineage"]] == [
+        "native-a", "native-b",
+    ]
+    assert {item["source"] for item in record.metrics["source_provenance"]} == {
+        "pysr_search", "llm_proposal",
+    }
+    assert representative is first_result
+
+
+def test_duplicate_candidate_attempts_fail_closed_on_conflicting_gate_evidence():
+    from hypatiax.tools.symbolic.discovery_contracts import (
+        CandidateRecord,
+        ConstraintOutcome,
+    )
+    from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+        _deduplicate_candidate_attempts,
+    )
+
+    passed = CandidateRecord(
+        expression="2*x",
+        normalized_expression="2*x",
+        source="pysr_search",
+        search_strategy="adaptive",
+        seed=42,
+        eligible=True,
+    )
+    rejected = CandidateRecord(
+        expression="2*x",
+        normalized_expression="2*x",
+        source="pysr_search",
+        search_strategy="adaptive",
+        seed=42,
+        eligible=False,
+        rejection_reasons=("conflicting_domain_gate",),
+        constraint_outcomes=(
+            ConstraintOutcome("declared_domain", "fail", "hard", "conflicting evidence"),
+        ),
+    )
+
+    unique, duplicate_count = _deduplicate_candidate_attempts([
+        (passed, {"expression": "2*x"}),
+        (rejected, {"expression": "2*x"}),
+    ])
+
+    assert duplicate_count == 1
+    assert len(unique) == 1
+    record, _ = unique[0]
+    assert record.eligible is False
+    assert "duplicate_candidate_identity_conflicting_gate_evidence" in record.rejection_reasons
