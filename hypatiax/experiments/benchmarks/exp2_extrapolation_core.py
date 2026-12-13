@@ -30,6 +30,30 @@ class ExtrapolationRegime:
 EXTRAP_TRAIN_RMSE_EPSILON = 1e-12  # relative to max(1, training-target scale)
 
 
+def protocol_test_completion_key(metadata: Dict[str, Any], domain: str) -> str:
+    """Return a stable resume identity for one equation/split direction.
+
+    Ordinary benchmark cases retain their historical equation-level key.
+    Exp2 extrapolation cases additionally include the canonical direction and
+    feature index, so per-feature and joint runs cannot mark each other done.
+    Legacy equation-only checkpoint entries intentionally do not match the
+    new directional keys; resuming such a checkpoint safely reruns those cases.
+    """
+    if not isinstance(metadata, dict):
+        raise TypeError("protocol test metadata must be a mapping")
+    equation = metadata.get("equation_name", metadata.get("name", str(metadata)))
+    key = f"{domain}::{equation}"
+    direction = metadata.get("extrap_direction")
+    if direction is None:
+        return key
+    feature_index = metadata.get("extrap_feature_index")
+    if feature_index is not None and (
+        isinstance(feature_index, bool) or not isinstance(feature_index, int)
+    ):
+        raise ValueError("extrap_feature_index must be an integer or None")
+    return f"{key}::extrap:{direction}:feature_index={feature_index}"
+
+
 REGIMES: List[ExtrapolationRegime] = [
     ExtrapolationRegime("EXCELLENT",    50.0,       "< 50 %  EXCELLENT"),
     ExtrapolationRegime("GOOD",        100.0,       "< 100 % GOOD"),
