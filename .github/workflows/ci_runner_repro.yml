@@ -753,7 +753,7 @@ jobs:
           CORE15_DATASET_BUNDLE_BUILD_ONLY: "1"
         run: |
           set -euo pipefail
-          python -m pip install --disable-pip-version-check numpy scipy scikit-learn sympy
+          python -m pip install --disable-pip-version-check numpy scipy scikit-learn sympy pandas
           python scripts/ci/build_core15_dataset_bundle.py --output "${RUNNER_TEMP}/core15_dataset_bundle"
 
       - name: Upload canonical Core-15 dataset bundle for child workers
@@ -1870,7 +1870,7 @@ jobs:
       EXP1_SPLIT_PROTOCOL: ${{ github.event.inputs.exp1_split_protocol || 'random_8020' }}
       CORE15_ARM: ${{ github.event.inputs.experiment || '' }}
       CORE15_MATRIX_RUN_ID: ${{ github.event.inputs.aggregate_run_id || github.run_id }}
-      CORE15_DATASET_BUNDLE_DIR: ${{ runner.temp }}/core15_dataset_bundle
+      CORE15_DATASET_BUNDLE_DIR: ${{ startsWith(github.event.inputs.experiment, 'exp1_ablation_matrix_') && format('{0}/core15_dataset_bundle', runner.temp) || '' }}
       SHARD_IDS:      ${{ matrix.ids }}
       SHARD_INDEX:    ${{ matrix.shard }}
       SHARD_ID:       ${{ matrix.shard_id }}
