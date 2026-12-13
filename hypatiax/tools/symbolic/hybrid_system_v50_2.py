@@ -132,7 +132,7 @@ from dataclasses import replace as dataclass_replace
 from enum import Enum
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 import numpy as np
 from dotenv import load_dotenv
@@ -191,8 +191,9 @@ def _deduplicate_candidate_attempts(candidate_attempts):
             list(metrics.get("source_provenance") or [])
             + list(result.get("source_provenance") or [])
         ):
-            if not isinstance(item, dict):
+            if not isinstance(item, Mapping):
                 continue
+            item = dict(item)
             key = json.dumps(item, sort_keys=True, separators=(",", ":"), default=str)
             if key not in seen_provenance:
                 seen_provenance.add(key)
