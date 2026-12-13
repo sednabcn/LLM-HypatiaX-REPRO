@@ -316,6 +316,115 @@ def _r2_np(y_true: np.ndarray, y_pred: np.ndarray) -> float:
     return r2_checked(y_true, y_pred)[0]
 
 
+
+def _predict_selected_fit_space_candidate(
+    symbolic_engine,
+    candidate_result: Mapping[str, Any],
+    X_raw: np.ndarray,
+    raw_feature_names: list[str],
+    x_log_flags: list[bool] | tuple[bool, ...] | None = None,
+    y_log: bool = False,
+) -> tuple[np.ndarray, dict[str, Any]]:
+    """Replay a selected candidate with its frozen SymbolicEngine fit transforms."""
+    fit_expression = str(candidate_result.get("fit_expression") or "").strip()
+    fit_names = list(candidate_result.get("fit_variable_names") or [])
+    state = candidate_result.get("fit_transform_state")
+    if not fit_expression or not fit_names or not isinstance(state, Mapping):
+        raise ValueError("selected candidate is missing its fit-space expression/schema/state")
+
+    values = np.asarray(X_raw, dtype=float)
+    raw_names = list(raw_feature_names)
+    input_count = int(state.get("input_feature_count", -1))
+    if values.ndim != 2 or values.shape[1] != len(raw_names) or input_count != len(raw_names):
+        raise ValueError("selected candidate raw input schema does not match frozen fit state")
+    if not np.isfinite(values).all():
+        raise ValueError("selected candidate raw inputs contain non-finite values")
+
+    flags = list(x_log_flags or [False] * len(raw_names))
+    if len(flags) != len(raw_names):
+        raise ValueError("selected candidate outer X-log flags do not match raw schema")
+    transformed = values.copy()
+    for index, enabled in enumerate(flags):
+        if enabled:
+            transformed[:, index] = (
+                np.sign(transformed[:, index])
+                * np.log10(np.abs(transformed[:, index]) + 1.0)
+            )
+
+    scales = np.asarray(state.get("x_scales", []), dtype=float)
+    if scales.shape != (len(raw_names),) or not np.isfinite(scales).all() or np.any(scales <= 0):
+        raise ValueError("selected candidate has invalid frozen X scales")
+    transformed = transformed / scales[np.newaxis, :]
+
+    # Preserve SymbolicEngine's exact append order: reciprocal, GM, then ratio.
+    for source_index in state.get("reciprocal_indices", []):
+        index = int(source_index)
+        if index < 0 or index >= input_count or np.any(transformed[:, index] <= 0):
+            raise ValueError("selected candidate reciprocal feature is outside its fitted domain")
+        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+            feature = 1.0 / transformed[:, index]
+        transformed = np.column_stack((transformed, feature))
+    for left, right in state.get("gm_pairs", []):
+        left, right = int(left), int(right)
+        if min(left, right) < 0 or max(left, right) >= input_count:
+            raise ValueError("selected candidate GM feature index is outside raw schema")
+        if np.any(transformed[:, left] <= 0) or np.any(transformed[:, right] <= 0):
+            raise ValueError("selected candidate GM feature is outside its fitted domain")
+        with np.errstate(invalid="ignore", over="ignore"):
+            feature = np.sqrt(transformed[:, left] * transformed[:, right])
+        transformed = np.column_stack((transformed, feature))
+    for numerator, denominator in state.get("ratio_pairs", []):
+        numerator, denominator = int(numerator), int(denominator)
+        if min(numerator, denominator) < 0 or max(numerator, denominator) >= input_count:
+            raise ValueError("selected candidate ratio feature index is outside raw schema")
+        if np.any(transformed[:, numerator] <= 0) or np.any(transformed[:, denominator] <= 0):
+            raise ValueError("selected candidate ratio is outside its fitted domain")
+        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+            feature = transformed[:, numerator] / (transformed[:, denominator] + 1e-300)
+        transformed = np.column_stack((transformed, feature))
+
+    expected_names = list(state.get("feature_names") or fit_names)
+    if expected_names != fit_names or transformed.shape != (values.shape[0], len(fit_names)):
+        raise ValueError("selected candidate transformed matrix does not match its frozen feature schema")
+    if not np.isfinite(transformed).all():
+        raise FloatingPointError("selected candidate transformed features are non-finite")
+
+    fit_prediction = np.asarray(
+        symbolic_engine._predict_from_equation(fit_expression, transformed, fit_names),
+        dtype=float,
+    ).reshape(-1)
+    if fit_prediction.shape != (values.shape[0],) or not np.isfinite(fit_prediction).all():
+        raise FloatingPointError("selected candidate fit-space predictions are invalid")
+
+    y_scale = float(state.get("y_std", 1.0))
+    if not np.isfinite(y_scale) or y_scale <= 0:
+        raise ValueError("selected candidate has invalid frozen target scale")
+    prediction = fit_prediction * y_scale
+    if y_log:
+        exponent = np.clip(np.abs(prediction), 0.0, 308.0)
+        with np.errstate(over="ignore", invalid="ignore"):
+            prediction = np.sign(prediction) * (np.power(10.0, exponent) - 1.0)
+    if prediction.shape != (values.shape[0],) or not np.isfinite(prediction).all():
+        raise FloatingPointError("selected candidate physical-space predictions are invalid")
+
+    audit = {
+        "status": "frozen_fit_transform_replay",
+        "fit_expression": fit_expression,
+        "fit_variable_names": fit_names,
+        "input_feature_count": input_count,
+        "transformed_feature_count": int(transformed.shape[1]),
+        "x_scales": scales.tolist(),
+        "reciprocal_indices": list(state.get("reciprocal_indices", [])),
+        "gm_pairs": [list(pair) for pair in state.get("gm_pairs", [])],
+        "ratio_pairs": [list(pair) for pair in state.get("ratio_pairs", [])],
+        "y_std": y_scale,
+        "outer_x_signed_log": flags,
+        "outer_y_signed_log": bool(y_log),
+        "transform_fit_scope": "candidate_engine_fit_only",
+    }
+    return prediction, audit
+
+
 # ---------------------------------------------------------------------------
 # PROD-1: Cached quality check (unchanged from v4.1-PROD).
 # ---------------------------------------------------------------------------
@@ -2072,25 +2181,55 @@ class HybridDiscoverySystem:
             # R2 may now be recomputed for the selected equation as a diagnostic only;
             # it is never fed back into candidate admission, ranking, or tie-breaking.
             _selected_raw_expression = best_result.get("raw_candidate_expression")
-            if _selected_raw_expression:
-                best_result["expression"] = _selected_raw_expression
+            _selected_fit_expression = best_result.get("fit_expression")
+            if _selected_fit_expression:
+                try:
+                    _selected_predictions, _predictor_handoff_audit = (
+                        _predict_selected_fit_space_candidate(
+                            self.symbolic_engine, best_result, _raw_X,
+                            list(variable_names),
+                            x_log_flags=getattr(
+                                self, "_discover_x_log_flags",
+                                [False] * len(variable_names),
+                            ),
+                            y_log=bool(getattr(self, "_discover_y_log", False)),
+                        )
+                    )
+                    from sklearn.metrics import r2_score as _diagnostic_r2_score
+                    best_result["expression"] = _selected_raw_expression or _selected_fit_expression
+                    best_result["predictions"] = _selected_predictions
+                    best_result["r2_score"] = float(_diagnostic_r2_score(_raw_y, _selected_predictions))
+                    best_result["training_r2_role"] = "post_selection_diagnostic_only"
+                    _predictor_handoff_audit["training_replay_r2"] = best_result["r2_score"]
+                    _predictor_handoff_audit["training_replay_rmse"] = float(
+                        np.sqrt(np.mean(np.square(_raw_y - _selected_predictions)))
+                    )
+                    best_result["training_predictor_handoff"] = _predictor_handoff_audit
+                except Exception as _diagnostic_exc:
+                    best_result["training_r2_diagnostic_error"] = (
+                        f"{type(_diagnostic_exc).__name__}: {_diagnostic_exc}"[:300]
+                    )
+                    best_result["training_predictor_handoff"] = {
+                        "status": "failed_closed",
+                        "error": best_result["training_r2_diagnostic_error"],
+                    }
+            elif _selected_raw_expression:
+                # Compatibility path for pre-envelope results with no fit-space contract.
                 try:
                     _selected_predictions = np.asarray(
                         self.symbolic_engine._predict_from_equation(
                             _selected_raw_expression, _raw_X, list(variable_names)
-                        ),
-                        dtype=float,
+                        ), dtype=float,
                     ).reshape(-1)
-                    if (
-                        _selected_predictions.shape == _raw_y.shape
-                        and np.isfinite(_selected_predictions).all()
-                    ):
+                    if _selected_predictions.shape == _raw_y.shape and np.isfinite(_selected_predictions).all():
                         from sklearn.metrics import r2_score as _diagnostic_r2_score
                         best_result["predictions"] = _selected_predictions
-                        best_result["r2_score"] = float(
-                            _diagnostic_r2_score(_raw_y, _selected_predictions)
-                        )
+                        best_result["r2_score"] = float(_diagnostic_r2_score(_raw_y, _selected_predictions))
                         best_result["training_r2_role"] = "post_selection_diagnostic_only"
+                        best_result["training_predictor_handoff"] = {
+                            "status": "legacy_raw_expression",
+                            "training_replay_r2": best_result["r2_score"],
+                        }
                 except Exception as _diagnostic_exc:
                     best_result["training_r2_diagnostic_error"] = (
                         f"{type(_diagnostic_exc).__name__}: {_diagnostic_exc}"[:300]
@@ -3099,6 +3238,12 @@ class HybridDiscoverySystem:
                 "selected_route": discovery.get("selected_route"),
                 "selected_candidate_id": discovery.get("selected_candidate_id"),
                 "selected_predictor_identity": discovery.get("selected_predictor_identity"),
+                # Preserve the selected candidate's exact fit-space inference contract
+                # across the isolated worker boundary; the parent rebuilds and verifies
+                # this predictor before exposing it to far-region scoring.
+                "fit_expression": discovery.get("fit_expression"),
+                "fit_variable_names": discovery.get("fit_variable_names"),
+                "fit_transform_state": discovery.get("fit_transform_state"),
                 "strategy": discovery.get("discovery_engine", "symbolic"),
                 # FIX: a later pure-PySR retry can win the attempt loop and carries no
                 # llm_mode, which used to hide that the LLM WAS called in attempt 1

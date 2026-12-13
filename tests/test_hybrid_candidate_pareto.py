@@ -392,3 +392,76 @@ def test_duplicate_candidate_attempts_fail_closed_on_conflicting_gate_evidence()
     record, _ = unique[0]
     assert record.eligible is False
     assert "duplicate_candidate_identity_conflicting_gate_evidence" in record.rejection_reasons
+
+
+class _SelectedCandidateEquationEvaluator:
+    @staticmethod
+    def _predict_from_equation(expression, X, variable_names):
+        namespace = {name: X[:, index] for index, name in enumerate(variable_names)}
+        namespace.update({"sqrt": np.sqrt, "abs": np.abs, "sign": np.sign})
+        return eval(expression, {"__builtins__": {}}, namespace)
+
+
+def test_selected_candidate_replays_frozen_scales_and_engineered_features():
+    from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+        _predict_selected_fit_space_candidate,
+    )
+
+    X = np.column_stack((np.linspace(2.0, 5.0, 12), np.linspace(4.0, 8.0, 12)))
+    scales = np.array([2.0, 4.0])
+    a, b = X[:, 0] / scales[0], X[:, 1] / scales[1]
+    expected = 3.0 * (
+        a + b + 1.0 / a + np.sqrt(a * b) + a / (b + 1e-300)
+    )
+    candidate = {
+        "fit_expression": "a + b + inv_a + gm_a_b + ratio_a_b",
+        "fit_variable_names": ["a", "b", "inv_a", "gm_a_b", "ratio_a_b"],
+        "fit_transform_state": {
+            "input_feature_count": 2,
+            "x_scales": scales.tolist(),
+            "reciprocal_indices": [0],
+            "gm_pairs": [[0, 1]],
+            "ratio_pairs": [[0, 1]],
+            "y_std": 3.0,
+            "feature_names": ["a", "b", "inv_a", "gm_a_b", "ratio_a_b"],
+        },
+    }
+
+    prediction, audit = _predict_selected_fit_space_candidate(
+        _SelectedCandidateEquationEvaluator(), candidate, X, ["a", "b"]
+    )
+
+    np.testing.assert_allclose(prediction, expected, rtol=1e-12, atol=1e-12)
+    assert audit["status"] == "frozen_fit_transform_replay"
+    assert audit["transformed_feature_count"] == 5
+    assert audit["y_std"] == 3.0
+
+
+def test_selected_candidate_replays_outer_signed_log_target_once():
+    from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+        _predict_selected_fit_space_candidate,
+    )
+
+    X = np.linspace(0.0, 2.0, 9).reshape(-1, 1)
+    candidate = {
+        "fit_expression": "0.2*x",
+        "fit_variable_names": ["x"],
+        "fit_transform_state": {
+            "input_feature_count": 1,
+            "x_scales": [1.0],
+            "reciprocal_indices": [],
+            "gm_pairs": [],
+            "ratio_pairs": [],
+            "y_std": 1.0,
+            "feature_names": ["x"],
+        },
+    }
+
+    prediction, audit = _predict_selected_fit_space_candidate(
+        _SelectedCandidateEquationEvaluator(), candidate, X, ["x"], y_log=True
+    )
+
+    expected = np.power(10.0, 0.2 * X[:, 0]) - 1.0
+    np.testing.assert_allclose(prediction, expected, rtol=1e-12, atol=1e-12)
+    assert audit["outer_y_signed_log"] is True
+

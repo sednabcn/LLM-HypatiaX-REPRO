@@ -344,6 +344,9 @@ def build_symbolic_fit_predictor(
     fit_expression: str,
     fit_variable_names: List[str],
     transform_state: Dict[str, Any],
+    *,
+    x_log_flags: Optional[List[bool]] = None,
+    y_log: bool = False,
 ):
     """Build a frozen raw-input predictor from SymbolicEngine's fit-space artifact.
 
@@ -396,8 +399,14 @@ def build_symbolic_fit_predictor(
             f"symbolic transform creates {width} features but expression declares {len(names)}"
         )
 
+    log_flags = list(x_log_flags or [False] * input_count)
+    if len(log_flags) != input_count:
+        raise ValueError("symbolic outer X-log flags do not match input feature count")
+
     frozen_state = {
         "input_feature_count": input_count,
+        "x_log_flags": tuple(bool(flag) for flag in log_flags),
+        "y_log": bool(y_log),
         "x_scales": scales.copy(),
         "y_std": y_scale,
         "reciprocal_indices": tuple(reciprocal_indices),
@@ -414,7 +423,14 @@ def build_symbolic_fit_predictor(
             or not np.isfinite(values).all()
         ):
             raise ValueError("symbolic predictor received invalid raw input schema or values")
-        transformed = values / frozen_state["x_scales"][np.newaxis, :]
+        transformed = values.copy()
+        for index, enabled in enumerate(frozen_state["x_log_flags"]):
+            if enabled:
+                transformed[:, index] = (
+                    np.sign(transformed[:, index])
+                    * np.log10(np.abs(transformed[:, index]) + 1.0)
+                )
+        transformed = transformed / frozen_state["x_scales"][np.newaxis, :]
         for source_index in frozen_state["reciprocal_indices"]:
             source = transformed[:, source_index]
             if np.any(source <= 0.0):
@@ -447,6 +463,10 @@ def build_symbolic_fit_predictor(
                 + ("; ".join(diagnostics) or "formula evaluator returned no prediction")
             )
         prediction = np.asarray(prediction, dtype=float).reshape(-1) * frozen_state["y_std"]
+        if frozen_state["y_log"]:
+            exponent = np.clip(np.abs(prediction), 0.0, 308.0)
+            with np.errstate(over="ignore", invalid="ignore"):
+                prediction = np.sign(prediction) * (np.power(10.0, exponent) - 1.0)
         if prediction.shape != (values.shape[0],) or not np.isfinite(prediction).all():
             raise FloatingPointError("symbolic frozen predictor returned invalid predictions")
         return prediction

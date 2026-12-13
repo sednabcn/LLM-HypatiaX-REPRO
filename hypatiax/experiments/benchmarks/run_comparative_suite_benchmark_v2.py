@@ -3715,7 +3715,7 @@ class HybridSystemV50_2Method(BaseMethod):
                     "AUDIT L36: success reported without an r2",
                     metadata=_provenance(result),
                 )
-            return MethodResult(
+            _method_result = MethodResult(
                 method=self.name, success=True,
                 r2=float(result["r2"]),
                 rmse=float(result["rmse"]) if result.get("rmse") is not None else float("nan"),
@@ -3753,6 +3753,54 @@ class HybridSystemV50_2Method(BaseMethod):
                     "discovery_report_envelope": result.get("discovery_report_envelope"),
                 },
             )
+            _implementation = result.get("implementation_provenance") or {}
+            _is_v50_2 = _implementation.get("implementation_mode") == "v50_2"
+            if _is_v50_2:
+                try:
+                    _fit_predictor = build_symbolic_fit_predictor(
+                        result.get("fit_expression"),
+                        result.get("fit_variable_names"),
+                        result.get("fit_transform_state"),
+                        x_log_flags=result.get("x_log_flags"),
+                        y_log=bool(result.get("y_log", False)),
+                    )
+                    _train_replay = np.asarray(_fit_predictor(X), dtype=float).reshape(-1)
+                    _replay_r2, _replay_rmse, _replay_status = _recompute_prediction_metrics(
+                        y, _train_replay
+                    )
+                    _reported_r2 = float(result["r2"])
+                    _reported_rmse = float(result["rmse"])
+                    if (
+                        _replay_status != "ok"
+                        or not np.isclose(_replay_r2, _reported_r2, rtol=1e-6, atol=1e-8)
+                        or not np.isclose(_replay_rmse, _reported_rmse, rtol=1e-5, atol=1e-12)
+                    ):
+                        raise ValueError(
+                            "reconstructed HybridDiscovery predictor does not reproduce "
+                            f"worker training metrics (r2={_replay_r2!r}/{_reported_r2!r}, "
+                            f"rmse={_replay_rmse!r}/{_reported_rmse!r})"
+                        )
+                    _method_result.metadata["symbolic_predictor_audit"] = {
+                        "status": "frozen_fit_transform_replay",
+                        "training_replay_verified": True,
+                        "training_replay_r2": _replay_r2,
+                        "training_replay_rmse": _replay_rmse,
+                        "fit_variable_names": list(result.get("fit_variable_names") or []),
+                        "fit_transform_state": result.get("fit_transform_state"),
+                        "outer_x_log_flags": list(result.get("x_log_flags") or []),
+                        "outer_y_log": bool(result.get("y_log", False)),
+                    }
+                    _method_result._predict_fn = _fit_predictor
+                except Exception as _predictor_exc:
+                    return self._unavailable(
+                        "HybridDiscovery predictor handoff failed closed: "
+                        f"{type(_predictor_exc).__name__}: {_predictor_exc}",
+                        metadata={
+                            **_provenance(result),
+                            "predictor_handoff_status": "failed_closed",
+                        },
+                    )
+            return _method_result
         err = (result.get("error") or "Discovery failed") if result else "No result"
         self._log(f"run error: {err}")
         _failure_metadata = _provenance(result) if isinstance(result, dict) else {}
