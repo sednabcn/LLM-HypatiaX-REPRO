@@ -30,3 +30,30 @@ def test_hybrid_method_label_tracks_selected_implementation():
     assert 'implementation=self._hybrid_implementation' in source
     assert 'hybrid_implementation=args.hybrid_implementation' in source
     assert '"HybridDiscoverySystem v60 (tools)"' in source
+
+
+def test_benchmark_provenance_distinguishes_actual_llm_and_pysr_routes():
+    source = BENCHMARK.read_text(encoding="utf-8")
+    assert '"llm_only"' in source
+    assert '"llm_plus_pysr"' in source
+    assert '"route_unclassified"' in source
+    assert '"engine_route": _discovery.get("llm_mode", "unknown")' in source
+    assert '"pysr_refinement_used"' in source
+
+
+def test_symbolic_search_uses_local_rng_without_global_reseeding():
+    source = (ROOT / "hypatiax" / "tools" / "symbolic" / "symbolic_engine.py").read_text(encoding="utf-8")
+    hybrid = (ROOT / "hypatiax" / "tools" / "symbolic" / "hybrid_system_v50_2.py").read_text(encoding="utf-8")
+    assert "random.seed(42)" not in source
+    assert "np.random.seed(42)" not in source
+    assert "random.seed(42)" not in hybrid
+    assert "np.random.seed(42)" not in hybrid
+    assert "self._rng = random.Random(42)" in source
+    assert "self._rng.choice(self.variables)" in source
+
+
+def test_selected_formula_is_checked_against_selected_candidate_record():
+    source = (ROOT / "hypatiax" / "tools" / "symbolic" / "hybrid_system_v50_2.py").read_text(encoding="utf-8")
+    assert "selected_candidate_formula_match" in source
+    assert "selected_candidate_formula_sha256" in source
+    assert "selected candidate formula does not match the selected report record" in source
