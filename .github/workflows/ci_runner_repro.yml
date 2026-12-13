@@ -1891,7 +1891,6 @@ jobs:
       EXP1_SPLIT_PROTOCOL: ${{ github.event.inputs.exp1_split_protocol || 'random_8020' }}
       CORE15_ARM: ${{ github.event.inputs.experiment || '' }}
       CORE15_MATRIX_RUN_ID: ${{ github.event.inputs.aggregate_run_id || github.run_id }}
-      CORE15_DATASET_BUNDLE_DIR: ${{ startsWith(github.event.inputs.experiment, 'exp1_ablation_matrix_') && format('{0}/core15_dataset_bundle', runner.temp) || '' }}
       SHARD_IDS:      ${{ matrix.ids }}
       SHARD_INDEX:    ${{ matrix.shard }}
       SHARD_ID:       ${{ matrix.shard_id }}
