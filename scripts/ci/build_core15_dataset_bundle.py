@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Build an immutable Core-15 dataset artifact for every split × seed × equation."""
 from __future__ import annotations
-import argparse, hashlib, importlib, json, os
+import argparse, hashlib, importlib, json, os, sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 import numpy as np
 
 PROTOCOLS = {"random_8020": ("random", 0.2), "random_4060": ("random", 0.6),
