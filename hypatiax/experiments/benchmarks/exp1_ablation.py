@@ -634,8 +634,9 @@ def generate_extrap_data(eq, regime="medium", N=100, seed=42, domain_validated=F
 
 def build_core15_dataset_override(eq, seed):
     """Load the campaign's immutable dataset artifact, or generate locally outside matrix CI."""
-    bundle_root = os.environ.get("CORE15_DATASET_BUNDLE_DIR", "").strip()
-    if _CORE15_ARM_WORKER is not None and not bundle_root:
+    _bundle_os = globals().get("os")
+    bundle_root = _bundle_os.environ.get("CORE15_DATASET_BUNDLE_DIR", "").strip() if _bundle_os is not None else ""
+    if globals().get("_CORE15_ARM_WORKER") is not None and not bundle_root:
         raise RuntimeError("Core-15 matrix workers must load the parent campaign's shared dataset artifact; CORE15_DATASET_BUNDLE_DIR is missing.")
     if bundle_root:
         train_pct = int(round((1.0-EXP1_TEST_SIZE)*100))
@@ -647,8 +648,9 @@ def build_core15_dataset_override(eq, seed):
         manifest_path = Path(bundle_root) / "bundle_manifest.json"
         if not bundle_path.is_file() or not manifest_path.is_file():
             raise RuntimeError(f"Missing shared Core-15 dataset artifact: {bundle_path}")
+        import json as _json
         with manifest_path.open(encoding="utf-8") as handle:
-            bundle_manifest = json.load(handle)
+            bundle_manifest = _json.load(handle)
         if (bundle_manifest.get("schema_version") != 1
                 or bundle_manifest.get("status") != "complete"
                 or bundle_manifest.get("artifacts_expected") != 300
@@ -663,10 +665,23 @@ def build_core15_dataset_override(eq, seed):
             train = tuple(saved[f"train_{i}"].copy() for i in range(6))
             extrapolation = {
                 regime: (saved[f"extrap_{regime}_X"].copy(), saved[f"extrap_{regime}_y"].copy())
-                for regime in ("medium", "near", "far")
+                for regime, _ in EXTRAP_REGIMES
             }
-            split_metadata = json.loads(str(saved["split_metadata_json"].item()))
-            dataset_fingerprint = json.loads(str(saved["dataset_fingerprint_json"].item()))
+            split_metadata = _json.loads(str(saved["split_metadata_json"].item()))
+            dataset_fingerprint = _json.loads(str(saved["dataset_fingerprint_json"].item()))
+        digest = hashlib.sha256()
+        digest.update(_json.dumps(split_metadata, sort_keys=True, separators=(",", ":")).encode("utf-8"))
+        for label, arrays in (
+            ("train_bundle", train),
+            *[(f"extrapolation_{name}", values) for name, values in sorted(extrapolation.items())],
+        ):
+            digest.update(label.encode("utf-8"))
+            for array in arrays:
+                value = np.ascontiguousarray(np.asarray(array, dtype=np.float64))
+                digest.update(str(value.shape).encode("ascii"))
+                digest.update(value.tobytes())
+        if digest.hexdigest() != dataset_fingerprint.get("sha256"):
+            raise RuntimeError(f"Shared Core-15 dataset content fingerprint mismatch: {relative}")
         if split_metadata.get("split_protocol") != expected_split_protocol:
             raise RuntimeError(f"Shared Core-15 dataset split mismatch for {eq['name']}: {split_metadata.get('split_protocol')!r} != {expected_split_protocol!r}")
         return {"train": train, "extrapolation": extrapolation}, dataset_fingerprint
