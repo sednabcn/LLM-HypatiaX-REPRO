@@ -314,7 +314,10 @@ _V50_CANDIDATES = [
     _pl.Path(__file__).resolve().parents[2] / "tools/symbolic/hybrid_system_v50_2.py",
 ]
 _V50_PATH = next((p for p in _V50_CANDIDATES if p.exists()), None)
-if _V50_PATH is None:
+if os.environ.get("CORE15_DATASET_BUNDLE_BUILD_ONLY") == "1":
+    HybridDiscoverySystem = None
+    DiscoveryConfig = None
+elif _V50_PATH is None:
     print(
         "⚠️  hybrid_system_v50_2.py not found — hypatia condition will raise at runtime.\n"
         "   Upload it to /kaggle/working/ (or the working directory) alongside this script."
@@ -630,7 +633,59 @@ def generate_extrap_data(eq, regime="medium", N=100, seed=42, domain_validated=F
 
 
 def build_core15_dataset_override(eq, seed):
-    """Generate one immutable-by-convention dataset bundle shared by every arm."""
+    """Load the campaign's immutable dataset artifact, or generate locally outside matrix CI."""
+    _bundle_os = globals().get("os")
+    bundle_root = _bundle_os.environ.get("CORE15_DATASET_BUNDLE_DIR", "").strip() if _bundle_os is not None else ""
+    if globals().get("_CORE15_ARM_WORKER") is not None and not bundle_root:
+        raise RuntimeError("Core-15 matrix workers must load the parent campaign's shared dataset artifact; CORE15_DATASET_BUNDLE_DIR is missing.")
+    if bundle_root:
+        train_pct = int(round((1.0-EXP1_TEST_SIZE)*100))
+        test_pct = int(round(EXP1_TEST_SIZE*100))
+        protocol = f"{EXP1_SPLIT_METHOD}_{train_pct}{test_pct}"
+        expected_split_protocol = f"{EXP1_SPLIT_METHOD}_{train_pct}_{test_pct}" + ("_pc1" if EXP1_SPLIT_METHOD == "pca" else "")
+        relative = f"{protocol}/seed{int(seed)}/eq{int(EQ_ID[eq['name']])}.npz"
+        bundle_path = Path(bundle_root) / relative
+        manifest_path = Path(bundle_root) / "bundle_manifest.json"
+        if not bundle_path.is_file() or not manifest_path.is_file():
+            raise RuntimeError(f"Missing shared Core-15 dataset artifact: {bundle_path}")
+        import json as _json
+        with manifest_path.open(encoding="utf-8") as handle:
+            bundle_manifest = _json.load(handle)
+        if (bundle_manifest.get("schema_version") != 1
+                or bundle_manifest.get("status") != "complete"
+                or bundle_manifest.get("artifacts_expected") != 300
+                or bundle_manifest.get("artifacts_written") != 300):
+            raise RuntimeError("Shared Core-15 dataset bundle manifest is incomplete or unsupported")
+        expected_sha = bundle_manifest.get("files", {}).get(relative)
+        if not isinstance(expected_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_sha):
+            raise RuntimeError(f"Shared Core-15 dataset manifest has no valid checksum for {relative}")
+        if hashlib.sha256(bundle_path.read_bytes()).hexdigest() != expected_sha:
+            raise RuntimeError(f"Shared Core-15 dataset artifact checksum mismatch: {relative}")
+        with np.load(bundle_path, allow_pickle=False) as saved:
+            train = tuple(saved[f"train_{i}"].copy() for i in range(6))
+            extrapolation = {
+                regime: (saved[f"extrap_{regime}_X"].copy(), saved[f"extrap_{regime}_y"].copy())
+                for regime, _ in EXTRAP_REGIMES
+            }
+            split_metadata = _json.loads(str(saved["split_metadata_json"].item()))
+            dataset_fingerprint = _json.loads(str(saved["dataset_fingerprint_json"].item()))
+        digest = hashlib.sha256()
+        digest.update(_json.dumps(split_metadata, sort_keys=True, separators=(",", ":")).encode("utf-8"))
+        for label, arrays in (
+            ("train_bundle", train),
+            *[(f"extrapolation_{name}", values) for name, values in sorted(extrapolation.items())],
+        ):
+            digest.update(label.encode("utf-8"))
+            for array in arrays:
+                value = np.ascontiguousarray(np.asarray(array, dtype=np.float64))
+                digest.update(str(value.shape).encode("ascii"))
+                digest.update(value.tobytes())
+        if digest.hexdigest() != dataset_fingerprint.get("sha256"):
+            raise RuntimeError(f"Shared Core-15 dataset content fingerprint mismatch: {relative}")
+        if split_metadata.get("split_protocol") != expected_split_protocol:
+            raise RuntimeError(f"Shared Core-15 dataset split mismatch for {eq['name']}: {split_metadata.get('split_protocol')!r} != {expected_split_protocol!r}")
+        return {"train": train, "extrapolation": extrapolation}, dataset_fingerprint
+
     eq_seed = seed + EQ_ID.get(eq["name"], 0) * 7
     # Keep compatibility with legacy test doubles and callers whose generate_data
     # implementation exposes the original six-array contract.
