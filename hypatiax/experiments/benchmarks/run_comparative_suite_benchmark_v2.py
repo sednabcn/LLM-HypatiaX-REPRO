@@ -1896,8 +1896,24 @@ class HybridDeFiMethod(BaseMethod):
                     },
                     "formula_replay_status": _formula_replay_status,
                     "formula_replay_max_abs_error": _formula_replay_max_abs_error,
+                    "llm_execution_path": (
+                        "pure_llm_baseline_delegate" if _llm_code else "no_replayable_llm_formula"
+                    ),
+                    "llm_formula_sha256": hashlib.sha256(_llm_code.encode("utf-8")).hexdigest() if _llm_code else None,
                     "residual_correction_attempted": _residual_correction_attempted,
                     "residual_correction_applied": _nn_applied_defi,
+                    "residual_correction_status": (
+                        "applied" if _nn_applied_defi
+                        else "attempted_not_selected" if _residual_correction_attempted
+                        else "not_attempted"
+                    ),
+                    "final_predictor_source": (
+                        "llm_formula_plus_residual_nn"
+                        if _nn_applied_defi and callable(_final_predictor_defi)
+                        else "delegated_llm_formula"
+                        if callable(_final_predictor_defi)
+                        else "unavailable"
+                    ),
                     "final_predictor_composition": (
                         "formula_base_plus_residual_nn"
                         if _nn_applied_defi and callable(_final_predictor_defi)
@@ -2664,20 +2680,93 @@ try:
         if _populations is not None:
             _disc_cfg_kwargs["populations"] = _populations
         _disc_cfg = DiscoveryConfig(**_disc_cfg_kwargs)
-        # ALWAYS use llm_mode="none" in this benchmark subprocess.
-        # "hybrid" mode returns the LLM answer directly when R²>0.95,
-        # skipping PySR entirely and producing results identical to PureLLMBaseline.
-        # Pass domain so SymbolicEngine.discover() fires auto_inject_trig for
-        # optics/waves domains (injects sin, cos, safe_asin, safe_acos).
-        engine = SymbolicEngineWithLLM(config=_disc_cfg, domain=_domain, llm_mode="none")
-        result = engine.discover_formula(
-            X=X, y=y,
-            var_names=var_names,
-            description=description,
-            metadata=metadata,
-            max_iterations=0,   # 0 = do NOT override niterations (already set in config)
-            verbose=False,
+        # Configurable LLM-guided SymbolicEngine arm. The pure-PySR ablation
+        # remains available by setting use_llm=False and llm_mode="none".
+        _use_llm = bool(kwargs.get("use_llm", True))
+        _llm_mode_requested = str(kwargs.get("llm_mode", "hybrid" if _use_llm else "none"))
+        _llm_n_candidates = int(kwargs.get("llm_n_candidates", 3))
+        _llm_temperature = float(kwargs.get("llm_temperature", 0.25))
+        _llm_config = LLMConfig(
+            enabled=_use_llm,
+            n_candidates=_llm_n_candidates,
+            temperature=_llm_temperature,
         )
+        engine = SymbolicEngineWithLLM(
+            config=_disc_cfg, domain=_domain,
+            llm_config=_llm_config, llm_mode=_llm_mode_requested,
+        )
+        result = engine.discover_formula(
+            X=X, y=y, var_names=var_names, description=description,
+            metadata=metadata, max_iterations=0, verbose=False,
+        )
+        _llm_engine = getattr(engine, "llm_engine", None)
+        _llm_call_info = getattr(_llm_engine, "last_call_info", {}) or {}
+        _llm_response_received = bool(getattr(_llm_engine, "last_response_received", False))
+        _llm_response_replayed = bool(getattr(_llm_engine, "last_response_replayed", False))
+        _llm_called = bool(_llm_response_received and not _llm_response_replayed)
+        _llm_attempted = bool(getattr(_llm_engine, "last_call_attempted", False))
+        _llm_proposal_generated = bool(getattr(_llm_engine, "last_proposal_generated", False))
+        _llm_mode_active = str(getattr(engine, "llm_mode", "none"))
+        if (
+            not _use_llm or _llm_engine is None
+            or not bool(getattr(getattr(_llm_engine, "config", None), "enabled", False))
+        ):
+            _llm_mode_active = "none"
+        _route = str(result.get("llm_mode", _llm_mode_active)) if isinstance(result, dict) else _llm_mode_active
+        if _route in ("hybrid_llm_only", "hybrid_budget_exhausted_llm_better"):
+            _selected_route = "llm_only"
+        elif _route in ("hybrid_pysr_better", "hybrid_structural_risk_pysr"):
+            _selected_route = "pysr_selected_after_llm"
+        elif _route == "hybrid_llm_better":
+            _selected_route = "llm_selected_after_pysr"
+        elif _route == "hybrid_llm_failed":
+            _selected_route = "pysr_fallback_after_llm_failure"
+        elif _route == "hybrid_budget_exhausted_structural_risk":
+            _selected_route = "failed_required_pysr_refinement_budget_exhausted"
+        elif _llm_mode_active == "none":
+            _selected_route = "pysr_only_or_llm_unavailable"
+        else:
+            _selected_route = "route_unclassified"
+        _pysr_search_used = (
+            _route not in (
+                "hybrid_llm_only",
+                "hybrid_budget_exhausted_llm_better",
+                "hybrid_budget_exhausted_structural_risk",
+            )
+        )
+        if isinstance(result, dict):
+            result["benchmark_provenance"] = {
+                "engine": "SymbolicEngineWithLLM",
+                "engine_variant": "llm_hybrid_attempted" if _llm_attempted else "pysr_only",
+                "llm_requested": _use_llm, "llm_mode_requested": _llm_mode_requested,
+                "llm_mode_active": _llm_mode_active, "llm_called": _llm_called,
+                "llm_attempted": _llm_attempted,
+                "llm_proposal_generated": _llm_proposal_generated,
+                "llm_response_replayed": _llm_response_replayed,
+                "llm_source": "anthropic_api" if _llm_called else ("external_cache" if _llm_response_replayed else "none"),
+                "llm_temperature_requested": _llm_call_info.get("temperature_requested", _llm_temperature if _use_llm else None),
+                "llm_temperature_sent": _llm_call_info.get("temperature_sent"),
+                "llm_model": _llm_call_info.get("model", getattr(getattr(_llm_engine, "config", None), "model", None)),
+                "llm_provider_request_count": _llm_call_info.get("provider_request_count", 0),
+                "llm_prompt_sha256": _llm_call_info.get("prompt_sha256"),
+                "llm_parsed_candidate_count": _llm_call_info.get("parsed_candidate_count"),
+                "llm_returned_candidate_count": _llm_call_info.get("returned_candidate_count"),
+                "llm_input_tokens": _llm_call_info.get("input_tokens"),
+                "llm_output_tokens": _llm_call_info.get("output_tokens"),
+                "llm_error": getattr(_llm_engine, "last_error", None),
+                "llm_disabled_reason": (
+                    "llm_client_not_initialized_or_disabled"
+                    if _use_llm and (_llm_engine is None or not bool(getattr(getattr(_llm_engine, "config", None), "enabled", False)))
+                    else None
+                ),
+                "pysr_search_used": _pysr_search_used,
+                "pysr_refinement_used": _route in (
+                    "hybrid_pysr_better", "hybrid_structural_risk_pysr", "hybrid_llm_better"
+                ),
+                "selected_route": _selected_route, "route_reported_by_engine": _route,
+                "fit_predictor_source": "engine_fit_expression_and_frozen_transform",
+                "far_region_used_for_selection": False,
+            }
     elif method == "hybrid_v50_2":
         from hypatiax.tools.symbolic.hybrid_system_factory import create_hybrid_discovery_system
         from hypatiax.tools.symbolic.symbolic_engine import DiscoveryConfig
@@ -3079,14 +3168,10 @@ def _run_pysr_in_subprocess(
 
     env = os.environ.copy()
     env["PYTHON_JULIACALL_HANDLE_SIGNALS"] = "yes"
-    # The hybrid adapter computes a per-attempt PySR budget from the remaining
-    # method deadline and passes it in extra_kwargs.  symbolic_engine.py reads
-    # PYSR_TIMEOUT before DiscoveryConfig.pysr_timeout, so inheriting the
-    # workflow-wide value (e.g. 1100s) silently overrides the tighter hybrid
-    # budget (e.g. 250s) and lets the child hit its larger outer timeout first.
-    # Make the adapter's explicit budget authoritative inside this isolated
-    # worker.  Keep the SymbolicEngineWithLLM path's existing workflow budget.
-    if method == "hybrid_v50_2" and (extra_kwargs or {}).get("pysr_timeout") is not None:
+    # Both symbolic adapters read PYSR_TIMEOUT before their DiscoveryConfig
+    # timeout. An inherited workflow-wide value (e.g. 1100s) must not override
+    # the tighter per-method budget computed by the parent runner.
+    if method in {"hybrid_v50_2", "symbolic_engine"} and (extra_kwargs or {}).get("pysr_timeout") is not None:
         env["PYSR_TIMEOUT"] = str(int(extra_kwargs["pysr_timeout"]))
 
     proc = None
@@ -3241,11 +3326,19 @@ class SymbolicEngineMethod(BaseMethod):
             self._log("probe OK ✅ (subprocess mode)")
 
     def run(self, description, X, y, var_names, metadata, verbose=False) -> MethodResult:
+        _symbolic_llm_mode = os.environ.get("HYPATIAX_SYMBOLIC_ENGINE_LLM_MODE", "hybrid").strip().lower()
+        if _symbolic_llm_mode not in {"none", "seed", "hybrid", "fallback"}:
+            raise ValueError("HYPATIAX_SYMBOLIC_ENGINE_LLM_MODE must be none, seed, hybrid, or fallback")
+        _symbolic_use_llm = (
+            os.environ.get("HYPATIAX_SYMBOLIC_ENGINE_USE_LLM", "1").strip().lower()
+            not in {"0", "false", "no", "off"} and _symbolic_llm_mode != "none"
+        )
         _no_llm_provenance = {
-            "llm_called": False, "llm_attempted": False,
+            "llm_called": False, "llm_attempted": False, "llm_proposal_generated": False,
             "bypass_kind": "none", "llm_source": "none",
-            "temperature_requested": None, "temperature_sent": None,
-            "llm_mode": "none",
+            "temperature_requested": None, "temperature_sent": None, "llm_mode": "none",
+            "llm_requested": _symbolic_use_llm, "llm_mode_requested": _symbolic_llm_mode,
+            "llm_mode_active": "none", "selected_route": "not_started",
         }
         if not SYM_ENGINE_AVAILABLE:
             return self._unavailable(
@@ -3264,8 +3357,9 @@ class SymbolicEngineMethod(BaseMethod):
         import math as _math
         _MAX_RETRIES_SE = 1   # SymbolicEngine does its own internal retry; one subprocess call
         _JULIA_OVERHEAD = 150
-        _t_avail        = max(60, _METHOD_TIMEOUT_SECS - _JULIA_OVERHEAD)
-        _per_to         = max(60, _t_avail // max(_MAX_RETRIES_SE, 1))
+        _LLM_OVERHEAD = 120 if _symbolic_use_llm else 0
+        _t_avail = max(60, _METHOD_TIMEOUT_SECS - _JULIA_OVERHEAD - _LLM_OVERHEAD)
+        _per_to = max(60, _t_avail // max(_MAX_RETRIES_SE, 1))
 
         _y_abs  = np.abs(y)
         _y_max  = float(_y_abs.max()) if _y_abs.max() > 0 else 1.0
@@ -3286,13 +3380,11 @@ class SymbolicEngineMethod(BaseMethod):
         _n_iter = max(_ITER_MIN, min(_ITER_MAX, _n_iter))
 
         _se_kwargs = {
-            "max_iterations": _n_iter,
-            "pysr_timeout":   _per_to,
-            # ── FIX: forward domain so subprocess auto-injects trig operators ──
-            # Without this SymbolicEngineWithLLM defaults to domain="general",
-            # misses the _TRIG_DOMAINS check, and never adds sin/cos to
-            # unary_operators — causing guaranteed failure on optics/waves equations.
+            "max_iterations": _n_iter, "pysr_timeout": _per_to,
             "domain": metadata.get("domain", "general"),
+            "use_llm": _symbolic_use_llm, "llm_mode": _symbolic_llm_mode,
+            "llm_n_candidates": int(os.environ.get("HYPATIAX_SYMBOLIC_ENGINE_LLM_CANDIDATES", "3")),
+            "llm_temperature": 0.25,
         }
         _active = globals().get("_ACTIVE_SUITE")
         if _active is not None:
@@ -3304,7 +3396,10 @@ class SymbolicEngineMethod(BaseMethod):
             if getattr(_active, "_use_transcendental_compositions", False):
                 _se_kwargs["use_transcendental_compositions"] = True
 
-        _subprocess_timeout = min(_per_to + _JULIA_OVERHEAD, max(60, _METHOD_TIMEOUT_SECS - 30))
+        _subprocess_timeout = min(
+            _per_to + _JULIA_OVERHEAD + _LLM_OVERHEAD,
+            max(60, _METHOD_TIMEOUT_SECS - 30),
+        )
 
         print(f"[ADAPTIVE-SE] {_n_iter} iters  pysr_timeout={_per_to}s  proc_timeout={_subprocess_timeout}s"
               f"  (spread={_spread:.1f}dec, vars={X.shape[1]}, score={_score:.2f})",
@@ -3396,6 +3491,7 @@ class SymbolicEngineMethod(BaseMethod):
                     f"symbolic predictor handoff failed: {type(_handoff_exc).__name__}: {_handoff_exc}",
                     metadata={
                         **_no_llm_provenance,
+                        **(result.get("benchmark_provenance") or {}),
                         "predictor_handoff_status": "failed_closed",
                     },
                 )
@@ -3406,6 +3502,7 @@ class SymbolicEngineMethod(BaseMethod):
                 formula=formula[:500], formula_hash=BaseMethod._make_formula_result(formula)[1], formula_full=formula,
                 metadata={
                     **_no_llm_provenance,
+                    **(result.get("benchmark_provenance") or {}),
                     "iterations": _n_iter,
                     "predictor_handoff_status": "frozen_fit_transform_replay",
                     "symbolic_predictor_audit": _transform_audit,
@@ -3424,7 +3521,13 @@ class SymbolicEngineMethod(BaseMethod):
             for _t in _trace:
                 print(f"      {_t}", flush=True)
         self._log(f"run error: {err}")
-        return self._unavailable(str(err)[:150], metadata=dict(_no_llm_provenance))
+        return self._unavailable(
+            str(err)[:150],
+            metadata={
+                **_no_llm_provenance,
+                **((result.get("benchmark_provenance") or {}) if isinstance(result, dict) else {}),
+            },
+        )
 
 
 # ============================================================================
