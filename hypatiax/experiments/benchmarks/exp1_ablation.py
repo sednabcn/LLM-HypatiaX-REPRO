@@ -638,7 +638,10 @@ def build_core15_dataset_override(eq, seed):
     if _CORE15_ARM_WORKER is not None and not bundle_root:
         raise RuntimeError("Core-15 matrix workers must load the parent campaign's shared dataset artifact; CORE15_DATASET_BUNDLE_DIR is missing.")
     if bundle_root:
-        protocol = f"{EXP1_SPLIT_METHOD}_{int(round((1.0-EXP1_TEST_SIZE)*100))}{int(round(EXP1_TEST_SIZE*100))}"
+        train_pct = int(round((1.0-EXP1_TEST_SIZE)*100))
+        test_pct = int(round(EXP1_TEST_SIZE*100))
+        protocol = f"{EXP1_SPLIT_METHOD}_{train_pct}{test_pct}"
+        expected_split_protocol = f"{EXP1_SPLIT_METHOD}_{train_pct}_{test_pct}" + ("_pc1" if EXP1_SPLIT_METHOD == "pca" else "")
         relative = f"{protocol}/seed{int(seed)}/eq{int(EQ_ID[eq['name']])}.npz"
         bundle_path = Path(bundle_root) / relative
         manifest_path = Path(bundle_root) / "bundle_manifest.json"
@@ -646,6 +649,11 @@ def build_core15_dataset_override(eq, seed):
             raise RuntimeError(f"Missing shared Core-15 dataset artifact: {bundle_path}")
         with manifest_path.open(encoding="utf-8") as handle:
             bundle_manifest = json.load(handle)
+        if (bundle_manifest.get("schema_version") != 1
+                or bundle_manifest.get("status") != "complete"
+                or bundle_manifest.get("artifacts_expected") != 300
+                or bundle_manifest.get("artifacts_written") != 300):
+            raise RuntimeError("Shared Core-15 dataset bundle manifest is incomplete or unsupported")
         expected_sha = bundle_manifest.get("files", {}).get(relative)
         if not isinstance(expected_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_sha):
             raise RuntimeError(f"Shared Core-15 dataset manifest has no valid checksum for {relative}")
@@ -659,8 +667,8 @@ def build_core15_dataset_override(eq, seed):
             }
             split_metadata = json.loads(str(saved["split_metadata_json"].item()))
             dataset_fingerprint = json.loads(str(saved["dataset_fingerprint_json"].item()))
-        if split_metadata.get("split_protocol") != protocol:
-            raise RuntimeError(f"Shared Core-15 dataset split mismatch for {eq['name']}: {split_metadata.get('split_protocol')!r} != {protocol!r}")
+        if split_metadata.get("split_protocol") != expected_split_protocol:
+            raise RuntimeError(f"Shared Core-15 dataset split mismatch for {eq['name']}: {split_metadata.get('split_protocol')!r} != {expected_split_protocol!r}")
         return {"train": train, "extrapolation": extrapolation}, dataset_fingerprint
 
     eq_seed = seed + EQ_ID.get(eq["name"], 0) * 7
