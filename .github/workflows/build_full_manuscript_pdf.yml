@@ -1,0 +1,58 @@
+name: Build full JMLR manuscript PDF
+
+on:
+  push:
+    branches:
+      - results/core15-performance-audit-49038178334
+    paths:
+      - "tex/**"
+      - ".github/workflows/build_full_manuscript_pdf.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-full-manuscript:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Install TeX toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            latexmk texlive-latex-base texlive-latex-recommended \
+            texlive-latex-extra texlive-science texlive-publishers \
+            texlive-bibtex-extra texlive-fonts-recommended poppler-utils
+      - name: Compile full manuscript
+        working-directory: tex
+        env:
+          TEXINPUTS: ".:../paper:"
+          BIBINPUTS: ".:../paper:"
+        run: |
+          mkdir -p ../pdf
+          latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
+            -outdir=../pdf jmlr_paper_main.tex
+          test -s ../pdf/jmlr_paper_main.pdf
+          pdfinfo ../pdf/jmlr_paper_main.pdf | tee ../pdf/jmlr_paper_main_pdfinfo.txt
+          pdftotext ../pdf/jmlr_paper_main.pdf ../pdf/jmlr_paper_main.txt
+          test -s ../pdf/jmlr_paper_main.txt
+          grep -q "Core-15 three-arm matrix" ../pdf/jmlr_paper_main.txt
+      - name: Remove auxiliary files
+        run: |
+          latexmk -c -outdir=pdf tex/jmlr_paper_main.tex
+          rm -f pdf/jmlr_paper_main_pdfinfo.txt pdf/jmlr_paper_main.txt
+      - name: Commit compiled manuscript PDF
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pdf/jmlr_paper_main.pdf
+          if git diff --cached --quiet; then
+            echo "PDF is already current"
+          else
+            git commit -m "Build full JMLR manuscript PDF"
+            git push
+          fi
