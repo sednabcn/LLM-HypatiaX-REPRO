@@ -2791,8 +2791,35 @@ try:
                 "engine_version": str(getattr(system, "VERSION", "5.4")),
                 "engine_variant": (
                     "native_v60" if _native_v60_selected
-                    else "llm_hybrid" if system.llm_mode != "none"
-                    else "pysr_fallback"
+                    else (
+                        "llm_only" if _discovery.get("llm_mode") in {
+                            "hybrid_llm_only",
+                            "hybrid_budget_exhausted_llm_better",
+                        }
+                        else "llm_plus_pysr" if (
+                            _discovery.get("pysr_time") is not None
+                            or _discovery.get("pysr_candidate") is not None
+                            or _discovery.get("llm_mode") in {
+                                "hybrid_pysr_better",
+                                "hybrid_structural_risk_pysr",
+                                "hybrid_llm_better",
+                            }
+                        )
+                        else "pysr_fallback" if _discovery.get("llm_mode") in {
+                            "none", "hybrid_llm_failed", "fallback_pysr_only",
+                            "fallback_both_failed", "fallback_pysr_better",
+                        }
+                        else "route_unclassified"
+                    )
+                ),
+                "engine_route": _discovery.get("llm_mode", "unknown"),
+                "pysr_refinement_used": (
+                    _discovery.get("pysr_time") is not None
+                    or _discovery.get("pysr_candidate") is not None
+                    or _discovery.get("llm_mode") in {
+                        "hybrid_pysr_better", "hybrid_structural_risk_pysr",
+                        "hybrid_llm_better",
+                    }
                 ),
                 "domain": _domain,
                 "discovery_problem_contract": _contract_audit,

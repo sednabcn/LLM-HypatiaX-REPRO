@@ -125,7 +125,6 @@ import hashlib
 import json
 import logging
 import os
-import random
 import re
 from collections import deque
 from datetime import datetime
@@ -137,12 +136,6 @@ from typing import Any
 
 import numpy as np
 from dotenv import load_dotenv
-
-# ---------------------------------------------------------------------------
-# Reproducibility
-# ---------------------------------------------------------------------------
-random.seed(42)
-np.random.seed(42)
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -1288,6 +1281,7 @@ class HybridDiscoverySystem:
                     _gate_expression, _gate_variable_names, _gate_substitutions = (
                         _candidate_gate_payload(result, expr)
                     )
+                    result["raw_candidate_expression"] = _gate_expression
                     _candidate_gate = self._candidate_validator.validate(
                         getattr(self, "_active_discovery_problem", None),
                         _gate_expression,
@@ -1913,6 +1907,58 @@ class HybridDiscoverySystem:
                     f"did not select an equation ({_report.status})"
                 )
             best_result = _candidate_result_by_id[_report.selected_candidate_id]
+            # Bind the persisted formula to the exact report record selected by
+            # candidate ID. A mismatched/missing record is a hard integrity error.
+            _selected_record = next(
+                (
+                    record for record in _report.candidates
+                    if record.candidate_id == _report.selected_candidate_id
+                ),
+                None,
+            )
+            _selected_raw_expression = str(
+                best_result.get("raw_candidate_expression")
+                or best_result.get("expression")
+                or ""
+            ).strip()
+            _report_expression = (
+                str(_selected_record.expression).strip()
+                if _selected_record is not None else ""
+            )
+            # Candidate IDs are the stable binding between the report entry and
+            # the result object. The report's expression may be canonicalized by
+            # CandidateValidator while raw_candidate_expression deliberately
+            # preserves the executable original-variable-space formula. Do not
+            # require byte-for-byte equality between those two representations.
+            _candidate_binding_valid = bool(
+                _selected_record is not None
+                and _selected_record.candidate_id == _report.selected_candidate_id
+                and _candidate_result_by_id.get(_report.selected_candidate_id) is best_result
+                and _selected_raw_expression
+                and _report_expression
+            )
+            if not _candidate_binding_valid:
+                raise RuntimeError(
+                    "selected candidate ID is not bound to a non-empty report/result formula"
+                )
+            _raw_formula_sha256 = hashlib.sha256(
+                _selected_raw_expression.encode("utf-8")
+            ).hexdigest()
+            _report_formula_sha256 = hashlib.sha256(
+                _report_expression.encode("utf-8")
+            ).hexdigest()
+            self._last_discovery_report.setdefault("provenance", {}).update({
+                "selected_candidate_formula_match": True,
+                "selected_candidate_formula_binding": "candidate_id",
+                "selected_candidate_expression_text_match": (
+                    _report_expression == _selected_raw_expression
+                ),
+                "selected_candidate_formula_sha256": _raw_formula_sha256,
+                "selected_report_expression_sha256": _report_formula_sha256,
+            })
+            best_result["selected_candidate_formula_match"] = True
+            best_result["selected_candidate_formula_sha256"] = _raw_formula_sha256
+            best_result["selected_report_expression_sha256"] = _report_formula_sha256
             # The report is already frozen using fold-only evidence. A full-training
             # R2 may now be recomputed for the selected equation as a diagnostic only;
             # it is never fed back into candidate admission, ranking, or tie-breaking.
@@ -3179,10 +3225,10 @@ if __name__ == "__main__":
     # ── Test A: Ohm's Law — verifies FIX-A (RMSE), FIX-B (key aliases), FIX-C (deterministic)
     print("\nTest A: Ohm's Law — pure PySR (FIX-A: RMSE, FIX-B: keys, FIX-C: deterministic)")
     print("-" * 80)
-    np.random.seed(42)
-    I = np.random.uniform(0.1, 10, 100)
-    R = np.random.uniform(1, 100, 100)
-    V = I * R + np.random.normal(0, np.abs(I * R) * 0.01, 100)
+    rng = np.random.default_rng(42)
+    I = rng.uniform(0.1, 10, 100)
+    R = rng.uniform(1, 100, 100)
+    V = I * R + rng.normal(0, np.abs(I * R) * 0.01, 100)
     X_ohm = np.column_stack([I, R])
 
     sys_a = HybridDiscoverySystem(
@@ -3215,11 +3261,11 @@ if __name__ == "__main__":
     # ── Test B: Gravitational Force — verifies FIX-D (extreme-scale log transform)
     print("\nTest B: Gravitational Force — extreme-scale log transform (FIX-D)")
     print("-" * 80)
-    np.random.seed(42)
+    rng = np.random.default_rng(42)
     G = 6.674e-11
-    m1 = np.random.uniform(1e10, 1e12, 120)
-    m2 = np.random.uniform(1e10, 1e12, 120)
-    r  = np.random.uniform(1e6,  1e8,  120)
+    m1 = rng.uniform(1e10, 1e12, 120)
+    m2 = rng.uniform(1e10, 1e12, 120)
+    r  = rng.uniform(1e6,  1e8,  120)
     F  = G * m1 * m2 / r ** 2
     X_grav = np.column_stack([m1, m2, r])
 
