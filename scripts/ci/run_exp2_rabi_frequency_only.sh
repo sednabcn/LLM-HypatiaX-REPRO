@@ -10,8 +10,7 @@ else
 fi
 cd "${REPO_ROOT}"
 
-EQUATION_NAME="III.7.38"
-EQUATION_LABEL="Rabi frequency of two-level atom in magnetic field"
+EQUATION_NAME="Rabi frequency of two-level atom in magnetic field"
 FEYNMAN_ID="III.7.38"
 DOMAIN="feynman_quantum"
 SAMPLES="${FEYNMAN_SAMPLES:-160}"
@@ -52,7 +51,7 @@ unset HYPATIAX_LLM_CACHE_DIR HYPATIAX_LLM_REPLAY_DIR HYPATIAX_LLM_FREEZE_CACHE
 python3 "${REPO_ROOT}/hypatiax/experiments/benchmarks/run_comparative_suite_benchmark_v2.py" \
   --benchmark feynman \
   --domain "${DOMAIN}" \
-  --test "${EQUATION_NAME}" \
+  --test "${FEYNMAN_ID}" \
   --extrap \
   --extrap-multiplier "${EXTRAP_MULTIPLIER:-2.0}" \
   --extrap-train-frac "${EXTRAP_TRAIN_FRAC:-0.8}" \
@@ -71,7 +70,7 @@ python3 "${REPO_ROOT}/hypatiax/experiments/benchmarks/run_comparative_suite_benc
   --output-dir "${OUTPUT_DIR}" \
   2>&1 | tee "${OUTPUT_DIR}/rabi_frequency_only.log"
 
-python3 - "${OUTPUT_DIR}" "${EQUATION_LABEL}" "${FEYNMAN_ID}" <<'PY'
+python3 - "${OUTPUT_DIR}" "${EQUATION_NAME}" "${FEYNMAN_ID}" <<'PY'
 import json
 import sys
 from pathlib import Path
