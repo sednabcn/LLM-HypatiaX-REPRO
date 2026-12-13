@@ -45,7 +45,7 @@ Consequently:
 - The strict validator does **not** pass.
 - No merged 20-checkpoint matrix is certified.
 - The 900-cell matrix is **not certified as a matched/paired experiment**.
-- Cross-seed descriptive aggregation and manuscript updates remain blocked.
+- Paired cross-arm aggregation, inferential comparisons, and manuscript superiority claims remain blocked. A separate arm-specific descriptive performance report has since been prepared; it preserves the 45/300 fingerprint-mismatch limitation and makes no paired or superiority claims. See `docs/reports/CORE15_MATRIX_PERFORMANCE_49038178334.md`.
 
 ## Terminal scientific outcomes (not a comparison summary)
 

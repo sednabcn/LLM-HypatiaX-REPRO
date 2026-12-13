@@ -1,0 +1,64 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlist{nosep,leftmargin=*}
+\title{Core-15 Three-Arm Matrix: Descriptive Performance Audit}
+\author{HypatiaX Reproducibility Analysis}
+\date{13 December 2026}
+\begin{document}
+\sloppy
+\hypersetup{pdftitle={Core-15 Three-Arm Matrix: Descriptive Performance Audit},pdfauthor={HypatiaX Reproducibility Analysis}}
+\maketitle
+\begin{abstract}
+This report evaluates recovered Core-15 campaign 49038178334: three arms, four split protocols, five seeds, and 15 equations (900 terminal arm--equation--seed records). All 60 workers produced terminal records. Pipeline completion was 298/300 for PySR-only, 231/300 for Hypatia no-LLM, and 220/300 for Hypatia. Completed-case held-out test-$R^2$ medians are generally high, but failure rates and tails differ. Crucially, 45 of 300 equation--seed groups have cross-arm dataset-fingerprint mismatches. The strict validator therefore rejects the paired matrix. Results below are split-stratified descriptive summaries only; no paired inferential tests or method-superiority claims are made.
+\end{abstract}
+\section{Campaign scope and recovery}
+The recovered matrix contains \texttt{pysr\_only}, \texttt{hypatia\_nollm}, and \texttt{hypatia}; split protocols \texttt{random\_8020}, \texttt{random\_4060}, \texttt{pca\_8020}, and \texttt{pca\_4060}; and seeds $42,99,123,777,2024$. Each of the 12 arm--split child runs emitted five seed-worker artifacts. All 60 worker markers report 15 expected and 15 terminal equations, giving 900 terminal result records. A terminal record may still represent a failed fit, evaluation, or scientific-validity check.
+The six random-split children were resumed from the preceding Core-15 campaign, while the six PCA children were dispatched under run 49038178334. The parent timed out before its own aggregate-validation stage. The outputs were recovered from the original Actions artifacts and checked locally.
+\section{Primary descriptive performance}
+Table~\ref{tab:perf} reports pipeline completion out of 75, independent scientific-gate passes, median held-out test $R^2$ among successful evaluations, and median recorded runtime among successful evaluations.
+\setlength{\tabcolsep}{3pt}\footnotesize
+\begin{longtable}{p{1.55cm}p{2.05cm}rrrr}
+\caption{Split-stratified Core-15 performance. Test-$R^2$ and runtime medians are conditional on successful evaluation; completion and scientific-gate counts use all 75 records.}\label{tab:perf}\\
+\toprule Split & Arm & Complete/75 & Gate pass/75 & Median test $R^2$ & Median time (s)\\\midrule
+\endfirsthead
+\toprule Split & Arm & Complete/75 & Gate pass/75 & Median test $R^2$ & Median time (s)\\\midrule
+\endhead
+Random 80/20 & PySR-only & 75 & 69 & 0.99694 & 901.60\\
+Random 80/20 & Hypatia no-LLM & 61 & 64 & 0.99724 & 392.08\\
+Random 80/20 & Hypatia & 59 & 60 & 0.99703 & 359.97\\\midrule
+Random 40/60 & PySR-only & 75 & 70 & 0.99734 & 901.47\\
+Random 40/60 & Hypatia no-LLM & 61 & 63 & 0.99743 & 283.27\\
+Random 40/60 & Hypatia & 58 & 61 & 0.99743 & 250.80\\\midrule
+PCA 80/20 & PySR-only & 74 & 67 & 0.96905 & 901.59\\
+PCA 80/20 & Hypatia no-LLM & 59 & 60 & 0.99253 & 328.41\\
+PCA 80/20 & Hypatia & 56 & 60 & 0.98178 & 344.94\\\midrule
+PCA 40/60 & PySR-only & 74 & 68 & 0.98917 & 901.54\\
+PCA 40/60 & Hypatia no-LLM & 50 & 52 & 0.99477 & 407.21\\
+PCA 40/60 & Hypatia & 47 & 48 & 0.99478 & 497.16\\
+\bottomrule
+\end{longtable}\normalsize
+Across protocols, pipeline completion totals are 298/300 for PySR-only, 231/300 for no-LLM, and 220/300 for Hypatia. The independent scientific gate reports 274/300, 239/300, and 229/300 passes; these statuses are not interchangeable. Completed-case test-$R^2$ medians are near 0.997 on random splits and more variable on PCA splits (0.969--0.995). Raw RMSE is not compared across equations because target scales and units differ.
+Recorded hybrid runtimes are lower than PySR-only medians, but this is not a controlled speedup: time budgets, retry policies, and routing paths differ. A matched-compute experiment is needed before making efficiency claims.
+\section{Far-extrapolation status}
+Across 300 records per arm, PySR-only has 270 \texttt{ok}, 21 catastrophic, 7 non-finite-prediction, and 2 out-of-range statuses. Hypatia no-LLM has 235 \texttt{ok}, 3 catastrophic, 1 out-of-range, and 61 unavailable far-OOD outcomes. Hypatia has 222 \texttt{ok}, 6 catastrophic, 1 out-of-range, and 71 unavailable outcomes. Finite-only OOD medians are selected summaries and must be read with these failure counts.
+\section{Dataset-fingerprint integrity and inference boundary}
+The checked-in validator requires each equation's dataset fingerprint to match across all three arms for the same split and seed. It fails for 45/300 equation--seed groups: random 80/20, 15/75; random 40/60, 6/75; PCA 80/20, 12/75; PCA 40/60, 12/75. The first failure is \texttt{random\_8020/seed42/equation0}. The 900 records cannot be certified as a matched three-arm experiment. Accordingly, the tables are arm-specific descriptive summaries only. No paired wins/losses, confidence intervals, Wilcoxon tests, sign-flip tests, or pooled treatment effects are reported. Fingerprints must not be rewritten and the validator must not be weakened.
+\section{Findings}
+\begin{enumerate}
+\item PySR-only has the highest completion (298/300), followed by no-LLM (231/300) and Hypatia (220/300).
+\item Conditional held-out accuracy is high on random splits, but lower and more variable under PCA-directed splits; incomplete outcomes remain material.
+\item Far-OOD reliability differs from interpolation and must be reported with catastrophic, non-finite, out-of-range, and unavailable statuses.
+\item The incremental LLM contribution is unresolved because the cross-arm dataset mismatch blocks paired analysis.
+\item Lower observed hybrid runtime is confounded by unequal budgets, retry policies, and route mix.
+\end{enumerate}
+\section{Next steps}
+Trace the data-generation/runtime source of fingerprint disagreement, add a regression test across all 15 equations and three arms, and run a corrected matched matrix if required. Preserve the recovered campaign as an immutable failed-validation record. The worker artifact IDs are indexed in the \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/docs/reports/CORE15_MATRIX_RECOVERY_AUDIT_49038178334.md}{recovery audit}.
+\end{document}
