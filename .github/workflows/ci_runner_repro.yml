@@ -1918,6 +1918,20 @@ jobs:
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: ${{ runner.temp }}/core15_dataset_bundle
 
+      - name: Expose canonical Core-15 dataset bundle to worker
+        if: ${{ startsWith(github.event.inputs.experiment, 'exp1_ablation_matrix_') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUNDLE_DIR="${RUNNER_TEMP}/core15_dataset_bundle"
+          MANIFEST="${BUNDLE_DIR}/bundle_manifest.json"
+          if [[ ! -s "${MANIFEST}" ]]; then
+            echo "::error::Canonical Core-15 dataset bundle manifest missing or empty: ${MANIFEST}"
+            exit 1
+          fi
+          echo "CORE15_DATASET_BUNDLE_DIR=${BUNDLE_DIR}" >> "${GITHUB_ENV}"
+          echo "Exported canonical Core-15 dataset bundle path for this matrix worker."
+
       - name: Assert fresh output root is unused
         if: ${{ github.event.inputs.fresh_mode == 'true' }}
         run: |
