@@ -73,6 +73,9 @@ class Core15MatrixValidationTests(unittest.TestCase):
         self.assertLess(upload, dispatch)
         self.assertIn("core15-dataset-bundle-${{ github.run_id }}", workflow)
         self.assertIn("Download canonical Core-15 dataset bundle", workflow)
+        self.assertIn("Reuse the original canonical dataset bundle for Core-15 resume", workflow)
+        self.assertIn('gh run download "${RESUME_CAMPAIGN_ID}"', workflow)
+        self.assertIn("retention-days: 90", workflow)
         self.assertIn("run-id: ${{ github.event.inputs.aggregate_run_id }}", workflow)
         builder = (Path(__file__).resolve().parents[3] /
                    "scripts" / "ci" / "build_core15_dataset_bundle.py").read_text()
