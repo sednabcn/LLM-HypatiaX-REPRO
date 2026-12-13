@@ -147,6 +147,7 @@ from hypatiax.experiments.benchmarks.exp2_extrapolation_core import (
     calculate_extrapolation_error,
     extrapolation_error_status,
     build_extrap_split,
+    build_symbolic_fit_predictor,
     _runner_eval_formula,
     _far_r2,
     _far_rmse,
@@ -3336,13 +3337,56 @@ class SymbolicEngineMethod(BaseMethod):
                     "AUDIT L36: success reported without an r2",
                     metadata=dict(_no_llm_provenance),
                 )
-            return MethodResult(
+            # The worker's PySR model is process-local and is gone when the
+            # subprocess exits. Reconstruct an immutable inference callable from
+            # the exact fit-space expression and fit-frozen preprocessing state.
+            # Fail closed if the handoff is incomplete; never replay the display
+            # formula against raw inputs after silently dropping its transforms.
+            try:
+                _fit_expression = result.get("fit_expression")
+                _fit_variable_names = result.get("fit_variable_names")
+                _fit_transform_state = result.get("fit_transform_state")
+                _predict_fn = build_symbolic_fit_predictor(
+                    _fit_expression,
+                    _fit_variable_names,
+                    _fit_transform_state,
+                )
+                _transform_audit = {
+                    "status": "frozen_fit_transform_replay",
+                    "fit_variable_names": list(_fit_variable_names),
+                    "fit_transform_state": _fit_transform_state,
+                    "fit_expression_sha256": hashlib.sha256(
+                        str(_fit_expression).encode("utf-8")
+                    ).hexdigest(),
+                }
+                _transform_audit["fit_transform_state_sha256"] = hashlib.sha256(
+                    json.dumps(
+                        _fit_transform_state, sort_keys=True, separators=(",", ":"),
+                        allow_nan=False,
+                    ).encode("utf-8")
+                ).hexdigest()
+            except Exception as _handoff_exc:
+                return self._unavailable(
+                    f"symbolic predictor handoff failed: {type(_handoff_exc).__name__}: {_handoff_exc}",
+                    metadata={
+                        **_no_llm_provenance,
+                        "predictor_handoff_status": "failed_closed",
+                    },
+                )
+            _method_result = MethodResult(
                 method=self.name, success=True,
                 r2=float(result["r2"]),
                 rmse=float(result["rmse"]) if result.get("rmse") is not None else float("nan"),
                 formula=formula[:500], formula_hash=BaseMethod._make_formula_result(formula)[1], formula_full=formula,
-                metadata={**_no_llm_provenance, "iterations": _n_iter},
+                metadata={
+                    **_no_llm_provenance,
+                    "iterations": _n_iter,
+                    "predictor_handoff_status": "frozen_fit_transform_replay",
+                    "symbolic_predictor_audit": _transform_audit,
+                },
             )
+            _method_result._predict_fn = _predict_fn
+            return _method_result
         err = (result.get("error") or "Discovery failed") if result else "No result"
         # ── Surface subprocess trace on failure ──────────────────────────────
         # The subprocess discards print() output; the trace field in the JSON
