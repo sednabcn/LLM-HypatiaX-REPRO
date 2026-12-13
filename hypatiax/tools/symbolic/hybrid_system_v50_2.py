@@ -1281,6 +1281,7 @@ class HybridDiscoverySystem:
                     _gate_expression, _gate_variable_names, _gate_substitutions = (
                         _candidate_gate_payload(result, expr)
                     )
+                    result["raw_candidate_expression"] = _gate_expression
                     _candidate_gate = self._candidate_validator.validate(
                         getattr(self, "_active_discovery_problem", None),
                         _gate_expression,
@@ -3203,10 +3204,10 @@ if __name__ == "__main__":
     # ── Test A: Ohm's Law — verifies FIX-A (RMSE), FIX-B (key aliases), FIX-C (deterministic)
     print("\nTest A: Ohm's Law — pure PySR (FIX-A: RMSE, FIX-B: keys, FIX-C: deterministic)")
     print("-" * 80)
-    np.random.seed(42)
-    I = np.random.uniform(0.1, 10, 100)
-    R = np.random.uniform(1, 100, 100)
-    V = I * R + np.random.normal(0, np.abs(I * R) * 0.01, 100)
+    rng = np.random.default_rng(42)
+    I = rng.uniform(0.1, 10, 100)
+    R = rng.uniform(1, 100, 100)
+    V = I * R + rng.normal(0, np.abs(I * R) * 0.01, 100)
     X_ohm = np.column_stack([I, R])
 
     sys_a = HybridDiscoverySystem(
@@ -3239,11 +3240,11 @@ if __name__ == "__main__":
     # ── Test B: Gravitational Force — verifies FIX-D (extreme-scale log transform)
     print("\nTest B: Gravitational Force — extreme-scale log transform (FIX-D)")
     print("-" * 80)
-    np.random.seed(42)
+    rng = np.random.default_rng(42)
     G = 6.674e-11
-    m1 = np.random.uniform(1e10, 1e12, 120)
-    m2 = np.random.uniform(1e10, 1e12, 120)
-    r  = np.random.uniform(1e6,  1e8,  120)
+    m1 = rng.uniform(1e10, 1e12, 120)
+    m2 = rng.uniform(1e10, 1e12, 120)
+    r  = rng.uniform(1e6,  1e8,  120)
     F  = G * m1 * m2 / r ** 2
     X_grav = np.column_stack([m1, m2, r])
 
