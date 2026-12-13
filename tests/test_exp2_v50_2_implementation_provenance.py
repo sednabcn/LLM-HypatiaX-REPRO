@@ -36,6 +36,8 @@ def test_benchmark_provenance_distinguishes_actual_llm_and_pysr_routes():
     source = BENCHMARK.read_text(encoding="utf-8")
     assert '"llm_only"' in source
     assert '"llm_plus_pysr"' in source
+    assert '"hybrid_llm_better"' in source
+    assert '"pysr_time") is not None' in source
     assert '"route_unclassified"' in source
     assert '"engine_route": _discovery.get("llm_mode", "unknown")' in source
     assert '"pysr_refinement_used"' in source
