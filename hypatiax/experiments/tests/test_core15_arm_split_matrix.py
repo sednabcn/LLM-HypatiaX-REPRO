@@ -63,6 +63,27 @@ class Core15MatrixValidationTests(unittest.TestCase):
         self.assertNotIn("wait_for_batch", dispatch)
         self.assertNotIn("BATCH_KEYS", dispatch)
 
+    def test_master_builds_one_shared_dataset_artifact_before_dispatch(self):
+        workflow = (Path(__file__).resolve().parents[3] /
+                    ".github" / "workflows" / "ci_runner_repro.yml").read_text()
+        build = workflow.index("Build canonical datasets once for all four splits and five seeds")
+        upload = workflow.index("Upload canonical Core-15 dataset bundle for child workers")
+        dispatch = workflow.index("Dispatch Core-15 children with a rolling window of three")
+        self.assertLess(build, upload)
+        self.assertLess(upload, dispatch)
+        self.assertIn("core15-dataset-bundle-${{ github.run_id }}", workflow)
+        self.assertIn("Download canonical Core-15 dataset bundle", workflow)
+        self.assertIn("run-id: ${{ github.event.inputs.aggregate_run_id }}", workflow)
+        builder = (Path(__file__).resolve().parents[3] /
+                   "scripts" / "ci" / "build_core15_dataset_bundle.py").read_text()
+        self.assertIn('"artifacts_expected": 300', builder)
+        self.assertIn('"artifacts_written": len(files)', builder)
+        experiment = (Path(__file__).resolve().parents[2] /
+                      "benchmarks" / "exp1_ablation.py").read_text()
+        self.assertIn("CORE15_DATASET_BUNDLE_DIR", experiment)
+        self.assertIn("Shared Core-15 dataset artifact checksum mismatch", experiment)
+        self.assertIn("Shared Core-15 dataset content fingerprint mismatch", experiment)
+
     def test_complete_matrix_merges_to_twenty_checkpoints(self):
         with tempfile.TemporaryDirectory() as temp:
             root, out = Path(temp) / "matrix", Path(temp) / "merged"
