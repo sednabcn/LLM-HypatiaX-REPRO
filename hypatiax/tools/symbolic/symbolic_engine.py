@@ -102,9 +102,6 @@ from sklearn.metrics import r2_score
 # override by passing random_state= to discover().  LLM temperature sampling
 # is server-side and cannot be seeded here.
 # ---------------------------------------------------------------------------
-random.seed(42)
-np.random.seed(42)
-
 # Optional LLM support
 try:
     from anthropic import Anthropic
@@ -3737,24 +3734,27 @@ class SymbolicSearch:
     def __init__(self, variables: list[str], max_depth: int = 3):
         self.variables = variables
         self.max_depth = max_depth
+        # Keep deterministic tree generation local; importing this module
+        # must not reseed the process-wide random stream.
+        self._rng = random.Random(42)
 
     def random_variable(self) -> ExpressionNode:
-        return ExpressionNode("var", value=random.choice(self.variables))
+        return ExpressionNode("var", value=self._rng.choice(self.variables))
 
     def random_constant(self) -> ExpressionNode:
-        return ExpressionNode("const", value=random.uniform(-5, 5))
+        return ExpressionNode("const", value=self._rng.uniform(-5, 5))
 
     def generate(self, depth: int) -> ExpressionNode:
         """Recursively generate a random expression tree."""
         if depth == 0:
-            return (self.random_variable() if random.random() < 0.5
+            return (self.random_variable() if self._rng.random() < 0.5
                     else self.random_constant())
 
-        if random.random() < 0.6:
-            op = random.choice(self.OPERATORS_BINARY)
+        if self._rng.random() < 0.6:
+            op = self._rng.choice(self.OPERATORS_BINARY)
             return ExpressionNode(op, self.generate(depth - 1), self.generate(depth - 1))
         else:
-            op = random.choice(self.OPERATORS_UNARY)
+            op = self._rng.choice(self.OPERATORS_UNARY)
             return ExpressionNode(op, self.generate(depth - 1))
 
 
