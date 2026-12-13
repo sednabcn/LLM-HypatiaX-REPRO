@@ -3,8 +3,12 @@
 # This is intentionally a one-equation, six-method run with fresh LLM calls.
 set -Eeuo pipefail
 
-REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || cd "$(dirname "$0")/../.." && pwd -P)"
-cd "$REPO_ROOT"
+if REPO_ROOT_FROM_GIT="$(git rev-parse --show-toplevel 2>/dev/null)"; then
+  REPO_ROOT="${REPO_ROOT_FROM_GIT}"
+else
+  REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+fi
+cd "${REPO_ROOT}"
 
 EQUATION_NAME="Rabi frequency of two-level atom in magnetic field"
 FEYNMAN_ID="III.7.38"
