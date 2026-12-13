@@ -143,6 +143,86 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+def _deduplicate_candidate_attempts(candidate_attempts):
+    """Coalesce repeated proposals with the same stable CandidateRecord identity.
+
+    Candidate IDs intentionally identify normalized expression + source +
+    strategy + seed. Repeated proposals with that identity are one scientific
+    candidate, not separate Pareto rows. Keep the first proposal as the
+    deterministic predictor representative and retain every producer lineage.
+    Conflicting gate evidence fails closed.
+    """
+    grouped = {}
+    duplicate_count = 0
+
+    def _lineage(result, index):
+        return {
+            "proposal_index": index,
+            "inner_candidate_id": result.get("inner_candidate_id"),
+            "source_provenance": list(result.get("source_provenance") or []),
+            "raw_candidate_expression": result.get("raw_candidate_expression"),
+            "fit_expression": result.get("fit_expression") or result.get("expression"),
+        }
+
+    for index, (record, result) in enumerate(candidate_attempts):
+        candidate_id = record.candidate_id
+        current_lineage = _lineage(result, index)
+        if candidate_id not in grouped:
+            metrics = dict(record.metrics)
+            metrics["proposal_lineage"] = [current_lineage]
+            metrics["duplicate_proposal_count"] = 1
+            grouped[candidate_id] = (
+                dataclass_replace(record, metrics=metrics), result
+            )
+            continue
+
+        duplicate_count += 1
+        previous, representative = grouped[candidate_id]
+        metrics = dict(previous.metrics)
+        lineage = list(metrics.get("proposal_lineage") or [])
+        lineage.append(current_lineage)
+        metrics["proposal_lineage"] = lineage
+        metrics["duplicate_proposal_count"] = len(lineage)
+
+        # Preserve all distinct producer records in stable encounter order.
+        provenance = []
+        seen_provenance = set()
+        for item in (
+            list(metrics.get("source_provenance") or [])
+            + list(result.get("source_provenance") or [])
+        ):
+            if not isinstance(item, dict):
+                continue
+            key = json.dumps(item, sort_keys=True, separators=(",", ":"), default=str)
+            if key not in seen_provenance:
+                seen_provenance.add(key)
+                provenance.append(item)
+        if provenance:
+            metrics["source_provenance"] = provenance
+
+        gate_conflict = (
+            previous.constraint_outcomes != record.constraint_outcomes
+            or previous.eligible != record.eligible
+            or previous.rejection_reasons != record.rejection_reasons
+        )
+        reasons = list(previous.rejection_reasons)
+        if gate_conflict:
+            reasons.append("duplicate_candidate_identity_conflicting_gate_evidence")
+        else:
+            reasons.extend(record.rejection_reasons)
+        merged = dataclass_replace(
+            previous,
+            metrics=metrics,
+            eligible=bool(previous.eligible and record.eligible and not gate_conflict),
+            rejection_reasons=tuple(dict.fromkeys(reasons)),
+        )
+        # Keep the first result: proposal order is deterministic, and the
+        # shared candidate identity means only one predictor may be bound to it.
+        grouped[candidate_id] = (merged, representative)
+
+    return list(grouped.values()), duplicate_count
+
+
 def _finite_numeric_score(value: Any) -> float | None:
     """Return a finite numeric score, or None when the score is unavailable."""
     if isinstance(value, (bool, np.bool_)) or not isinstance(
@@ -1739,9 +1819,15 @@ class HybridDiscoverySystem:
                     _nested_matching = _nested_result.get("structure_matching")
                 except Exception as _nested_exc:
                     _nested_error = f"{type(_nested_exc).__name__}: {_nested_exc}"[:500]
+            # CandidateRecord IDs describe scientific identity, so repeated
+            # proposals with the same normalized expression/source/strategy/seed
+            # must become one Pareto row while retaining all proposal lineage.
+            _unique_candidate_attempts, _duplicate_candidate_attempt_count = (
+                _deduplicate_candidate_attempts(_candidate_attempts)
+            )
             _reported_candidates = []
             _candidate_result_by_id = {}
-            for _record, _attempt_result in _candidate_attempts:
+            for _record, _attempt_result in _unique_candidate_attempts:
                 _metrics = dict(_record.metrics)
                 if _record.eligible and _folds:
                     try:
@@ -1841,6 +1927,8 @@ class HybridDiscoverySystem:
                     "nested_structure_search_error": _nested_error,
                     "nested_structure_search_scope": "fresh_pure_pysr_per_training_fold",
                     "candidate_source_counts": dict(sorted(_candidate_source_counts.items())),
+                    "duplicate_candidate_attempt_count": _duplicate_candidate_attempt_count,
+                    "unique_candidate_identity_count": len(_unique_candidate_attempts),
                     "multi_candidate_handoff_consumed": any(
                         bool(_attempt_result.get("inner_candidate_id"))
                         for _, _attempt_result in _candidate_attempts
@@ -1866,7 +1954,7 @@ class HybridDiscoverySystem:
             _pareto_sources_set = set()
             _result_by_candidate_id = {
                 _record.candidate_id: _attempt_result
-                for _record, _attempt_result in _candidate_attempts
+                for _record, _attempt_result in _unique_candidate_attempts
             }
             for _record in _reported_candidates:
                 if _record.candidate_id not in _pareto_ids:
