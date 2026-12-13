@@ -39,6 +39,8 @@ jobs:
           set -euo pipefail
           SCRIPT="scripts/ci/run_exp2_rabi_frequency_only.sh"
           grep -Fq 'FEYNMAN_ID="III.7.38"' "$SCRIPT"
+          grep -Fq 'EQUATION_NAME="III.7.38"' "$SCRIPT"
+          grep -Fq 'EQUATION_LABEL="Rabi frequency of two-level atom in magnetic field"' "$SCRIPT"
           grep -Fq -- '--test "${EQUATION_NAME}"' "$SCRIPT"
           grep -Fq -- '--no-llm-cache' "$SCRIPT"
           grep -Fq -- '--no-checkpoint' "$SCRIPT"
