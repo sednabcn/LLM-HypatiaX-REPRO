@@ -1,0 +1,172 @@
+% Exp1 — ablation evidence, distinct populations and estimands.
+
+\subsubsection{Exp1: Ablation evidence for the LLM contribution}
+\label{subsubsec:exp1-llm-ablation}
+
+Two ablation collections are available. They use different task
+populations, comparison arms, and scientific estimands, and must not be
+pooled.
+
+\paragraph{DeFi matched proposal ablation.}
+The DeFi collection compares Hypatia with LLM proposal generation enabled
+(\texttt{hypatia}) against the same symbolic-discovery pipeline with LLM
+proposal generation disabled (\texttt{hypatia\_nollm}); \texttt{pysr\_only}
+is an external reference. The primary contrast is Hypatia minus
+Hypatia-noLLM. It estimates the incremental effect of enabling LLM
+proposals conditional on the remaining symbolic-discovery pipeline and
+on completion. It is not an LLM-only versus NN-only comparison: the
+no-LLM arm is not a standalone neural-network baseline, and this runner
+does not train an independent NN or evaluate an LLM--NN blend.
+
+Each split contains 1,110 terminal arm records (370 attempts per arm).
+The matched comparison is smaller because both Hypatia arms must complete
+for a given equation and seed.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Matched DeFi LLM-proposal ablation. Positive differences favour
+LLM-enabled Hypatia. Intervals are equation-family-clustered.}
+\label{tab:exp1-defi-llm-ablation}
+\begin{tabular}{lrrrrrr}
+\toprule
+Split & Families & Matched pairs & Mean $\Delta R^2$ & Median $\Delta R^2$ & 95\% CI & Sign-flip $p$ \\
+\midrule
+PCA-directed PC1 40/60 & 48 & 211 & $+0.1282$ & 0.0000 & $[-0.0125,+0.4013]$ & 0.9262 \\
+PCA-directed PC1 80/20 & 43 & 193 & $+1.8759$ & 0.0000 & $[-0.0647,+5.6924]$ & 0.4971 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both confidence intervals include zero, both median paired differences
+are zero, and neither family-level sign-flip test is significant. The
+point estimates are positive but highly sensitive to the completed-case
+population and extreme negative outcomes. This table reports the
+family-clustered analysis (48 and 43 equation families, respectively)
+and its matched completed-case pairs (211 and 193). It is a distinct
+estimand from the companion 74-equation evidence matrix
+(\path{docs/reports/hypatiax_74_equation_evidence_matrix.md}), which
+reports equation-level exact sign-flip tests with coverage of 48/43
+equations for Hypatia versus Hypatia-noLLM and 52/47 for Hypatia versus
+PySR; those equation-level tests are not significant. The family-level
+and equation-level populations and inference procedures must not be
+combined or their denominators substituted for one another. The present
+table is retained as the family-clustered primary summary; the separate
+equation-level analysis is a complementary sensitivity analysis, not a
+second set of entries for this table. LLM-enabled completion is
+64.9\% (240/370) versus 58.9\% (218/370) at PCA-directed PC1 40/60, and 58.6\%
+(217/370) versus 54.9\% (203/370) at PCA-directed PC1 80/20. Completion is a
+separate reliability outcome; it must not be presented as predictive
+accuracy. Completed-run mean $R^2$ is conditional on completion and uses
+different successful subsets, so it is not an all-attempt unbiased
+comparison.
+
+The archived matched-ablation artifacts are run-pinned: PCA-directed PC1 40/60
+workflow run 47379608877 (artifact 15863576639), and PCA-directed PC1 80/20
+workflow run 47379653394 (artifact 15863446774), both at source revision
+\texttt{3903fbd92e861a80018aacd3b163e2fdbb94d962}. The close-out audit
+\path{docs/reports/DEFI_HYBRID_D0_ARTIFACT_PROVENANCE_CLOSEOUT_2026-12-04.md}
+documents the runner semantics and matched data identity.
+
+\paragraph{Relationship to the separate Core-15 ablation.}
+The Core-15 three-arm ablation is a distinct experiment on 15 Feynman
+equation families, not a DeFi split condition and not part of the matched
+74-task DeFi proposal ablation. Its full per-equation results and
+far-extrapolation analysis are reported separately in the Core-15
+ablation discussion of the main paper. That study does not establish a
+general LLM extrapolation benefit and must not be pooled with the DeFi
+matched proposal ablation.
+
+\paragraph{Regularisation and gate attribution.}
+Neither ablation is an NN regularisation ablation. The DeFi toggle
+changes LLM proposal generation in a symbolic-discovery runner; the
+Core-15 comparison changes the LLM contribution within its own
+three-arm pipeline. Neither isolates AdamW weight decay, LayerNorm,
+dropout, early stopping, or individual routing gates. A causal
+regularisation claim requires a controlled NN comparison with
+architecture, data, splits, seeds, training budget, and model-selection
+protocol fixed while the pre-specified regularisation treatment varies.
+A causal gate claim likewise requires one gate-on/gate-off contrast at
+a time, with the remaining pipeline fixed.
+
+
+\subsubsection{Core-15 three-arm matrix: five-seed descriptive results}
+\label{subsubsec:core15-three-arm-matrix}
+
+A separate Core-15 campaign evaluates PySR-only (\texttt{pysr\_only}),
+Hypatia with LLM proposals disabled (\texttt{hypatia\_nollm}), and
+LLM-enabled Hypatia (\texttt{hypatia}) across four split protocols:
+random 80/20, random 40/60, PCA-directed 80/20, and PCA-directed
+40/60. Each protocol uses five seeds ($42,99,123,777,2024$) and
+15 equations per arm--split--seed worker. The recovered campaign
+therefore contains 60 workers and 900 terminal arm--equation--seed
+records.
+
+All 60 worker artifacts were recovered and all 900 equation records
+are terminal. Pipeline completion was 298/300 for PySR-only, 231/300
+for Hypatia-noLLM, and 220/300 for Hypatia. The independent scientific
+gate marked 274/300, 239/300, and 229/300 records as passing,
+respectively. These are distinct outcomes: scientific-gate passage
+does not guarantee downstream evaluation completion, and a completed
+evaluation does not guarantee that the candidate passes every
+scientific constraint.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Split-stratified Core-15 completion and held-out interpolation.
+Median test $R^2$ and runtime are conditional on successful evaluation;
+completion and scientific-gate counts use all 75 records per split and arm.}
+\label{tab:core15-matrix-interpolation}
+\begin{tabular}{llrrrr}
+\toprule
+Split & Arm & Complete/75 & Gate pass/75 & Median test $R^2$ & Median time (s)\\
+\midrule
+Random 80/20 & PySR-only & 75 & 69 & 0.99694 & 901.60\\
+Random 80/20 & Hypatia no-LLM & 61 & 64 & 0.99724 & 392.08\\
+Random 80/20 & Hypatia & 59 & 60 & 0.99703 & 359.97\\
+Random 40/60 & PySR-only & 75 & 70 & 0.99734 & 901.47\\
+Random 40/60 & Hypatia no-LLM & 61 & 63 & 0.99743 & 283.27\\
+Random 40/60 & Hypatia & 58 & 61 & 0.99743 & 250.80\\
+PCA 80/20 & PySR-only & 74 & 67 & 0.96905 & 901.59\\
+PCA 80/20 & Hypatia no-LLM & 59 & 60 & 0.99253 & 328.41\\
+PCA 80/20 & Hypatia & 56 & 60 & 0.98178 & 344.94\\
+PCA 40/60 & PySR-only & 74 & 68 & 0.98917 & 901.54\\
+PCA 40/60 & Hypatia no-LLM & 50 & 52 & 0.99477 & 407.21\\
+PCA 40/60 & Hypatia & 47 & 48 & 0.99478 & 497.16\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Completed-case median test $R^2$ is near 0.997 for all three arms
+under the random protocols. PCA-directed medians are more variable,
+with lower values for PySR-only at PCA 80/20 (0.96905). These
+conditional medians do not establish a method ranking: completed
+subsets differ, and raw RMSE spans equations with different units and
+target scales.
+
+Far-OOD status must be reported with its denominator. Across 300
+records per arm, PySR-only has 270 \texttt{ok}, 21 catastrophic,
+seven non-finite-prediction, and two out-of-range outcomes.
+Hypatia-noLLM has 235 \texttt{ok}, three catastrophic, one
+out-of-range, and 61 unavailable far-OOD outcomes. Hypatia has
+222 \texttt{ok}, six catastrophic, one out-of-range, and 71
+unavailable outcomes. Finite-only OOD medians are selected summaries
+and cannot replace failure-aware reporting.
+
+\paragraph{Validation limitation.}
+The strict repository validator requires each equation's dataset
+fingerprint to match across all three arms for the same split and
+seed. It fails for 45/300 equation--seed groups (random 80/20:
+15/75; random 40/60: 6/75; PCA 80/20: 12/75; PCA 40/60: 12/75).
+The first reported failure is \texttt{random\_8020/seed42/equation0}.
+These results are therefore arm-specific descriptive evidence only.
+No paired tests, paired effect estimates, or incremental LLM-causality
+claims are made. Fingerprints have not been altered and the validator
+has not been weakened.
+
+The observed hybrid runtimes are lower than PySR-only medians, but
+the arms use different time budgets, retry policies, and routing
+paths. These figures are not a controlled speed comparison. The
+recovered worker artifacts and exact IDs are indexed in the
+\href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/docs/reports/CORE15_MATRIX_RECOVERY_AUDIT_49038178334.md}{Core-15 recovery audit}.
