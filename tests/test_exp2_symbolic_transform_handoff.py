@@ -68,3 +68,26 @@ def test_symbolic_predictor_fails_closed_on_schema_mismatch():
     }
     with pytest.raises(ValueError, match="does not match"):
         build_symbolic_fit_predictor("x", ["x"], state)
+
+
+def test_symbolic_predictor_replays_outer_signed_log_x_and_y_transforms():
+    state = {
+        "input_feature_count": 1,
+        "x_scales": [1.0],
+        "gm_pairs": [],
+        "ratio_pairs": [],
+        "reciprocal_indices": [],
+        "y_std": 1.0,
+        "feature_names": ["x"],
+    }
+    predictor = build_symbolic_fit_predictor(
+        "0.2*x",
+        ["x"],
+        state,
+        x_log_flags=[True],
+        y_log=True,
+    )
+
+    raw = np.array([[0.0], [1.0], [9.0], [99.0]])
+    expected = np.power(raw[:, 0] + 1.0, 0.2) - 1.0
+    np.testing.assert_allclose(predictor(raw), expected, rtol=1e-12, atol=1e-12)
