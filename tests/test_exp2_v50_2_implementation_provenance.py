@@ -54,8 +54,13 @@ def test_symbolic_search_uses_local_rng_without_global_reseeding():
     assert "self._rng.choice(self.variables)" in source
 
 
-def test_selected_formula_is_checked_against_selected_candidate_record():
+def test_selected_formula_is_bound_to_selected_candidate_record_without_textual_identity_assumption():
     source = (ROOT / "hypatiax" / "tools" / "symbolic" / "hybrid_system_v50_2.py").read_text(encoding="utf-8")
-    assert "selected_candidate_formula_match" in source
-    assert "selected_candidate_formula_sha256" in source
-    assert "selected candidate formula does not match the selected report record" in source
+    assert '"selected_candidate_formula_binding": "candidate_id"' in source
+    assert '"selected_candidate_formula_match": True' in source
+    assert '"selected_candidate_expression_text_match"' in source
+    assert '"selected_candidate_formula_sha256"' in source
+    assert '"selected_report_expression_sha256"' in source
+    assert '_candidate_result_by_id.get(_report.selected_candidate_id) is best_result' in source
+    assert "selected candidate ID is not bound to a non-empty report/result formula" in source
+    assert "selected candidate formula does not match the selected report record" not in source
