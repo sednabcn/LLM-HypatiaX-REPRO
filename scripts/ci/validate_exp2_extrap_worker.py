@@ -589,6 +589,85 @@ def _discovery_report_from_result(result: Any) -> dict[str, Any] | None:
         raise ValueError("discovery_report failure status cannot carry a selected candidate")
     return report
 
+def _build_gate_diagnostics(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate candidate/gate evidence without changing scientific selection."""
+    report_statuses: Counter[str] = Counter()
+    source_counts: Counter[str] = Counter()
+    candidate_sources_in_pareto: Counter[str] = Counter()
+    eligibility_reasons: Counter[str] = Counter()
+    constraint_outcomes: Counter[str] = Counter()
+    selected_sources: Counter[str] = Counter()
+    candidate_total = 0
+    pareto_total = 0
+    selected_total = 0
+    reports_with_multiple_sources = 0
+    reports_with_empty_pareto = 0
+
+    for record in records:
+        report = record["discovery_report"]
+        report_statuses[str(report.get("status") or "missing_status")] += 1
+        candidates = report.get("candidates", [])
+        if not isinstance(candidates, list):
+            candidates = []
+        source_set: set[str] = set()
+        pareto_ids = set(report.get("pareto_candidate_ids") or [])
+        selected_id = report.get("selected_candidate_id")
+        selected_source = None
+        for candidate in candidates:
+            if not isinstance(candidate, dict):
+                continue
+            candidate_total += 1
+            candidate_id = candidate.get("candidate_id")
+            source = str(candidate.get("source") or "unknown")
+            source_set.add(source)
+            source_counts[source] += 1
+            if candidate_id in pareto_ids:
+                candidate_sources_in_pareto[source] += 1
+                pareto_total += 1
+            if candidate_id == selected_id:
+                selected_source = source
+            metrics = candidate.get("metrics", {})
+            selection = metrics.get("pareto_selection", {}) if isinstance(metrics, dict) else {}
+            reasons = selection.get("eligibility_reasons", []) if isinstance(selection, dict) else []
+            for reason in reasons if isinstance(reasons, list) else []:
+                eligibility_reasons[str(reason)] += 1
+            outcomes = candidate.get("constraint_outcomes", [])
+            for outcome in outcomes if isinstance(outcomes, list) else []:
+                if isinstance(outcome, dict):
+                    severity = str(outcome.get("severity") or "unknown")
+                    status = str(outcome.get("status") or "unknown")
+                    constraint_outcomes[f"{severity}:{status}"] += 1
+        if len(source_set) > 1:
+            reports_with_multiple_sources += 1
+        if not pareto_ids:
+            reports_with_empty_pareto += 1
+        if selected_id is not None:
+            selected_total += 1
+            selected_sources[str(selected_source or "unknown")] += 1
+
+    return {
+        "schema_version": "exp2_gate_diagnostics_v1",
+        "report_count": len(records),
+        "candidate_count": candidate_total,
+        "pareto_candidate_count": pareto_total,
+        "selected_candidate_count": selected_total,
+        "reports_with_multiple_candidate_sources": reports_with_multiple_sources,
+        "reports_with_empty_pareto_set": reports_with_empty_pareto,
+        "report_status_counts": dict(sorted(report_statuses.items())),
+        "candidate_source_counts": dict(sorted(source_counts.items())),
+        "pareto_candidate_source_counts": dict(sorted(candidate_sources_in_pareto.items())),
+        "selected_candidate_source_counts": dict(sorted(selected_sources.items())),
+        "pareto_eligibility_reason_counts": dict(sorted(eligibility_reasons.items())),
+        "constraint_severity_status_counts": dict(sorted(constraint_outcomes.items())),
+        "interpretation": {
+            "selection_scope": "training_region_only",
+            "far_region_used_for_candidate_selection": False,
+            "gate_policy_changed": False,
+            "note": "Diagnostics describe candidate availability and gate outcomes; they do not establish comparative method superiority.",
+        },
+    }
+
+
 def validate_worker_outputs(
     output_dir: Path,
     run_start_marker: Path,
@@ -801,6 +880,12 @@ def validate_worker_outputs(
         json.dumps(report_artifact, indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
     )
+    gate_diagnostics = _build_gate_diagnostics(discovery_report_records)
+    gate_diagnostics_path = output_dir / "exp2_gate_diagnostics.json"
+    gate_diagnostics_path.write_text(
+        json.dumps(gate_diagnostics, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
 
     summary = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -823,6 +908,14 @@ def validate_worker_outputs(
             "bytes": report_path.stat().st_size,
             "report_count": len(discovery_report_records),
             "status": "present" if discovery_report_records else "no_typed_discovery_reports",
+        },
+        "gate_diagnostics_artifact": {
+            "file": gate_diagnostics_path.name,
+            "sha256": _sha256(gate_diagnostics_path),
+            "bytes": gate_diagnostics_path.stat().st_size,
+            "report_count": gate_diagnostics["report_count"],
+            "candidate_count": gate_diagnostics["candidate_count"],
+            "status": "present",
         },
         "benchmark_file": {
             "file": benchmark_path.name,
