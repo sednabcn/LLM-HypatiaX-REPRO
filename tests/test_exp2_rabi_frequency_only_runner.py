@@ -9,7 +9,7 @@ def test_rabi_frequency_runner_is_strictly_single_equation_and_extrapolation_onl
     assert 'EQUATION_NAME="Rabi frequency of two-level atom in magnetic field"' in source
     assert 'FEYNMAN_ID="III.7.38"' in source
     assert 'DOMAIN="feynman_quantum"' in source
-    assert "--test" in source
+    assert '--test "${FEYNMAN_ID}"' in source
     assert "--extrap" in source
     assert "--no-llm-cache" in source
     assert "--no-checkpoint" in source

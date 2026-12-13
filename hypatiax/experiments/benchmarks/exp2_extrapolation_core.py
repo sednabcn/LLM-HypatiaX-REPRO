@@ -316,6 +316,121 @@ def _runner_eval_formula(
         return None
 
 
+def build_symbolic_fit_predictor(
+    fit_expression: str,
+    fit_variable_names: List[str],
+    transform_state: Dict[str, Any],
+):
+    """Build a frozen raw-input predictor from SymbolicEngine's fit-space artifact.
+
+    The returned callable applies only transforms recorded during fitting;
+    it never estimates scales or feature eligibility from prediction rows.
+    """
+    if not isinstance(transform_state, dict):
+        raise ValueError("symbolic fit transform state must be a mapping")
+    expression = str(fit_expression or "").strip()
+    names = list(fit_variable_names or [])
+    if not expression or not names or len(set(names)) != len(names):
+        raise ValueError("symbolic fit expression/schema is missing or invalid")
+
+    input_count = int(transform_state.get("input_feature_count", -1))
+    scales = np.asarray(transform_state.get("x_scales", []), dtype=float)
+    y_scale = float(transform_state.get("y_std", float("nan")))
+    feature_names = list(transform_state.get("feature_names", []))
+    if (
+        input_count < 1
+        or scales.shape != (input_count,)
+        or not np.isfinite(scales).all()
+        or np.any(scales <= 0.0)
+        or not math.isfinite(y_scale)
+        or y_scale <= 0.0
+        or feature_names != names
+    ):
+        raise ValueError("symbolic fit transform state does not match its expression schema")
+
+    reciprocal_indices = [int(i) for i in transform_state.get("reciprocal_indices", [])]
+    gm_pairs = [tuple(map(int, pair)) for pair in transform_state.get("gm_pairs", [])]
+    ratio_pairs = [tuple(map(int, pair)) for pair in transform_state.get("ratio_pairs", [])]
+
+    def _validate_index(index: int, width: int, label: str) -> None:
+        if index < 0 or index >= width:
+            raise ValueError(f"symbolic {label} index {index} is outside transformed width {width}")
+
+    for index in reciprocal_indices:
+        _validate_index(index, input_count, "reciprocal")
+    width = input_count + len(reciprocal_indices)
+    for left, right in gm_pairs:
+        _validate_index(left, width, "geometric-mean")
+        _validate_index(right, width, "geometric-mean")
+    width += len(gm_pairs)
+    for numerator, denominator in ratio_pairs:
+        _validate_index(numerator, width, "ratio")
+        _validate_index(denominator, width, "ratio")
+    width += len(ratio_pairs)
+    if width != len(names):
+        raise ValueError(
+            f"symbolic transform creates {width} features but expression declares {len(names)}"
+        )
+
+    frozen_state = {
+        "input_feature_count": input_count,
+        "x_scales": scales.copy(),
+        "y_std": y_scale,
+        "reciprocal_indices": tuple(reciprocal_indices),
+        "gm_pairs": tuple(gm_pairs),
+        "ratio_pairs": tuple(ratio_pairs),
+    }
+
+    def predict(raw_X: np.ndarray) -> np.ndarray:
+        values = np.asarray(raw_X, dtype=float)
+        if (
+            values.ndim != 2
+            or values.shape[1] != frozen_state["input_feature_count"]
+            or values.shape[0] == 0
+            or not np.isfinite(values).all()
+        ):
+            raise ValueError("symbolic predictor received invalid raw input schema or values")
+        transformed = values / frozen_state["x_scales"][np.newaxis, :]
+        for source_index in frozen_state["reciprocal_indices"]:
+            source = transformed[:, source_index]
+            if np.any(source <= 0.0):
+                raise ValueError("symbolic reciprocal feature requires positive inputs")
+            with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+                derived = 1.0 / source
+            transformed = np.column_stack((transformed, derived))
+        for left, right in frozen_state["gm_pairs"]:
+            if np.any(transformed[:, left] <= 0.0) or np.any(transformed[:, right] <= 0.0):
+                raise ValueError("symbolic geometric-mean feature requires positive inputs")
+            with np.errstate(invalid="ignore", over="ignore"):
+                derived = np.sqrt(transformed[:, left] * transformed[:, right])
+            transformed = np.column_stack((transformed, derived))
+        for numerator, denominator in frozen_state["ratio_pairs"]:
+            if (
+                np.any(transformed[:, numerator] <= 0.0)
+                or np.any(transformed[:, denominator] <= 0.0)
+            ):
+                raise ValueError("symbolic ratio feature requires positive inputs")
+            with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+                derived = transformed[:, numerator] / (transformed[:, denominator] + 1e-300)
+            transformed = np.column_stack((transformed, derived))
+        if not np.isfinite(transformed).all():
+            raise FloatingPointError("symbolic frozen feature transform produced non-finite values")
+        diagnostics: List[str] = []
+        prediction = _runner_eval_formula(expression, transformed, names, diagnostics=diagnostics)
+        if prediction is None:
+            raise ValueError(
+                "symbolic fit-space expression could not be replayed: "
+                + ("; ".join(diagnostics) or "formula evaluator returned no prediction")
+            )
+        prediction = np.asarray(prediction, dtype=float).reshape(-1) * frozen_state["y_std"]
+        if prediction.shape != (values.shape[0],) or not np.isfinite(prediction).all():
+            raise FloatingPointError("symbolic frozen predictor returned invalid predictions")
+        return prediction
+
+    return predict
+
+
+
 # ──────────────────────────────────────────────────────────────────────────────
 # 3.  COMPUTE extrap_r2_far
 #     Source: run_test() inner block, lines ~2868-2981
@@ -660,6 +775,8 @@ def compute_extrap_r2_far(
                             "residual_correction_applied",
                             "final_predictor_composition",
                             "external_predictor_route",
+                            "predictor_handoff_status",
+                            "symbolic_predictor_audit",
                         )
                         for field in provenance_fields:
                             if field in result_metadata:

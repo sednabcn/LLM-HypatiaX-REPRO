@@ -3373,6 +3373,12 @@ class SymbolicEngineWithLLM(SymbolicEngine):
                 "r2": r2,
                 "rmse": rmse,
                 "formula": _expression,
+                # Preserve the exact fit-space equation and preprocessing contract
+                # across the isolated worker boundary. The parent benchmark must
+                # use these to replay the same predictor on raw far-region inputs.
+                "fit_expression": result.get("fit_expression"),
+                "fit_variable_names": result.get("fit_variable_names"),
+                "fit_transform_state": result.get("fit_transform_state"),
                 "iterations": max_iterations,
                 "llm_mode": result.get("llm_mode", self.llm_mode),
                 "variable_mapping": result.get("variable_name_mapping", {}),
