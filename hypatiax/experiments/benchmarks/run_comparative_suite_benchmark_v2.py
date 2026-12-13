@@ -152,6 +152,7 @@ from hypatiax.experiments.benchmarks.exp2_extrapolation_core import (
     _far_r2,
     _far_rmse,
     compute_extrap_r2_far,
+    protocol_test_completion_key,
 )
 
 
@@ -5804,9 +5805,6 @@ Examples
         else:
             print("\nℹ️  --resume: no checkpoint found, starting from scratch.")
 
-    def _eq_key(meta: dict, dom: str) -> str:
-        return f"{dom}::{meta.get('equation_name', meta.get('name', str(meta)))}"
-
     total_tests = len(all_tests)
     print(f"\n🚀  Running {total_tests} test case(s)…\n")
 
@@ -5849,7 +5847,7 @@ Examples
     # ── Main loop ───────────────────────────────────────────────────────────
     global_done = len(completed_keys)   # tests already done before this run
     for i, (description, X, y, var_names, metadata, domain, X_far, y_far, X_external_holdout, y_external_holdout) in enumerate(all_tests, 1):
-        eq_key = _eq_key(metadata, domain)
+        eq_key = protocol_test_completion_key(metadata, domain)
 
         # Skip if already completed (resume mode)
         if eq_key in completed_keys:
