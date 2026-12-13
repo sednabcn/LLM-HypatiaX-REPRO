@@ -32,7 +32,7 @@ jobs:
           latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=pdf tex/core15_matrix_performance_49038178334.tex
           test -s pdf/core15_matrix_performance_49038178334.pdf
           pdfinfo pdf/core15_matrix_performance_49038178334.pdf | grep -E '^Pages:'
-          pdftotext pdf/core15_matrix_performance_49038178334.pdf - | grep -q 'dataset-fingerprint mismatches'
+          pdftotext pdf/core15_matrix_performance_49038178334.pdf - | grep -q 'Dataset-fingerprint integrity'
           latexmk -c -outdir=pdf tex/core15_matrix_performance_49038178334.tex
       - name: Commit generated PDF
         run: |
