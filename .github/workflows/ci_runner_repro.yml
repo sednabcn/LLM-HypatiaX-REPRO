@@ -2031,6 +2031,7 @@ jobs:
           python -m pytest -q \
             hypatiax/experiments/tests/test_exp2_extrapolation_scoring.py \
             hypatiax/experiments/tests/test_exp2_extrap_smoke_validator.py
+            hypatiax/experiments/tests/test_exp2_extrap_gate_diagnostics.py
 
       - name: Resolve JuliaCall project and install PythonCall (if needed)
         if: ${{ needs.plan.outputs.needs_julia == 'true' }}
@@ -3830,22 +3831,29 @@ jobs:
           COUNT_PROTO=$(find "${TARGET}" -name "protocol_core_extrap_*.json" 2>/dev/null | wc -l)
           COUNT_BENCH=$(find "${TARGET}" \( -name "benchmark_results_extrap_shard*.json" -o -name "benchmark_results_extrap.json" \) 2>/dev/null | wc -l)
           COUNT_REPORT=$(find "${TARGET}" -maxdepth 1 -name "discovery_reports_extrap.json" -type f 2>/dev/null | wc -l)
+          COUNT_GATE_DIAG=$(find "${TARGET}" -maxdepth 1 -name "exp2_gate_diagnostics.json" -type f 2>/dev/null | wc -l)
           echo "=== exp2_feynman_extrap output verification ==="
           echo "  Target dir                                    : ${TARGET}"
           echo "  protocol_core_extrap_*.json                   : ${COUNT_PROTO}"
           echo "  benchmark_results_extrap[_shard*].json        : ${COUNT_BENCH}"
           echo "  discovery_reports_extrap.json                  : ${COUNT_REPORT}"
+          echo "  exp2_gate_diagnostics.json                      : ${COUNT_GATE_DIAG}"
           find "${TARGET}" -type f 2>/dev/null | sort || true
           if [[ "${COUNT_REPORT}" -ne 1 ]]; then
             echo "::error::Exp2 extrapolation worker must persist exactly one discovery_reports_extrap.json sidecar."
             exit 1
           fi
-          python3 - "${TARGET}/discovery_reports_extrap.json" "${TARGET}/exp2_extrap_summary.json" <<'PY'
+          if [[ "${COUNT_GATE_DIAG}" -ne 1 ]]; then
+            echo "::error::Exp2 extrapolation worker must persist exactly one exp2_gate_diagnostics.json artifact."
+            exit 1
+          fi
+          python3 - "${TARGET}/discovery_reports_extrap.json" "${TARGET}/exp2_extrap_summary.json" "${TARGET}/exp2_gate_diagnostics.json" <<'PY'
           import hashlib, json, sys
           from pathlib import Path
-          sidecar_path, summary_path = map(Path, sys.argv[1:])
+          sidecar_path, summary_path, diagnostics_path = map(Path, sys.argv[1:])
           sidecar = json.loads(sidecar_path.read_text(encoding="utf-8"))
           summary = json.loads(summary_path.read_text(encoding="utf-8"))
+          diagnostics = json.loads(diagnostics_path.read_text(encoding="utf-8"))
           audit = summary.get("discovery_report_artifact")
           if not isinstance(audit, dict):
               raise SystemExit("worker summary is missing discovery_report_artifact audit")
@@ -3864,7 +3872,23 @@ jobs:
               raise SystemExit("discovery report sidecar status/count is inconsistent")
           if sidecar.get("selection_boundary", {}).get("far_evaluation_used_for_selection") is not False:
               raise SystemExit("discovery report sidecar does not seal the far-evaluation selection boundary")
+          gate_audit = summary.get("gate_diagnostics_artifact")
+          gate_digest = hashlib.sha256(diagnostics_path.read_bytes()).hexdigest()
+          if not isinstance(gate_audit, dict) or gate_audit.get("file") != diagnostics_path.name:
+              raise SystemExit("worker summary is missing gate-diagnostics artifact metadata")
+          if gate_audit.get("sha256") != gate_digest or gate_audit.get("bytes") != diagnostics_path.stat().st_size:
+              raise SystemExit("gate-diagnostics artifact checksum/size does not match worker summary")
+          if diagnostics.get("schema_version") != "exp2_gate_diagnostics_v1":
+              raise SystemExit("unexpected Exp2 gate-diagnostics schema")
+          if diagnostics.get("report_count") != len(records) or gate_audit.get("report_count") != len(records):
+              raise SystemExit("Exp2 gate-diagnostics report count does not match discovery reports")
+          interpretation = diagnostics.get("interpretation", {})
+          if interpretation.get("far_region_used_for_candidate_selection") is not False:
+              raise SystemExit("gate diagnostics do not seal the far-region selection boundary")
+          if interpretation.get("gate_policy_changed") is not False:
+              raise SystemExit("gate diagnostics must not silently alter scientific gate policy")
           print(f"Validated durable discovery report sidecar: {len(records)} report(s), status={expected_status}, sha256={digest}")
+          print(f"Validated Exp2 gate diagnostics: {diagnostics.get('candidate_count')} candidates, {diagnostics.get('pareto_candidate_count')} Pareto candidates, sha256={gate_digest}")
           PY
           if [[ "${COUNT_PROTO}" -eq 0 ]]; then
             echo "::error::exp2_feynman_extrap produced NO protocol_core_extrap_*.json in '${TARGET}'."
@@ -6139,6 +6163,7 @@ jobs:
           python -m pytest -q \
             hypatiax/experiments/tests/test_exp2_extrapolation_scoring.py \
             hypatiax/experiments/tests/test_exp2_extrap_smoke_validator.py
+            hypatiax/experiments/tests/test_exp2_extrap_gate_diagnostics.py
 
       - name: Install Julia / SymbolicRegression
         if: steps.check_exp2.outputs.already_done != 'true'
