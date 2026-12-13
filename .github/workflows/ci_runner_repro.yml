@@ -743,12 +743,33 @@ jobs:
           ref: ${{ github.ref_name }}
           fetch-depth: 1
 
+      - name: Reuse the original canonical dataset bundle for Core-15 resume
+        if: ${{ startsWith(github.event.inputs.aggregate_run_id || '', 'core15-resume:') }}
+        env:
+          GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
+          REPO: ${{ github.repository }}
+          RESUME_SPEC: ${{ github.event.inputs.aggregate_run_id }}
+        run: |
+          set -euo pipefail
+          RESUME_PAYLOAD="${RESUME_SPEC#core15-resume:}"
+          RESUME_CAMPAIGN_ID="${RESUME_PAYLOAD%%|*}"
+          if [[ ! "${RESUME_CAMPAIGN_ID}" =~ ^[0-9]+$ ]]; then
+            echo "::error::Invalid prior campaign ID in Core-15 resume specification."
+            exit 1
+          fi
+          gh run download "${RESUME_CAMPAIGN_ID}" --repo "${REPO}" \
+            --name "core15-dataset-bundle-${RESUME_CAMPAIGN_ID}" \
+            --dir "${RUNNER_TEMP}/core15_dataset_bundle"
+          test -s "${RUNNER_TEMP}/core15_dataset_bundle/bundle_manifest.json"
+
       - name: Set up Python for canonical Core-15 dataset generation
+        if: ${{ !startsWith(github.event.inputs.aggregate_run_id || '', 'core15-resume:') }}
         uses: actions/setup-python@v5.3.0
         with:
           python-version: "3.12"
 
       - name: Build canonical datasets once for all four splits and five seeds
+        if: ${{ !startsWith(github.event.inputs.aggregate_run_id || '', 'core15-resume:') }}
         env:
           CORE15_DATASET_BUNDLE_BUILD_ONLY: "1"
         run: |
@@ -762,7 +783,7 @@ jobs:
           name: core15-dataset-bundle-${{ github.run_id }}
           path: ${{ runner.temp }}/core15_dataset_bundle/
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 90
 
       - name: Dispatch Core-15 children with a rolling window of three
         env:
