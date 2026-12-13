@@ -79,6 +79,41 @@ def test_extrap_split_is_disjoint_and_reports_expected_coverage():
     assert metadata["extrap_n_test"] == 40
 
 
+def test_extrap_split_moves_boundary_to_keep_tied_feature_values_together():
+    X = np.repeat(np.arange(10, dtype=float), 4).reshape(-1, 1)
+    y = X[:, 0] ** 2
+    X_train, _, X_far, _, metadata = build_extrap_split(
+        X, y, train_frac=0.55, multiplier=2.0
+    )
+    assert X_train[:, 0].max() < X_far[:, 0].min()
+    assert metadata["extrap_n_train"] % 4 == 0
+    assert metadata["extrap_split_adjustment_rows"] != 0
+
+
+def test_joint_direction_uses_tie_aware_percentiles_and_keeps_identical_rows_together():
+    # Duplicate rows must have identical joint scores; input row order must not
+    # assign different percentile ranks to otherwise identical observations.
+    X = np.array([
+        [0.0, 0.0], [0.0, 0.0], [1.0, 1.0], [1.0, 1.0],
+        [2.0, 2.0], [2.0, 2.0], [3.0, 3.0], [3.0, 3.0],
+        [4.0, 4.0], [4.0, 4.0], [5.0, 5.0], [5.0, 5.0],
+    ])
+    y = X[:, 0] + X[:, 1]
+    X_train, _, X_far, _, _ = build_extrap_split(
+        X, y, train_frac=0.5, multiplier=2.0, feature_index=None
+    )
+    assert np.all(X_train.max(axis=0) < X_far.min(axis=0))
+
+
+def test_extrap_split_rejects_direction_without_any_strict_boundary():
+    X = np.ones((12, 2), dtype=float)
+    y = np.arange(12, dtype=float)
+    with pytest.raises(ValueError, match="no strict train/far boundary"):
+        build_extrap_split(X, y, train_frac=0.5, multiplier=2.0, feature_index=0)
+    with pytest.raises(ValueError, match="no strict train/far boundary"):
+        build_extrap_split(X, y, train_frac=0.5, multiplier=2.0, feature_index=None)
+
+
 @pytest.mark.parametrize(
     "kwargs",
     [

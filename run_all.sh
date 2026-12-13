@@ -1668,7 +1668,8 @@ run exp2_regression_tests "Offline Exp2 extrapolation scorer and artifact-valida
   cd '${REPO_ROOT}'
   python3 -m pytest -q \
     hypatiax/experiments/tests/test_exp2_extrapolation_scoring.py \
-    hypatiax/experiments/tests/test_exp2_extrap_smoke_validator.py
+    hypatiax/experiments/tests/test_exp2_extrap_smoke_validator.py \
+    hypatiax/experiments/tests/test_exp2_extrap_gate_diagnostics.py
 "
 
 run exp2_feynman "Feynman SR benchmark -- Phase 2 noisy protocol per-domain (Tab 16-18)" bash -c "

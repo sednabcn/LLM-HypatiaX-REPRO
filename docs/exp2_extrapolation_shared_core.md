@@ -8,7 +8,7 @@ The module is intentionally safe to import from tests and experiment runners: it
 
 ## Shared API
 
-- `build_extrap_split(X, y, description, train_frac, multiplier)` sorts on the primary feature, creates a contiguous training region, applies the multiplier ceiling, and returns the train/far arrays plus split metadata. It rejects invalid inputs and splits with fewer than two rows in either region. The far targets are evaluation-only.
+- `build_extrap_split(X, y, description, train_frac, multiplier)` sorts on the selected direction, creates a contiguous training region, applies the multiplier ceiling, and returns the train/far arrays plus split metadata. Joint-direction empirical percentiles use average ranks for tied values. The split boundary moves to the nearest strict direction-score boundary so equal direction values cannot be divided between training and far regions; if no valid boundary exists, the split fails closed. Metadata records the requested and actual split fractions and adjustment. It rejects invalid inputs and splits with fewer than two rows in either region. The far targets are evaluation-only.
 - `_runner_eval_formula(code, X, var_names)` evaluates a symbolic formula through the restricted formula interpreter. Named formula arguments are mapped to matching feature columns, including when engineered features add columns or reorder the feature schema.
 - `compute_extrap_r2_far(...)` evaluates retained fitted predictors or symbolic formulas and reports far R², far RMSE, RMSE-ratio percentage, and per-method diagnostics. It never fits or retrains a method.
 - `calculate_extrapolation_error` and `extrapolation_error_status` provide the shared RMSE-ratio and five-tier status calculation.

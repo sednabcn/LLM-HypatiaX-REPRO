@@ -131,10 +131,20 @@ def build_extrap_split(
         raise ValueError(f"feature_index must be None or an index in [0, {X.shape[1]})")
 
     if feature_index is None:
+        # Average ranks preserve ties: identical feature values must receive
+        # identical empirical percentiles, independent of their input order.
         ranks = np.empty_like(X, dtype=float)
         for column in range(X.shape[1]):
             order_col = np.argsort(X[:, column], kind="mergesort")
-            ranks[order_col, column] = np.arange(X.shape[0], dtype=float) / max(X.shape[0] - 1, 1)
+            sorted_col = X[order_col, column]
+            start = 0
+            while start < X.shape[0]:
+                end = start + 1
+                while end < X.shape[0] and sorted_col[end] == sorted_col[start]:
+                    end += 1
+                average_rank = 0.5 * (start + end - 1)
+                ranks[order_col[start:end], column] = average_rank / max(X.shape[0] - 1, 1)
+                start = end
         direction_score = np.mean(ranks, axis=1)
         direction_name = "joint_mean_percentile"
     else:
@@ -146,9 +156,34 @@ def build_extrap_split(
     ys = y[order]
     score_sorted = direction_score[order]
     n = len(Xs)
-    split    = int(n * train_frac)
+    requested_split = int(n * train_frac)
+    if requested_split < 2 or n - requested_split < 2:
+        raise ValueError(
+            f"split leaves too few train/far rows: train={requested_split}, "
+            f"far={n - requested_split}"
+        )
+
+    # Never split a tie group across train and far regions. Move the nominal
+    # split to the nearest strict score boundary, preserving at least two rows
+    # on each side. This makes the far set genuinely out-of-range in the chosen
+    # direction instead of relying on stable row order to break ties.
+    valid_boundaries = [
+        boundary for boundary in range(2, n - 1)
+        if score_sorted[boundary - 1] < score_sorted[boundary]
+    ]
+    if not valid_boundaries:
+        raise ValueError(
+            "direction scores contain no strict train/far boundary; "
+            "cannot construct a leakage-safe extrapolation split"
+        )
+    split = min(valid_boundaries, key=lambda boundary: (abs(boundary - requested_split), boundary))
+    # Keep this post-adjustment guard explicit: the selected strict boundary
+    # must still leave enough observations in both regions.
     if split < 2 or n - split < 2:
-        raise ValueError(f"split leaves too few train/far rows: train={split}, far={n - split}")
+        raise ValueError(
+            f"adjusted split leaves too few train/far rows: train={split}, "
+            f"far={n - split}"
+        )
     X_train  = Xs[:split]
     y_train  = ys[:split]
 
@@ -177,6 +212,9 @@ def build_extrap_split(
     metadata = {
         "extrap":            True,
         "extrap_train_frac": train_frac,
+        "extrap_train_frac_actual": split / n,
+        "extrap_requested_split_index": requested_split,
+        "extrap_split_adjustment_rows": split - requested_split,
         "extrap_multiplier": multiplier,
         "extrap_n_train":    split,
         "extrap_n_test":     len(X_far),
