@@ -2109,14 +2109,14 @@ run exp2_feynman_extrap "Feynman far-region R² (worker artifacts; paired analys
 import json, sys
 from pathlib import Path
 p = Path(sys.argv[1])
-d = json.loads(p.read_text(encoding="utf-8"))
-if d.get("schema_version") != "exp2_gate_diagnostics_v1":
-    raise SystemExit("unexpected Exp2 gate diagnostics schema")
-if d.get("interpretation", {}).get("far_region_used_for_candidate_selection") is not False:
-    raise SystemExit("far-region leakage boundary missing from gate diagnostics")
-print("[exp2-gates] reports={report_count} candidates={candidate_count} pareto={pareto_candidate_count} selected={selected_candidate_count}".format(**d))
-print("[exp2-gates] sources={}".format(d.get("candidate_source_counts", {})))
-print("[exp2-gates] rejection_reasons={}".format(d.get("pareto_eligibility_reason_counts", {})))
+d = json.loads(p.read_text(encoding='utf-8'))
+if d.get('schema_version') != 'exp2_gate_diagnostics_v1':
+    raise SystemExit('unexpected Exp2 gate diagnostics schema')
+if d.get('interpretation', {}).get('far_region_used_for_candidate_selection') is not False:
+    raise SystemExit('far-region leakage boundary missing from gate diagnostics')
+print('[exp2-gates] reports={report_count} candidates={candidate_count} pareto={pareto_candidate_count} selected={selected_candidate_count}'.format(**d))
+print('[exp2-gates] sources={}'.format(d.get('candidate_source_counts', {})))
+print('[exp2-gates] rejection_reasons={}'.format(d.get('pareto_eligibility_reason_counts', {})))
 PY_GATE_DIAG
 "
 
