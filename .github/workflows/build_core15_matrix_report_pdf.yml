@@ -1,0 +1,48 @@
+name: Build Core-15 performance report PDF
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'tex/core15_matrix_performance_49038178334.tex'
+      - '.github/workflows/build_core15_matrix_report_pdf.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: core15-performance-pdf-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y latexmk texlive-latex-extra texlive-fonts-recommended
+      - name: Compile report into pdf/
+        run: |
+          set -euo pipefail
+          mkdir -p pdf
+          latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=pdf tex/core15_matrix_performance_49038178334.tex
+          test -s pdf/core15_matrix_performance_49038178334.pdf
+          pdfinfo pdf/core15_matrix_performance_49038178334.pdf | grep -E '^Pages:'
+          pdftotext pdf/core15_matrix_performance_49038178334.pdf - | grep -q 'dataset-fingerprint mismatches'
+          latexmk -c -outdir=pdf tex/core15_matrix_performance_49038178334.tex
+      - name: Commit generated PDF
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pdf/core15_matrix_performance_49038178334.pdf
+          if git diff --cached --quiet; then
+            echo "PDF is already up to date."
+          else
+            git commit -m "docs: compile Core-15 performance report PDF"
+            git push
+          fi
