@@ -40,7 +40,6 @@ jobs:
           SCRIPT="scripts/ci/run_exp2_rabi_frequency_only.sh"
           grep -Fq 'FEYNMAN_ID="III.7.38"' "$SCRIPT"
           grep -Fq 'EQUATION_NAME="Rabi frequency of two-level atom in magnetic field"' "$SCRIPT"
-          grep -Fq 'FEYNMAN_ID="III.7.38"' "$SCRIPT"
           grep -Fq -- '--test "${FEYNMAN_ID}"' "$SCRIPT"
           grep -Fq -- '--no-llm-cache' "$SCRIPT"
           grep -Fq -- '--no-checkpoint' "$SCRIPT"
