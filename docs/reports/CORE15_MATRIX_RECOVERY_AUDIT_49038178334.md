@@ -39,7 +39,7 @@ The repository's checked-in strict validator, `scripts/ci/validate_core15_arm_sp
 | pca_4060 | 12 / 75 |
 | **Total** | **45 / 300** |
 
-The mismatch is not a missing worker or missing terminal result. The worker logs show the same declared equation seed, split method, and holdout fraction for corresponding runs, while the stored dataset hashes differ. This requires source/runtime investigation. Do **not** select one arm's hash, rewrite fingerprints, or weaken the validator to force a merge.
+The mismatch is not a missing worker or missing terminal result. The stored fingerprint metadata declares the same equation seed, split method, and holdout fraction for corresponding runs, while the stored dataset hashes differ. Worker-log spot checks corroborate the split and seed declarations. This requires source/runtime investigation. Do **not** select one arm's hash, rewrite fingerprints, or weaken the validator to force a merge.
 
 Consequently:
 - The strict validator does **not** pass.
