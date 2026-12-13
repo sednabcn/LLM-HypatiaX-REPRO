@@ -2031,6 +2031,7 @@ jobs:
           python -m pytest -q \
             hypatiax/experiments/tests/test_exp2_extrapolation_scoring.py \
             hypatiax/experiments/tests/test_exp2_extrap_smoke_validator.py
+            hypatiax/experiments/tests/test_exp2_extrap_gate_diagnostics.py
 
       - name: Resolve JuliaCall project and install PythonCall (if needed)
         if: ${{ needs.plan.outputs.needs_julia == 'true' }}
@@ -6162,6 +6163,7 @@ jobs:
           python -m pytest -q \
             hypatiax/experiments/tests/test_exp2_extrapolation_scoring.py \
             hypatiax/experiments/tests/test_exp2_extrap_smoke_validator.py
+            hypatiax/experiments/tests/test_exp2_extrap_gate_diagnostics.py
 
       - name: Install Julia / SymbolicRegression
         if: steps.check_exp2.outputs.already_done != 'true'
