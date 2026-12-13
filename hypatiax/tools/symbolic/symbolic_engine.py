@@ -4010,15 +4010,15 @@ if __name__ == "__main__":
     print("=" * 80)
 
     # Generate sample data
-    np.random.seed(42)
+    rng = np.random.default_rng(42)
     num_samples = 100
 
-    E0 = np.random.uniform(0.5, 1.5, num_samples)
+    E0 = rng.uniform(0.5, 1.5, num_samples)
     R = np.full(num_samples, 8.314)
-    T = np.random.uniform(273, 373, num_samples)
-    n = np.random.randint(1, 4, num_samples)
+    T = rng.uniform(273, 373, num_samples)
+    n = rng.integers(1, 4, num_samples)
     F = np.full(num_samples, 96485)
-    Q = np.random.uniform(0.01, 100, num_samples)
+    Q = rng.uniform(0.01, 100, num_samples)
 
     # Calculate Nernst potential
     y = E0 - (R * T / (n * F)) * np.log(Q)
