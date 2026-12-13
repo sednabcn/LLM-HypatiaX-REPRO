@@ -1,0 +1,333 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\setlist{nosep,leftmargin=*}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\tikzset{
+  block/.style={draw,rounded corners,align=center,minimum height=9mm,text width=32mm,fill=blue!5},
+  data/.style={draw,rounded corners,align=center,minimum height=8mm,text width=28mm,fill=green!5},
+  decision/.style={draw,diamond,aspect=2,align=center,inner sep=1pt,fill=orange!10},
+  arrow/.style={-{Stealth[length=2mm]},thick}
+}
+\title{\textbf{Four Hybrid Discovery and Prediction Methods in HypatiaX}\\
+\large Characteristics, architectures, advantages, limitations, and Exp1/Exp2 evidence}
+\author{HypatiaX technical report}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This report compares the four methods specified for the HypatiaX DeFi and symbolic-discovery experiments: (1) the PCA-partitioned LLM+NN route associated with \texttt{hypatiax\_defi\_benchmark\_v3} and the PCA benchmark, (2) EnhancedHybridSystemDeFi, (3) SymbolicEngine / SymbolicEngineWithLLM, and (4) HybridDiscoverySystem v50.2. The methods are hybrid in different senses: data-space routing between a symbolic formula and a neural predictor; a formula-plus-neural ensemble with learned numerical constants and residual correction; LLM-guided symbolic regression; and a provenance-aware, physics-informed candidate-generation and training-only selection system. They are therefore not interchangeable variants of one architecture. The report distinguishes implemented mechanisms from benchmark labels and from features that are conditional, optional, or not yet integrated in every path.
+\end{abstract}
+\tableofcontents
+\newpage
+
+\section{Scope and terminology}
+The four methods in this report are:
+\begin{enumerate}
+\item \textbf{PCA LLM+NN}: the LLM-formula / neural-network hybrid route in the DeFi benchmark family, evaluated with a PCA-based train/holdout partition (including the PCA benchmark runner).
+\item \textbf{EnhancedHybridSystemDeFi}: the enhanced LLM symbolic formula plus neural-network system, including formula-parameter fitting, NN fitting, route selection, and the benchmark's residual-correction/provenance layer where enabled.
+\item \textbf{SymbolicEngine}: the PySR symbolic-regression engine, with the \texttt{SymbolicEngineWithLLM} variant adding LLM guidance in seed, hybrid, or fallback modes.
+\item \textbf{HybridDiscoverySystem}: the v50.2 typed candidate discovery system combining LLM/PySR/physics-aware proposals, scientific candidate validation, training-fold evaluation, and Pareto selection.
+\end{enumerate}
+
+\paragraph{Important distinction.} PCA is a data-partition / representation component, not a separate learning model. The PCA LLM+NN method should be understood as a routing/ensemble method evaluated under a PCA-defined split. Likewise, \texttt{SymbolicEngineWithLLM} is a configured variant of the SymbolicEngine family, not an unrelated fifth method.
+
+\paragraph{Evidence standard.} Statements below distinguish (a) source-code capabilities, (b) benchmark integration and telemetry, and (c) demonstrated outcomes. A method name in a result table does not prove that its optional LLM, residual-NN, or hybrid branch actually ran. The run record must be checked for route, provider-call, predictor-source, and correction-status fields.
+
+\section{Overview comparison}
+\begin{longtable}{p{30mm}p{36mm}p{38mm}p{38mm}}
+\toprule
+\textbf{Method} & \textbf{Main hybrid idea} & \textbf{Primary strength} & \textbf{Main limitation}\\
+\midrule
+PCA LLM+NN & LLM formula and NN predictor; route / blend informed by training evidence and query OOD score; PCA defines the holdout geometry & Can exploit interpretable exact formula when trustworthy and retain NN flexibility elsewhere & PCA split can be transductive; routing calibration and split definition affect conclusions\\
+EnhancedHybridSystemDeFi & LLM formula, fitted constants, NN predictor, route selection and optional residual correction & Combines symbolic structure with flexible approximation and correction capacity & More components and decisions; NN can mask formula weakness; residual path must be audited\\
+SymbolicEngine & PySR search with optional LLM-generated hypotheses/operator guidance & Direct equation discovery with a transparent symbolic output and configurable search & Search-budget/operator sensitivity; LLM mode can be disabled or unavailable; no general physical proof\\
+HybridDiscoverySystem v50.2 & Multi-source candidate proposals, typed scientific gates, training-fold evaluation, Pareto selection & Strong candidate provenance, fail-closed constraints and leakage-aware selection & Cost/complexity; contract coverage and candidate diversity can be limiting; not every manuscript NN blend is implemented\\
+\bottomrule
+\end{longtable}
+
+\section{Method 1: PCA LLM+NN}
+\subsection{Characteristics}
+The DeFi benchmark's LLM+NN path first asks the LLM for a symbolic Python formula. The formula is checked for presence, safe execution, finite training predictions, training fit, and simple pathological constructs. In the current benchmark implementation, a formula trust screen records reasons such as missing formula, failed training evaluation, non-finite training score, training $R^2$ below the configured floor, or pathological literal patterns.
+
+A neural network is also trained as a flexible predictor. The routing layer can select a formula route, NN route, or query-dependent blend. In the v3c benchmark code, query OOD probabilities are converted into per-query weights (the LLM/formula weight increases with estimated OOD probability, with the NN receiving the complementary weight). Route selection also considers formula trust and structural-risk diagnostics. The LLM-specific degradation calibration is explicitly marked unavailable in the current code path; an NN edge probe is not a valid substitute for measuring degradation of the frozen LLM formula.
+
+PCA is used by the PCA benchmark to define the data geometry and partition/holdout. The PCA decomposition and split protocol are part of the experiment, not an inherent property of the predictor itself. Some PCA diagnostics note that fitting PCA before the train/test boundary makes the split transductive: the held-out covariates influence the projection, even when held-out targets are not used for fitting.
+
+\subsection{Architecture diagram}
+\begin{center}
+\begin{tikzpicture}[node distance=7mm and 8mm]
+\node[data] (data) {DeFi data\\features and targets};
+\node[block,right=of data] (pca) {PCA projection\\and holdout split};
+\node[block,right=of pca] (llm) {LLM formula\\generation};
+\node[block,below=of llm] (nn) {NN training\\and scaling};
+\node[block,right=of llm] (trust) {Formula trust\\and structural checks};
+\node[block,right=of nn] (ood) {OOD / query\\diagnostics};
+\node[decision,right=14mm of trust,yshift=-8mm] (route) {Route /\\blend};
+\node[data,right=of route] (pred) {Formula, NN, or\\blended prediction};
+\draw[arrow] (data)--(pca);
+\draw[arrow] (pca)--(llm);
+\draw[arrow] (pca)|-(nn);
+\draw[arrow] (llm)--(trust);
+\draw[arrow] (nn)--(ood);
+\draw[arrow] (trust)--(route);
+\draw[arrow] (ood)-|(route);
+\draw[arrow] (route)--(pred);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Advantages}
+\begin{itemize}
+\item Can use a compact, interpretable formula when it is trustworthy and performs adequately on training data.
+\item The NN provides a flexible alternative when a symbolic formula is absent or unreliable.
+\item Query-dependent weighting can adapt the predictor to covariate shift rather than applying one global mixture weight.
+\item Formula trust diagnostics and route telemetry make the decision more inspectable than an unrecorded manual choice.
+\item PCA-based holdout can probe behaviour along a dominant direction of feature variation.
+\end{itemize}
+
+\subsection{Limitations and caveats}
+\begin{itemize}
+\item A PCA split is not automatically an out-of-distribution split in every scientifically meaningful direction. It tests the chosen projection geometry.
+\item If PCA is fitted using all feature rows before the split, the design is transductive. This is not target leakage, but it is not a strictly inductive split.
+\item High training $R^2$ and formula execution are not proof of symbolic equivalence or physical validity.
+\item The current v3c route code marks the LLM-specific degradation estimate as \texttt{not\_calibrated}; the NN edge probe is explicitly not a substitute for that estimand.
+\item Per-query blend weights, route decision, and the actual predictor used must be saved. A reported “hybrid” score is ambiguous without these.
+\item Results depend on PCA fitting scope, component choice, split rule, seed, and the exact holdout protocol.
+\end{itemize}
+
+\subsection{Where it appears in Exp1/Exp2}
+The method is principally associated with the DeFi benchmark/PCA experiment family. The PCA benchmark runner and diagnostics should be treated as the authoritative definition of its partition. It should not be conflated with the Feynman III.7.38 Exp2 HybridDiscovery v50.2 path.
+
+\section{Method 2: EnhancedHybridSystemDeFi}
+\subsection{Characteristics}
+EnhancedHybridSystemDeFi combines an LLM-generated symbolic formula with a neural network. The implementation in \texttt{hybrid\_system\_nn\_defi\_domain.py} describes and implements the following stages:
+\begin{enumerate}
+\item Generate an LLM formula using the equation description, domain, variable names, and metadata.
+\item Evaluate the formula on training data and record symbolic/ground-truth validation diagnostics.
+\item Fit numerical parameters of the proposed formula against training data; retain the fitted form when it improves training fit and remains executable.
+\item Train a neural network with training-fitted input and target scalers. The implementation uses an MLP with LayerNorm and SiLU activations, AdamW, a cosine warm-restart schedule, gradient clipping, best-state tracking, and early stopping.
+\item Compare the fitted formula and NN using training-only diagnostics, including a training-core versus training-edge NN probe, structural-risk tokens, and optional query OOD estimates.
+\item Select a formula, NN, or blended prediction according to the route policy. In benchmark integration, an additional residual-correction stage may be attempted and applied only if its acceptance criteria are met.
+\end{enumerate}
+
+The benchmark wrapper records distinct fields for whether residual correction was attempted, applied, or attempted but not selected. It also records the final predictor source and composition. This distinction matters: “residual NN enabled” does not imply that residual correction changed the final predictor.
+
+\subsection{Architecture diagram}
+\begin{center}
+\begin{tikzpicture}[node distance=7mm and 8mm]
+\node[data] (x) {Training data};
+\node[block,right=of x] (llm) {LLM formula};
+\node[block,right=of llm] (fit) {Fit formula\\constants};
+\node[block,below=of llm] (nn) {Train scaled\\neural network};
+\node[block,right=of fit] (route) {Trust, edge-risk,\\OOD route policy};
+\node[decision,right=of route] (choice) {Formula / NN /\\blend};
+\node[block,below=of choice] (res) {Optional residual\\correction};
+\node[data,right=of choice] (out) {Final predictor\\and audit};
+\draw[arrow] (x)--(llm);
+\draw[arrow] (llm)--(fit);
+\draw[arrow] (x)|-(nn);
+\draw[arrow] (fit)--(route);
+\draw[arrow] (nn)-|(route);
+\draw[arrow] (route)--(choice);
+\draw[arrow] (choice)--(out);
+\draw[arrow] (choice)--(res);
+\draw[arrow] (res)-|(out);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Advantages}
+\begin{itemize}
+\item Formula fitting can correct numerical constants without discarding the LLM's proposed functional structure.
+\item The NN can model residual patterns or nonlinear behaviour that the formula does not capture.
+\item Training-edge diagnostics provide a warning signal when the NN degrades near the observed training boundary.
+\item OOD-aware routing can use a different balance of symbolic and neural predictions for different query points.
+\item The architecture can return both a scientific expression and a predictive model, with route and correction provenance.
+\end{itemize}
+
+\subsection{Limitations}
+\begin{itemize}
+\item The NN may achieve strong predictive scores without recovering the governing symbolic law.
+\item Formula parameter fitting can improve training fit while leaving the structural hypothesis wrong.
+\item The route policy depends on calibrated thresholds and meaningful training-only diagnostics. Missing calibration must not silently be treated as evidence for the formula route.
+\item Residual correction introduces extra capacity and can obscure whether the symbolic formula itself generalizes. Its attempted/applied/selected status must be reported separately.
+\item Training-edge probes are diagnostics, not independent far-region validation. They cannot establish extrapolation performance beyond the training domain.
+\item More stages increase runtime, hyperparameter sensitivity, and the number of failure modes.
+\end{itemize}
+
+\subsection{Exp1/Exp2 interpretation}
+In Exp1 DeFi comparisons, EnhancedHybridSystemDeFi is a distinct method from the PCA LLM+NN route, even though both use an LLM formula and an NN. Their split and routing protocols differ. In Exp2, the benchmark integration adds explicit execution provenance: a delegated LLM formula may be the final predictor, or a residual correction may or may not be selected. The method label alone does not prove that residual correction contributed to the final predictions.
+
+\section{Method 3: SymbolicEngine / SymbolicEngineWithLLM}
+\subsection{Characteristics}
+The base SymbolicEngine performs symbolic regression with PySR. It sanitizes variable names, configures unary and binary operators, runs a search under a time/iteration budget, and selects from the discovered equation set/Pareto candidates. It is designed to return a symbolic equation rather than a neural prediction.
+
+SymbolicEngineWithLLM extends this engine with optional LLM guidance. The LLM may provide seed expressions, influence operator choices, participate in a hybrid proposal/refinement sequence, or act as a fallback depending on the configured mode. In the Exp2 runner, the live LLM arm is configurable and defaults to \texttt{use\_llm=True}, \texttt{llm\_mode=hybrid}, three candidates, and temperature 0.25. The pure-PySR ablation remains available by disabling LLM use or setting mode to \texttt{none}.
+
+The runner records whether the LLM was requested, attempted, actually called, returned/replayed a response, generated proposals, and whether PySR search/refinement was used. It also records the selected route, prompt hash, model/provider details where available, and predictor source. An LLM-labelled method can therefore be correctly identified as PySR-only if no LLM call occurred or the client was unavailable.
+
+\subsection{Architecture diagram}
+\begin{center}
+\begin{tikzpicture}[node distance=7mm and 9mm]
+\node[data] (xy) {Training data\\and variables};
+\node[block,right=of xy] (llm) {Optional LLM\\hypotheses / seeds};
+\node[block,below=of llm] (pysr) {PySR symbolic\\search};
+\node[block,right=of llm,yshift=-8mm] (operators) {Operator bias,\\seed or hybrid route};
+\node[block,right=of operators] (pareto) {Equation set /\\complexity--fit trade-off};
+\node[data,right=of pareto] (formula) {Selected symbolic\\formula};
+\draw[arrow] (xy)--(llm);
+\draw[arrow] (xy)|-(pysr);
+\draw[arrow] (llm)--(operators);
+\draw[arrow] (pysr)-|(operators);
+\draw[arrow] (operators)--(pareto);
+\draw[arrow] (pareto)--(formula);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Advantages}
+\begin{itemize}
+\item Produces an explicit mathematical expression that can be inspected, simplified, compared, and tested for scientific meaning.
+\item PySR searches a configurable operator grammar and can explore beyond a single LLM-proposed formula.
+\item LLM guidance can improve search initialization or direct the operator vocabulary toward plausible structures.
+\item The LLM-off mode provides a useful ablation against the LLM-guided configuration.
+\item Route telemetry allows actual LLM participation to be distinguished from a nominal method label.
+\end{itemize}
+
+\subsection{Limitations}
+\begin{itemize}
+\item Symbolic search can be computationally expensive and sensitive to operator sets, population size, iteration count, parsimony, random seed, and timeout.
+\item The LLM may suggest a poor or overly complex seed; guidance is not a guarantee of a better search.
+\item A formula that fits training data may fail under distribution shift or extrapolation.
+\item The standard SymbolicEngine is not, by itself, a neural residual ensemble or a full typed physics-gated Pareto discovery system.
+\item A successful symbolic search does not automatically prove dimensional consistency, physical correctness, or global equivalence.
+\item When the API key/client is missing, requested LLM mode may degrade to pure PySR; the active mode and call telemetry must be checked.
+\end{itemize}
+
+\subsection{Exp1/Exp2 interpretation}
+SymbolicEngine and SymbolicEngineWithLLM should be reported separately when the experiment is intended to compare LLM contribution. For the post-PR \#655 Exp2 runner, the live LLM arm was enabled in configuration and provenance instrumentation was added. A completed benchmark must still be inspected to establish whether the provider was actually called, whether a proposal was generated, and whether the selected equation came from the LLM, PySR, or a fallback route.
+
+\section{Method 4: HybridDiscoverySystem v50.2}
+\subsection{Characteristics}
+HybridDiscoverySystem v50.2 is the most explicitly governed candidate-discovery architecture among the four. It is not simply an average of an LLM and an NN. It coordinates proposal sources and then applies a typed, auditable candidate-selection process.
+
+Depending on configuration and provider availability, proposal sources can include:
+\begin{itemize}
+\item LLM-generated candidate formulas;
+\item PySR symbolic-search candidates and refinements;
+\item physics-aware or structured fallback proposals;
+\item engineered feature representations such as raw variables, geometric means, and directed ratios.
+\end{itemize}
+
+Each candidate is associated with a typed record containing expression, source, search strategy, seed, metrics, constraint outcomes, eligibility, and rejection reasons. The validator checks safe symbolic parsing, declared variables and substitutions, dimensional consistency when units are declared, and explicit domain/physical constraints. Hard constraints determine eligibility; soft constraints contribute trade-off evidence. An unknown hard constraint blocks eligibility rather than being silently accepted.
+
+Eligible candidates can be evaluated on folds created from the outer training partition. The fold evaluator replays the fit-space preprocessing/feature transforms and refits coefficients within folds. The resulting report performs Pareto selection using training-only evidence and records candidate provenance, fold coverage, and the selected candidate ID. The selected report entry is bound to the executable result by candidate ID. The fit-space expression and frozen transform state are handed back to the runner; the runner replays training predictions and checks that R²/RMSE agree with the worker metrics before using the predictor for far-region scoring.
+
+\subsection{Architecture diagram}
+\begin{center}
+\begin{tikzpicture}[node distance=6mm and 7mm]
+\node[data] (xy) {Training data\\+ problem contract};
+\node[block,right=of xy] (prop) {LLM / PySR /\\physics proposals};
+\node[block,right=of prop] (gate) {Typed candidate\\validation gates};
+\node[block,right=of gate] (fold) {Training-only\\fold evaluation};
+\node[block,right=of fold] (pareto) {Pareto report\\and selection};
+\node[block,below=of pareto] (replay) {Frozen transform\\predictor replay};
+\node[data,left=of replay] (far) {Independent held-out /\\far-region evaluation};
+\draw[arrow] (xy)--(prop);
+\draw[arrow] (prop)--(gate);
+\draw[arrow] (gate)--(fold);
+\draw[arrow] (fold)--(pareto);
+\draw[arrow] (pareto)--(replay);
+\draw[arrow] (replay)--(far);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Advantages}
+\begin{itemize}
+\item Uses multiple proposal sources while preserving candidate-level provenance.
+\item Scientific constraints are explicit, typed, and auditable; unknown hard evidence fails closed.
+\item Training-only folds reduce dependence on a single training fit and separate selection evidence from far-region evaluation.
+\item Pareto selection can preserve trade-offs between fit, complexity, and structural evidence instead of relying on one opaque scalar.
+\item Stable candidate IDs, formula hashes, source lineage, rejection reasons, and selected-candidate binding improve reproducibility and debugging.
+\item Frozen-transform replay and metric-consistency checks protect against scoring the selected formula in the wrong feature or target space.
+\end{itemize}
+
+\subsection{Limitations}
+\begin{itemize}
+\item It is more complex and computationally expensive than a single PySR search or a single LLM+NN predictor.
+\item Its quality depends on the completeness and correctness of the \texttt{DiscoveryProblem} contract. A missing unit declaration means dimensional validation may be not applicable; generic contracts do not provide equation-specific physics automatically.
+\item A narrow proposal pool, duplicate expressions, or strict gates can leave too few distinct eligible candidates for a meaningful Pareto front.
+\item LLM availability, PySR budgets, and fold-validation budgets can constrain proposal diversity and coverage.
+\item The typed v50.2 path does not automatically implement every manuscript-style residual-NN/blended-query prediction mechanism. If an NN-dependent gate is unavailable, the adapter should reject that gate rather than substitute a different model silently.
+\item One successful equation/run is an integration check, not evidence of general superiority across equations, noise levels, seeds, or matched proposal budgets.
+\end{itemize}
+
+\subsection{Exp1/Exp2 interpretation}
+In Exp1, HybridDiscoverySystem can apply Core-15 equation-family contracts where those contracts are supplied. In Exp2, v50.2 uses typed candidate reports and training-only selection where the runner activates the typed path. The Feynman III.7.38 Rabi-frequency run after predictor-handoff fixes completed all three directions ($\mu$, $B$, and joint) for the six-method benchmark. HybridDiscovery's normalized far RMSE was very small in that one noiseless case, but it was comparable to SymbolicEngine and other methods that recovered the same simple formula. This validates the repaired integration path for that case; it does not establish method superiority.
+
+\section{Cross-method advantages and limitations}
+\subsection{What each method is best suited to}
+\begin{itemize}
+\item \textbf{PCA LLM+NN:} prediction under a deliberately chosen PCA-based holdout geometry, with formula-versus-NN routing.
+\item \textbf{EnhancedHybridSystemDeFi:} combining an LLM-proposed functional form with fitted constants and a flexible NN predictor, with optional residual correction.
+\item \textbf{SymbolicEngine:} symbolic equation search and an explicit LLM-guided versus PySR-only ablation.
+\item \textbf{HybridDiscoverySystem:} governed scientific candidate discovery, candidate provenance, constraint-aware admission, training-only fold selection, and Pareto reporting.
+\end{itemize}
+
+\subsection{Common limitations}
+All four methods can overfit finite training samples, depend on split design and random seeds, and produce high predictive scores without proving recovery of the true scientific law. Neural components improve approximation capacity but reduce interpretability of the final predictor when they materially contribute. LLM components introduce provider, prompt, cache, and stochasticity dependencies. Symbolic search introduces grammar and budget sensitivity. HybridDiscovery adds stronger governance but depends on a well-specified scientific contract and a sufficiently diverse candidate pool.
+
+\section{Exp1 and Exp2: what can be concluded so far}
+\begin{longtable}{p{24mm}p{54mm}p{62mm}}
+\toprule
+\textbf{Experiment} & \textbf{What is supported} & \textbf{What should not be claimed}\\
+\midrule
+Exp1 DeFi / PCA & PCA holdout and LLM+NN routing are implemented in the benchmark family; formula trust, NN route, OOD diagnostics and blend telemetry exist. & Do not call PCA a model; do not call the split strictly inductive if PCA used all feature rows; do not claim LLM degradation calibration when status is \texttt{not\_calibrated}.\\
+Exp1 DeFi / EnhancedHybridSystemDeFi & Formula generation, parameter fitting, NN training, route selection, and benchmark-level residual-correction provenance are represented. & Do not infer that residual correction was applied merely because it was attempted or the method was named “hybrid”.\\
+Exp1 / SymbolicEngine & PySR symbolic search and optional LLM guidance modes are implemented; LLM-off is a useful ablation. & Do not assume an LLM call occurred without call telemetry; do not equate a good fit with physical law recovery.\\
+Exp1 / HybridDiscovery & Typed contracts, candidate provenance, hard/soft constraints and training-only/Pareto selection are available when configured. & Do not assume every task has complete units or equation-specific physical constraints; do not claim a broad win from a small candidate pool.\\
+Exp2 / Feynman Rabi & After predictor-handoff fixes, the isolated III.7.38 experiment completed all three directions and all six method rows; HybridDiscovery's frozen-transform replay was verified. & One noiseless equation and one run do not establish generalization or superiority; duplicated exact formulas across methods are not independent discoveries.\\
+Exp2 / SymbolicEngineWithLLM and EnhancedHybridSystemDeFi & Runner instrumentation now distinguishes actual LLM calls/routes and whether residual correction was attempted/applied/selected. & A successful CI run validates code paths, not actual provider use or residual correction on a benchmark. Inspect the completed run artifact for the per-method provenance fields.\\
+\bottomrule
+\end{longtable}
+
+\section{Recommended reporting fields}
+For every method, equation, split, and seed, retain:
+\begin{enumerate}
+\item exact method variant and source commit;
+\item train/validation/test/far row counts and split/PCA fitting scope;
+\item LLM requested, attempted, actually called, response source, proposal count, and failure/disabled reason;
+\item formula text/hash, formula trust result, symbolic validation, and selected predictor source;
+\item NN architecture, seed, training status, scalers, and prediction status;
+\item route decision and per-query blend weights where applicable;
+\item residual correction attempted/applied/selected and final predictor composition;
+\item for HybridDiscovery: candidate counts, unique identities, hard/soft outcomes, rejection reasons, fold coverage, Pareto-front size, selected candidate ID, and transform-replay status;
+\item train and held-out metrics, including scale-normalized error where appropriate, with undefined-score status and denominators;
+\item runtime, timeout, memory, and failure status.
+\end{enumerate}
+
+\section{Conclusion}
+The four methods embody four different hybridisation strategies. PCA LLM+NN combines a symbolic formula and NN under a PCA-defined evaluation geometry; EnhancedHybridSystemDeFi adds formula fitting, NN prediction, routing, and optional residual correction; SymbolicEngine uses PySR with optional LLM guidance to discover equations; HybridDiscoverySystem v50.2 governs multiple candidate sources through explicit scientific constraints, training-only fold evaluation, Pareto selection, and predictor-integrity checks.
+
+The fairest comparison is not a single leaderboard score. It is a matched comparison with identical equations, data splits, seeds, compute budgets, and evaluation metrics, accompanied by provenance proving which branches actually ran. In particular, report formula recovery separately from predictive accuracy, and report the contribution of neural corrections separately from the symbolic formula's own performance.
+
+\section*{Repository source map}
+\begin{itemize}
+\item PCA / LLM+NN benchmark: \url{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py}
+\item PCA benchmark runner: \url{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py}
+\item PCA holdout utilities: \url{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/hypatiax/experiments/benchmarks/pca_holdout_utils.py}
+\item EnhancedHybridSystemDeFi: \url{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/hypatiax/core/generation/hybrid_defi_system/hybrid_system_nn_defi_domain.py}
+\item SymbolicEngine: \url{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/hypatiax/tools/symbolic/symbolic_engine.py}
+\item HybridDiscoverySystem v50.2: \url{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/hypatiax/tools/symbolic/hybrid_system_v50_2.py}
+\item Exp2 comparative runner and method provenance: \url{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/hypatiax/experiments/benchmarks/run_comparative_suite_benchmark_v2.py}
+\item Hybrid discovery architecture notes: \url{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/docs/hybrid_discovery_physics_informed_architecture.md}
+\end{itemize}
+\end{document}
