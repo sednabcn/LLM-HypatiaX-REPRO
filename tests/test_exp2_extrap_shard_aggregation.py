@@ -36,7 +36,7 @@ def test_aggregate_rejects_missing_domain_shard_artifacts(tmp_path):
     shards.mkdir()
     for shard in range(10):
         (shards / f"results-exp2_feynman_extrap-shard{shard}").mkdir()
-    with pytest.raises(ValueError, match="expected artifacts for shards"):
+    with pytest.raises(ValueError, match="expected artifacts or committed checkpoints"):
         module.aggregate(shards, tmp_path / "out", DOMAINS)
 
 
