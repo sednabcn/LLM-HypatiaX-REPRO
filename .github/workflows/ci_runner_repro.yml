@@ -2399,16 +2399,33 @@ jobs:
         env:
           RESUME: ${{ github.event.inputs.resume || 'true' }}
           CLEAN_LLM_RERUN: ${{ github.event.inputs.clean_llm_rerun || 'false' }}
+          EXP: ${{ needs.plan.outputs.exp_id }}
+          RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
         run: |
           python3 - <<'PYEOF'
           import json, os
+          from pathlib import Path
 
           shard_ids = json.loads(os.environ.get("SHARD_IDS") or "[]")
-          ckpt_path = f"checkpoint_worker_shard{os.environ['SHARD_INDEX']}.json"
+          shard_index = os.environ["SHARD_INDEX"]
+          ckpt_path = f"checkpoint_worker_shard{shard_index}.json"
 
           resume = os.environ.get("RESUME", "true").lower() == "true" and os.environ.get("CLEAN_LLM_RERUN", "false").lower() != "true"
           done = set()
-          if resume and os.path.exists(ckpt_path):
+          if resume and os.environ.get("EXP") == "exp2_feynman_extrap":
+              # Only a complete per-domain summary may suppress execution.
+              # The legacy shard-0 generic checkpoint covered several domains
+              # and must not be mistaken for the new one-domain shard.
+              domain_dir = Path(os.environ["OUT_BASE"]) / os.environ["RESULT_SUBDIR"] / "worker_shards" / f"shard{shard_index}"
+              summary_path = domain_dir / "exp2_extrap_summary.json"
+              if summary_path.is_file():
+                  try:
+                      summary = json.loads(summary_path.read_text())
+                      if summary.get("worker_outputs_complete") is True and summary.get("status") == "complete" and summary.get("expected_domains") == shard_ids:
+                          done = set(shard_ids)
+                  except Exception as exc:
+                      print(f"Warning: could not read Exp2 domain summary: {exc}")
+          elif resume and os.path.exists(ckpt_path):
               try:
                   with open(ckpt_path) as f:
                       done = set(json.load(f).get("completed", []))
