@@ -1638,7 +1638,7 @@ jobs:
               "exp2_protocol30_smoke_random_8020": 1, # bounded 3-5 equation smoke run, artifact-only
               "exp2_protocol30_smoke_pca_4060": 1, # bounded 3-5 equation smoke run, artifact-only
               "exp2_feynman":        1,
-              "exp2_feynman_extrap": 1,
+              "exp2_feynman_extrap": 11,  # one isolated worker per Feynman domain; avoids serial 11-domain wall-clock
               "exp2_feynman_pca":    1,  # mirrors exp2_feynman (same FEYNMAN_DOMAINS registry, single shard)
               "exp2":               1,
               "exp3":               1,
@@ -2679,6 +2679,21 @@ jobs:
               exit 1
             fi
             echo "  [${EXP}] SHARD_INDEX=${SHARD_INDEX} -> seed ${SHARD_SEEDS}, domains: ${TASK_IDS}"
+          elif [[ "${EXP}" == "exp2_feynman_extrap" ]]; then
+            # The 11 Feynman domains are independent. Keep each domain's
+            # checkpoint, protocol JSON, flat results, and gate sidecars in an
+            # isolated shard directory so concurrent workers never race.
+            _EXP2_EXTRAP_SHARD_DIR="${OUT_BASE}/${RESULT_SUBDIR}/shard${SHARD_INDEX}"
+            mkdir -p "${_EXP2_EXTRAP_SHARD_DIR}"
+            TASK_IDS="${TASK_IDS}" SHARD_IDS="${_RUN_SHARD_IDS}" \
+            SHARD="${SHARD_INDEX}" SHARD_INDEX="${SHARD_INDEX}" \
+            RESULTS_DIR="${RESULTS_DIR}" OUT_BASE="${OUT_BASE}" \
+            REPO_ROOT="${{ github.workspace }}" DOMAIN_FILTER="${TASK_IDS}" \
+            EXP2_EXTRAP_OUTPUT_DIR="${_EXP2_EXTRAP_SHARD_DIR}" \
+            HYPATIAX_FLAT_OUTPUT_DIR="${_EXP2_EXTRAP_SHARD_DIR}" \
+            SHARD_SEEDS="${SHARD_SEEDS}" PYSR_SEED="${SHARD_SEEDS}" \
+            NUMERICAL_ONLY="true" \
+              bash run_all.sh --step "${RUN_STEP}" 2>&1 | tee /tmp/run_all_step.log
           else
             TASK_IDS="$(cat /tmp/pending_ids.txt | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
             SHARD_SEEDS="${PYSR_SEED}"
@@ -3912,13 +3927,16 @@ jobs:
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
           SHARD: ${{ matrix.shard }}
+          SHARD_IDS: ${{ matrix.ids }}
         run: |
-          TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
+          set -euo pipefail
+          TARGET="${OUT_BASE}/${RESULT_SUBDIR}/shard${SHARD}"
           RUN_START_MARKER="${OUT_BASE}/.run_start_marker_shard${SHARD}"
+          EXPECTED_DOMAINS="$(python3 -c 'import json,os; print(" ".join(json.loads(os.environ["SHARD_IDS"])))')"
           python3 scripts/ci/validate_exp2_extrap_worker.py \
             --output-dir "${TARGET}" \
             --run-start-marker "${RUN_START_MARKER}" \
-            --expected-domains "feynman_biology feynman_chemistry feynman_electrochemistry feynman_electromagnetism feynman_electrostatics feynman_magnetism feynman_mechanics feynman_optics feynman_probability feynman_quantum feynman_thermodynamics"
+            --expected-domains "${EXPECTED_DOMAINS}"
           COUNT_PROTO=$(find "${TARGET}" -name "protocol_core_extrap_*.json" 2>/dev/null | wc -l)
           COUNT_BENCH=$(find "${TARGET}" \( -name "benchmark_results_extrap_shard*.json" -o -name "benchmark_results_extrap.json" \) 2>/dev/null | wc -l)
           COUNT_REPORT=$(find "${TARGET}" -maxdepth 1 -name "discovery_reports_extrap.json" -type f 2>/dev/null | wc -l)
@@ -4597,12 +4615,12 @@ jobs:
         uses: actions/upload-artifact@v4.3.6
         with:
           name: results-${{ github.event.inputs.experiment }}-shard${{ matrix.shard }}
-          path: ${{ needs.plan.outputs.exp_id == 'exp1_pca_seeds' && github.event.inputs.experiment == 'exp1_pca' && format('{0}/{1}/_worker_shards/shard{2}/', env.OUT_BASE, needs.plan.outputs.result_subdir, matrix.shard) || ((needs.plan.outputs.exp_id == 'exp1_four_way_matched' || needs.plan.outputs.exp_id == 'exp2_protocol30_random_8020' || needs.plan.outputs.exp_id == 'exp2_protocol30_pca_4060') && format('{0}/{1}/shard{2}/', env.OUT_BASE, needs.plan.outputs.result_subdir, matrix.shard) || format('{0}/{1}/', env.OUT_BASE, needs.plan.outputs.result_subdir)) }}
+          path: ${{ needs.plan.outputs.exp_id == 'exp2_feynman_extrap' && format('{0}/{1}/shard{2}/', env.OUT_BASE, needs.plan.outputs.result_subdir, matrix.shard) || (needs.plan.outputs.exp_id == 'exp1_pca_seeds' && github.event.inputs.experiment == 'exp1_pca' && format('{0}/{1}/_worker_shards/shard{2}/', env.OUT_BASE, needs.plan.outputs.result_subdir, matrix.shard) || ((needs.plan.outputs.exp_id == 'exp1_four_way_matched' || needs.plan.outputs.exp_id == 'exp2_protocol30_random_8020' || needs.plan.outputs.exp_id == 'exp2_protocol30_pca_4060') && format('{0}/{1}/shard{2}/', env.OUT_BASE, needs.plan.outputs.result_subdir, matrix.shard) || format('{0}/{1}/', env.OUT_BASE, needs.plan.outputs.result_subdir))) }}
           if-no-files-found: error
           retention-days: ${{ github.event.inputs.experiment == 'exp1-provenance' && 90 || 30 }}
 
       - name: Commit and push shard results to repo
-        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && github.event.inputs.four_way_smoke != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
+        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && github.event.inputs.four_way_smoke != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && needs.plan.outputs.exp_id != 'exp2_feynman_extrap' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
         env:
           EXP:           ${{ needs.plan.outputs.exp_id }}
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
@@ -8443,3 +8461,67 @@ jobs:
             -f defi_stats_full_run=true \
             -f defi_stats_config="${NEXT_CONFIG}" \
             -f force_rerun="${FORCE_RERUN}"
+
+  exp2_feynman_extrap_aggregate:
+    name: "Exp2 Feynman extrapolation - merge and validate 11 domain shards"
+    needs: [worker]
+    if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && needs.worker.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    env:
+      RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
+    steps:
+      - name: Checkout campaign revision
+        uses: actions/checkout@v4.2.2
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Download all 11 validated domain-shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: results-exp2_feynman_extrap-shard*
+          path: ${{ runner.temp }}/exp2_extrap_shards
+          merge-multiple: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+
+      - name: Install validator dependency
+        run: python -m pip install --disable-pip-version-check sympy
+
+      - name: Merge and strictly validate the complete 11-domain campaign
+        run: |
+          set -euo pipefail
+          python scripts/ci/aggregate_exp2_extrap_shards.py \
+            --shards-root "${RUNNER_TEMP}/exp2_extrap_shards" \
+            --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \
+            --expected-domains "feynman_biology feynman_chemistry feynman_electrochemistry feynman_electromagnetism feynman_electrostatics feynman_magnetism feynman_mechanics feynman_optics feynman_probability feynman_quantum feynman_thermodynamics"
+
+      - name: Upload validated Exp2 Feynman extrapolation campaign
+        uses: actions/upload-artifact@v4.3.6
+        with:
+          name: exp2-feynman-extrap-campaign-${{ github.run_id }}
+          path: ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Commit validated Exp2 extrapolation campaign
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "${OUT_BASE}/${RESULT_SUBDIR}"
+          if git diff --cached --quiet; then
+            echo "No new validated Exp2 extrapolation outputs to commit."
+            exit 0
+          fi
+          git commit -m "data: add validated Exp2 Feynman extrapolation campaign [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
