@@ -2017,16 +2017,29 @@ run exp2_feynman_extrap "Feynman far-region R² (single worker; all 11 domains)"
   # made every resume start from an empty state. Archive only for an explicit
   # clean/fresh run; normal resume must leave checkpoint paths untouched.
   _EXP2_RESUME_ARG=--resume
-  if [[ "${RESUME:-true}" != "true" || -n "${CLEAR_CHECKPOINT:-}" ]]; then
-    python3 '${REPO_ROOT}/scripts/ci/archive_exp2_feynman_extrap_state.py' \
-      --repo-root '${REPO_ROOT}' \
-      --results-root '${RESULTS_DIR}'
-    _EXP2_RESUME_ARG="--clear-checkpoint"
-  fi
-  mkdir -p '${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap'
-
-  _EXT_DIR='${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap'
+  _EXT_ROOT='\${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap'
   _EXT_SHARD=\${SHARD_INDEX:-0}
+  if [[ "\${N_SHARDS:-1}" -gt 1 ]]; then
+    # Each worker owns a clean, disjoint output directory. A clean retry only
+    # archives that worker's directory; it never races another shard.
+    _EXT_DIR="\${_EXT_ROOT}/shard\${_EXT_SHARD}"
+    if [[ "\${RESUME:-true}" != "true" || -n "\${CLEAR_CHECKPOINT:-}" ]]; then
+      if [[ -d "\${_EXT_DIR}" ]]; then
+        mkdir -p "\${_EXT_ROOT}/_stale"
+        mv "\${_EXT_DIR}" "\${_EXT_ROOT}/_stale/shard\${_EXT_SHARD}_$(date -u +%Y%m%dT%H%M%SZ)"
+      fi
+    fi
+  else
+    _EXT_DIR="\${_EXT_ROOT}"
+    # The legacy single-worker path archives the shared result bundle once.
+    if [[ "\${RESUME:-true}" != "true" || -n "\${CLEAR_CHECKPOINT:-}" ]]; then
+      python3 '\${REPO_ROOT}/scripts/ci/archive_exp2_feynman_extrap_state.py' \
+        --repo-root '\${REPO_ROOT}' \
+        --results-root '\${RESULTS_DIR}'
+      _EXP2_RESUME_ARG="--clear-checkpoint"
+    fi
+  fi
+  mkdir -p "\${_EXT_DIR}"
   ACTIVE_DOMAINS=\"\${DOMAIN_FILTER:-${FEYNMAN_DOMAINS}}\"
   _EXT_RUN_MARKER=$(mktemp)
   touch "\${_EXT_RUN_MARKER}"
