@@ -152,7 +152,7 @@ def main():
                 "far_unavailable": statuses["unavailable"],
                 "llm_calls": llm_calls[(split, arm)],
             })
-    write_csv(args.output_dir / "core15_campaign_49381716759_split_summary.csv", summary)
+    write_csv(args.output_dir / "CORE15_CAMPAIGN_49381716759_SPLIT_SUMMARY.csv", summary)
 
     # Paired far-R2 analysis: pair finite seed records, take the median
     # within each equation, then bootstrap equation clusters.
@@ -195,7 +195,7 @@ def main():
         adjusted[idx] = min(1.0, running)
     for i, value in enumerate(adjusted):
         paired[i]["holm_p_12"] = f"{value:.8f}"
-    write_csv(args.output_dir / "core15_campaign_49381716759_paired_far_r2.csv", paired)
+    write_csv(args.output_dir / "CORE15_CAMPAIGN_49381716759_PAIRED_FAR_R2.csv", paired)
 
     status_rows = []
     for split in SPLITS:
@@ -207,7 +207,7 @@ def main():
                     ("nonfinite_pred", "nonfinite_pred"),
                     ("pred_out_of_range", "pred_out_of_range"),
                     ("unavailable", "unavailable"))}})
-    write_csv(args.output_dir / "core15_campaign_49381716759_far_status.csv", status_rows)
+    write_csv(args.output_dir / "CORE15_CAMPAIGN_49381716759_FAR_STATUS.csv", status_rows)
 
     print(json.dumps({
         "worker_result_files": 60, "equation_records": 900,
