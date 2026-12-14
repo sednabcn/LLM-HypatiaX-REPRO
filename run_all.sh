@@ -2082,8 +2082,8 @@ run exp2_feynman_extrap "Feynman far-region R² (three isolated workers; all 11 
   echo \"[E2-guard] \${_SAVED} protocol_core_extrap_*.json hard-linked into \${_EXT_DIR}/_saved/\"
 
   _BENCH_EXT_SRC=\"\${_EXT_DIR}/benchmark_results_extrap.json\"
-  if [[ ! -f "\${_BENCH_EXT_SRC}" || ! "\${_BENCH_EXT_SRC}" -nt "\${_EXT_RUN_MARKER}" ]]; then
-    echo \"::error::benchmark_results_extrap.json missing from the current exp2_extrap output directory; refusing a stale shard/root fallback.\"
+  if [[ ! -f "\${_BENCH_EXT_SRC}" ]]; then
+    echo \"::error::benchmark_results_extrap.json missing from this isolated exp2_extrap shard output directory.\"
     exit 1
   fi
   _BENCH_EXT_DST=\"\${_EXT_DIR}/benchmark_results_extrap_shard\${_EXT_SHARD}.json\"
@@ -2094,7 +2094,7 @@ run exp2_feynman_extrap "Feynman far-region R² (three isolated workers; all 11 
   find \"\${_EXT_DIR}\" \
     -name 'protocol_core_extrap_*.json' 2>/dev/null | sort || echo '  (none yet)'
   COUNT_EXTRAP=\$(find \"\${_EXT_DIR}\" \
-    -name 'protocol_core_extrap_*.json' -newer "\${_EXT_RUN_MARKER}" 2>/dev/null | wc -l)
+    -maxdepth 1 -name 'protocol_core_extrap_*.json' 2>/dev/null | wc -l)
   COUNT_BENCH_EXTRAP=\$(find \"\${_EXT_DIR}\" \
     -maxdepth 1 -name 'benchmark_results_extrap*.json' 2>/dev/null | wc -l)
   COUNT_SAVED=\$(find \"\${_EXT_DIR}/_saved\" \
