@@ -805,7 +805,7 @@ jobs:
           WINDOW_SIZE=3
           # The master job is capped at six hours by GitHub Actions. Keep a
           # five-minute shutdown margin for artifact collection and validation.
-          DEADLINE=$(( $(date +%s) + 21300 ))
+          DEADLINE=$(( $(date +%s) + 20700 ))
           RESUME_CAMPAIGN_ID=""
           RESUME_CHILDREN=""
           if [[ "${RESUME_SPEC}" == core15-resume:* ]]; then
@@ -960,8 +960,12 @@ jobs:
 
             if [[ ${NEXT_INDEX} -lt ${TOTAL_CHILDREN} || ${#ACTIVE[@]} -gt 0 ]]; then
               if [[ $(date +%s) -ge ${DEADLINE} ]]; then
-                echo "::error::Timed out waiting for Core-15 rolling-window children; no matrix will be certified complete."
-                exit 1
+                echo "::warning::Core-15 master polling budget reached; dispatching every remaining child so the separate aggregation job can wait with a fresh job budget."
+                while [[ ${NEXT_INDEX} -lt ${TOTAL_CHILDREN} ]]; do
+                  dispatch_child "${PENDING_KEYS[${NEXT_INDEX}]}"
+                  NEXT_INDEX=$((NEXT_INDEX+1))
+                done
+                break
               fi
               sleep 60
             fi
@@ -973,7 +977,7 @@ jobs:
           done
           sort -o "${RUNNER_TEMP}/core15_child_runs.txt" "${RUNNER_TEMP}/core15_child_runs.txt"
           if [[ $(wc -l < "${RUNNER_TEMP}/core15_child_runs.txt") -ne 12 ]]; then
-            echo "::error::Expected 12 successful Core-15 child runs before artifact collection."
+            echo "::error::Expected 12 dispatched Core-15 child runs before aggregation."
             exit 1
           fi
           {
@@ -982,6 +986,80 @@ jobs:
               echo "- ${KEY}: run ${RUN_ID} (success)"
             done < "${RUNNER_TEMP}/core15_child_runs.txt"
           } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload Core-15 child-run manifest for independent aggregation
+        uses: actions/upload-artifact@v4
+        with:
+          name: core15-child-runs-${{ github.run_id }}
+          path: ${{ runner.temp }}/core15_child_runs.txt
+          if-no-files-found: error
+          retention-days: 90
+
+  core15_matrix_aggregate:
+    name: "Core-15 aggregate - wait, collect, and validate all 12 children"
+    needs: [core15_matrix_master]
+    if: ${{ needs.core15_matrix_master.result == 'success' && github.event.inputs.experiment == 'core15_ablation_matrix' && github.event.inputs.experiments == '' && (github.event.inputs.aggregate_run_id == '' || startsWith(github.event.inputs.aggregate_run_id, 'core15-resume:')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout campaign revision
+        uses: actions/checkout@v4.2.2
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 1
+
+      - name: Download Core-15 child-run manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: core15-child-runs-${{ github.run_id }}
+          path: ${{ runner.temp }}/core15_manifest
+
+      - name: Wait for all 12 Core-15 children to finish successfully
+        env:
+          GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          MANIFEST="${RUNNER_TEMP}/core15_manifest/core15_child_runs.txt"
+          test -s "${MANIFEST}"
+          EXPECTED=12
+          ACTUAL=$(wc -l < "${MANIFEST}")
+          if [[ "${ACTUAL}" -ne "${EXPECTED}" ]]; then
+            echo "::error::Core-15 manifest contains ${ACTUAL} child runs; expected ${EXPECTED}."
+            exit 1
+          fi
+          DEADLINE=$(( $(date +%s) + 20700 ))
+          while true; do
+            PENDING=()
+            FAILED=()
+            while IFS='|' read -r KEY RUN_ID; do
+              STATUS_JSON="$(gh run view "${RUN_ID}" --repo "${REPO}" --json status,conclusion)"
+              STATUS="$(jq -r '.status' <<< "${STATUS_JSON}")"
+              CONCLUSION="$(jq -r '.conclusion // "none"' <<< "${STATUS_JSON}")"
+              echo "${KEY}: run=${RUN_ID} status=${STATUS} conclusion=${CONCLUSION}"
+              if [[ "${STATUS}" == "completed" ]]; then
+                [[ "${CONCLUSION}" == "success" ]] || FAILED+=("${KEY}:${CONCLUSION}")
+              else
+                PENDING+=("${KEY}:${RUN_ID}")
+              fi
+            done < "${MANIFEST}"
+            if [[ ${#FAILED[@]} -gt 0 ]]; then
+              echo "::error::Core-15 child failure(s): ${FAILED[*]}."
+              exit 1
+            fi
+            if [[ ${#PENDING[@]} -eq 0 ]]; then
+              echo "::notice::All 12 Core-15 child workflows completed successfully."
+              break
+            fi
+            if [[ $(date +%s) -ge ${DEADLINE} ]]; then
+              echo "::error::Core-15 aggregation wait budget expired; pending children: ${PENDING[*]}."
+              exit 1
+            fi
+            sleep 60
+          done
 
       - name: Download all 60 seed-worker artifacts from 12 children
         env:
@@ -1001,7 +1079,7 @@ jobs:
               gh run download "${RUN_ID}" --repo "${REPO}" \
                 --name "results-${EXP}-shard${SHARD}" --dir "${DEST}"
             done
-          done < "${RUNNER_TEMP}/core15_child_runs.txt"
+          done < "${RUNNER_TEMP}/core15_manifest/core15_child_runs.txt"
 
       - name: Strictly validate all children, seed workers, and equation records
         run: |
