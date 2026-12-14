@@ -14,10 +14,15 @@ SPEC.loader.exec_module(MODULE)
 def _write_shard(root: Path, shard: int, domains: list[str]) -> Path:
     path = root / f"results-exp2_feynman_extrap-shard{shard}"
     path.mkdir(parents=True)
+    protocol_name = f"protocol_core_extrap_test_shard{shard}.json"
     (path / "exp2_extrap_summary.json").write_text(json.dumps({
         "worker_outputs_complete": True,
         "status": "complete",
         "expected_domains": domains,
+        "protocol_files": [{"file": protocol_name}],
+    }))
+    (path / protocol_name).write_text(json.dumps({
+        "tests": [{"domain": domain} for domain in domains],
     }))
     (path / "benchmark_results_extrap.json").write_text(json.dumps([
         {"domain": domain, "test": f"test-{domain}", "method": "m"}
