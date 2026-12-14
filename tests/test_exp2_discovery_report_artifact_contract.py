@@ -18,6 +18,10 @@ def test_exp2_extrap_worker_generates_and_verifies_discovery_report_sidecar():
     assert 'exp2_feynman_extrap_aggregate:' in workflow
     assert 'pattern: results-exp2_feynman_extrap-shard*' in workflow
     assert 'worker_shards/shard' in workflow
+    assert 'worker_shard_count' in workflow
+    pipeline_check = QUALIFIER.read_text(encoding="utf-8")
+    assert 'summary.get("worker_shard_count") == 11' in pipeline_check
+    assert 'n_shards = 11 if exp_id == "exp2_feynman_extrap" else 1' in pipeline_check
 
 
 def test_exp2_extrap_sidecar_is_in_both_pipeline_qualification_tables():
