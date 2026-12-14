@@ -2685,7 +2685,7 @@ jobs:
             # isolated shard directory so concurrent workers never race.
             _EXP2_EXTRAP_SHARD_DIR="${OUT_BASE}/${RESULT_SUBDIR}/worker_shards/shard${SHARD_INDEX}"
             mkdir -p "${_EXP2_EXTRAP_SHARD_DIR}"
-            TASK_IDS="${TASK_IDS}" SHARD_IDS="${_RUN_SHARD_IDS}" \
+            TASK_IDS="${TASK_IDS}" SHARD_IDS="${TASK_IDS}" \
             SHARD="${SHARD_INDEX}" SHARD_INDEX="${SHARD_INDEX}" \
             RESULTS_DIR="${RESULTS_DIR}" OUT_BASE="${OUT_BASE}" \
             REPO_ROOT="${{ github.workspace }}" DOMAIN_FILTER="${TASK_IDS}" \
