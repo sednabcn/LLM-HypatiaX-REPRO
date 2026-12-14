@@ -1,0 +1,13 @@
+split,arm,ok,catastrophic,nonfinite_pred,pred_out_of_range,unavailable
+random_8020,pysr_only,71,4,0,0,0
+random_8020,hypatia_nollm,65,0,0,0,10
+random_8020,hypatia,63,0,0,0,12
+random_4060,pysr_only,70,3,2,0,0
+random_4060,hypatia_nollm,60,1,0,0,14
+random_4060,hypatia,65,3,0,0,7
+pca_8020,pysr_only,67,6,2,0,0
+pca_8020,hypatia_nollm,60,1,0,0,14
+pca_8020,hypatia,64,2,0,1,8
+pca_4060,pysr_only,68,5,2,0,0
+pca_4060,hypatia_nollm,52,0,0,1,22
+pca_4060,hypatia,54,1,0,1,19
