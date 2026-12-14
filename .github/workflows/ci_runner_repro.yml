@@ -2321,6 +2321,15 @@ jobs:
           restore-keys: |
             checkpoint-worker-${{ github.event.inputs.experiment }}-shard${{ matrix.shard }}-${{ github.ref_name }}-
 
+      - name: Restore Exp2 extrapolation shard outputs
+        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        uses: actions/cache/restore@v4.2.3
+        with:
+          path: ${{ env.OUT_BASE }}/${{ needs.plan.outputs.result_subdir }}/shard${{ matrix.shard }}
+          key: exp2-extrap-output-shard${{ matrix.shard }}-${{ github.ref_name }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          restore-keys: |
+            exp2-extrap-output-shard${{ matrix.shard }}-${{ github.ref_name }}-
+
       - name: Environment check and repro.yaml audit
         run: |
           echo "Python: $(python3 --version)"
@@ -2929,7 +2938,12 @@ jobs:
             SHARD_SEEDS="${SHARD_SEEDS}" \
             PYSR_SEED="${SHARD_SEEDS}" \
             EXPERIMENT_SEED="${SHARD_SEEDS}" \
-            DOMAIN_FILTER="${TASK_IDS}" \
+            if [[ "${EXP}" == "exp2_feynman_extrap" ]]; then
+              _DOMAIN_FILTER="$(python3 -c 'import json,os; print(" ".join(json.loads(os.environ["SHARD_IDS"])))')"
+            else
+              _DOMAIN_FILTER="${TASK_IDS}"
+            fi
+            DOMAIN_FILTER="${_DOMAIN_FILTER}" \
             NUMERICAL_ONLY="true" \
             PROTOCOL30_SMOKE_DIR="$([[ "${EXP}" == exp2_protocol30_smoke_random_8020 || "${EXP}" == exp2_protocol30_smoke_pca_4060 ]] && printf '%s' "${RESULTS_DIR}/${RESULT_SUBDIR}" || true)" \
             PROTOCOL30_METHODS_OVERRIDE="${{ github.event.inputs.methods_override }}" \
@@ -4556,6 +4570,13 @@ jobs:
           else
             echo "::warning::Shard checkpoint not found at ${CKPT_SRC} — skipping copy."
           fi
+
+      - name: Save Exp2 extrapolation shard outputs
+        if: ${{ always() && github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        uses: actions/cache/save@v4.2.3
+        with:
+          path: ${{ env.OUT_BASE }}/${{ needs.plan.outputs.result_subdir }}/shard${{ matrix.shard }}
+          key: exp2-extrap-output-shard${{ matrix.shard }}-${{ github.ref_name }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
 
       - name: Pre-upload artifact file count check
         if: always()
