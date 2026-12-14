@@ -1452,16 +1452,9 @@ Before upload, the worker verifies that the sidecar and summary agree on the
 digest, byte count, record count, schema, status, and far-evaluation selection
 boundary. The generic shard artifact upload includes the complete result
 directory, so the sidecar and summary travel with the protocol and benchmark
-outputs. `exp2_feynman_extrap` runs one isolated worker per Feynman domain
-(11 workers total). Each worker keeps its checkpoint, protocol record, flat
-benchmark rows, discovery reports, and gate diagnostics in its own
-`worker_shards/shardN` directory. A campaign aggregator verifies every
-domain manifest and checksum, merges the 11 protocol records and benchmark
-rows, and regenerates campaign-level discovery-report and gate-diagnostic
-sidecars. The worker matrix caps Exp2 parallelism at five domains at a time
-while preserving each domain's independent 330-minute runner budget. This
-avoids the former serial-worker wall-clock timeout and concurrent writes to
-shared result files.
+outputs. `exp2_feynman_extrap` is configured as a single-shard job, so no
+cross-shard merge is required; retaining the sidecar as its own file avoids
+flattening or overwriting report records.
 
 Both pipeline artifact-qualification glob tables include the sidecar, ensuring
 it is recognized as a primary output when results are qualified. The existing
