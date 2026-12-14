@@ -39,7 +39,7 @@ class Core15MatrixValidationTests(unittest.TestCase):
         workflow = (Path(__file__).resolve().parents[3] /
                     ".github" / "workflows" / "ci_runner_repro.yml").read_text()
         start = workflow.index('      - name: Dispatch Core-15 children with a rolling window of three')
-        end = workflow.index('      - name: Download all 60 seed-worker artifacts from 12 children', start)
+        end = workflow.index('      - name: Upload Core-15 child-run manifest for independent aggregation', start)
         dispatch = workflow[start:end]
         self.assertIn("WINDOW_SIZE=3", dispatch)
         self.assertIn("core15-resume:", workflow)
@@ -52,14 +52,23 @@ class Core15MatrixValidationTests(unittest.TestCase):
                           if line.startswith("      ") and not line.startswith("       ")
                           and line.endswith(":"))
         self.assertLessEqual(input_count, 25)
-        self.assertIn("DEADLINE=$(( $(date +%s) + 21300 ))", dispatch)
-        self.assertNotIn("20700", dispatch)
+        self.assertIn("DEADLINE=$(( $(date +%s) + 20700 ))", dispatch)
+        self.assertIn("dispatching every remaining child", dispatch)
+        self.assertIn("break", dispatch)
         self.assertIn("declare -A ACTIVE=()", dispatch)
         self.assertIn("while [[ ${NEXT_INDEX} -lt ${TOTAL_CHILDREN} && ${#ACTIVE[@]} -lt ${WINDOW_SIZE} ]]", dispatch)
         self.assertIn("for KEY in \"${COMPLETED_KEYS[@]}\"", dispatch)
         self.assertIn("unset 'ACTIVE[$KEY]'", dispatch)
         self.assertIn("Child ${KEY} succeeded; its slot is available for the next queued child.", dispatch)
-        self.assertIn("Expected 12 successful Core-15 child runs", dispatch)
+        self.assertIn("Expected 12 dispatched Core-15 child runs", dispatch)
+        self.assertIn("core15_matrix_aggregate:", workflow)
+        self.assertIn("Wait for all 12 Core-15 children to finish successfully", workflow)
+        self.assertIn("core15-child-runs-${{ github.run_id }}", workflow)
+        master_section = workflow[workflow.index("  core15_matrix_master:"):workflow.index("  core15_matrix_aggregate:")]
+        aggregate_section = workflow[workflow.index("  core15_matrix_aggregate:"):workflow.index("  pca_runner:")]
+        self.assertNotIn("Download all 60 seed-worker artifacts", master_section)
+        self.assertIn("Download all 60 seed-worker artifacts", aggregate_section)
+        self.assertIn("timeout-minutes: 360", aggregate_section)
         self.assertNotIn("wait_for_batch", dispatch)
         self.assertNotIn("BATCH_KEYS", dispatch)
 

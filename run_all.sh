@@ -2017,7 +2017,8 @@ run exp2_feynman_extrap "Feynman far-region R² (worker artifacts; paired analys
   cd '${REPO_ROOT}'
   mkdir -p '${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap'
 
-  _EXT_DIR='${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap'
+  _EXT_DIR="${EXP2_EXTRAP_OUTPUT_DIR:-${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap}"
+  mkdir -p "\${_EXT_DIR}"
   _EXT_SHARD=\${SHARD_INDEX:-0}
   ACTIVE_DOMAINS=\"\${DOMAIN_FILTER:-${FEYNMAN_DOMAINS}}\"
   _EXT_RUN_MARKER=$(mktemp)
@@ -2030,6 +2031,7 @@ run exp2_feynman_extrap "Feynman far-region R² (worker artifacts; paired analys
     PYSR_FIT_WALL_TIMEOUT=${PYSR_FIT_WALL_TIMEOUT} \
     PYSR_FIT_GRACE_SECS=${PYSR_FIT_GRACE_SECS} \
     JOB_DEADLINE=${JOB_DEADLINE} \
+    HYPATIAX_FLAT_OUTPUT_DIR="\${_EXT_DIR}" \
       python3 '${EXPERIMENTS_DIR}/run_comparative_suite_benchmark_v2.py' \
         --benchmark feynman \
         --extrap \

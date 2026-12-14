@@ -337,6 +337,21 @@ def test_exp2_extrap_rejects_stale_files_and_delegates_post_run_analysis():
     assert ' -nt "\\${_EXT_RUN_MARKER}"' in block
     assert "ablation_paired.json" not in block
     assert "ci_analysis.yml" not in block
+    assert '_EXT_DIR="${EXP2_EXTRAP_OUTPUT_DIR:-${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap}"' in block
+    assert 'HYPATIAX_FLAT_OUTPUT_DIR="\\${_EXT_DIR}"' in block
+    assert 'mkdir -p "\\${_EXT_DIR}"' in block
+    workflow = (ROOT / ".github/workflows/ci_runner_repro.yml").read_text()
+    assert '"exp2_feynman_extrap": 11' in workflow
+    assert 'EXP2_EXTRAP_OUTPUT_DIR=' in workflow
+    assert 'HYPATIAX_FLAT_OUTPUT_DIR=' in workflow
+    assert 'format(\'{0}/{1}/worker_shards/shard{2}/\', env.OUT_BASE, needs.plan.outputs.result_subdir, matrix.shard)' in workflow
+    assert 'exp2_feynman_extrap_aggregate:' in workflow
+    assert 'aggregate_exp2_extrap_shards.py' in workflow
+    assert 'all_ids = registry.get(EXP, [])' in workflow
+    assert 'done = set(all_ids) - set(OVERRIDE) if OVERRIDE else set()' in workflow
+    assert 'worker_shards/shard${SHARD_INDEX}' in workflow
+    benchmark = (ROOT / "hypatiax/experiments/benchmarks/run_comparative_suite_benchmark_v2.py").read_text()
+    assert 'os.environ.get("HYPATIAX_FLAT_OUTPUT_DIR"' in benchmark
     check = (ROOT / ".github/workflows/ci_pipeline_check.yml").read_text()
     assert '"exp2_feynman_extrap": ["benchmark_results_extrap*.json", "protocol_core_extrap_*.json",' in check
     assert '"exp2_extrap_summary.json", "discovery_reports_extrap.json"' in check

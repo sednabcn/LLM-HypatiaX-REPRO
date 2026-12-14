@@ -665,25 +665,47 @@ jobs:
               else:
                   subdir     = info["subdir"]
                   result_dir = OUT_BASE / subdir
-                  done_set   = _done_set_from_files(result_dir, all_ids)
+                  if exp_id == "exp2_feynman_extrap":
+                      # The old single-shard protocol files can contain several
+                      # completed domains without representing a complete,
+                      # independently validated 11-shard campaign. Only the new
+                      # campaign manifest certifies task completion.
+                      summary_path = result_dir / "exp2_extrap_summary.json"
+                      campaign_complete = False
+                      if summary_path.is_file():
+                          try:
+                              summary = json.loads(summary_path.read_text())
+                              campaign_complete = (
+                                  summary.get("worker_outputs_complete") is True
+                                  and summary.get("status") == "complete"
+                                  and summary.get("worker_shard_count") == 11
+                                  and summary.get("method_count") == 6
+                                  and set(summary.get("expected_domains", [])) == set(all_ids)
+                                  and len(summary.get("protocol_files", [])) == 11
+                              )
+                          except Exception:
+                              campaign_complete = False
+                      done_set = set(all_ids) if campaign_complete else set()
+                  else:
+                      done_set = _done_set_from_files(result_dir, all_ids)
 
-                  # Union with _merged.json keys when consolidation ran manually
-                  merged = result_dir / "_merged.json"
-                  if merged.exists():
-                      try:
-                          mdata    = json.loads(merged.read_text())
-                          done_set |= {k for k in mdata if not k.startswith("_")}
-                      except Exception:
-                          pass
+                      # Union with _merged.json keys when consolidation ran manually
+                      merged = result_dir / "_merged.json"
+                      if merged.exists():
+                          try:
+                              mdata    = json.loads(merged.read_text())
+                              done_set |= {k for k in mdata if not k.startswith("_")}
+                          except Exception:
+                              pass
 
-                  # Union with per-subdir _checkpoint.json completed list
-                  ckpt = result_dir / "_checkpoint.json"
-                  if ckpt.exists():
-                      try:
-                          cd = json.loads(ckpt.read_text())
-                          done_set |= set(cd.get("completed", []))
-                      except Exception:
-                          pass
+                      # Union with per-subdir _checkpoint.json completed list
+                      ckpt = result_dir / "_checkpoint.json"
+                      if ckpt.exists():
+                          try:
+                              cd = json.loads(ckpt.read_text())
+                              done_set |= set(cd.get("completed", []))
+                          except Exception:
+                              pass
 
                   missing = [t for t in all_ids if t not in done_set]
                   done    = total - len(missing)
@@ -1248,12 +1270,14 @@ jobs:
                   skipped.append(exp_id)
                   continue
 
-              # 0 done — never launched, safe to dispatch fresh
+              # 0 done — never launched, safe to dispatch fresh. Exp2 extrap
+              # is now one worker per Feynman domain, not one serial 11-domain job.
               print(f"  🚀 {exp_id:<25} dispatching ({total} tasks) ...")
+              n_shards = 11 if exp_id == "exp2_feynman_extrap" else 1
               cmd = [
                   gh, "workflow", "run", wf,
                   "--field", f"experiment={exp_id}",
-                  "--field", f"n_shards=1",
+                  "--field", f"n_shards={n_shards}",
                   "--field", f"pysr_generations={os.environ['PYSR_GENERATIONS']}",
                   "--field", f"pysr_populations={os.environ['PYSR_POPULATIONS']}",
                   "--field", f"n_samples={os.environ['N_SAMPLES']}",
