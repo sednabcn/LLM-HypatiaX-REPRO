@@ -2093,7 +2093,7 @@ run exp2_feynman_extrap "Feynman far-region R² (three isolated workers; all 11 
   echo '=== exp2_feynman_extrap verification ==='
   find \"\${_EXT_DIR}\" \
     -name 'protocol_core_extrap_*.json' 2>/dev/null | sort || echo '  (none yet)'
-  COUNT_EXTRAP=\$(find "\${_EXT_DIR}" -maxdepth 1 -name 'protocol_core_extrap_*.json' -print0 | xargs -0 -r jq -r '.tests[].domain' | sort -u | wc -l)
+  COUNT_EXTRAP=\$(find \"\${_EXT_DIR}\" -maxdepth 1 -name 'protocol_core_extrap_*.json' -print0 | xargs -0 -r jq -r '.tests[].domain' | sort -u | wc -l)
   COUNT_BENCH_EXTRAP=\$(find \"\${_EXT_DIR}\" \
     -maxdepth 1 -name 'benchmark_results_extrap*.json' 2>/dev/null | wc -l)
   COUNT_SAVED=\$(find \"\${_EXT_DIR}/_saved\" \
