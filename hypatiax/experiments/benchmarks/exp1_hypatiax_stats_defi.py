@@ -297,6 +297,7 @@ def _predict_discovered_candidate(result, X, variable_names, hybrid, engine,
         or result.get("expression")
     )
     fit_names = result.get("fit_variable_names") or variable_names
+    expression = str(expression or "").replace("^", "**")
     return _predict_expression(expression, X, fit_names, evaluate_expression)
 
 
