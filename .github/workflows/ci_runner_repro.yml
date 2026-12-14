@@ -4578,11 +4578,11 @@ jobs:
           SHARD:         ${{ matrix.shard }}
           FOUR_WAY_SMOKE: ${{ github.event.inputs.four_way_smoke == 'true' && '1' || '' }}
         run: |
-          # Match the exact directory passed to upload-artifact below. Protocol-30
-          # and Core-15 workers upload only their own isolated shard directory;
-          # counting the parent directory can otherwise be satisfied by stale or
-          # sibling-shard files and conceal a missing current-shard output.
-          if [[ "${EXP}" == "exp1_four_way_matched" || "${EXP}" == "exp2_protocol30_random_8020" || "${EXP}" == "exp2_protocol30_pca_4060" ]]; then
+          # Match the exact directory passed to upload-artifact below. Isolated
+          # workers must not pass this check using stale or sibling-shard files.
+          if [[ "${EXP}" == "exp2_feynman_extrap" ]]; then
+            UPLOAD_DIR="${OUT_BASE}/${RESULT_SUBDIR}/worker_shards/shard${SHARD}"
+          elif [[ "${EXP}" == "exp1_four_way_matched" || "${EXP}" == "exp2_protocol30_random_8020" || "${EXP}" == "exp2_protocol30_pca_4060" ]]; then
             UPLOAD_DIR="${OUT_BASE}/${RESULT_SUBDIR}/shard${SHARD}"
           else
             UPLOAD_DIR="${OUT_BASE}/${RESULT_SUBDIR}"
