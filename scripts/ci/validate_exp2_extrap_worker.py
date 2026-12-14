@@ -679,10 +679,27 @@ def validate_worker_outputs(
     if not expected_domains or len(expected_domains) != len(set(expected_domains)):
         raise ValueError("expected domains must be non-empty and unique")
 
-    # Worker output directories are shard-isolated and checkpoint-cached. On a
-    # retry, completed-domain protocol files are intentionally older than this
-    # attempt's marker; they remain valid inputs to the full-shard validation.
-    protocol_files = sorted(output_dir.glob("protocol_core_extrap_*.json"))
+    # Worker output directories are shard-isolated and checkpoint-cached. A
+    # resumed domain can leave an older protocol file beside its replacement;
+    # validate the newest complete protocol per domain and ignore superseded files.
+    protocol_candidates = sorted(
+        output_dir.glob("protocol_core_extrap_*.json"),
+        key=lambda path: (path.stat().st_mtime_ns, path.name),
+    )
+    latest_protocol_by_domain: dict[str, Path] = {}
+    for candidate_path in protocol_candidates:
+        candidate = _load_strict_json(candidate_path)
+        candidate_tests = candidate.get("tests")
+        if not isinstance(candidate_tests, list) or not candidate_tests:
+            raise ValueError(f"{candidate_path.name}: tests must be a non-empty list")
+        candidate_domains = {
+            str(test.get("domain") or "") for test in candidate_tests
+            if isinstance(test, dict)
+        }
+        if len(candidate_domains) != 1 or "" in candidate_domains:
+            raise ValueError(f"{candidate_path.name}: protocol file must represent exactly one domain")
+        latest_protocol_by_domain[next(iter(candidate_domains))] = candidate_path
+    protocol_files = sorted(latest_protocol_by_domain.values())
     if len(protocol_files) != len(expected_domains):
         raise ValueError(
             f"expected one current-run protocol file per assigned domain "
