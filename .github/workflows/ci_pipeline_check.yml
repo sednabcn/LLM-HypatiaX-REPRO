@@ -1270,12 +1270,14 @@ jobs:
                   skipped.append(exp_id)
                   continue
 
-              # 0 done — never launched, safe to dispatch fresh
+              # 0 done — never launched, safe to dispatch fresh. Exp2 extrap
+              # is now one worker per Feynman domain, not one serial 11-domain job.
               print(f"  🚀 {exp_id:<25} dispatching ({total} tasks) ...")
+              n_shards = 11 if exp_id == "exp2_feynman_extrap" else 1
               cmd = [
                   gh, "workflow", "run", wf,
                   "--field", f"experiment={exp_id}",
-                  "--field", f"n_shards=1",
+                  "--field", f"n_shards={n_shards}",
                   "--field", f"pysr_generations={os.environ['PYSR_GENERATIONS']}",
                   "--field", f"pysr_populations={os.environ['PYSR_POPULATIONS']}",
                   "--field", f"n_samples={os.environ['N_SAMPLES']}",
