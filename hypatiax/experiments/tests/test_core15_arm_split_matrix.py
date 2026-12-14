@@ -80,6 +80,13 @@ class Core15MatrixValidationTests(unittest.TestCase):
         self.assertNotIn('--name "results-${EXP}-shard${SHARD}" --dir "${DEST}"', aggregate_section)
         self.assertNotIn("wait_for_batch", dispatch)
         self.assertNotIn("BATCH_KEYS", dispatch)
+        self.assertIn("Persist validated Core-15 campaign in a permanent repository branch", aggregate_section)
+        self.assertIn("contents: write", aggregate_section)
+        self.assertIn('BRANCH="benchmark/core15/${CAMPAIGN_RUN_ID}-attempt-${RUN_ATTEMPT}"', aggregate_section)
+        self.assertIn('DEST="benchmark_results/core15/${CAMPAIGN_RUN_ID}/attempt-${RUN_ATTEMPT}"', aggregate_section)
+        self.assertIn('"files_sha256": checksums', aggregate_section)
+        self.assertIn('git push origin "HEAD:refs/heads/${BRANCH}"', aggregate_section)
+        self.assertIn('"validated": True', aggregate_section)
 
     def test_master_builds_one_shared_dataset_artifact_before_dispatch(self):
         workflow = (Path(__file__).resolve().parents[3] /
