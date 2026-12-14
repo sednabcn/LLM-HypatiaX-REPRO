@@ -2928,6 +2928,11 @@ jobs:
             export EXPERIMENT_LABEL="exp1_five_seed${SHARD_SEEDS}"
             bash run_all.sh --step exp1_five 2>&1 | tee /tmp/run_all_step.log
           else
+            if [[ "${EXP}" == "exp2_feynman_extrap" ]]; then
+              _DOMAIN_FILTER="$(python3 -c 'import json,os; print(" ".join(json.loads(os.environ["SHARD_IDS"])))')"
+            else
+              _DOMAIN_FILTER="${TASK_IDS}"
+            fi
             TASK_IDS="${TASK_IDS}" \
             SHARD_IDS="${_RUN_SHARD_IDS}" \
             SHARD="${SHARD_INDEX}" \
@@ -2938,11 +2943,6 @@ jobs:
             SHARD_SEEDS="${SHARD_SEEDS}" \
             PYSR_SEED="${SHARD_SEEDS}" \
             EXPERIMENT_SEED="${SHARD_SEEDS}" \
-            if [[ "${EXP}" == "exp2_feynman_extrap" ]]; then
-              _DOMAIN_FILTER="$(python3 -c 'import json,os; print(" ".join(json.loads(os.environ["SHARD_IDS"])))')"
-            else
-              _DOMAIN_FILTER="${TASK_IDS}"
-            fi
             DOMAIN_FILTER="${_DOMAIN_FILTER}" \
             NUMERICAL_ONLY="true" \
             PROTOCOL30_SMOKE_DIR="$([[ "${EXP}" == exp2_protocol30_smoke_random_8020 || "${EXP}" == exp2_protocol30_smoke_pca_4060 ]] && printf '%s' "${RESULTS_DIR}/${RESULT_SUBDIR}" || true)" \
