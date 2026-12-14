@@ -1,0 +1,250 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,booktabs,longtable,array,enumitem,xcolor,hyperref,listings}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,columns=fullflexible}
+\title{\textbf{HypatiaX v2}\\Architecture, Source Design, and Confirmatory Evaluation Plan}
+\author{HypatiaX Research and Reproducibility Project}
+\date{14 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This report specifies HypatiaX v2 as a reliability-aware hybrid scientific
+discovery system. It combines constrained symbolic regression, neural
+residual modelling, and an adaptive large-language-model (LLM) search
+controller. Candidate expressions are independently audited for dimensional
+validity, domain compliance, numerical stability, validation performance,
+complexity, and extrapolation risk. The system returns a validated predictor
+only when predeclared acceptance criteria are met; otherwise it abstains with
+explicit failure reasons. Six compute-matched experimental arms are defined
+to isolate the contribution of each component. This is an architecture and
+implementation specification, not evidence that v2 integrations or proposed
+experiments have already been completed.
+\end{abstract}
+\tableofcontents\newpage
+
+\section{Executive summary}
+HypatiaX v2 should be a controlled scientific inference pipeline rather than
+an unrestricted combination of symbolic, neural, and language-model tools.
+Its central rule is that candidate generation and scientific validation are
+separate responsibilities. PySR and the LLM generate or guide candidates;
+an independent auditor determines admissibility.
+
+The pipeline is: (1) validate data and scientific constraints; (2) generate
+symbolic candidates; (3) optionally learn neural residual structure; (4)
+invoke the LLM only when diagnostics justify it; (5) canonicalize and
+deduplicate candidates; (6) independently audit and rank admissible models;
+and (7) return a validated model or abstain. A fluent explanation or high
+training score is never sufficient for acceptance.
+
+\section{Motivation and evidence boundary}
+The existing Core-15 campaign compared PySR-only, Hypatia without LLM, and
+Hypatia with LLM. It did not include a standalone neural-network arm. Its
+paired far-OOD analysis did not establish a statistically significant
+incremental LLM benefit after multiplicity correction. The current evidence
+therefore motivates a better controlled architecture and broader ablation;
+it does not establish superiority over PySR or canonical neural baselines.
+
+The v2 study must separately ask: does a neural model explain residual
+structure; does LLM-guided search produce novel useful candidates; and does
+adaptive invocation retain benefit while reducing LLM cost?
+
+\section{System architecture}
+\subsection{Data and scientific constraints}
+The data contract contains training, validation, and far-OOD partitions;
+variable names and units; input/output dimensions; domain predicates; dataset
+fingerprints; and split/seed provenance. The final far-OOD test partition
+must not be used for fitting, model selection, LLM prompting, or threshold
+tuning. If far-OOD performance participates in selection, a separate
+far-OOD validation partition is required.
+
+Fingerprints should hash canonicalized arrays and metadata, including
+variable ordering, units, split identity, seed, and preprocessing version.
+All paired arms must consume identical fingerprints.
+
+\subsection{PySR symbolic search}
+PySR discovers explicit expressions under a bounded operator set, complexity
+constraint, and scientific search grammar. Its adapter exposes expressions,
+executable predictors, complexity, score history, stagnation diagnostics,
+duplicate/invalid fractions, compute consumed, and stopping reason.
+LLM hints may guide a bounded subsequent search but cannot bypass validation.
+The symbolic engine must not access final-test labels.
+
+\subsection{Neural residual model}
+For a symbolic predictor $f_s$, define
+\[
+r_i=y_i-f_s(x_i),\qquad
+\hat y(x)=f_s(x)+g_\theta(x).
+\]
+For the NN-only arm, train $g_\theta$ directly on $(x_i,y_i)$. Architecture,
+preprocessing, stopping rule, and parameter budget must be controlled across
+arms. The combined predictor, not merely the residual network, is audited:
+a correction that improves interpolation but damages extrapolation is
+rejected or triggers abstention.
+
+\subsection{LLM as adaptive search controller}
+The LLM receives variable definitions, constraints, candidate fingerprints,
+residual summaries, failed checks, search stagnation, prior proposals, and
+remaining compute budget. It may suggest algebraic rewrites, transformations,
+operator restrictions, or search constraints. It may explain candidate
+differences but cannot certify scientific validity, inspect final-test
+outcomes, select the final model, repeat explored candidates, or exceed
+call/token/time limits.
+
+Initial adaptive triggers may include three stagnant generations, duplicate
+fraction above 0.50, invalid-candidate fraction above 0.30, or a diagnosed
+search failure. These are engineering defaults requiring calibration before
+confirmatory use. Prompts, responses, provider/model identifiers, token
+counts, and proposal dispositions must be logged.
+
+\subsection{Candidate novelty and provenance}
+Whitespace normalization is insufficient for mathematical equivalence.
+Production deduplication should parse expressions into symbolic abstract
+syntax trees, normalize commutative operations, simplify safe identities,
+and compute canonical fingerprints. Preserve both original and canonical
+forms. Provenance records whether a candidate came from PySR, NN-only,
+residual correction, or an LLM-guided search iteration.
+
+\subsection{Independent validation}
+Mandatory gates are: dimensional consistency; domain compliance; finite
+predictions; numerical stability under perturbations; validation error and
+residual diagnostics; complexity; and calibrated extrapolation risk.
+Unknown or unimplemented checks are not passes. Each gate records status,
+evidence, threshold, and failure reason. The auditor must be independent of
+the generator.
+
+\subsection{Final model, uncertainty, and abstention}
+Return a predictor only if all mandatory gates and selection criteria pass.
+Otherwise return an explicit abstention record. Uncertainty should be
+calibrated on independent validation data, for example with ensembles,
+bootstrap refits, conformal intervals, or validated local error models.
+High $R^2$ alone is not an uncertainty estimate. Out-of-domain inputs,
+excessive uncertainty, unstable predictions, or failed scientific constraints
+trigger warning or abstention.
+
+\section{Candidate ranking}
+Scientific validity and reliability are hard gates, not small weighted terms.
+Only admissible candidates are ranked. One illustrative secondary score is
+\[
+S(c)=0.45R^2_{\mathrm{val}}+0.45R^2_{\mathrm{far,val}}
+-0.05\rho(c)-0.05\widetilde C(c),
+\]
+where $\rho$ is calibrated extrapolation risk and $\widetilde C$ is
+normalized complexity. Weights and thresholds must be fixed before
+confirmatory evaluation. Use a separate far-OOD validation set if the final
+far-OOD test set is reserved for final reporting.
+
+\section{Six-arm controlled ablation}
+\begin{center}
+\begin{tabular}{lccc}\toprule
+Arm & Symbolic & Neural & LLM policy\\\midrule
+PySR-only & Yes & No & None\\
+NN-only & No & Direct target & None\\
+PySR + NN & Yes & Residual & None\\
+PySR + LLM & Yes & No & Always-on\\
+Full hybrid & Yes & Residual & Always-on\\
+Adaptive hybrid & Yes & Residual & Triggered\\\bottomrule
+\end{tabular}
+\end{center}
+Use identical equation families, fingerprints, splits, seeds, preprocessing,
+and stopping rules. Fix resource budgets and report wall time, CPU/accelerator
+use, symbolic evaluations, neural parameters/epochs, LLM calls, tokens, and
+cost. Nominal wall-time equality alone is insufficient if parallelism or
+hardware differs.
+
+\section{Endpoints and statistical plan}
+The primary endpoint is reliability-aware far-OOD success: the proportion
+of equation--split--seed evaluations that meet the preregistered far-OOD
+threshold and all mandatory scientific and numerical gates. Unavailable
+predictions and catastrophic failures are not successes. Report catastrophic,
+unavailable, domain-failure, and scientific-gate-failure categories separately.
+
+Secondary outcomes include far-OOD and validation $R^2$, scientific-gate
+pass rate, complexity, stability, runtime, LLM cost, and neural residual
+contribution. Equation families are the primary independent sampling units;
+seeds within a family are clustered, not treated as independent families.
+Use paired contrasts on identical fingerprints, cluster-aware confidence
+intervals, and multiplicity correction. Preregister the primary contrast,
+threshold, exclusions, missingness handling, and analysis code.
+
+\section{Reliability and fallback}
+Fallback must be an explicit model state. If a residual correction is
+rejected, the symbolic baseline may be returned only if it independently
+passed every gate and the result records that the residual was dropped.
+Never silently substitute a weaker predictor. If no candidate is admissible,
+abstain. User-facing output should include expression, provenance, validation
+evidence, uncertainty interval, domain of applicability, failure modes, and
+machine-readable audit record.
+
+\section{Software and source design}
+The accompanying \texttt{src/hypatiax\_v2\_architecture.py} defines data and
+budget contracts, candidate and validation records, adapter protocols,
+deduplication, ranking, orchestration, adaptive controller invocation, and
+abstention. Concrete integrations are injected through four interfaces:
+\texttt{SymbolicSearch}, \texttt{NeuralLearner}, \texttt{SearchController},
+and \texttt{CandidateAuditor}. This permits deterministic mock tests and
+prevents provider-specific code from controlling scientific acceptance.
+
+Recommended package layout:
+\begin{lstlisting}
+hypatiax_v2/
+  data.py
+  symbolic/pysr_adapter.py
+  neural/residual_adapter.py
+  llm/controller.py
+  validation/dimensional.py
+  validation/domain.py
+  validation/stability.py
+  validation/extrapolation.py
+  orchestration/pipeline.py
+  evaluation/ablations.py
+tests/
+  test_fingerprints.py
+  test_adaptive_policy.py
+  test_deduplication.py
+  test_auditor_gates.py
+  test_abstention.py
+  test_budget_enforcement.py
+experiments/
+  preregistration/
+  ablation_v2/
+\end{lstlisting}
+
+\section{Implementation roadmap}
+\begin{enumerate}
+\item Freeze dataset schema, fingerprints, dimensional grammar, and split boundaries.
+\item Implement PySR and neural adapters with deterministic mock tests.
+\item Implement AST-based canonicalization and candidate provenance.
+\item Implement independent dimensional, domain, stability, and risk auditors.
+\item Add structured LLM control with strict response schemas and adaptive triggers.
+\item Implement abstention and explicit fallback states.
+\item Validate compute accounting and run smoke tests.
+\item Preregister the six-arm study and analysis plan.
+\item Execute the confirmatory study only after all adapters and gates pass tests.
+\end{enumerate}
+
+\section{Production acceptance criteria}
+A production release requires all six arms to execute from one experiment
+manifest; stable auditable fingerprints; positive and negative dimensional
+and domain tests; separate catastrophic and unavailable statuses; enforced
+LLM budgets and logs; tested trigger/no-trigger paths; calibrated uncertainty;
+tested abstention/fallback; and a pinned reproducible environment.
+
+\section{Limitations and claim discipline}
+This report specifies a proposed architecture. The Python module provides
+core contracts and orchestration, not finished production adapters. The
+uncertainty and extrapolation-risk methods require empirical calibration.
+Creating this report does not mean the six-arm experiment has been run.
+No accuracy, reliability, speed, or cost improvement should be claimed until
+the preregistered study has been completed and independently analysed.
+
+\section{Conclusion}
+HypatiaX v2 should be evaluated as a reliability-aware scientific discovery
+system, not as a contest to maximize training fit. PySR provides interpretable
+search, neural learning tests residual complementarity, and the LLM supplies
+bounded adaptive guidance. Independent validation, compute-matched ablations,
+calibrated uncertainty, and explicit abstention make the architecture
+scientifically testable.
+\end{document}
