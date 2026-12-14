@@ -8465,7 +8465,7 @@ jobs:
   exp2_feynman_extrap_aggregate:
     name: "Exp2 Feynman extrapolation - merge and validate 11 domain shards"
     needs: [plan, worker]
-    if: ${{ always() && needs.plan.result == 'success' && (needs.worker.result == 'success' || needs.worker.result == 'skipped') && github.event.inputs.experiment == 'exp2_feynman_extrap' }}
+    if: ${{ always() && needs.plan.result == 'success' && (needs.worker.result == 'success' || needs.worker.result == 'skipped' || needs.worker.result == 'failure') && github.event.inputs.experiment == 'exp2_feynman_extrap' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
