@@ -1069,7 +1069,9 @@ jobs:
         run: |
           set -euo pipefail
           ROOT="${RUNNER_TEMP}/core15_matrix"
-          mkdir -p "${ROOT}"
+          DOWNLOAD_ROOT="${RUNNER_TEMP}/core15_downloads"
+          EXPECTED_SEEDS=(42 99 123 777 2024)
+          mkdir -p "${ROOT}" "${DOWNLOAD_ROOT}"
           while IFS='|' read -r KEY RUN_ID; do
             SPLIT="${KEY%%/*}"
             ARM="${KEY#*/}"
@@ -1077,8 +1079,30 @@ jobs:
             DEST="${ROOT}/${SPLIT}/${ARM}"
             mkdir -p "${DEST}"
             for SHARD in 0 1 2 3 4; do
+              # Each seed artifact contains shared root-level files (for example
+              # fixc3_baseline.json). Extract each ZIP in isolation to avoid
+              # collisions, then merge only its unique seed checkpoint directory.
+              SHARD_DEST="${DOWNLOAD_ROOT}/${SPLIT}/${ARM}/shard${SHARD}"
+              mkdir -p "${SHARD_DEST}"
               gh run download "${RUN_ID}" --repo "${REPO}" \
-                --name "results-${EXP}-shard${SHARD}" --dir "${DEST}"
+                --name "results-${EXP}-shard${SHARD}" --dir "${SHARD_DEST}"
+              mapfile -t SEED_DIRS < <(find "${SHARD_DEST}" -type d -name 'seed*' -print)
+              if [[ ${#SEED_DIRS[@]} -ne 1 ]]; then
+                echo "::error::${KEY} shard ${SHARD} must contain exactly one seed directory; found ${#SEED_DIRS[@]}."
+                exit 1
+              fi
+              SEED_NAME="$(basename "${SEED_DIRS[0]}")"
+              EXPECTED_SEED="seed${EXPECTED_SEEDS[SHARD]}"
+              if [[ "${SEED_NAME}" != "${EXPECTED_SEED}" ]]; then
+                echo "::error::${KEY} shard ${SHARD} contains ${SEED_NAME}; expected ${EXPECTED_SEED}."
+                exit 1
+              fi
+              if [[ -e "${DEST}/${SEED_NAME}" ]]; then
+                echo "::error::Duplicate Core-15 seed artifact for ${KEY}/${SEED_NAME}."
+                exit 1
+              fi
+              cp -a "${SEED_DIRS[0]}" "${DEST}/${SEED_NAME}"
+              echo "Collected ${KEY}/${SEED_NAME} from child run ${RUN_ID}, shard ${SHARD}."
             done
           done < "${RUNNER_TEMP}/core15_manifest/core15_child_runs.txt"
 
