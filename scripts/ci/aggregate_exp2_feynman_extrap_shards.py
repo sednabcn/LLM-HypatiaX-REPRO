@@ -32,6 +32,13 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
     )
     if len(shard_dirs) != 3:
         raise ValueError(f"expected exactly 3 worker artifacts, found {len(shard_dirs)}")
+    shard_numbers = [
+        int(path.name.rsplit("shard", 1)[-1])
+        for path in shard_dirs
+        if path.name.rsplit("shard", 1)[-1].isdigit()
+    ]
+    if len(shard_numbers) != 3 or set(shard_numbers) != {0, 1, 2}:
+        raise ValueError(f"expected worker shard IDs 0, 1, 2; found {sorted(shard_numbers)}")
 
     seen_domains: set[str] = set()
     benchmark_rows: list[dict] = []
