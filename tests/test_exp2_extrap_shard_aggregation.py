@@ -45,7 +45,12 @@ def test_aggregate_rejects_shard_domain_identity_mismatch_before_merge(tmp_path)
         artifact = shards / f"results-exp2_feynman_extrap-shard{shard}"
         artifact.mkdir()
         (artifact / "exp2_extrap_summary.json").write_text(
-            '{"worker_outputs_complete": true, "status": "complete", "expected_domains": ["wrong_domain"]}'
+            json.dumps({
+                "worker_outputs_complete": True,
+                "status": "complete",
+                "expected_domains": ["wrong_domain"],
+                "protocol_files": [{"file": f"protocol_core_extrap_{shard}.json"}],
+            })
         )
         (artifact / "benchmark_results_extrap.json").write_text('[{"domain": "wrong_domain"}]')
         (artifact / f"protocol_core_extrap_{shard}.json").write_text("{}")
