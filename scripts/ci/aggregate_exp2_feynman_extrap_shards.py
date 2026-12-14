@@ -71,12 +71,22 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
         if shard_benchmark.is_file():
             shutil.copyfile(shard_benchmark, output_dir / shard_benchmark.name)
 
-        protocols = sorted(shard_dir.glob("protocol_core_extrap_*.json"))
-        if len(protocols) != len(domains):
+        protocol_manifest = summary.get("protocol_files")
+        if not isinstance(protocol_manifest, list):
+            raise ValueError(f"{shard_dir.name} summary is missing its protocol manifest")
+        protocol_names = [item.get("file") for item in protocol_manifest if isinstance(item, dict)]
+        if len(protocol_names) != len(domains) or len(protocol_names) != len(set(protocol_names)):
             raise ValueError(
-                f"{shard_dir.name} must contain one protocol file per assigned domain; "
-                f"expected {len(domains)}, found {len(protocols)}"
+                f"{shard_dir.name} must manifest one unique protocol file per assigned domain"
             )
+        protocols = []
+        for name in protocol_names:
+            if not isinstance(name, str) or Path(name).name != name:
+                raise ValueError(f"{shard_dir.name} has an unsafe protocol filename")
+            protocol_path = shard_dir / name
+            if not protocol_path.is_file():
+                raise ValueError(f"{shard_dir.name} is missing manifested protocol file {name}")
+            protocols.append(protocol_path)
         protocol_sources.extend((path, shard) for path in protocols)
         shard_summaries.append({"shard": shard, "domains": domains, "benchmark_rows": len(rows)})
 
