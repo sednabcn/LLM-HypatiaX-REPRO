@@ -124,22 +124,20 @@ framework that combines symbolic candidate generation, learned
 estimators, routing, and layered validation. The evaluation programme
 spans equation-discovery and domain-specific benchmarks, with separate
 analyses for interpolation, far extrapolation, candidate validity,
-completion, and runtime. The available evidence is deliberately
-interpreted by experiment rather than pooled across incompatible
-populations. In a five-seed Core-15 adapter comparison, the hybrid
-adapter has a lower descriptive median normalized far error than the
-symbolic baseline, but the equation-clustered paired interval includes
-zero; the adapter also has lower completion and higher runtime. A
-separate three-arm Core-15 matrix has complete worker coverage but
-fails cross-arm dataset-fingerprint validation for 45 of 300
-equation--seed groups, precluding paired treatment-effect claims.
-Matched DeFi LLM-proposal ablations likewise do not establish a
-statistically significant incremental predictive benefit. These results
-do not support a claim of general superiority. They instead motivate an
-evidence-aware account of hybrid discovery in which provenance,
-scientific constraints, failure denominators, and distribution-shift
-performance are jointly reported. The paper distinguishes demonstrated
-findings from hypotheses requiring further controlled evaluation.
+completion, and runtime. In a matched three-arm Core-15 campaign,
+all 300 split--seed--equation datasets have identical fingerprints
+across PySR-only, Hypatia without LLM proposals, and LLM-enabled
+Hypatia. Across 300 records per arm, evaluation success is 300 for
+PySR-only, 229 for Hypatia without LLM, and 248 for LLM-enabled
+Hypatia. Median far-OOD $R^2$ among finite records is 0.99939,
+0.99896, and 0.99985, respectively. However, equation-clustered
+paired comparisons of the LLM toggle have intervals including zero
+and no significant contrast after Holm correction across 12 tests.
+The data therefore do not establish an incremental LLM predictive
+benefit or general method superiority. They support an evidence-aware
+account of hybrid discovery in which provenance, scientific
+constraints, failure denominators, and distribution-shift performance
+are jointly reported.
 \end{abstract}
 
 \begin{keywords}
@@ -1068,24 +1066,26 @@ a formula is not, by itself, evidence of scientific correctness.
 
 \paragraph{Finding 2: interpolation and extrapolation are different
 evaluation targets.}
-The five-seed Core-15 adapter study reports strong held-out interpolation
-for several methods but materially different far-extrapolation errors.
-The hybrid v50\_2 adapter has the lowest descriptive median normalized
-far error in that study, yet the paired equation-cluster bootstrap
-interval includes zero. Its completion is lower and runtime higher than
-the symbolic comparator. The result is a qualified descriptive signal,
-not a statistically established ranking. Moreover, that adapter omits
-the LLM proposal stage and must not be described as the complete
-LLM-enabled HypatiaX pipeline.
+The new matched Core-15 campaign shows median test $R^2$ values
+between 0.97185 and 0.99746 across split--arm cells, while finite
+far-OOD medians are generally close to one. The far-OOD metric is
+therefore ceiling-compressed for most cases; the fixed-denominator
+failure categories and paired equation-level analysis are essential
+to interpretation. The older v50\_2 adapter study remains a separate
+experiment and must not be conflated with the three-arm LLM-toggle
+campaign.
 
-\paragraph{Finding 3: LLM contribution remains an open empirical question.}
-The matched DeFi proposal ablations have confidence intervals that
-include zero and non-significant family-level tests. The separate
-Core-15 three-arm matrix provides arm-specific descriptive summaries,
-but cross-arm dataset fingerprints mismatch for 45 of 300
-equation--seed groups; paired effects and causal attribution are
-therefore not identified. The available evidence does not establish a
-general incremental predictive benefit from enabling LLM proposals.
+\paragraph{Finding 3: the incremental LLM contribution is not
+established.}
+The current Core-15 campaign passes cross-arm dataset identity for
+all 300 equation--seed groups and therefore permits paired analysis.
+The LLM-enabled arm has 248/300 evaluation successes versus 229/300
+without LLM proposals, and its finite-case median far $R^2$ is
+0.99985 versus 0.99896. Nevertheless, all four split-specific
+equation-cluster bootstrap intervals for paired far-$R^2$ differences
+include zero, and all 12-comparison Holm-adjusted tests are
+non-significant. The result is suggestive descriptively but does not
+establish an incremental predictive benefit from LLM proposals.
 
 \subsection{Arrhenius: A Verified Rescue Case}
 \label{subsec:arrhenius-and-scaleincompatibility-failu}
@@ -1145,12 +1145,13 @@ extrapolation must be measured separately. The present evidence does
 not justify claiming that HypatiaX is uniformly more accurate, more
 reliable, faster, or causally improved by LLM proposals. In particular,
 the five-seed v50\_2 adapter experiment is not an LLM-enabled
-end-to-end comparison; the recovered three-arm Core-15 matrix is not
-paired-valid while the fingerprint discrepancies remain unresolved;
-and the DeFi matched proposal contrasts are inconclusive. Any
-publication-ready superiority claim requires a new or corrected
-matched design, a locked analysis plan, family-level uncertainty
-estimates, and complete reporting of failures and costs.
+end-to-end comparison; the new four-split Core-15 matrix is paired
+on dataset identity but does not show a statistically robust
+far-extrapolation benefit from the LLM toggle; and the separate
+DeFi matched proposal contrasts remain inconclusive. Any
+publication-ready superiority claim requires a locked confirmatory
+analysis plan, additional independent equation families, family-level
+uncertainty estimates, and complete reporting of failures and costs.
 
 \section{Decision-Aligned Controlled Evaluation Plan}
 \label{sec:decision-aligned-evaluation}
@@ -1188,35 +1189,37 @@ evidence ledger and publication gates are maintained in
 
 HypatiaX is best evaluated as a staged scientific-discovery system,
 not as a single predictor whose quality can be summarized by one
-interpolation score. The experiments assembled here show why symbolic
-candidate generation, scientific admissibility, completion, held-out
-prediction, and far extrapolation require distinct measurements and
-denominators. The available five-seed adapter evidence contains a
-promising descriptive far-error signal but does not establish a
-statistically conclusive advantage; the matched DeFi LLM ablations do
-not establish an incremental predictive benefit; and the recovered
-three-arm Core-15 matrix cannot support paired inference while its
-cross-arm dataset fingerprints disagree. These qualifications are
-central to the result, not peripheral caveats.
-
-The contribution is therefore an explicit hybrid architecture and a
-failure-aware, provenance-conscious evaluation programme, together
-with empirical evidence that bounds what can currently be claimed.
-A general superiority claim, or a causal claim for the LLM proposal
-stage, requires a corrected matched design, independent-family
-inference, and complete reproducibility of the raw analyses.
+interpolation score. The new Core-15 campaign has complete worker
+coverage and matched datasets across all three arms, enabling
+equation-clustered comparisons. PySR-only has the highest evaluation
+success count (300/300), while the LLM-enabled Hypatia arm has
+248/300 successes and the no-LLM arm 229/300. Finite-case median
+far-OOD $R^2$ is 0.99939, 0.99985, and 0.99896, respectively.
+However, paired uncertainty intervals include zero and multiplicity-
+adjusted tests do not establish an incremental LLM predictive benefit.
+The experiments therefore support the methodological contribution
+of an explicit, auditable, failure-aware discovery pipeline, not a
+general superiority claim. Further confirmatory evaluation should
+increase the number of independent equation families and pre-register
+the primary estimands and analysis.
 
 \section*{Reproducibility Statement}
 
 All quantitative claims must be traceable to run-pinned artifacts,
 source revisions, protocol configurations, and analysis scripts.
 The five-seed adapter comparison is tied to workflow run
-\texttt{47709382247}; the recovered three-arm matrix audit is tied to
-workflow run \texttt{49038178334}; and the later aggregation-only
-collection run is \texttt{49381716759}. These runs answer different
-questions and must not be treated as one pooled experiment. The
-aggregation-only run confirms collection coverage but does not itself
-establish cross-arm dataset identity or scientific correctness.
+\texttt{47709382247}. The matched three-arm Core-15 campaign is tied
+to aggregation-only workflow run \texttt{49381716759}, whose
+aggregate artifact (ID \texttt{16802993989}) contains 60 worker
+result files and 900 equation records. An independent re-analysis
+verified matching dataset fingerprints for all 300 split--seed--
+equation groups across arms. This re-analysis is documented in
+\texttt{docs/reports/CORE15\_CAMPAIGN\_49381716759\_SCIENTIFIC\_RESULTS.md}
+and generated by
+\texttt{scripts/analyze\_core15\_campaign\_artifact.py}. The
+Actions artifact predates the permanent repository-branch archival
+step; permanent Git storage is not claimed until that archive is
+created and inspected.
 The manuscript's reproducibility package must include the raw worker
 outputs, merged analysis inputs, child manifest, validation report,
 environment provenance, and checksums. Permanent repository archival
