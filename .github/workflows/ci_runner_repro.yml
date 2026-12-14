@@ -142,7 +142,7 @@ on:
         default: "30"
 
       task_ids_override:
-        description: "Space-separated task IDs to run (blank = full experiment set). Protocol-30 smoke variants accept 1-5 unique IDs; Core-15 smoke accepts exactly one ID 0-14; official protocols require their full registry."
+        description: "Space-separated task IDs to run (blank = full experiment set). Exp2 Feynman extrap accepts a subset of its 11 domains and preserves canonical shard indices; Protocol-30 smoke accepts 1-5 IDs; Core-15 smoke accepts one ID 0-14."
         required: false
         default: ""
 
@@ -1795,7 +1795,17 @@ jobs:
           if EXP == "exp1_ablation_seeds" and OVERRIDE:
               print("ERROR: exp1_ablation_seeds does not allow task_ids_override; all five domains are required for every seed.", file=sys.stderr)
               sys.exit(1)
-          all_ids = OVERRIDE if OVERRIDE else registry.get(EXP, [])
+          if EXP == "exp2_feynman_extrap":
+              # Keep the full registry as the shard-index source even for a
+              # targeted recovery. This preserves stable domain -> shard IDs.
+              all_ids = registry.get(EXP, [])
+              if OVERRIDE:
+                  invalid = [task for task in OVERRIDE if task not in all_ids]
+                  if len(OVERRIDE) != len(set(OVERRIDE)) or invalid:
+                      print(f"ERROR: exp2_feynman_extrap task_ids_override must be unique domain IDs from {all_ids}; invalid={invalid}", file=sys.stderr)
+                      sys.exit(1)
+          else:
+              all_ids = OVERRIDE if OVERRIDE else registry.get(EXP, [])
           if EXP == "exp1_four_way_matched":
               if FOUR_WAY_SMOKE:
                   valid_core15_ids = {str(i) for i in range(15)}
@@ -1843,6 +1853,10 @@ jobs:
               # These protocols have no resumable per-equation checkpoint contract in this
               # workflow. Every dispatch must execute the full assigned registry exactly.
               done = set()
+          if EXP == "exp2_feynman_extrap" and OVERRIDE:
+              # Override selects pending domains, but shard indices remain those
+              # of the full canonical registry so partial runs can merge safely.
+              done = set(all_ids) - set(OVERRIDE)
           pending = [t for t in all_ids if t not in done]
           print(f"Total={len(all_ids)}  Done={len(done)}  Pending={len(pending)}")
 
