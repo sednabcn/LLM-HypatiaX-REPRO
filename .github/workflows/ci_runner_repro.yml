@@ -991,7 +991,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
-      contents: read
+      contents: write
       actions: read
     steps:
       - name: Checkout campaign revision
@@ -1111,6 +1111,66 @@ jobs:
             ${{ runner.temp }}/core15_matrix_merged/
           if-no-files-found: error
           retention-days: 90
+
+      - name: Persist validated Core-15 campaign in a permanent repository branch
+        env:
+          CAMPAIGN_RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          CHILD_MANIFEST: ${{ runner.temp }}/core15_manifest/core15_child_runs.txt
+          MATRIX_ROOT: ${{ runner.temp }}/core15_matrix
+          MERGED_ROOT: ${{ runner.temp }}/core15_matrix_merged
+        run: |
+          set -euo pipefail
+          BRANCH="benchmark/core15/${CAMPAIGN_RUN_ID}-attempt-${RUN_ATTEMPT}"
+          DEST="benchmark_results/core15/${CAMPAIGN_RUN_ID}/attempt-${RUN_ATTEMPT}"
+          test -s "${MERGED_ROOT}/core15_matrix_validation.json"
+          test "$(wc -l < "${CHILD_MANIFEST}")" -eq 12
+          mkdir -p "${DEST}"
+          cp -a "${MATRIX_ROOT}" "${DEST}/matrix"
+          cp -a "${MERGED_ROOT}" "${DEST}/merged"
+          cp "${CHILD_MANIFEST}" "${DEST}/child_runs.txt"
+          python - "${DEST}" "${CAMPAIGN_RUN_ID}" "${RUN_ATTEMPT}" <<'PY'
+          import hashlib
+          import json
+          import sys
+          from pathlib import Path
+
+          root = Path(sys.argv[1])
+          run_id, attempt = sys.argv[2], sys.argv[3]
+          validation_path = root / "merged" / "core15_matrix_validation.json"
+          validation = json.loads(validation_path.read_text(encoding="utf-8"))
+          manifest = (root / "child_runs.txt").read_text(encoding="utf-8").splitlines()
+          if len(manifest) != 12 or len(set(manifest)) != 12:
+              raise SystemExit("persisted child manifest must contain 12 unique mappings")
+          files = sorted(p for p in root.rglob("*") if p.is_file())
+          checksums = {
+              str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
+              for p in files
+          }
+          metadata = {
+              "schema_version": 1,
+              "experiment": "core15_ablation_matrix",
+              "master_workflow_run_id": int(run_id),
+              "run_attempt": int(attempt),
+              "validated": True,
+              "child_run_count": 12,
+              "seed_worker_count": 60,
+              "equation_arm_split_seed_evaluations": 900,
+              "validation": validation,
+              "files_sha256": checksums,
+          }
+          (root / "campaign_manifest.json").write_text(
+              json.dumps(metadata, indent=2, sort_keys=True) + "\n",
+              encoding="utf-8",
+          )
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "${BRANCH}"
+          git add -f "${DEST}"
+          git commit -m "Archive validated Core-15 campaign ${CAMPAIGN_RUN_ID}"
+          git push origin "HEAD:refs/heads/${BRANCH}"
+          echo "Permanent campaign archive: branch=${BRANCH}, path=${DEST}" >> "${GITHUB_STEP_SUMMARY}"
 
   pca_runner:
     name: "PCA gate - ${{ github.event.inputs.experiment }}"
