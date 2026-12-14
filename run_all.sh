@@ -2012,16 +2012,15 @@ run exp2_feynman_extrap "Feynman far-region R² (single worker; all 11 domains)"
   set -euo pipefail
   cd '${REPO_ROOT}'
 
-  # Preserve only the prior Exp2 extrap outputs/checkpoints; other experiments
-  # share comparison_results/ and must remain untouched.
-  python3 '${REPO_ROOT}/scripts/ci/archive_exp2_feynman_extrap_state.py' \
-    --repo-root '${REPO_ROOT}' \
-    --results-root '${RESULTS_DIR}'
-
-  # The archiver above removes only old Exp2 extrap checkpoints. Keep the
-  # established resume contract: --resume is safe when none remain.
+  # Preserve the active checkpoint on ordinary retries. The archiver moves
+  # both the result bundle and domain checkpoints, so invoking it unconditionally
+  # made every resume start from an empty state. Archive only for an explicit
+  # clean/fresh run; normal resume must leave checkpoint paths untouched.
   _EXP2_RESUME_ARG=--resume
-  if [[ "\${RESUME:-true}" != "true" || -n "\${CLEAR_CHECKPOINT:-}" ]]; then
+  if [[ "${RESUME:-true}" != "true" || -n "${CLEAR_CHECKPOINT:-}" ]]; then
+    python3 '${REPO_ROOT}/scripts/ci/archive_exp2_feynman_extrap_state.py' \
+      --repo-root '${REPO_ROOT}' \
+      --results-root '${RESULTS_DIR}'
     _EXP2_RESUME_ARG="--clear-checkpoint"
   fi
   mkdir -p '${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap'
