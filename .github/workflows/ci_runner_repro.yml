@@ -2731,15 +2731,7 @@ jobs:
             # isolated shard directory so concurrent workers never race.
             _EXP2_EXTRAP_SHARD_DIR="${OUT_BASE}/${RESULT_SUBDIR}/worker_shards/shard${SHARD_INDEX}"
             mkdir -p "${_EXP2_EXTRAP_SHARD_DIR}"
-            TASK_IDS="${TASK_IDS}" SHARD_IDS="${TASK_IDS}" \
-            SHARD="${SHARD_INDEX}" SHARD_INDEX="${SHARD_INDEX}" \
-            RESULTS_DIR="${RESULTS_DIR}" OUT_BASE="${OUT_BASE}" \
-            REPO_ROOT="${{ github.workspace }}" DOMAIN_FILTER="${TASK_IDS}" \
-            EXP2_EXTRAP_OUTPUT_DIR="${_EXP2_EXTRAP_SHARD_DIR}" \
-            HYPATIAX_FLAT_OUTPUT_DIR="${_EXP2_EXTRAP_SHARD_DIR}" \
-            SHARD_SEEDS="${SHARD_SEEDS}" PYSR_SEED="${SHARD_SEEDS}" \
-            NUMERICAL_ONLY="true" \
-              bash run_all.sh --step "${RUN_STEP}" 2>&1 | tee /tmp/run_all_step.log
+            # Execution is deferred until RUN_STEP is initialized below.
           else
             TASK_IDS="$(cat /tmp/pending_ids.txt | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
             SHARD_SEEDS="${PYSR_SEED}"
@@ -2814,6 +2806,18 @@ jobs:
               grep -m3 "SEED=" /tmp/run_all_step.log || true
               exit 1
             fi
+          elif [[ "${EXP}" == "exp2_feynman_extrap" ]]; then
+            # Run each Feynman domain shard exactly once, after RUN_STEP is initialized.
+            # Keep all worker outputs/checkpoints isolated from sibling shards.
+            TASK_IDS="${TASK_IDS}" SHARD_IDS="${TASK_IDS}" \
+            SHARD="${SHARD_INDEX}" SHARD_INDEX="${SHARD_INDEX}" \
+            RESULTS_DIR="${RESULTS_DIR}" OUT_BASE="${OUT_BASE}" \
+            REPO_ROOT="${{ github.workspace }}" DOMAIN_FILTER="${TASK_IDS}" \
+            EXP2_EXTRAP_OUTPUT_DIR="${_EXP2_EXTRAP_SHARD_DIR}" \
+            HYPATIAX_FLAT_OUTPUT_DIR="${_EXP2_EXTRAP_SHARD_DIR}" \
+            SHARD_SEEDS="${SHARD_SEEDS}" PYSR_SEED="${SHARD_SEEDS}" \
+            NUMERICAL_ONLY="true" \
+              bash run_all.sh --step "${RUN_STEP}" 2>&1 | tee /tmp/run_all_step.log
           elif [[ "${EXP}" == "exp1_pca_seeds" ]]; then
             # exp1_pca's 74-task DeFi benchmark (PCA-directed 40/60 split) re-run for the
             # OTHER seeds (exp1_pca = seed 42), exactly as exp1b_seeds is exp1 for the other
