@@ -1458,8 +1458,10 @@ benchmark rows, discovery reports, and gate diagnostics in its own
 `worker_shards/shardN` directory. A campaign aggregator verifies every
 domain manifest and checksum, merges the 11 protocol records and benchmark
 rows, and regenerates campaign-level discovery-report and gate-diagnostic
-sidecars. This avoids both the former serial-worker wall-clock timeout and
-concurrent writes to shared result files.
+sidecars. The worker matrix caps Exp2 parallelism at five domains at a time
+while preserving each domain's independent 330-minute runner budget. This
+avoids the former serial-worker wall-clock timeout and concurrent writes to
+shared result files.
 
 Both pipeline artifact-qualification glob tables include the sidecar, ensuring
 it is recognized as a primary output when results are qualified. The existing
