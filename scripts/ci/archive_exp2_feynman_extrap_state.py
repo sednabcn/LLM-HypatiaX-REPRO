@@ -31,7 +31,7 @@ def archive_state(repo_root: Path, results_root: Path) -> Path | None:
     repo_root = repo_root.resolve()
     results_root = results_root.resolve()
     active_results = results_root / "comparison_results/feynman-tests/exp2_extrap"
-    checkpoint_root = repo_root / "hypatiax/data/results/comparison_results"
+    checkpoint_root = results_root / "comparison_results"
     checkpoints = [
         checkpoint_root / f"feynman_extrap_checkpoint_{domain}{suffix}"
         for domain in DOMAINS
