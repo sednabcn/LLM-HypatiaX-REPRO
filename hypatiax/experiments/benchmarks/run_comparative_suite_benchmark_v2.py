@@ -252,7 +252,7 @@ if not _jmath.isfinite(_HYPATIAX_NOISE_LEVEL) or _HYPATIAX_NOISE_LEVEL < 0.0:
 # Canonical output roots. --output-dir may redirect per-run exports, while
 # flat benchmark records and resume checkpoints remain anchored at the shared
 # comparison_results root so separate experiment subdirectories can resume.
-_FLAT_OUTPUT_DIR = Path(os.environ.get("HYPATIAX_FLAT_OUTPUT_DIR", str(_PKG_ROOT / "data" / "results" / "comparison_results"))).resolve()
+_FLAT_OUTPUT_DIR = _PKG_ROOT / "data" / "results" / "comparison_results"
 _OUTPUT_DIR = _FLAT_OUTPUT_DIR
 _CHECKPOINT_NAME = "protocol_core_checkpoint"
 
