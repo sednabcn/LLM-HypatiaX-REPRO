@@ -343,7 +343,7 @@ def test_exp2_extrap_rejects_stale_files_and_delegates_post_run_analysis():
     assert '"exp2_feynman_extrap": 11' in workflow
     assert 'EXP2_EXTRAP_OUTPUT_DIR=' in workflow
     assert 'HYPATIAX_FLAT_OUTPUT_DIR=' in workflow
-    assert 'format(\'{0}/{1}/shard{2}/\', env.OUT_BASE, needs.plan.outputs.result_subdir, matrix.shard)' in workflow
+    assert 'format(\'{0}/{1}/worker_shards/shard{2}/\', env.OUT_BASE, needs.plan.outputs.result_subdir, matrix.shard)' in workflow
     assert 'exp2_feynman_extrap_aggregate:' in workflow
     assert 'aggregate_exp2_extrap_shards.py' in workflow
     check = (ROOT / ".github/workflows/ci_pipeline_check.yml").read_text()
