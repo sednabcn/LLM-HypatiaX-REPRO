@@ -3,6 +3,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / ".github" / "workflows" / "ci_runner_repro.yml"
 QUALIFIER = ROOT / ".github" / "workflows" / "ci_pipeline_check.yml"
+AGGREGATOR = ROOT / "scripts" / "ci" / "aggregate_exp2_extrap_shards.py"
 
 
 def test_exp2_extrap_worker_generates_and_verifies_discovery_report_sidecar():
@@ -19,7 +20,8 @@ def test_exp2_extrap_worker_generates_and_verifies_discovery_report_sidecar():
     assert 'pattern: results-exp2_feynman_extrap-shard*' in workflow
     assert 'worker_shards/shard' in workflow
     assert 'UPLOAD_DIR="${OUT_BASE}/${RESULT_SUBDIR}/worker_shards/shard${SHARD}"' in workflow
-    assert 'worker_shard_count' in workflow
+    aggregator = AGGREGATOR.read_text(encoding="utf-8")
+    assert 'summary["worker_shard_count"] = len(by_shard)' in aggregator
     assert "max-parallel: ${{ needs.plan.outputs.exp_id == 'exp2_feynman_extrap' && 5 || 20 }}" in workflow
     pipeline_check = QUALIFIER.read_text(encoding="utf-8")
     assert 'summary.get("worker_shard_count") == 11' in pipeline_check
