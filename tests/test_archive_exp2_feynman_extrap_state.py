@@ -3,7 +3,8 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[3] / "scripts/ci/archive_exp2_feynman_extrap_state.py"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = REPO_ROOT / "scripts/ci/archive_exp2_feynman_extrap_state.py"
 SPEC = importlib.util.spec_from_file_location("archive_exp2_state", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
 assert SPEC and SPEC.loader
