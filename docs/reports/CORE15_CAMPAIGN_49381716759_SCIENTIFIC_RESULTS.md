@@ -147,3 +147,79 @@ Not supported:
 ## 8. Archival status
 
 This artifact was downloaded from GitHub Actions and verified by SHA-256. The master run predates the later permanent repository-branch archival implementation. Therefore the raw campaign is currently available as an Actions artifact (listed to expire 2027-03-14), but this report does not claim that the raw results have already been committed to a permanent repository branch. The report and derived CSVs are stored in the paper working branch; the raw worker files still require the separate archival run.
+
+
+## 9. Why the hybrid has not demonstrated a significant gain
+
+The present results do not show that the hybrid concept is invalid. They show that this implementation and benchmark have not established incremental predictive value from the LLM component.
+
+Plausible, testable explanations are:
+
+1. **Ceiling compression.** Finite far-OOD R² medians are already between 0.99896 and 0.99985. This leaves little room for an accuracy metric to reveal improvements and makes small absolute differences hard to interpret.
+2. **Candidate novelty may be low.** LLM proposals may overlap with the symbolic search space already explored by PySR. Candidate count (898 parsed/returned candidates from 300 requests) is not evidence that the proposals add useful information.
+3. **Candidate selection may be the bottleneck.** More expressions help only if the pipeline can rank them using evidence that predicts out-of-domain validity, rather than in-domain fit alone.
+4. **The integration may be weakly coupled.** If LLM outputs do not materially constrain search, propose useful transformations, or resolve identifiable search failures, the LLM is an expensive side channel rather than a causal component of the method.
+5. **Reliability and accuracy are being traded.** PySR-only has more catastrophic/non-finite far-OOD outcomes, whereas both Hypatia arms have many unavailable predictions. Conditional R² among finite cases can conceal this difference.
+6. **The scientific sample is small at the equation-family level.** There are 15 equation clusters. Repeated seeds do not create independent scientific problems, so uncertainty about generalization across equation families remains substantial.
+7. **The arms are not a clean compute-controlled comparison.** Different execution paths, budgets, retries, and timeouts mean runtime is descriptive and may also affect candidate opportunities.
+
+The LLM-toggle estimates are very small in absolute R² terms; all four cluster-bootstrap intervals include zero and no split contrast survives Holm correction. The LLM arm's 248/300 evaluation successes versus 229/300 without LLM is a descriptive +6.33 percentage-point difference, but its equation-cluster bootstrap interval for the mean difference is −5.0 to +21.7 percentage points. It is therefore not a confirmed completion advantage either.
+
+## 10. Recommended hybrid redesign
+
+The next iteration should focus on making the LLM's contribution explicit, measurable, and falsifiable. Recommended changes, in priority order:
+
+### A. Make LLM proposals genuinely useful to symbolic search
+
+- Ask the LLM for structured candidate expressions, transformations, and domain assumptions, not free-form explanations.
+- Require each proposal to include a dimensional/variable-consistency check, a rationale, and an explicit uncertainty or confidence field.
+- Canonicalize expressions and deduplicate them against PySR candidates before spending evaluation budget.
+- Measure proposal novelty, acceptance rate, downstream improvement, and compute cost separately.
+- Use LLM proposals to seed or constrain PySR search only when the proposal passes syntax, dimensional, and data-leakage checks.
+
+### B. Replace in-domain-only ranking with robust candidate selection
+
+- Keep a strict separation between training, validation, and untouched far-OOD test regimes.
+- Rank candidates using a preregistered validation objective that combines fit, complexity, stability across resamples, and physically/scientifically meaningful constraints.
+- Penalize candidates whose extrapolation changes sharply under small perturbations or whose parameters are poorly identified.
+- Report Pareto fronts for accuracy, complexity, stability, and availability rather than selecting a single opaque score.
+- Never use the far-OOD test outcomes to choose prompts, candidates, thresholds, or model settings.
+
+### C. Turn the LLM into an adaptive search controller
+
+- Invoke the LLM only after diagnosing a specific search failure (for example, no admissible candidate, unstable coefficients, or disagreement across resamples).
+- Pass the LLM a compact failure diagnosis and candidate set, not hidden test data.
+- Ask it to propose targeted transformations or search-space changes.
+- Use a fixed call budget and log every request, response, parse failure, token/cost measure, and accepted proposal.
+- Compare adaptive invocation against always-on LLM and no-LLM under equal total compute budgets.
+
+### D. Improve reliability accounting
+
+- Define outcome categories before the next run: successful prediction, scientific-gate rejection, catastrophic extrapolation, non-finite output, and unavailable output.
+- Make unavailable a first-class outcome, never silently drop it from the denominator.
+- Add a fallback policy (for example, return the best validated non-LLM candidate) and measure whether it improves coverage without increasing catastrophic predictions.
+- Track calibration/uncertainty and abstention quality, not only point R².
+
+### E. Design a confirmatory experiment
+
+- Expand from 15 to a substantially larger, independently curated set of equation families, including difficult extrapolation cases and negative controls.
+- Preregister one primary estimand: the paired effect of enabling the LLM on a fixed, prespecified robust OOD score or success outcome.
+- Preserve identical dataset fingerprints across arms and use equation family—not seed—as the primary independent cluster.
+- Harmonize compute, wall-clock, retry, and candidate-evaluation budgets across arms.
+- Include ablations that isolate proposal generation, proposal filtering, adaptive invocation, and candidate ranking.
+- Freeze prompts, model identifier, provider metadata, code, and analysis before running; record immutable provider build/version metadata where available.
+- Use a held-out equation-family test set and report cluster-bootstrap intervals and multiplicity-adjusted secondary analyses.
+
+### F. Add mechanism-focused diagnostics
+
+For every LLM proposal, record: canonical expression, novelty relative to PySR, syntax validity, dimensional validity, whether it enters search, whether it survives validation, and its paired effect on the final selected candidate. These measurements will distinguish failure to generate useful ideas from failure to integrate or select them.
+
+**Decision rule:** do not claim the LLM improves the method until a preregistered, compute-matched, equation-clustered confirmatory experiment shows a practically meaningful improvement in the primary outcome without an unacceptable increase in catastrophic or unavailable predictions.
+
+## 11. Manuscript and validation status
+
+The scientific-results section, main JMLR skeleton, derived CSV tables, and artifact analysis script are present on the paper working branch. The underlying campaign was an aggregation-only resume of 12 already completed child runs; no new benchmark workers were dispatched for this analysis.
+
+The analysis was independently computed from the raw Actions artifact. The committed analysis script is intended to reproduce the summaries, but the exact committed script has not yet been run in CI or independently executed as a checked reproducibility test. LaTeX compilation has not yet been verified. The draft pull request is intended to trigger the repository's manuscript checks; a green workflow run, not PR creation itself, will be the evidence of successful compilation.
+
+The raw Actions artifact is not yet permanently archived in the repository. The permanent archival workflow was added after this campaign run, so a separate aggregation-only archival run is still required. No fresh benchmark workers are needed for manuscript compilation.
