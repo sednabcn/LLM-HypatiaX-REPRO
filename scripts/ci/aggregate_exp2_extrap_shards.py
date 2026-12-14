@@ -27,7 +27,7 @@ def aggregate(shards_root: Path, output_dir: Path, expected_domains: list[str]) 
     )
     by_shard: dict[int, Path] = {}
     for artifact in artifacts:
-        match = re.fullmatch(r"results-exp2_feynman_extrap-shard(\\d+)", artifact.name)
+        match = re.fullmatch(r"results-exp2_feynman_extrap-shard(\d+)", artifact.name)
         if not match:
             continue
         shard = int(match.group(1))
@@ -96,7 +96,7 @@ def aggregate(shards_root: Path, output_dir: Path, expected_domains: list[str]) 
     marker = output_dir / ".exp2_extrap_aggregate_start"
     marker.touch()
     (output_dir / "benchmark_results_extrap.json").write_text(
-        json.dumps(benchmark_rows, indent=2, allow_nan=False) + "\\n",
+        json.dumps(benchmark_rows, indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
     )
     summary = validate_worker_outputs(output_dir, marker, expected_domains)
