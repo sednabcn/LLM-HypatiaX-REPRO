@@ -2018,8 +2018,12 @@ run exp2_feynman_extrap "Feynman far-region R² (single worker; all 11 domains)"
     --repo-root '${REPO_ROOT}' \
     --results-root '${RESULTS_DIR}'
 
-  # This run must not resume any historical domain checkpoint.
-  _EXP2_RESUME_ARG=--clear-checkpoint
+  # The archiver above removes only old Exp2 extrap checkpoints. Keep the
+  # established resume contract: --resume is safe when none remain.
+  _EXP2_RESUME_ARG=--resume
+  if [[ "\${RESUME:-true}" != "true" || -n "\${CLEAR_CHECKPOINT:-}" ]]; then
+    _EXP2_RESUME_ARG="--clear-checkpoint"
+  fi
   mkdir -p '${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap'
 
   _EXT_DIR='${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap'
