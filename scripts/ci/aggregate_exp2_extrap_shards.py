@@ -117,7 +117,8 @@ def aggregate(shards_root: Path, output_dir: Path, expected_domains: list[str]) 
                 shutil.rmtree(destination)
             shutil.copytree(artifact, destination)
         protocol_destination = output_dir / f"protocol_core_extrap_shard{shard}_{protocol_files[0].name}"
-        shutil.copy2(protocol_files[0], protocol_destination)
+        shutil.copyfile(protocol_files[0], protocol_destination)
+        protocol_destination.touch()
 
     (output_dir / "benchmark_results_extrap.json").write_text(
         json.dumps(benchmark_rows, indent=2, allow_nan=False) + "\n",
