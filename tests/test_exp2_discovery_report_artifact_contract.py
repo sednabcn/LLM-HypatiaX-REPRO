@@ -19,6 +19,7 @@ def test_exp2_extrap_worker_generates_and_verifies_discovery_report_sidecar():
     assert 'pattern: results-exp2_feynman_extrap-shard*' in workflow
     assert 'worker_shards/shard' in workflow
     assert 'worker_shard_count' in workflow
+    assert "max-parallel: ${{ needs.plan.outputs.exp_id == 'exp2_feynman_extrap' && 5 || 20 }}" in workflow
     pipeline_check = QUALIFIER.read_text(encoding="utf-8")
     assert 'summary.get("worker_shard_count") == 11' in pipeline_check
     assert 'n_shards = 11 if exp_id == "exp2_feynman_extrap" else 1' in pipeline_check
