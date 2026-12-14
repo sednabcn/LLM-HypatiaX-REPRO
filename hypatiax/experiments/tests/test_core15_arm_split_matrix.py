@@ -64,6 +64,11 @@ class Core15MatrixValidationTests(unittest.TestCase):
         self.assertIn("core15_matrix_aggregate:", workflow)
         self.assertIn("Wait for all 12 Core-15 children to finish successfully", workflow)
         self.assertIn("core15-child-runs-${{ github.run_id }}", workflow)
+        master_section = workflow[workflow.index("  core15_matrix_master:"):workflow.index("  core15_matrix_aggregate:")]
+        aggregate_section = workflow[workflow.index("  core15_matrix_aggregate:"):workflow.index("  pca_runner:")]
+        self.assertNotIn("Download all 60 seed-worker artifacts", master_section)
+        self.assertIn("Download all 60 seed-worker artifacts", aggregate_section)
+        self.assertIn("timeout-minutes: 360", aggregate_section)
         self.assertNotIn("wait_for_batch", dispatch)
         self.assertNotIn("BATCH_KEYS", dispatch)
 
