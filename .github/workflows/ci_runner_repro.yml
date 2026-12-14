@@ -2323,7 +2323,7 @@ jobs:
             "${{ github.workspace }}/logs"
 
       - name: Seed shard checkpoint from committed results (cache miss only)
-        if: ${{ github.event.inputs.resume != 'false' && steps.restore_worker.outputs.cache-hit != 'true' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        if: ${{ github.event.inputs.resume != 'false' && steps.restore_worker.outputs.cache-hit != 'true' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' && needs.plan.outputs.exp_id != 'exp2_feynman_extrap' }}
         env:
           SHARD_IDS_JSON: ${{ matrix.ids }}
           RESULT_SUBDIR:  ${{ needs.plan.outputs.result_subdir }}
@@ -4504,7 +4504,7 @@ jobs:
         uses: actions/cache/save@v4.2.3
         with:
           path: checkpoint_worker_shard${{ matrix.shard }}.json
-          key: checkpoint-worker-${{ github.event.inputs.experiment }}-shard${{ matrix.shard }}-${{ github.ref_name }}-${{ github.run_id }}
+          key: checkpoint-worker-${{ github.event.inputs.experiment }}-${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && 'domain-v2-' || '' }}shard${{ matrix.shard }}-${{ github.ref_name }}-${{ github.run_id }}
 
       - name: Copy shard checkpoint into result subdir
         if: always()
