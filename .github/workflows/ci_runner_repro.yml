@@ -804,7 +804,7 @@ jobs:
           PENDING_KEYS=()
           WINDOW_SIZE=3
           # The master job is capped at six hours by GitHub Actions. Keep a
-          # five-minute shutdown margin for artifact collection and validation.
+          # fifteen-minute shutdown margin for manifest upload and job handoff.
           DEADLINE=$(( $(date +%s) + 20700 ))
           RESUME_CAMPAIGN_ID=""
           RESUME_CHILDREN=""
@@ -983,7 +983,7 @@ jobs:
           {
             echo "## Core-15 matrix children (rolling window of three)"
             while IFS='|' read -r KEY RUN_ID; do
-              echo "- ${KEY}: run ${RUN_ID} (success)"
+              echo "- ${KEY}: run ${RUN_ID} (dispatched; aggregation verifies success)"
             done < "${RUNNER_TEMP}/core15_child_runs.txt"
           } >> "${GITHUB_STEP_SUMMARY}"
 
