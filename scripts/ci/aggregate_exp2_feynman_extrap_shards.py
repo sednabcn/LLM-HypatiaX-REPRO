@@ -67,6 +67,9 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
                 f"manifest={sorted(domains)}, rows={sorted(str(x) for x in row_domains)}"
             )
         benchmark_rows.extend(rows)
+        shard_benchmark = shard_dir / f"benchmark_results_extrap_shard{shard}.json"
+        if shard_benchmark.is_file():
+            shutil.copyfile(shard_benchmark, output_dir / shard_benchmark.name)
 
         protocols = sorted(shard_dir.glob("protocol_core_extrap_*.json"))
         if len(protocols) != len(domains):
