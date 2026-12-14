@@ -2261,9 +2261,17 @@ jobs:
         uses: actions/cache/restore@v4.2.3
         with:
           path: checkpoint_worker_shard${{ matrix.shard }}.json
-          key:  checkpoint-worker-${{ github.event.inputs.experiment }}-shard${{ matrix.shard }}-${{ github.ref_name }}-${{ github.run_id }}
+          key:  checkpoint-worker-${{ github.event.inputs.experiment }}-${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && 'domain-v2-' || '' }}shard${{ matrix.shard }}-${{ github.ref_name }}-${{ github.run_id }}
           restore-keys: |
-            checkpoint-worker-${{ github.event.inputs.experiment }}-shard${{ matrix.shard }}-${{ github.ref_name }}-
+            checkpoint-worker-${{ github.event.inputs.experiment }}-${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && 'domain-v2-' || '' }}shard${{ matrix.shard }}-${{ github.ref_name }}-
+      - name: Restore Exp2 extrapolation domain output and Python checkpoint
+        if: ${{ needs.plan.outputs.exp_id == 'exp2_feynman_extrap' && github.event.inputs.resume != 'false' && github.event.inputs.fresh_mode != 'true' && github.event.inputs.clean_llm_rerun != 'true' }}
+        uses: actions/cache/restore@v4.2.3
+        with:
+          path: ${{ env.OUT_BASE }}/${{ needs.plan.outputs.result_subdir }}/worker_shards/shard${{ matrix.shard }}
+          key: exp2-extrap-domain-v2-shard${{ matrix.shard }}-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            exp2-extrap-domain-v2-shard${{ matrix.shard }}-${{ github.ref_name }}-
 
       - name: Environment check and repro.yaml audit
         run: |
@@ -4502,16 +4510,44 @@ jobs:
         if: always()
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
+          EXP:           ${{ needs.plan.outputs.exp_id }}
           SHARD:         ${{ matrix.shard }}
         run: |
           CKPT_SRC="checkpoint_worker_shard${SHARD}.json"
-          CKPT_DEST="${OUT_BASE}/${RESULT_SUBDIR}/_checkpoint_shard${SHARD}.json"
+          if [[ "${EXP}" == "exp2_feynman_extrap" ]]; then
+            CKPT_DEST="${OUT_BASE}/${RESULT_SUBDIR}/worker_shards/shard${SHARD}/_checkpoint_shard${SHARD}.json"
+          else
+            CKPT_DEST="${OUT_BASE}/${RESULT_SUBDIR}/_checkpoint_shard${SHARD}.json"
+          fi
           if [[ -f "${CKPT_SRC}" ]]; then
+            mkdir -p "$(dirname "${CKPT_DEST}")"
             cp "${CKPT_SRC}" "${CKPT_DEST}"
             echo "Copied ${CKPT_SRC} → ${CKPT_DEST}"
           else
             echo "::warning::Shard checkpoint not found at ${CKPT_SRC} — skipping copy."
           fi
+
+
+      - name: Check Exp2 extrapolation domain cache directory
+        id: exp2_domain_cache
+        if: ${{ needs.plan.outputs.exp_id == 'exp2_feynman_extrap' }}
+        env:
+          RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          DIR="${OUT_BASE}/${RESULT_SUBDIR}/worker_shards/shard${SHARD}"
+          if [[ -d "${DIR}" ]] && find "${DIR}" -type f -print -quit | grep -q .; then
+            echo "has_files=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "has_files=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Persist Exp2 extrapolation domain output and checkpoint
+        if: ${{ always() && needs.plan.outputs.exp_id == 'exp2_feynman_extrap' && github.event.inputs.fresh_mode != 'true' && steps.exp2_domain_cache.outputs.has_files == 'true' }}
+        uses: actions/cache/save@v4.2.3
+        with:
+          path: ${{ env.OUT_BASE }}/${{ needs.plan.outputs.result_subdir }}/worker_shards/shard${{ matrix.shard }}
+          key: exp2-extrap-domain-v2-shard${{ matrix.shard }}-${{ github.ref_name }}-${{ github.run_id }}
 
       - name: Pre-upload artifact file count check
         if: always()
