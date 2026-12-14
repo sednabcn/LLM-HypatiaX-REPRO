@@ -339,6 +339,7 @@ def test_exp2_extrap_rejects_stale_files_and_delegates_post_run_analysis():
     assert "ci_analysis.yml" not in block
     assert '_EXT_DIR="${EXP2_EXTRAP_OUTPUT_DIR:-${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap}"' in block
     assert 'HYPATIAX_FLAT_OUTPUT_DIR="\\${_EXT_DIR}"' in block
+    assert 'mkdir -p "\\${_EXT_DIR}"' in block
     workflow = (ROOT / ".github/workflows/ci_runner_repro.yml").read_text()
     assert '"exp2_feynman_extrap": 11' in workflow
     assert 'EXP2_EXTRAP_OUTPUT_DIR=' in workflow
