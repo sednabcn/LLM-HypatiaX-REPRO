@@ -113,7 +113,7 @@ def aggregate(shards_root: Path, output_dir: Path, expected_domains: list[str]) 
         for shard, artifact in sorted(by_shard.items())
     ]
     summary_path = output_dir / "exp2_extrap_summary.json"
-    summary_path.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\\n", encoding="utf-8")
+    summary_path.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(
         f"[exp2-extrap-aggregate] complete: {len(by_shard)} shards, "
         f"{summary['equation_count']} equations, {summary['expected_method_equation_rows']} method/equation rows"
