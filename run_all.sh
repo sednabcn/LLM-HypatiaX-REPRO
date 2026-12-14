@@ -2008,13 +2008,18 @@ PYEOF_FINGERPRINT_2
 
 
 
-run exp2_feynman_extrap "Feynman far-region R² (worker artifacts; paired analysis in DEV)" bash -c "
-  _EXP2_RESUME_ARG=--resume
-  if [[ "\${RESUME:-true}" != "true" || -n "\${CLEAR_CHECKPOINT:-}" ]]; then
-    _EXP2_RESUME_ARG="--clear-checkpoint" # supported by run_comparative_suite_benchmark_v2.py
-  fi
+run exp2_feynman_extrap "Feynman far-region R² (single worker; all 11 domains)" bash -c "
   set -euo pipefail
   cd '${REPO_ROOT}'
+
+  # Preserve only the prior Exp2 extrap outputs/checkpoints; other experiments
+  # share comparison_results/ and must remain untouched.
+  python3 '${REPO_ROOT}/scripts/ci/archive_exp2_feynman_extrap_state.py' \
+    --repo-root '${REPO_ROOT}' \
+    --results-root '${RESULTS_DIR}'
+
+  # This run must not resume any historical domain checkpoint.
+  _EXP2_RESUME_ARG=--clear-checkpoint
   mkdir -p '${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap'
 
   _EXT_DIR='${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap'
