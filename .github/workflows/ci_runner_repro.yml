@@ -1853,10 +1853,13 @@ jobs:
               # These protocols have no resumable per-equation checkpoint contract in this
               # workflow. Every dispatch must execute the full assigned registry exactly.
               done = set()
-          if EXP == "exp2_feynman_extrap" and OVERRIDE:
-              # Override selects pending domains, but shard indices remain those
-              # of the full canonical registry so partial runs can merge safely.
-              done = set(all_ids) - set(OVERRIDE)
+          if EXP == "exp2_feynman_extrap":
+              # The plan cache predates domain-isolated workers and is not an
+              # authority for this campaign. Rebuild the stable 11-domain
+              # matrix; worker-local checkpoints decide what each domain resumes.
+              # A targeted override selects pending domains without renumbering
+              # their canonical shard indices.
+              done = set(all_ids) - set(OVERRIDE) if OVERRIDE else set()
           pending = [t for t in all_ids if t not in done]
           print(f"Total={len(all_ids)}  Done={len(done)}  Pending={len(pending)}")
 
