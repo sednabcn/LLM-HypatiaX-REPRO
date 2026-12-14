@@ -1532,7 +1532,6 @@ run extrap "OOD extrapolation comparative run (Tab 9 OOD columns)" bash -c "
     PYSR_FIT_WALL_TIMEOUT=${PYSR_FIT_WALL_TIMEOUT} \
     PYSR_FIT_GRACE_SECS=${PYSR_FIT_GRACE_SECS} \
     JOB_DEADLINE=${JOB_DEADLINE} \
-    HYPATIAX_FLAT_OUTPUT_DIR="\${_EXT_DIR}" \
       python3 '${EXPERIMENTS_DIR}/run_comparative_suite_benchmark_v2.py' \
         --benchmark feynman \
         --extrap \
@@ -2032,6 +2031,7 @@ run exp2_feynman_extrap "Feynman far-region R² (worker artifacts; paired analys
     PYSR_FIT_WALL_TIMEOUT=${PYSR_FIT_WALL_TIMEOUT} \
     PYSR_FIT_GRACE_SECS=${PYSR_FIT_GRACE_SECS} \
     JOB_DEADLINE=${JOB_DEADLINE} \
+    HYPATIAX_FLAT_OUTPUT_DIR="\${_EXT_DIR}" \
       python3 '${EXPERIMENTS_DIR}/run_comparative_suite_benchmark_v2.py' \
         --benchmark feynman \
         --extrap \
