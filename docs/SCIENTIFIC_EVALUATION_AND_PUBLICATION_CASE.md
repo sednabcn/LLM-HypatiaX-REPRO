@@ -36,13 +36,11 @@ Historical recovery and performance audits:
 - [Performance audit](reports/CORE15_MATRIX_PERFORMANCE_49038178334.md)
 - Manuscript section: [04_core15_five_seed_results.tex](../../paper/exp1/04_core15_five_seed_results.tex)
 
-The matrix covers three arms (PySR-only, Hypatia-noLLM, Hypatia), four splits (random 80/20, random 40/60, PCA 80/20, PCA 40/60), five seeds, 15 equations, 60 workers, and 900 terminal records.
+The current matched campaign is [workflow run 49381716759](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/49381716759). Its aggregate artifact (ID 16802993989; SHA-256 25c26271e5728cddebadef5bde476253d82727e935d57e550dae12b82896fe1b) contains all 60 worker result files and 900 equation records. An independent raw-artifact check compared dataset fingerprints for every split × seed × equation and found 300/300 groups identical across all three arms. This campaign therefore permits paired analysis. It is distinct from historical campaign 49038178334, whose separate recovery audit reported 45 mismatches; those historical mismatches must not be attributed to this newer artifact.
 
-The recovered historical matrix has cross-arm dataset-fingerprint mismatches in 45/300 equation-seed groups. The strict paired-matrix validator fails. Consequently, the performance summaries are arm-specific descriptive summaries only. They do not identify paired treatment effects, and they cannot support a causal claim about LLM proposals.
+Across 300 records per arm, evaluation success was PySR-only 300/300, Hypatia-noLLM 229/300, and Hypatia 248/300. The independent scientific gate passed 283/300, 240/300, and 254/300, respectively. Finite-case median far-OOD R² was 0.99939, 0.99896, and 0.99985. For the LLM toggle, all four split-specific equation-cluster bootstrap intervals for paired far-R² differences include zero; Holm-adjusted p-values across 12 pairwise tests range from 0.1406 to 0.6680 for the LLM/no-LLM contrasts. The campaign does not establish a statistically robust incremental LLM predictive benefit.
 
-The latest aggregation-only master run [49381716759](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/49381716759) successfully collected all 12 supplied child runs, 60 seed workers, and 900 terminal evaluation records. This confirms worker/artifact coverage for that aggregation run. It does **not**, by itself, certify cross-arm dataset identity, scientific validity of every candidate, or a causal comparison. The campaign's permanent Git-branch archival step was added later and still requires its own successful execution before durable repository storage can be claimed.
-
-Do not replace the 45/300 fingerprint failure with a weaker validator. Resolve the source of the mismatch and run the unmodified strict check on authoritative data before making paired claims.
+The detailed raw-data analysis, split-level tables, status counts, and paired statistics are recorded in [the campaign results report](reports/CORE15_CAMPAIGN_49381716759_SCIENTIFIC_RESULTS.md). The reproducible analysis entry point is scripts/analyze_core15_campaign_artifact.py. The campaign's permanent Git-branch archival step was added after this run and still requires a successful execution before durable repository storage can be claimed.
 
 ### 2.3 DeFi LLM-proposal ablation
 
@@ -81,7 +79,7 @@ The paper should be positioned as a transparent framework and empirical evaluati
 | Directly measured, complete, validated | “We observed…” / “In this benchmark…” | “Always…” / “Generally…” |
 | Descriptive conditional summaries | “The median among completed/finite cases was…” | “Outperformed” without denominator and paired analysis |
 | Inconclusive inferential result | “The interval includes zero; evidence is inconclusive.” | “Trend proves improvement” |
-| Fingerprint-invalid paired matrix | “Arm-specific descriptive summaries only.” | Paired effect, causal effect, treatment benefit |
+| Matched dataset fingerprints | “Paired analysis is permitted; inference remains uncertain.” | “Causal benefit” without an appropriate confirmatory design |
 | Historical adapter omits LLM stage | “v50_2 adapter result.” | “Full LLM-enabled HypatiaX result.” |
 | Scientific gate / formula audit | “Passed the specified gate” / “source-adjudicated equivalent” | “Scientifically correct” without domain and source qualifications |
 | Workflow completion | “All expected workers/artifacts were collected.” | “All candidates succeeded” or “the science is validated” |
@@ -104,8 +102,8 @@ The paper should be positioned as a transparent framework and empirical evaluati
 ### Gate A — data identity and campaign integrity
 - Confirm the exact 12-child manifest and all 60 seed-worker outputs.
 - Verify each worker's run, commit, config, seed, split, arm, dataset fingerprints, and output hashes.
-- Resolve the 45/300 cross-arm fingerprint mismatch at source; do not edit hashes or weaken the validator.
-- Re-run the unchanged strict validator on the authoritative matched matrix.
+- Preserve the successful 300/300 fingerprint comparison and independently rerun it from the archived raw artifact.
+- Keep the historical 45/300 mismatch audit distinct from the newer matched campaign.
 - Store the validated raw outputs, merged outputs, child manifest, validation report, and checksums in a permanent repository branch. The archival workflow change is committed, but a successful archival run and branch inspection are still required.
 
 ### Gate B — scientific analysis
@@ -113,11 +111,12 @@ The paper should be positioned as a transparent framework and empirical evaluati
 - Generate split-stratified summaries, fixed-denominator completion/gate/OOD tables, equation-clustered uncertainty, and failure taxonomy.
 - Verify that the reported tables can be regenerated byte-for-byte or within declared numeric tolerances.
 - Reconcile the new four-way campaign with historical Core-15 experiments without overwriting or pooling historical records.
+- Treat the present paired tests as exploratory because the analysis was not preregistered; confirm the LLM-toggle estimand on additional independent equation families.
 
 ### Gate C — manuscript integrity
 - Ensure every table and figure identifies its benchmark, split, seed set, run ID, source revision, and denominator.
 - Clearly distinguish the v50_2 adapter from LLM-enabled Hypatia.
-- Include the DeFi ablation's inconclusive result and the matrix fingerprint limitation.
+- Include the DeFi ablation's inconclusive result and the current Core-15 paired analysis, including the nonsignificant adjusted tests.
 - Remove unsupported theorem/proposition language unless a formal statement and proof are supplied. Empirical regularities must be called findings, not theorems.
 - Complete related work with accurate citations and compare methods under like-for-like estimands.
 - Build the LaTeX paper and supplements from a clean checkout; check all figures, references, labels, and table sources.
@@ -129,11 +128,10 @@ The paper should be positioned as a transparent framework and empirical evaluati
 
 ## 7. Immediate next work
 
-1. Extract the current four-way campaign's raw result payloads and validation report from the successful aggregation artifact; the Actions log's 900-record coverage statement is not a substitute for the data-level analysis.
-2. Compare the current campaign's dataset fingerprints across arms and splits. Report whether the strict validator passes; if it does not, preserve the descriptive-only status.
-3. Generate a machine-readable analysis dataset and reproducible summary tables; do not manually type result values into LaTeX.
-4. Update the main manuscript and supplement only after the result tables and their provenance are frozen.
-5. Keep this working draft separate from `master` until the author reviews the publication positioning and the evidence gates.
+1. Re-run scripts/analyze_core15_campaign_artifact.py against the exact downloaded artifact and compare generated CSVs with the committed result tables.
+2. Inspect the manuscript compilation and bibliography on a clean checkout; no paper build has yet been verified on this working branch.
+3. Extend the confirmatory study to additional independent equation families with a preregistered primary LLM-toggle estimand and harmonized compute budgets.
+4. Keep this working draft separate from `master` until the author reviews the publication positioning and evidence gates.
 
 ## 8. Current software-check status
 
