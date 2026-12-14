@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import sys
@@ -45,15 +46,23 @@ def test_aggregate_rejects_shard_domain_identity_mismatch_before_merge(tmp_path)
     for shard, domain in enumerate(DOMAINS):
         artifact = shards / f"results-exp2_feynman_extrap-shard{shard}"
         artifact.mkdir()
+        benchmark_path = artifact / "benchmark_results_extrap.json"
+        protocol_path = artifact / f"protocol_core_extrap_{shard}.json"
+        benchmark_path.write_text('[{"domain": "wrong_domain"}]')
+        protocol_path.write_text("{}")
         (artifact / "exp2_extrap_summary.json").write_text(
             json.dumps({
                 "worker_outputs_complete": True,
                 "status": "complete",
                 "expected_domains": ["wrong_domain"],
-                "protocol_files": [{"file": f"protocol_core_extrap_{shard}.json"}],
+                "protocol_files": [{
+                    "file": protocol_path.name,
+                    "sha256": hashlib.sha256(protocol_path.read_bytes()).hexdigest(),
+                }],
+                "benchmark_file": {
+                    "sha256": hashlib.sha256(benchmark_path.read_bytes()).hexdigest(),
+                },
             })
         )
-        (artifact / "benchmark_results_extrap.json").write_text('[{"domain": "wrong_domain"}]')
-        (artifact / f"protocol_core_extrap_{shard}.json").write_text("{}")
     with pytest.raises(ValueError, match="summary reports"):
         module.aggregate(shards, tmp_path / "out", DOMAINS)
