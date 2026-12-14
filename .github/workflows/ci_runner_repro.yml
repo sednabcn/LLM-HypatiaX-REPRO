@@ -1961,6 +1961,9 @@ jobs:
 
     strategy:
       fail-fast: false
+      # Bound concurrent Anthropic/PySR work for the 11 independent Feynman
+      # domains while keeping other experiments on their existing parallelism.
+      max-parallel: ${{ needs.plan.outputs.exp_id == 'exp2_feynman_extrap' && 5 || 20 }}
       matrix:
         include: ${{ fromJson(needs.plan.outputs.shard_matrix) }}
 
