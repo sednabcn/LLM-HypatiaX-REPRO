@@ -4530,7 +4530,7 @@ jobs:
 
       - name: Check Exp2 extrapolation domain cache directory
         id: exp2_domain_cache
-        if: ${{ needs.plan.outputs.exp_id == 'exp2_feynman_extrap' }}
+        if: ${{ always() && needs.plan.outputs.exp_id == 'exp2_feynman_extrap' }}
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
           SHARD: ${{ matrix.shard }}
