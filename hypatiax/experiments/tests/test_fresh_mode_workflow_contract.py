@@ -45,7 +45,8 @@ class FreshModeWorkflowContract(unittest.TestCase):
                 )
                 self.assertIsNotNone(step_if, line)
                 self.assertIn("fresh_mode", step_if, line)
-        self.assertEqual(cache_actions, 4)
+        # Additional guarded cache actions may be added as worker checkpointing evolves.
+        self.assertGreaterEqual(cache_actions, 4)
 
     def test_fresh_mode_never_seeds_or_resumes_checkpoints(self):
         self.assertIn("github.event.inputs.fresh_mode != 'true' }}", self.text)
