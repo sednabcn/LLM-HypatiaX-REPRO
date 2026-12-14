@@ -35,14 +35,22 @@ def aggregate(shards_root: Path, output_dir: Path, expected_domains: list[str]) 
             raise ValueError(f"duplicate artifact for shard {shard}")
         by_shard[shard] = artifact
 
+    output_dir.mkdir(parents=True, exist_ok=True)
+    worker_root = output_dir / "worker_shards"
+    # A resumed run may legitimately omit domains already completed in a
+    # prior campaign. Reuse their committed, validated worker directories.
+    for shard in range(len(expected_domains)):
+        if shard not in by_shard:
+            committed = worker_root / f"shard{shard}"
+            if committed.is_dir():
+                by_shard[shard] = committed
+
     expected_shards = set(range(len(expected_domains)))
     if set(by_shard) != expected_shards:
         raise ValueError(
-            f"expected artifacts for shards {sorted(expected_shards)}, "
+            f"expected artifacts or committed checkpoints for shards {sorted(expected_shards)}, "
             f"found {sorted(by_shard)}"
         )
-
-    output_dir.mkdir(parents=True, exist_ok=True)
     previous = output_dir / "_previous_runs"
     previous.mkdir(exist_ok=True)
     stale_patterns = (
@@ -57,10 +65,7 @@ def aggregate(shards_root: Path, output_dir: Path, expected_domains: list[str]) 
         for path in old_files:
             shutil.move(str(path), str(backup / path.name))
 
-    worker_root = output_dir / "worker_shards"
-    if worker_root.exists():
-        shutil.rmtree(worker_root)
-    worker_root.mkdir(parents=True)
+    worker_root.mkdir(parents=True, exist_ok=True)
 
     marker = output_dir / ".exp2_extrap_aggregate_start"
     marker.touch()
@@ -98,7 +103,10 @@ def aggregate(shards_root: Path, output_dir: Path, expected_domains: list[str]) 
         benchmark_rows.extend(rows)
 
         destination = worker_root / f"shard{shard}"
-        shutil.copytree(artifact, destination)
+        if artifact.resolve() != destination.resolve():
+            if destination.exists():
+                shutil.rmtree(destination)
+            shutil.copytree(artifact, destination)
         protocol_destination = output_dir / f"protocol_core_extrap_shard{shard}_{protocol_files[0].name}"
         shutil.copy2(protocol_files[0], protocol_destination)
 
