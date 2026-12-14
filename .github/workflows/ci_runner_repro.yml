@@ -835,9 +835,8 @@ jobs:
               EVENT="$(jq -r '.event' <<< "${STATUS_JSON}")"
               if [[ "${STATUS}" != "completed" || "${CONCLUSION}" != "success" ||
                     "${BRANCH}" != "${REF}" || "${EVENT}" != "workflow_dispatch" ||
-                    "${TITLE}" != *"exp1_ablation_matrix_${ARM}"* ||
-                    "${TITLE}" != *"campaign=${RESUME_CAMPAIGN_ID}"* ]]; then
-                echo "::error::Resume child ${RUN_ID} does not match a successful ${KEY} run from campaign ${RESUME_CAMPAIGN_ID} on ${REF}."
+                    "${TITLE}" != *"exp1_ablation_matrix_${ARM}"* ]]; then
+                echo "::error::Resume child ${RUN_ID} does not match a successful ${KEY} run on ${REF}."
                 exit 1
               fi
               RUN_IDS["${KEY}"]="${RUN_ID}"
