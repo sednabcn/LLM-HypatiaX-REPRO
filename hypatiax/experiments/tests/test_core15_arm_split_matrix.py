@@ -89,8 +89,11 @@ class Core15MatrixValidationTests(unittest.TestCase):
         self.assertLess(upload, dispatch)
         self.assertIn("core15-dataset-bundle-${{ github.run_id }}", workflow)
         self.assertIn("Download canonical Core-15 dataset bundle", workflow)
-        self.assertIn("Reuse the original canonical dataset bundle for Core-15 resume", workflow)
-        self.assertIn('gh run download "${RESUME_CAMPAIGN_ID}"', workflow)
+        self.assertNotIn("Reuse the original canonical dataset bundle for Core-15 resume", workflow)
+        self.assertNotIn('gh run download "${RESUME_CAMPAIGN_ID}"', workflow)
+        self.assertIn('if: ${{ !startsWith(github.event.inputs.aggregate_run_id || \'\', \'core15-resume:\') }}', workflow.split("Upload canonical Core-15 dataset bundle for child workers", 1)[1].split("uses:", 1)[0])
+        self.assertIn('if [[ -n "${RESUME_CAMPAIGN_ID}" && ${#RESUMED[@]} -ne 12 ]]', workflow)
+        self.assertIn("Aggregation-only Core-15 resume requires all 12 successful child mappings", workflow)
         self.assertIn("retention-days: 90", workflow)
         self.assertIn("run-id: ${{ github.event.inputs.aggregate_run_id }}", workflow)
         builder = (Path(__file__).resolve().parents[3] /
