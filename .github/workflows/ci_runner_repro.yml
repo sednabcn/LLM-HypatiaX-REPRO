@@ -744,25 +744,6 @@ jobs:
           ref: ${{ github.ref_name }}
           fetch-depth: 1
 
-      - name: Reuse the original canonical dataset bundle for Core-15 resume
-        if: ${{ startsWith(github.event.inputs.aggregate_run_id || '', 'core15-resume:') }}
-        env:
-          GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
-          REPO: ${{ github.repository }}
-          RESUME_SPEC: ${{ github.event.inputs.aggregate_run_id }}
-        run: |
-          set -euo pipefail
-          RESUME_PAYLOAD="${RESUME_SPEC#core15-resume:}"
-          RESUME_CAMPAIGN_ID="${RESUME_PAYLOAD%%|*}"
-          if [[ ! "${RESUME_CAMPAIGN_ID}" =~ ^[0-9]+$ ]]; then
-            echo "::error::Invalid prior campaign ID in Core-15 resume specification."
-            exit 1
-          fi
-          gh run download "${RESUME_CAMPAIGN_ID}" --repo "${REPO}" \
-            --name "core15-dataset-bundle-${RESUME_CAMPAIGN_ID}" \
-            --dir "${RUNNER_TEMP}/core15_dataset_bundle"
-          test -s "${RUNNER_TEMP}/core15_dataset_bundle/bundle_manifest.json"
-
       - name: Set up Python for canonical Core-15 dataset generation
         if: ${{ !startsWith(github.event.inputs.aggregate_run_id || '', 'core15-resume:') }}
         uses: actions/setup-python@v5.3.0
@@ -779,6 +760,7 @@ jobs:
           python scripts/ci/build_core15_dataset_bundle.py --output "${RUNNER_TEMP}/core15_dataset_bundle"
 
       - name: Upload canonical Core-15 dataset bundle for child workers
+        if: ${{ !startsWith(github.event.inputs.aggregate_run_id || '', 'core15-resume:') }}
         uses: actions/upload-artifact@v4
         with:
           name: core15-dataset-bundle-${{ github.run_id }}
@@ -868,6 +850,13 @@ jobs:
             exit 1
           fi
 
+          if [[ -n "${RESUME_CAMPAIGN_ID}" && ${#RESUMED[@]} -ne 12 ]]; then
+            echo "::error::Aggregation-only Core-15 resume requires all 12 successful child mappings; received ${#RESUMED[@]}. No workers will be dispatched from a resume request."
+            exit 1
+          fi
+
+          # Queue only missing combinations for a fresh campaign. Resume requests
+          # are required to supply all 12 successful children and remain read-only.
           # Queue only missing combinations. Existing successful children
           # remain in RUN_IDS and are included in the same strict validation.
           for SPLIT in "${SPLITS[@]}"; do
