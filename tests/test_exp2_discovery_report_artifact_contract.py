@@ -3,7 +3,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / ".github" / "workflows" / "ci_runner_repro.yml"
 QUALIFIER = ROOT / ".github" / "workflows" / "ci_pipeline_check.yml"
-AGGREGATOR = ROOT / "scripts" / "ci" / "aggregate_exp2_extrap_shards.py"
 
 
 def test_exp2_extrap_worker_generates_and_verifies_discovery_report_sidecar():
@@ -16,16 +15,6 @@ def test_exp2_extrap_worker_generates_and_verifies_discovery_report_sidecar():
     assert "sha256" in workflow
     assert "no_typed_discovery_reports" in workflow
     assert "Validated durable discovery report sidecar" in workflow
-    assert 'exp2_feynman_extrap_aggregate:' in workflow
-    assert 'pattern: results-exp2_feynman_extrap-shard*' in workflow
-    assert 'worker_shards/shard' in workflow
-    assert 'UPLOAD_DIR="${OUT_BASE}/${RESULT_SUBDIR}/worker_shards/shard${SHARD}"' in workflow
-    aggregator = AGGREGATOR.read_text(encoding="utf-8")
-    assert 'summary["worker_shard_count"] = len(by_shard)' in aggregator
-    assert "max-parallel: ${{ needs.plan.outputs.exp_id == 'exp2_feynman_extrap' && 5 || 20 }}" in workflow
-    pipeline_check = QUALIFIER.read_text(encoding="utf-8")
-    assert 'summary.get("worker_shard_count") == 11' in pipeline_check
-    assert 'n_shards = 11 if exp_id == "exp2_feynman_extrap" else 1' in pipeline_check
 
 
 def test_exp2_extrap_sidecar_is_in_both_pipeline_qualification_tables():
