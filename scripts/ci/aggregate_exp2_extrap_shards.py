@@ -62,6 +62,9 @@ def aggregate(shards_root: Path, output_dir: Path, expected_domains: list[str]) 
         shutil.rmtree(worker_root)
     worker_root.mkdir(parents=True)
 
+    marker = output_dir / ".exp2_extrap_aggregate_start"
+    marker.touch()
+
     benchmark_rows: list[dict] = []
     for shard, artifact in sorted(by_shard.items()):
         domain = expected_domains[shard]
@@ -93,8 +96,6 @@ def aggregate(shards_root: Path, output_dir: Path, expected_domains: list[str]) 
         protocol_destination = output_dir / f"protocol_core_extrap_shard{shard}_{protocol_files[0].name}"
         shutil.copy2(protocol_files[0], protocol_destination)
 
-    marker = output_dir / ".exp2_extrap_aggregate_start"
-    marker.touch()
     (output_dir / "benchmark_results_extrap.json").write_text(
         json.dumps(benchmark_rows, indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
