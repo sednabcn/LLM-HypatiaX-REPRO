@@ -34,6 +34,14 @@ I independently read every exp1_ablation_results.json file in the aggregate ZIP 
 
 This campaign passes the data-identity prerequisite for paired analysis. It is distinct from historical campaign audit 49038178334, which reported 45 mismatches. The old audit must not be used to describe the fingerprints in this artifact.
 
+The exact child-run mapping in the companion manifest is:
+- random 80/20: PySR-only 49177796295; no-LLM 49177799172; LLM 49177801372.
+- random 40/60: PySR-only 49190543608; no-LLM 49195276632; LLM 49203317831.
+- PCA 80/20: PySR-only 49210523461; no-LLM 49214495235; LLM 49217083171.
+- PCA 40/60: PySR-only 49304176794; no-LLM 49304181673; LLM 49304188673.
+
+The artifact's core15_matrix_validation.json reports 12/12 children, 60/60 workers, and 900/900 evaluation cells validated, while its statistics_executed field is false. All descriptive and inferential statistics in this report were therefore computed independently from the 60 raw result JSON files, rather than copied from the workflow validation report.
+
 ## 2. Split × arm results
 
 Each cell has 75 equation–seed records. Evaluation success is the method output's success flag. Gate pass is the independent scientific_status == pass flag. All worker records are terminal, but terminal is not equivalent to successful evaluation.
@@ -100,6 +108,9 @@ For each split:
 All four cluster-bootstrap intervals include zero. Two raw split-specific p-values are below 0.05, but none remains significant after Holm correction across the 12 comparisons. The estimated median paired effects are extremely small in absolute R² units. This is not evidence of a statistically robust incremental far-extrapolation benefit from LLM proposals.
 
 The LLM arm has 248/300 evaluation successes versus 229/300 without LLM proposals, a descriptive difference of +6.33 percentage points. Aggregating success-rate differences within each of the 15 equation clusters gives a median cluster difference of 0 and a mean difference of +6.33 percentage points; the equation-cluster bootstrap 95% interval for the mean is [−5.0, +21.7] percentage points. This does not establish a completion advantage.
+
+The analysis can be reproduced with:
+python scripts/analyze_core15_campaign_artifact.py --artifact-zip core15-arm-split-matrix-run-49381716759.zip --output-dir analysis/core15_49381716759
 
 The full 12-contrast paired statistics are in CORE15_CAMPAIGN_49381716759_PAIRED_FAR_R2.csv; split-stratified metrics are in CORE15_CAMPAIGN_49381716759_SPLIT_SUMMARY.csv; and status counts are in CORE15_CAMPAIGN_49381716759_FAR_STATUS.csv.
 
