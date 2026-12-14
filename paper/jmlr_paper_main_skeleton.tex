@@ -106,7 +106,7 @@
 \firstpageno{1}
 
 \title{HypatiaX: A Hybrid Symbolic-Neural Framework for
-  Extrapolation-Reliable Analytical Discovery}
+  Evidence-Aware Analytical Discovery}
 
 \author{Ruperto Pedro Bonet Chaple\\
   \texttt{ruperto.bonet@modelphysmat.com}\\
@@ -116,23 +116,88 @@
 \maketitle
 
 \begin{abstract}
-
+Reliable analytical discovery requires more than accurate interpolation:
+a candidate expression should remain scientifically admissible, be
+evaluated under distribution shift, and retain a traceable record of
+failures as well as successes. We study HypatiaX, a hybrid symbolic--neural
+framework that combines symbolic candidate generation, learned
+estimators, routing, and layered validation. The evaluation programme
+spans equation-discovery and domain-specific benchmarks, with separate
+analyses for interpolation, far extrapolation, candidate validity,
+completion, and runtime. In a matched three-arm Core-15 campaign,
+all 300 split--seed--equation datasets have identical fingerprints
+across PySR-only, Hypatia without LLM proposals, and LLM-enabled
+Hypatia. Across 300 records per arm, evaluation success is 300 for
+PySR-only, 229 for Hypatia without LLM, and 248 for LLM-enabled
+Hypatia. Median far-OOD $R^2$ among finite records is 0.99939,
+0.99896, and 0.99985, respectively. However, equation-clustered
+paired comparisons of the LLM toggle have intervals including zero
+and no significant contrast after Holm correction across 12 tests.
+The data therefore do not establish an incremental LLM predictive
+benefit or general method superiority. They support an evidence-aware
+account of hybrid discovery in which provenance, scientific
+constraints, failure denominators, and distribution-shift performance
+are jointly reported.
 \end{abstract}
 
 \begin{keywords}
-
+Symbolic regression, scientific machine learning, hybrid systems, distribution shift, extrapolation, reproducibility, failure-aware evaluation
 \end{keywords}
 
 \section{Introduction}
 \label{sec:intro}
 
+Accurate interpolation is necessary but insufficient for scientific
+discovery. Flexible regressors can fit observations while providing
+limited guarantees about behaviour outside the sampled domain.
+Symbolic regression offers interpretable functional forms, but search
+can be expensive, stochastic, and sensitive to the expression language,
+constraints, and evaluation protocol. Large language models can propose
+plausible mathematical structures, yet plausibility is not equivalent
+to algebraic correctness, domain validity, or predictive reliability.
+These limitations make it important to evaluate candidate generation,
+selection, validation, and extrapolation as distinct stages.
+
 \paragraph{Neural network regression.}
+Neural estimators provide flexible function approximation and can be
+strong interpolation baselines. Their extrapolation behaviour depends
+on architecture, training distribution, inductive bias, and the
+evaluation regime; interpolation scores alone cannot establish
+out-of-domain reliability.
 
 \paragraph{LLM-based symbolic regression.}
+Language models can contribute structured candidate expressions and
+domain-informed priors. However, generated expressions may be
+syntactically plausible yet semantically wrong, incomplete, or
+incompatible with the benchmark's variable domain. A defensible
+evaluation must separate proposal quality from downstream symbolic
+search, scientific validation, and final predictive performance.
 
 \subsection{Contributions}
 \label{subsec:contributions}
 \label{sec:contributions}
+
+The paper makes the following contributions, with claim strength
+restricted to the evidence identified in the corresponding experiments:
+\begin{enumerate}[leftmargin=*]
+  \item We specify a hybrid symbolic--neural discovery pipeline in
+  which candidate generation, routing, execution, and scientific
+  validation are explicit stages rather than a single opaque predictor.
+  The implementation and its decision paths are documented for
+  reproducibility.
+  \item We develop an evaluation perspective that reports interpolation,
+  near/far distribution-shift behaviour, scientific-gate outcomes,
+  completion, and runtime separately. Failed, unavailable, and
+  non-finite evaluations remain visible in fixed denominators.
+  \item We provide multi-seed and multi-split empirical audits across
+  equation and domain-specific tasks, while preserving distinct
+  estimands and refusing paired inference when cross-arm data identity
+  cannot be established.
+  \item We document negative and inconclusive findings, including
+  non-significant matched LLM-proposal contrasts and limitations of
+  recovered Core-15 matrix pairing. This bounds the claims that can
+  responsibly be made about the incremental value of LLM proposals.
+\end{enumerate}
 
 \section{Related Work}
 \label{sec:related}
@@ -990,12 +1055,37 @@ Seed & HypatiaX ($H$) & PySR-only ($P$) \\
 \label{subsec:three-core-findings}
 \label{sec:disc_findings}
 
-\paragraph{Finding 1: Pure LLM approaches are unreliable.}
+\paragraph{Finding 1: candidate plausibility is not scientific validity.}
+Across the audited domain-specific collections, formula evaluation
+requires source-backed task definitions, explicit variable domains, and
+semantic checks. The adjudication records distinguish confirmed
+formula/target deviations from domain-equivalent expressions,
+task-definition ambiguities, and evaluator false positives. The
+resulting lesson is methodological: predictive fit or the presence of
+a formula is not, by itself, evidence of scientific correctness.
 
-\paragraph{Finding 2: Neural networks fail systematically under extrapolation.}
+\paragraph{Finding 2: interpolation and extrapolation are different
+evaluation targets.}
+The new matched Core-15 campaign shows median test $R^2$ values
+between 0.97185 and 0.99746 across split--arm cells, while finite
+far-OOD medians are generally close to one. The far-OOD metric is
+therefore ceiling-compressed for most cases; the fixed-denominator
+failure categories and paired equation-level analysis are essential
+to interpretation. The older v50\_2 adapter study remains a separate
+experiment and must not be conflated with the three-arm LLM-toggle
+campaign.
 
-\paragraph{Finding 3: neither the near-perfect rate nor catastrophic-failure
-elimination survives attribution correction on this benchmark.}
+\paragraph{Finding 3: the incremental LLM contribution is not
+established.}
+The current Core-15 campaign passes cross-arm dataset identity for
+all 300 equation--seed groups and therefore permits paired analysis.
+The LLM-enabled arm has 248/300 evaluation successes versus 229/300
+without LLM proposals, and its finite-case median far $R^2$ is
+0.99985 versus 0.99896. Nevertheless, all four split-specific
+equation-cluster bootstrap intervals for paired far-$R^2$ differences
+include zero, and all 12-comparison Holm-adjusted tests are
+non-significant. The result is suggestive descriptively but does not
+establish an incremental predictive benefit from LLM proposals.
 
 \subsection{Arrhenius: A Verified Rescue Case}
 \label{subsec:arrhenius-and-scaleincompatibility-failu}
@@ -1042,14 +1132,99 @@ elimination survives attribution correction on this benchmark.}
 \paragraph{Independent sampling and checker asymmetry.}
 
 \paragraph{Prompt design.}
+Prompt and model identity are part of the treatment definition and
+must be versioned alongside the benchmark. The current evidence does
+not justify generalizing beyond the evaluated model, prompts, and
+candidate-generation settings.
+
+\paragraph{Publication scope and claim boundary.}
+The defensible publication claim is that HypatiaX is an explicitly
+staged, auditable hybrid-discovery framework and that its evaluation
+demonstrates why scientific validity, completion, interpolation, and
+extrapolation must be measured separately. The present evidence does
+not justify claiming that HypatiaX is uniformly more accurate, more
+reliable, faster, or causally improved by LLM proposals. In particular,
+the five-seed v50\_2 adapter experiment is not an LLM-enabled
+end-to-end comparison; the new four-split Core-15 matrix is paired
+on dataset identity but does not show a statistically robust
+far-extrapolation benefit from the LLM toggle; and the separate
+DeFi matched proposal contrasts remain inconclusive. Any
+publication-ready superiority claim requires a locked confirmatory
+analysis plan, additional independent equation families, family-level
+uncertainty estimates, and complete reporting of failures and costs.
 
 \section{Decision-Aligned Controlled Evaluation Plan}
 \label{sec:decision-aligned-evaluation}
 
+A confirmatory evaluation should begin by fixing the estimand, independent
+unit, benchmark population, split protocol, candidate arms, compute
+budget, failure policy, and statistical analysis before execution.
+For equation-discovery benchmarks, repeated seeds quantify stochastic
+variation within an equation; they do not create additional independent
+equation families. Random and PCA-directed splits, and 80/20 and 40/60
+holdout regimes, are reported separately because they define different
+distribution-shift conditions.
+
+For an LLM-proposal ablation, the enabled and disabled arms must share
+the same generated dataset, train/validation/test indices, symbolic
+search budget, and evaluation code. Dataset fingerprints must match
+before paired inference is allowed. Candidate selection and hyperparameter
+choice use training/validation data only; the untouched test and OOD
+regions are evaluated once after selection. Completion, scientific-gate
+passage, and predictive metrics are separate outcomes. Missing,
+non-finite, catastrophic, invalid, and unavailable results remain
+visible in fixed-denominator tables.
+
+The primary analysis should aggregate repeated seeds within each
+equation family and use equation-family-clustered uncertainty estimates.
+Effect sizes and confidence intervals accompany pre-specified paired
+tests, with declared tie tolerance and multiplicity correction. Runtime
+comparisons require matched hardware, time budgets, retry policies,
+caching rules, and measured execution boundaries. The current detailed
+evidence ledger and publication gates are maintained in
+\texttt{docs/SCIENTIFIC\_EVALUATION\_AND\_PUBLICATION\_CASE.md}.
+
 \section{Conclusion}
 \label{sec:conclusion}
 
+HypatiaX is best evaluated as a staged scientific-discovery system,
+not as a single predictor whose quality can be summarized by one
+interpolation score. The new Core-15 campaign has complete worker
+coverage and matched datasets across all three arms, enabling
+equation-clustered comparisons. PySR-only has the highest evaluation
+success count (300/300), while the LLM-enabled Hypatia arm has
+248/300 successes and the no-LLM arm 229/300. Finite-case median
+far-OOD $R^2$ is 0.99939, 0.99985, and 0.99896, respectively.
+However, paired uncertainty intervals include zero and multiplicity-
+adjusted tests do not establish an incremental LLM predictive benefit.
+The experiments therefore support the methodological contribution
+of an explicit, auditable, failure-aware discovery pipeline, not a
+general superiority claim. Further confirmatory evaluation should
+increase the number of independent equation families and pre-register
+the primary estimands and analysis.
+
 \section*{Reproducibility Statement}
+
+All quantitative claims must be traceable to run-pinned artifacts,
+source revisions, protocol configurations, and analysis scripts.
+The five-seed adapter comparison is tied to workflow run
+\texttt{47709382247}. The matched three-arm Core-15 campaign is tied
+to aggregation-only workflow run \texttt{49381716759}, whose
+aggregate artifact (ID \texttt{16802993989}) contains 60 worker
+result files and 900 equation records. An independent re-analysis
+verified matching dataset fingerprints for all 300 split--seed--
+equation groups across arms. This re-analysis is documented in
+\texttt{docs/reports/CORE15\_CAMPAIGN\_49381716759\_SCIENTIFIC\_RESULTS.md}
+and generated by
+\texttt{scripts/analyze\_core15\_campaign\_artifact.py}. The
+Actions artifact predates the permanent repository-branch archival
+step; permanent Git storage is not claimed until that archive is
+created and inspected.
+The manuscript's reproducibility package must include the raw worker
+outputs, merged analysis inputs, child manifest, validation report,
+environment provenance, and checksums. Permanent repository archival
+is a separate gate and is not claimed until the archive branch and
+stored files have been inspected.
 
 \bibliography{references}
 
