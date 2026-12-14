@@ -41,7 +41,7 @@ jobs:
       - name: Compile the main manuscript skeleton and bibliography
         working-directory: paper
         env:
-          TEXINPUTS: ".:..:"
+          TEXINPUTS: ".:..:../build/paper:"
           BIBINPUTS: ".:..:"
         run: |
           test -s jmlr_paper_main_skeleton.tex
@@ -55,7 +55,7 @@ jobs:
       - name: Compile the populated routing supplement
         working-directory: paper
         env:
-          TEXINPUTS: ".:..:"
+          TEXINPUTS: ".:..:../build/paper:"
           BIBINPUTS: ".:..:"
         run: |
           latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
@@ -67,7 +67,7 @@ jobs:
       - name: Compile the populated benchmark supplement
         working-directory: paper
         env:
-          TEXINPUTS: ".:..:"
+          TEXINPUTS: ".:..:../build/paper:"
           BIBINPUTS: ".:..:"
         run: |
           latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
