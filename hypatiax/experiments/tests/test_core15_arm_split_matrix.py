@@ -69,6 +69,13 @@ class Core15MatrixValidationTests(unittest.TestCase):
         self.assertNotIn("Download all 60 seed-worker artifacts", master_section)
         self.assertIn("Download all 60 seed-worker artifacts", aggregate_section)
         self.assertIn("timeout-minutes: 360", aggregate_section)
+        self.assertIn('DOWNLOAD_ROOT="${RUNNER_TEMP}/core15_downloads"', aggregate_section)
+        self.assertIn("EXPECTED_SEEDS=(42 99 123 777 2024)", aggregate_section)
+        self.assertIn('SHARD_DEST="${DOWNLOAD_ROOT}/${SPLIT}/${ARM}/shard${SHARD}"', aggregate_section)
+        self.assertIn('find "${SHARD_DEST}" -type d -name \'seed*\' -print', aggregate_section)
+        self.assertIn('cp -a "${SEED_DIRS[0]}" "${DEST}/${SEED_NAME}"', aggregate_section)
+        self.assertIn('Duplicate Core-15 seed artifact', aggregate_section)
+        self.assertNotIn('--name "results-${EXP}-shard${SHARD}" --dir "${DEST}"', aggregate_section)
         self.assertNotIn("wait_for_batch", dispatch)
         self.assertNotIn("BATCH_KEYS", dispatch)
 
