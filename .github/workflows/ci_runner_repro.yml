@@ -8587,6 +8587,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
           git add -f "${TARGET}/benchmark_results_extrap.json" \
+            "${TARGET}"/benchmark_results_extrap_shard*.json \
             "${TARGET}"/protocol_core_extrap_*.json \
             "${TARGET}/exp2_extrap_summary.json" \
             "${TARGET}/discovery_reports_extrap.json" \
