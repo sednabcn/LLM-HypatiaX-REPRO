@@ -8526,19 +8526,19 @@ jobs:
   exp2_feynman_extrap_aggregate:
     name: "Aggregate - exp2_feynman_extrap (validate three isolated domain workers)"
     needs: [plan, worker]
-    if: \${{ always() && github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.dry_run != 'true' && needs.worker.result == 'success' }}
+    if: ${{ always() && github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.dry_run != 'true' && needs.worker.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      OUT_BASE: \${{ github.workspace }}/hypatiax/data/results
+      OUT_BASE: ${{ github.workspace }}/hypatiax/data/results
       RESULT_SUBDIR: comparison_results/feynman-tests/exp2_extrap
-      ARTIFACTS_DIR: \${{ github.workspace }}/exp2_extrap_worker_artifacts
+      ARTIFACTS_DIR: ${{ github.workspace }}/exp2_extrap_worker_artifacts
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4.2.2
         with:
-          token: \${{ secrets.PAT_TOKEN }}
+          token: ${{ secrets.PAT_TOKEN }}
           fetch-depth: 1
 
       - name: Set up Python
@@ -8553,30 +8553,30 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           pattern: results-exp2_feynman_extrap-shard*
-          path: \${{ env.ARTIFACTS_DIR }}
+          path: ${{ env.ARTIFACTS_DIR }}
           merge-multiple: false
 
       - name: Validate complete domain union and aggregate worker outputs
         run: |
           set -euo pipefail
-          mkdir -p "\${OUT_BASE}/\${RESULT_SUBDIR}"
+          mkdir -p "${OUT_BASE}/${RESULT_SUBDIR}"
           python3 scripts/ci/aggregate_exp2_feynman_extrap_shards.py \
-            --artifacts-dir "\${ARTIFACTS_DIR}" \
-            --output-dir "\${OUT_BASE}/\${RESULT_SUBDIR}" \
-            --run-start-marker "\${RUNNER_TEMP}/exp2_extrap_aggregate_started"
+            --artifacts-dir "${ARTIFACTS_DIR}" \
+            --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \
+            --run-start-marker "${RUNNER_TEMP}/exp2_extrap_aggregate_started"
 
       - name: Upload validated Exp2 extrapolation aggregate
         uses: actions/upload-artifact@v4.3.6
         with:
           name: results-exp2_feynman_extrap-aggregate
           path: |
-            \${{ env.OUT_BASE }}/\${{ env.RESULT_SUBDIR }}/benchmark_results_extrap.json
-            \${{ env.OUT_BASE }}/\${{ env.RESULT_SUBDIR }}/benchmark_results_extrap_shard*.json
-            \${{ env.OUT_BASE }}/\${{ env.RESULT_SUBDIR }}/protocol_core_extrap_*.json
-            \${{ env.OUT_BASE }}/\${{ env.RESULT_SUBDIR }}/exp2_extrap_summary.json
-            \${{ env.OUT_BASE }}/\${{ env.RESULT_SUBDIR }}/discovery_reports_extrap.json
-            \${{ env.OUT_BASE }}/\${{ env.RESULT_SUBDIR }}/exp2_gate_diagnostics.json
-            \${{ env.OUT_BASE }}/\${{ env.RESULT_SUBDIR }}/_checkpoint_shard*.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/benchmark_results_extrap.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/benchmark_results_extrap_shard*.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/protocol_core_extrap_*.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/exp2_extrap_summary.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/discovery_reports_extrap.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/exp2_gate_diagnostics.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/_checkpoint_shard*.json
           if-no-files-found: error
           retention-days: 30
 
@@ -8585,18 +8585,18 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          TARGET="\${OUT_BASE}/\${RESULT_SUBDIR}"
-          git add -f "\${TARGET}/benchmark_results_extrap.json" \
-            "\${TARGET}"/protocol_core_extrap_*.json \
-            "\${TARGET}/exp2_extrap_summary.json" \
-            "\${TARGET}/discovery_reports_extrap.json" \
-            "\${TARGET}/exp2_gate_diagnostics.json" \
-            "\${TARGET}"/_checkpoint_shard*.json
+          TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
+          git add -f "${TARGET}/benchmark_results_extrap.json" \
+            "${TARGET}"/protocol_core_extrap_*.json \
+            "${TARGET}/exp2_extrap_summary.json" \
+            "${TARGET}/discovery_reports_extrap.json" \
+            "${TARGET}/exp2_gate_diagnostics.json" \
+            "${TARGET}"/_checkpoint_shard*.json
           if git diff --cached --quiet; then
             echo "Validated Exp2 extrapolation aggregate is already committed."
             exit 0
           fi
           git commit -m "ci: aggregate validated three-worker Exp2 extrapolation"
-          git pull --rebase --autostash origin "\${{ github.ref_name }}"
-          git push origin HEAD:"\${{ github.ref_name }}"
+          git pull --rebase --autostash origin "${{ github.ref_name }}"
+          git push origin HEAD:"${{ github.ref_name }}"
 
