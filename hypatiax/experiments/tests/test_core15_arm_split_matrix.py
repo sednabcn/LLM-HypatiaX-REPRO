@@ -46,6 +46,8 @@ class Core15MatrixValidationTests(unittest.TestCase):
         self.assertNotIn("core15_resume_children:", workflow)
         self.assertIn("RESUME_SPEC:", dispatch)
         self.assertIn('RESUME_CAMPAIGN_ID="${RESUME_PAYLOAD%%|*}"', dispatch)
+        self.assertIn('"${TITLE}" != *"exp1_ablation_matrix_${ARM}"*', dispatch)
+        self.assertNotIn('"${TITLE}" != *"campaign=${RESUME_CAMPAIGN_ID}"*', dispatch)
         self.assertIn("RESUMED[${KEY}]", dispatch)
         input_section = workflow.split("  workflow_dispatch:", 1)[1].split("concurrency:", 1)[0]
         input_count = sum(1 for line in input_section.splitlines()
