@@ -1155,10 +1155,73 @@ estimates, and complete reporting of failures and costs.
 \section{Decision-Aligned Controlled Evaluation Plan}
 \label{sec:decision-aligned-evaluation}
 
+A confirmatory evaluation should begin by fixing the estimand, independent
+unit, benchmark population, split protocol, candidate arms, compute
+budget, failure policy, and statistical analysis before execution.
+For equation-discovery benchmarks, repeated seeds quantify stochastic
+variation within an equation; they do not create additional independent
+equation families. Random and PCA-directed splits, and 80/20 and 40/60
+holdout regimes, are reported separately because they define different
+distribution-shift conditions.
+
+For an LLM-proposal ablation, the enabled and disabled arms must share
+the same generated dataset, train/validation/test indices, symbolic
+search budget, and evaluation code. Dataset fingerprints must match
+before paired inference is allowed. Candidate selection and hyperparameter
+choice use training/validation data only; the untouched test and OOD
+regions are evaluated once after selection. Completion, scientific-gate
+passage, and predictive metrics are separate outcomes. Missing,
+non-finite, catastrophic, invalid, and unavailable results remain
+visible in fixed-denominator tables.
+
+The primary analysis should aggregate repeated seeds within each
+equation family and use equation-family-clustered uncertainty estimates.
+Effect sizes and confidence intervals accompany pre-specified paired
+tests, with declared tie tolerance and multiplicity correction. Runtime
+comparisons require matched hardware, time budgets, retry policies,
+caching rules, and measured execution boundaries. The current detailed
+evidence ledger and publication gates are maintained in
+\texttt{docs/SCIENTIFIC\_EVALUATION\_AND\_PUBLICATION\_CASE.md}.
+
 \section{Conclusion}
 \label{sec:conclusion}
 
+HypatiaX is best evaluated as a staged scientific-discovery system,
+not as a single predictor whose quality can be summarized by one
+interpolation score. The experiments assembled here show why symbolic
+candidate generation, scientific admissibility, completion, held-out
+prediction, and far extrapolation require distinct measurements and
+denominators. The available five-seed adapter evidence contains a
+promising descriptive far-error signal but does not establish a
+statistically conclusive advantage; the matched DeFi LLM ablations do
+not establish an incremental predictive benefit; and the recovered
+three-arm Core-15 matrix cannot support paired inference while its
+cross-arm dataset fingerprints disagree. These qualifications are
+central to the result, not peripheral caveats.
+
+The contribution is therefore an explicit hybrid architecture and a
+failure-aware, provenance-conscious evaluation programme, together
+with empirical evidence that bounds what can currently be claimed.
+A general superiority claim, or a causal claim for the LLM proposal
+stage, requires a corrected matched design, independent-family
+inference, and complete reproducibility of the raw analyses.
+
 \section*{Reproducibility Statement}
+
+All quantitative claims must be traceable to run-pinned artifacts,
+source revisions, protocol configurations, and analysis scripts.
+The five-seed adapter comparison is tied to workflow run
+\texttt{47709382247}; the recovered three-arm matrix audit is tied to
+workflow run \texttt{49038178334}; and the later aggregation-only
+collection run is \texttt{49381716759}. These runs answer different
+questions and must not be treated as one pooled experiment. The
+aggregation-only run confirms collection coverage but does not itself
+establish cross-arm dataset identity or scientific correctness.
+The manuscript's reproducibility package must include the raw worker
+outputs, merged analysis inputs, child manifest, validation report,
+environment provenance, and checksums. Permanent repository archival
+is a separate gate and is not claimed until the archive branch and
+stored files have been inspected.
 
 \bibliography{references}
 
