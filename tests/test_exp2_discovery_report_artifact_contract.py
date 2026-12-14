@@ -15,6 +15,9 @@ def test_exp2_extrap_worker_generates_and_verifies_discovery_report_sidecar():
     assert "sha256" in workflow
     assert "no_typed_discovery_reports" in workflow
     assert "Validated durable discovery report sidecar" in workflow
+    assert 'exp2_feynman_extrap_aggregate:' in workflow
+    assert 'pattern: results-exp2_feynman_extrap-shard*' in workflow
+    assert 'worker_shards/shard' in workflow
 
 
 def test_exp2_extrap_sidecar_is_in_both_pipeline_qualification_tables():
