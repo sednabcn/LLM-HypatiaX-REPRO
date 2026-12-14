@@ -41,6 +41,6 @@ def test_archives_only_exp2_feynman_extrap_state(tmp_path):
 def test_archive_is_noop_when_exp2_state_is_absent(tmp_path):
     repo = tmp_path / "repo"
     results = repo / "results"
-    results.mkdir()
+    results.mkdir(parents=True)
     assert MODULE.archive_state(repo, results) is None
     assert not (results / "archive/exp2_feynman_extrap").exists()
