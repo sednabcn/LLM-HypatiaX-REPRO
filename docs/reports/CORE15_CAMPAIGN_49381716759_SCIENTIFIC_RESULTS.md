@@ -223,3 +223,8 @@ The scientific-results section, main JMLR skeleton, derived CSV tables, and arti
 The analysis was independently computed from the raw Actions artifact. The committed analysis script is intended to reproduce the summaries, but the exact committed script has not yet been run in CI or independently executed as a checked reproducibility test. LaTeX compilation has not yet been verified. The draft pull request is intended to trigger the repository's manuscript checks; a green workflow run, not PR creation itself, will be the evidence of successful compilation.
 
 The raw Actions artifact is not yet permanently archived in the repository. The permanent archival workflow was added after this campaign run, so a separate aggregation-only archival run is still required. No fresh benchmark workers are needed for manuscript compilation.
+
+
+## 12. Scope of canonical-method comparisons
+
+This Core-15 matrix contains three arms: PySR-only, Hypatia without LLM proposals, and Hypatia with LLM proposals. It does **not** contain a separately trained/evaluated neural-network-only baseline. Therefore this campaign can isolate the incremental effect of enabling LLM proposals within Hypatia and compare both Hypatia variants with PySR-only, but it cannot establish whether the hybrid is better or worse than a canonical standalone neural network. A future comparison should add a clearly specified NN-only arm (architecture, training protocol, parameter budget, early stopping, and compute budget fixed in advance) and, if relevant, a neural-symbolic ablation that isolates the NN contribution from the symbolic and LLM components.
