@@ -70,13 +70,19 @@ def aggregate(shards_root: Path, output_dir: Path, expected_domains: list[str]) 
         domain = expected_domains[shard]
         summary_path = artifact / "exp2_extrap_summary.json"
         benchmark_path = artifact / "benchmark_results_extrap.json"
-        protocol_files = sorted(artifact.glob("protocol_core_extrap_*.json"))
-        if not summary_path.is_file() or not benchmark_path.is_file() or len(protocol_files) != 1:
+        if not summary_path.is_file() or not benchmark_path.is_file():
             raise ValueError(
                 f"shard {shard} ({domain}) is incomplete: summary={summary_path.is_file()}, "
-                f"benchmark={benchmark_path.is_file()}, protocol_files={len(protocol_files)}"
+                f"benchmark={benchmark_path.is_file()}"
             )
         summary = _read_json(summary_path)
+        protocol_manifest = summary.get("protocol_files")
+        if not isinstance(protocol_manifest, list) or len(protocol_manifest) != 1:
+            raise ValueError(f"shard {shard} ({domain}) summary must identify exactly one current protocol file")
+        protocol_name = protocol_manifest[0].get("file") if isinstance(protocol_manifest[0], dict) else None
+        protocol_files = [artifact / protocol_name] if isinstance(protocol_name, str) else []
+        if len(protocol_files) != 1 or not protocol_files[0].is_file():
+            raise ValueError(f"shard {shard} ({domain}) current protocol file is missing")
         if summary.get("worker_outputs_complete") is not True or summary.get("status") != "complete":
             raise ValueError(f"shard {shard} ({domain}) is not marked complete")
         if summary.get("expected_domains") != [domain]:
