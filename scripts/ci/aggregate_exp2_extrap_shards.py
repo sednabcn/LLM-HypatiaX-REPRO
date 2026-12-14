@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -88,6 +89,14 @@ def aggregate(shards_root: Path, output_dir: Path, expected_domains: list[str]) 
         protocol_files = [artifact / protocol_name] if isinstance(protocol_name, str) else []
         if len(protocol_files) != 1 or not protocol_files[0].is_file():
             raise ValueError(f"shard {shard} ({domain}) current protocol file is missing")
+        protocol_meta = protocol_manifest[0]
+        protocol_digest = hashlib.sha256(protocol_files[0].read_bytes()).hexdigest()
+        if protocol_meta.get("sha256") != protocol_digest:
+            raise ValueError(f"shard {shard} ({domain}) protocol checksum mismatch")
+        benchmark_meta = summary.get("benchmark_file", {})
+        benchmark_digest = hashlib.sha256(benchmark_path.read_bytes()).hexdigest()
+        if not isinstance(benchmark_meta, dict) or benchmark_meta.get("sha256") != benchmark_digest:
+            raise ValueError(f"shard {shard} ({domain}) benchmark checksum mismatch")
         if summary.get("worker_outputs_complete") is not True or summary.get("status") != "complete":
             raise ValueError(f"shard {shard} ({domain}) is not marked complete")
         if summary.get("expected_domains") != [domain]:
