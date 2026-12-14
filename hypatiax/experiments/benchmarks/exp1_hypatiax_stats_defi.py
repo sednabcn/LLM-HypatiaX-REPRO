@@ -246,7 +246,9 @@ def _predict_expression(expression, X, variable_names, evaluate_expression):
     # Engine expressions use the sanitized names supplied to discover().
     namespace = {
         "np": np, "pi": np.pi, "e": np.e,
-        "exp": np.exp, "log": np.log, "log10": np.log10,
+        # Match the canonical safe-formula evaluator's bounded exponential.
+        "exp": lambda x: np.exp(np.clip(x, -500.0, 500.0)),
+        "log": np.log, "log10": np.log10,
         "sqrt": np.sqrt, "sin": np.sin, "cos": np.cos, "tan": np.tan,
         "abs": np.abs, "sign": np.sign, "minimum": np.minimum,
         "maximum": np.maximum, "clip": np.clip, "power": np.power,
@@ -259,6 +261,44 @@ def _predict_expression(expression, X, variable_names, evaluate_expression):
     if pred.shape != (len(X),) or not np.isfinite(pred).all():
         raise ValueError("candidate produced invalid/non-finite predictions")
     return pred
+
+
+def _predict_discovered_candidate(result, X, variable_names, hybrid, engine,
+                                 evaluate_expression):
+    """Replay a discovery result with the engine's frozen fit-space contract.
+
+    The engine may append reciprocal/GM/ratio features and scale the inputs
+    before fitting. Reconstructing predictions from the display formula and
+    raw columns silently loses that schema. Prefer the canonical replay helper
+    whenever the discovery result carries its fit metadata.
+    """
+    state = result.get("fit_transform_state")
+    if isinstance(state, dict) and state:
+        symbolic_engine = getattr(hybrid, "symbolic_engine", None)
+        replay = getattr(engine, "_predict_selected_fit_space_candidate", None)
+        if symbolic_engine is None or not callable(replay):
+            raise RuntimeError(
+                "discovery returned fit-space metadata but canonical replay is unavailable"
+            )
+        safe_names, _ = _sanitize_names(variable_names)
+        prediction, _audit = replay(
+            symbolic_engine,
+            result,
+            np.asarray(X, dtype=float),
+            safe_names,
+            x_log_flags=getattr(symbolic_engine, "_discover_x_log_flags", None),
+            y_log=bool(getattr(symbolic_engine, "_discover_y_log", False)),
+        )
+        return np.asarray(prediction, dtype=float).reshape(-1)
+
+    expression = (
+        result.get("fit_expression")
+        or result.get("formula")
+        or result.get("expression")
+    )
+    fit_names = result.get("fit_variable_names") or variable_names
+    expression = str(expression or "").replace("^", "**")
+    return _predict_expression(expression, X, fit_names, evaluate_expression)
 
 
 def _metrics(y_true, y_pred):
@@ -362,8 +402,12 @@ def _run_arm(arm, X_fit, y_fit, X_val, y_val, X_test, y_test, variable_names,
             record["llm_output_tokens"] = result.get("llm_output_tokens")
             if not expr or expr in {"N/A", "None"}:
                 raise RuntimeError("hybrid_discovery_returned_no_formula")
-            val_pred = _predict_expression(expr, X_val, variable_names, evaluate_expression)
-            pred_candidate = _predict_expression(expr, X_test, variable_names, evaluate_expression)
+            val_pred = _predict_discovered_candidate(
+                result, X_val, variable_names, hybrid, engine, evaluate_expression
+            )
+            pred_candidate = _predict_discovered_candidate(
+                result, X_test, variable_names, hybrid, engine, evaluate_expression
+            )
             record["train_r2"] = result.get("r2")
         if val_pred.shape != y_val.shape or not np.isfinite(val_pred).all():
             raise ValueError("invalid training-only validation predictions")

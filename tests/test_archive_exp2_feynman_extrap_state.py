@@ -3,7 +3,8 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[3] / "scripts/ci/archive_exp2_feynman_extrap_state.py"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = REPO_ROOT / "scripts/ci/archive_exp2_feynman_extrap_state.py"
 SPEC = importlib.util.spec_from_file_location("archive_exp2_state", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
 assert SPEC and SPEC.loader
@@ -40,6 +41,6 @@ def test_archives_only_exp2_feynman_extrap_state(tmp_path):
 def test_archive_is_noop_when_exp2_state_is_absent(tmp_path):
     repo = tmp_path / "repo"
     results = repo / "results"
-    results.mkdir()
+    results.mkdir(parents=True)
     assert MODULE.archive_state(repo, results) is None
     assert not (results / "archive/exp2_feynman_extrap").exists()

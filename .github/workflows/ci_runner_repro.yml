@@ -156,10 +156,10 @@ on:
         default: "false"
 
       defi_stats_full_run:
-        description: "Run the full 74-case DeFi matched benchmark? Set true for all cases; false for the single smoke case."
+        description: "Run the full 74-case DeFi matched benchmark (automatic A-D campaign). Set false only for the single-case smoke check."
         required: false
         type: boolean
-        default: false
+        default: true
 
       defi_stats_config:
         description: "Optional DeFi tuning: case:iterations:populations:timeout[:family]. Omit [:family] for the automatic A-D campaign; use A, B, C, or D to select one family manually. Append ':all' only to request the legacy monolithic all-74 run."

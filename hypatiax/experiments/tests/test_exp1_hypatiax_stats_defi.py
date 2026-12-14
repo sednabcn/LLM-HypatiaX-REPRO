@@ -313,3 +313,50 @@ def test_exp1_stats_use_v3c_catalogue_and_keep_matched_pca_split_logic():
         isinstance(node, ast.FunctionDef) and node.name == "_match_defi_protocol_case"
         for node in tree.body
     )
+
+def test_predict_expression_uses_bounded_exponential():
+    from hypatiax.safe_formula import evaluate_expression
+
+    predictions = MODULE._predict_expression(
+        "exp(x)",
+        np.asarray([[1000.0], [-1000.0]]),
+        ["x"],
+        evaluate_expression,
+    )
+    assert np.isfinite(predictions).all()
+    assert predictions[0] == np.exp(500.0)
+
+
+def test_discovered_candidate_uses_canonical_fit_space_replay():
+    from types import SimpleNamespace
+
+    seen = {}
+
+    def replay(symbolic_engine, result, X, raw_feature_names, **kwargs):
+        seen["symbolic_engine"] = symbolic_engine
+        seen["raw_feature_names"] = raw_feature_names
+        seen["kwargs"] = kwargs
+        return np.asarray(X[:, 0] / X[:, 1]), {"status": "frozen_fit_transform_replay"}
+
+    engine = SimpleNamespace(_predict_selected_fit_space_candidate=replay)
+    symbolic_engine = object()
+    hybrid = SimpleNamespace(symbolic_engine=symbolic_engine)
+    result = {"fit_transform_state": {"ratio_pairs": [[0, 1]]}}
+    X = np.asarray([[6.0, 2.0], [8.0, 4.0]])
+
+    predictions = MODULE._predict_discovered_candidate(
+        result, X, ["numerator", "denominator"], hybrid, engine, None
+    )
+
+    assert np.array_equal(predictions, np.asarray([3.0, 2.0]))
+    assert seen["symbolic_engine"] is symbolic_engine
+    assert seen["raw_feature_names"] == ["numerator", "denominator"]
+
+
+def test_defi_stats_workflow_defaults_to_full_catalogue():
+    import yaml
+
+    workflow_path = ROOT / ".github/workflows/ci_runner_repro.yml"
+    workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
+    trigger = workflow.get("on", workflow.get(True, {}))
+    assert trigger["workflow_dispatch"]["inputs"]["defi_stats_full_run"]["default"] is True
