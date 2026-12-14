@@ -103,6 +103,11 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
         for path in output_dir.glob(pattern):
             if path.is_file():
                 path.unlink()
+    for shard_dir in shard_dirs:
+        suffix = shard_dir.name.rsplit("shard", 1)[-1]
+        shard_file = shard_dir / f"benchmark_results_extrap_shard{suffix}.json"
+        if shard_file.is_file():
+            shutil.copyfile(shard_file, output_dir / shard_file.name)
 
     benchmark_rows.sort(key=lambda row: (row.get("domain", ""), row.get("test", ""), row.get("method", "")))
     (output_dir / "benchmark_results_extrap.json").write_text(
