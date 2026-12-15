@@ -2073,6 +2073,13 @@ run exp2_feynman_extrap "Feynman far-region R² (three isolated workers; all 11 
         \${_EXP2_RESUME_ARG} \
       2>&1 | tee -a \"\${_EXT_DIR}/exp2_extrap_run.log\" \
     || { echo '::error::exp2_feynman_extrap domain '\${DOMAIN_ID}' exited non-zero'; exit 1; }
+    # Fail fast on a domain-level typed-discovery contract violation. The full
+    # shard validator below still checks cross-domain and flat-output parity.
+    python3 scripts/ci/validate_exp2_extrap_worker.py \
+      --output-dir "\${_EXT_DIR}" \
+      --run-start-marker "\${_EXT_RUN_MARKER}" \
+      --expected-domains "\${DOMAIN_ID}" \
+      --validate-domain "\${DOMAIN_ID}"
   done
 
   mkdir -p \"\${_EXT_DIR}/_saved\"
