@@ -2008,26 +2008,38 @@ PYEOF_FINGERPRINT_2
 
 
 
-run exp2_feynman_extrap "Feynman far-region R² (single worker; all 11 domains)" bash -c "
+run exp2_feynman_extrap "Feynman far-region R² (three isolated workers; all 11 domains)" bash -c "
   set -euo pipefail
   cd '${REPO_ROOT}'
 
-  # Preserve only the prior Exp2 extrap outputs/checkpoints; other experiments
-  # share comparison_results/ and must remain untouched.
-  python3 '${REPO_ROOT}/scripts/ci/archive_exp2_feynman_extrap_state.py' \
-    --repo-root '${REPO_ROOT}' \
-    --results-root '${RESULTS_DIR}'
-
-  # The archiver above removes only old Exp2 extrap checkpoints. Keep the
-  # established resume contract: --resume is safe when none remain.
+  # Preserve the active checkpoint on ordinary retries. The archiver moves
+  # both the result bundle and domain checkpoints, so invoking it unconditionally
+  # made every resume start from an empty state. Archive only for an explicit
+  # clean/fresh run; normal resume must leave checkpoint paths untouched.
   _EXP2_RESUME_ARG=--resume
-  if [[ "\${RESUME:-true}" != "true" || -n "\${CLEAR_CHECKPOINT:-}" ]]; then
-    _EXP2_RESUME_ARG="--clear-checkpoint"
-  fi
-  mkdir -p '${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap'
-
-  _EXT_DIR='${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap'
+  _EXT_ROOT='${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap'
   _EXT_SHARD=\${SHARD_INDEX:-0}
+  if [[ "\${N_SHARDS:-1}" -gt 1 ]]; then
+    # Each worker owns a clean, disjoint output directory. A clean retry only
+    # archives that worker's directory; it never races another shard.
+    _EXT_DIR="\${_EXT_ROOT}/shard\${_EXT_SHARD}"
+    if [[ "\${RESUME:-true}" != "true" || -n "\${CLEAR_CHECKPOINT:-}" ]]; then
+      if [[ -d "\${_EXT_DIR}" ]]; then
+        mkdir -p "\${_EXT_ROOT}/_stale"
+        mv "\${_EXT_DIR}" "\${_EXT_ROOT}/_stale/shard\${_EXT_SHARD}_$(date -u +%Y%m%dT%H%M%SZ)"
+      fi
+    fi
+  else
+    _EXT_DIR="\${_EXT_ROOT}"
+    # The legacy single-worker path archives the shared result bundle once.
+    if [[ "\${RESUME:-true}" != "true" || -n "\${CLEAR_CHECKPOINT:-}" ]]; then
+      python3 '${REPO_ROOT}/scripts/ci/archive_exp2_feynman_extrap_state.py' \
+        --repo-root '${REPO_ROOT}' \
+        --results-root '${RESULTS_DIR}'
+      _EXP2_RESUME_ARG="--clear-checkpoint"
+    fi
+  fi
+  mkdir -p "\${_EXT_DIR}"
   ACTIVE_DOMAINS=\"\${DOMAIN_FILTER:-${FEYNMAN_DOMAINS}}\"
   _EXT_RUN_MARKER=$(mktemp)
   touch "\${_EXT_RUN_MARKER}"
@@ -2071,7 +2083,7 @@ run exp2_feynman_extrap "Feynman far-region R² (single worker; all 11 domains)"
 
   _BENCH_EXT_SRC=\"\${_EXT_DIR}/benchmark_results_extrap.json\"
   if [[ ! -f "\${_BENCH_EXT_SRC}" || ! "\${_BENCH_EXT_SRC}" -nt "\${_EXT_RUN_MARKER}" ]]; then
-    echo \"::error::benchmark_results_extrap.json missing from the current exp2_extrap output directory; refusing a stale shard/root fallback.\"
+    echo \"::error::benchmark_results_extrap.json missing from the current exp2_extrap output directory\"
     exit 1
   fi
   _BENCH_EXT_DST=\"\${_EXT_DIR}/benchmark_results_extrap_shard\${_EXT_SHARD}.json\"
@@ -2081,8 +2093,7 @@ run exp2_feynman_extrap "Feynman far-region R² (single worker; all 11 domains)"
   echo '=== exp2_feynman_extrap verification ==='
   find \"\${_EXT_DIR}\" \
     -name 'protocol_core_extrap_*.json' 2>/dev/null | sort || echo '  (none yet)'
-  COUNT_EXTRAP=\$(find \"\${_EXT_DIR}\" \
-    -name 'protocol_core_extrap_*.json' -newer "\${_EXT_RUN_MARKER}" 2>/dev/null | wc -l)
+  COUNT_EXTRAP=\$(find \"\${_EXT_DIR}\" -maxdepth 1 -name 'protocol_core_extrap_*.json' -print0 | xargs -0 -r jq -r '.tests[].domain' | sort -u | wc -l)
   COUNT_BENCH_EXTRAP=\$(find \"\${_EXT_DIR}\" \
     -maxdepth 1 -name 'benchmark_results_extrap*.json' 2>/dev/null | wc -l)
   COUNT_SAVED=\$(find \"\${_EXT_DIR}/_saved\" \

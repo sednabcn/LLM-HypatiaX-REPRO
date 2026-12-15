@@ -1711,7 +1711,7 @@ jobs:
               "exp2_protocol30_smoke_random_8020": 1, # bounded 3-5 equation smoke run, artifact-only
               "exp2_protocol30_smoke_pca_4060": 1, # bounded 3-5 equation smoke run, artifact-only
               "exp2_feynman":        1,
-              "exp2_feynman_extrap": 1,
+              "exp2_feynman_extrap": 3,
               "exp2_feynman_pca":    1,  # mirrors exp2_feynman (same FEYNMAN_DOMAINS registry, single shard)
               "exp2":               1,
               "exp3":               1,
@@ -1915,6 +1915,10 @@ jobs:
           if EXP in ("exp1_four_way_matched", "exp2_protocol30_random_8020", "exp2_protocol30_pca_4060", "exp2_protocol30_smoke_random_8020", "exp2_protocol30_smoke_pca_4060", "exp1_4060_seeds", "exp1_8020_seeds", "exp1_pca_8020_seeds"):
               # These protocols have no resumable per-equation checkpoint contract in this
               # workflow. Every dispatch must execute the full assigned registry exactly.
+              done = set()
+          if EXP == "exp2_feynman_extrap":
+              # The experiment runner owns the per-domain checkpoint; the planner
+              # must keep all three shard assignments stable on each retry.
               done = set()
           pending = [t for t in all_ids if t not in done]
           print(f"Total={len(all_ids)}  Done={len(done)}  Pending={len(pending)}")
@@ -2320,6 +2324,15 @@ jobs:
           key:  checkpoint-worker-${{ github.event.inputs.experiment }}-shard${{ matrix.shard }}-${{ github.ref_name }}-${{ github.run_id }}
           restore-keys: |
             checkpoint-worker-${{ github.event.inputs.experiment }}-shard${{ matrix.shard }}-${{ github.ref_name }}-
+
+      - name: Restore Exp2 extrapolation shard outputs
+        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        uses: actions/cache/restore@v4.2.3
+        with:
+          path: ${{ env.OUT_BASE }}/${{ needs.plan.outputs.result_subdir }}/shard${{ matrix.shard }}
+          key: exp2-extrap-output-shard${{ matrix.shard }}-${{ github.ref_name }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          restore-keys: |
+            exp2-extrap-output-shard${{ matrix.shard }}-${{ github.ref_name }}-
 
       - name: Environment check and repro.yaml audit
         run: |
@@ -2919,6 +2932,11 @@ jobs:
             export EXPERIMENT_LABEL="exp1_five_seed${SHARD_SEEDS}"
             bash run_all.sh --step exp1_five 2>&1 | tee /tmp/run_all_step.log
           else
+            if [[ "${EXP}" == "exp2_feynman_extrap" ]]; then
+              _DOMAIN_FILTER="$(python3 -c 'import json,os; print(" ".join(json.loads(os.environ["SHARD_IDS"])))')"
+            else
+              _DOMAIN_FILTER="${TASK_IDS}"
+            fi
             TASK_IDS="${TASK_IDS}" \
             SHARD_IDS="${_RUN_SHARD_IDS}" \
             SHARD="${SHARD_INDEX}" \
@@ -2929,7 +2947,7 @@ jobs:
             SHARD_SEEDS="${SHARD_SEEDS}" \
             PYSR_SEED="${SHARD_SEEDS}" \
             EXPERIMENT_SEED="${SHARD_SEEDS}" \
-            DOMAIN_FILTER="${TASK_IDS}" \
+            DOMAIN_FILTER="${_DOMAIN_FILTER}" \
             NUMERICAL_ONLY="true" \
             PROTOCOL30_SMOKE_DIR="$([[ "${EXP}" == exp2_protocol30_smoke_random_8020 || "${EXP}" == exp2_protocol30_smoke_pca_4060 ]] && printf '%s' "${RESULTS_DIR}/${RESULT_SUBDIR}" || true)" \
             PROTOCOL30_METHODS_OVERRIDE="${{ github.event.inputs.methods_override }}" \
@@ -4541,15 +4559,28 @@ jobs:
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
           SHARD:         ${{ matrix.shard }}
+          EXP:           ${{ needs.plan.outputs.exp_id }}
         run: |
           CKPT_SRC="checkpoint_worker_shard${SHARD}.json"
-          CKPT_DEST="${OUT_BASE}/${RESULT_SUBDIR}/_checkpoint_shard${SHARD}.json"
+          if [[ "${EXP:-}" == "exp2_feynman_extrap" ]]; then
+            CKPT_DEST="${OUT_BASE}/${RESULT_SUBDIR}/shard${SHARD}/_checkpoint_shard${SHARD}.json"
+          else
+            CKPT_DEST="${OUT_BASE}/${RESULT_SUBDIR}/_checkpoint_shard${SHARD}.json"
+          fi
+          mkdir -p "$(dirname "${CKPT_DEST}")"
           if [[ -f "${CKPT_SRC}" ]]; then
             cp "${CKPT_SRC}" "${CKPT_DEST}"
             echo "Copied ${CKPT_SRC} → ${CKPT_DEST}"
           else
             echo "::warning::Shard checkpoint not found at ${CKPT_SRC} — skipping copy."
           fi
+
+      - name: Save Exp2 extrapolation shard outputs
+        if: ${{ always() && github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        uses: actions/cache/save@v4.2.3
+        with:
+          path: ${{ env.OUT_BASE }}/${{ needs.plan.outputs.result_subdir }}/shard${{ matrix.shard }}
+          key: exp2-extrap-output-shard${{ matrix.shard }}-${{ github.ref_name }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
 
       - name: Pre-upload artifact file count check
         if: always()
@@ -4563,7 +4594,7 @@ jobs:
           # and Core-15 workers upload only their own isolated shard directory;
           # counting the parent directory can otherwise be satisfied by stale or
           # sibling-shard files and conceal a missing current-shard output.
-          if [[ "${EXP}" == "exp1_four_way_matched" || "${EXP}" == "exp2_protocol30_random_8020" || "${EXP}" == "exp2_protocol30_pca_4060" ]]; then
+          if [[ "${EXP}" == "exp1_four_way_matched" || "${EXP}" == "exp2_protocol30_random_8020" || "${EXP}" == "exp2_protocol30_pca_4060" || "${EXP}" == "exp2_feynman_extrap" ]]; then
             UPLOAD_DIR="${OUT_BASE}/${RESULT_SUBDIR}/shard${SHARD}"
           else
             UPLOAD_DIR="${OUT_BASE}/${RESULT_SUBDIR}"
@@ -4670,12 +4701,12 @@ jobs:
         uses: actions/upload-artifact@v4.3.6
         with:
           name: results-${{ github.event.inputs.experiment }}-shard${{ matrix.shard }}
-          path: ${{ needs.plan.outputs.exp_id == 'exp1_pca_seeds' && github.event.inputs.experiment == 'exp1_pca' && format('{0}/{1}/_worker_shards/shard{2}/', env.OUT_BASE, needs.plan.outputs.result_subdir, matrix.shard) || ((needs.plan.outputs.exp_id == 'exp1_four_way_matched' || needs.plan.outputs.exp_id == 'exp2_protocol30_random_8020' || needs.plan.outputs.exp_id == 'exp2_protocol30_pca_4060') && format('{0}/{1}/shard{2}/', env.OUT_BASE, needs.plan.outputs.result_subdir, matrix.shard) || format('{0}/{1}/', env.OUT_BASE, needs.plan.outputs.result_subdir)) }}
+          path: ${{ needs.plan.outputs.exp_id == 'exp1_pca_seeds' && github.event.inputs.experiment == 'exp1_pca' && format('{0}/{1}/_worker_shards/shard{2}/', env.OUT_BASE, needs.plan.outputs.result_subdir, matrix.shard) || ((needs.plan.outputs.exp_id == 'exp1_four_way_matched' || needs.plan.outputs.exp_id == 'exp2_protocol30_random_8020' || needs.plan.outputs.exp_id == 'exp2_protocol30_pca_4060' || needs.plan.outputs.exp_id == 'exp2_feynman_extrap') && format('{0}/{1}/shard{2}/', env.OUT_BASE, needs.plan.outputs.result_subdir, matrix.shard) || format('{0}/{1}/', env.OUT_BASE, needs.plan.outputs.result_subdir)) }}
           if-no-files-found: error
           retention-days: ${{ github.event.inputs.experiment == 'exp1-provenance' && 90 || 30 }}
 
       - name: Commit and push shard results to repo
-        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && github.event.inputs.four_way_smoke != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
+        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && github.event.inputs.four_way_smoke != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_feynman_extrap' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
         env:
           EXP:           ${{ needs.plan.outputs.exp_id }}
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
@@ -8516,3 +8547,82 @@ jobs:
             -f defi_stats_full_run=true \
             -f defi_stats_config="${NEXT_CONFIG}" \
             -f force_rerun="${FORCE_RERUN}"
+
+  exp2_feynman_extrap_aggregate:
+    name: "Aggregate - exp2_feynman_extrap (validate three isolated domain workers)"
+    needs: [plan, worker]
+    if: ${{ always() && github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.dry_run != 'true' && needs.worker.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OUT_BASE: ${{ github.workspace }}/hypatiax/data/results
+      RESULT_SUBDIR: comparison_results/feynman-tests/exp2_extrap
+      ARTIFACTS_DIR: ${{ github.workspace }}/exp2_extrap_worker_artifacts
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+
+      - name: Install aggregation validation dependency
+        run: python -m pip install --disable-pip-version-check sympy
+
+      - name: Download all three isolated worker artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: results-exp2_feynman_extrap-shard*
+          path: ${{ env.ARTIFACTS_DIR }}
+          merge-multiple: false
+
+      - name: Validate complete domain union and aggregate worker outputs
+        run: |
+          set -euo pipefail
+          mkdir -p "${OUT_BASE}/${RESULT_SUBDIR}"
+          python3 scripts/ci/aggregate_exp2_feynman_extrap_shards.py \
+            --artifacts-dir "${ARTIFACTS_DIR}" \
+            --output-dir "${OUT_BASE}/${RESULT_SUBDIR}" \
+            --run-start-marker "${RUNNER_TEMP}/exp2_extrap_aggregate_started"
+
+      - name: Upload validated Exp2 extrapolation aggregate
+        uses: actions/upload-artifact@v4.3.6
+        with:
+          name: results-exp2_feynman_extrap-aggregate
+          path: |
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/benchmark_results_extrap.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/benchmark_results_extrap_shard*.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/protocol_core_extrap_*.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/exp2_extrap_summary.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/discovery_reports_extrap.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/exp2_gate_diagnostics.json
+            ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/_checkpoint_shard*.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit validated aggregate to repository
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          TARGET="${OUT_BASE}/${RESULT_SUBDIR}"
+          git add -f "${TARGET}/benchmark_results_extrap.json" \
+            "${TARGET}"/benchmark_results_extrap_shard*.json \
+            "${TARGET}"/protocol_core_extrap_*.json \
+            "${TARGET}/exp2_extrap_summary.json" \
+            "${TARGET}/discovery_reports_extrap.json" \
+            "${TARGET}/exp2_gate_diagnostics.json" \
+            "${TARGET}"/_checkpoint_shard*.json
+          if git diff --cached --quiet; then
+            echo "Validated Exp2 extrapolation aggregate is already committed."
+            exit 0
+          fi
+          git commit -m "ci: aggregate validated three-worker Exp2 extrapolation"
+          git pull --rebase --autostash origin "${{ github.ref_name }}"
+          git push origin HEAD:"${{ github.ref_name }}"
+

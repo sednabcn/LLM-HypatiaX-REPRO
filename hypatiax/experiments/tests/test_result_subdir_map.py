@@ -363,6 +363,11 @@ def test_exp2_resume_false_skips_cached_and_committed_checkpoints():
     assert '_EXP2_RESUME_ARG="--clear-checkpoint"' in extrap
     assert '--force-fresh' not in extrap
     assert 'if [[ "\\${RESUME:-true}" != "true" || -n "\\${CLEAR_CHECKPOINT:-}" ]]' in extrap
+    clean_guard = extrap.index('if [[ "\\${RESUME:-true}" != "true" || -n "\\${CLEAR_CHECKPOINT:-}" ]]')
+    archive_call = extrap.index("archive_exp2_feynman_extrap_state.py")
+    clear_arg = extrap.index('_EXP2_RESUME_ARG="--clear-checkpoint"')
+    assert clean_guard < archive_call < clear_arg
+    assert "archive_exp2_feynman_extrap_state.py" not in extrap[:clean_guard]
 
 def test_core15_matrix_worker_exports_downloaded_dataset_bundle_path():
     workflow = (ROOT / ".github/workflows/ci_runner_repro.yml").read_text()
