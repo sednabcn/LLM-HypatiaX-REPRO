@@ -2036,8 +2036,11 @@ run exp2_feynman_extrap "Feynman far-region R² (three isolated workers; all 11 
       python3 '${REPO_ROOT}/scripts/ci/archive_exp2_feynman_extrap_state.py' \
         --repo-root '${REPO_ROOT}' \
         --results-root '${RESULTS_DIR}'
-      _EXP2_RESUME_ARG=\"--clear-checkpoint\"
     fi
+  fi
+  # A clean run must bypass cached checkpoints in both shard and legacy modes.
+  if [[ \"\${RESUME:-true}\" != \"true\" || -n \"\${CLEAR_CHECKPOINT:-}\" ]]; then
+    _EXP2_RESUME_ARG=\"--clear-checkpoint\"
   fi
   mkdir -p \"\${_EXT_DIR}\"
   ACTIVE_DOMAINS=\"\${DOMAIN_FILTER:-${FEYNMAN_DOMAINS}}\"
