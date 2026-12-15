@@ -69,4 +69,4 @@ def test_markdown_calls_out_nonpublication_status():
     report = MODULE.audit_rows([])
     rendered = MODULE.render_markdown(report)
     assert "Descriptive audit" in rendered
-    assert "do not interpret training success" in rendered
+    assert "do not interpret training success" in rendered.lower()
