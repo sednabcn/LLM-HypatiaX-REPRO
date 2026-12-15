@@ -181,3 +181,20 @@ def test_defi_family_config_preflight_requires_immediate_predecessor(tmp_path):
     )
     with pytest.raises(ValueError, match="requires predecessor B"):
         validate(tmp_path, "C", "8020", 42, "campaign-1", 100, 20, 300)
+
+
+def test_workflow_preflights_family_budget_before_expensive_setup():
+    import yaml
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3]
+    workflow = yaml.safe_load(
+        (root / ".github/workflows/ci_runner_repro.yml").read_text(encoding="utf-8")
+    )
+    steps = workflow["jobs"]["defi_stats_worker"]["steps"]
+    names = [step.get("name") for step in steps]
+    preflight = names.index("Preflight DeFi family search-budget continuity")
+    setup_python = names.index("Set up Python")
+    install = names.index("Install Python dependencies")
+    assert preflight < setup_python < install
+    assert "validate_exp1_defi_family_config.py" in steps[preflight]["run"]
