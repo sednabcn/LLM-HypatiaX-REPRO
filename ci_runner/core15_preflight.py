@@ -25,7 +25,7 @@ PINNED_PACKAGES = {
     "pysr": "2.0.0a1",
     "anthropic": "0.73.0",
     "torch": "2.12.1+cpu",
-    "numpy": "2.3.5",
+    "numpy": "2.5.5",
     "scipy": "1.16.3",
     "sympy": "1.14.0",
     "pandas": "2.3.3",

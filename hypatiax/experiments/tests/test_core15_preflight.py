@@ -56,7 +56,7 @@ def test_runtime_gate_reports_python_and_package_drift():
         "python_version_ok": False,
         "packages": {
             "pysr": {"actual": "1.0", "expected": "2.0.0a1", "ok": False},
-            "numpy": {"actual": "2.3.5", "expected": "2.3.5", "ok": True},
+            "numpy": {"actual": "2.5.5", "expected": "2.5.5", "ok": True},
         },
         "julia": {"version": "julia version 1.10.0", "ok": False},
     }
