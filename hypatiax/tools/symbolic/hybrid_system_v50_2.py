@@ -199,6 +199,18 @@ def _deduplicate_candidate_attempts(candidate_attempts):
             "fit_expression": result.get("fit_expression") or result.get("expression"),
         }
 
+    def _canonical_source_provenance(items):
+        """Normalize producer strategy aliases to the serialized contract key."""
+        normalized = []
+        for item in items or []:
+            if not isinstance(item, Mapping):
+                continue
+            entry = dict(item)
+            if not entry.get("strategy") and isinstance(entry.get("search_strategy"), str):
+                entry["strategy"] = entry["search_strategy"]
+            normalized.append(entry)
+        return normalized
+
     for index, (record, result) in enumerate(candidate_attempts):
         candidate_id = record.candidate_id
         current_lineage = _lineage(result, index)
@@ -209,9 +221,13 @@ def _deduplicate_candidate_attempts(candidate_attempts):
             initial_provenance = []
             seen_initial = set()
             for item in (
-                [{"source": str(record.source), "search_strategy": str(record.search_strategy)}]
-                + list(metrics.get("source_provenance") or [])
-                + list(result.get("source_provenance") or [])
+                [{
+                    "source": str(record.source),
+                    "search_strategy": str(record.search_strategy),
+                    "strategy": str(record.search_strategy),
+                }]
+                + _canonical_source_provenance(metrics.get("source_provenance"))
+                + _canonical_source_provenance(result.get("source_provenance"))
             ):
                 if not isinstance(item, Mapping):
                     continue
@@ -240,11 +256,19 @@ def _deduplicate_candidate_attempts(candidate_attempts):
         seen_provenance = set()
         for item in (
             [
-                {"source": str(previous.source), "search_strategy": str(previous.search_strategy)},
-                {"source": str(record.source), "search_strategy": str(record.search_strategy)},
+                {
+                    "source": str(previous.source),
+                    "search_strategy": str(previous.search_strategy),
+                    "strategy": str(previous.search_strategy),
+                },
+                {
+                    "source": str(record.source),
+                    "search_strategy": str(record.search_strategy),
+                    "strategy": str(record.search_strategy),
+                },
             ]
-            + list(metrics.get("source_provenance") or [])
-            + list(result.get("source_provenance") or [])
+            + _canonical_source_provenance(metrics.get("source_provenance"))
+            + _canonical_source_provenance(result.get("source_provenance"))
         ):
             if not isinstance(item, Mapping):
                 continue

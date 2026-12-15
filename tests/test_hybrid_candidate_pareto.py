@@ -349,6 +349,10 @@ def test_duplicate_candidate_attempts_coalesce_and_preserve_producer_lineage():
     assert {item["source"] for item in record.metrics["source_provenance"]} == {
         "pysr_search", "llm_proposal",
     }
+    assert all(
+        item["strategy"] == "adaptive"
+        for item in record.metrics["source_provenance"]
+    )
     assert representative is first_result
 
 
