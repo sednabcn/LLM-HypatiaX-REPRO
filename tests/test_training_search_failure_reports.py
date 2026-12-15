@@ -72,16 +72,15 @@ def test_training_search_exception_is_reported_without_fabricating_candidates():
     assert payload["status"] == "no_credible_candidate"
     assert payload["candidates"] == []
     assert payload["selected_candidate_id"] is None
-    assert payload["failure_reasons"] == (
+    assert payload["failure_reasons"] == [
         "RuntimeError: fold runner unavailable",
-    )
+    ]
     assert payload["provenance"]["search_execution"] == "not_started"
     assert payload["provenance"]["training_only_search_selection"] == selection
     assert payload["far_evaluation_used_for_selection"] is False
 
 
 def test_both_training_search_early_returns_attach_the_report():
-    from pathlib import Path
     import inspect
     import hypatiax.tools.symbolic.hybrid_system_v50_2 as module
 
