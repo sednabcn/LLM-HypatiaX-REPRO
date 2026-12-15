@@ -137,6 +137,41 @@ from typing import Any, Mapping
 import numpy as np
 from dotenv import load_dotenv
 
+def _build_training_search_failure_report(selection_audit, *, discovery_problem=None, reason=None):
+    """Return an explicit typed report when search-configuration validation fails.
+
+    No symbolic candidates have been generated at this stage.  The report
+    records that distinction rather than inventing an empty/failed candidate.
+    """
+    from hypatiax.tools.symbolic.discovery_contracts import DiscoveryReport
+
+    audit = dict(selection_audit or {})
+    failure_reason = str(
+        reason
+        or audit.get("error")
+        or audit.get("reason")
+        or "No search configuration passed training-only fold validation."
+    )
+    problem_snapshot = (
+        discovery_problem.to_dict()
+        if discovery_problem is not None and hasattr(discovery_problem, "to_dict")
+        else None
+    )
+    report = DiscoveryReport(
+        status="no_credible_candidate",
+        failure_reasons=(failure_reason,),
+        provenance={
+            "failure_stage": "training_only_search_configuration_validation",
+            "search_execution": "not_started",
+            "selection_scope": "training_region_only",
+            "far_test_data_used": False,
+            "training_only_search_selection": audit,
+            "discovery_problem": problem_snapshot,
+        },
+    )
+    return report.to_dict()
+
+
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
@@ -2817,9 +2852,15 @@ class HybridDiscoverySystem:
                     )
                     self._training_only_search_selection = _selection.to_dict()
                     if _selection.status != "selected" or not _selection.selected_strategy:
+                        _failure_report = _build_training_search_failure_report(
+                            self._training_only_search_selection,
+                            discovery_problem=getattr(self, "_active_discovery_problem", None),
+                        )
+                        self._last_discovery_report = _failure_report
                         return {
                             "success": False,
                             "error": "NO_CREDIBLE_CANDIDATE",
+                            "discovery_report": _failure_report,
                             "message": (
                                 "No PySR search configuration met the training-only "
                                 "fold-validation requirements; full-training discovery "
@@ -2848,9 +2889,15 @@ class HybridDiscoverySystem:
                         "error": f"{type(_selection_error).__name__}: {_selection_error}"[:400],
                         "far_test_data_used": False,
                     }
+                    _failure_report = _build_training_search_failure_report(
+                        self._training_only_search_selection,
+                        discovery_problem=getattr(self, "_active_discovery_problem", None),
+                    )
+                    self._last_discovery_report = _failure_report
                     return {
                         "success": False,
                         "error": "NO_CREDIBLE_CANDIDATE",
+                        "discovery_report": _failure_report,
                         "message": "Training-only search configuration validation failed closed.",
                         "training_only_search_selection": self._training_only_search_selection,
                         "discovery_budget": (
