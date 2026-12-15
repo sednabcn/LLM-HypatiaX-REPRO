@@ -1,0 +1,86 @@
+name: "DeFi 40/60 historical scientific evaluation"
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Completed A-D 40/60 campaign workflow run ID"
+        required: true
+        default: "49480509798"
+        type: string
+      artifact_name:
+        description: "Cumulative Family D checkpoint artifact name"
+        required: true
+        default: "defi-stats-exp1_hypatiax_stats_4060_seeds-defi74-auto-4060-49375238503-family-checkpoint"
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  evaluate:
+    name: "Validate checkpoint and run strict five-seed inference"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install repository dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Download historical cumulative checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          ARTIFACT_NAME: ${{ inputs.artifact_name }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${SOURCE_RUN_ID}" =~ ^[0-9]+$ ]]; then
+            echo "::error::source_run_id must be a numeric GitHub Actions run ID."
+            exit 1
+          fi
+          gh run view "${SOURCE_RUN_ID}" --repo "${GITHUB_REPOSITORY}" >/dev/null
+          mkdir -p "${RUNNER_TEMP}/defi-4060-checkpoint"
+          gh run download "${SOURCE_RUN_ID}" --repo "${GITHUB_REPOSITORY}" \
+            --name "${ARTIFACT_NAME}" --dir "${RUNNER_TEMP}/defi-4060-checkpoint"
+          MANIFEST="$(find "${RUNNER_TEMP}/defi-4060-checkpoint" -name checkpoint_manifest_4060.json -type f -print -quit)"
+          if [[ -z "${MANIFEST}" ]]; then
+            echo "::error::Downloaded artifact does not contain checkpoint_manifest_4060.json."
+            find "${RUNNER_TEMP}/defi-4060-checkpoint" -maxdepth 4 -type f -print
+            exit 1
+          fi
+          echo "RESULTS_ROOT=$(dirname "${MANIFEST}")" >> "${GITHUB_ENV}"
+
+      - name: Run strict 40/60 scientific evaluation
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          set -euo pipefail
+          python scripts/ci/evaluate_defi_4060_checkpoint.py \
+            --results-root "${RESULTS_ROOT}" \
+            --source-run-id "${SOURCE_RUN_ID}" \
+            --expected-campaign-id "defi74-auto-4060-49375238503"
+
+      - name: Upload scientific evaluation
+        uses: actions/upload-artifact@v4
+        with:
+          name: defi-4060-scientific-evaluation
+          path: |
+            ${{ runner.temp }}/defi-4060-checkpoint/**/checkpoint_manifest_4060.json
+            ${{ runner.temp }}/defi-4060-checkpoint/**/seed*/
+            ${{ runner.temp }}/defi-4060-checkpoint/**/exp1_hypatiax_stats_4060_manifest.json
+            ${{ runner.temp }}/defi-4060-checkpoint/**/exp1_hypatiax_stats_4060_multiseed/
+            ${{ runner.temp }}/defi-4060-checkpoint/**/evaluation_provenance.json
+          if-no-files-found: error
+          retention-days: 90
