@@ -8601,12 +8601,48 @@ jobs:
           esac
           NEXT_CONFIG="${CASE}:${NITERATIONS}:${POPULATIONS}:${TIMEOUT}:${NEXT_FAMILY}"
           echo "::notice::Dispatching DeFi family ${NEXT_FAMILY} with shared campaign ${RUN_ID}."
-          gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \
-            -f experiment="${EXPERIMENT}" \
-            -f aggregate_run_id="${RUN_ID}" \
-            -f defi_stats_full_run=true \
-            -f defi_stats_config="${NEXT_CONFIG}" \
-            -f force_rerun="${FORCE_RERUN}"
+          # GitHub occasionally returns HTTP 5xx for workflow_dispatch even when
+          # the event is accepted. Before retrying, look for the child run so we
+          # do not launch duplicate family workers.
+          DISPATCH_STARTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          DISPATCHED=false
+          for ATTEMPT in 1 2 3; do
+            if gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \
+              -f experiment="${EXPERIMENT}" \
+              -f aggregate_run_id="${RUN_ID}" \
+              -f defi_stats_full_run=true \
+              -f defi_stats_config="${NEXT_CONFIG}" \
+              -f force_rerun="${FORCE_RERUN}"; then
+              DISPATCHED=true
+              break
+            fi
+
+            echo "::warning::Family ${NEXT_FAMILY} dispatch attempt ${ATTEMPT}/3 returned an error; checking whether GitHub accepted it."
+            for POLL in 1 2 3 4 5 6; do
+              MATCHING_RUNS="$(gh run list --repo "${REPO}" --workflow ci_runner_repro.yml --limit 100 \
+                --json displayTitle,createdAt,event | jq --arg campaign "campaign=${RUN_ID}" \
+                  --arg family "family=${NEXT_FAMILY}" --arg started "${DISPATCH_STARTED_AT}" \
+                  '[.[] | select(.event == "workflow_dispatch" and
+                    (.displayTitle | contains($campaign)) and
+                    (.displayTitle | endswith($family)) and
+                    .createdAt >= $started)] | length' 2>/dev/null || echo 0)"
+              if [[ "${MATCHING_RUNS}" =~ ^[0-9]+$ ]] && (( MATCHING_RUNS > 0 )); then
+                echo "::notice::Found the dispatched family ${NEXT_FAMILY} run after the API error; not retrying."
+                DISPATCHED=true
+                break
+              fi
+              sleep 10
+            done
+            if [[ "${DISPATCHED}" == "true" ]]; then break; fi
+            if (( ATTEMPT < 3 )); then
+              echo "::warning::No family ${NEXT_FAMILY} run is visible yet; retrying dispatch after backoff."
+              sleep $((ATTEMPT * 15))
+            fi
+          done
+          if [[ "${DISPATCHED}" != "true" ]]; then
+            echo "::error::Could not dispatch or confirm family ${NEXT_FAMILY} after three attempts. The validated family ${FAMILY} checkpoint is preserved; resume by dispatching family ${NEXT_FAMILY} with campaign ${RUN_ID}."
+            exit 1
+          fi
 
   exp2_feynman_extrap_aggregate:
     name: "Aggregate - exp2_feynman_extrap (validate three isolated domain workers)"
