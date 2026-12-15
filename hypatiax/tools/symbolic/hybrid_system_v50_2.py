@@ -221,7 +221,11 @@ def _deduplicate_candidate_attempts(candidate_attempts):
             initial_provenance = []
             seen_initial = set()
             for item in (
-                [{"source": str(record.source), "search_strategy": str(record.search_strategy), "strategy": str(record.search_strategy)}]
+                [{
+                    "source": str(record.source),
+                    "search_strategy": str(record.search_strategy),
+                    "strategy": str(record.search_strategy),
+                }]
                 + _canonical_source_provenance(metrics.get("source_provenance"))
                 + _canonical_source_provenance(result.get("source_provenance"))
             ):
@@ -252,8 +256,16 @@ def _deduplicate_candidate_attempts(candidate_attempts):
         seen_provenance = set()
         for item in (
             [
-                {"source": str(previous.source), "search_strategy": str(previous.search_strategy), "strategy": str(previous.search_strategy)},
-                {"source": str(record.source), "search_strategy": str(record.search_strategy), "strategy": str(record.search_strategy)},
+                {
+                    "source": str(previous.source),
+                    "search_strategy": str(previous.search_strategy),
+                    "strategy": str(previous.search_strategy),
+                },
+                {
+                    "source": str(record.source),
+                    "search_strategy": str(record.search_strategy),
+                    "strategy": str(record.search_strategy),
+                },
             ]
             + _canonical_source_provenance(metrics.get("source_provenance"))
             + _canonical_source_provenance(result.get("source_provenance"))
