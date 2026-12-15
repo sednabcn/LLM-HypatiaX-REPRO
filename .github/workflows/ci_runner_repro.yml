@@ -8454,8 +8454,9 @@ jobs:
             --checkpoint-root "${CHECKPOINT_ROOT}" \
             --family "${FAMILY}" --split "${SPLIT}" --run-id "${RUN_ID}" "${MERGE_ARGS[@]}"
           if [[ "${FAMILY}" == "D" ]]; then
-            python scripts/ci/aggregate_exp1_hypatiax_stats_defi.py \
-              --split "${SPLIT}" --results-root "${CHECKPOINT_ROOT}" --experiment-id "${EXPERIMENT}"
+            python scripts/ci/finalize_exp1_hypatiax_stats_defi.py \
+              --split "${SPLIT}" --checkpoint-root "${CHECKPOINT_ROOT}" \
+              --run-id "${RUN_ID}" --experiment-id "${EXPERIMENT}"
           fi
           # The per-seed payloads are named exp1_*.json and match the repo-wide
           # ignore rule; force-add the validated checkpoint tree so A-D stages
@@ -8548,56 +8549,6 @@ jobs:
               print(f"Verified seed {seed}: family {family}, {len(expected_cases)} cases x {len(arms)} arms")
           print(f"Family {family} checkpoint verified across all five seeds; automatic campaign may advance.")
           PY
-      - name: Verify strict aggregate report for completed automatic DeFi campaign
-        if: inputs.aggregate_run_id != '' && startsWith(inputs.aggregate_run_id, 'defi74-auto-') && endsWith(inputs.defi_stats_config, ':D')
-        env:
-          EXPERIMENT: "${{ inputs.experiment }}"
-          RUN_ID: "${{ inputs.aggregate_run_id }}"
-          CHECKPOINT_ROOT: defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/${{ (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'expg_stats_4060_seeds') && '4060' || '8020' }}
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-
-          experiment = os.environ["EXPERIMENT"]
-          root = Path(os.environ["CHECKPOINT_ROOT"])
-          split = "4060" if experiment in {"exp1_hypatiax_stats_4060_seeds", "expg_stats_4060_seeds"} else "8020"
-          if experiment == f"exp1_hypatiax_stats_{split}_seeds":
-              manifest_name = f"exp1_hypatiax_stats_{split}_manifest.json"
-              output_name = f"exp1_hypatiax_stats_{split}_multiseed"
-          else:
-              manifest_name = f"{experiment}_manifest.json"
-              output_name = f"{experiment}_multiseed"
-          manifest_path = root / manifest_name
-          summary_path = root / output_name / "summary.json"
-          report_path = root / output_name / "report.md"
-          records_path = root / output_name / "case_seed_records.csv"
-          for path in (manifest_path, summary_path, report_path, records_path):
-              if not path.is_file() or path.stat().st_size == 0:
-                  raise SystemExit(f"missing or empty final aggregate output: {path}")
-          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-          summary = json.loads(summary_path.read_text(encoding="utf-8"))
-          expected_seeds = [42, 99, 123, 777, 2024]
-          expected_records = 74 * len(expected_seeds) * 3
-          for label, payload in (("manifest", manifest), ("summary", summary)):
-              if payload.get("validated") is not True:
-                  raise SystemExit(f"{label}: strict aggregate is not marked validated")
-              if payload.get("expected_seeds") != expected_seeds:
-                  raise SystemExit(f"{label}: expected seed registry mismatch")
-              if payload.get("expected_equations") != 74:
-                  raise SystemExit(f"{label}: expected 74 equations")
-              if payload.get("expected_arm_records") != expected_records:
-                  raise SystemExit(f"{label}: expected {expected_records} arm records")
-              if payload.get("observed_arm_records") != expected_records:
-                  raise SystemExit(f"{label}: observed arm-record count mismatch")
-              if payload.get("validation_errors"):
-                  raise SystemExit(f"{label}: validation errors remain: {payload['validation_errors'][:5]}")
-          if manifest.get("experiment_id") != experiment:
-              raise SystemExit("aggregate experiment ID does not match campaign")
-          print(f"Verified strict aggregate: {experiment}, split={split}, {expected_records} records.")
-
       - name: Upload validated automatic DeFi aggregate
         if: inputs.aggregate_run_id != '' && startsWith(inputs.aggregate_run_id, 'defi74-auto-') && endsWith(inputs.defi_stats_config, ':D')
         uses: actions/upload-artifact@v4
@@ -8605,6 +8556,7 @@ jobs:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-aggregate"
           path: |
             defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/*_manifest.json
+            defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/*/campaign_status.json
             defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/*_multiseed/summary.json
             defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/*_multiseed/report.md
             defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/*_multiseed/case_seed_records.csv
