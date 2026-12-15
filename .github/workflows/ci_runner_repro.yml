@@ -8041,6 +8041,12 @@ jobs:
     steps:
       - name: Checkout cumulative DeFi checkpoint code
         uses: actions/checkout@v4.2.2
+      - name: Preserve DeFi preflight validator before checkpoint checkout
+        if: inputs.aggregate_run_id != ''
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/defi-preflight"
+          cp scripts/ci/validate_exp1_defi_family_config.py "${RUNNER_TEMP}/defi-preflight/validate_exp1_defi_family_config.py"
       - name: Prepare per-seed Git case checkpoint branch
         if: inputs.aggregate_run_id != ''
         env:
@@ -8098,7 +8104,7 @@ jobs:
             exit 1
           fi
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
-          python3 scripts/ci/validate_exp1_defi_family_config.py \
+          python3 "${RUNNER_TEMP}/defi-preflight/validate_exp1_defi_family_config.py" \
             --checkpoint-root "defi_stats_checkpoints/${RUN_ID}/${SPLIT}" \
             --family "${FAMILY}" --split "${SPLIT}" --seed "${SEED}" \
             --run-id "${RUN_ID}" --niterations "${NITERATIONS:-100}" \

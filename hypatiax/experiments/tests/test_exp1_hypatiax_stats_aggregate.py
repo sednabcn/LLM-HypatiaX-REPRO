@@ -193,8 +193,12 @@ def test_workflow_preflights_family_budget_before_expensive_setup():
     )
     steps = workflow["jobs"]["defi_stats_worker"]["steps"]
     names = [step.get("name") for step in steps]
+    preserve = names.index("Preserve DeFi preflight validator before checkpoint checkout")
+    checkpoint_checkout = names.index("Prepare per-seed Git case checkpoint branch")
     preflight = names.index("Preflight DeFi family search-budget continuity")
     setup_python = names.index("Set up Python")
     install = names.index("Install Python dependencies")
-    assert preflight < setup_python < install
+    assert preserve < checkpoint_checkout < preflight < setup_python < install
+    assert "validate_exp1_defi_family_config.py" in steps[preserve]["run"]
     assert "validate_exp1_defi_family_config.py" in steps[preflight]["run"]
+    assert "${RUNNER_TEMP}" in steps[preflight]["run"]
