@@ -24,6 +24,7 @@ def test_automatic_defi_family_d_uses_single_finalizer_and_uploads_status():
     assert "--checkpoint-root \"${CHECKPOINT_ROOT}\"" in workflow
     assert "--run-id \"${RUN_ID}\"" in workflow
     assert "Verify strict aggregate report for completed automatic DeFi campaign" not in workflow
+    assert "Verify completed DeFi family checkpoint before advancing" not in workflow
     assert "campaign_status.json" in workflow
     assert "Upload validated automatic DeFi aggregate" in workflow
     assert "retention-days: 90" in workflow
