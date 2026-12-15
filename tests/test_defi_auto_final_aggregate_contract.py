@@ -42,4 +42,4 @@ def test_family_d_runs_strict_aggregator_before_checkpoint_commit():
 
     assert 'if [[ "${FAMILY}" == "D" ]]; then' in checkpoint
     assert "aggregate_exp1_hypatiax_stats_defi.py" in checkpoint
-    assert "git add -f "${CHECKPOINT_ROOT}"" in checkpoint
+    assert 'git add -f "${CHECKPOINT_ROOT}"' in checkpoint
