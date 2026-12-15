@@ -92,7 +92,8 @@ def finalize(root: Path, split: str, run_id: str, experiment_id: str):
         "campaign_id": run_id,
         "experiment_id": experiment_id,
         "split": split,
-        "state": "aggregate_pending",
+        "state": "family_checkpoint_pending",
+        "state_history": ["family_checkpoint_pending"],
         "families_completed": [],
         "expected_seeds": list(SEEDS),
         "expected_equations": 74,
@@ -143,8 +144,8 @@ def finalize(root: Path, split: str, run_id: str, experiment_id: str):
         if summary.get("validated") is not True:
             raise ValueError("strict aggregator did not return a validated summary")
 
+        save_state("aggregate_complete")
         status.update({
-            "state": "campaign_complete",
             "aggregate_validated": True,
             "aggregate_manifest": manifest_name,
             "aggregate_summary": f"{output_name}/summary.json",
