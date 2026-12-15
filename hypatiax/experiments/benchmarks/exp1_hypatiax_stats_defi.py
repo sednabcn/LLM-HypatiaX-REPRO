@@ -102,13 +102,15 @@ def _case_checkpoint_path(checkpoint_dir: Path, case_name: str) -> Path:
 
 
 def _persist_case_checkpoint(checkpoint_dir: Path, case_name: str, seed: int,
-                             split: str, family: str, family_hash: str, rows):
+                             split: str, family: str, family_hash: str,
+                             run_config: dict, rows):
     """Atomically persist one completed case and push it to this seed's Git branch."""
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     payload = {
         "schema_version": 1, "case_name": str(case_name), "seed": int(seed),
         "split": str(split), "family": str(family),
-        "family_manifest_sha256": str(family_hash), "records": _safe_json(rows),
+        "family_manifest_sha256": str(family_hash),
+        "run_config": _safe_json(run_config), "records": _safe_json(rows),
     }
     path = _case_checkpoint_path(checkpoint_dir, case_name)
     temporary = path.with_suffix(".json.tmp")
@@ -142,7 +144,8 @@ def _persist_case_checkpoint(checkpoint_dir: Path, case_name: str, seed: int,
 
 
 def _load_case_checkpoint(checkpoint_dir: Path, case_name: str, seed: int,
-                          split: str, family: str, family_hash: str):
+                          split: str, family: str, family_hash: str,
+                          run_config: dict):
     path = _case_checkpoint_path(checkpoint_dir, case_name)
     if not path.is_file():
         return None
@@ -154,6 +157,11 @@ def _load_case_checkpoint(checkpoint_dir: Path, case_name: str, seed: int,
     for key, value in expected.items():
         if payload.get(key) != value:
             raise ValueError(f"case checkpoint {path} has mismatched {key}")
+    if payload.get("run_config") != _safe_json(run_config):
+        raise ValueError(
+            f"case checkpoint {path} has a model configuration mismatch; "
+            "set force_rerun=true to discard stale family checkpoints"
+        )
     rows = payload.get("records")
     if not isinstance(rows, list) or len(rows) != len(ARMS):
         raise ValueError(f"case checkpoint {path} must contain exactly {len(ARMS)} arm records")
@@ -499,6 +507,16 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
     split_name = f"pca_{split}_pc1"
     output_dir.mkdir(parents=True, exist_ok=True)
     records = []
+    run_config = {
+        "niterations": int(niterations),
+        "populations": int(populations),
+        "pysr_timeout_seconds": int(timeout),
+        "llm_model": LLM_MODEL,
+        "llm_temperature": float(LLM_TEMPERATURE),
+        "hypatia_max_retries": int(os.getenv("HYPATIA_MAX_RETRIES", "2")),
+        "llm_n_candidates": int(os.getenv("LLM_N_CANDIDATES", "3")),
+        "equation_specific_candidate_shortcut": False,
+    }
     checkpoint_dir_value = os.getenv("DEFI_STATS_CASE_CHECKPOINT_DIR", "")
     checkpoint_dir = Path(checkpoint_dir_value) if checkpoint_dir_value else None
     if checkpoint_dir is not None and family != "all" and os.getenv("DEFI_STATS_FORCE_RERUN", "false").lower() == "true":
@@ -522,7 +540,8 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
     for position, tc in enumerate(cases, 1):
         if checkpoint_dir is not None:
             cached = _load_case_checkpoint(
-                checkpoint_dir, tc["name"], seed, split, family, family_hash
+                checkpoint_dir, tc["name"], seed, split, family, family_hash,
+                run_config,
             )
             if cached is not None:
                 records.extend(cached)
@@ -583,14 +602,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                     "n_validation_fit": int(len(val_fit_idx)),
                     "n_validation": int(len(val_idx)),
                     "feature_names": list(variable_names),
-                    "model_config": {
-                        "niterations": int(niterations), "populations": int(populations),
-                        "pysr_timeout_seconds": int(timeout), "llm_model": LLM_MODEL,
-                        "llm_temperature": float(LLM_TEMPERATURE),
-                        "hypatia_max_retries": int(os.getenv("HYPATIA_MAX_RETRIES", "2")),
-                        "llm_n_candidates": int(os.getenv("LLM_N_CANDIDATES", "3")),
-                        "equation_specific_candidate_shortcut": False,
-                    },
+                    "model_config": dict(run_config),
                     "pca_metadata": split_meta,
                     **hashes,
                     **record,
@@ -614,7 +626,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         if checkpoint_dir is not None:
             _persist_case_checkpoint(
                 checkpoint_dir, tc["name"], seed, split, family, family_hash,
-                records[case_record_start:],
+                run_config, records[case_record_start:],
             )
             print(f"[checkpoint] {tc['name']} persisted to Git", flush=True)
     import importlib.metadata
@@ -633,16 +645,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         "family": family,
         "family_case_names": [str(case["name"]) for case in cases],
         "family_manifest_sha256": family_hash,
-        "run_config": {
-            "niterations": int(niterations),
-            "populations": int(populations),
-            "pysr_timeout_seconds": int(timeout),
-            "llm_model": LLM_MODEL,
-            "llm_temperature": float(LLM_TEMPERATURE),
-            "hypatia_max_retries": int(os.getenv("HYPATIA_MAX_RETRIES", "2")),
-            "llm_n_candidates": int(os.getenv("LLM_N_CANDIDATES", "3")),
-            "equation_specific_candidate_shortcut": False,
-        },
+        "run_config": run_config,
         "environment": {
             "catalogue_source": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
             "catalogue_sha256": hashlib.sha256(

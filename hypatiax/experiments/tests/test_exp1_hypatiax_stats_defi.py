@@ -212,16 +212,28 @@ def test_case_checkpoints_round_trip_and_reject_wrong_family(tmp_path, monkeypat
         {"equation_id": "case-1", "arm": arm, "seed": 42}
         for arm in MODULE.ARMS
     ]
+    run_config = {
+        "niterations": 100, "populations": 20,
+        "pysr_timeout_seconds": 300,
+    }
     MODULE._persist_case_checkpoint(
-        tmp_path, "case-1", 42, "4060", "A", "manifest-sha", rows
+        tmp_path, "case-1", 42, "4060", "A", "manifest-sha",
+        run_config, rows,
     )
     restored = MODULE._load_case_checkpoint(
-        tmp_path, "case-1", 42, "4060", "A", "manifest-sha"
+        tmp_path, "case-1", 42, "4060", "A", "manifest-sha",
+        run_config,
     )
     assert restored == rows
+    with __import__("pytest").raises(ValueError, match="model configuration mismatch"):
+        MODULE._load_case_checkpoint(
+            tmp_path, "case-1", 42, "4060", "A", "manifest-sha",
+            {"niterations": 200, "populations": 100, "pysr_timeout_seconds": 300},
+        )
     try:
         MODULE._load_case_checkpoint(
-            tmp_path, "case-1", 42, "4060", "B", "manifest-sha"
+            tmp_path, "case-1", 42, "4060", "B", "manifest-sha",
+            run_config,
         )
     except ValueError as exc:
         assert "family" in str(exc)

@@ -128,3 +128,73 @@ def test_family_merger_builds_cumulative_a_then_b_checkpoint(tmp_path, monkeypat
     assert saved["families_completed"] == ["A", "B"]
     assert saved["equation_count"] == 2
     assert saved["record_count"] == 2 * len(MODULE.ARMS)
+
+
+def test_defi_family_config_preflight_rejects_search_budget_drift(tmp_path):
+    import json
+    import pytest
+    from scripts.ci.validate_exp1_defi_family_config import validate
+
+    root = tmp_path / "checkpoint"
+    seed_dir = root / "seed42"
+    seed_dir.mkdir(parents=True)
+    payload = {
+        "family": "B",
+        "families_completed": ["A", "B"],
+        "defi_stats_run_id": "campaign-1",
+        "run_config": {
+            "niterations": 100,
+            "populations": 20,
+            "pysr_timeout_seconds": 300,
+        },
+    }
+    (seed_dir / "exp1_hypatiax_stats_8020_seed42.json").write_text(
+        json.dumps(payload), encoding="utf-8"
+    )
+
+    result = validate(root, "C", "8020", 42, "campaign-1", 100, 20, 300)
+    assert result["validated"] is True
+    with pytest.raises(ValueError, match="iterations: requested 200, checkpoint 100"):
+        validate(root, "C", "8020", 42, "campaign-1", 200, 100, 300)
+    with pytest.raises(ValueError, match="run_id mismatch"):
+        validate(root, "C", "8020", 42, "other-campaign", 100, 20, 300)
+
+
+def test_defi_family_config_preflight_requires_immediate_predecessor(tmp_path):
+    import json
+    import pytest
+    from scripts.ci.validate_exp1_defi_family_config import validate
+
+    seed_dir = tmp_path / "seed42"
+    seed_dir.mkdir(parents=True)
+    (seed_dir / "exp1_hypatiax_stats_8020_seed42.json").write_text(
+        json.dumps({
+            "family": "A",
+            "families_completed": ["A"],
+            "defi_stats_run_id": "campaign-1",
+            "run_config": {
+                "niterations": 100, "populations": 20,
+                "pysr_timeout_seconds": 300,
+            },
+        }),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="requires predecessor B"):
+        validate(tmp_path, "C", "8020", 42, "campaign-1", 100, 20, 300)
+
+
+def test_workflow_preflights_family_budget_before_expensive_setup():
+    import yaml
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3]
+    workflow = yaml.safe_load(
+        (root / ".github/workflows/ci_runner_repro.yml").read_text(encoding="utf-8")
+    )
+    steps = workflow["jobs"]["defi_stats_worker"]["steps"]
+    names = [step.get("name") for step in steps]
+    preflight = names.index("Preflight DeFi family search-budget continuity")
+    setup_python = names.index("Set up Python")
+    install = names.index("Install Python dependencies")
+    assert preflight < setup_python < install
+    assert "validate_exp1_defi_family_config.py" in steps[preflight]["run"]

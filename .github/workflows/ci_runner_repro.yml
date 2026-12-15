@@ -8078,6 +8078,31 @@ jobs:
             git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
             git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
           fi
+      - name: Preflight DeFi family search-budget continuity
+        if: inputs.aggregate_run_id != ''
+        env:
+          RUN_ID: "${{ inputs.aggregate_run_id }}"
+          CONFIG: "${{ inputs.defi_stats_config }}"
+          EXPERIMENT: "${{ inputs.experiment }}"
+          SEED: "${{ matrix.seed }}"
+        run: |
+          set -euo pipefail
+          IFS=':' read -r _ NITERATIONS POPULATIONS PYSR_TIMEOUT FAMILY <<< "${CONFIG}"
+          FAMILY="${FAMILY:-all}"
+          if [[ "${FAMILY}" == "A" ]]; then
+            echo "Family A starts a new campaign; no predecessor budget to compare."
+            exit 0
+          fi
+          if [[ "${FAMILY}" != "B" && "${FAMILY}" != "C" && "${FAMILY}" != "D" ]]; then
+            echo "::error::Expected family A, B, C, or D for a checkpointed run."
+            exit 1
+          fi
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          python3 scripts/ci/validate_exp1_defi_family_config.py \
+            --checkpoint-root "defi_stats_checkpoints/${RUN_ID}/${SPLIT}" \
+            --family "${FAMILY}" --split "${SPLIT}" --seed "${SEED}" \
+            --run-id "${RUN_ID}" --niterations "${NITERATIONS:-100}" \
+            --populations "${POPULATIONS:-20}" --timeout "${PYSR_TIMEOUT:-300}"
       - name: Set up Python
         uses: actions/setup-python@v5.3.0
         with:
