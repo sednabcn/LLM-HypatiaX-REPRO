@@ -39,6 +39,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      - name: Test historical checkpoint evaluator
+        run: python -m pytest -q tests/test_defi_4060_historical_evaluation.py
+
       - name: Download historical cumulative checkpoint
         env:
           GH_TOKEN: ${{ github.token }}
