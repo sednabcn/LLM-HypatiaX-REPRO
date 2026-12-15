@@ -152,7 +152,6 @@ def finalize(root: Path, split: str, run_id: str, experiment_id: str):
             raise ValueError("strict aggregator did not return a validated summary")
 
         save_state("aggregate_complete")
-        save_state("aggregate_complete")
         status.update({
             "aggregate_validated": True,
             "aggregate_manifest": manifest_name,
