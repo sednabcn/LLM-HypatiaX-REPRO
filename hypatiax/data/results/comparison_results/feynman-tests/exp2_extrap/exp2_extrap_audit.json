@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0",
+  "source_path": "hypatiax/data/results/comparison_results/feynman-tests/exp2_extrap/benchmark_results_extrap.json",
+  "source_blob_sha": "fcbdc93dacd1d60a22be59e6b5e1b3b10f28762b",
+  "record_count": 180,
+  "domain_count": 11,
+  "domains": [
+    "feynman_biology",
+    "feynman_chemistry",
+    "feynman_electrochemistry",
+    "feynman_electromagnetism",
+    "feynman_electrostatics",
+    "feynman_magnetism",
+    "feynman_mechanics",
+    "feynman_optics",
+    "feynman_probability",
+    "feynman_quantum",
+    "feynman_thermodynamics"
+  ],
+  "method_count": 6,
+  "methods": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridDiscoverySystem v50_2 (tools)",
+    "HybridSystemLLMNN all-domains (core)",
+    "ImprovedNN (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+  ],
+  "success_count": 179,
+  "failed_count": 1,
+  "excluded_count": 30,
+  "unverified_or_missing_formula_count": 31,
+  "missing_far_metric_count": 122,
+  "nonfinite_far_metric_count": 9,
+  "negative_far_r2_count": 13,
+  "method_summary": [
+    {
+      "method": "EnhancedHybridSystemDeFi (core)",
+      "records": 30,
+      "successful_records": 30,
+      "failed_records": 0,
+      "excluded_records": 0,
+      "verified_formula_records": 30,
+      "valid_far_metric_records": 0,
+      "median_far_r2": null,
+      "median_far_rmse": null,
+      "negative_far_r2_records": 0
+    },
+    {
+      "method": "HybridDiscoverySystem v50_2 (tools)",
+      "records": 30,
+      "successful_records": 30,
+      "failed_records": 0,
+      "excluded_records": 0,
+      "verified_formula_records": 30,
+      "valid_far_metric_records": 23,
+      "median_far_r2": 0.9999999361386512,
+      "median_far_rmse": 0.0001341243398767018,
+      "negative_far_r2_records": 8
+    },
+    {
+      "method": "HybridSystemLLMNN all-domains (core)",
+      "records": 30,
+      "successful_records": 30,
+      "failed_records": 0,
+      "excluded_records": 30,
+      "verified_formula_records": 0,
+      "valid_far_metric_records": 0,
+      "median_far_r2": null,
+      "median_far_rmse": null,
+      "negative_far_r2_records": 0
+    },
+    {
+      "method": "ImprovedNN (core)",
+      "records": 30,
+      "successful_records": 30,
+      "failed_records": 0,
+      "excluded_records": 0,
+      "verified_formula_records": 30,
+      "valid_far_metric_records": 0,
+      "median_far_r2": null,
+      "median_far_rmse": null,
+      "negative_far_r2_records": 0
+    },
+    {
+      "method": "PureLLM Baseline (core)",
+      "records": 30,
+      "successful_records": 29,
+      "failed_records": 1,
+      "excluded_records": 0,
+      "verified_formula_records": 29,
+      "valid_far_metric_records": 0,
+      "median_far_r2": null,
+      "median_far_rmse": null,
+      "negative_far_r2_records": 0
+    },
+    {
+      "method": "SymbolicEngineWithLLM (tools)",
+      "records": 30,
+      "successful_records": 30,
+      "failed_records": 0,
+      "excluded_records": 0,
+      "verified_formula_records": 30,
+      "valid_far_metric_records": 26,
+      "median_far_r2": 0.9999999999902285,
+      "median_far_rmse": 0.000017372044096225283,
+      "negative_far_r2_records": 5
+    }
+  ],
+  "issues": [
+    {
+      "code": "failed_records",
+      "count": 1
+    },
+    {
+      "code": "explicitly_excluded_records",
+      "count": 30
+    },
+    {
+      "code": "unverified_or_missing_formula_records",
+      "count": 31
+    },
+    {
+      "code": "missing_far_metrics",
+      "count": 122
+    },
+    {
+      "code": "nonfinite_far_metrics",
+      "count": 9
+    },
+    {
+      "code": "negative_far_r2",
+      "count": 13
+    }
+  ],
+  "interpretation": "Descriptive audit only. Do not interpret training success as far-extrapolation success. Excluded or unverified formula rows are not evidence of verified discovery. Missing/non-finite far metrics are not scored."
+}
