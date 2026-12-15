@@ -3152,6 +3152,24 @@ class HybridSystemV50_2Method(BaseMethod):
                     # Keep the native frozen-model handoff intact across the
                     # isolated-worker -> MethodResult -> protocol artifact boundary.
                     "implementation_provenance": result.get("implementation_provenance"),
+                    # The subprocess returns the typed v50.2 report at the
+                    # top level and the contract audit inside benchmark_provenance.
+                    # Preserve both at the protocol's stable MethodResult.metadata
+                    # boundary; the worker validator intentionally requires them
+                    # there rather than inferring scientific evidence from success.
+                    "discovery_report": (
+                        result.get("discovery_report")
+                        or (result.get("metadata") or {}).get("discovery_report")
+                        if isinstance(result.get("metadata"), dict)
+                        else result.get("discovery_report")
+                    ),
+                    "discovery_problem_contract": (
+                        (result.get("benchmark_provenance") or {}).get(
+                            "discovery_problem_contract"
+                        )
+                        if isinstance(result.get("benchmark_provenance"), dict)
+                        else None
+                    ),
                     "native_v60_final_model": result.get("native_v60_final_model"),
                     "native_v60_far_evaluation": result.get("native_v60_far_evaluation"),
                     "native_v60_production_handoff": result.get("native_v60_production_handoff"),
