@@ -15,7 +15,7 @@
 
 ## Per-method summary
 
-| Method | Records | Excluded | Verified formulas | Valid far metrics | Median far R² | Median far RMSE | Negative far R² |
+| Method | Records | Excluded | Non-placeholder formula fields | Valid far metrics | Median far R² | Median far RMSE | Negative far R² |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | EnhancedHybridSystemDeFi (core) | 30 | 0 | 30 | 0 | n/a | n/a | 0 |
 | HybridDiscoverySystem v50_2 (tools) | 30 | 0 | 30 | 23 | 0.99999994 | 0.00013412434 | 8 |
@@ -32,4 +32,4 @@
 - `nonfinite_far_metrics`: 9
 - `negative_far_r2`: 13
 
-Descriptive audit only. Do not interpret training success as far-extrapolation success. Excluded or unverified formula rows are not evidence of verified discovery. Missing/non-finite far metrics are not scored.
+Descriptive audit only. A non-placeholder formula field is not proof of independently verified provenance. Do not interpret training success as far-extrapolation success. Excluded or unverified rows are not evidence of verified discovery. Missing/non-finite far metrics are not scored.
