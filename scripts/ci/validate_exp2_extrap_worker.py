@@ -668,6 +668,75 @@ def _build_gate_diagnostics(records: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def validate_domain_discovery_contract(output_dir: Path, domain: str) -> dict[str, Any]:
+    """Fail fast on one completed domain's typed-discovery output contract.
+
+    This deliberately validates protocol/report provenance only. The full
+    worker validator still checks cross-domain coverage and flat benchmark
+    parity after all assigned domains finish.
+    """
+    output_dir = output_dir.resolve()
+    if not domain or any(char.isspace() for char in domain):
+        raise ValueError("validate-domain requires one non-empty domain ID")
+    matches: list[tuple[int, str, Path, dict[str, Any]]] = []
+    for path in output_dir.glob("protocol_core_extrap_*.json"):
+        protocol = _load_strict_json(path)
+        tests = protocol.get("tests")
+        if not isinstance(tests, list) or not tests:
+            continue
+        domains = {
+            str(test.get("domain") or "")
+            for test in tests if isinstance(test, dict)
+        }
+        if domains == {domain}:
+            matches.append((path.stat().st_mtime_ns, path.name, path, protocol))
+    if not matches:
+        raise ValueError(f"domain {domain!r}: no protocol_core_extrap_*.json output found")
+    _, _, protocol_path, protocol = max(matches, key=lambda item: (item[0], item[1]))
+    methods = protocol.get("methods")
+    tests = protocol.get("tests")
+    if not isinstance(methods, list) or len(methods) != EXPECTED_METHOD_COUNT:
+        raise ValueError(f"{protocol_path.name}: expected {EXPECTED_METHOD_COUNT} methods")
+    if REQUIRED_DISCOVERY_REPORT_METHOD not in methods:
+        raise ValueError(f"{protocol_path.name}: required discovery method is absent")
+    if not isinstance(tests, list) or not tests:
+        raise ValueError(f"{protocol_path.name}: tests must be a non-empty list")
+
+    checked = 0
+    for test in tests:
+        if not isinstance(test, dict) or str(test.get("domain") or "") != domain:
+            raise ValueError(f"{protocol_path.name}: mixed or malformed domain records")
+        description = str(test.get("description") or "")
+        results = test.get("results")
+        if not description or not isinstance(results, dict):
+            raise ValueError(f"{protocol_path.name}: malformed test record")
+        result = results.get(REQUIRED_DISCOVERY_REPORT_METHOD)
+        if not isinstance(result, dict):
+            raise ValueError(f"{protocol_path.name}: {description!r}/{REQUIRED_DISCOVERY_REPORT_METHOD} result missing")
+        if not isinstance(result.get("success"), bool):
+            raise ValueError(f"{protocol_path.name}: {description!r} missing success boolean")
+        report = _discovery_report_from_result(result)
+        if report is None:
+            raise ValueError(
+                f"{protocol_path.name}: {description!r}/{REQUIRED_DISCOVERY_REPORT_METHOD} "
+                "completed without the required DiscoveryReport"
+            )
+        metadata = result.get("metadata")
+        if not isinstance(metadata, dict):
+            raise ValueError(
+                f"{protocol_path.name}: {description!r}/{REQUIRED_DISCOVERY_REPORT_METHOD} "
+                "has no structured result metadata"
+            )
+        contract = metadata.get("discovery_problem_contract")
+        if not isinstance(contract, dict) or contract.get("active") is not True:
+            raise ValueError(
+                f"{protocol_path.name}: {description!r}/{REQUIRED_DISCOVERY_REPORT_METHOD} "
+                "did not activate the typed DiscoveryProblem contract"
+            )
+        checked += 1
+    return {"domain": domain, "protocol_file": protocol_path.name, "equations_checked": checked}
+
+
 def validate_worker_outputs(
     output_dir: Path,
     run_start_marker: Path,
@@ -952,8 +1021,18 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--run-start-marker", type=Path, required=True)
     parser.add_argument("--expected-domains", required=True)
+    parser.add_argument("--validate-domain", help="Fail-fast validation for one completed domain; skips shard aggregation.")
     parser.add_argument("--summary-name", default="exp2_extrap_summary.json")
     args = parser.parse_args()
+
+    if args.validate_domain:
+        result = validate_domain_discovery_contract(args.output_dir, args.validate_domain)
+        print(
+            f"[exp2-extrap-validation] domain contract complete: "
+            f"domain={result['domain']} equations={result['equations_checked']} "
+            f"protocol={result['protocol_file']}"
+        )
+        return 0
 
     domains = args.expected_domains.split()
     summary = validate_worker_outputs(args.output_dir, args.run_start_marker, domains)
