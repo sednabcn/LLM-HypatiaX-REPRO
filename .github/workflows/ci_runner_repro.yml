@@ -176,6 +176,11 @@ on:
         required: false
         default: "true"
 
+      resume_from_run_id:
+        description: "Optional prior GitHub Actions run ID whose Exp2 extrapolation shard artifacts should be imported as a resume source. Exp2 extrapolation only; preserves existing cached checkpoints and fills missing shard outputs."
+        required: false
+        default: ""
+
       dry_run:
         description: "Dry-run - print commands without executing (true/false)"
         required: false
@@ -2333,6 +2338,65 @@ jobs:
           key: exp2-extrap-output-shard${{ matrix.shard }}-${{ github.ref_name }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
           restore-keys: |
             exp2-extrap-output-shard${{ matrix.shard }}-${{ github.ref_name }}-
+
+      - name: Import prior Exp2 extrapolation run artifacts
+        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.resume_from_run_id != '' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: results-exp2_feynman_extrap-shard${{ matrix.shard }}
+          run-id: ${{ github.event.inputs.resume_from_run_id }}
+          github-token: ${{ secrets.PAT_TOKEN }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/exp2-extrap-resume-${{ github.event.inputs.resume_from_run_id }}/shard${{ matrix.shard }}
+
+      - name: Merge imported Exp2 extrapolation checkpoint and outputs
+        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.resume_from_run_id != '' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        env:
+          SOURCE_RUN_ID: ${{ github.event.inputs.resume_from_run_id }}
+          SHARD: ${{ matrix.shard }}
+          RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
+        run: |
+          set -euo pipefail
+          SRC="${RUNNER_TEMP}/exp2-extrap-resume-${SOURCE_RUN_ID}/shard${SHARD}"
+          DEST="${OUT_BASE}/${RESULT_SUBDIR}/shard${SHARD}"
+          IMPORTED_CKPT="${SRC}/_checkpoint_shard${SHARD}.json"
+          LOCAL_CKPT="checkpoint_worker_shard${SHARD}.json"
+
+          [[ -d "${SRC}" ]] || { echo "::error::Prior run artifact directory missing: ${SRC}"; exit 1; }
+          [[ -s "${IMPORTED_CKPT}" ]] || { echo "::error::Prior run shard checkpoint missing: ${IMPORTED_CKPT}"; exit 1; }
+          mkdir -p "${DEST}"
+          # Keep any newer files already restored from Actions cache; import only
+          # files absent from the current workspace.
+          cp -an "${SRC}/." "${DEST}/"
+
+          python3 - "${LOCAL_CKPT}" "${IMPORTED_CKPT}" "${SHARD}" <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          local_path, imported_path, shard = map(str, sys.argv[1:])
+          local = {"completed": []}
+          if Path(local_path).is_file():
+              try:
+                  local = json.loads(Path(local_path).read_text(encoding="utf-8"))
+              except Exception as exc:
+                  raise SystemExit(f"Cannot parse restored shard checkpoint {local_path}: {exc}")
+          imported = json.loads(Path(imported_path).read_text(encoding="utf-8"))
+          local_done = local.get("completed", [])
+          imported_done = imported.get("completed", [])
+          if not isinstance(local_done, list) or not isinstance(imported_done, list):
+              raise SystemExit("Shard checkpoint 'completed' field must be a list")
+          merged = list(dict.fromkeys([*local_done, *imported_done]))
+          Path(local_path).write_text(
+              json.dumps({**local, "completed": merged}, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(
+              f"Shard {shard}: merged {len(imported_done)} imported completed IDs "
+              f"with {len(local_done)} cached IDs -> {len(merged)} unique completed IDs"
+          )
+          PY
 
       - name: Environment check and repro.yaml audit
         run: |
