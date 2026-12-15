@@ -206,3 +206,11 @@ def test_workflow_preflights_family_budget_before_expensive_setup():
     assert "defi_stats_checkpoints/${RUN_ID}/${SPLIT}/seed${SEED}" in steps[preserve_checkpoint]["run"]
     assert "${RUNNER_TEMP}/defi-checkpoints/${RUN_ID}/${SPLIT}" in steps[preflight]["run"]
     assert "validate_exp1_defi_family_config.py" in steps[preflight]["run"]
+
+    # The worker-side force-rerun path can create a Git commit before the
+    # later aggregation job's own Git identity setup.
+    worker_checkout = steps[checkpoint_checkout]["run"]
+    assert 'git config user.name "github-actions[bot]"' in worker_checkout
+    assert 'git config user.email "41898282+github-actions[bot]@users.noreply.github.com"' in worker_checkout
+    run_benchmark = names.index("Run DeFi three-arm benchmark")
+    assert checkpoint_checkout < run_benchmark
