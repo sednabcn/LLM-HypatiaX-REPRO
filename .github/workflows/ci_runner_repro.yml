@@ -8108,6 +8108,10 @@ jobs:
             git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
             git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
           fi
+          # The benchmark runner may invalidate stale family checkpoints and
+          # commit that deletion before the later aggregation job runs.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Preflight DeFi family search-budget continuity
         if: inputs.aggregate_run_id != ''
         env:
