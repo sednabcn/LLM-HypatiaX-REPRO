@@ -68,7 +68,7 @@ on:
         default: ""
 
       aggregate_run_id:
-        description: "Optional recovery/campaign ID. For automatic DeFi A-D campaigns, the workflow generates one shared safe ID and reuses it across all four families. For Core-15 resume only, use core15-resume:<prior_master_run_id>|<split/arm=child_run_id,...>."
+        description: "Optional recovery/campaign ID. For exp2_feynman_extrap, set this to a prior GitHub Actions run ID to import its shard artifacts and checkpoints when resuming. For automatic DeFi A-D campaigns, the workflow generates one shared safe ID and reuses it across all four families. For Core-15 resume only, use core15-resume:<prior_master_run_id>|<split/arm=child_run_id,...>."
         required: false
         default: ""
 
@@ -176,10 +176,6 @@ on:
         required: false
         default: "true"
 
-      resume_from_run_id:
-        description: "Optional prior GitHub Actions run ID whose Exp2 extrapolation shard artifacts should be imported as a resume source. Exp2 extrapolation only; preserves existing cached checkpoints and fills missing shard outputs."
-        required: false
-        default: ""
 
       dry_run:
         description: "Dry-run - print commands without executing (true/false)"
@@ -2340,19 +2336,19 @@ jobs:
             exp2-extrap-output-shard${{ matrix.shard }}-${{ github.ref_name }}-
 
       - name: Import prior Exp2 extrapolation run artifacts
-        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.resume_from_run_id != '' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
         uses: actions/download-artifact@v4
         with:
           name: results-exp2_feynman_extrap-shard${{ matrix.shard }}
-          run-id: ${{ github.event.inputs.resume_from_run_id }}
+          run-id: ${{ github.event.inputs.aggregate_run_id }}
           github-token: ${{ secrets.PAT_TOKEN }}
           repository: ${{ github.repository }}
-          path: ${{ runner.temp }}/exp2-extrap-resume-${{ github.event.inputs.resume_from_run_id }}/shard${{ matrix.shard }}
+          path: ${{ runner.temp }}/exp2-extrap-resume-${{ github.event.inputs.aggregate_run_id }}/shard${{ matrix.shard }}
 
       - name: Merge imported Exp2 extrapolation checkpoint and outputs
-        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.resume_from_run_id != '' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
         env:
-          SOURCE_RUN_ID: ${{ github.event.inputs.resume_from_run_id }}
+          SOURCE_RUN_ID: ${{ github.event.inputs.aggregate_run_id }}
           SHARD: ${{ matrix.shard }}
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
         run: |
