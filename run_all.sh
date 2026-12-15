@@ -2019,30 +2019,33 @@ run exp2_feynman_extrap "Feynman far-region R² (three isolated workers; all 11 
   _EXP2_RESUME_ARG=--resume
   _EXT_ROOT='${RESULTS_DIR}/comparison_results/feynman-tests/exp2_extrap'
   _EXT_SHARD=\${SHARD_INDEX:-0}
-  if [[ "\${N_SHARDS:-1}" -gt 1 ]]; then
+  if [[ \"\${N_SHARDS:-1}\" -gt 1 ]]; then
     # Each worker owns a clean, disjoint output directory. A clean retry only
     # archives that worker's directory; it never races another shard.
-    _EXT_DIR="\${_EXT_ROOT}/shard\${_EXT_SHARD}"
-    if [[ "\${RESUME:-true}" != "true" || -n "\${CLEAR_CHECKPOINT:-}" ]]; then
-      if [[ -d "\${_EXT_DIR}" ]]; then
-        mkdir -p "\${_EXT_ROOT}/_stale"
-        mv "\${_EXT_DIR}" "\${_EXT_ROOT}/_stale/shard\${_EXT_SHARD}_$(date -u +%Y%m%dT%H%M%SZ)"
+    _EXT_DIR=\"\${_EXT_ROOT}/shard\${_EXT_SHARD}\"
+    if [[ \"\${RESUME:-true}\" != \"true\" || -n \"\${CLEAR_CHECKPOINT:-}\" ]]; then
+      if [[ -d \"\${_EXT_DIR}\" ]]; then
+        mkdir -p \"\${_EXT_ROOT}/_stale\"
+        mv \"\${_EXT_DIR}\" \"\${_EXT_ROOT}/_stale/shard\${_EXT_SHARD}_$(date -u +%Y%m%dT%H%M%SZ)\"
       fi
     fi
   else
-    _EXT_DIR="\${_EXT_ROOT}"
+    _EXT_DIR=\"\${_EXT_ROOT}\"
     # The legacy single-worker path archives the shared result bundle once.
-    if [[ "\${RESUME:-true}" != "true" || -n "\${CLEAR_CHECKPOINT:-}" ]]; then
+    if [[ \"\${RESUME:-true}\" != \"true\" || -n \"\${CLEAR_CHECKPOINT:-}\" ]]; then
       python3 '${REPO_ROOT}/scripts/ci/archive_exp2_feynman_extrap_state.py' \
         --repo-root '${REPO_ROOT}' \
         --results-root '${RESULTS_DIR}'
-      _EXP2_RESUME_ARG="--clear-checkpoint"
     fi
   fi
-  mkdir -p "\${_EXT_DIR}"
+  # A clean run must bypass cached checkpoints in both shard and legacy modes.
+  if [[ \"\${RESUME:-true}\" != \"true\" || -n \"\${CLEAR_CHECKPOINT:-}\" ]]; then
+    _EXP2_RESUME_ARG=\"--clear-checkpoint\"
+  fi
+  mkdir -p \"\${_EXT_DIR}\"
   ACTIVE_DOMAINS=\"\${DOMAIN_FILTER:-${FEYNMAN_DOMAINS}}\"
   _EXT_RUN_MARKER=$(mktemp)
-  touch "\${_EXT_RUN_MARKER}"
+  touch \"\${_EXT_RUN_MARKER}\"
   for DOMAIN_ID in \${ACTIVE_DOMAINS}; do
     echo '=== exp2_feynman_extrap: domain='\${DOMAIN_ID}' ==='
     FEYNMAN_SAMPLES=${FEYNMAN_SAMPLES} \
@@ -2077,12 +2080,12 @@ run exp2_feynman_extrap "Feynman far-region R² (three isolated workers; all 11 
     _pfn=\$(basename \"\${_pf}\")
     ln -f \"\${_pf}\" \"\${_EXT_DIR}/_saved/\${_pfn}\" 2>/dev/null \
       || cp \"\${_pf}\" \"\${_EXT_DIR}/_saved/\${_pfn}\" 
-  done < <(find \"\${_EXT_DIR}\" -maxdepth 1 -name 'protocol_core_extrap_*.json' -newer "\${_EXT_RUN_MARKER}" 2>/dev/null)
+  done < <(find \"\${_EXT_DIR}\" -maxdepth 1 -name 'protocol_core_extrap_*.json' -newer \"\${_EXT_RUN_MARKER}\" 2>/dev/null)
   _SAVED=\$(find \"\${_EXT_DIR}/_saved\" -name 'protocol_core_extrap_*.json' 2>/dev/null | wc -l)
   echo \"[E2-guard] \${_SAVED} protocol_core_extrap_*.json hard-linked into \${_EXT_DIR}/_saved/\"
 
   _BENCH_EXT_SRC=\"\${_EXT_DIR}/benchmark_results_extrap.json\"
-  if [[ ! -f "\${_BENCH_EXT_SRC}" || ! "\${_BENCH_EXT_SRC}" -nt "\${_EXT_RUN_MARKER}" ]]; then
+  if [[ ! -f \"\${_BENCH_EXT_SRC}\" || ! \"\${_BENCH_EXT_SRC}\" -nt \"\${_EXT_RUN_MARKER}\" ]]; then
     echo \"::error::benchmark_results_extrap.json missing from the current exp2_extrap output directory\"
     exit 1
   fi
@@ -2098,10 +2101,10 @@ run exp2_feynman_extrap "Feynman far-region R² (three isolated workers; all 11 
     -maxdepth 1 -name 'benchmark_results_extrap*.json' 2>/dev/null | wc -l)
   COUNT_SAVED=\$(find \"\${_EXT_DIR}/_saved\" \
     -name 'protocol_core_extrap_*.json' 2>/dev/null | wc -l)
-  read -r -a _DOMAIN_ARRAY <<< "\${ACTIVE_DOMAINS}"
+  read -r -a _DOMAIN_ARRAY <<< \"\${ACTIVE_DOMAINS}\"
   EXPECTED_DOMAINS=\${#_DOMAIN_ARRAY[@]}
-  if [[ "\${COUNT_EXTRAP}" -ne "\${EXPECTED_DOMAINS}" ]]; then
-    echo "::error::Exp2 extrapolation wrote \${COUNT_EXTRAP} current-run protocol files for \${EXPECTED_DOMAINS} assigned domains."
+  if [[ \"\${COUNT_EXTRAP}\" -ne \"\${EXPECTED_DOMAINS}\" ]]; then
+    echo \"::error::Exp2 extrapolation wrote \${COUNT_EXTRAP} current-run protocol files for \${EXPECTED_DOMAINS} assigned domains.\"
     exit 1
   fi
   if [[ \"\${COUNT_EXTRAP}\" -eq 0 && \"\${COUNT_SAVED}\" -gt 0 ]]; then
@@ -2122,11 +2125,11 @@ run exp2_feynman_extrap "Feynman far-region R² (three isolated workers; all 11 
     echo '    post-run pairing and analysis are handled separately in LLM-HypatiaX-DEV.'
   fi
   python3 scripts/ci/validate_exp2_extrap_worker.py \\
-    --output-dir "\${_EXT_DIR}" \\
-    --run-start-marker "\${_EXT_RUN_MARKER}" \\
-    --expected-domains "\${ACTIVE_DOMAINS}"
-  test -s "\${_EXT_DIR}/exp2_gate_diagnostics.json" || { echo '::error::Exp2 gate diagnostics artifact missing or empty'; exit 1; }
-  python3 - "\${_EXT_DIR}/exp2_gate_diagnostics.json" <<'PY_GATE_DIAG'
+    --output-dir \"\${_EXT_DIR}\" \\
+    --run-start-marker \"\${_EXT_RUN_MARKER}\" \\
+    --expected-domains \"\${ACTIVE_DOMAINS}\"
+  test -s \"\${_EXT_DIR}/exp2_gate_diagnostics.json\" || { echo '::error::Exp2 gate diagnostics artifact missing or empty'; exit 1; }
+  python3 - \"\${_EXT_DIR}/exp2_gate_diagnostics.json\" <<'PY_GATE_DIAG'
 import json, sys
 from pathlib import Path
 p = Path(sys.argv[1])
