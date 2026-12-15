@@ -90,7 +90,7 @@ def audit_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "successful_records": sum(row.get("success") is True for row in subset),
             "failed_records": sum(row.get("success") is not True for row in subset),
             "excluded_records": sum(row.get("exclude_from_reported_results") is True for row in subset),
-            "verified_formula_records": sum(
+            "non_placeholder_formula_records": sum(
                 isinstance(row.get("formula"), str)
                 and bool(row.get("formula", "").strip())
                 and row.get("formula") != "N/A"
@@ -172,7 +172,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         rmse = "n/a" if item["median_far_rmse"] is None else f"{item['median_far_rmse']:.8g}"
         lines.append(
             f"| {item['method']} | {item['records']} | {item['excluded_records']} "
-            f"| {item['verified_formula_records']} | {item['valid_far_metric_records']} "
+            f"| {item['non_placeholder_formula_records']} | {item['valid_far_metric_records']} "
             f"| {r2} | {rmse} | {item['negative_far_r2_records']} |"
         )
     lines.extend(["", "## Audit flags", ""])
