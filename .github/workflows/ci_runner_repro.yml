@@ -8047,6 +8047,30 @@ jobs:
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/defi-preflight"
           cp scripts/ci/validate_exp1_defi_family_config.py "${RUNNER_TEMP}/defi-preflight/validate_exp1_defi_family_config.py"
+      - name: Preserve cumulative predecessor checkpoint before per-seed checkout
+        if: inputs.aggregate_run_id != '' && !endsWith(inputs.defi_stats_config, ':A')
+        env:
+          RUN_ID: "${{ inputs.aggregate_run_id }}"
+          CONFIG: "${{ inputs.defi_stats_config }}"
+          EXPERIMENT: "${{ inputs.experiment }}"
+          SEED: "${{ matrix.seed }}"
+        run: |
+          set -euo pipefail
+          IFS=':' read -r _ _ _ _ FAMILY <<< "${CONFIG}"
+          FAMILY="${FAMILY:-all}"
+          if [[ "${FAMILY}" != "B" && "${FAMILY}" != "C" && "${FAMILY}" != "D" ]]; then
+            echo "::error::Expected family B, C, or D when preserving a predecessor checkpoint."
+            exit 1
+          fi
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          CAMPAIGN_BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
+          CHECKPOINT_REL="defi_stats_checkpoints/${RUN_ID}/${SPLIT}/seed${SEED}/exp1_hypatiax_stats_${SPLIT}_seed${SEED}.json"
+          CHECKPOINT_ROOT="${RUNNER_TEMP}/defi-checkpoints/${RUN_ID}/${SPLIT}"
+          git fetch origin "refs/heads/${CAMPAIGN_BRANCH}:refs/remotes/origin/${CAMPAIGN_BRANCH}"
+          mkdir -p "${CHECKPOINT_ROOT}/seed${SEED}"
+          git show "refs/remotes/origin/${CAMPAIGN_BRANCH}:${CHECKPOINT_REL}" > "${CHECKPOINT_ROOT}/seed${SEED}/exp1_hypatiax_stats_${SPLIT}_seed${SEED}.json"
+          echo "Preserved cumulative predecessor checkpoint from ${CAMPAIGN_BRANCH} for seed ${SEED}."
+
       - name: Prepare per-seed Git case checkpoint branch
         if: inputs.aggregate_run_id != ''
         env:
@@ -8105,7 +8129,7 @@ jobs:
           fi
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           python3 "${RUNNER_TEMP}/defi-preflight/validate_exp1_defi_family_config.py" \
-            --checkpoint-root "defi_stats_checkpoints/${RUN_ID}/${SPLIT}" \
+            --checkpoint-root "${RUNNER_TEMP}/defi-checkpoints/${RUN_ID}/${SPLIT}" \
             --family "${FAMILY}" --split "${SPLIT}" --seed "${SEED}" \
             --run-id "${RUN_ID}" --niterations "${NITERATIONS:-100}" \
             --populations "${POPULATIONS:-20}" --timeout "${PYSR_TIMEOUT:-300}"
