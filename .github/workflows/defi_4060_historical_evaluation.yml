@@ -75,15 +75,16 @@ jobs:
             --source-run-id "${SOURCE_RUN_ID}" \
             --expected-campaign-id "defi74-auto-4060-49375238503"
 
+      - name: Stage source checkpoint and evaluation outputs
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/defi-4060-evaluation"
+          cp -a "${RESULTS_ROOT}/." "${RUNNER_TEMP}/defi-4060-evaluation/"
+
       - name: Upload scientific evaluation
         uses: actions/upload-artifact@v4
         with:
           name: defi-4060-scientific-evaluation
-          path: |
-            ${{ runner.temp }}/defi-4060-checkpoint/**/checkpoint_manifest_4060.json
-            ${{ runner.temp }}/defi-4060-checkpoint/**/seed*/
-            ${{ runner.temp }}/defi-4060-checkpoint/**/exp1_hypatiax_stats_4060_manifest.json
-            ${{ runner.temp }}/defi-4060-checkpoint/**/exp1_hypatiax_stats_4060_multiseed/
-            ${{ runner.temp }}/defi-4060-checkpoint/**/evaluation_provenance.json
+          path: ${{ runner.temp }}/defi-4060-evaluation/
           if-no-files-found: error
           retention-days: 90
