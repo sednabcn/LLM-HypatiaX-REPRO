@@ -1941,10 +1941,27 @@ jobs:
                   start += size
               return shards
 
-          pending_set        = set(pending)
-          raw_shards_all     = _block_shards(all_ids, N_SHARDS)
-          raw_shards         = [[t for t in s if t in pending_set]
-                                for s in raw_shards_all]
+          pending_set = set(pending)
+          if EXP == "exp2_feynman_extrap":
+              # Runtime-aware LPT assignment. The helper uses rounded observed
+              # domain wall times and a documented median fallback for unseen
+              # domains. It is deterministic and keeps each domain indivisible.
+              import importlib.util
+              from pathlib import Path
+              helper_path = Path("scripts/ci/exp2_extrap_dispatch.py")
+              spec = importlib.util.spec_from_file_location("exp2_extrap_dispatch", helper_path)
+              helper = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(helper)
+              raw_shards_all, estimated_loads = helper.balance_domains(all_ids, N_SHARDS)
+              print("[exp2-extrap-dispatch] algorithm=stable-LPT "
+                    f"fallback_minutes={helper.FALLBACK_MINUTES:.1f}")
+              for shard_index, (assigned, load) in enumerate(zip(raw_shards_all, estimated_loads)):
+                  print(f"[exp2-extrap-dispatch] shard {shard_index}: "
+                        f"estimated_minutes={load:.1f} domains={assigned}")
+          else:
+              raw_shards_all = _block_shards(all_ids, N_SHARDS)
+          raw_shards = [[t for t in shard if t in pending_set]
+                        for shard in raw_shards_all]
           raw_shards_indexed = [(orig_j, s)
                                 for orig_j, s in enumerate(raw_shards)
                                 if s]
@@ -1968,7 +1985,7 @@ jobs:
               fh.write(f"all_pending={json.dumps(pending)}\n")
               fh.write(f"n_shards={N_SHARDS}\n")
 
-          print("Shard assignment (block-partition):")
+          print("Shard assignment (runtime-balanced LPT):" if EXP == "exp2_feynman_extrap" else "Shard assignment (block-partition):")
           for s in matrix:
               ids = json.loads(s["ids"])
               rids = json.loads(s["run_ids"])
