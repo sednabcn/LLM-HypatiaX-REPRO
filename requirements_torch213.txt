@@ -331,7 +331,7 @@ toolz==1.1.0
 torch==2.13.0+cpu
 tornado==6.6
 tqdm==4.67.1
-traitlets==5.14.3
+traitlets==5.16.1
 transformers==4.57.3
 typer==0.20.0
 typer-slim==0.20.0
