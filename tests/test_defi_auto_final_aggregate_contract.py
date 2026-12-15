@@ -110,4 +110,4 @@ def test_finalizer_persists_failure_state_for_incomplete_checkpoint(tmp_path):
         finalizer.finalize(tmp_path, "4060", "defi74-auto-missing", "exp1_hypatiax_stats_4060_seeds")
     status = json.loads((tmp_path / "campaign_status.json").read_text())
     assert status["state"] == "aggregate_failed"
-    assert status["state"] == "aggregate_failed"
+    assert status["state_history"][-1] == "aggregate_failed"
