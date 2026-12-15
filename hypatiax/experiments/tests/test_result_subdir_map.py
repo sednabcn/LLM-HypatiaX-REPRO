@@ -332,9 +332,9 @@ def test_exp2_extrap_rejects_stale_files_and_delegates_post_run_analysis():
     assert "EXPECTED_DOMAINS=" in block
     assert "validate_exp2_extrap_worker.py" in block
     assert "--no-llm-cache" in block
-    assert '-ne "\\${EXPECTED_DOMAINS}"' in block
-    assert '-newer "\\${_EXT_RUN_MARKER}"' in block
-    assert ' -nt "\\${_EXT_RUN_MARKER}"' in block
+    assert r'-ne \"\${EXPECTED_DOMAINS}\"' in block
+    assert r'-newer \"\${_EXT_RUN_MARKER}\"' in block
+    assert r' -nt \"\${_EXT_RUN_MARKER}\"' in block
     assert "ablation_paired.json" not in block
     assert "ci_analysis.yml" not in block
     check = (ROOT / ".github/workflows/ci_pipeline_check.yml").read_text()
@@ -360,12 +360,12 @@ def test_exp2_resume_false_skips_cached_and_committed_checkpoints():
 
     # The extrapolation CLI accepts --clear-checkpoint, not --force-fresh.
     extrap = blocks["exp2_feynman_extrap"]
-    assert '_EXP2_RESUME_ARG="--clear-checkpoint"' in extrap
+    assert r'_EXP2_RESUME_ARG=\"--clear-checkpoint\"' in extrap
     assert '--force-fresh' not in extrap
-    assert 'if [[ "\\${RESUME:-true}" != "true" || -n "\\${CLEAR_CHECKPOINT:-}" ]]' in extrap
-    clean_guard = extrap.index('if [[ "\\${RESUME:-true}" != "true" || -n "\\${CLEAR_CHECKPOINT:-}" ]]')
+    assert r'if [[ \"\${RESUME:-true}\" != \"true\" || -n \"\${CLEAR_CHECKPOINT:-}\" ]]' in extrap
+    clean_guard = extrap.index(r'if [[ \"\${RESUME:-true}\" != \"true\" || -n \"\${CLEAR_CHECKPOINT:-}\" ]]')
     archive_call = extrap.index("archive_exp2_feynman_extrap_state.py")
-    clear_arg = extrap.index('_EXP2_RESUME_ARG="--clear-checkpoint"')
+    clear_arg = extrap.index(r'_EXP2_RESUME_ARG=\"--clear-checkpoint\"')
     assert clean_guard < archive_call < clear_arg
     assert "archive_exp2_feynman_extrap_state.py" not in extrap[:clean_guard]
 
