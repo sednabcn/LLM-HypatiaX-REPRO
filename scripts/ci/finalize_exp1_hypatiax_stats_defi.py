@@ -100,10 +100,17 @@ def finalize(root: Path, split: str, run_id: str, experiment_id: str):
         "expected_arms": list(ARMS),
         "expected_arm_records": 74 * len(SEEDS) * len(ARMS),
     }
+    def save_state(state):
+        status["state"] = state
+        status["state_history"].append(state)
+        status_path.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
+
     status_path.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
     try:
         _validate_checkpoint(root, split, run_id, experiment_id)
         status["families_completed"] = list(FAMILIES)
+        save_state("family_checkpoint_complete")
+        save_state("aggregate_pending")
         aggregator = _load_aggregator()
         summary = aggregator.aggregate(
             root, split, experiment_id=experiment_id
@@ -145,6 +152,7 @@ def finalize(root: Path, split: str, run_id: str, experiment_id: str):
             raise ValueError("strict aggregator did not return a validated summary")
 
         save_state("aggregate_complete")
+        save_state("aggregate_complete")
         status.update({
             "aggregate_validated": True,
             "aggregate_manifest": manifest_name,
@@ -152,11 +160,14 @@ def finalize(root: Path, split: str, run_id: str, experiment_id: str):
             "aggregate_report": f"{output_name}/report.md",
             "case_seed_records": f"{output_name}/case_seed_records.csv",
         })
+        status["state"] = "campaign_complete"
+        status["state_history"].append("campaign_complete")
         status_path.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(status, indent=2))
         return status
     except Exception as exc:
         status.update({"state": "aggregate_failed", "error": str(exc)})
+        status["state_history"].append("aggregate_failed")
         status_path.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
         raise
 
