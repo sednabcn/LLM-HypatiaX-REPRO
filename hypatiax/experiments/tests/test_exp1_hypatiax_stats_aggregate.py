@@ -131,6 +131,7 @@ def test_family_merger_builds_cumulative_a_then_b_checkpoint(tmp_path, monkeypat
                 "equation_specific_candidate_shortcut": False,
             },
             "environment": {"python": "3.12", "llm_model": "test"},
+            "source_provenance": SOURCE_PROVENANCE,
             "records": records,
             "equation_count": len(names),
             "record_count": len(records),
