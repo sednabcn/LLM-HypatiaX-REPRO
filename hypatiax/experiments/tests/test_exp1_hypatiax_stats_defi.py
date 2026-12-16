@@ -436,3 +436,27 @@ def test_fit_space_replay_keeps_nonfinite_predictions_as_failures():
             object(), candidate, np.array([[1.0], [2.0]]), ["x"]
         )
 
+
+
+def test_failed_case_checkpoint_recovery_preserves_only_finite_completed_arms():
+    good = {
+        "status": "completed",
+        "test_r2": 0.9,
+        "test_mae": 0.1,
+        "test_rmse": 0.2,
+    }
+    failed = {
+        "status": "failed",
+        "test_r2": None,
+        "test_mae": None,
+        "test_rmse": None,
+    }
+    incomplete = {
+        "status": "completed",
+        "test_r2": 0.9,
+        "test_mae": None,
+        "test_rmse": 0.2,
+    }
+    assert MODULE._is_reusable_completed_arm_record(good)
+    assert not MODULE._is_reusable_completed_arm_record(failed)
+    assert not MODULE._is_reusable_completed_arm_record(incomplete)
