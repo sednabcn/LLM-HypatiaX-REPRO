@@ -3901,6 +3901,14 @@ class HybridSystemV50_2Method(BaseMethod):
                         metadata={
                             **_provenance(result),
                             "predictor_handoff_status": "failed_closed",
+                            "discovery_report": result.get("discovery_report"),
+                            "discovery_problem_contract": (
+                                result.get("benchmark_provenance") or {}
+                            ).get("discovery_problem_contract", {}),
+                            "training_only_search_selection": result.get(
+                                "training_only_search_selection"
+                            ),
+                            "benchmark_provenance": result.get("benchmark_provenance", {}),
                         },
                     )
             return _method_result
