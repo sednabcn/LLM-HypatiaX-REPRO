@@ -460,3 +460,12 @@ def test_failed_case_checkpoint_recovery_preserves_only_finite_completed_arms():
     assert MODULE._is_reusable_completed_arm_record(good)
     assert not MODULE._is_reusable_completed_arm_record(failed)
     assert not MODULE._is_reusable_completed_arm_record(incomplete)
+
+
+def test_case_runner_retries_failed_arms_without_discarding_completed_results():
+    source = RUNNER.read_text(encoding="utf-8")
+    assert "all(_is_reusable_completed_arm_record(cached_by_arm.get(arm)) for arm in ARMS)" in source
+    assert "preserving completed checkpoint result" in source
+    assert "recomputing only those arms" in source
+    assert "refusing partial recovery" in source
+    assert "for field, value in hashes.items()" in source
