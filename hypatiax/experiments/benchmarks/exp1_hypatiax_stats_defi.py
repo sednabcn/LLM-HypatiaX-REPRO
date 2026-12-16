@@ -96,6 +96,38 @@ def _safe_json(value):
 
 
 
+def _source_provenance():
+    """Identify the exact code inputs that can affect a DeFi arm result."""
+    import subprocess
+    paths = {
+        "runner": Path(__file__).resolve(),
+        "hybrid_engine": ROOT / "hypatiax/tools/symbolic/hybrid_system_v50_2.py",
+        "safe_formula": ROOT / "hypatiax/safe_formula.py",
+        "catalogue": ROOT / "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
+        "protocol": ROOT / "hypatiax/protocols/experiment_protocol_defi.py",
+    }
+    hashes = {name: hashlib.sha256(path.read_bytes()).hexdigest()
+              for name, path in paths.items()}
+    revision = os.getenv("GITHUB_SHA")
+    if not revision:
+        try:
+            revision = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
+                capture_output=True, text=True,
+            ).stdout.strip()
+        except Exception:
+            revision = None
+    identity = hashlib.sha256(
+        json.dumps(hashes, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    return {
+        "git_commit_sha": revision,
+        "source_file_sha256": hashes,
+        "source_identity_sha256": identity,
+        "provenance_status": "verified_source_hashes",
+    }
+
+
 def _case_checkpoint_path(checkpoint_dir: Path, case_name: str) -> Path:
     digest = hashlib.sha256(str(case_name).encode("utf-8")).hexdigest()[:20]
     return checkpoint_dir / f"{digest}.json"
@@ -110,6 +142,7 @@ def _persist_case_checkpoint(checkpoint_dir: Path, case_name: str, seed: int,
         "schema_version": 1, "case_name": str(case_name), "seed": int(seed),
         "split": str(split), "family": str(family),
         "family_manifest_sha256": str(family_hash),
+        "source_provenance": _source_provenance(),
         "run_config": _safe_json(run_config), "records": _safe_json(rows),
     }
     path = _case_checkpoint_path(checkpoint_dir, case_name)
@@ -143,9 +176,11 @@ def _persist_case_checkpoint(checkpoint_dir: Path, case_name: str, seed: int,
         subprocess.run(["git", "rebase", f"origin/{branch}"], check=True)
 
 
-def _is_reusable_completed_arm_record(row):
-    """Only retain a cached arm result when its terminal metrics are finite."""
+def _is_reusable_completed_arm_record(row, source_provenance=None):
+    """Reuse only finite completed results produced by the exact current source."""
     if not isinstance(row, dict) or row.get("status") != "completed":
+        return False
+    if source_provenance is None or row.get("source_provenance") != source_provenance:
         return False
     return all(
         isinstance(row.get(key), (int, float, np.integer, np.floating))
@@ -181,6 +216,12 @@ def _load_case_checkpoint(checkpoint_dir: Path, case_name: str, seed: int,
     wanted = {(str(case_name), arm) for arm in ARMS}
     if keys != wanted:
         raise ValueError(f"case checkpoint {path} has missing or duplicate arm records")
+    # Schema-v1 checkpoints have no source provenance: mark them unknown so no
+    # completed arm can be reused. They remain readable for safe selective reruns.
+    provenance = payload.get("source_provenance")
+    for row in rows:
+        if isinstance(row, dict) and "source_provenance" not in row:
+            row["source_provenance"] = provenance
     return rows
 
 
@@ -519,6 +560,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
     split_name = f"pca_{split}_pc1"
     output_dir.mkdir(parents=True, exist_ok=True)
     records = []
+    source_provenance = _source_provenance()
     run_config = {
         "niterations": int(niterations),
         "populations": int(populations),
@@ -559,7 +601,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
             )
             if cached is not None:
                 cached_by_arm = {str(row["arm"]): row for row in cached}
-                if all(_is_reusable_completed_arm_record(cached_by_arm.get(arm)) for arm in ARMS):
+                if all(_is_reusable_completed_arm_record(cached_by_arm.get(arm), source_provenance) for arm in ARMS):
                     records.extend(cached_by_arm[arm] for arm in ARMS)
                     print(f"[{position}/{len(cases)}] {tc['name']} restored: all arm records are complete", flush=True)
                     continue
@@ -614,7 +656,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
             safe_names, _ = _sanitize_names(variable_names)
             for arm in ARMS:
                 cached_row = cached_by_arm.get(arm)
-                if _is_reusable_completed_arm_record(cached_row):
+                if _is_reusable_completed_arm_record(cached_row, source_provenance):
                     records.append(cached_row)
                     print(
                         f"[reuse] {tc['name']} {arm}: preserving completed checkpoint result",
@@ -645,6 +687,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                     "n_validation": int(len(val_idx)),
                     "feature_names": list(variable_names),
                     "model_config": dict(run_config),
+                    "source_provenance": source_provenance,
                     "pca_metadata": split_meta,
                     **hashes,
                     **record,
@@ -662,6 +705,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                     "experiment_id": f"exp1_hypatiax_stats_{split}_seeds",
                     "split_protocol": split_name, "equation_id": tc["name"],
                     "equation_name": tc["name"], "domain": tc["domain"],
+                    "source_provenance": source_provenance,
                     "seed": int(seed), "arm": arm, "status": "failed",
                     "failure_category": "dataset_or_split:" + failure,
                     "llm_enabled": arm == "hypatia",
@@ -691,6 +735,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         "family": family,
         "family_case_names": [str(case["name"]) for case in cases],
         "family_manifest_sha256": family_hash,
+        "source_provenance": source_provenance,
         "run_config": run_config,
         "environment": {
             "catalogue_source": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
