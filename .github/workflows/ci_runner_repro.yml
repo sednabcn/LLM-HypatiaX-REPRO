@@ -8519,6 +8519,7 @@ jobs:
           mkdir -p "${FINALIZER_DIR}"
           cp scripts/ci/finalize_exp1_hypatiax_stats_defi.py "${FINALIZER_DIR}/finalize_exp1_hypatiax_stats_defi.py"
           cp scripts/ci/aggregate_exp1_hypatiax_stats_defi.py "${FINALIZER_DIR}/aggregate_exp1_hypatiax_stats_defi.py"
+          cp hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py "${FINALIZER_DIR}/hypatiax_defi_benchmark_v3c.py"
           PUSH_FORCE=false
           if [[ "${FAMILY}" == "A" ]]; then
             if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null 2>&1; then
@@ -8544,7 +8545,8 @@ jobs:
             --checkpoint-root "${CHECKPOINT_ROOT}" \
             --family "${FAMILY}" --split "${SPLIT}" --run-id "${RUN_ID}" "${MERGE_ARGS[@]}"
           if [[ "${FAMILY}" == "D" ]]; then
-            python "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py" \
+            HYPATIAX_DEFI_CATALOGUE="${RUNNER_TEMP}/defi-finalizer/hypatiax_defi_benchmark_v3c.py" \
+              python "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py" \
               --split "${SPLIT}" --checkpoint-root "${CHECKPOINT_ROOT}" \
               --run-id "${RUN_ID}" --experiment-id "${EXPERIMENT}"
           fi
