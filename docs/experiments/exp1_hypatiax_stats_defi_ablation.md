@@ -171,13 +171,18 @@ restarts the campaign; rerunning B, C, or D preserves predecessor families and
 invalidates the selected family and all later families. Rerunning an upstream
 family also removes stale final aggregate outputs until D succeeds again.
 
-Each seed worker now pushes a separate, uniquely named case JSON checkpoint to its
+Each seed worker pushes a separate, uniquely named case JSON checkpoint to its
 own campaign/seed Git branch immediately after each case reaches a terminal
-result (including explicit failed-arm records). On restart, the runner validates
-and restores completed cases and continues with the first missing case. This
-means a six-hour worker timeout no longer discards the cases completed earlier
-in that family. Once all five workers finish, the aggregate job validates and
-commits the cumulative per-seed JSON to the shared campaign checkpoint branch.
+result (including explicit failed-arm records). On restart, a case whose three
+arms have finite completed metrics is restored unchanged. If only some arms
+failed or have incomplete metrics, the runner regenerates the case data, checks
+the dataset and split hashes against the checkpoint, preserves every completed
+arm record, and reruns only the failed/incomplete arms. If regenerated data or
+split hashes differ, partial recovery is rejected rather than mixing results.
+This means a worker timeout or an arm-level implementation failure does not
+discard successful work already checkpointed for that case. Once all five
+workers finish, the aggregate job validates and commits the cumulative
+per-seed JSON to the shared campaign checkpoint branch.
 The per-seed branches avoid concurrent push races between workers. A forced
 rerun removes the selected family and downstream case checkpoints for that
 seed while preserving predecessor families.
