@@ -504,6 +504,7 @@ def _predict_selected_fit_space_candidate(
             for index, name in enumerate(fit_names)
         }
         namespace.update({
+            "np": np,
             "exp": lambda x: np.exp(np.clip(x, -500.0, 500.0)),
             "log": np.log, "log10": np.log10, "sqrt": np.sqrt,
             "sin": np.sin, "cos": np.cos, "tan": np.tan,
