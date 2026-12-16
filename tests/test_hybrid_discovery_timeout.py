@@ -134,3 +134,49 @@ def test_timeout_error_is_not_masked_when_constructed_without_domain():
 
     assert "PySR timed out" in str(exc.value)
     assert engine.discover.call_count == 1
+
+def test_nonzero_worker_exit_preserves_structured_discovery_report(monkeypatch):
+    import json
+    import subprocess
+
+    import hypatiax.experiments.benchmarks.run_comparative_suite_benchmark_v2 as bench
+
+    report = {
+        "status": "failed",
+        "failure_reason": "NO_CREDIBLE_CANDIDATE",
+    }
+    payload = {
+        "success": False,
+        "error": "candidate search failed",
+        "discovery_report": report,
+        "metadata": {"discovery_report": report},
+    }
+
+    class FakeProcess:
+        pid = 43211
+        returncode = 1
+
+        def communicate(self, **kwargs):
+            return json.dumps(payload).encode(), b"Julia teardown failed"
+
+        def kill(self):
+            raise AssertionError("unexpected kill")
+
+    monkeypatch.setattr(subprocess, "Popen", lambda *args, **kwargs: FakeProcess())
+
+    result = bench._run_pysr_in_subprocess(
+        method="hybrid_v50_2",
+        X=np.array([[1.0], [2.0]]),
+        y=np.array([2.0, 3.0]),
+        var_names=["x"],
+        description="structured failure report regression",
+        metadata={},
+        timeout=3,
+    )
+
+    assert result["success"] is False
+    assert result["discovery_report"] == report
+    assert result["metadata"]["discovery_report"] == report
+    assert result["error"] == "candidate search failed"
+    assert result["subprocess_exit_code"] == 1
+    assert "Julia teardown failed" in result["subprocess_error"]
