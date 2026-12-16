@@ -31,7 +31,7 @@ def test_automatic_defi_family_d_uses_single_finalizer_and_uploads_status():
     assert "retention-days: 90" in workflow
     preserve_finalizer = workflow.index('cp scripts/ci/finalize_exp1_hypatiax_stats_defi.py "${FINALIZER_DIR}/finalize_exp1_hypatiax_stats_defi.py"')
     preserve_aggregator = workflow.index('cp scripts/ci/aggregate_exp1_hypatiax_stats_defi.py "${FINALIZER_DIR}/aggregate_exp1_hypatiax_stats_defi.py"')
-    campaign_checkout = workflow.index('git checkout -B "${BRANCH}"')
+    campaign_checkout = workflow.index('git checkout -B "${BRANCH}" "${GH_SHA}"', preserve_finalizer)
     assert preserve_finalizer < campaign_checkout
     assert preserve_aggregator < campaign_checkout
     assert 'python "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py"' in workflow
