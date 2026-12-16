@@ -146,4 +146,10 @@ def test_checkpoint_only_recovery_finalizes_current_campaign_without_workers_or_
     assert 'Finalize existing committed DeFi checkpoint without workers' in workflow
     assert 'git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"' in workflow
     assert 'python "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py"' in workflow
+    preserve_start = workflow.index("Preserve DeFi finalizer and strict aggregator before checkpoint checkout")
+    preserve_end = workflow.index("Validate aggregate-only recovery request", preserve_start)
+    preserve_block = workflow[preserve_start:preserve_end]
+    assert 'cp hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py "${RUNNER_TEMP}/defi-finalizer/hypatiax_defi_benchmark_v3c.py"' in preserve_block
+    assert 'git archive HEAD hypatiax | tar -x -C "${SOURCE_DIR}"' in preserve_block
+    assert preserve_block.index("git archive HEAD hypatiax") < workflow.index("Finalize existing committed DeFi checkpoint without workers")
     assert 'fromJSON(inputs.experiments).checkpoint_only != true' in workflow
