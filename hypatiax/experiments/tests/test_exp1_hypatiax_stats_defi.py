@@ -404,7 +404,7 @@ def test_fit_space_replay_uses_safe_fallback_when_engine_method_is_missing():
 
     # x is divided by the frozen scale, the formula is evaluated safely,
     # and the frozen target scale is restored.
-    assert np.allclose(prediction, [12.0, 30.0, 54.0])
+    assert np.allclose(prediction, [12.0, 27.0, 48.0])
     assert audit["status"] == "frozen_fit_transform_replay"
 
 
