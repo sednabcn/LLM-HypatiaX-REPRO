@@ -9,10 +9,18 @@ MODULE = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
 SPEC.loader.exec_module(MODULE)
 
+SOURCE_PROVENANCE = {
+    "git_commit_sha": "test-commit",
+    "source_identity_sha256": "test-source-hash",
+    "source_file_sha256": {"runner": "abc"},
+    "provenance_status": "verified_source_hashes",
+}
+
 
 def _row(equation, arm, seed=42):
     return {
         "equation_id": equation, "arm": arm, "seed": seed,
+        "source_provenance": SOURCE_PROVENANCE,
         "status": "completed", "test_r2": 0.9,
         "llm_enabled": arm == "hypatia",
         "llm_called": arm == "hypatia",
@@ -26,16 +34,31 @@ def _row(equation, arm, seed=42):
 def test_validator_accepts_complete_matched_arm_unit():
     rows = [_row("eq1", arm) for arm in MODULE.ARMS]
     errors, accepted = MODULE.validate(
-        [{"seed": 42, "records": rows}], ["eq1"]
+        [{"seed": 42, "source_provenance": SOURCE_PROVENANCE, "records": rows}], ["eq1"]
     )
     assert errors == []
     assert len(accepted) == 3
 
 
+
+def test_validator_rejects_unknown_or_mixed_source_provenance():
+    rows = [_row("eq1", arm) for arm in MODULE.ARMS]
+    errors, _ = MODULE.validate([{"seed": 42, "records": rows}], ["eq1"])
+    assert any("source-code provenance is missing" in error for error in errors)
+
+    rows = [_row("eq1", arm) for arm in MODULE.ARMS]
+    rows[0]["source_provenance"] = {"provenance_status": "unknown"}
+    errors, _ = MODULE.validate(
+        [{"seed": 42, "source_provenance": SOURCE_PROVENANCE, "records": rows}],
+        ["eq1"],
+    )
+    assert any("source provenance missing or differs" in error for error in errors)
+
+
 def test_validator_rejects_cross_arm_data_mismatch():
     rows = [_row("eq1", arm) for arm in MODULE.ARMS]
     rows[-1]["dataset_hash"] = "different"
-    errors, _ = MODULE.validate([{"seed": 42, "records": rows}], ["eq1"])
+    errors, _ = MODULE.validate([{"seed": 42, "source_provenance": SOURCE_PROVENANCE, "records": rows}], ["eq1"])
     assert any("dataset_hash" in error for error in errors)
 
 
