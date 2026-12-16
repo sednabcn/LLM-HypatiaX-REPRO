@@ -195,7 +195,9 @@ def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
     next_family = next(step for step in aggregate["steps"] if step.get("name") == "Dispatch next family in automatic A-D campaign")
     assert "!(startsWith(inputs.experiments" in next_family["if"]
     verify_family = next(step for step in aggregate["steps"] if step.get("name") == "Verify completed DeFi family checkpoint before advancing")
-    assert verify_family["if"] == "inputs.aggregate_run_id != ''"
+    verify_family_if = verify_family["if"]
+    assert "inputs.aggregate_run_id != ''" in verify_family_if
+    assert "checkpoint_only == true" in verify_family_if
     checkpoint_commit = next(step for step in aggregate["steps"] if step.get("name") == "Validate and commit cumulative family checkpoint")
     assert "if git diff --cached --quiet; then" in checkpoint_commit["run"]
     assert "already committed; continuing without an empty commit" in checkpoint_commit["run"]
