@@ -136,6 +136,7 @@ from typing import Any, Mapping
 
 import numpy as np
 from dotenv import load_dotenv
+from hypatiax.safe_formula import evaluate_expression
 
 def _build_unexpected_discovery_failure_report(
     exc,
@@ -488,10 +489,39 @@ def _predict_selected_fit_space_candidate(
     if not np.isfinite(transformed).all():
         raise FloatingPointError("selected candidate transformed features are non-finite")
 
-    fit_prediction = np.asarray(
-        symbolic_engine._predict_from_equation(fit_expression, transformed, fit_names),
-        dtype=float,
-    ).reshape(-1)
+    # Normalize SymPy/PySR power notation before safe AST interpretation.
+    # Python parses a caret as bitwise XOR, which is intentionally not allowed.
+    fit_expression = fit_expression.replace("^", "**")
+    predictor = getattr(symbolic_engine, "_predict_from_equation", None)
+    if callable(predictor):
+        fit_values = predictor(fit_expression, transformed, fit_names)
+    else:
+        # Some worker environments load a compatible SymbolicEngine class
+        # without this convenience method. Replay through the restricted AST
+        # interpreter instead; never use eval() or execute generated source.
+        namespace = {
+            name: transformed[:, index]
+            for index, name in enumerate(fit_names)
+        }
+        namespace.update({
+            "exp": lambda x: np.exp(np.clip(x, -500.0, 500.0)),
+            "log": np.log, "log10": np.log10, "sqrt": np.sqrt,
+            "sin": np.sin, "cos": np.cos, "tan": np.tan,
+            "abs": np.abs, "sign": np.sign, "pi": np.pi, "e": np.e,
+            "safe_asin": lambda x: np.arcsin(np.clip(x, -1.0, 1.0)),
+            "safe_acos": lambda x: np.arccos(np.clip(x, -1.0, 1.0)),
+            "asin_of_sin": lambda x: np.arcsin(np.clip(np.sin(x), -1.0, 1.0)),
+            "acos_of_cos": lambda x: np.arccos(np.clip(np.cos(x), -1.0, 1.0)),
+            "atan_of_tan": lambda x: np.arctan(np.tan(x)),
+            "h_planck": 6.62607015e-34, "h": 6.62607015e-34,
+            "c": 2.99792458e8, "k_B": 1.380649e-23,
+            "k": 1.380649e-23, "N_A": 6.02214076e23,
+            "g_n": 9.80665, "m_e": 9.1093837015e-31,
+            "q_e": 1.602176634e-19, "hbar": 1.0545718176e-34,
+            "epsilon0": 8.8541878128e-12, "mu0": 1.25663706212e-6,
+        })
+        fit_values = evaluate_expression(fit_expression, namespace)
+    fit_prediction = np.asarray(fit_values, dtype=float).reshape(-1)
     if fit_prediction.shape != (values.shape[0],) or not np.isfinite(fit_prediction).all():
         raise FloatingPointError("selected candidate fit-space predictions are invalid")
 
