@@ -75,7 +75,16 @@ def contrast(rows, left, right):
 
 def infer(groups, seed, n_boot, n_perm):
     if not groups:
-        return {"n_equation_families":0,"n_pairs":0,"mean":None,"median":None,"ci95":[None,None],"sign_flip_p":None}
+        return {
+            "status": "not_estimable",
+            "reason": "no equation-seed pairs have completed finite outcomes in both arms",
+            "n_equation_families": 0,
+            "n_pairs": 0,
+            "mean": None,
+            "median": None,
+            "ci95": [None, None],
+            "sign_flip_p": None,
+        }
     vals = list(groups.values())
     family = np.asarray([np.mean(x) for x in vals])
     pairs = np.concatenate(vals)
@@ -84,7 +93,8 @@ def infer(groups, seed, n_boot, n_perm):
     boot = np.asarray([np.mean(family[rng.integers(0,len(family),len(family))]) for _ in range(n_boot)])
     null = np.mean(rng.choice([-1.0,1.0],size=(n_perm,len(family))) * family,axis=1)
     p = (1+np.count_nonzero(np.abs(null)>=abs(observed)))/(n_perm+1)
-    return {"n_equation_families":len(family),"n_pairs":len(pairs),"mean":observed,
+    return {"status": "estimated", "reason": None,
+            "n_equation_families":len(family),"n_pairs":len(pairs),"mean":observed,
             "median":float(np.median(pairs)),"ci95":[float(np.quantile(boot,.025)),float(np.quantile(boot,.975))],
             "sign_flip_p":float(p)}
 
@@ -154,6 +164,9 @@ def aggregate(root, split, n_boot=10000, n_perm=20000, experiment_id=None):
     for arm,v in coverage.items(): lines.append(f"| {arm} | {v['attempts']} | {v['completed']} | {v['failed']} | {v['negative_r2']} |")
     lines += ["","## Paired contrasts","","| Contrast | Families | Seed pairs | Mean ΔR² | 95% cluster CI | Sign-flip p |","|---|---:|---:|---:|---:|---:|"]
     for k,v in contrasts.items(): lines.append(f"| {k} | {v['n_equation_families']} | {v['n_pairs']} | {v['mean']} | {v['ci95']} | {v['sign_flip_p']} |")
+    primary = contrasts["hypatia_minus_hypatia_nollm"]
+    if primary["status"] == "not_estimable":
+        lines += ["", "**Primary contrast not estimable:** no equation-seed pairs have finite completed outcomes in both Hypatia and Hypatia-no-LLM. This aggregate cannot support a predictive-effect claim for the LLM toggle."]
     lines += ["","Primary contrast: Hypatia minus Hypatia-no-LLM. Secondary contrasts use Holm-adjusted p-values in summary.json.",
       "Bootstrap resampling is clustered by equation family and retains all available seed pairs within each sampled family. Failed attempts remain in coverage and are not assigned synthetic R² values.",""]
     (out/"report.md").write_text("\n".join(lines),encoding="utf-8")
