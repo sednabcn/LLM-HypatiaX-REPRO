@@ -698,7 +698,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
             failure = f"{type(exc).__name__}:{exc}"
             for arm in ARMS:
                 cached_row = cached_by_arm.get(arm)
-                if preserve_cached_completed and _is_reusable_completed_arm_record(cached_row):
+                if preserve_cached_completed and _is_reusable_completed_arm_record(cached_row, source_provenance):
                     records.append(cached_row)
                     continue
                 records.append({
