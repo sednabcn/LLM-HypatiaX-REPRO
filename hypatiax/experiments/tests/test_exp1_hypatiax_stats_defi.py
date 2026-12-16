@@ -226,7 +226,8 @@ def test_case_checkpoints_round_trip_and_reject_wrong_family(tmp_path, monkeypat
         tmp_path, "case-1", 42, "4060", "A", "manifest-sha",
         run_config,
     )
-    assert restored == rows
+    assert len(restored) == len(rows)
+    assert all(row["source_provenance"] == MODULE._source_provenance() for row in restored)
     with __import__("pytest").raises(ValueError, match="model configuration mismatch"):
         MODULE._load_case_checkpoint(
             tmp_path, "case-1", 42, "4060", "A", "manifest-sha",
@@ -439,11 +440,13 @@ def test_fit_space_replay_keeps_nonfinite_predictions_as_failures():
 
 
 def test_failed_case_checkpoint_recovery_preserves_only_finite_completed_arms():
+    provenance = MODULE._source_provenance()
     good = {
         "status": "completed",
         "test_r2": 0.9,
         "test_mae": 0.1,
         "test_rmse": 0.2,
+        "source_provenance": provenance,
     }
     failed = {
         "status": "failed",
@@ -457,9 +460,18 @@ def test_failed_case_checkpoint_recovery_preserves_only_finite_completed_arms():
         "test_mae": None,
         "test_rmse": 0.2,
     }
-    assert MODULE._is_reusable_completed_arm_record(good)
-    assert not MODULE._is_reusable_completed_arm_record(failed)
-    assert not MODULE._is_reusable_completed_arm_record(incomplete)
+    assert MODULE._is_reusable_completed_arm_record(good, provenance)
+    assert not MODULE._is_reusable_completed_arm_record(good)
+    assert not MODULE._is_reusable_completed_arm_record(
+        {**good, "source_provenance": {"source_identity_sha256": "stale"}},
+        provenance,
+    )
+    assert not MODULE._is_reusable_completed_arm_record(
+        {key: value for key, value in good.items() if key != "source_provenance"},
+        provenance,
+    )
+    assert not MODULE._is_reusable_completed_arm_record(failed, provenance)
+    assert not MODULE._is_reusable_completed_arm_record(incomplete, provenance)
 
 
 def test_case_runner_retries_failed_arms_without_discarding_completed_results():
@@ -468,4 +480,7 @@ def test_case_runner_retries_failed_arms_without_discarding_completed_results():
     assert "preserving completed checkpoint result" in source
     assert "recomputing only those arms" in source
     assert "refusing partial recovery" in source
+    assert '"source_provenance": source_provenance' in source
+    assert 'row.get("source_provenance") != source_provenance' in source
+    assert '"source_file_sha256": hashes' in source
     assert "for field, value in hashes.items()" in source
