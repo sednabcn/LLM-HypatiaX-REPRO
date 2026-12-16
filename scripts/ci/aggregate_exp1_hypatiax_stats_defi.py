@@ -27,8 +27,19 @@ def validate(payloads, expected_equations):
     environment_signatures = {json.dumps(p.get("environment", {}), sort_keys=True) for p in payloads}
     if len(environment_signatures) != 1:
         errors.append("environment provenance differs across seed workers")
+    source_signatures = {
+        json.dumps(p.get("source_provenance"), sort_keys=True) for p in payloads
+    }
+    if len(source_signatures) != 1 or any(
+        not isinstance(p.get("source_provenance"), dict)
+        or p["source_provenance"].get("provenance_status") != "verified_source_hashes"
+        or not p["source_provenance"].get("source_identity_sha256")
+        for p in payloads
+    ):
+        errors.append("source-code provenance is missing, unknown, or differs across seed workers")
     for payload in payloads:
         seed = int(payload["seed"])
+        expected_source = payload.get("source_provenance")
         items = payload.get("records", [])
         keys = [(r.get("equation_id"), r.get("arm")) for r in items]
         if len(keys) != len(set(keys)):
@@ -41,6 +52,8 @@ def validate(payloads, expected_equations):
             eq, arm = r.get("equation_id"), r.get("arm")
             by_eq.setdefault(eq, {})[arm] = r
             if arm not in ARMS: errors.append(f"seed {seed}/{eq}: unknown arm {arm}")
+            if r.get("source_provenance") != expected_source:
+                errors.append(f"seed {seed}/{eq}/{arm}: source provenance missing or differs from seed worker")
             if r.get("equation_specific_candidate_shortcut") is not False:
                 errors.append(f"seed {seed}/{eq}/{arm}: exact-formula shortcut enabled")
             if r.get("llm_enabled") is not (arm == "hypatia"):
