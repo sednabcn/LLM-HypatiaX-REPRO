@@ -171,6 +171,23 @@ restarts the campaign; rerunning B, C, or D preserves predecessor families and
 invalidates the selected family and all later families. Rerunning an upstream
 family also removes stale final aggregate outputs until D succeeds again.
 
+Each case checkpoint now records source provenance in addition to the run
+configuration: the workflow commit SHA and SHA-256 hashes of the runner,
+hybrid engine, safe-formula evaluator, DeFi catalogue, and DeFi protocol
+implementation. The same provenance object is attached to every arm record
+and to the seed-level payload. A completed arm is reusable only when its
+finite terminal metrics and exact source-provenance object match the current
+worker. Legacy checkpoints without source provenance, and checkpoints from
+different source hashes, are treated as stale: their completed arms are rerun
+rather than silently carried forward. If regeneration of the shared dataset
+or split differs, partial recovery remains rejected.
+
+The strict aggregator also requires all five seed workers and every arm record
+to carry the same verified source-provenance identity. Missing, unknown, or
+mixed source provenance makes aggregation fail closed. The commit SHA is
+recorded for traceability; source-file hashes are the stable compatibility
+key because checkpoint commits may advance the campaign branch during a run.
+
 Each seed worker pushes a separate, uniquely named case JSON checkpoint to its
 own campaign/seed Git branch immediately after each case reaches a terminal
 result (including explicit failed-arm records). On restart, a case whose three
