@@ -374,3 +374,65 @@ def test_defi_stats_workflow_defaults_to_full_catalogue():
     workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
     trigger = workflow.get("on", workflow.get(True, {}))
     assert trigger["workflow_dispatch"]["inputs"]["defi_stats_full_run"]["default"] is True
+
+def test_fit_space_replay_uses_safe_fallback_when_engine_method_is_missing():
+    import importlib.util
+
+    engine_path = ROOT / "hypatiax/tools/symbolic/hybrid_system_v50_2.py"
+    spec = importlib.util.spec_from_file_location("defi_replay_test_engine", engine_path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    candidate = {
+        "fit_expression": "x^2 + 2*x + 1",
+        "fit_variable_names": ["x"],
+        "fit_transform_state": {
+            "input_feature_count": 1,
+            "x_scales": [2.0],
+            "reciprocal_indices": [],
+            "gm_pairs": [],
+            "ratio_pairs": [],
+            "feature_names": ["x"],
+            "y_std": 3.0,
+        },
+    }
+    raw = np.array([[2.0], [4.0], [6.0]])
+    prediction, audit = module._predict_selected_fit_space_candidate(
+        object(), candidate, raw, ["x"]
+    )
+
+    # x is divided by the frozen scale, the formula is evaluated safely,
+    # and the frozen target scale is restored.
+    assert np.allclose(prediction, [12.0, 30.0, 54.0])
+    assert audit["status"] == "frozen_fit_transform_replay"
+
+
+def test_fit_space_replay_keeps_nonfinite_predictions_as_failures():
+    import importlib.util
+    import pytest
+
+    engine_path = ROOT / "hypatiax/tools/symbolic/hybrid_system_v50_2.py"
+    spec = importlib.util.spec_from_file_location("defi_replay_nonfinite_test_engine", engine_path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    candidate = {
+        "fit_expression": "1 / (x - x)",
+        "fit_variable_names": ["x"],
+        "fit_transform_state": {
+            "input_feature_count": 1,
+            "x_scales": [1.0],
+            "reciprocal_indices": [],
+            "gm_pairs": [],
+            "ratio_pairs": [],
+            "feature_names": ["x"],
+            "y_std": 1.0,
+        },
+    }
+    with pytest.raises(FloatingPointError, match="predictions are invalid"):
+        module._predict_selected_fit_space_candidate(
+            object(), candidate, np.array([[1.0], [2.0]]), ["x"]
+        )
+
