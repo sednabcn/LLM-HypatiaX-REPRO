@@ -137,3 +137,13 @@ def test_aggregator_uses_preserved_catalogue_path(tmp_path, monkeypatch):
     monkeypatch.setenv("HYPATIAX_DEFI_CATALOGUE", str(catalogue))
     monkeypatch.delenv("GITHUB_WORKSPACE", raising=False)
     assert module._catalogue_path() == catalogue.resolve()
+
+
+def test_checkpoint_only_recovery_finalizes_current_campaign_without_workers_or_artifact_replay():
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+    assert 'defi74-auto-8020-49375631862' in workflow
+    assert 'fromJSON(inputs.experiments).checkpoint_only == true' in workflow
+    assert 'Finalize existing committed DeFi checkpoint without workers' in workflow
+    assert 'git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"' in workflow
+    assert 'python "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py"' in workflow
+    assert 'fromJSON(inputs.experiments).checkpoint_only != true' in workflow
