@@ -5,7 +5,8 @@
   "split_protocol": "pca_8020_pc1",
   "families_completed": [
     "A",
-    "B"
+    "B",
+    "C"
   ],
   "family_case_names": {
     "A": [
@@ -49,9 +50,29 @@
       "Maximum safe leverage",
       "Call option intrinsic",
       "Theta of option"
+    ],
+    "C": [
+      "Partial liquidation amount",
+      "Spot price from AMM",
+      "Funding rate cost",
+      "Leveraged position notional",
+      "Multi-day Value at Risk",
+      "Reserve ratio",
+      "Constant Product Price Impact",
+      "Portfolio Sharpe Ratio",
+      "Price slippage percentage",
+      "Supply APY from borrow",
+      "Collateral ratio",
+      "Expected Shortfall at 99%",
+      "Position margin ratio",
+      "Black-Scholes Put Price",
+      "Multi-Collateral LTV",
+      "Convexity Adjustment",
+      "Required collateral",
+      "Put-call parity"
     ]
   },
-  "expected_case_count": 38,
+  "expected_case_count": 56,
   "expected_total_cases": 74,
   "expected_seeds": [
     42,
