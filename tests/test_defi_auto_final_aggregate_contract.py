@@ -31,9 +31,12 @@ def test_automatic_defi_family_d_uses_single_finalizer_and_uploads_status():
     assert "retention-days: 90" in workflow
     preserve_finalizer = workflow.index('cp scripts/ci/finalize_exp1_hypatiax_stats_defi.py "${FINALIZER_DIR}/finalize_exp1_hypatiax_stats_defi.py"')
     preserve_aggregator = workflow.index('cp scripts/ci/aggregate_exp1_hypatiax_stats_defi.py "${FINALIZER_DIR}/aggregate_exp1_hypatiax_stats_defi.py"')
+    preserve_catalogue = workflow.index('cp hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py "${FINALIZER_DIR}/hypatiax_defi_benchmark_v3c.py"')
     campaign_checkout = workflow.index('git checkout -B "${BRANCH}" "${GH_SHA}"', preserve_finalizer)
     assert preserve_finalizer < campaign_checkout
     assert preserve_aggregator < campaign_checkout
+    assert preserve_catalogue < campaign_checkout
+    assert 'HYPATIAX_DEFI_CATALOGUE="${RUNNER_TEMP}/defi-finalizer/hypatiax_defi_benchmark_v3c.py"' in workflow
     assert 'python "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py"' in workflow
 
 
@@ -118,3 +121,16 @@ def test_finalizer_persists_failure_state_for_incomplete_checkpoint(tmp_path):
     status = json.loads((tmp_path / "campaign_status.json").read_text())
     assert status["state"] == "aggregate_failed"
     assert status["state_history"][-1] == "aggregate_failed"
+
+
+
+def test_aggregator_uses_preserved_catalogue_path(tmp_path, monkeypatch):
+    aggregator_path = ROOT / "scripts" / "ci" / "aggregate_exp1_hypatiax_stats_defi.py"
+    spec = importlib.util.spec_from_file_location("defi_catalogue_path_test", aggregator_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    catalogue = tmp_path / "preserved_catalogue.py"
+    catalogue.write_text("# preserved source\n", encoding="utf-8")
+    monkeypatch.setenv("HYPATIAX_DEFI_CATALOGUE", str(catalogue))
+    monkeypatch.delenv("GITHUB_WORKSPACE", raising=False)
+    assert module._catalogue_path() == catalogue.resolve()
