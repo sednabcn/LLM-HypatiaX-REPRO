@@ -59,6 +59,7 @@ def test_cluster_inference_is_deterministic_and_uses_equation_families():
     a = MODULE.infer(groups, 17, 500, 1000)
     b = MODULE.infer(groups, 17, 500, 1000)
     assert a == b
+    assert a["status"] == "estimated"
     assert a["n_equation_families"] == 3
     assert a["n_pairs"] == 9
 
