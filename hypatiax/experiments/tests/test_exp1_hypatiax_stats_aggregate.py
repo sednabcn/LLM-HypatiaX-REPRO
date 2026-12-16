@@ -214,3 +214,15 @@ def test_workflow_preflights_family_budget_before_expensive_setup():
     assert 'git config user.email "41898282+github-actions[bot]@users.noreply.github.com"' in worker_checkout
     run_benchmark = names.index("Run DeFi three-arm benchmark")
     assert checkpoint_checkout < run_benchmark
+
+    aggregate_steps = workflow["jobs"]["defi_stats_aggregate"]["steps"]
+    aggregate_names = [step.get("name") for step in aggregate_steps]
+    aggregate_preserve = aggregate_names.index(
+        "Preserve DeFi finalizer and strict aggregator before checkpoint checkout"
+    )
+    aggregate_commit = aggregate_names.index("Validate and commit cumulative family checkpoint")
+    assert aggregate_preserve < aggregate_commit
+    assert "finalize_exp1_hypatiax_stats_defi.py" in aggregate_steps[aggregate_preserve]["run"]
+    assert "aggregate_exp1_hypatiax_stats_defi.py" in aggregate_steps[aggregate_preserve]["run"]
+    assert "${RUNNER_TEMP}/defi-finalizer" in aggregate_steps[aggregate_preserve]["run"]
+    assert "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py" in aggregate_steps[aggregate_commit]["run"]
