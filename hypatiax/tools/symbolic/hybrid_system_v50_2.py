@@ -137,6 +137,45 @@ from typing import Any, Mapping
 import numpy as np
 from dotenv import load_dotenv
 
+def _build_unexpected_discovery_failure_report(
+    exc,
+    *,
+    discovery_problem=None,
+    training_search_selection=None,
+    candidate_selection_telemetry=None,
+    llm_attempt_info=None,
+):
+    """Build an explicit failed report when discover() exits through an exception.
+
+    This envelope records the interruption without inventing a candidate,
+    candidate metrics, or a successful selection. Search progress is marked
+    unknown because the exception may occur at several pipeline stages.
+    """
+    problem_snapshot = (
+        discovery_problem.to_dict()
+        if discovery_problem is not None and hasattr(discovery_problem, "to_dict")
+        else None
+    )
+    exception_type = type(exc).__name__
+    exception_message = str(exc) or exception_type
+    provenance = {
+        "failure_stage": "top_level_discover_exception",
+        "exception_type": exception_type,
+        "exception_message": exception_message,
+        "search_execution": "interrupted_or_unknown",
+        "far_test_data_used": False,
+        "discovery_problem": problem_snapshot,
+        "training_only_search_selection": training_search_selection,
+        "candidate_selection_telemetry": candidate_selection_telemetry,
+        "llm_attempt_info": list(llm_attempt_info or []),
+    }
+    return DiscoveryReport(
+        status="no_credible_candidate",
+        failure_reasons=(f"{exception_type}: {exception_message}",),
+        provenance=provenance,
+    ).to_dict()
+
+
 def _build_training_search_failure_report(selection_audit, *, discovery_problem=None, reason=None):
     """Return an explicit typed report when search-configuration validation fails.
 
@@ -333,6 +372,7 @@ from hypatiax.tools.symbolic.discovery_contracts import (
     CandidateRecord,
     ConstraintOutcome,
     DiscoveryProblem,
+    DiscoveryReport,
 )
 from hypatiax.tools.symbolic.discovery_validation import CandidateValidator
 from hypatiax.tools.symbolic.extreme_scale_preprocessing import apply_extreme_scale_preprocessing
@@ -3421,6 +3461,20 @@ class HybridDiscoverySystem:
                         "llm_max_tokens_requested": _call_info.get("max_tokens_requested"),
                         "llm_cost_usd": None,
                     })
+            _discovery_report = getattr(self, "_last_discovery_report", None)
+            if _discovery_report is None:
+                _discovery_report = _build_unexpected_discovery_failure_report(
+                    exc,
+                    discovery_problem=getattr(self, "_active_discovery_problem", None),
+                    training_search_selection=getattr(
+                        self, "_training_only_search_selection", None
+                    ),
+                    candidate_selection_telemetry=getattr(
+                        self, "_last_candidate_selection_telemetry", None
+                    ),
+                    llm_attempt_info=getattr(self, "_llm_attempt_info", None),
+                )
+                self._last_discovery_report = _discovery_report
             return {
                 "success": False,
                 "r2": None,  # PHASE1-FIX: failure, not a score
@@ -3430,7 +3484,7 @@ class HybridDiscoverySystem:
                 "expression": "N/A",
                 "final_formula": "N/A",
                 "variable_names": var_names,
-                "discovery_report": getattr(self, "_last_discovery_report", None),
+                "discovery_report": _discovery_report,
                 "candidate_selection_telemetry": getattr(
                     self, "_last_candidate_selection_telemetry", None
                 ),
