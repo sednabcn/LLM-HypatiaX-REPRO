@@ -8512,6 +8512,13 @@ jobs:
           BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
           CHECKPOINT_ROOT="defi_stats_checkpoints/${RUN_ID}/${SPLIT}"
           if [[ "${EXPERIMENT}" == expg_stats_* ]]; then FAMILY_ROOT="hypatiax/data/results/comparison_results/stats/${EXPERIMENT}"; else FAMILY_ROOT="hypatiax/data/results/ablation/${EXPERIMENT}"; fi
+          # The campaign checkpoint branch contains data, not necessarily the
+          # current orchestration scripts. Preserve the finalizer and its
+          # sibling strict aggregator before switching the worktree.
+          FINALIZER_DIR="${RUNNER_TEMP}/defi-finalizer"
+          mkdir -p "${FINALIZER_DIR}"
+          cp scripts/ci/finalize_exp1_hypatiax_stats_defi.py "${FINALIZER_DIR}/finalize_exp1_hypatiax_stats_defi.py"
+          cp scripts/ci/aggregate_exp1_hypatiax_stats_defi.py "${FINALIZER_DIR}/aggregate_exp1_hypatiax_stats_defi.py"
           PUSH_FORCE=false
           if [[ "${FAMILY}" == "A" ]]; then
             if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null 2>&1; then
