@@ -226,3 +226,13 @@ def test_workflow_preflights_family_budget_before_expensive_setup():
     assert "aggregate_exp1_hypatiax_stats_defi.py" in aggregate_steps[aggregate_preserve]["run"]
     assert "${RUNNER_TEMP}/defi-finalizer" in aggregate_steps[aggregate_preserve]["run"]
     assert "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py" in aggregate_steps[aggregate_commit]["run"]
+
+
+def test_primary_contrast_is_explicitly_not_estimable_without_completed_pairs():
+    result = MODULE.infer({}, seed=17, n_boot=100, n_perm=100)
+    assert result["status"] == "not_estimable"
+    assert result["n_equation_families"] == 0
+    assert result["n_pairs"] == 0
+    assert result["mean"] is None
+    assert result["sign_flip_p"] is None
+    assert "no equation-seed pairs" in result["reason"]
