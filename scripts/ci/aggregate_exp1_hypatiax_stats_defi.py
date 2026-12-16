@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Strict five-seed aggregation and equation-family clustered inference."""
 from __future__ import annotations
-import argparse, csv, hashlib, importlib.util, json, math
+import argparse, csv, hashlib, importlib.util, json, math, os
 from pathlib import Path
 import numpy as np
 
@@ -95,9 +95,21 @@ def holm(pvals):
         running=max(running,min(1.0,(m-i)*p)); out[k]=running
     return out
 
+def _catalogue_path():
+    override = os.environ.get("HYPATIAX_DEFI_CATALOGUE")
+    if override:
+        return Path(override).resolve()
+    workspace = Path(os.environ.get("GITHUB_WORKSPACE", Path.cwd())).resolve()
+    return workspace / "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py"
+
+
 def aggregate(root, split, n_boot=10000, n_perm=20000, experiment_id=None):
-    repo=Path(__file__).resolve().parents[2]
-    p=repo/"hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py"
+    p = _catalogue_path()
+    if not p.is_file():
+        raise FileNotFoundError(
+            f"DeFi benchmark catalogue not found at {p}; set HYPATIAX_DEFI_CATALOGUE "
+            "to the preserved source file or GITHUB_WORKSPACE to the repository root"
+        )
     catalogue_sha256 = hashlib.sha256(p.read_bytes()).hexdigest()
     spec=importlib.util.spec_from_file_location("defi_catalogue",p)
     mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
