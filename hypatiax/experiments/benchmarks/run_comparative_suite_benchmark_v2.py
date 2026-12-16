@@ -148,6 +148,7 @@ from hypatiax.experiments.benchmarks.exp2_extrapolation_core import (
     extrapolation_error_status,
     build_extrap_split,
     build_symbolic_fit_predictor,
+    extract_discovery_report,
     _runner_eval_formula,
     _far_r2,
     _far_rmse,
@@ -3834,7 +3835,7 @@ class HybridSystemV50_2Method(BaseMethod):
                     "benchmark_provenance": result.get("benchmark_provenance", {}),
                     # Preserve the scientific report and contract audit across
                     # the MethodResult boundary into protocol JSON artifacts.
-                    "discovery_report": result.get("discovery_report"),
+                    "discovery_report": extract_discovery_report(result),
                     "discovery_problem_contract": (
                         result.get("benchmark_provenance") or {}
                     ).get("discovery_problem_contract", {}),
@@ -3895,13 +3896,19 @@ class HybridSystemV50_2Method(BaseMethod):
                     }
                     _method_result._predict_fn = _fit_predictor
                 except Exception as _predictor_exc:
+                    import traceback as _traceback
+                    _predictor_error = (
+                        f"{type(_predictor_exc).__name__}: {_predictor_exc!r}"
+                    )
                     return self._unavailable(
                         "HybridDiscovery predictor handoff failed closed: "
-                        f"{type(_predictor_exc).__name__}: {_predictor_exc}",
+                        f"{_predictor_error}",
                         metadata={
                             **_provenance(result),
                             "predictor_handoff_status": "failed_closed",
-                            "discovery_report": result.get("discovery_report"),
+                            "predictor_handoff_error": _predictor_error,
+                            "predictor_handoff_traceback": _traceback.format_exc(limit=8),
+                            "discovery_report": extract_discovery_report(result),
                             "discovery_problem_contract": (
                                 result.get("benchmark_provenance") or {}
                             ).get("discovery_problem_contract", {}),
@@ -3917,7 +3924,7 @@ class HybridSystemV50_2Method(BaseMethod):
         _failure_metadata = _provenance(result) if isinstance(result, dict) else {}
         if isinstance(result, dict):
             _failure_metadata.update({
-                "discovery_report": result.get("discovery_report"),
+                "discovery_report": extract_discovery_report(result),
                 "discovery_problem_contract": (
                     result.get("benchmark_provenance") or {}
                 ).get("discovery_problem_contract", {}),
