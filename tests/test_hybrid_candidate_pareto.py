@@ -469,3 +469,56 @@ def test_selected_candidate_replays_outer_signed_log_target_once():
     np.testing.assert_allclose(prediction, expected, rtol=1e-12, atol=1e-12)
     assert audit["outer_y_signed_log"] is True
 
+
+def test_unexpected_discover_exception_builds_typed_failure_report_without_candidate():
+    from hypatiax.tools.symbolic.discovery_contracts import DiscoveryProblem
+    from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+        _build_unexpected_discovery_failure_report,
+    )
+
+    problem = DiscoveryProblem(
+        target_name="epsilon_r",
+        variable_names=("N", "alpha"),
+        domain="electromagnetism",
+        metadata={"case": "clausius_mossotti"},
+    )
+    report = _build_unexpected_discovery_failure_report(
+        ValueError("predictor handoff failed"),
+        discovery_problem=problem,
+        training_search_selection={"status": "selected", "far_test_data_used": False},
+        candidate_selection_telemetry={"stage": "predictor_handoff"},
+        llm_attempt_info=[{"llm_attempted": True, "llm_called": False}],
+    )
+
+    assert report["schema_version"] == "1.0"
+    assert report["status"] == "no_credible_candidate"
+    assert report["selected_candidate_id"] is None
+    assert report["candidates"] == []
+    assert report["failure_reasons"] == [
+        "ValueError: predictor handoff failed"
+    ]
+    provenance = report["provenance"]
+    assert provenance["failure_stage"] == "top_level_discover_exception"
+    assert provenance["exception_type"] == "ValueError"
+    assert provenance["exception_message"] == "predictor handoff failed"
+    assert provenance["search_execution"] == "interrupted_or_unknown"
+    assert provenance["far_test_data_used"] is False
+    assert provenance["discovery_problem"]["metadata"]["case"] == "clausius_mossotti"
+    assert provenance["training_only_search_selection"]["status"] == "selected"
+    assert provenance["candidate_selection_telemetry"]["stage"] == "predictor_handoff"
+    assert provenance["llm_attempt_info"][0]["llm_attempted"] is True
+
+
+def test_unexpected_discover_exception_report_supports_missing_problem_snapshot():
+    from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+        _build_unexpected_discovery_failure_report,
+    )
+
+    report = _build_unexpected_discovery_failure_report(RuntimeError("handoff interrupted"))
+
+    assert report["status"] == "no_credible_candidate"
+    assert report["candidates"] == []
+    assert report["selected_candidate_id"] is None
+    assert report["provenance"]["discovery_problem"] is None
+    assert report["provenance"]["exception_type"] == "RuntimeError"
+
