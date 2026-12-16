@@ -32,10 +32,13 @@ def test_automatic_defi_family_d_uses_single_finalizer_and_uploads_status():
     preserve_finalizer = workflow.index('cp scripts/ci/finalize_exp1_hypatiax_stats_defi.py "${FINALIZER_DIR}/finalize_exp1_hypatiax_stats_defi.py"')
     preserve_aggregator = workflow.index('cp scripts/ci/aggregate_exp1_hypatiax_stats_defi.py "${FINALIZER_DIR}/aggregate_exp1_hypatiax_stats_defi.py"')
     preserve_catalogue = workflow.index('cp hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py "${FINALIZER_DIR}/hypatiax_defi_benchmark_v3c.py"')
+    preserve_source = workflow.index('git archive HEAD hypatiax | tar -x -C "${SOURCE_DIR}"')
     campaign_checkout = workflow.index('git checkout -B "${BRANCH}" "${GH_SHA}"', preserve_finalizer)
     assert preserve_finalizer < campaign_checkout
     assert preserve_aggregator < campaign_checkout
     assert preserve_catalogue < campaign_checkout
+    assert preserve_source < campaign_checkout
+    assert 'PYTHONPATH="${RUNNER_TEMP}/defi-source${PYTHONPATH:+:${PYTHONPATH}}"' in workflow
     assert 'HYPATIAX_DEFI_CATALOGUE="${RUNNER_TEMP}/defi-finalizer/hypatiax_defi_benchmark_v3c.py"' in workflow
     assert 'python "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py"' in workflow
 
