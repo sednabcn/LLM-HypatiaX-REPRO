@@ -143,6 +143,18 @@ def _persist_case_checkpoint(checkpoint_dir: Path, case_name: str, seed: int,
         subprocess.run(["git", "rebase", f"origin/{branch}"], check=True)
 
 
+def _is_reusable_completed_arm_record(row):
+    """Only retain a cached arm result when its terminal metrics are finite."""
+    if not isinstance(row, dict) or row.get("status") != "completed":
+        return False
+    return all(
+        isinstance(row.get(key), (int, float, np.integer, np.floating))
+        and not isinstance(row.get(key), (bool, np.bool_))
+        and np.isfinite(float(row[key]))
+        for key in ("test_r2", "test_mae", "test_rmse")
+    )
+
+
 def _load_case_checkpoint(checkpoint_dir: Path, case_name: str, seed: int,
                           split: str, family: str, family_hash: str,
                           run_config: dict):
@@ -538,15 +550,24 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                 branch = os.environ["DEFI_STATS_CHECKPOINT_BRANCH"]
                 subprocess.run(["git", "push", "origin", f"HEAD:refs/heads/{branch}"], check=True)
     for position, tc in enumerate(cases, 1):
+        cached = None
+        cached_by_arm = {}
         if checkpoint_dir is not None:
             cached = _load_case_checkpoint(
                 checkpoint_dir, tc["name"], seed, split, family, family_hash,
                 run_config,
             )
             if cached is not None:
-                records.extend(cached)
-                print(f"[{position}/{len(cases)}] {tc['name']} restored from Git case checkpoint", flush=True)
-                continue
+                cached_by_arm = {str(row["arm"]): row for row in cached}
+                if all(_is_reusable_completed_arm_record(cached_by_arm.get(arm)) for arm in ARMS):
+                    records.extend(cached_by_arm[arm] for arm in ARMS)
+                    print(f"[{position}/{len(cases)}] {tc['name']} restored: all arm records are complete", flush=True)
+                    continue
+                print(
+                    f"[{position}/{len(cases)}] {tc['name']} checkpoint has failed/incomplete arms; "
+                    "recomputing only those arms",
+                    flush=True,
+                )
         case_record_start = len(records)
         # Keep per-case random seeds identical to an uninterrupted 74-case run.
         ordinal = canonical_ordinals[str(tc["name"])]
@@ -571,6 +592,17 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                 "validation_index_hash": _sha_indices(val_idx),
                 "test_index_hash": _sha_indices(test_idx),
             }
+            # A failed arm can be retried only against the exact same generated
+            # data and row partition. If regeneration differs, stop rather than
+            # silently mixing observations from different datasets.
+            for cached_row in cached_by_arm.values():
+                for field, value in hashes.items():
+                    previous = cached_row.get(field)
+                    if previous is not None and previous != value:
+                        raise ValueError(
+                            f"cached DeFi case {tc['name']} {cached_row.get('arm')} "
+                            f"has changed {field}; refusing partial recovery"
+                        )
             X_train, y_train = X[train_idx], y[train_idx]
             X_test, y_test = X[test_idx], y[test_idx]
             fit_mask = np.isin(train_idx, val_fit_idx)
@@ -579,6 +611,14 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
             X_val, y_val = X_train[val_mask], y_train[val_mask]
             safe_names, _ = _sanitize_names(variable_names)
             for arm in ARMS:
+                cached_row = cached_by_arm.get(arm)
+                if _is_reusable_completed_arm_record(cached_row):
+                    records.append(cached_row)
+                    print(
+                        f"[reuse] {tc['name']} {arm}: preserving completed checkpoint result",
+                        flush=True,
+                    )
+                    continue
                 arm_seed = int(seed + ordinal * 1009)
                 random.seed(arm_seed)
                 np.random.seed(arm_seed % (2**32))
@@ -612,6 +652,10 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
             # Retain a terminal failure record for each arm; never silently omit a case.
             failure = f"{type(exc).__name__}:{exc}"
             for arm in ARMS:
+                cached_row = cached_by_arm.get(arm)
+                if _is_reusable_completed_arm_record(cached_row):
+                    records.append(cached_row)
+                    continue
                 records.append({
                     "experiment_id": f"exp1_hypatiax_stats_{split}_seeds",
                     "split_protocol": split_name, "equation_id": tc["name"],
