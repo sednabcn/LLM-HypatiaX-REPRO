@@ -5807,6 +5807,13 @@ jobs:
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install "pandas==2.2.3" "pysr==2.0.0a1" numpy scipy sympy "anthropic==0.73.0" scikit-learn pyyaml python-dotenv matplotlib seaborn pmlb pint psutil
 
+      - name: Preserve DeFi finalizer and strict aggregator before checkpoint checkout
+        if: inputs.aggregate_run_id != '' && endsWith(inputs.defi_stats_config, ':D')
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/defi-finalizer"
+          cp scripts/ci/finalize_exp1_hypatiax_stats_defi.py "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py"
+          cp scripts/ci/aggregate_exp1_hypatiax_stats_defi.py "${RUNNER_TEMP}/defi-finalizer/aggregate_exp1_hypatiax_stats_defi.py"
       - name: Validate aggregate-only recovery request
         if: ${{ github.event.inputs.aggregate_run_id != '' }}
         env:
@@ -8530,7 +8537,7 @@ jobs:
             --checkpoint-root "${CHECKPOINT_ROOT}" \
             --family "${FAMILY}" --split "${SPLIT}" --run-id "${RUN_ID}" "${MERGE_ARGS[@]}"
           if [[ "${FAMILY}" == "D" ]]; then
-            python scripts/ci/finalize_exp1_hypatiax_stats_defi.py \
+            python "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py" \
               --split "${SPLIT}" --checkpoint-root "${CHECKPOINT_ROOT}" \
               --run-id "${RUN_ID}" --experiment-id "${EXPERIMENT}"
           fi
