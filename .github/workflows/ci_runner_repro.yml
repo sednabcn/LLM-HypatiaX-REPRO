@@ -8318,6 +8318,10 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/defi-finalizer"
           cp scripts/ci/finalize_exp1_hypatiax_stats_defi.py "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py"
           cp scripts/ci/aggregate_exp1_hypatiax_stats_defi.py "${RUNNER_TEMP}/defi-finalizer/aggregate_exp1_hypatiax_stats_defi.py"
+          cp hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py "${RUNNER_TEMP}/defi-finalizer/hypatiax_defi_benchmark_v3c.py"
+          SOURCE_DIR="${RUNNER_TEMP}/defi-source"
+          mkdir -p "${SOURCE_DIR}"
+          git archive HEAD hypatiax | tar -x -C "${SOURCE_DIR}"
       - name: Validate aggregate-only recovery request
         if: (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)
         env:
