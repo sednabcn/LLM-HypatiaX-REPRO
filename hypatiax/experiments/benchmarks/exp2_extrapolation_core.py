@@ -345,6 +345,23 @@ def _runner_eval_formula(
         return None
 
 
+def extract_discovery_report(result: Any) -> Optional[Dict[str, Any]]:
+    """Return a typed discovery report regardless of its supported result envelope.
+
+    HybridDiscovery has emitted the report at the top level and, in some
+    worker/result envelopes, nested it under discovery or metadata. Adapters
+    must preserve all three forms when converting to MethodResult.
+    """
+    if not isinstance(result, dict):
+        return None
+    report = result.get("discovery_report")
+    if report is None and isinstance(result.get("metadata"), dict):
+        report = result["metadata"].get("discovery_report")
+    if report is None and isinstance(result.get("discovery"), dict):
+        report = result["discovery"].get("discovery_report")
+    return report
+
+
 def build_symbolic_fit_predictor(
     fit_expression: str,
     fit_variable_names: List[str],
