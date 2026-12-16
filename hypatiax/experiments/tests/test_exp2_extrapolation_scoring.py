@@ -660,3 +660,31 @@ def test_v50_2_enforces_explicit_training_acceptance_threshold():
     assert "metadata['training_acceptance_threshold']" in source
     assert "TRAINING_ACCEPTANCE_FAILED" in source
     assert "best_r2 < _acceptance_threshold" in source
+
+
+
+def test_discovery_report_extraction_preserves_nested_worker_envelopes():
+    from hypatiax.experiments.benchmarks.exp2_extrapolation_core import (
+        extract_discovery_report,
+    )
+
+    report = {
+        "schema_version": "1.0",
+        "status": "no_credible_candidate",
+        "candidates": [],
+    }
+    assert extract_discovery_report({"discovery_report": report}) is report
+    assert extract_discovery_report({"metadata": {"discovery_report": report}}) is report
+    assert extract_discovery_report({"discovery": {"discovery_report": report}}) is report
+    assert extract_discovery_report({"discovery": {}}) is None
+
+
+def test_v2_hybrid_adapter_preserves_nested_discovery_report_on_handoff_failure():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3]
+    source = (
+        root / "hypatiax/experiments/benchmarks/run_comparative_suite_benchmark_v2.py"
+    ).read_text(encoding="utf-8")
+    assert source.count('"discovery_report": extract_discovery_report(result)') == 3
+    assert '"predictor_handoff_traceback": _traceback.format_exc(limit=8)' in source
