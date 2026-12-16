@@ -8329,6 +8329,24 @@ jobs:
           set -euo pipefail
           FAMILY="${CONFIG##*:}"
           [[ "${FAMILY}" == "A" || "${FAMILY}" == "B" || "${FAMILY}" == "C" || "${FAMILY}" == "D" ]] || { echo "::error::Archived artifact recovery supports Family A-D only; config must end in :A, :B, :C, or :D."; exit 1; }
+          CHECKPOINT_ONLY="$(jq -r '.checkpoint_only // false' <<< "${EXPERIMENTS_JSON}")"
+          if [[ "${CHECKPOINT_ONLY}" == "true" ]]; then
+            [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" && "${CAMPAIGN_ID}" == "defi74-auto-8020-49375631862" && "${FAMILY}" == "D" ]] || {
+              echo "::error::Checkpoint-only finalization is allowlisted only for the current 80/20 DeFi Family D campaign."
+              exit 1
+            }
+            jq -e '
+              .aggregate_only == true and
+              .checkpoint_only == true and
+              .success_seeds == "42,99,123,777,2024" and
+              .retry_seeds == []
+            ' <<< "${EXPERIMENTS_JSON}" >/dev/null || {
+              echo "::error::Checkpoint-only recovery requires all five seeds, no retries, and aggregate_only=true."
+              exit 1
+            }
+            echo "::notice::Using the already committed A-D campaign checkpoint; no seed artifacts or workers will be replayed."
+            exit 0
+          fi
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" ]]; then
             SPLIT="8020"
             EXPECTED_CAMPAIGN="defi74-auto-8020-46926042467"
@@ -8361,7 +8379,7 @@ jobs:
           fi
       - name: Verify archived DeFi source run and five seed artifacts
         id: verify-source
-        if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true
+        if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true && fromJSON(inputs.experiments).checkpoint_only != true
         uses: actions/github-script@v7
         env:
           SOURCE_RUN_ID: ${{ fromJSON(inputs.experiments || '{}').source_run_id || '' }}
@@ -8435,7 +8453,7 @@ jobs:
           python -m pip install numpy scipy scikit-learn python-dotenv pandas==2.2.3
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Download successful seed 42 artifact from source run
-        if: startsWith(inputs.experiments, '{') && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',42,')
+        if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).checkpoint_only != true && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',42,')
         uses: actions/download-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-42"
@@ -8443,7 +8461,7 @@ jobs:
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "${{ startsWith(inputs.experiment, 'expg_stats_') && 'hypatiax/data/results/comparison_results/stats' || 'hypatiax/data/results/ablation' }}/${{ inputs.experiment }}"
       - name: Download successful seed 99 artifact from source run
-        if: startsWith(inputs.experiments, '{') && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',99,')
+        if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).checkpoint_only != true && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',99,')
         uses: actions/download-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-99"
@@ -8451,7 +8469,7 @@ jobs:
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "${{ startsWith(inputs.experiment, 'expg_stats_') && 'hypatiax/data/results/comparison_results/stats' || 'hypatiax/data/results/ablation' }}/${{ inputs.experiment }}"
       - name: Download successful seed 123 artifact from source run
-        if: startsWith(inputs.experiments, '{') && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',123,')
+        if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).checkpoint_only != true && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',123,')
         uses: actions/download-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-123"
@@ -8459,7 +8477,7 @@ jobs:
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "${{ startsWith(inputs.experiment, 'expg_stats_') && 'hypatiax/data/results/comparison_results/stats' || 'hypatiax/data/results/ablation' }}/${{ inputs.experiment }}"
       - name: Download successful seed 777 artifact from source run
-        if: startsWith(inputs.experiments, '{') && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',777,')
+        if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).checkpoint_only != true && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',777,')
         uses: actions/download-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-777"
@@ -8467,7 +8485,7 @@ jobs:
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "${{ startsWith(inputs.experiment, 'expg_stats_') && 'hypatiax/data/results/comparison_results/stats' || 'hypatiax/data/results/ablation' }}/${{ inputs.experiment }}"
       - name: Download successful seed 2024 artifact from source run
-        if: startsWith(inputs.experiments, '{') && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',2024,')
+        if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).checkpoint_only != true && contains(format(',{0},', fromJSON(inputs.experiments).success_seeds), ',2024,')
         uses: actions/download-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-2024"
@@ -8475,7 +8493,7 @@ jobs:
           github-token: ${{ secrets.DISPATCH_PAT }}
           path: "${{ startsWith(inputs.experiment, 'expg_stats_') && 'hypatiax/data/results/comparison_results/stats' || 'hypatiax/data/results/ablation' }}/${{ inputs.experiment }}"
       - name: Download retried seed artifacts from this run
-        if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).retry_seeds[0] != null
+        if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).checkpoint_only != true && fromJSON(inputs.experiments).retry_seeds[0] != null
         uses: actions/download-artifact@v4
         with:
           pattern: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-seed-*"
@@ -8489,7 +8507,7 @@ jobs:
           path: "${{ startsWith(inputs.experiment, 'expg_stats_') && 'hypatiax/data/results/comparison_results/stats' || 'hypatiax/data/results/ablation' }}/${{ inputs.experiment }}"
           merge-multiple: true
       - name: Validate and commit cumulative family checkpoint
-        if: inputs.aggregate_run_id != ''
+        if: inputs.aggregate_run_id != '' && !(startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).checkpoint_only == true)
         env:
           EXPERIMENT: "${{ inputs.experiment }}"
           CONFIG: "${{ inputs.defi_stats_config }}"
@@ -8574,7 +8592,7 @@ jobs:
             fi
           fi
       - name: Verify completed DeFi family checkpoint before advancing
-        if: inputs.aggregate_run_id != ''
+        if: inputs.aggregate_run_id != '' && !(startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).checkpoint_only == true)
         env:
           CONFIG: ${{ inputs.defi_stats_config }}
           RUN_ID: ${{ inputs.aggregate_run_id }}
@@ -8648,6 +8666,42 @@ jobs:
               print(f"Verified seed {seed}: family {family}, {len(expected_cases)} cases x {len(arms)} arms")
           print(f"Family {family} checkpoint verified across all five seeds; automatic campaign may advance.")
           PY
+      - name: Finalize existing committed DeFi checkpoint without workers
+        if: startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).checkpoint_only == true
+        env:
+          RUN_ID: ${{ inputs.aggregate_run_id }}
+          EXPERIMENT: ${{ inputs.experiment }}
+          CONFIG: ${{ inputs.defi_stats_config }}
+        run: |
+          set -euo pipefail
+          [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" && "${CONFIG##*:}" == "D" ]] || {
+            echo "::error::Checkpoint-only finalization is restricted to the current 80/20 Family D campaign."
+            exit 1
+          }
+          SPLIT=8020
+          BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
+          CHECKPOINT_ROOT="defi_stats_checkpoints/${RUN_ID}/${SPLIT}"
+          git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
+          git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
+          test -s "${CHECKPOINT_ROOT}/checkpoint_manifest_${SPLIT}.json"
+          for SEED in 42 99 123 777 2024; do
+            test -s "${CHECKPOINT_ROOT}/seed${SEED}/exp1_hypatiax_stats_${SPLIT}_seed${SEED}.json"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+users.noreply.github.com"
+          PYTHONPATH="${RUNNER_TEMP}/defi-source${PYTHONPATH:+:${PYTHONPATH}}" \
+            HYPATIAX_DEFI_CATALOGUE="${RUNNER_TEMP}/defi-finalizer/hypatiax_defi_benchmark_v3c.py" \
+            python "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py" \
+            --split "${SPLIT}" --checkpoint-root "${CHECKPOINT_ROOT}" \
+            --run-id "${RUN_ID}" --experiment-id "${EXPERIMENT}"
+          git add -f "${CHECKPOINT_ROOT}"
+          if git diff --cached --quiet; then
+            echo "::notice::Existing campaign checkpoint already contains the validated aggregate."
+          else
+            git commit -m "chore: finalize DeFi campaign ${RUN_ID} from committed checkpoint"
+            git push origin "HEAD:refs/heads/${BRANCH}"
+          fi
+
       - name: Upload validated automatic DeFi aggregate
         if: inputs.aggregate_run_id != '' && startsWith(inputs.aggregate_run_id, 'defi74-auto-') && endsWith(inputs.defi_stats_config, ':D')
         uses: actions/upload-artifact@v4
