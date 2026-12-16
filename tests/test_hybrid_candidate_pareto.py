@@ -522,3 +522,62 @@ def test_unexpected_discover_exception_report_supports_missing_problem_snapshot(
     assert report["provenance"]["discovery_problem"] is None
     assert report["provenance"]["exception_type"] == "RuntimeError"
 
+
+
+
+def test_fit_space_replay_uses_safe_fallback_without_engine_predict_method():
+    from types import SimpleNamespace
+    from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+        _predict_selected_fit_space_candidate,
+    )
+
+    X = np.column_stack((np.linspace(1.0, 4.0, 8), np.linspace(2.0, 5.0, 8)))
+    candidate = {
+        "fit_expression": "a**2 + 2*b - 3",
+        "fit_variable_names": ["a", "b"],
+        "fit_transform_state": {
+            "input_feature_count": 2,
+            "feature_names": ["a", "b"],
+            "x_scales": [1.0, 1.0],
+            "reciprocal_indices": [],
+            "gm_pairs": [],
+            "ratio_pairs": [],
+            "y_std": 1.0,
+        },
+    }
+
+    # This mirrors worker environments where the imported engine object does
+    # not expose the convenience replay method. The restricted AST fallback
+    # must still evaluate ordinary arithmetic deterministically.
+    prediction, audit = _predict_selected_fit_space_candidate(
+        SimpleNamespace(), candidate, X, ["a", "b"]
+    )
+    np.testing.assert_allclose(prediction, X[:, 0] ** 2 + 2 * X[:, 1] - 3)
+    assert audit["status"] == "frozen_fit_transform_replay"
+
+
+def test_fit_space_replay_rejects_nonfinite_candidate_predictions():
+    from types import SimpleNamespace
+    from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+        _predict_selected_fit_space_candidate,
+    )
+
+    X = np.array([[1.0], [2.0], [3.0]])
+    candidate = {
+        "fit_expression": "1 / (a - 2)",
+        "fit_variable_names": ["a"],
+        "fit_transform_state": {
+            "input_feature_count": 1,
+            "feature_names": ["a"],
+            "x_scales": [1.0],
+            "reciprocal_indices": [],
+            "gm_pairs": [],
+            "ratio_pairs": [],
+            "y_std": 1.0,
+        },
+    }
+
+    with pytest.raises(FloatingPointError, match="predictions are invalid"):
+        _predict_selected_fit_space_candidate(
+            SimpleNamespace(), candidate, X, ["a"]
+        )
