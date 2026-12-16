@@ -3219,20 +3219,44 @@ def _run_pysr_in_subprocess(
                     f"stderr: {stderr_tail or '(empty)'}"
                 ),
             }
-        if proc.returncode != 0:
-            stderr = stderr_bytes.decode(errors="replace")[-1200:]
-            return {"success": False, "error": f"subprocess exit {proc.returncode}: {stderr}"}
         stdout = stdout_bytes.decode(errors="replace").strip()
         stderr_out = stderr_bytes.decode(errors="replace").strip()
         # Julia/PySR may emit warnings after the JSON line — scan in reverse
         # for the first valid JSON object instead of blindly taking the last line.
+        # Parse stdout BEFORE checking the process exit status: a worker can
+        # finish discovery, emit its structured result (including a
+        # DiscoveryReport), and then exit non-zero during interpreter/Julia
+        # teardown. Discarding stdout in that case erased the scientific
+        # failure report and replaced it with a generic subprocess error.
+        worker_result = None
         for line in reversed(stdout.splitlines()):
             line = line.strip()
             if line.startswith("{"):
                 try:
-                    return json.loads(line)
+                    candidate = json.loads(line)
                 except json.JSONDecodeError:
                     continue
+                if isinstance(candidate, dict):
+                    worker_result = candidate
+                    break
+
+        if proc.returncode != 0:
+            stderr = stderr_out[-1200:] or "(empty)"
+            process_error = f"subprocess exit {proc.returncode}: {stderr}"
+            if worker_result is not None:
+                # Preserve the worker's structured diagnostics, but never
+                # promote a result from a crashed worker to success.
+                worker_result["success"] = False
+                worker_result["subprocess_exit_code"] = int(proc.returncode)
+                worker_result["subprocess_error"] = process_error
+                existing_error = worker_result.get("error")
+                if not existing_error:
+                    worker_result["error"] = process_error
+                return worker_result
+            return {"success": False, "error": process_error}
+
+        if worker_result is not None:
+            return worker_result
         # No valid JSON found — surface stderr so the caller can diagnose
         return {
             "success": False,
