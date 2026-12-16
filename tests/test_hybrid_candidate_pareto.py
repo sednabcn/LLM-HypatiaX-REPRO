@@ -581,3 +581,35 @@ def test_fit_space_replay_rejects_nonfinite_candidate_predictions():
         _predict_selected_fit_space_candidate(
             SimpleNamespace(), candidate, X, ["a"]
         )
+
+
+def test_fit_space_replay_preserves_frozen_scaling_and_engineered_features():
+    from types import SimpleNamespace
+    from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+        _predict_selected_fit_space_candidate,
+    )
+
+    X = np.array([[4.0, 8.0], [8.0, 16.0], [12.0, 24.0]])
+    scaled_a = X[:, 0] / 2.0
+    scaled_b = X[:, 1] / 4.0
+    gm = np.sqrt(scaled_a * scaled_b)
+    ratio = scaled_a / (scaled_b + 1e-300)
+    expected = 2.5 * (scaled_a + scaled_b + gm + ratio)
+    candidate = {
+        "fit_expression": "a + b + gm_a_b + ratio_a_b",
+        "fit_variable_names": ["a", "b", "gm_a_b", "ratio_a_b"],
+        "fit_transform_state": {
+            "input_feature_count": 2,
+            "feature_names": ["a", "b", "gm_a_b", "ratio_a_b"],
+            "x_scales": [2.0, 4.0],
+            "reciprocal_indices": [],
+            "gm_pairs": [[0, 1]],
+            "ratio_pairs": [[0, 1]],
+            "y_std": 2.5,
+        },
+    }
+
+    prediction, _ = _predict_selected_fit_space_candidate(
+        SimpleNamespace(), candidate, X, ["a", "b"]
+    )
+    np.testing.assert_allclose(prediction, expected)
