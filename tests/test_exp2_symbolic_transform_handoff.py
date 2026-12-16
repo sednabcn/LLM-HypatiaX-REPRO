@@ -91,3 +91,26 @@ def test_symbolic_predictor_replays_outer_signed_log_x_and_y_transforms():
     raw = np.array([[0.0], [1.0], [9.0], [99.0]])
     expected = np.power(raw[:, 0] + 1.0, 0.2) - 1.0
     np.testing.assert_allclose(predictor(raw), expected, rtol=1e-12, atol=1e-12)
+
+
+def test_symbolic_predictor_replays_hybrid_transcendental_operators():
+    state = {
+        "input_feature_count": 1,
+        "x_scales": [1.0],
+        "gm_pairs": [],
+        "ratio_pairs": [],
+        "reciprocal_indices": [],
+        "y_std": 1.0,
+        "feature_names": ["x"],
+    }
+    raw = np.array([[-2.0], [0.25], [2.0]])
+    cases = {
+        "safe_asin(x)": np.arcsin(np.clip(raw[:, 0], -1.0, 1.0)),
+        "safe_acos(x)": np.arccos(np.clip(raw[:, 0], -1.0, 1.0)),
+        "asin_of_sin(x)": np.arcsin(np.clip(np.sin(raw[:, 0]), -1.0, 1.0)),
+        "acos_of_cos(x)": np.arccos(np.clip(np.cos(raw[:, 0]), -1.0, 1.0)),
+        "atan_of_tan(x)": np.arctan(np.tan(raw[:, 0])),
+    }
+    for expression, expected in cases.items():
+        predictor = build_symbolic_fit_predictor(expression, ["x"], state)
+        np.testing.assert_allclose(predictor(raw), expected, rtol=1e-12, atol=1e-12)
