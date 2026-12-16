@@ -569,6 +569,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                     flush=True,
                 )
         case_record_start = len(records)
+        preserve_cached_completed = True
         # Keep per-case random seeds identical to an uninterrupted 74-case run.
         ordinal = canonical_ordinals[str(tc["name"])]
         case_start = time.perf_counter()
@@ -599,6 +600,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                 for field, value in hashes.items():
                     previous = cached_row.get(field)
                     if previous is not None and previous != value:
+                        preserve_cached_completed = False
                         raise ValueError(
                             f"cached DeFi case {tc['name']} {cached_row.get('arm')} "
                             f"has changed {field}; refusing partial recovery"
@@ -653,7 +655,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
             failure = f"{type(exc).__name__}:{exc}"
             for arm in ARMS:
                 cached_row = cached_by_arm.get(arm)
-                if _is_reusable_completed_arm_record(cached_row):
+                if preserve_cached_completed and _is_reusable_completed_arm_record(cached_row):
                     records.append(cached_row)
                     continue
                 records.append({
