@@ -235,6 +235,9 @@ def evaluate_expression(source, namespace):
     if len(source) > 20000:
         raise ValueError("Expression is too long")
 
+    # Symbolic engines and PySR commonly serialize exponentiation as '^'.
+    # In mathematical formula strings this denotes power, not Python XOR.
+    source = source.replace("^", "**")
     tree = ast.parse(source, mode="eval")
     if len(list(ast.walk(tree))) > 256:
         raise ValueError("Expression is too complex")
