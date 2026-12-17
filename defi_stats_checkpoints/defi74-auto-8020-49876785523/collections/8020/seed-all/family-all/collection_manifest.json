@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "experiment_id": "exp1_hypatiax_stats_8020_seeds",
+  "split": "8020",
+  "campaign_id": "defi74-auto-8020-49876785523",
+  "selected_seeds": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "selected_families": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "expected_combinations": 20,
+  "collected_combinations": 0,
+  "missing_combinations": [
+    {
+      "seed": 42,
+      "family": "A",
+      "file": "exp1_hypatiax_stats_8020-seed-42--family-A.json"
+    },
+    {
+      "seed": 42,
+      "family": "B",
+      "file": "exp1_hypatiax_stats_8020-seed-42--family-B.json"
+    },
+    {
+      "seed": 42,
+      "family": "C",
+      "file": "exp1_hypatiax_stats_8020-seed-42--family-C.json"
+    },
+    {
+      "seed": 42,
+      "family": "D",
+      "file": "exp1_hypatiax_stats_8020-seed-42--family-D.json"
+    },
+    {
+      "seed": 99,
+      "family": "A",
+      "file": "exp1_hypatiax_stats_8020-seed-99--family-A.json"
+    },
+    {
+      "seed": 99,
+      "family": "B",
+      "file": "exp1_hypatiax_stats_8020-seed-99--family-B.json"
+    },
+    {
+      "seed": 99,
+      "family": "C",
+      "file": "exp1_hypatiax_stats_8020-seed-99--family-C.json"
+    },
+    {
+      "seed": 99,
+      "family": "D",
+      "file": "exp1_hypatiax_stats_8020-seed-99--family-D.json"
+    },
+    {
+      "seed": 123,
+      "family": "A",
+      "file": "exp1_hypatiax_stats_8020-seed-123--family-A.json"
+    },
+    {
+      "seed": 123,
+      "family": "B",
+      "file": "exp1_hypatiax_stats_8020-seed-123--family-B.json"
+    },
+    {
+      "seed": 123,
+      "family": "C",
+      "file": "exp1_hypatiax_stats_8020-seed-123--family-C.json"
+    },
+    {
+      "seed": 123,
+      "family": "D",
+      "file": "exp1_hypatiax_stats_8020-seed-123--family-D.json"
+    },
+    {
+      "seed": 777,
+      "family": "A",
+      "file": "exp1_hypatiax_stats_8020-seed-777--family-A.json"
+    },
+    {
+      "seed": 777,
+      "family": "B",
+      "file": "exp1_hypatiax_stats_8020-seed-777--family-B.json"
+    },
+    {
+      "seed": 777,
+      "family": "C",
+      "file": "exp1_hypatiax_stats_8020-seed-777--family-C.json"
+    },
+    {
+      "seed": 777,
+      "family": "D",
+      "file": "exp1_hypatiax_stats_8020-seed-777--family-D.json"
+    },
+    {
+      "seed": 2024,
+      "family": "A",
+      "file": "exp1_hypatiax_stats_8020-seed-2024--family-A.json"
+    },
+    {
+      "seed": 2024,
+      "family": "B",
+      "file": "exp1_hypatiax_stats_8020-seed-2024--family-B.json"
+    },
+    {
+      "seed": 2024,
+      "family": "C",
+      "file": "exp1_hypatiax_stats_8020-seed-2024--family-C.json"
+    },
+    {
+      "seed": 2024,
+      "family": "D",
+      "file": "exp1_hypatiax_stats_8020-seed-2024--family-D.json"
+    }
+  ],
+  "invalid_combinations": [],
+  "complete": false,
+  "validated": true,
+  "files": [],
+  "record_count": 0
+}
