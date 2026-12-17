@@ -601,6 +601,7 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                 branch = os.environ["DEFI_STATS_CHECKPOINT_BRANCH"]
                 subprocess.run(["git", "push", "origin", f"HEAD:refs/heads/{branch}"], check=True)
     for position, tc in enumerate(cases, 1):
+        case_record_start = len(records)
         cached = None
         if checkpoint_dir is not None:
             cached = _load_case_checkpoint(
@@ -626,7 +627,6 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                 records.extend(cached)
                 print(f"[{position}/{len(cases)}] {tc['name']} restored from Git case checkpoint", flush=True)
                 continue
-        case_record_start = len(records)
         # Keep per-case random seeds identical to an uninterrupted 74-case run.
         ordinal = canonical_ordinals[str(tc["name"])]
         case_start = time.perf_counter()
