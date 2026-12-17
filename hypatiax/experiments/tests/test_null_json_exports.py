@@ -1,6 +1,5 @@
 """AUDIT L37: result exports write null + status, never bare -Infinity; the
 resume checkpoint stays float-typed. Helper block is exec'd from each suite."""
-import re
 import ast
 import io
 import json
@@ -81,5 +80,25 @@ def test_wiring_in_suite_source(name):
     assert len(helper_defs) == 1, f"{name}: expected one _dump_json_null definition"
     assert len(export_calls) >= 3, f"{name}: expected at least three strict-JSON export call sites"
     assert '"r2_status":    _status_of(self.r2)' in t and '"rmse_status":  _status_of(self.rmse)' in t
-    # the resume checkpoint must remain a plain float dump (load_checkpoint reads it back)
-    assert re.search(r"json\.dump\(payload, f, indent=2, default=str\)\n\s*os\.replace\(tmp, path\)", t)
+    # Checkpoint writes must use strict-JSON serialization and atomic replacement.
+    checkpoint_methods = [
+        node for node in ast.walk(tree)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and node.name == "save_checkpoint"
+    ]
+    assert checkpoint_methods, f"{name}: expected save_checkpoint implementation"
+    checkpoint_calls = [
+        node for method in checkpoint_methods
+        for node in ast.walk(method)
+        if isinstance(node, ast.Call)
+    ]
+    assert any(
+        isinstance(node.func, ast.Name) and node.func.id == "_dump_json_null"
+        for node in checkpoint_calls
+    ), f"{name}: checkpoint must use strict-JSON serialization"
+    assert any(
+        isinstance(node.func, ast.Attribute)
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "os" and node.func.attr == "replace"
+        for node in checkpoint_calls
+    ), f"{name}: checkpoint must be atomically replaced"
