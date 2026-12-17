@@ -22,7 +22,7 @@ def _write_shard(root: Path, shard: int, domains: list[str], *, run_id: str = "9
         "tests": [{"domain": domain} for domain in domains],
     }))
     rows = [
-        {"domain": domain, "test": f"test-{domain}", "method": "m"}
+        {"domain": domain, "test": f"test-{domain}", "method": "m", "success": True}
         for domain in domains
     ]
     (path / "benchmark_results_extrap.json").write_text(json.dumps(rows))
