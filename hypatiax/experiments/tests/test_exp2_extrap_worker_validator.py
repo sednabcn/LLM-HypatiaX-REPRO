@@ -85,6 +85,32 @@ def _fixture(output_dir: Path, *, include_report: bool = True):
     return marker
 
 
+def test_worker_ignores_superseded_non_json_protocol_files(tmp_path):
+    marker = _fixture(tmp_path)
+    stale = tmp_path / "protocol_core_extrap_stale.json"
+    stale.write_text('{"tests":[{"domain":"feynman_mechanics"}],"metric":NaN}', encoding="utf-8")
+    os.utime(stale, (0.5, 0.5))
+
+    summary = validator.validate_worker_outputs(tmp_path, marker, ["feynman_mechanics"])
+
+    assert summary["protocol_files"][0]["file"] == "protocol_core_extrap_fixture.json"
+
+
+def test_worker_still_rejects_nonfinite_current_protocol_file(tmp_path):
+    marker = _fixture(tmp_path)
+    current = tmp_path / "protocol_core_extrap_current.json"
+    current.write_text('{"tests":[{"domain":"feynman_mechanics"}],"metric":NaN}', encoding="utf-8")
+    os.utime(current, None)
+
+    try:
+        validator.validate_worker_outputs(tmp_path, marker, ["feynman_mechanics"])
+    except ValueError as exc:
+        assert "protocol_core_extrap_current.json" in str(exc)
+        assert "NaN" in str(exc)
+    else:
+        raise AssertionError("worker accepted a current-run protocol containing NaN")
+
+
 def test_worker_persists_complete_discovery_report_and_hashes_sidecar(tmp_path):
     marker = _fixture(tmp_path)
     summary = validator.validate_worker_outputs(tmp_path, marker, ["feynman_mechanics"])
