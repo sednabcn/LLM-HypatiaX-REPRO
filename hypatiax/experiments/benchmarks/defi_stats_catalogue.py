@@ -1,6 +1,6 @@
 """Canonical DeFi-74 case catalogue; deliberately standard-library-only."""
 
-def _get_test_cases() -> list[dict]:
+def get_test_cases() -> list[dict]:
     """
     Return the 74-case catalogue (all tractable).
     """
