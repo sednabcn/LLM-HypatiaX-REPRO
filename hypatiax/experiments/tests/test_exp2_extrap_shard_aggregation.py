@@ -25,7 +25,19 @@ def _write_shard(root: Path, shard: int, domains: list[str], *, run_id: str = "9
         for domain in domains
     ]
     (path / "benchmark_results_extrap.json").write_text(json.dumps(rows))
+    discovery_sidecar = path / "discovery_reports_extrap.json"
+    discovery_sidecar.write_text(json.dumps({
+        "schema_version": "exp2_discovery_report_artifact_v1",
+        "report_count": 0,
+        "records": [],
+    }))
+    diagnostics_sidecar = path / "exp2_gate_diagnostics.json"
+    diagnostics_sidecar.write_text(json.dumps({
+        "schema_version": "exp2_gate_diagnostics_v1",
+        "report_count": 0,
+    }))
     (path / "exp2_extrap_summary.json").write_text(json.dumps({
+        "step": "exp2_feynman_extrap",
         "worker_outputs_complete": True,
         "status": "complete",
         "shard": str(shard),
@@ -39,7 +51,21 @@ def _write_shard(root: Path, shard: int, domains: list[str], *, run_id: str = "9
             "file": protocol_name,
             "sha256": hashlib.sha256(protocol_path.read_bytes()).hexdigest(),
             "bytes": protocol_path.stat().st_size,
+            "domain": domains[0],
+            "equations": len(domains),
         }],
+        "discovery_report_artifact": {
+            "file": "discovery_reports_extrap.json",
+            "sha256": hashlib.sha256(discovery_sidecar.read_bytes()).hexdigest(),
+            "bytes": discovery_sidecar.stat().st_size,
+            "report_count": 0,
+        },
+        "gate_diagnostics_artifact": {
+            "file": "exp2_gate_diagnostics.json",
+            "sha256": hashlib.sha256(diagnostics_sidecar.read_bytes()).hexdigest(),
+            "bytes": diagnostics_sidecar.stat().st_size,
+            "report_count": 0,
+        },
     }))
     return path
 
@@ -148,3 +174,58 @@ def test_aggregator_rejects_benchmark_row_count_mismatch(tmp_path: Path) -> None
         assert "benchmark row count" in str(exc)
     else:
         raise AssertionError("truncated benchmark outputs must fail closed")
+
+
+
+def test_strict_json_loader_rejects_nan_and_infinite_values(tmp_path: Path) -> None:
+    for payload in ('{"score": NaN}', '{"score": Infinity}', '{"score": -Infinity}', '{"score": 1e999}'):
+        source = tmp_path / "invalid.json"
+        source.write_text(payload, encoding="utf-8")
+        try:
+            MODULE._load(source)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"non-standard/non-finite JSON must be rejected: {payload}")
+
+
+def test_aggregator_rejects_duplicate_benchmark_identities(tmp_path: Path) -> None:
+    artifacts = tmp_path / "artifacts"
+    artifacts.mkdir()
+    shard0 = _write_shard(artifacts, 0, ["feynman_biology"])
+    _write_shard(artifacts, 1, ["feynman_chemistry"])
+    _write_shard(artifacts, 2, ["feynman_optics"])
+    benchmark = shard0 / "benchmark_results_extrap.json"
+    rows = json.loads(benchmark.read_text())
+    rows.append(dict(rows[0]))
+    benchmark.write_text(json.dumps(rows))
+    summary_path = shard0 / "exp2_extrap_summary.json"
+    summary = json.loads(summary_path.read_text())
+    summary["expected_method_equation_rows"] += 1
+    summary["benchmark_row_count"] += 1
+    summary_path.write_text(json.dumps(summary))
+    try:
+        MODULE.aggregate(artifacts, tmp_path / "out", tmp_path / "started")
+    except ValueError as exc:
+        assert "duplicate method/equation identities" in str(exc)
+    else:
+        raise AssertionError("duplicate benchmark identities must fail closed")
+
+
+def test_aggregator_preflight_failure_does_not_delete_existing_aggregate(tmp_path: Path) -> None:
+    artifacts = tmp_path / "artifacts"
+    artifacts.mkdir()
+    _write_shard(artifacts, 0, ["feynman_biology"])
+    _write_shard(artifacts, 1, ["feynman_chemistry"])
+    _write_shard(artifacts, 2, ["feynman_optics"])
+    output = tmp_path / "out"
+    output.mkdir()
+    sentinel = output / "benchmark_results_extrap.json"
+    sentinel.write_text('{"preserve": true}', encoding="utf-8")
+    try:
+        MODULE.aggregate(artifacts, output, tmp_path / "started")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("incomplete domain coverage must fail")
+    assert sentinel.read_text(encoding="utf-8") == '{"preserve": true}'
