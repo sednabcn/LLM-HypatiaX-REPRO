@@ -239,3 +239,31 @@ def test_collection_workflow_runs_read_only_checkpoint_inventory():
     assert "experiment_execution_performed" in inventory
     assert "campaign_provenance_complete" in inventory
     assert "missing_campaign_provenance" in inventory
+
+
+
+def test_targeted_family_c_retry_preserves_sibling_arms_and_requires_failed_checkpoint_rows():
+    source = (
+        Path(__file__).resolve().parents[2]
+        / "experiments/benchmarks/exp1_hypatiax_stats_defi.py"
+    ).read_text(encoding="utf-8")
+    assert '"Funding rate cost": {"hypatia"}' in source
+    assert '"Collateral ratio": {"hypatia", "hypatia_nollm"}' in source
+    assert '"Expected Shortfall at 99%": {"hypatia"}' in source
+    assert 'prior_row.get("status") != "failed"' in source
+    assert 'arms_to_run = retry_targets[str(tc["name"])] if retry_c_failures else set(ARMS)' in source
+    assert 'records.extend(row for row in cached if str(row.get("arm")) not in wanted_arms)' in source
+    assert '"result_scope": "targeted_arm_retry" if retry_c_failures else "complete_family"' in source
+
+
+def test_targeted_family_c_retry_isolated_in_existing_workflow_without_family_archive_commit():
+    workflow = (
+        Path(__file__).resolve().parents[3]
+        / ".github/workflows/ci_runner_repro.yml"
+    ).read_text(encoding="utf-8")
+    assert "defi_retry_c_failures:" in workflow
+    assert 'DEFI_STATS_RETRY_C_FAILURES: "${{ inputs.defi_retry_c_failures }}"' in workflow
+    assert 'OUT="${OUT}/retry-c-failures-${GITHUB_RUN_ID}"' in workflow
+    assert 'if [[ "${RETRY_C_FAILURES}" == "true" ]]; then' in workflow
+    assert "no finalized family archive is committed" in workflow
+    assert "Targeted C retries require the 8020 DeFi experiment" in workflow
