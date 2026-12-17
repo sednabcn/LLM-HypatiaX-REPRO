@@ -112,3 +112,25 @@ def test_domain_validator_fails_fast_when_report_is_missing(tmp_path):
         assert "completed without the required DiscoveryReport" in str(exc)
     else:
         raise AssertionError("domain validator accepted a missing DiscoveryReport")
+
+
+def test_v50_2_adapter_always_attaches_failure_report(monkeypatch):
+    """A failed V50.2 result must carry a typed report so one bad equation
+    cannot invalidate an entire multi-hour shard."""
+    import numpy as np
+    from hypatiax.experiments.benchmarks import run_comparative_suite_benchmark_v2 as suite
+
+    method = suite.HybridSystemV50_2Method.__new__(suite.HybridSystemV50_2Method)
+    method.name = "HybridDiscoverySystem v50_2 (tools)"
+
+    def _boom(*args, **kwargs):
+        raise RuntimeError("TRAINING_ACCEPTANCE_FAILED: synthetic")
+
+    monkeypatch.setattr(method, "_run_unguarded", _boom, raising=False)
+    result = method.run("d", np.zeros((3, 1)), np.zeros(3), ["x"], {})
+    report = result.metadata["discovery_report"]
+    assert result.success is False
+    assert report["status"] == "no_credible_candidate"
+    assert report["far_evaluation_used_for_selection"] is False
+    assert report["candidates"] == [] and report["selected_candidate_id"] is None
+    assert validator._discovery_report_from_result({"metadata": result.metadata}) is not None

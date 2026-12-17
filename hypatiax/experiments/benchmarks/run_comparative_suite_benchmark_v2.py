@@ -3556,6 +3556,42 @@ class HybridSystemV50_2Method(BaseMethod):
             self._log("probe OK ✅ (subprocess mode)")
 
     def run(self, description, X, y, var_names, metadata, verbose=False) -> MethodResult:
+        """Run the adapter and guarantee a typed DiscoveryReport on failure.
+
+        Failure paths (predictor handoff, worker timeout, missing worker JSON,
+        or an exception escaping the adapter) can otherwise return a result
+        with no report, which makes the exp2 worker validator reject the whole
+        shard after hours of compute. A failed result gets an explicit
+        ``no_credible_candidate`` report: no candidate, metric or success is
+        invented, and far-region data is never used.
+        """
+        try:
+            result = self._run_unguarded(description, X, y, var_names, metadata, verbose)
+        except Exception as exc:  # noqa: BLE001 - recorded as an explicit failure
+            result = self._unavailable(
+                f"{type(exc).__name__}: {exc}"[:300],
+                metadata={"adapter_exception": f"{type(exc).__name__}: {exc}"[:600]},
+            )
+        if result is None or getattr(result, "success", False):
+            return result
+        meta = dict(getattr(result, "metadata", None) or {})
+        if meta.get("discovery_report") is None:
+            from hypatiax.tools.symbolic.discovery_contracts import DiscoveryReport
+            reason = str(getattr(result, "error", None) or "HybridDiscovery failed")[:400]
+            meta["discovery_report"] = DiscoveryReport(
+                status="no_credible_candidate",
+                failure_reasons=(reason,),
+                provenance={
+                    "failure_stage": "hybrid_adapter_boundary",
+                    "search_execution": "interrupted_or_unknown",
+                    "far_test_data_used": False,
+                    "report_synthesized_by_adapter": True,
+                },
+            ).to_dict()
+            result.metadata = meta
+        return result
+
+    def _run_unguarded(self, description, X, y, var_names, metadata, verbose=False) -> MethodResult:
         if not HYBRID_V50_2_AVAILABLE:
             return self._unavailable(
                 "HybridDiscoverySystem v50_2 not available",

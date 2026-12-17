@@ -27,7 +27,12 @@ def _reject_nonfinite(token: str) -> None:
 
 
 def _load_strict_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_nonfinite)
+    try:
+        return json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_nonfinite)
+    except ValueError as exc:
+        if str(exc).startswith("non-standard JSON numeric token"):
+            raise ValueError(f"{path.name}: {exc}") from exc
+        raise
 
 
 def _sha256(path: Path) -> str:
@@ -728,7 +733,12 @@ def validate_domain_discovery_contract(output_dir: Path, domain: str) -> dict[st
                 "has no structured result metadata"
             )
         contract = metadata.get("discovery_problem_contract")
-        if not isinstance(contract, dict) or contract.get("active") is not True:
+        # A failed (success=False) result makes no scientific claim; its typed
+        # failure report is the required record. Contract activation is
+        # enforced for successful results.
+        if result.get("success") is True and (
+            not isinstance(contract, dict) or contract.get("active") is not True
+        ):
             raise ValueError(
                 f"{protocol_path.name}: {description!r}/{REQUIRED_DISCOVERY_REPORT_METHOD} "
                 "did not activate the typed DiscoveryProblem contract"
@@ -862,7 +872,9 @@ def validate_worker_outputs(
                     contract_audit = result_metadata.get(
                         "discovery_problem_contract", {}
                     )
-                    if not isinstance(contract_audit, dict) or contract_audit.get("active") is not True:
+                    if result.get("success") is True and (
+                        not isinstance(contract_audit, dict) or contract_audit.get("active") is not True
+                    ):
                         raise ValueError(
                             f"{protocol_path.name}: {description!r}/{method} "
                             "did not activate the typed DiscoveryProblem contract"

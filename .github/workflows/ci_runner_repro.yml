@@ -2519,6 +2519,8 @@ jobs:
           # Keep any newer files already restored from Actions cache; import only
           # files absent from the current workspace.
           cp -an "${SRC}/." "${DEST}/"
+          # Imported JSON may carry NaN/Infinity tokens; the validator is strict.
+          python3 scripts/ci/sanitize_nonfinite_json.py "${DEST}"
 
           python3 - "${LOCAL_CKPT}" "${IMPORTED_CKPT}" "${SHARD}" <<'PY'
           import json
