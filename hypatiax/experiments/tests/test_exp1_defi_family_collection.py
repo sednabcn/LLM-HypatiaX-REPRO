@@ -149,3 +149,14 @@ def test_collector_rejects_cross_campaign_and_manifest_mismatch(tmp_path):
     )
     assert manifest["validated"] is False
     assert "campaign_id mismatch" in manifest["invalid_combinations"][0]["error"]
+
+
+def test_worker_commits_per_seed_results_and_campaign_archives_them():
+    workflow = (
+        Path(__file__).resolve().parents[3]
+        / ".github/workflows/ci_runner_repro.yml"
+    ).read_text(encoding="utf-8")
+    assert "Commit immutable family result to its seed branch" in workflow
+    assert 'git push origin "HEAD:refs/heads/benchmark/defi-stats/${RUN_ID}-${SPLIT}-seed-${SEED}"' in workflow
+    assert 'git add -f "${CHECKPOINT_ROOT}" "${CHECKPOINT_ROOT%/*}/family_results"' in workflow
+    assert "Invalidate stale family results before an explicit rerun" in workflow
