@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 import sys
@@ -137,7 +138,7 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
                 if isinstance(item, dict) and item.get("file") == name
             )
             if (
-                manifest_entry.get("sha256") != __import__("hashlib").sha256(protocol_path.read_bytes()).hexdigest()
+                manifest_entry.get("sha256") != hashlib.sha256(protocol_path.read_bytes()).hexdigest()
                 or manifest_entry.get("bytes") != protocol_path.stat().st_size
             ):
                 raise ValueError(
