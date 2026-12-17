@@ -61,7 +61,7 @@ def _filename(split: str, seed: int, family: str) -> str:
     return f"exp1_hypatiax_stats_{split}-seed-{seed}--family-{family}.json"
 
 
-def _validate_payload(payload, split: str, seed: int, family: str, expected_cases):
+def _validate_payload(payload, split: str, seed: int, family: str, expected_cases, campaign_id=None):
     label = f"seed={seed}, family={family}"
     expected = {
         "seed": seed,
@@ -80,6 +80,12 @@ def _validate_payload(payload, split: str, seed: int, family: str, expected_case
             )
     if not isinstance(payload.get("run_config"), dict) or not payload["run_config"]:
         raise ValueError(f"{label}: missing run_config provenance")
+    if campaign_id is not None and payload.get("campaign_id") != campaign_id:
+        raise ValueError(f"{label}: campaign_id mismatch")
+    for key in ("source_commit_sha", "workflow_run_id", "workflow_run_attempt"):
+        value = payload.get(key)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{label}: missing {key} provenance")
     environment = payload.get("environment")
     if not isinstance(environment, dict) or not environment.get("catalogue_sha256"):
         raise ValueError(f"{label}: missing catalogue/environment provenance")
@@ -111,7 +117,7 @@ def _validate_payload(payload, split: str, seed: int, family: str, expected_case
 
 
 def collect(results_root: Path, output_dir: Path, split: str,
-            seeds=None, families=None, catalogue=None):
+            seeds=None, families=None, catalogue=None, campaign_id=None):
     if split not in {"4060", "8020"}:
         raise ValueError("split must be 4060 or 8020")
     selected_seeds = list(SEEDS if seeds is None else seeds)
@@ -134,7 +140,7 @@ def collect(results_root: Path, output_dir: Path, split: str,
             try:
                 payload = _read_json(path)
                 expected_cases = [str(item["name"]) for item in cases_for_family(catalogue, family)]
-                _validate_payload(payload, split, seed, family, expected_cases)
+                _validate_payload(payload, split, seed, family, expected_cases, campaign_id)
             except Exception as exc:
                 errors.append({"seed": seed, "family": family, "file": path.name, "error": str(exc)})
                 continue
@@ -146,13 +152,28 @@ def collect(results_root: Path, output_dir: Path, split: str,
                 "case_count": payload["equation_count"],
                 "run_config": payload["run_config"],
                 "environment": payload["environment"],
+                "family_manifest_sha256": payload["family_manifest_sha256"],
+                "campaign_id": payload.get("campaign_id"),
+                "source_commit_sha": payload.get("source_commit_sha"),
+                "workflow_run_id": payload.get("workflow_run_id"),
+                "workflow_run_attempt": payload.get("workflow_run_attempt"),
             })
             records.extend(payload["records"])
+    config_signatures = {json.dumps(item["run_config"], sort_keys=True) for item in files}
+    environment_signatures = {json.dumps(item["environment"], sort_keys=True) for item in files}
+    family_manifests = {item["family_manifest_sha256"] for item in files}
+    if len(config_signatures) > 1:
+        errors.append({"seed": None, "family": None, "file": "<collection>", "error": "run_config differs across selected files"})
+    if len(environment_signatures) > 1:
+        errors.append({"seed": None, "family": None, "file": "<collection>", "error": "environment provenance differs across selected files"})
+    if len(family_manifests) > 1:
+        errors.append({"seed": None, "family": None, "file": "<collection>", "error": "family manifest hash differs across selected files"})
     complete = not missing and not errors
     manifest = {
         "schema_version": 1,
         "experiment_id": f"exp1_hypatiax_stats_{split}_seeds",
         "split": split,
+        "campaign_id": campaign_id,
         "selected_seeds": selected_seeds,
         "selected_families": selected_families,
         "expected_combinations": len(selected_seeds) * len(selected_families),
@@ -180,6 +201,8 @@ def main():
     parser.add_argument("--results-root", type=Path, required=True,
                         help="Directory containing the committed *-seed-N--family-X.json files.")
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--campaign-id", default=None,
+                        help="Require payload campaign_id to match this campaign.")
     parser.add_argument("--seed", type=int, choices=SEEDS,
                         help="Collect one seed across selected families; omit for all five seeds.")
     parser.add_argument("--family", choices=("all", *FAMILIES), default="all",
@@ -191,6 +214,7 @@ def main():
         args.results_root, args.output_dir, args.split,
         seeds=[args.seed] if args.seed is not None else None,
         families=None if args.family == "all" else [args.family],
+        campaign_id=args.campaign_id,
     )
     print(json.dumps(result, indent=2))
     if args.require_complete and not result["complete"]:
