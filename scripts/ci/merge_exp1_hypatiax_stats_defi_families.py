@@ -105,7 +105,7 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
         for saved in family_archive_root.glob(
             f"exp1_hypatiax_stats_{split}-seed-*--family-*.json"
         ):
-            match = re.search(r"--family-([A-D])\\.json$", saved.name)
+            match = re.search(r"--family-([A-D])\.json$", saved.name)
             if match and FAMILIES.index(match.group(1)) >= index:
                 saved.unlink()
 
@@ -124,10 +124,13 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
         current = _read(current_path)
         if current.get("family") != family:
             raise ValueError(f"{current_path}: expected family {family}, got {current.get('family')!r}")
+        if current.get("family_manifest_sha256") != expected_hash:
+            raise ValueError(f"{current_path}: family manifest hash mismatch")
+        _validate_payload(current, expected_current, seed, split, "new family payload", aggregate)
         archive_path = family_archive_root / ARCHIVE_FILENAME.format(
             split=split, seed=seed, family=family
         )
-        encoded_current = json.dumps(current, indent=2, allow_nan=False) + "\\n"
+        encoded_current = json.dumps(current, indent=2, allow_nan=False) + "\n"
         if archive_path.is_file() and not force_rerun:
             existing = archive_path.read_text(encoding="utf-8")
             if existing != encoded_current:
@@ -137,9 +140,6 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
                 )
         else:
             archive_path.write_text(encoded_current, encoding="utf-8")
-        if current.get("family_manifest_sha256") != expected_hash:
-            raise ValueError(f"{current_path}: family manifest hash mismatch")
-        _validate_payload(current, expected_current, seed, split, "new family payload", aggregate)
         current_config = json.dumps(current.get("run_config", {}), sort_keys=True)
         if not current.get("run_config"):
             raise ValueError(f"{current_path}: missing run_config provenance")
