@@ -645,6 +645,10 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         "family": family,
         "family_case_names": [str(case["name"]) for case in cases],
         "family_manifest_sha256": family_hash,
+        "campaign_id": os.getenv("DEFI_STATS_RUN_ID") or None,
+        "source_commit_sha": os.getenv("GITHUB_SHA") or None,
+        "workflow_run_id": os.getenv("GITHUB_RUN_ID") or None,
+        "workflow_run_attempt": os.getenv("GITHUB_RUN_ATTEMPT") or None,
         "run_config": run_config,
         "environment": {
             "catalogue_source": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
@@ -662,7 +666,11 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         },
         "records": records,
     }
-    path = output_dir / f"exp1_hypatiax_stats_{split}_seed{seed}.json"
+    if family in FAMILIES:
+        filename = f"exp1_hypatiax_stats_{split}-seed-{seed}--family-{family}.json"
+    else:
+        filename = f"exp1_hypatiax_stats_{split}_seed{seed}.json"
+    path = output_dir / filename
     path.write_text(json.dumps(_safe_json(payload), indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(f"Wrote {path} ({len(records)} arm records)", flush=True)
     return path

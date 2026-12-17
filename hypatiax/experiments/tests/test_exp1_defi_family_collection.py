@@ -1,0 +1,164 @@
+"""Regression tests for the no-compute DeFi family/seed collector."""
+import json
+from pathlib import Path
+
+from scripts.ci import collect_exp1_hypatiax_stats_defi as collector
+from hypatiax.experiments.benchmarks.defi_stats_families import (
+    FAMILIES, cases_for_family, manifest_sha256,
+)
+
+
+def _payload(cases, family, seed, split="8020"):
+    names = [str(item["name"]) for item in cases_for_family(cases, family)]
+    records = []
+    for equation in names:
+        for arm in collector.ARMS:
+            records.append({
+                "equation_id": equation,
+                "arm": arm,
+                "seed": seed,
+                "status": "completed",
+                "equation_specific_candidate_shortcut": False,
+                "llm_enabled": arm == "hypatia",
+                "test_r2": 0.5,
+            })
+    return {
+        "schema_version": 1,
+        "experiment_id": f"exp1_hypatiax_stats_{split}_seeds",
+        "split_protocol": f"pca_{split}_pc1",
+        "seed": seed,
+        "expected_seeds": list(collector.SEEDS),
+        "arms": list(collector.ARMS),
+        "family": family,
+        "family_case_names": names,
+        "family_manifest_sha256": manifest_sha256(cases),
+        "campaign_id": "test-campaign",
+        "source_commit_sha": "a" * 40,
+        "workflow_run_id": "12345",
+        "workflow_run_attempt": "1",
+        "equation_count": len(names),
+        "record_count": len(records),
+        "run_config": {"niterations": 100, "populations": 20},
+        "environment": {"catalogue_sha256": "catalogue-sha"},
+        "records": records,
+    }
+
+
+def _write(root, cases, family, seed, split="8020"):
+    root.mkdir(parents=True, exist_ok=True)
+    path = root / collector._filename(split, seed, family)
+    path.write_text(json.dumps(_payload(cases, family, seed, split)), encoding="utf-8")
+    return path
+
+
+def test_collector_selects_one_seed_across_all_four_families(tmp_path):
+    cases = [{"name": f"case-{i}"} for i in range(8)]
+    source = tmp_path / "family_results"
+    for family in FAMILIES:
+        _write(source, cases, family, 42)
+    manifest = collector.collect(
+        source, tmp_path / "collected", "8020",
+        seeds=[42], families=None, catalogue=cases,
+    )
+    assert manifest["complete"] is True
+    assert manifest["collected_combinations"] == 4
+    assert manifest["record_count"] == 8 * len(collector.ARMS)
+    combined = json.loads((tmp_path / "collected" / "collected_records.json").read_text())
+    assert {row["seed"] for row in combined} == {42}
+    assert {row["equation_id"] for row in combined} == {f"case-{i}" for i in range(8)}
+
+
+def test_collector_selects_one_family_across_seeds(tmp_path):
+    cases = [{"name": f"case-{i}"} for i in range(8)]
+    source = tmp_path / "family_results"
+    for seed in collector.SEEDS:
+        _write(source, cases, "D", seed, split="4060")
+    manifest = collector.collect(
+        source, tmp_path / "collected", "4060",
+        seeds=None, families=["D"], catalogue=cases,
+    )
+    assert manifest["complete"] is True
+    assert manifest["collected_combinations"] == 5
+    assert manifest["selected_families"] == ["D"]
+
+
+def test_collector_reports_missing_files_without_recomputing_or_failing(tmp_path):
+    cases = [{"name": f"case-{i}"} for i in range(8)]
+    source = tmp_path / "family_results"
+    _write(source, cases, "A", 42)
+    manifest = collector.collect(
+        source, tmp_path / "collected", "8020",
+        seeds=[42], families=list(FAMILIES), catalogue=cases,
+    )
+    assert manifest["validated"] is True
+    assert manifest["complete"] is False
+    assert manifest["collected_combinations"] == 1
+    assert {(item["seed"], item["family"]) for item in manifest["missing_combinations"]} == {
+        (42, "B"), (42, "C"), (42, "D")
+    }
+
+
+def test_collector_rejects_wrong_family_or_arm_coverage(tmp_path):
+    cases = [{"name": f"case-{i}"} for i in range(8)]
+    source = tmp_path / "family_results"
+    path = _write(source, cases, "A", 42)
+    payload = json.loads(path.read_text())
+    payload["records"].pop()
+    path.write_text(json.dumps(payload))
+    manifest = collector.collect(
+        source, tmp_path / "collected", "8020",
+        seeds=[42], families=["A"], catalogue=cases,
+    )
+    assert manifest["validated"] is False
+    assert manifest["invalid_combinations"][0]["family"] == "A"
+
+
+def test_worker_uses_required_seed_family_filename_for_family_runs():
+    source = (
+        Path(__file__).resolve().parents[3]
+        / "hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py"
+    ).read_text(encoding="utf-8")
+    assert 'f"exp1_hypatiax_stats_{split}-seed-{seed}--family-{family}.json"' in source
+
+
+def test_collection_mode_is_integrated_into_main_runner_and_gates_all_experiment_jobs():
+    workflow = (
+        Path(__file__).resolve().parents[3]
+        / ".github/workflows/ci_runner_repro.yml"
+    ).read_text(encoding="utf-8")
+    assert "campaign_action" in workflow
+    assert "collect_defi_campaign:" in workflow
+    assert "collect_exp1_hypatiax_stats_defi.py" in workflow
+    assert "Collect committed DeFi family results (no experiment workers)" in workflow
+    assert "inputs.campaign_action != 'collect'" in workflow
+    assert "Recover committed per-seed family files" in workflow
+    assert "Run DeFi three-arm benchmark" in workflow
+
+
+def test_collector_rejects_cross_campaign_and_manifest_mismatch(tmp_path):
+    import pytest
+
+    cases = [{"name": f"case-{i}"} for i in range(8)]
+    source = tmp_path / "family_results"
+    path = _write(source, cases, "A", 42)
+    payload = json.loads(path.read_text())
+    payload["campaign_id"] = "different-campaign"
+    path.write_text(json.dumps(payload))
+    manifest = collector.collect(
+        source, tmp_path / "collected", "8020",
+        seeds=[42], families=["A"], catalogue=cases,
+        campaign_id="expected-campaign",
+    )
+    assert manifest["validated"] is False
+    assert "campaign_id mismatch" in manifest["invalid_combinations"][0]["error"]
+
+
+def test_worker_commits_per_seed_results_and_campaign_archives_them():
+    workflow = (
+        Path(__file__).resolve().parents[3]
+        / ".github/workflows/ci_runner_repro.yml"
+    ).read_text(encoding="utf-8")
+    assert "Commit immutable family result to its seed branch" in workflow
+    assert 'git push origin "HEAD:refs/heads/benchmark/defi-stats/${RUN_ID}-${SPLIT}-seed-${SEED}"' in workflow
+    assert 'git add -f "${CHECKPOINT_ROOT}" "${CHECKPOINT_ROOT%/*}/family_results"' in workflow
+    assert "Invalidate stale family results before an explicit rerun" in workflow
