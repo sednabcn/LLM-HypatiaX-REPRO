@@ -18,6 +18,7 @@ def _write_shard(root: Path, shard: int, domains: list[str], *, run_id: str = "9
     protocol_name = f"protocol_core_extrap_test_shard{shard}.json"
     protocol_path = path / protocol_name
     protocol_path.write_text(json.dumps({
+        "total_tests": len(domains),
         "tests": [{"domain": domain} for domain in domains],
     }))
     rows = [
@@ -56,12 +57,14 @@ def _write_shard(root: Path, shard: int, domains: list[str], *, run_id: str = "9
         }],
         "discovery_report_artifact": {
             "file": "discovery_reports_extrap.json",
+            "status": "present",
             "sha256": hashlib.sha256(discovery_sidecar.read_bytes()).hexdigest(),
             "bytes": discovery_sidecar.stat().st_size,
             "report_count": 0,
         },
         "gate_diagnostics_artifact": {
             "file": "exp2_gate_diagnostics.json",
+            "status": "present",
             "sha256": hashlib.sha256(diagnostics_sidecar.read_bytes()).hexdigest(),
             "bytes": diagnostics_sidecar.stat().st_size,
             "report_count": 0,
