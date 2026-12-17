@@ -99,7 +99,7 @@ jobs:
           set -euo pipefail
           RESULTS_ROOT="defi_stats_checkpoints/${CAMPAIGN_ID}/family_results"
           OUTPUT_DIR="defi_stats_checkpoints/${CAMPAIGN_ID}/collections/${SPLIT}/seed-${SEED}/family-${FAMILY}"
-          ARGS=(--split "${SPLIT}" --results-root "${RESULTS_ROOT}" --output-dir "${OUTPUT_DIR}")
+          ARGS=(--split "${SPLIT}" --campaign-id "${CAMPAIGN_ID}" --results-root "${RESULTS_ROOT}" --output-dir "${OUTPUT_DIR}")
           if [[ "${SEED}" != "all" ]]; then ARGS+=(--seed "${SEED}"); fi
           if [[ "${FAMILY}" != "all" ]]; then ARGS+=(--family "${FAMILY}"); fi
           if [[ "${REQUIRE_COMPLETE}" == "true" ]]; then ARGS+=(--require-complete); fi
