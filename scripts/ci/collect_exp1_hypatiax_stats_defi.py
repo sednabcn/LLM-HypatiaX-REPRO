@@ -165,12 +165,18 @@ def collect(results_root: Path, output_dir: Path, split: str,
     config_signatures = {json.dumps(item["run_config"], sort_keys=True) for item in files}
     environment_signatures = {json.dumps(item["environment"], sort_keys=True) for item in files}
     family_manifests = {item["family_manifest_sha256"] for item in files}
+    source_commits = {item["source_commit_sha"] for item in files}
+    campaign_ids = {item["campaign_id"] for item in files}
     if len(config_signatures) > 1:
         errors.append({"seed": None, "family": None, "file": "<collection>", "error": "run_config differs across selected files"})
     if len(environment_signatures) > 1:
         errors.append({"seed": None, "family": None, "file": "<collection>", "error": "environment provenance differs across selected files"})
     if len(family_manifests) > 1:
         errors.append({"seed": None, "family": None, "file": "<collection>", "error": "family manifest hash differs across selected files"})
+    if len(source_commits) > 1:
+        errors.append({"seed": None, "family": None, "file": "<collection>", "error": "source commit differs across selected files"})
+    if len(campaign_ids) > 1:
+        errors.append({"seed": None, "family": None, "file": "<collection>", "error": "campaign ID differs across selected files"})
     complete = not missing and not errors
     manifest = {
         "schema_version": 1,
