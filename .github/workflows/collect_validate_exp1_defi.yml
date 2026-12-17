@@ -52,6 +52,38 @@ jobs:
           [[ "${CAMPAIGN_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$ ]] || {
             echo "::error::campaign_id must contain 1-48 safe characters."; exit 1;
           }
+      - name: Recover any committed per-seed family files
+        env:
+          CAMPAIGN_ID: ${{ inputs.campaign_id }}
+          SPLIT: ${{ inputs.split }}
+          SEED: ${{ inputs.seed }}
+          FAMILY: ${{ inputs.family }}
+        run: |
+          set -euo pipefail
+          RESULTS_ROOT="defi_stats_checkpoints/${CAMPAIGN_ID}/family_results"
+          mkdir -p "${RESULTS_ROOT}"
+          if [[ "${SEED}" == "all" ]]; then SEEDS=(42 99 123 777 2024); else SEEDS=("${SEED}"); fi
+          if [[ "${FAMILY}" == "all" ]]; then FAMILIES=(A B C D); else FAMILIES=("${FAMILY}"); fi
+          EXPERIMENT="exp1_hypatiax_stats_${SPLIT}_seeds"
+          for S in "${SEEDS[@]}"; do
+            SEED_BRANCH="benchmark/defi-stats/${CAMPAIGN_ID}-${SPLIT}-seed-${S}"
+            if ! git fetch --no-tags origin "refs/heads/${SEED_BRANCH}:refs/remotes/origin/${SEED_BRANCH}"; then
+              echo "::notice::No per-seed checkpoint branch available for seed ${S} yet."
+              continue
+            fi
+            for F in "${FAMILIES[@]}"; do
+              NAME="exp1_hypatiax_stats_${SPLIT}-seed-${S}--family-${F}.json"
+              DEST="${RESULTS_ROOT}/${NAME}"
+              [[ -s "${DEST}" ]] && continue
+              SOURCE="hypatiax/data/results/ablation/${EXPERIMENT}/seed${S}/${NAME}"
+              if git show "refs/remotes/origin/${SEED_BRANCH}:${SOURCE}" > "${DEST}.tmp" 2>/dev/null; then
+                mv "${DEST}.tmp" "${DEST}"
+                echo "Recovered ${NAME} from ${SEED_BRANCH}."
+              else
+                rm -f "${DEST}.tmp"
+              fi
+            done
+          done
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
