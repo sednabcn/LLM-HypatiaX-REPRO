@@ -330,6 +330,8 @@ def _run_arm(arm, X_fit, y_fit, X_val, y_val, X_test, y_test, variable_names,
         "elapsed_seconds": None, "expression": None, "selected_predictor": None,
     }
     safe_names, reverse = _sanitize_names(variable_names)
+    stage = "model_fit_or_discovery"
+    discovery_result = None
     try:
         if arm == "pysr_only":
             model = PySRRegressor(
@@ -395,7 +397,29 @@ def _run_arm(arm, X_fit, y_fit, X_val, y_val, X_test, y_test, variable_names,
                     os.environ.pop("HYPATIAX_ENGINE_SEED", None)
                 else:
                     os.environ["HYPATIAX_ENGINE_SEED"] = prior
+            discovery_result = result
             expr = str(result.get("formula") or result.get("expression") or "")
+            # Keep the exact selected fit-space contract with the arm record. These
+            # fields are essential for diagnosing prediction failures without
+            # rerunning the expensive discovery step.
+            record["candidate_diagnostics"] = _safe_json({
+                "fit_expression": result.get("fit_expression"),
+                "display_expression": result.get("formula") or result.get("expression"),
+                "fit_variable_names": result.get("fit_variable_names"),
+                "fit_transform_state": result.get("fit_transform_state"),
+                "candidate_source": result.get("candidate_source"),
+                "inner_candidate_id": result.get("inner_candidate_id"),
+                "selected_candidate_id": result.get("selected_candidate_id"),
+                "selected_route": result.get("selected_route"),
+                "source_provenance": result.get("source_provenance"),
+                "discovery_engine": result.get("discovery_engine"),
+                "discovery_status": result.get("status"),
+            })
+            state = result.get("fit_transform_state")
+            record["prediction_replay_mode"] = (
+                "frozen_fit_space" if isinstance(state, dict) and state
+                else "legacy_raw_expression_fallback"
+            )
             attempts = result.get("llm_attempt_info") or []
             record["llm_called"] = bool(
                 result.get("llm_called") is True
@@ -410,9 +434,16 @@ def _run_arm(arm, X_fit, y_fit, X_val, y_val, X_test, y_test, variable_names,
             record["llm_output_tokens"] = result.get("llm_output_tokens")
             if not expr or expr in {"N/A", "None"}:
                 raise RuntimeError("hybrid_discovery_returned_no_formula")
+            stage = "training_only_validation_prediction"
+            record["prediction_input"] = {
+                "raw_feature_count": int(np.asarray(X_val).shape[1]),
+                "validation_rows": int(np.asarray(X_val).shape[0]),
+                "raw_feature_names": list(variable_names),
+            }
             val_pred = _predict_discovered_candidate(
                 result, X_val, variable_names, hybrid, engine, evaluate_expression
             )
+            stage = "outer_test_prediction"
             pred_candidate = _predict_discovered_candidate(
                 result, X_test, variable_names, hybrid, engine, evaluate_expression
             )
@@ -437,7 +468,22 @@ def _run_arm(arm, X_fit, y_fit, X_val, y_val, X_test, y_test, variable_names,
         record["expression"] = _restore_expression(expr, reverse)
         record["status"] = "completed"
     except Exception as exc:
+        record["failure_stage"] = stage
         record["failure_category"] = f"{type(exc).__name__}:{exc}"
+        if isinstance(discovery_result, dict) and "candidate_diagnostics" not in record:
+            record["candidate_diagnostics"] = _safe_json({
+                "fit_expression": discovery_result.get("fit_expression"),
+                "display_expression": discovery_result.get("formula") or discovery_result.get("expression"),
+                "fit_variable_names": discovery_result.get("fit_variable_names"),
+                "fit_transform_state": discovery_result.get("fit_transform_state"),
+                "candidate_source": discovery_result.get("candidate_source"),
+                "inner_candidate_id": discovery_result.get("inner_candidate_id"),
+                "selected_candidate_id": discovery_result.get("selected_candidate_id"),
+                "selected_route": discovery_result.get("selected_route"),
+                "source_provenance": discovery_result.get("source_provenance"),
+                "discovery_engine": discovery_result.get("discovery_engine"),
+                "discovery_status": discovery_result.get("status"),
+            })
         record["traceback"] = traceback.format_exc(limit=8)
     record["elapsed_seconds"] = float(time.perf_counter() - started)
     return _safe_json(record)

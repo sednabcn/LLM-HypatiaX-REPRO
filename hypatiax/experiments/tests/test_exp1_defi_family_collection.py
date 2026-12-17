@@ -211,6 +211,19 @@ def test_legacy_checkpoint_inventory_distinguishes_data_from_campaign_provenance
     assert missing_campaign == ["campaign_id", "workflow_run_id", "workflow_run_attempt"]
 
 
+def test_defi_arm_failures_preserve_candidate_and_prediction_stage_diagnostics():
+    source = (
+        Path(__file__).resolve().parents[2]
+        / "experiments/benchmarks/exp1_hypatiax_stats_defi.py"
+    ).read_text(encoding="utf-8")
+    assert '"candidate_diagnostics"' in source
+    assert '"fit_transform_state": result.get("fit_transform_state")' in source
+    assert '"fit_expression": result.get("fit_expression")' in source
+    assert 'record["failure_stage"] = stage' in source
+    assert '"training_only_validation_prediction"' in source
+    assert '"legacy_raw_expression_fallback"' in source
+
+
 def test_collection_workflow_runs_read_only_checkpoint_inventory():
     workflow = (
         Path(__file__).resolve().parents[3]
