@@ -27,7 +27,12 @@ def _reject_nonfinite(token: str) -> None:
 
 
 def _load_strict_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_nonfinite)
+    try:
+        return json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_nonfinite)
+    except ValueError as exc:
+        if str(exc).startswith("non-standard JSON numeric token"):
+            raise ValueError(f"{path.name}: {exc}") from exc
+        raise
 
 
 def _sha256(path: Path) -> str:
