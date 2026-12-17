@@ -171,3 +171,17 @@ def test_worker_rejects_flat_metrics_that_disagree_with_protocol(tmp_path):
         assert "differs from its protocol record" in str(exc)
     else:
         raise AssertionError("worker accepted flat metrics that disagree with protocol output")
+
+
+def test_nonfinite_error_names_file_and_sanitizer_fixes_it(tmp_path):
+    import pytest
+    import importlib.util, pathlib
+    root = pathlib.Path(__file__).resolve().parents[3] / "scripts" / "ci"
+    spec = importlib.util.spec_from_file_location("sanitize_nonfinite_json", root / "sanitize_nonfinite_json.py")
+    san = importlib.util.module_from_spec(spec); spec.loader.exec_module(san)
+    f = tmp_path / "protocol_core_extrap_1.json"
+    f.write_text('{"tests": [{"r2": NaN}]}')
+    with pytest.raises(ValueError, match="protocol_core_extrap_1.json"):
+        validator._load_strict_json(f)
+    assert san.sanitize(tmp_path) == 1
+    assert validator._load_strict_json(f) == {"tests": [{"r2": None}]}
