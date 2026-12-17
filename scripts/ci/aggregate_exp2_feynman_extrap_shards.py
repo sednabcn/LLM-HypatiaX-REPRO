@@ -17,8 +17,23 @@ EXPECTED_DOMAINS = [
 ]
 
 
+def _reject_nonfinite(token: str) -> None:
+    raise ValueError(f"non-standard JSON numeric token: {token}")
+
+
+def _finite_float(token: str) -> float:
+    value = float(token)
+    if not __import__("math").isfinite(value):
+        raise ValueError(f"non-finite JSON numeric value: {token}")
+    return value
+
+
 def _load(path: Path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(
+        path.read_text(encoding="utf-8"),
+        parse_constant=_reject_nonfinite,
+        parse_float=_finite_float,
+    )
 
 
 def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
@@ -56,6 +71,10 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
         if not summary_path.is_file() or not benchmark_path.is_file():
             raise ValueError(f"{shard_dir.name} is missing its summary or benchmark JSON")
         summary = _load(summary_path)
+        if not isinstance(summary, dict):
+            raise ValueError(f"{shard_dir.name} summary must be a JSON object")
+        if summary.get("step") != "exp2_feynman_extrap":
+            raise ValueError(f"{shard_dir.name} summary has an unexpected step identity")
         if summary.get("worker_outputs_complete") is not True or summary.get("status") != "complete":
             raise ValueError(f"{shard_dir.name} is not marked complete")
 
@@ -86,7 +105,11 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
             )
 
         domains = summary.get("expected_domains")
-        if not isinstance(domains, list) or not domains or len(domains) != len(set(domains)):
+        if (
+            not isinstance(domains, list) or not domains
+            or any(not isinstance(domain, str) or domain not in EXPECTED_DOMAINS for domain in domains)
+            or len(domains) != len(set(domains))
+        ):
             raise ValueError(f"{shard_dir.name} has an invalid expected_domains manifest")
         overlap = seen_domains.intersection(domains)
         if overlap:
@@ -107,7 +130,19 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
             raise ValueError(
                 f"{shard_dir.name} benchmark row count does not match its validated worker summary"
             )
-        row_domains = {row.get("domain") for row in rows if isinstance(row, dict)}
+        row_identities = []
+        for row_index, row in enumerate(rows):
+            if not isinstance(row, dict):
+                raise ValueError(f"{shard_dir.name} benchmark row[{row_index}] must be an object")
+            identity = (row.get("domain"), row.get("test"), row.get("method"))
+            if any(not isinstance(value, str) or not value for value in identity):
+                raise ValueError(f"{shard_dir.name} benchmark row[{row_index}] has invalid identity")
+            if not isinstance(row.get("success"), bool):
+                raise ValueError(f"{shard_dir.name} benchmark row {identity} lacks a success boolean")
+            row_identities.append(identity)
+        if len(row_identities) != len(set(row_identities)):
+            raise ValueError(f"{shard_dir.name} benchmark output contains duplicate method/equation identities")
+        row_domains = {row.get("domain") for row in rows}
         if row_domains != set(domains):
             raise ValueError(
                 f"{shard_dir.name} benchmark domain coverage differs from manifest: "
@@ -116,7 +151,7 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
         benchmark_rows.extend(rows)
         shard_benchmark = shard_dir / f"benchmark_results_extrap_shard{shard}.json"
         if shard_benchmark.is_file():
-            shutil.copyfile(shard_benchmark, output_dir / shard_benchmark.name)
+            shard_summaries[-1]["shard_benchmark_file"] = shard_benchmark.name
 
         protocol_manifest = summary.get("protocol_files")
         if not isinstance(protocol_manifest, list):
@@ -138,11 +173,31 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
                 if isinstance(item, dict) and item.get("file") == name
             )
             if (
-                manifest_entry.get("sha256") != hashlib.sha256(protocol_path.read_bytes()).hexdigest()
+                not isinstance(manifest_entry.get("sha256"), str)
+                or manifest_entry.get("sha256") != hashlib.sha256(protocol_path.read_bytes()).hexdigest()
+                or isinstance(manifest_entry.get("bytes"), bool)
                 or manifest_entry.get("bytes") != protocol_path.stat().st_size
             ):
                 raise ValueError(
                     f"{shard_dir.name} protocol manifest integrity mismatch for {name}"
+                )
+            protocol = _load(protocol_path)
+            tests = protocol.get("tests") if isinstance(protocol, dict) else None
+            if not isinstance(tests, list) or not tests:
+                raise ValueError(f"{shard_dir.name} protocol {name} has no test records")
+            test_domains = {
+                test.get("domain") for test in tests if isinstance(test, dict)
+            }
+            if len(test_domains) != 1 or not all(isinstance(test, dict) for test in tests):
+                raise ValueError(f"{shard_dir.name} protocol {name} must contain one domain only")
+            manifest_domain = manifest_entry.get("domain")
+            if manifest_domain not in domains or test_domains != {manifest_domain}:
+                raise ValueError(
+                    f"{shard_dir.name} protocol {name} domain differs from its manifest"
+                )
+            if manifest_entry.get("equations") != len(tests):
+                raise ValueError(
+                    f"{shard_dir.name} protocol {name} equation count differs from its manifest"
                 )
             protocols.append(protocol_path)
         protocol_sources.extend((path, shard) for path in protocols)
@@ -150,19 +205,64 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
 
         checkpoint = shard_dir / f"_checkpoint_shard{shard}.json"
         if checkpoint.is_file():
-            shutil.copyfile(checkpoint, output_dir / checkpoint.name)
+            shard_summaries[-1]["checkpoint_file"] = checkpoint.name
 
         log = shard_dir / "exp2_extrap_run.log"
         if log.is_file():
-            log_dir = output_dir / "_worker_shards" / f"shard{shard}"
-            log_dir.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(log, log_dir / log.name)
+            shard_summaries[-1]["log_file"] = log.name
+
+        # Both sidecars are generated by the worker validator. Verify their
+        # presence and hashes before any aggregate output is modified.
+        for field, filename in (
+            ("discovery_report_artifact", "discovery_reports_extrap.json"),
+            ("gate_diagnostics_artifact", "exp2_gate_diagnostics.json"),
+        ):
+            artifact = summary.get(field)
+            sidecar = shard_dir / filename
+            if not isinstance(artifact, dict) or not sidecar.is_file():
+                raise ValueError(f"{shard_dir.name} is missing {filename} or its summary manifest")
+            if (
+                artifact.get("file") != filename
+                or artifact.get("sha256") != hashlib.sha256(sidecar.read_bytes()).hexdigest()
+                or isinstance(artifact.get("bytes"), bool)
+                or artifact.get("bytes") != sidecar.stat().st_size
+            ):
+                raise ValueError(f"{shard_dir.name} {filename} integrity differs from its summary")
+            sidecar_data = _load(sidecar)
+            if field == "discovery_report_artifact":
+                if (
+                    sidecar_data.get("schema_version") != "exp2_discovery_report_artifact_v1"
+                    or sidecar_data.get("report_count") != artifact.get("report_count")
+                    or not isinstance(sidecar_data.get("records"), list)
+                    or len(sidecar_data["records"]) != artifact.get("report_count")
+                ):
+                    raise ValueError(f"{shard_dir.name} discovery report sidecar is incomplete")
+            elif (
+                sidecar_data.get("schema_version") != "exp2_gate_diagnostics_v1"
+                or sidecar_data.get("report_count") != artifact.get("report_count")
+            ):
+                raise ValueError(f"{shard_dir.name} gate diagnostics sidecar is incomplete")
 
     if seen_domains != set(EXPECTED_DOMAINS):
         raise ValueError(
             f"worker domain union mismatch: missing={sorted(set(EXPECTED_DOMAINS)-seen_domains)}, "
             f"unexpected={sorted(seen_domains-set(EXPECTED_DOMAINS))}"
         )
+
+    # All shard inputs have now passed preflight. Only now touch aggregate outputs.
+    for shard_dir in shard_dirs:
+        suffix = shard_dir.name.rsplit("shard", 1)[-1]
+        shard_file = shard_dir / f"benchmark_results_extrap_shard{suffix}.json"
+        if shard_file.is_file():
+            shutil.copyfile(shard_file, output_dir / shard_file.name)
+        checkpoint = shard_dir / f"_checkpoint_shard{suffix}.json"
+        if checkpoint.is_file():
+            shutil.copyfile(checkpoint, output_dir / checkpoint.name)
+        log = shard_dir / "exp2_extrap_run.log"
+        if log.is_file():
+            log_dir = output_dir / "_worker_shards" / f"shard{suffix}"
+            log_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(log, log_dir / log.name)
 
     # Remove only generated aggregate outputs; preserve unrelated baseline files.
     for pattern in ("protocol_core_extrap_*.json", "benchmark_results_extrap*.json",
