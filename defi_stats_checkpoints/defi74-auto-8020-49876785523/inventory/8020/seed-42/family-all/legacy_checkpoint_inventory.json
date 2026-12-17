@@ -19,99 +19,1172 @@
       "seed": 42,
       "family": "A",
       "expected_cases": 19,
-      "checkpoint_cases_found": 0,
-      "missing_cases": [
-        "Value at Risk at 95%",
-        "Simple Staking APY",
-        "Long position unrealized PnL",
-        "Slashing penalty",
-        "Realized PnL for long",
-        "Annualised Portfolio tracking error",
-        "Liquidation Price Long",
-        "Borrowing Interest",
-        "Capital efficiency",
-        "Utilization rate of DeFi",
-        "Impermanent loss percentage",
-        "Staking reward for fixed lock-up",
-        "Concentrated liquidity position width",
-        "Spot price from AMM reserve",
-        "Gamma of option",
-        "Impermanent loss in constant product",
-        "Liquidation price for leveraged short",
-        "Portfolio Expected Shortfall for correlated",
-        "Uniswap V3 virtual"
-      ],
+      "checkpoint_cases_found": 19,
+      "missing_cases": [],
       "invalid_cases": [],
-      "structurally_complete": false,
+      "structurally_complete": true,
       "campaign_provenance_complete": false,
-      "missing_campaign_provenance": [],
-      "source_identity_sha256_values": [],
-      "case_checkpoints": []
+      "missing_campaign_provenance": [
+        {
+          "case_name": "Value at Risk at 95%",
+          "file": "875c95197b923be0703a.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Simple Staking APY",
+          "file": "bfffea86004d196d437b.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Long position unrealized PnL",
+          "file": "9d36c64b4e14aa1251e1.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Slashing penalty",
+          "file": "ce5e8b6125de184431fb.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Realized PnL for long",
+          "file": "420ea24337f67bd6f914.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Annualised Portfolio tracking error",
+          "file": "fc53300bf69782e59f8d.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Liquidation Price Long",
+          "file": "5737fcd8d3c1ffbdf325.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Borrowing Interest",
+          "file": "1170ebe3c5cf665f9128.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Capital efficiency",
+          "file": "0f6b80a4343365f747df.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Utilization rate of DeFi",
+          "file": "0d375442a54f21228421.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Impermanent loss percentage",
+          "file": "f2ea2aa7baf8a2e7e541.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Staking reward for fixed lock-up",
+          "file": "dd28e4a8963bfdad0102.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Concentrated liquidity position width",
+          "file": "32ab664970f9cecade57.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Spot price from AMM reserve",
+          "file": "40df4e0a6e640d85011d.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Gamma of option",
+          "file": "194414c86d37a8c254fc.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Impermanent loss in constant product",
+          "file": "3de96e94e2b539486099.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Liquidation price for leveraged short",
+          "file": "40542c3ff12f330f11f9.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Portfolio Expected Shortfall for correlated",
+          "file": "01acd04101ca32703209.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Uniswap V3 virtual",
+          "file": "79f983b216cdde2e3820.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        }
+      ],
+      "source_identity_sha256_values": [
+        "bdd76e9c0d25a62f9e93b64af357fb45840bd96ef6f53896436d24534a009ca6"
+      ],
+      "case_checkpoints": [
+        {
+          "case_name": "Value at Risk at 95%",
+          "file": "875c95197b923be0703a.json",
+          "sha256": "78d6fddf98acb14f5322792afd44c9bbd83c292c461021e4b629a79442ed3582",
+          "family": "A",
+          "status": [
+            "completed",
+            "failed",
+            "failed"
+          ]
+        },
+        {
+          "case_name": "Simple Staking APY",
+          "file": "bfffea86004d196d437b.json",
+          "sha256": "465c253bdcce246a878e7f420749a022187eddc6dfe5bb809f121cfee8f51308",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Long position unrealized PnL",
+          "file": "9d36c64b4e14aa1251e1.json",
+          "sha256": "3671e9c2f075b516f42fe282d9d961f6c33eac0ab7ed0f0cde87c67995829095",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Slashing penalty",
+          "file": "ce5e8b6125de184431fb.json",
+          "sha256": "d9e2cdba367f4c83120c6eb58a73cb7fa04b46c044ee059bd255bde98d9a9d85",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Realized PnL for long",
+          "file": "420ea24337f67bd6f914.json",
+          "sha256": "6eae7b00ba71a73590e97ed207c75018f5ed490ad5b40645848fac3f283951b4",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Annualised Portfolio tracking error",
+          "file": "fc53300bf69782e59f8d.json",
+          "sha256": "6186715ac4a7efa7b002227a4a314a2d9c4b44fcf8ec38857f8cfbe4b21d2e6d",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Liquidation Price Long",
+          "file": "5737fcd8d3c1ffbdf325.json",
+          "sha256": "29279ecaebea7c514c69a1da259950bcf270701e00e0aa2988133769a372f0cc",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Borrowing Interest",
+          "file": "1170ebe3c5cf665f9128.json",
+          "sha256": "4419a87a175a1ed18fbadae2d12493879c4eac66c143cc5a9ec9e05d91e5b5a4",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Capital efficiency",
+          "file": "0f6b80a4343365f747df.json",
+          "sha256": "3e6bddf2b8c31cf53ae5dc33250633177ce2a016159f9dc1d61651ab4a74b197",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Utilization rate of DeFi",
+          "file": "0d375442a54f21228421.json",
+          "sha256": "665be92526ddbf126b7b1c81ea167cff04e9ec6a28b47a4817a02de17e1ff844",
+          "family": "A",
+          "status": [
+            "completed",
+            "failed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Impermanent loss percentage",
+          "file": "f2ea2aa7baf8a2e7e541.json",
+          "sha256": "bcf781fc804a92022eca3eb8cfddfd7ca22ff72a81853e013f94861194df7e5a",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Staking reward for fixed lock-up",
+          "file": "dd28e4a8963bfdad0102.json",
+          "sha256": "756efb4da555beb84de595e5de50b3f7260de74ebfd79a412529b2bd24612bae",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Concentrated liquidity position width",
+          "file": "32ab664970f9cecade57.json",
+          "sha256": "d64ec29dcf304555254e4a1c70226886747f59c0ec5d085d812a60a6473d0c51",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Spot price from AMM reserve",
+          "file": "40df4e0a6e640d85011d.json",
+          "sha256": "87b414fe02a6f6817bc3d7d79dab4cb319d2e8a8496fbab78eb98a85d59eeb91",
+          "family": "A",
+          "status": [
+            "completed",
+            "failed",
+            "failed"
+          ]
+        },
+        {
+          "case_name": "Gamma of option",
+          "file": "194414c86d37a8c254fc.json",
+          "sha256": "b3e02575fef1a28f44ab5ece004e412d89dbf815b41ef1a2b514f148d1720c82",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Impermanent loss in constant product",
+          "file": "3de96e94e2b539486099.json",
+          "sha256": "aad2d5995469ddd18b036fb396095c4a9822808e0a2eaf1e87ae2d97b0f0e91a",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Liquidation price for leveraged short",
+          "file": "40542c3ff12f330f11f9.json",
+          "sha256": "03fe59ec1117a51dfc6c1910ac8f606930a11fbc559c02a14ee9920e92836d78",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Portfolio Expected Shortfall for correlated",
+          "file": "01acd04101ca32703209.json",
+          "sha256": "224ddaf848987dc97aa639203431df21eebd04fe885a3a8a6ff3da5cb8e8dc90",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Uniswap V3 virtual",
+          "file": "79f983b216cdde2e3820.json",
+          "sha256": "81ac4e4cdc69ba2afb6bad78a77120e08b04371d8894cdc01406c125333500c7",
+          "family": "A",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        }
+      ]
     },
     {
       "seed": 42,
       "family": "B",
       "expected_cases": 19,
-      "checkpoint_cases_found": 0,
-      "missing_cases": [
-        "Value at Risk at 99%",
-        "Loan-to-Value",
-        "Short position unrealized PnL",
-        "Protocol reserve accumulation",
-        "LP fee earnings",
-        "Incremental VaR",
-        "Liquidation Price Short",
-        "Compounding Staking Returns",
-        "AMM output amount",
-        "Borrow APY from utilization",
-        "Options Delta",
-        "Expected Shortfall at 95%",
-        "Portfolio VaR for two correlated",
-        "Black-Scholes Call Price",
-        "Vega of option",
-        "Constant product formula (multivariate)",
-        "Maximum safe leverage",
-        "Call option intrinsic",
-        "Theta of option"
-      ],
+      "checkpoint_cases_found": 19,
+      "missing_cases": [],
       "invalid_cases": [],
-      "structurally_complete": false,
+      "structurally_complete": true,
       "campaign_provenance_complete": false,
-      "missing_campaign_provenance": [],
-      "source_identity_sha256_values": [],
-      "case_checkpoints": []
+      "missing_campaign_provenance": [
+        {
+          "case_name": "Value at Risk at 99%",
+          "file": "6d43bb2c99cd4ef3f134.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Loan-to-Value",
+          "file": "6abd8a1a5f575d390d05.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Short position unrealized PnL",
+          "file": "5d61bcebc7d5d4219d3f.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Protocol reserve accumulation",
+          "file": "ceb30dd5c5de4bd9a5d7.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "LP fee earnings",
+          "file": "09d1933d20be01dc9e97.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Incremental VaR",
+          "file": "fd693a3a21aab20ceafb.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Liquidation Price Short",
+          "file": "102c8c1fe0735c7feba8.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Compounding Staking Returns",
+          "file": "23ff062f5485f61bcb6e.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "AMM output amount",
+          "file": "66b2256296f703864cde.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Borrow APY from utilization",
+          "file": "84b87f9432a76f64e5a0.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Options Delta",
+          "file": "0d35f2115290bd927dc8.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Expected Shortfall at 95%",
+          "file": "57044032a0a72ddbeb51.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Portfolio VaR for two correlated",
+          "file": "73aa231b75e90daee219.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Black-Scholes Call Price",
+          "file": "9dc8b358db9f64a8d1ea.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Vega of option",
+          "file": "990bbab8aa693ec0c6c2.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Constant product formula (multivariate)",
+          "file": "26da859451629ecd77bc.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Maximum safe leverage",
+          "file": "722675cb0f99ec5935ee.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Call option intrinsic",
+          "file": "ec3bdbe237c11d83842c.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Theta of option",
+          "file": "61366491c563ad92a41d.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        }
+      ],
+      "source_identity_sha256_values": [
+        "bdd76e9c0d25a62f9e93b64af357fb45840bd96ef6f53896436d24534a009ca6"
+      ],
+      "case_checkpoints": [
+        {
+          "case_name": "Value at Risk at 99%",
+          "file": "6d43bb2c99cd4ef3f134.json",
+          "sha256": "dead15a6802ac07b4ab987b48403223ee924f5f69d8505be1fca2792bb334a2a",
+          "family": "B",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Loan-to-Value",
+          "file": "6abd8a1a5f575d390d05.json",
+          "sha256": "2831cb43049a0fd15ba0de9021137cdfe38b6669b34488e22567c6c8e0af5668",
+          "family": "B",
+          "status": [
+            "completed",
+            "failed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Short position unrealized PnL",
+          "file": "5d61bcebc7d5d4219d3f.json",
+          "sha256": "aa10a489cd11a0c39f74e09ed29b6c690eb26540e003b5125c31d71bebf64a3c",
+          "family": "B",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Protocol reserve accumulation",
+          "file": "ceb30dd5c5de4bd9a5d7.json",
+          "sha256": "6be066ccdfb6aef31d9a77c59582f3bfc7fc08005fb4667002533cbc9827df25",
+          "family": "B",
+          "status": [
+            "completed",
+            "failed",
+            "failed"
+          ]
+        },
+        {
+          "case_name": "LP fee earnings",
+          "file": "09d1933d20be01dc9e97.json",
+          "sha256": "1bd5b347a1f6a37e7c32d7c968ece561f6b389e0b3a24f5f661dcbaae44dbab5",
+          "family": "B",
+          "status": [
+            "completed",
+            "failed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Incremental VaR",
+          "file": "fd693a3a21aab20ceafb.json",
+          "sha256": "fcc8c07d2c4f9cf9347c922d3068633dcdd7f77e1ce8603ae2f2f0cad458f6c9",
+          "family": "B",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Liquidation Price Short",
+          "file": "102c8c1fe0735c7feba8.json",
+          "sha256": "624d3ca944416e16c3392825c5584b0b96ca11c61a5ceae3f1f8d06543bbcad0",
+          "family": "B",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Compounding Staking Returns",
+          "file": "23ff062f5485f61bcb6e.json",
+          "sha256": "f9451c3bff639f6d7e62c13b68a436539862311cfeaf277f011fe8d6f2b80457",
+          "family": "B",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "AMM output amount",
+          "file": "66b2256296f703864cde.json",
+          "sha256": "6e290737288a641aae85c78438d7c8bdd1c3decd43738a977cceb0e7205a7ebc",
+          "family": "B",
+          "status": [
+            "completed",
+            "failed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Borrow APY from utilization",
+          "file": "84b87f9432a76f64e5a0.json",
+          "sha256": "1cbaaf37ed2afd34d96014a4a80b2abf613bbc1977f9606fb326c8c1ca0fd72f",
+          "family": "B",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Options Delta",
+          "file": "0d35f2115290bd927dc8.json",
+          "sha256": "6a90c4ce81dfb9f162de33470f781c13e4a54c20d22c27e3aef9de0d05570838",
+          "family": "B",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Expected Shortfall at 95%",
+          "file": "57044032a0a72ddbeb51.json",
+          "sha256": "0174d489817f96ffaa7f9c502cb40146ae0204029f43d0bf3c9cb10cbdfbf002",
+          "family": "B",
+          "status": [
+            "completed",
+            "failed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Portfolio VaR for two correlated",
+          "file": "73aa231b75e90daee219.json",
+          "sha256": "26b7a43fef3bf53a1e03403534ddcf81a3064c4486ed6c8c983ed464e4ec8ae6",
+          "family": "B",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Black-Scholes Call Price",
+          "file": "9dc8b358db9f64a8d1ea.json",
+          "sha256": "d53dd13a5c98b6675ea7278cdc382fe49165e89caa5ea43f152520b7c38fffa4",
+          "family": "B",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Vega of option",
+          "file": "990bbab8aa693ec0c6c2.json",
+          "sha256": "5a55238415bf00885b2295780d694472e1dc987a9dfa00593dde636e1d2abdde",
+          "family": "B",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Constant product formula (multivariate)",
+          "file": "26da859451629ecd77bc.json",
+          "sha256": "6d4087e89158eff8a16513eb70cc6ba79f8a70c05af41b7ee8a08b9a3d78239a",
+          "family": "B",
+          "status": [
+            "completed",
+            "failed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Maximum safe leverage",
+          "file": "722675cb0f99ec5935ee.json",
+          "sha256": "8d27dcd5c5a59315c735348119b5e01ffa40590df4e92ea4d4e09002757e4637",
+          "family": "B",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Call option intrinsic",
+          "file": "ec3bdbe237c11d83842c.json",
+          "sha256": "e16e41cb6f3a160aa717369b159b292107555285bb7c85803fb807c18e73d266",
+          "family": "B",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Theta of option",
+          "file": "61366491c563ad92a41d.json",
+          "sha256": "8c1a204f968b65d98e19a1b70e1617c1f23a27795bcdd137c598062f39824a69",
+          "family": "B",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        }
+      ]
     },
     {
       "seed": 42,
       "family": "C",
       "expected_cases": 18,
-      "checkpoint_cases_found": 0,
-      "missing_cases": [
-        "Partial liquidation amount",
-        "Spot price from AMM",
-        "Funding rate cost",
-        "Leveraged position notional",
-        "Multi-day Value at Risk",
-        "Reserve ratio",
-        "Constant Product Price Impact",
-        "Portfolio Sharpe Ratio",
-        "Price slippage percentage",
-        "Supply APY from borrow",
-        "Collateral ratio",
-        "Expected Shortfall at 99%",
-        "Position margin ratio",
-        "Black-Scholes Put Price",
-        "Multi-Collateral LTV",
-        "Convexity Adjustment",
-        "Required collateral",
-        "Put-call parity"
-      ],
+      "checkpoint_cases_found": 18,
+      "missing_cases": [],
       "invalid_cases": [],
-      "structurally_complete": false,
+      "structurally_complete": true,
       "campaign_provenance_complete": false,
-      "missing_campaign_provenance": [],
-      "source_identity_sha256_values": [],
-      "case_checkpoints": []
+      "missing_campaign_provenance": [
+        {
+          "case_name": "Partial liquidation amount",
+          "file": "375372f7799b7239a045.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Spot price from AMM",
+          "file": "898d62415f55bf8dd425.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Funding rate cost",
+          "file": "2cf5302f9f9a0dd07954.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Leveraged position notional",
+          "file": "63db2a3d46332c47853d.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Multi-day Value at Risk",
+          "file": "5892f614dcc83bd86081.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Reserve ratio",
+          "file": "e17a710e4a2ee7126001.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Constant Product Price Impact",
+          "file": "6130bd6ea6dea3b00be3.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Portfolio Sharpe Ratio",
+          "file": "ab9aa87104d3f4de1f49.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Price slippage percentage",
+          "file": "0a6edb786a9d55ccb879.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Supply APY from borrow",
+          "file": "6dc4df990c6d30471f89.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Collateral ratio",
+          "file": "35cab99fa689b058ec10.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Expected Shortfall at 99%",
+          "file": "a2b79e1e560dff8eeccc.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Position margin ratio",
+          "file": "72a243aaf5f15509c282.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Black-Scholes Put Price",
+          "file": "9d96bc95fe7d772bf834.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Multi-Collateral LTV",
+          "file": "632bc99e9a62a54cbbc5.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Convexity Adjustment",
+          "file": "a3976f9ad44a7c7978fd.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Required collateral",
+          "file": "75bca73ffb4b27eae654.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        },
+        {
+          "case_name": "Put-call parity",
+          "file": "f2cff3eaf166b7f177b2.json",
+          "missing_fields": [
+            "campaign_id",
+            "workflow_run_id",
+            "workflow_run_attempt"
+          ]
+        }
+      ],
+      "source_identity_sha256_values": [
+        "bdd76e9c0d25a62f9e93b64af357fb45840bd96ef6f53896436d24534a009ca6"
+      ],
+      "case_checkpoints": [
+        {
+          "case_name": "Partial liquidation amount",
+          "file": "375372f7799b7239a045.json",
+          "sha256": "fc592f16796825a0a720cb697b644852be1880f6eb9fef109a6e34ea46161d9e",
+          "family": "C",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Spot price from AMM",
+          "file": "898d62415f55bf8dd425.json",
+          "sha256": "c2bf45f661b610a626b27f5a9338774a4fd0c9fe007b22e1f0f39a39af50ce47",
+          "family": "C",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Funding rate cost",
+          "file": "2cf5302f9f9a0dd07954.json",
+          "sha256": "6169066addc552a40956665d836b0fcc0ccf6efdc5887feb04ab76998a2000f8",
+          "family": "C",
+          "status": [
+            "completed",
+            "failed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Leveraged position notional",
+          "file": "63db2a3d46332c47853d.json",
+          "sha256": "4ddac5ec83cecd4309eb60c96ce830c4b3dbad7af515ec29b7908f03a95be137",
+          "family": "C",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Multi-day Value at Risk",
+          "file": "5892f614dcc83bd86081.json",
+          "sha256": "99b8a3190e81cafc40f752c9ef8e6e14bcd724c614276366649a486c0532a73b",
+          "family": "C",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Reserve ratio",
+          "file": "e17a710e4a2ee7126001.json",
+          "sha256": "f365dd79f14edbf622884e59dfbc5c4fccff1b561b92ca626d58a17a02861607",
+          "family": "C",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Constant Product Price Impact",
+          "file": "6130bd6ea6dea3b00be3.json",
+          "sha256": "8ccac99db5dc15ae8328fc29e9fd4713cebf31351247bec5cbac772961149438",
+          "family": "C",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Portfolio Sharpe Ratio",
+          "file": "ab9aa87104d3f4de1f49.json",
+          "sha256": "7b5d903b91cdc6870ad1493fed210ce40137236647e21d5f801e0312785ca43c",
+          "family": "C",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Price slippage percentage",
+          "file": "0a6edb786a9d55ccb879.json",
+          "sha256": "0cf5e63dcf625f212310744e4a028c9646737d6b8560c8df0eaedb69373c04a8",
+          "family": "C",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Supply APY from borrow",
+          "file": "6dc4df990c6d30471f89.json",
+          "sha256": "51e94115e216b31dbb44a381fabf7f41cfaad052e3582cca15760108fbb3bb81",
+          "family": "C",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Collateral ratio",
+          "file": "35cab99fa689b058ec10.json",
+          "sha256": "b67e24b94b33daba2d97933a1f60d392e9a5a28e77e9db6ab8e6e752e363cfc6",
+          "family": "C",
+          "status": [
+            "completed",
+            "failed",
+            "failed"
+          ]
+        },
+        {
+          "case_name": "Expected Shortfall at 99%",
+          "file": "a2b79e1e560dff8eeccc.json",
+          "sha256": "b62c72517b5e28f87286e8fded1bca08a1db3b519d88fd9405d656e8f9543244",
+          "family": "C",
+          "status": [
+            "completed",
+            "failed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Position margin ratio",
+          "file": "72a243aaf5f15509c282.json",
+          "sha256": "fb09f275673c67315ca8595cb9444e6c22ca73be67a709516409f1b42c39dbb1",
+          "family": "C",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Black-Scholes Put Price",
+          "file": "9d96bc95fe7d772bf834.json",
+          "sha256": "026c7b1ea8d4475404e874e6e63f9256b17d909955c446a9bc558e6872a23a88",
+          "family": "C",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Multi-Collateral LTV",
+          "file": "632bc99e9a62a54cbbc5.json",
+          "sha256": "2fdbe9a09963f860ce456ad6132e7d77e22b14bcc3e74cda0958fae5b032fc60",
+          "family": "C",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Convexity Adjustment",
+          "file": "a3976f9ad44a7c7978fd.json",
+          "sha256": "0ea0d43dd66e09530ff316c985c68b85a764001be230f3a1df5122c7863abb31",
+          "family": "C",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Required collateral",
+          "file": "75bca73ffb4b27eae654.json",
+          "sha256": "59d52c58defb256c45b2de8df0dd82f928c30161e61bd5b33af8c51f144bec2c",
+          "family": "C",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        },
+        {
+          "case_name": "Put-call parity",
+          "file": "f2cff3eaf166b7f177b2.json",
+          "sha256": "2e0aeed34bb2eea662df8f2986c76b0428653464efced561576d9f8766c7fc99",
+          "family": "C",
+          "status": [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        }
+      ]
     },
     {
       "seed": 42,
@@ -148,9 +1221,9 @@
   ],
   "summary": {
     "family_seed_combinations": 4,
-    "structurally_complete": 0,
+    "structurally_complete": 3,
     "campaign_provenance_complete": 0,
-    "with_missing_cases": 4,
+    "with_missing_cases": 1,
     "with_invalid_cases": 0
   }
 }
