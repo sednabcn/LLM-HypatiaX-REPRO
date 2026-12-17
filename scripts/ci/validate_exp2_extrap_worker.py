@@ -27,7 +27,28 @@ def _reject_nonfinite(token: str) -> None:
 
 
 def _load_strict_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_nonfinite)
+    try:
+        return json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_nonfinite)
+    except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+        raise ValueError(f"{path.name}: {exc}") from exc
+
+
+def _current_protocol_candidates(output_dir: Path, run_start_marker: Path) -> list[Path]:
+    """Return protocol files produced after this run's marker.
+
+    Result directories may contain checkpoint-cached files from prior runs.
+    They are not inputs to this run's validation and must not be parsed (or
+    allowed to shadow current files) merely because they share the filename
+    pattern. Keep strict JSON validation for every current-run candidate.
+    """
+    marker_mtime_ns = run_start_marker.stat().st_mtime_ns
+    return sorted(
+        (
+            path for path in output_dir.glob("protocol_core_extrap_*.json")
+            if path.stat().st_mtime_ns > marker_mtime_ns
+        ),
+        key=lambda path: (path.stat().st_mtime_ns, path.name),
+    )
 
 
 def _sha256(path: Path) -> str:
@@ -668,7 +689,9 @@ def _build_gate_diagnostics(records: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def validate_domain_discovery_contract(output_dir: Path, domain: str) -> dict[str, Any]:
+def validate_domain_discovery_contract(
+    output_dir: Path, domain: str, run_start_marker: Path
+) -> dict[str, Any]:
     """Fail fast on one completed domain's typed-discovery output contract.
 
     This deliberately validates protocol/report provenance only. The full
@@ -679,7 +702,7 @@ def validate_domain_discovery_contract(output_dir: Path, domain: str) -> dict[st
     if not domain or any(char.isspace() for char in domain):
         raise ValueError("validate-domain requires one non-empty domain ID")
     matches: list[tuple[int, str, Path, dict[str, Any]]] = []
-    for path in output_dir.glob("protocol_core_extrap_*.json"):
+    for path in _current_protocol_candidates(output_dir, run_start_marker):
         protocol = _load_strict_json(path)
         tests = protocol.get("tests")
         if not isinstance(tests, list) or not tests:
@@ -756,10 +779,7 @@ def validate_worker_outputs(
     # Worker output directories are shard-isolated and checkpoint-cached. A
     # resumed domain can leave an older protocol file beside its replacement;
     # validate the newest complete protocol per domain and ignore superseded files.
-    protocol_candidates = sorted(
-        output_dir.glob("protocol_core_extrap_*.json"),
-        key=lambda path: (path.stat().st_mtime_ns, path.name),
-    )
+    protocol_candidates = _current_protocol_candidates(output_dir, run_start_marker)
     latest_protocol_by_domain: dict[str, Path] = {}
     for candidate_path in protocol_candidates:
         candidate = _load_strict_json(candidate_path)
@@ -1033,7 +1053,9 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.validate_domain:
-        result = validate_domain_discovery_contract(args.output_dir, args.validate_domain)
+        result = validate_domain_discovery_contract(
+            args.output_dir, args.validate_domain, args.run_start_marker
+        )
         print(
             f"[exp2-extrap-validation] domain contract complete: "
             f"domain={result['domain']} equations={result['equations_checked']} "
