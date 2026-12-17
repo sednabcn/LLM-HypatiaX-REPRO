@@ -662,7 +662,11 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         },
         "records": records,
     }
-    path = output_dir / f"exp1_hypatiax_stats_{split}_seed{seed}.json"
+    if family in FAMILIES:
+        filename = f"exp1_hypatiax_stats_{split}-seed-{seed}--family-{family}.json"
+    else:
+        filename = f"exp1_hypatiax_stats_{split}_seed{seed}.json"
+    path = output_dir / filename
     path.write_text(json.dumps(_safe_json(payload), indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(f"Wrote {path} ({len(records)} arm records)", flush=True)
     return path
