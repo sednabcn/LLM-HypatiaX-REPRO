@@ -122,6 +122,7 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
                     f"family A checkpoint already exists for seed {seed}; set force_rerun=true to restart the campaign"
                 )
             base_records = []
+            source_commits = {}
             environment = current.get("environment", {})
         else:
             if previous is None:
@@ -153,15 +154,35 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
                 raise ValueError(f"seed {seed}: previous checkpoint is missing run_config provenance")
             if previous_config != current_config:
                 raise ValueError(f"seed {seed}: model configuration changed between families")
+            # Families run as separate dispatches, so the checkpoint's git
+            # commit may differ from the current worker's. The experiment is
+            # only comparable if the hashed source inputs are identical; in
+            # that case only the commit label is re-stamped and the original
+            # commit is kept in family_source_commits.
+            previous_source = previous.get("source_provenance") or {}
+            current_source = current.get("source_provenance") or {}
+            if (not current_source.get("source_identity_sha256")
+                    or previous_source.get("source_identity_sha256")
+                    != current_source.get("source_identity_sha256")):
+                raise ValueError(
+                    f"seed {seed}: source code changed between families "
+                    f"({previous_source.get('source_identity_sha256')} -> "
+                    f"{current_source.get('source_identity_sha256')}); rerun the earlier "
+                    "families with force_rerun=true on this commit"
+                )
             retained = set(expected_prior)
             base_records = [
-                row for row in previous.get("records", [])
+                {**row, "source_provenance": current_source}
+                for row in previous.get("records", [])
                 if str(row.get("equation_id")) in retained
             ]
+            source_commits = dict(previous.get("family_source_commits", {}))
 
         combined = dict(current)
         combined["records"] = base_records + list(current.get("records", []))
         combined["family"] = family
+        source_commits[family] = (current.get("source_provenance") or {}).get("git_commit_sha")
+        combined["family_source_commits"] = source_commits
         combined["families_completed"] = cumulative_families
         combined["family_case_names"] = {key: names[key] for key in cumulative_families}
         combined["family_manifest_sha256"] = expected_hash

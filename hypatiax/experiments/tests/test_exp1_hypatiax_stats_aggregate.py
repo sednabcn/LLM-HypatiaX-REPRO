@@ -102,12 +102,16 @@ def test_family_merger_builds_cumulative_a_then_b_checkpoint(tmp_path, monkeypat
     run_id = "test-cumulative-001"
     digest = manifest_sha256(cases)
 
-    def make_payload(family, seed):
+    later_commit = {**SOURCE_PROVENANCE, "git_commit_sha": "later-commit"}
+
+    def make_payload(family, seed, provenance=None):
+        provenance = provenance or (later_commit if family != "A" else SOURCE_PROVENANCE)
         names = [item["name"] for item in cases_for_family(cases, family)]
         records = []
         for equation in names:
             for arm in MODULE.ARMS:
                 row = _row(equation, arm, seed=seed)
+                row["source_provenance"] = provenance
                 row["model_config"] = {
                     "niterations": 100, "populations": 20, "pysr_timeout_seconds": 300,
                     "llm_model": "test", "llm_temperature": 0.25,
@@ -131,7 +135,7 @@ def test_family_merger_builds_cumulative_a_then_b_checkpoint(tmp_path, monkeypat
                 "equation_specific_candidate_shortcut": False,
             },
             "environment": {"python": "3.12", "llm_model": "test"},
-            "source_provenance": SOURCE_PROVENANCE,
+            "source_provenance": provenance,
             "records": records,
             "equation_count": len(names),
             "record_count": len(records),
@@ -153,6 +157,20 @@ def test_family_merger_builds_cumulative_a_then_b_checkpoint(tmp_path, monkeypat
     assert saved["families_completed"] == ["A", "B"]
     assert saved["equation_count"] == 2
     assert saved["record_count"] == 2 * len(MODULE.ARMS)
+
+    # Same hashed source, different commit label: carried-over records are re-stamped.
+    assert saved["source_provenance"] == later_commit
+    assert all(row["source_provenance"] == later_commit for row in saved["records"])
+    assert saved["family_source_commits"] == {"A": "test-commit", "B": "later-commit"}
+
+    # Genuinely different source code must be refused.
+    import pytest
+    changed = {**later_commit, "source_identity_sha256": "different-source-hash"}
+    for seed in MODULE.SEEDS:
+        out = family_results / f"seed{seed}" / f"exp1_hypatiax_stats_{split}_seed{seed}.json"
+        out.write_text(__import__("json").dumps(make_payload("C", seed, changed)))
+    with pytest.raises(ValueError, match="source code changed between families"):
+        merger.merge_family(family_results, checkpoint, "C", split, run_id)
 
 
 def test_defi_family_config_preflight_rejects_search_budget_drift(tmp_path):
