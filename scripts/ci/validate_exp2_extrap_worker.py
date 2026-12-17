@@ -33,22 +33,21 @@ def _load_strict_json(path: Path) -> Any:
         raise ValueError(f"{path.name}: {exc}") from exc
 
 
-def _current_protocol_candidates(output_dir: Path, run_start_marker: Path) -> list[Path]:
-    """Return protocol files produced after this run's marker.
+def _current_protocol_candidates(
+    output_dir: Path, run_start_marker: Path | None = None
+) -> list[Path]:
+    """Return current-run protocol files, or all files for legacy direct callers.
 
     Result directories may contain checkpoint-cached files from prior runs.
-    They are not inputs to this run's validation and must not be parsed (or
-    allowed to shadow current files) merely because they share the filename
-    pattern. Keep strict JSON validation for every current-run candidate.
+    During worker validation, the run marker excludes those stale files.
     """
-    marker_mtime_ns = run_start_marker.stat().st_mtime_ns
-    return sorted(
-        (
-            path for path in output_dir.glob("protocol_core_extrap_*.json")
-            if path.stat().st_mtime_ns > marker_mtime_ns
-        ),
-        key=lambda path: (path.stat().st_mtime_ns, path.name),
-    )
+    candidates = output_dir.glob("protocol_core_extrap_*.json")
+    if run_start_marker is not None:
+        marker_mtime_ns = run_start_marker.stat().st_mtime_ns
+        candidates = (
+            path for path in candidates if path.stat().st_mtime_ns > marker_mtime_ns
+        )
+    return sorted(candidates, key=lambda path: (path.stat().st_mtime_ns, path.name))
 
 
 def _sha256(path: Path) -> str:
@@ -690,7 +689,7 @@ def _build_gate_diagnostics(records: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def validate_domain_discovery_contract(
-    output_dir: Path, domain: str, run_start_marker: Path
+    output_dir: Path, domain: str, run_start_marker: Path | None = None
 ) -> dict[str, Any]:
     """Fail fast on one completed domain's typed-discovery output contract.
 
