@@ -316,6 +316,7 @@ jobs:
           git show "${WORKFLOW_SHA}:hypatiax/experiments/benchmarks/defi_stats_families.py" > hypatiax/experiments/benchmarks/defi_stats_families.py
           git show "${WORKFLOW_SHA}:hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py" > hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py
           git show "${WORKFLOW_SHA}:hypatiax/experiments/benchmarks/defi_stats_catalogue.py" > hypatiax/experiments/benchmarks/defi_stats_catalogue.py
+          git show "${WORKFLOW_SHA}:scripts/ci/inventory_exp1_hypatiax_stats_defi_checkpoints.py" > scripts/ci/inventory_exp1_hypatiax_stats_defi_checkpoints.py
 
       - name: Recover committed per-seed family files
         env:
@@ -336,6 +337,15 @@ jobs:
               echo "::notice::No per-seed checkpoint branch available for seed ${S} yet."
               continue
             fi
+            # Preserve original case-level evidence for a read-only inventory.
+            # Never synthesize finalized family payloads from legacy checkpoints.
+            CASE_ROOT="defi_stats_case_checkpoints/${CAMPAIGN_ID}/${SPLIT}/seed${S}"
+            mkdir -p "${CASE_ROOT}"
+            while IFS= read -r CASE_PATH; do
+              [[ -n "${CASE_PATH}" ]] || continue
+              CASE_NAME="${CASE_PATH##*/}"
+              git show "refs/remotes/origin/${SEED_BRANCH}:${CASE_PATH}" > "${CASE_ROOT}/${CASE_NAME}"
+            done < <(git ls-tree -r --name-only "refs/remotes/origin/${SEED_BRANCH}" -- "defi_stats_case_checkpoints/${CAMPAIGN_ID}/${SPLIT}/seed${S}" | grep -E '\\.json$' || true)
             for F in "${FAMILIES[@]}"; do
               NAME="exp1_hypatiax_stats_${SPLIT}-seed-${S}--family-${F}.json"
               DEST="${RESULTS_ROOT}/${NAME}"
@@ -354,6 +364,24 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Inventory legacy per-case checkpoints for safe recovery
+        env:
+          CAMPAIGN_ID: ${{ steps.validate.outputs.campaign_id }}
+          SPLIT: ${{ steps.validate.outputs.split }}
+          SEED: ${{ steps.validate.outputs.seed }}
+          FAMILY: ${{ steps.validate.outputs.family }}
+        run: |
+          set -euo pipefail
+          if [[ "${SEED}" == "all" ]]; then SEEDS=(42 99 123 777 2024); else SEEDS=("${SEED}"); fi
+          for S in "${SEEDS[@]}"; do
+            CHECKPOINT_ROOT="defi_stats_case_checkpoints/${CAMPAIGN_ID}/${SPLIT}"
+            mkdir -p "${CHECKPOINT_ROOT}"
+            OUTPUT="defi_stats_checkpoints/${CAMPAIGN_ID}/inventory/${SPLIT}/seed-${S}/family-${FAMILY}/legacy_checkpoint_inventory.json"
+            ARGS=(--campaign-id "${CAMPAIGN_ID}" --split "${SPLIT}" --checkpoint-root "${CHECKPOINT_ROOT}" --output "${OUTPUT}" --seed "${S}")
+            if [[ "${FAMILY}" != "all" ]]; then ARGS+=(--family "${FAMILY}"); fi
+            python scripts/ci/inventory_exp1_hypatiax_stats_defi_checkpoints.py "${ARGS[@]}"
+          done
 
       - name: Collect and validate selected seed/family files
         env:
@@ -384,6 +412,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f "defi_stats_checkpoints/${CAMPAIGN_ID}/collections/${SPLIT}/seed-${SEED}/family-${FAMILY}" || true
+          git add -f "defi_stats_checkpoints/${CAMPAIGN_ID}/inventory/${SPLIT}" || true
           if ! git diff --cached --quiet; then
             git commit -m "Collect DeFi ${SPLIT} results seed=${SEED} family=${FAMILY}"
             git push origin HEAD:"benchmark/defi-stats/${CAMPAIGN_ID}-${SPLIT}"
