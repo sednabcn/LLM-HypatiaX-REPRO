@@ -8195,6 +8195,20 @@ jobs:
             echo "::error::ANTHROPIC_API_KEY secret is required for the full Hypatia arm."
             exit 1
           fi
+      - name: Remove stale result for the selected family before execution
+        if: inputs.aggregate_run_id != ''
+        env:
+          EXPERIMENT: "${{ inputs.experiment }}"
+          CONFIG: "${{ inputs.defi_stats_config }}"
+          SEED: "${{ matrix.seed }}"
+        run: |
+          set -euo pipefail
+          FAMILY="${CONFIG##*:}"
+          if [[ "${FAMILY}" != "A" && "${FAMILY}" != "B" && "${FAMILY}" != "C" && "${FAMILY}" != "D" ]]; then exit 0; fi
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          if [[ "${EXPERIMENT}" == expg_stats_* ]]; then OUT_ROOT="hypatiax/data/results/comparison_results/stats"; else OUT_ROOT="hypatiax/data/results/ablation"; fi
+          rm -f "${OUT_ROOT}/${EXPERIMENT}/seed${SEED}/exp1_hypatiax_stats_${SPLIT}-seed-${SEED}--family-${FAMILY}.json"
+
       - name: Run DeFi three-arm benchmark
         env:
           EXPERIMENT: "${{ inputs.experiment }}"
