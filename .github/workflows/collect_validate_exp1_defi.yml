@@ -39,19 +39,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Validate campaign ID and checkout its committed results
+      - name: Checkout campaign branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ format('benchmark/defi-stats/{0}-{1}', inputs.campaign_id, inputs.split) }}
+          fetch-depth: 1
+      - name: Validate campaign ID
         env:
           CAMPAIGN_ID: ${{ inputs.campaign_id }}
-          SPLIT: ${{ inputs.split }}
         run: |
           set -euo pipefail
           [[ "${CAMPAIGN_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$ ]] || {
             echo "::error::campaign_id must contain 1-48 safe characters."; exit 1;
           }
-          git init .
-          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          git fetch --depth=1 origin "benchmark/defi-stats/${CAMPAIGN_ID}-${SPLIT}"
-          git checkout -B "collect/${CAMPAIGN_ID}-${SPLIT}" FETCH_HEAD
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
