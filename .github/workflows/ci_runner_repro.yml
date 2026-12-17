@@ -8243,6 +8243,35 @@ jobs:
           export DEFI_STATS_POPULATIONS="${POPULATIONS}"
           export DEFI_STATS_TIMEOUT="${PYSR_TIMEOUT}"
           bash ./run_all.sh --step exp1_hypatiax_stats_defi
+      - name: Commit immutable family result to its seed branch
+        if: always() && inputs.aggregate_run_id != ''
+        env:
+          EXPERIMENT: "${{ inputs.experiment }}"
+          CONFIG: "${{ inputs.defi_stats_config }}"
+          RUN_ID: "${{ inputs.aggregate_run_id }}"
+          SEED: "${{ matrix.seed }}"
+        run: |
+          set -euo pipefail
+          FAMILY="${CONFIG##*:}"
+          if [[ "${FAMILY}" != "A" && "${FAMILY}" != "B" && "${FAMILY}" != "C" && "${FAMILY}" != "D" ]]; then
+            echo "::notice::No family suffix requested; skipping per-family result commit."
+            exit 0
+          fi
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
+          if [[ "${EXPERIMENT}" == expg_stats_* ]]; then OUT_ROOT="hypatiax/data/results/comparison_results/stats"; else OUT_ROOT="hypatiax/data/results/ablation"; fi
+          RESULT_FILE="${OUT_ROOT}/${EXPERIMENT}/seed${SEED}/exp1_hypatiax_stats_${SPLIT}-seed-${SEED}--family-${FAMILY}.json"
+          if [[ ! -s "${RESULT_FILE}" ]]; then
+            echo "::notice::No complete family result file exists for seed ${SEED}; preserving any case-level checkpoints without fabricating a family result."
+            exit 0
+          fi
+          git add -f "${RESULT_FILE}"
+          if git diff --cached --quiet; then
+            echo "::notice::Seed ${SEED} family ${FAMILY} result is already committed."
+            exit 0
+          fi
+          git commit -m "results: DeFi ${SPLIT} seed ${SEED} family ${FAMILY}"
+          git push origin "HEAD:refs/heads/benchmark/defi-stats/${RUN_ID}-${SPLIT}-seed-${SEED}"
+
       - name: Upload seed result
         if: always()
         uses: actions/upload-artifact@v4
