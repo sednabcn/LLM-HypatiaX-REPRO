@@ -8353,12 +8353,21 @@ jobs:
           fi
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" ]]; then
             SPLIT="8020"
-            EXPECTED_CAMPAIGN="defi74-auto-8020-46926042467"
-            case "${FAMILY}" in
-              A) EXPECTED_SOURCE_RUN="46926075873" ;;
-              B) EXPECTED_SOURCE_RUN="47109179612" ;;
-              C|D) EXPECTED_SOURCE_RUN="" ;;
-            esac
+            if [[ "${CAMPAIGN_ID}" == "defi74-auto-8020-49876785523" ]]; then
+              # Family B workers passed in run 49933638870; only its merge failed.
+              EXPECTED_CAMPAIGN="defi74-auto-8020-49876785523"
+              case "${FAMILY}" in
+                B) EXPECTED_SOURCE_RUN="49933638870" ;;
+                *) echo "::error::Only Family B aggregate-only recovery is allowlisted for this campaign."; exit 1 ;;
+              esac
+            else
+              EXPECTED_CAMPAIGN="defi74-auto-8020-46926042467"
+              case "${FAMILY}" in
+                A) EXPECTED_SOURCE_RUN="46926075873" ;;
+                B) EXPECTED_SOURCE_RUN="47109179612" ;;
+                C|D) EXPECTED_SOURCE_RUN="" ;;
+              esac
+            fi
           elif [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" ]]; then
             SPLIT="4060"
             EXPECTED_CAMPAIGN="defi74-auto-4060-46923978994"
