@@ -21,6 +21,7 @@ from hypatiax.experiments.benchmarks.defi_stats_families import (
 SEEDS = (42, 99, 123, 777, 2024)
 ARMS = ("pysr_only", "hypatia", "hypatia_nollm")
 FILENAME = "exp1_hypatiax_stats_{split}_seed{seed}.json"
+ARCHIVE_FILENAME = "exp1_hypatiax_stats_{split}-seed-{seed}--family-{family}.json"
 
 
 def _load_script(name, path):
@@ -96,14 +97,46 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
     expected_cumulative = expected_prior + expected_current
     aggregate = _aggregate_module()
     checkpoint_root.mkdir(parents=True, exist_ok=True)
+    # Raw family payloads are immutable repository records and the source of
+    # truth for later collection. Cumulative checkpoints remain separate.
+    family_archive_root = checkpoint_root.parent / "family_results"
+    family_archive_root.mkdir(parents=True, exist_ok=True)
+    if force_rerun:
+        for saved in family_archive_root.glob(
+            f"exp1_hypatiax_stats_{split}-seed-*--family-*.json"
+        ):
+            match = re.search(r"--family-([A-D])\\.json$", saved.name)
+            if match and FAMILIES.index(match.group(1)) >= index:
+                saved.unlink()
 
     for seed in SEEDS:
-        current_path = family_results_root / f"seed{seed}" / FILENAME.format(split=split, seed=seed)
+        current_path = family_results_root / f"seed{seed}" / ARCHIVE_FILENAME.format(
+            split=split, seed=seed, family=family
+        )
+        if not current_path.is_file():
+            # Backward compatibility for worker artifacts created before the
+            # explicit seed/family filename contract.
+            current_path = family_results_root / f"seed{seed}" / FILENAME.format(
+                split=split, seed=seed
+            )
         if not current_path.is_file():
             raise FileNotFoundError(f"missing family worker output: {current_path}")
         current = _read(current_path)
         if current.get("family") != family:
             raise ValueError(f"{current_path}: expected family {family}, got {current.get('family')!r}")
+        archive_path = family_archive_root / ARCHIVE_FILENAME.format(
+            split=split, seed=seed, family=family
+        )
+        encoded_current = json.dumps(current, indent=2, allow_nan=False) + "\\n"
+        if archive_path.is_file() and not force_rerun:
+            existing = archive_path.read_text(encoding="utf-8")
+            if existing != encoded_current:
+                raise ValueError(
+                    f"immutable family result already exists with different content: {archive_path}; "
+                    "use force_rerun=true to replace this family and downstream family files"
+                )
+        else:
+            archive_path.write_text(encoded_current, encoding="utf-8")
         if current.get("family_manifest_sha256") != expected_hash:
             raise ValueError(f"{current_path}: family manifest hash mismatch")
         _validate_payload(current, expected_current, seed, split, "new family payload", aggregate)
