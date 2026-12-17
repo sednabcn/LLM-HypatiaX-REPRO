@@ -315,6 +315,7 @@ jobs:
           git show "${WORKFLOW_SHA}:scripts/ci/collect_exp1_hypatiax_stats_defi.py" > scripts/ci/collect_exp1_hypatiax_stats_defi.py
           git show "${WORKFLOW_SHA}:hypatiax/experiments/benchmarks/defi_stats_families.py" > hypatiax/experiments/benchmarks/defi_stats_families.py
           git show "${WORKFLOW_SHA}:hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py" > hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py
+          git show "${WORKFLOW_SHA}:hypatiax/experiments/benchmarks/defi_stats_catalogue.py" > hypatiax/experiments/benchmarks/defi_stats_catalogue.py
 
       - name: Recover committed per-seed family files
         env:
