@@ -169,6 +169,12 @@ on:
         required: false
         default: "Value at Risk at 95%:100:20:300"
 
+      defi_retry_c_failures:
+        description: "Retry only the known failed Hypatia arms in three Family-C cases, preserving successful sibling arms and writing retry output separately. Requires the existing 8020 campaign, family C, and force_rerun=false."
+        required: false
+        type: boolean
+        default: false
+
       methods_override:
         description: "Protocol-30 smoke only: optional space-separated method IDs 1-6 (e.g. 6 to rerun HybridDiscoverySystem only). Blank runs all six methods."
         required: false
@@ -8411,6 +8417,7 @@ jobs:
           DEFI_STATS_CONFIG: "${{ inputs.defi_stats_config || 'Value at Risk at 95%:100:20:300' }}"
           DEFI_STATS_RUN_ID: "${{ inputs.aggregate_run_id || '' }}"
           DEFI_STATS_FORCE_RERUN: "${{ inputs.force_rerun }}"
+          DEFI_STATS_RETRY_C_FAILURES: "${{ inputs.defi_retry_c_failures }}"
           DEFI_STATS_CASE_CHECKPOINT_DIR: "${{ inputs.aggregate_run_id != '' && format('defi_stats_case_checkpoints/{0}/{1}/seed{2}', inputs.aggregate_run_id, (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'expg_stats_4060_seeds') && '4060' || '8020', matrix.seed) || '' }}"
           DEFI_STATS_GIT_CHECKPOINT: "${{ inputs.aggregate_run_id != '' && '1' || '0' }}"
           DEFI_STATS_CHECKPOINT_BRANCH: "benchmark/defi-stats/${{ inputs.aggregate_run_id }}-${{ (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'expg_stats_4060_seeds') && '4060' || '8020' }}-seed-${{ matrix.seed }}"
@@ -8431,12 +8438,19 @@ jobs:
             echo "::error::A-D runs require aggregate_run_id with 1-48 safe characters."
             exit 1
           fi
+          if [[ "${DEFI_STATS_RETRY_C_FAILURES}" == "true" ]]; then
+            if [[ "${EXPERIMENT}" != "exp1_hypatiax_stats_8020_seeds" || "${FAMILY}" != "C" || "${DEFI_STATS_FULL_RUN}" != "true" || "${DEFI_STATS_FORCE_RERUN}" == "true" ]]; then
+              echo "::error::Targeted C retries require the 8020 DeFi experiment, full-run mode, family C, and force_rerun=false."
+              exit 1
+            fi
+          fi
           SMOKE_CASE="${SMOKE_CASE:-Value at Risk at 95%}"
           NITERATIONS="${NITERATIONS:-100}"
           POPULATIONS="${POPULATIONS:-20}"
           PYSR_TIMEOUT="${PYSR_TIMEOUT:-300}"
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           if [[ "${EXPERIMENT}" == expg_stats_* ]]; then OUT="hypatiax/data/results/comparison_results/stats/${EXPERIMENT}"; else OUT="hypatiax/data/results/ablation/${EXPERIMENT}"; fi
+          if [[ "${DEFI_STATS_RETRY_C_FAILURES}" == "true" ]]; then OUT="${OUT}/retry-c-failures-${GITHUB_RUN_ID}"; fi
           mkdir -p "${OUT}/seed${PYSR_SEED}"
           export DEFI_STATS_SPLIT="${SPLIT}"
           export DEFI_STATS_SEED="${PYSR_SEED}"
@@ -8459,8 +8473,13 @@ jobs:
           CONFIG: "${{ inputs.defi_stats_config }}"
           RUN_ID: "${{ inputs.aggregate_run_id }}"
           SEED: "${{ matrix.seed }}"
+          RETRY_C_FAILURES: "${{ inputs.defi_retry_c_failures }}"
         run: |
           set -euo pipefail
+          if [[ "${RETRY_C_FAILURES}" == "true" ]]; then
+            echo "::notice::Targeted arm retry output is isolated; no finalized family archive is committed."
+            exit 0
+          fi
           FAMILY="${CONFIG##*:}"
           if [[ "${FAMILY}" != "A" && "${FAMILY}" != "B" && "${FAMILY}" != "C" && "${FAMILY}" != "D" ]]; then
             echo "::notice::No family suffix requested; skipping per-family result commit."
