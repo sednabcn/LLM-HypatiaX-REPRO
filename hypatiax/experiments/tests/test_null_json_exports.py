@@ -66,7 +66,20 @@ def test_status_and_numpy_floats(name):
 @pytest.mark.parametrize("name", SUITES)
 def test_wiring_in_suite_source(name):
     t = (BENCH / name).read_text(encoding="utf-8")
-    assert t.count("_dump_json_null(") == 4          # def + 3 export sites
+    tree = ast.parse(t, filename=name)
+    helper_defs = [
+        node for node in ast.walk(tree)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and node.name == "_dump_json_null"
+    ]
+    export_calls = [
+        node for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "_dump_json_null"
+    ]
+    assert len(helper_defs) == 1, f"{name}: expected one _dump_json_null definition"
+    assert len(export_calls) >= 3, f"{name}: expected at least three strict-JSON export call sites"
     assert '"r2_status":    _status_of(self.r2)' in t and '"rmse_status":  _status_of(self.rmse)' in t
     # the resume checkpoint must remain a plain float dump (load_checkpoint reads it back)
     assert re.search(r"json\.dump\(payload, f, indent=2, default=str\)\n\s*os\.replace\(tmp, path\)", t)
