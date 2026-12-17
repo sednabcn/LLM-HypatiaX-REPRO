@@ -128,6 +128,12 @@ def test_family_merger_builds_cumulative_a_then_b_checkpoint(tmp_path, monkeypat
     assert saved["families_completed"] == ["A", "B"]
     assert saved["equation_count"] == 2
     assert saved["record_count"] == 2 * len(MODULE.ARMS)
+    archive_root = checkpoint.parent / "family_results"
+    for family in ("A", "B"):
+        for seed in MODULE.SEEDS:
+            archived = archive_root / f"exp1_hypatiax_stats_{split}-seed-{seed}--family-{family}.json"
+            assert archived.is_file()
+            assert __import__("json").loads(archived.read_text())["family"] == family
 
 
 def test_defi_family_config_preflight_rejects_search_budget_drift(tmp_path):
