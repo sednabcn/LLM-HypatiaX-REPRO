@@ -562,6 +562,8 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
     if retry_c_failures:
         if split != "8020" or family != "C":
             raise ValueError("targeted C-failure retry is restricted to split=8020 and family=C")
+        if not os.getenv("DEFI_STATS_CASE_CHECKPOINT_DIR") or os.getenv("DEFI_STATS_GIT_CHECKPOINT", "0") != "1":
+            raise ValueError("targeted C-failure retry requires committed case checkpoints and Git checkpointing")
         selected = {str(case["name"]) for case in cases}
         if not set(retry_targets).issubset(selected):
             raise ValueError("targeted C-failure cases do not match the canonical Family-C catalogue")
@@ -670,6 +672,14 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                     evaluate_expression, engine, PySRRegressor,
                     niterations, populations, timeout,
                 )
+                if retry_c_failures:
+                    record["retry_provenance"] = {
+                        "mode": "targeted_family_c_failed_arm_retry",
+                        "source_campaign_id": os.getenv("DEFI_STATS_RUN_ID"),
+                        "workflow_run_id": os.getenv("GITHUB_RUN_ID"),
+                        "workflow_run_attempt": os.getenv("GITHUB_RUN_ATTEMPT"),
+                        "source_commit_sha": os.getenv("GITHUB_SHA"),
+                    }
                 records.append({
                     "experiment_id": f"exp1_hypatiax_stats_{split}_seeds",
                     "split_protocol": split_name,
