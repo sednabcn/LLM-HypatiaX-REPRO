@@ -341,11 +341,11 @@ jobs:
             # Never synthesize finalized family payloads from legacy checkpoints.
             CASE_ROOT="defi_stats_case_checkpoints/${CAMPAIGN_ID}/${SPLIT}/seed${S}"
             mkdir -p "${CASE_ROOT}"
-            while IFS= read -r CASE_PATH; do
-              [[ -n "${CASE_PATH}" ]] || continue
+              # Check the suffix directly; avoid fragile regex escaping.
+              [[ "${CASE_PATH}" == *.json ]] || continue
               CASE_NAME="${CASE_PATH##*/}"
-              git show "refs/remotes/origin/${SEED_BRANCH}:${CASE_PATH}" > "${CASE_ROOT}/${CASE_NAME}"
-            done < <(git ls-tree -r --name-only "refs/remotes/origin/${SEED_BRANCH}" -- "defi_stats_case_checkpoints/${CAMPAIGN_ID}/${SPLIT}/seed${S}" | grep -E '\\.json$' || true)
+              echo "Recovered legacy case checkpoint ${CASE_NAME} from ${SEED_BRANCH}."
+            done < <(git ls-tree -r --name-only "refs/remotes/origin/${SEED_BRANCH}" -- "defi_stats_case_checkpoints/${CAMPAIGN_ID}/${SPLIT}/seed${S}" || true)
             for F in "${FAMILIES[@]}"; do
               NAME="exp1_hypatiax_stats_${SPLIT}-seed-${S}--family-${F}.json"
               DEST="${RESULTS_ROOT}/${NAME}"
