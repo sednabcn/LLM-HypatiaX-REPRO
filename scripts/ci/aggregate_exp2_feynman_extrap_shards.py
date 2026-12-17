@@ -150,13 +150,12 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
             )
         benchmark_rows.extend(rows)
         shard_benchmark = shard_dir / f"benchmark_results_extrap_shard{shard}.json"
-        if shard_benchmark.is_file():
-            shard_summaries[-1]["shard_benchmark_file"] = shard_benchmark.name
-
         protocol_manifest = summary.get("protocol_files")
         if not isinstance(protocol_manifest, list):
             raise ValueError(f"{shard_dir.name} summary is missing its protocol manifest")
-        protocol_names = [item.get("file") for item in protocol_manifest if isinstance(item, dict)]
+        if len(protocol_manifest) != len(domains) or not all(isinstance(item, dict) for item in protocol_manifest):
+            raise ValueError(f"{shard_dir.name} protocol manifest must contain one object per assigned domain")
+        protocol_names = [item.get("file") for item in protocol_manifest]
         if len(protocol_names) != len(domains) or len(protocol_names) != len(set(protocol_names)):
             raise ValueError(
                 f"{shard_dir.name} must manifest one unique protocol file per assigned domain"
@@ -229,6 +228,8 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
             ):
                 raise ValueError(f"{shard_dir.name} {filename} integrity differs from its summary")
             sidecar_data = _load(sidecar)
+            if not isinstance(sidecar_data, dict):
+                raise ValueError(f"{shard_dir.name} {filename} must contain a JSON object")
             if field == "discovery_report_artifact":
                 if (
                     sidecar_data.get("schema_version") != "exp2_discovery_report_artifact_v1"
