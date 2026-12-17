@@ -121,16 +121,18 @@ def test_worker_uses_required_seed_family_filename_for_family_runs():
     assert 'f"exp1_hypatiax_stats_{split}-seed-{seed}--family-{family}.json"' in source
 
 
-def test_independent_collection_workflow_never_dispatches_experiment_workers():
+def test_collection_mode_is_integrated_into_main_runner_and_gates_all_experiment_jobs():
     workflow = (
         Path(__file__).resolve().parents[3]
-        / ".github/workflows/collect_validate_exp1_defi.yml"
+        / ".github/workflows/ci_runner_repro.yml"
     ).read_text(encoding="utf-8")
+    assert "campaign_action" in workflow
+    assert "collect_defi_campaign:" in workflow
     assert "collect_exp1_hypatiax_stats_defi.py" in workflow
-    assert "Collect committed files only (no experiment workers)" in workflow
-    assert "defi_stats_worker" not in workflow
-    assert "Run DeFi three-arm benchmark" not in workflow
-    assert "actions/upload-artifact@v4" in workflow
+    assert "Collect committed DeFi family results (no experiment workers)" in workflow
+    assert "inputs.campaign_action != 'collect'" in workflow
+    assert "Recover committed per-seed family files" in workflow
+    assert "Run DeFi three-arm benchmark" in workflow
 
 
 def test_collector_rejects_cross_campaign_and_manifest_mismatch(tmp_path):
