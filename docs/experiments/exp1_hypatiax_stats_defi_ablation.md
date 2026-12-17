@@ -155,10 +155,11 @@ rejected unless the selected family is explicitly force-rerun. A force-rerun
 invalidates that family and downstream family files, while preserving earlier
 families.
 
-Collection is a separate, no-compute operation. Run
-`.github/workflows/collect_validate_exp1_defi.yml` against the campaign ID and
-split, then select either one seed across A-D, one family across all five seeds,
-or the complete matrix. The workflow checks each committed JSON payload's
+Collection is a separate, no-compute operation. Run `.github/workflows/ci_runner_repro.yml` with `campaign_action=collect`,
+then supply the campaign ID and split and select either one seed across A-D,
+one family across all five seeds, or the complete matrix. This collection mode
+is part of the same experiment workflow, but gates every execution/planning
+job so no experiment worker can run. The workflow checks each committed JSON payload's
 filename identity, seed/family/split metadata, canonical family case list,
 three-arm coverage, terminal statuses, configuration, and environment
 provenance. It writes `collection_manifest.json` and
