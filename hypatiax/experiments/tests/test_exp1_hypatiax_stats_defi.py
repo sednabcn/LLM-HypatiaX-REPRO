@@ -1,6 +1,7 @@
 """Regression tests for the matched DeFi PCA ablation split contract."""
 from __future__ import annotations
 
+import ast
 import importlib.util
 from pathlib import Path
 
@@ -312,17 +313,18 @@ def test_exp1_stats_use_v3c_catalogue_and_keep_matched_pca_split_logic():
     assert '"catalogue_sha256":catalogue_sha256' in aggregator
 
     # Keep the canonical catalogue pinned to the full 74-case EXP1 registry.
-    import ast
-    catalogue_path = ROOT / canonical
-    tree = ast.parse(catalogue_path.read_text(encoding="utf-8"))
-    catalogue_fn = next(
-        node for node in tree.body
-        if isinstance(node, ast.FunctionDef) and node.name == "_get_test_cases"
+    catalogue_path = ROOT / "hypatiax/experiments/benchmarks/defi_stats_catalogue.py"
+    catalogue_spec = importlib.util.spec_from_file_location(
+        "defi_stats_catalogue_contract", catalogue_path
     )
-    return_node = next(node for node in catalogue_fn.body if isinstance(node, ast.Return))
-    catalogue_cases = ast.literal_eval(return_node.value)
+    assert catalogue_spec is not None and catalogue_spec.loader is not None
+    catalogue_module = importlib.util.module_from_spec(catalogue_spec)
+    catalogue_spec.loader.exec_module(catalogue_module)
+    catalogue_cases = catalogue_module.get_test_cases()
     assert len(catalogue_cases) == 74
     assert len({case["name"] for case in catalogue_cases}) == 74
+    catalogue_source = (ROOT / canonical).read_text(encoding="utf-8")
+    tree = ast.parse(catalogue_source)
     assert any(
         isinstance(node, ast.FunctionDef) and node.name == "_match_defi_protocol_case"
         for node in tree.body
