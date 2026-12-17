@@ -219,7 +219,7 @@ def test_defi_arm_failures_preserve_candidate_and_prediction_stage_diagnostics()
     assert '"candidate_diagnostics"' in source
     assert '"fit_transform_state": result.get("fit_transform_state")' in source
     assert '"fit_expression": result.get("fit_expression")' in source
-    assert '"failure_stage": stage' in source
+    assert 'record["failure_stage"] = stage' in source
     assert '"training_only_validation_prediction"' in source
     assert '"legacy_raw_expression_fallback"' in source
 
