@@ -44,6 +44,15 @@ jobs:
         with:
           ref: ${{ format('benchmark/defi-stats/{0}-{1}', inputs.campaign_id, inputs.split) }}
           fetch-depth: 1
+      - name: Load current collector code without replacing campaign data
+        env:
+          WORKFLOW_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "${WORKFLOW_SHA}"
+          git show "${WORKFLOW_SHA}:scripts/ci/collect_exp1_hypatiax_stats_defi.py" > scripts/ci/collect_exp1_hypatiax_stats_defi.py
+          git show "${WORKFLOW_SHA}:hypatiax/experiments/benchmarks/defi_stats_families.py" > hypatiax/experiments/benchmarks/defi_stats_families.py
+          git show "${WORKFLOW_SHA}:hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py" > hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py
       - name: Validate campaign ID
         env:
           CAMPAIGN_ID: ${{ inputs.campaign_id }}
