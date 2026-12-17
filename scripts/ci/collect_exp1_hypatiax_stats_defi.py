@@ -61,7 +61,7 @@ def _filename(split: str, seed: int, family: str) -> str:
     return f"exp1_hypatiax_stats_{split}-seed-{seed}--family-{family}.json"
 
 
-def _validate_payload(payload, split: str, seed: int, family: str, expected_cases, campaign_id=None):
+def _validate_payload(payload, split: str, seed: int, family: str, expected_cases, expected_manifest_hash, campaign_id=None):
     label = f"seed={seed}, family={family}"
     expected = {
         "seed": seed,
@@ -78,6 +78,8 @@ def _validate_payload(payload, split: str, seed: int, family: str, expected_case
             raise ValueError(
                 f"{label}: {key} mismatch; expected {value!r}, got {payload.get(key)!r}"
             )
+    if payload.get("family_manifest_sha256") != expected_manifest_hash:
+        raise ValueError(f"{label}: canonical family manifest hash mismatch")
     if not isinstance(payload.get("run_config"), dict) or not payload["run_config"]:
         raise ValueError(f"{label}: missing run_config provenance")
     if campaign_id is not None and payload.get("campaign_id") != campaign_id:
@@ -129,7 +131,8 @@ def collect(results_root: Path, output_dir: Path, split: str,
     if len(set(selected_seeds)) != len(selected_seeds) or len(set(selected_families)) != len(selected_families):
         raise ValueError("duplicate seed or family selection")
     catalogue = _catalogue() if catalogue is None else catalogue
-    from hypatiax.experiments.benchmarks.defi_stats_families import cases_for_family
+    from hypatiax.experiments.benchmarks.defi_stats_families import cases_for_family, manifest_sha256
+    expected_manifest_hash = manifest_sha256(catalogue)
     records, files, missing, errors = [], [], [], []
     for seed in selected_seeds:
         for family in selected_families:
@@ -140,7 +143,7 @@ def collect(results_root: Path, output_dir: Path, split: str,
             try:
                 payload = _read_json(path)
                 expected_cases = [str(item["name"]) for item in cases_for_family(catalogue, family)]
-                _validate_payload(payload, split, seed, family, expected_cases, campaign_id)
+                _validate_payload(payload, split, seed, family, expected_cases, expected_manifest_hash, campaign_id)
             except Exception as exc:
                 errors.append({"seed": seed, "family": family, "file": path.name, "error": str(exc)})
                 continue
