@@ -82,6 +82,17 @@ def test_wiring_in_suite_source(name):
     assert '"r2_status":    _status_of(self.r2)' in t and '"rmse_status":  _status_of(self.rmse)' in t
     # v2 normalizes non-finite checkpoint metrics to JSON null; PCA keeps
     # its legacy default=str serializer. Both checkpoint writers stay atomic.
+    checkpoint_methods = [
+        node for node in ast.walk(tree)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and node.name == "save_checkpoint"
+    ]
+    assert checkpoint_methods, f"{name}: expected save_checkpoint implementation"
+    checkpoint_calls = [
+        node for method in checkpoint_methods
+        for node in ast.walk(method)
+        if isinstance(node, ast.Call)
+    ]
     if name == "run_comparative_suite_benchmark_v2.py":
         assert any(
             isinstance(node.func, ast.Name) and node.func.id == "_dump_json_null"
