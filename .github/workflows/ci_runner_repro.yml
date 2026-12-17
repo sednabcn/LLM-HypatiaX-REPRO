@@ -8582,7 +8582,7 @@ jobs:
           # The per-seed payloads are named exp1_*.json and match the repo-wide
           # ignore rule; force-add the validated checkpoint tree so A-D stages
           # persist the five cumulative seed payloads as well as the manifest.
-          git add -f "${CHECKPOINT_ROOT}"
+          git add -f "${CHECKPOINT_ROOT}" "${CHECKPOINT_ROOT%/*}/family_results"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git diff --cached --quiet; then
