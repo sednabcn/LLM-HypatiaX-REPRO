@@ -175,3 +175,53 @@ def test_catalogue_is_lightweight_and_available_to_collection_without_ml_stack()
     cases = collector._catalogue()
     assert len(cases) == 74
     assert len({item["name"] for item in cases}) == 74
+
+
+def test_legacy_checkpoint_inventory_distinguishes_data_from_campaign_provenance():
+    from scripts.ci.inventory_exp1_hypatiax_stats_defi_checkpoints import inspect_checkpoint
+
+    payload = {
+        "schema_version": 1,
+        "seed": 42,
+        "split": "8020",
+        "family": "A",
+        "case_name": "case-a",
+        "family_manifest_sha256": "manifest",
+        "run_config": {"niterations": 100},
+        "source_provenance": {
+            "provenance_status": "verified_source_hashes",
+            "git_commit_sha": "a" * 40,
+            "source_file_sha256": {"runner": "b" * 64},
+        },
+        "records": [
+            {
+                "equation_id": "case-a",
+                "arm": arm,
+                "seed": 42,
+                "status": "completed",
+                "equation_specific_candidate_shortcut": False,
+            }
+            for arm in ("pysr_only", "hypatia", "hypatia_nollm")
+        ],
+    }
+    problems, missing_campaign = inspect_checkpoint(
+        payload, 42, "8020", "A", "case-a", "manifest"
+    )
+    assert problems == []
+    assert missing_campaign == ["campaign_id", "workflow_run_id", "workflow_run_attempt"]
+
+
+def test_collection_workflow_runs_read_only_checkpoint_inventory():
+    workflow = (
+        Path(__file__).resolve().parents[3]
+        / ".github/workflows/ci_runner_repro.yml"
+    ).read_text(encoding="utf-8")
+    inventory = (
+        Path(__file__).resolve().parents[3]
+        / "scripts/ci/inventory_exp1_hypatiax_stats_defi_checkpoints.py"
+    ).read_text(encoding="utf-8")
+    assert "Inventory legacy per-case checkpoints for safe recovery" in workflow
+    assert "git ls-tree -r --name-only" in workflow
+    assert "experiment_execution_performed" in inventory
+    assert "campaign_provenance_complete" in inventory
+    assert "missing_campaign_provenance" in inventory
