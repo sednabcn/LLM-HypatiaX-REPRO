@@ -44,10 +44,25 @@ def _read_json(path: Path):
     )
 
 
+def _load_module_from_path(name: str, path: Path):
+    """Load a pure helper by file path without executing package __init__.py files."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load helper module from {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def _catalogue():
-    """Load the lightweight canonical registry; never import experiment runtimes."""
-    from hypatiax.experiments.benchmarks.defi_stats_catalogue import get_test_cases
-    return get_test_cases()
+    """Load the lightweight canonical registry without importing experiment packages."""
+    module = _load_module_from_path(
+        "defi_stats_catalogue_for_collection",
+        ROOT / "hypatiax/experiments/benchmarks/defi_stats_catalogue.py",
+    )
+    return module.get_test_cases()
 
 
 def _filename(split: str, seed: int, family: str) -> str:
@@ -124,7 +139,12 @@ def collect(results_root: Path, output_dir: Path, split: str,
     if len(set(selected_seeds)) != len(selected_seeds) or len(set(selected_families)) != len(selected_families):
         raise ValueError("duplicate seed or family selection")
     catalogue = _catalogue() if catalogue is None else catalogue
-    from hypatiax.experiments.benchmarks.defi_stats_families import cases_for_family, manifest_sha256
+    family_helpers = _load_module_from_path(
+        "defi_stats_families_for_collection",
+        ROOT / "hypatiax/experiments/benchmarks/defi_stats_families.py",
+    )
+    cases_for_family = family_helpers.cases_for_family
+    manifest_sha256 = family_helpers.manifest_sha256
     expected_manifest_hash = manifest_sha256(catalogue)
     records, files, missing, errors = [], [], [], []
     for seed in selected_seeds:
