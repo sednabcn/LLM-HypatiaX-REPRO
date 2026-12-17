@@ -12,6 +12,11 @@ import hashlib
 import json
 import re
 from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 SEEDS = (42, 99, 123, 777, 2024)
 FAMILIES = ("A", "B", "C", "D")
