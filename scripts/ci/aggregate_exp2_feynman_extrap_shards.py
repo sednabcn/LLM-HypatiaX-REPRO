@@ -44,6 +44,7 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
     benchmark_rows: list[dict] = []
     protocol_sources: list[tuple[Path, int]] = []
     shard_summaries = []
+    expected_run_identity: tuple[str, str, str] | None = None
     for shard_dir in shard_dirs:
         suffix = shard_dir.name.rsplit("shard", 1)[-1]
         if not suffix.isdigit():
@@ -56,6 +57,33 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
         summary = _load(summary_path)
         if summary.get("worker_outputs_complete") is not True or summary.get("status") != "complete":
             raise ValueError(f"{shard_dir.name} is not marked complete")
+
+        # A three-artifact bundle is only one run when every worker proves the
+        # same Actions run, attempt, and source revision. Never combine shards
+        # recovered from different runs or commits.
+        summary_shard = summary.get("shard")
+        if summary_shard is not None and str(summary_shard) != str(shard):
+            raise ValueError(
+                f"{shard_dir.name} summary shard identity {summary_shard!r} "
+                f"does not match artifact shard {shard}"
+            )
+        run_identity = (
+            summary.get("run_id"),
+            summary.get("run_attempt"),
+            summary.get("git_sha"),
+        )
+        if any(not isinstance(value, str) or not value.strip() for value in run_identity):
+            raise ValueError(
+                f"{shard_dir.name} summary must record run_id, run_attempt, and git_sha"
+            )
+        if expected_run_identity is None:
+            expected_run_identity = run_identity
+        elif run_identity != expected_run_identity:
+            raise ValueError(
+                "worker artifacts do not belong to the same Actions run/attempt/commit: "
+                f"expected={expected_run_identity}, found={run_identity} in {shard_dir.name}"
+            )
+
         domains = summary.get("expected_domains")
         if not isinstance(domains, list) or not domains or len(domains) != len(set(domains)):
             raise ValueError(f"{shard_dir.name} has an invalid expected_domains manifest")
@@ -67,6 +95,17 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
         rows = _load(benchmark_path)
         if not isinstance(rows, list) or not rows:
             raise ValueError(f"{shard_dir.name} benchmark output must be a non-empty list")
+        expected_rows = summary.get("expected_method_equation_rows")
+        recorded_rows = summary.get("benchmark_row_count")
+        if (
+            isinstance(expected_rows, bool) or not isinstance(expected_rows, int)
+            or expected_rows <= 0 or expected_rows != len(rows)
+            or isinstance(recorded_rows, bool) or not isinstance(recorded_rows, int)
+            or recorded_rows != len(rows)
+        ):
+            raise ValueError(
+                f"{shard_dir.name} benchmark row count does not match its validated worker summary"
+            )
         row_domains = {row.get("domain") for row in rows if isinstance(row, dict)}
         if row_domains != set(domains):
             raise ValueError(
@@ -93,6 +132,17 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
             protocol_path = shard_dir / name
             if not protocol_path.is_file():
                 raise ValueError(f"{shard_dir.name} is missing manifested protocol file {name}")
+            manifest_entry = next(
+                item for item in protocol_manifest
+                if isinstance(item, dict) and item.get("file") == name
+            )
+            if (
+                manifest_entry.get("sha256") != __import__("hashlib").sha256(protocol_path.read_bytes()).hexdigest()
+                or manifest_entry.get("bytes") != protocol_path.stat().st_size
+            ):
+                raise ValueError(
+                    f"{shard_dir.name} protocol manifest integrity mismatch for {name}"
+                )
             protocols.append(protocol_path)
         protocol_sources.extend((path, shard) for path in protocols)
         shard_summaries.append({"shard": shard, "domains": domains, "benchmark_rows": len(rows)})
