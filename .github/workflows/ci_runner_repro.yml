@@ -15,38 +15,6 @@ on:
           - collect
         default: run
 
-      collect_campaign_id:
-        description: "Existing DeFi campaign ID. Used only when campaign_action=collect."
-        required: false
-        default: ""
-
-      collect_split:
-        description: "DeFi split protocol for collection."
-        required: false
-        type: choice
-        options: ["4060", "8020"]
-        default: "8020"
-
-      collect_seed:
-        description: "Collect one seed across selected families, or all five."
-        required: false
-        type: choice
-        options: ["all", "42", "99", "123", "777", "2024"]
-        default: "all"
-
-      collect_family:
-        description: "Collect one family across selected seeds, or all four."
-        required: false
-        type: choice
-        options: ["all", "A", "B", "C", "D"]
-        default: "all"
-
-      collect_require_complete:
-        description: "Fail collection if any requested seed/family result is missing or invalid."
-        required: false
-        type: boolean
-        default: false
-
       experiment:
         description: "Experiment ID (see run_all.sh --step)"
         required: true
@@ -124,12 +92,6 @@ on:
         required: false
         default: "1"
 
-      pca_portfolio_sweep:
-        description: "portfolio experiment only: opt in to the transductive raw-feature PC1 40/60 split. Default false preserves the historical first-feature split."
-        required: false
-        type: boolean
-        default: false
-
       seeds:
         description: "Comma-separated seed list (e.g. 42,99,123,777,2024) - overrides per-experiment default; exp1-provenance and exp1_ablation_seeds require exactly 42,99,123,777,2024 in that order"
         required: false
@@ -203,7 +165,7 @@ on:
         default: true
 
       defi_stats_config:
-        description: "Optional DeFi tuning: case:iterations:populations:timeout[:family]. Omit [:family] for the automatic A-D campaign; use A, B, C, or D to select one family manually. Append ':all' only to request the legacy monolithic all-74 run."
+        description: "Optional DeFi tuning: case:iterations:populations:timeout[:family]. Omit [:family] for the automatic A-D campaign; use A, B, C, or D to select one family manually. Append ':all' only for the legacy monolithic all-74 run. For collection, use collect:<4060|8020>:<all|seed>:<all|family>:<true|false> and set aggregate_run_id to the campaign ID."
         required: false
         default: "Value at Risk at 95%:100:20:300"
 
@@ -271,7 +233,7 @@ env:
   # Informational legacy budget only; GitHub Actions timeout-minutes is the hard job limit.
   JOB_DEADLINE:        "19800"
   PYSR_GENERATIONS:    "${{ github.event.inputs.pysr_generations || '1000' }}"
-  PCA_PORTFOLIO_SWEEP: "${{ github.event.inputs.pca_portfolio_sweep || 'false' }}"
+  PCA_PORTFOLIO_SWEEP: "${{ startsWith(github.event.inputs.exp1_split_protocol, 'pca_') }}"
   PYSR_POPULATION:     "33"
   PYSR_TOURNAMENT_SIZE: "3"
   PYSR_CROSSOVER:      "0.9"
@@ -310,18 +272,38 @@ jobs:
       contents: write
     steps:
       - name: Validate collection inputs
+        id: validate
         env:
-          CAMPAIGN_ID: ${{ inputs.collect_campaign_id }}
+          CAMPAIGN_ID: ${{ inputs.aggregate_run_id }}
+          CONFIG: ${{ inputs.defi_stats_config }}
         run: |
           set -euo pipefail
           [[ -n "${CAMPAIGN_ID}" && "${CAMPAIGN_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$ ]] || {
-            echo "::error::collect_campaign_id must contain 1-48 safe characters."; exit 1;
+            echo "::error::aggregate_run_id must contain 1-48 safe campaign characters."; exit 1;
           }
+          IFS=: read -r PREFIX SPLIT SEED FAMILY REQUIRE_COMPLETE <<< "${CONFIG}"
+          [[ "${PREFIX}" == "collect" && "${SPLIT}" =~ ^(4060|8020)$ ]] || {
+            echo "::error::defi_stats_config collection format is collect:<4060|8020>:<all|seed>:<all|family>:<true|false>."; exit 1;
+          }
+          [[ "${SEED}" == "all" || "${SEED}" =~ ^(42|99|123|777|2024)$ ]] || {
+            echo "::error::collection seed must be all or 42,99,123,777,2024."; exit 1;
+          }
+          [[ "${FAMILY}" == "all" || "${FAMILY}" =~ ^[ABCD]$ ]] || {
+            echo "::error::collection family must be all or A,B,C,D."; exit 1;
+          }
+          [[ "${REQUIRE_COMPLETE}" =~ ^(true|false)$ ]] || {
+            echo "::error::collection require_complete must be true or false."; exit 1;
+          }
+          echo "campaign_id=${CAMPAIGN_ID}" >> "$GITHUB_OUTPUT"
+          echo "split=${SPLIT}" >> "$GITHUB_OUTPUT"
+          echo "seed=${SEED}" >> "$GITHUB_OUTPUT"
+          echo "family=${FAMILY}" >> "$GITHUB_OUTPUT"
+          echo "require_complete=${REQUIRE_COMPLETE}" >> "$GITHUB_OUTPUT"
 
       - name: Checkout campaign branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ format('benchmark/defi-stats/{0}-{1}', inputs.collect_campaign_id, inputs.collect_split) }}
+          ref: ${{ format('benchmark/defi-stats/{0}-{1}', steps.validate.outputs.campaign_id, steps.validate.outputs.split) }}
           fetch-depth: 0
 
       - name: Load collector code from this workflow revision
@@ -336,10 +318,10 @@ jobs:
 
       - name: Recover committed per-seed family files
         env:
-          CAMPAIGN_ID: ${{ inputs.collect_campaign_id }}
-          SPLIT: ${{ inputs.collect_split }}
-          SEED: ${{ inputs.collect_seed }}
-          FAMILY: ${{ inputs.collect_family }}
+          CAMPAIGN_ID: ${{ steps.validate.outputs.campaign_id }}
+          SPLIT: ${{ steps.validate.outputs.split }}
+          SEED: ${{ steps.validate.outputs.seed }}
+          FAMILY: ${{ steps.validate.outputs.family }}
         run: |
           set -euo pipefail
           RESULTS_ROOT="defi_stats_checkpoints/${CAMPAIGN_ID}/family_results"
@@ -374,11 +356,11 @@ jobs:
 
       - name: Collect and validate selected seed/family files
         env:
-          CAMPAIGN_ID: ${{ inputs.collect_campaign_id }}
-          SPLIT: ${{ inputs.collect_split }}
-          SEED: ${{ inputs.collect_seed }}
-          FAMILY: ${{ inputs.collect_family }}
-          REQUIRE_COMPLETE: ${{ inputs.collect_require_complete }}
+          CAMPAIGN_ID: ${{ steps.validate.outputs.campaign_id }}
+          SPLIT: ${{ steps.validate.outputs.split }}
+          SEED: ${{ steps.validate.outputs.seed }}
+          FAMILY: ${{ steps.validate.outputs.family }}
+          REQUIRE_COMPLETE: ${{ steps.validate.outputs.require_complete }}
         run: |
           set -euo pipefail
           RESULTS_ROOT="defi_stats_checkpoints/${CAMPAIGN_ID}/family_results"
@@ -392,10 +374,10 @@ jobs:
       - name: Commit collection manifest and records
         if: always()
         env:
-          CAMPAIGN_ID: ${{ inputs.collect_campaign_id }}
-          SPLIT: ${{ inputs.collect_split }}
-          SEED: ${{ inputs.collect_seed }}
-          FAMILY: ${{ inputs.collect_family }}
+          CAMPAIGN_ID: ${{ steps.validate.outputs.campaign_id }}
+          SPLIT: ${{ steps.validate.outputs.split }}
+          SEED: ${{ steps.validate.outputs.seed }}
+          FAMILY: ${{ steps.validate.outputs.family }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -410,8 +392,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: "defi-collection-${{ inputs.collect_campaign_id }}-${{ inputs.collect_split }}-seed-${{ inputs.collect_seed }}-family-${{ inputs.collect_family }}"
-          path: "defi_stats_checkpoints/${{ inputs.collect_campaign_id }}/collections/${{ inputs.collect_split }}/seed-${{ inputs.collect_seed }}/family-${{ inputs.collect_family }}"
+          name: "defi-collection-${{ steps.validate.outputs.campaign_id }}-${{ steps.validate.outputs.split }}-seed-${{ steps.validate.outputs.seed }}-family-${{ steps.validate.outputs.family }}"
+          path: "defi_stats_checkpoints/${{ steps.validate.outputs.campaign_id }}/collections/${{ steps.validate.outputs.split }}/seed-${{ steps.validate.outputs.seed }}/family-${{ steps.validate.outputs.family }}"
           if-no-files-found: warn
           retention-days: 30
 
@@ -441,7 +423,7 @@ jobs:
           FORCE_RERUN:        ${{ github.event.inputs.force_rerun }}
           CLEAN_RERUN:        ${{ github.event.inputs.clean_llm_rerun }}
           SPARSE_SEED_IN:     ${{ github.event.inputs.sparse_seed }}
-          PCA_PORTFOLIO_SWEEP_IN: ${{ github.event.inputs.pca_portfolio_sweep }}
+          PCA_PORTFOLIO_SWEEP_IN: ${{ startsWith(github.event.inputs.exp1_split_protocol, 'pca_') }}
           FRESH_MODE:         ${{ github.event.inputs.fresh_mode || 'false' }}
           SEARCH_PROFILE_IN:  ${{ github.event.inputs.search_profile || 'baseline' }}
           FOUR_WAY_SMOKE:     ${{ github.event.inputs.four_way_smoke || 'false' }}
@@ -519,7 +501,6 @@ jobs:
               -f force_rerun="$FORCE_RERUN" \
               -f clean_llm_rerun="${CLEAN_RERUN:-false}" \
               -f sparse_seed="${SPARSE_SEED_IN:-fallback}" \
-              -f pca_portfolio_sweep="${PCA_PORTFOLIO_SWEEP_IN:-false}" \
               -f fresh_mode="${FRESH_MODE:-false}" \
               -f search_profile="${SEARCH_PROFILE_IN:-baseline}"
           done
@@ -6887,7 +6868,7 @@ jobs:
     # This runner is selected directly by its dispatch input; the PCA gate is
     # informational only and must not be a dependency for scheduling this job.
     needs: [credential_preflight]
-    if: ${{ inputs.campaign_action != 'collect' && (always() && github.event.inputs.experiment == 'exp1b_pca' && needs.credential_preflight.result == 'success') }}
+    if: ${{ always() && github.event.inputs.experiment == 'exp1b_pca' && needs.credential_preflight.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     outputs:

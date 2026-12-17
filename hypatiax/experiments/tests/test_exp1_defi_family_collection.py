@@ -72,7 +72,7 @@ def test_collector_selects_one_family_across_seeds(tmp_path):
     cases = [{"name": f"case-{i}"} for i in range(8)]
     source = tmp_path / "family_results"
     for seed in collector.SEEDS:
-        _write(source, cases, "D", seed)
+        _write(source, cases, "D", seed, split="4060")
     manifest = collector.collect(
         source, tmp_path / "collected", "4060",
         seeds=None, families=["D"], catalogue=cases,
