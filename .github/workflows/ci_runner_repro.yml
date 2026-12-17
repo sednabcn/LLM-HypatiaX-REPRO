@@ -8358,7 +8358,8 @@ jobs:
               EXPECTED_CAMPAIGN="defi74-auto-8020-49876785523"
               case "${FAMILY}" in
                 B) EXPECTED_SOURCE_RUN="49933638870" ;;
-                *) echo "::error::Only Family B aggregate-only recovery is allowlisted for this campaign."; exit 1 ;;
+                C|D) EXPECTED_SOURCE_RUN="" ;;
+                *) echo "::error::Family A is not allowlisted for aggregate-only recovery in this campaign."; exit 1 ;;
               esac
             else
               EXPECTED_CAMPAIGN="defi74-auto-8020-46926042467"
