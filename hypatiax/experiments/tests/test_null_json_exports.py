@@ -100,10 +100,8 @@ def test_wiring_in_suite_source(name):
         and len(node.args) >= 2
         and isinstance(node.args[0], ast.Name) and node.args[0].id == "payload"
         and isinstance(node.args[1], ast.Name) and node.args[1].id == "f"
-        and any(k.arg == "default" and isinstance(k.value, ast.NameConstant)
-                and k.value.value is None for k in node.keywords) is False
-        and any(k.arg == "default" and isinstance(k.value, ast.Constant)
-                and k.value.value == "str" for k in node.keywords)
+        and any(k.arg == "default" and isinstance(k.value, ast.Name)
+                and k.value.id == "str" for k in node.keywords)
         for node in checkpoint_calls
     ), f"{name}: checkpoint must preserve the plain JSON dump with default=str"
     assert any(
