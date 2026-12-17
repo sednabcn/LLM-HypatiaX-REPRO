@@ -267,3 +267,5 @@ def test_targeted_family_c_retry_isolated_in_existing_workflow_without_family_ar
     assert 'if [[ "${RETRY_C_FAILURES}" == "true" ]]; then' in workflow
     assert "no finalized family archive is committed" in workflow
     assert "Targeted C retries require the 8020 DeFi experiment" in workflow
+    assert "&& !inputs.defi_retry_c_failures" in workflow
+    assert "no finalized family archive is committed" in workflow
