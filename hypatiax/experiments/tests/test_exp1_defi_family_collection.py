@@ -131,3 +131,21 @@ def test_independent_collection_workflow_never_dispatches_experiment_workers():
     assert "defi_stats_worker" not in workflow
     assert "Run DeFi three-arm benchmark" not in workflow
     assert "actions/upload-artifact@v4" in workflow
+
+
+def test_collector_rejects_cross_campaign_and_manifest_mismatch(tmp_path):
+    import pytest
+
+    cases = [{"name": f"case-{i}"} for i in range(8)]
+    source = tmp_path / "family_results"
+    path = _write(source, cases, "A", 42)
+    payload = json.loads(path.read_text())
+    payload["campaign_id"] = "different-campaign"
+    path.write_text(json.dumps(payload))
+    manifest = collector.collect(
+        source, tmp_path / "collected", "8020",
+        seeds=[42], families=["A"], catalogue=cases,
+        campaign_id="expected-campaign",
+    )
+    assert manifest["validated"] is False
+    assert "campaign_id mismatch" in manifest["invalid_combinations"][0]["error"]
