@@ -1,0 +1,98 @@
+name: "Collect and validate DeFi family results"
+
+on:
+  workflow_dispatch:
+    inputs:
+      campaign_id:
+        description: "Existing DeFi campaign ID (for example defi74-auto-8020-123456789)"
+        required: true
+        type: string
+      split:
+        description: "PCA split protocol"
+        required: true
+        type: choice
+        options: ["4060", "8020"]
+      seed:
+        description: "One seed across selected families, or all five"
+        required: true
+        type: choice
+        options: ["all", "42", "99", "123", "777", "2024"]
+        default: "all"
+      family:
+        description: "One family across selected seeds, or all four"
+        required: true
+        type: choice
+        options: ["all", "A", "B", "C", "D"]
+        default: "all"
+      require_complete:
+        description: "Fail if any requested seed/family file is missing or invalid"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    name: "Collect committed files only (no experiment workers)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Validate campaign ID and checkout its committed results
+        env:
+          CAMPAIGN_ID: ${{ inputs.campaign_id }}
+          SPLIT: ${{ inputs.split }}
+        run: |
+          set -euo pipefail
+          [[ "${CAMPAIGN_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$ ]] || {
+            echo "::error::campaign_id must contain 1-48 safe characters."; exit 1;
+          }
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin "benchmark/defi-stats/${CAMPAIGN_ID}-${SPLIT}"
+          git checkout -B "collect/${CAMPAIGN_ID}-${SPLIT}" FETCH_HEAD
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect and validate selected seed/family files
+        env:
+          CAMPAIGN_ID: ${{ inputs.campaign_id }}
+          SPLIT: ${{ inputs.split }}
+          SEED: ${{ inputs.seed }}
+          FAMILY: ${{ inputs.family }}
+          REQUIRE_COMPLETE: ${{ inputs.require_complete }}
+        run: |
+          set -euo pipefail
+          RESULTS_ROOT="defi_stats_checkpoints/${CAMPAIGN_ID}/family_results"
+          OUTPUT_DIR="defi_stats_checkpoints/${CAMPAIGN_ID}/collections/${SPLIT}/seed-${SEED}/family-${FAMILY}"
+          ARGS=(--split "${SPLIT}" --results-root "${RESULTS_ROOT}" --output-dir "${OUTPUT_DIR}")
+          if [[ "${SEED}" != "all" ]]; then ARGS+=(--seed "${SEED}"); fi
+          if [[ "${FAMILY}" != "all" ]]; then ARGS+=(--family "${FAMILY}"); fi
+          if [[ "${REQUIRE_COMPLETE}" == "true" ]]; then ARGS+=(--require-complete); fi
+          python scripts/ci/collect_exp1_hypatiax_stats_defi.py "${ARGS[@]}"
+      - name: Commit collection manifest and records
+        if: always()
+        env:
+          CAMPAIGN_ID: ${{ inputs.campaign_id }}
+          SPLIT: ${{ inputs.split }}
+          SEED: ${{ inputs.seed }}
+          FAMILY: ${{ inputs.family }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "defi_stats_checkpoints/${CAMPAIGN_ID}/collections/${SPLIT}/seed-${SEED}/family-${FAMILY}" || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Collect DeFi ${SPLIT} results seed=${SEED} family=${FAMILY}"
+            git push origin HEAD:"benchmark/defi-stats/${CAMPAIGN_ID}-${SPLIT}"
+          fi
+      - name: Upload collection outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: "defi-collection-${{ inputs.campaign_id }}-${{ inputs.split }}-seed-${{ inputs.seed }}-family-${{ inputs.family }}"
+          path: "defi_stats_checkpoints/${{ inputs.campaign_id }}/collections/${{ inputs.split }}/seed-${{ inputs.seed }}/family-${{ inputs.family }}"
+          if-no-files-found: warn
+          retention-days: 30
