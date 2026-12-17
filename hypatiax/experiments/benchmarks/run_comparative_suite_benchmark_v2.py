@@ -205,9 +205,8 @@ from sklearn.preprocessing import StandardScaler
 
 # --- BEGIN null-json helpers (AUDIT L37; identical in v2 and pca suites) -------
 # In memory MethodResult keeps -inf/inf (comparisons and routing unchanged).
-# Result EXPORTS write null + r2_status/rmse_status instead of bare -Infinity,
-# which is not valid strict JSON.  The resume CHECKPOINT is deliberately NOT
-# converted: load_checkpoint() reads it back into floats.
+# Result EXPORTS and resume CHECKPOINTS write null instead of bare -Infinity,
+# NaN, or Infinity, which are not valid strict JSON.
 import math as _jmath
 import numbers as _jnum
 
@@ -5258,7 +5257,7 @@ class ProtocolBenchmarkSuite:
             "tests":        self.results,
         }
         with open(tmp, "w") as f:
-            json.dump(payload, f, indent=2, default=str)
+            _dump_json_null(payload, f, indent=2)
         os.replace(tmp, path)   # POSIX atomic
 
     @staticmethod

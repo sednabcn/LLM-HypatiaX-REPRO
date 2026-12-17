@@ -134,3 +134,35 @@ def test_v50_2_adapter_always_attaches_failure_report(monkeypatch):
     assert report["far_evaluation_used_for_selection"] is False
     assert report["candidates"] == [] and report["selected_candidate_id"] is None
     assert validator._discovery_report_from_result({"metadata": result.metadata}) is not None
+
+
+def test_resume_checkpoint_writes_nonfinite_metrics_as_json_null(tmp_path, monkeypatch):
+    """Every JSON export, including resume checkpoints, must remain strict JSON."""
+    import numpy as np
+    from hypatiax.experiments.benchmarks import run_comparative_suite_benchmark_v2 as suite
+
+    monkeypatch.setattr(suite, "_FLAT_OUTPUT_DIR", tmp_path)
+    suite_instance = suite.ProtocolBenchmarkSuite(method_indices=[], verbose=False)
+    suite_instance.results = [{
+        "r2": float("nan"),
+        "rmse": float("-inf"),
+        "numpy_r2": np.float64("nan"),
+    }]
+
+    suite_instance.save_checkpoint(
+        total_tests=1,
+        completed_keys=["test-1"],
+        had_timeouts=False,
+    )
+
+    checkpoint = suite.ProtocolBenchmarkSuite._checkpoint_path()
+    parsed = json.loads(
+        checkpoint.read_text(encoding="utf-8"),
+        parse_constant=lambda token: (_ for _ in ()).throw(
+            AssertionError(f"bare non-finite token: {token}")
+        ),
+    )
+    row = parsed["tests"][0]
+    assert row["r2"] is None
+    assert row["rmse"] is None
+    assert row["numpy_r2"] is None
