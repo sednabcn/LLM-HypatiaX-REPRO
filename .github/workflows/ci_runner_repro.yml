@@ -8575,6 +8575,12 @@ jobs:
             git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
             git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
           fi
+          # The checkpoint branch was cut from an earlier commit and carries
+          # stale orchestration scripts; run the merge/aggregator code from the
+          # dispatched commit so fixes to them apply to existing campaigns.
+          for SCRIPT in merge_exp1_hypatiax_stats_defi_families.py aggregate_exp1_hypatiax_stats_defi.py; do
+            git show "${GH_SHA}:scripts/ci/${SCRIPT}" > "scripts/ci/${SCRIPT}"
+          done
           MERGE_ARGS=()
           if [[ "${FORCE_RERUN}" == "true" ]]; then MERGE_ARGS+=(--force-rerun); fi
           python scripts/ci/merge_exp1_hypatiax_stats_defi_families.py \
