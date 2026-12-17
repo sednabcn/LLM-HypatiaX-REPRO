@@ -162,3 +162,16 @@ def test_worker_commits_per_seed_results_and_campaign_archives_them():
     assert 'git push origin "HEAD:refs/heads/benchmark/defi-stats/${RUN_ID}-${SPLIT}-seed-${SEED}"' in workflow
     assert 'git add -f "${CHECKPOINT_ROOT}" "${CHECKPOINT_ROOT%/*}/family_results"' in workflow
     assert "Invalidate stale family results before an explicit rerun" in workflow
+
+
+def test_catalogue_is_lightweight_and_available_to_collection_without_ml_stack():
+    source = (
+        Path(__file__).resolve().parents[2]
+        / "experiments/benchmarks/defi_stats_catalogue.py"
+    ).read_text(encoding="utf-8")
+    assert "import numpy" not in source
+    assert "import torch" not in source
+    assert "import scipy" not in source
+    cases = collector._catalogue()
+    assert len(cases) == 74
+    assert len({item["name"] for item in cases}) == 74

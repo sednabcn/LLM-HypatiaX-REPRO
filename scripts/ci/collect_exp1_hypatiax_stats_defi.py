@@ -45,16 +45,9 @@ def _read_json(path: Path):
 
 
 def _catalogue():
-    import importlib.util
-    source = Path(__file__).resolve().parents[2] / (
-        "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py"
-    )
-    spec = importlib.util.spec_from_file_location("defi_collection_catalogue", source)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"cannot load canonical DeFi catalogue: {source}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module._get_test_cases()
+    """Load the lightweight canonical registry; never import experiment runtimes."""
+    from hypatiax.experiments.benchmarks.defi_stats_catalogue import get_test_cases
+    return get_test_cases()
 
 
 def _filename(split: str, seed: int, family: str) -> str:

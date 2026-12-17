@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import argparse
-import ast
 import json
+import importlib.util
 import math
 import os
 import shutil
@@ -25,19 +25,13 @@ def result_file(directory: Path, seed: int) -> Path:
 def expected_equation_ids() -> tuple[str, ...]:
     """Read the canonical 74-case names without importing the heavy benchmark."""
     root = Path(__file__).resolve().parents[2]
-    source = root / "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py"
-    tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source))
-    function = next(
-        (node for node in tree.body if isinstance(node, ast.FunctionDef)
-         and node.name == "_get_test_cases"),
-        None,
-    )
-    if function is None:
-        raise ValueError(f"canonical DeFi catalogue has no _get_test_cases(): {source}")
-    returned = next((node for node in function.body if isinstance(node, ast.Return)), None)
-    if returned is None:
-        raise ValueError(f"canonical DeFi catalogue has no literal return: {source}")
-    cases = ast.literal_eval(returned.value)
+    source = root / "hypatiax/experiments/benchmarks/defi_stats_catalogue.py"
+    spec = importlib.util.spec_from_file_location("defi_stats_catalogue", source)
+    if spec is None or spec.loader is None:
+        raise ValueError(f"cannot load canonical DeFi catalogue: {source}")
+    catalogue = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(catalogue)
+    cases = catalogue.get_test_cases()
     names = tuple(str(case["name"]) for case in cases)
     if len(names) != EXPECTED_CASES or len(set(names)) != EXPECTED_CASES:
         raise ValueError(
