@@ -135,6 +135,35 @@ Do not launch the full benchmark merely because the workflow dispatch IDs exist.
 The runner is implemented in `hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py`. It uses the canonical 74-case DeFi catalogue and protocol matcher, creates a single raw-feature PC1 split per equation/seed, then shares the same fit/validation/test row IDs and hashes across PySR-only, Hypatia, and Hypatia-no-LLM. A common validation rule chooses the discovered expression only when its validation R² is at least the training-mean fallback; outer test labels are used only for final scoring. The exact-formula shortcut is not imported or invoked. The strict five-seed validator and equation-family clustered bootstrap/sign-flip analysis are in `scripts/ci/aggregate_exp1_hypatiax_stats_defi.py`. Both experiment IDs, five-seed workers, smoke/full mode, and the aggregate job are integrated into `.github/workflows/ci_runner_repro.yml`; there is no separate workflow file. To stay within GitHub's 25-input `workflow_dispatch` limit, DeFi settings are passed through the single `defi_stats_config` input: `smoke:Value at Risk at 95%:100:20:300` for smoke or `full:::100:20:300` for the 74-case run (fields are mode, case, PySR iterations, populations, timeout seconds). Implementation and CI checks do not substitute for running and inspecting the smoke experiment before launching full runs.
 
 
+## Immutable family result files and independent collection
+
+Every completed A-D family worker writes one JSON payload per seed using the
+repository filename contract:
+
+`exp1_hypatiax_stats_8020-seed-42--family-A.json`
+
+The split token is `4060` or `8020`; the family token is always A, B, C, or D.
+The same convention is used for all five protocol seeds. The family finalizer
+copies the validated raw payloads into
+`defi_stats_checkpoints/<campaign>/family_results/` on the campaign branch.
+Those raw files are immutable: a different payload at an existing name is
+rejected unless the selected family is explicitly force-rerun. A force-rerun
+invalidates that family and downstream family files, while preserving earlier
+families.
+
+Collection is a separate, no-compute operation. Run
+`.github/workflows/collect_validate_exp1_defi.yml` against the campaign ID and
+split, then select either one seed across A-D, one family across all five seeds,
+or the complete matrix. The workflow checks each committed JSON payload's
+filename identity, seed/family/split metadata, canonical family case list,
+three-arm coverage, terminal statuses, configuration, and environment
+provenance. It writes `collection_manifest.json` and
+`collected_records.json` under the campaign's `collections/` directory.
+Missing combinations are reported as partial results and are never dispatched
+or recomputed. Set `require_complete=true` only when a complete selected
+matrix is required. This collector does not import, invoke, or depend on the
+experiment worker job.
+
 ## Four-family resumable full runs
 
 The full 74-case run can be dispatched as four sequential families (A, B, C, D).
