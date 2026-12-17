@@ -1,5 +1,5 @@
-"""AUDIT L37: result exports write null + status, never bare -Infinity; the
-resume checkpoint stays float-typed. Helper block is exec'd from each suite."""
+"""AUDIT L37: result exports write null + status, never bare -Infinity.
+Checkpoint serializers are asserted per-suite because their contracts differ."""
 import ast
 import io
 import json
@@ -80,19 +80,25 @@ def test_wiring_in_suite_source(name):
     assert len(helper_defs) == 1, f"{name}: expected one _dump_json_null definition"
     assert len(export_calls) >= 3, f"{name}: expected at least three strict-JSON export call sites"
     assert '"r2_status":    _status_of(self.r2)' in t and '"rmse_status":  _status_of(self.rmse)' in t
-    # Resume checkpoints intentionally retain ordinary float JSON semantics;
-    # result exports (above) alone use the non-finite-to-null helper.
-    checkpoint_methods = [
-        node for node in ast.walk(tree)
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-        and node.name == "save_checkpoint"
-    ]
-    assert checkpoint_methods, f"{name}: expected save_checkpoint implementation"
-    checkpoint_calls = [
-        node for method in checkpoint_methods
-        for node in ast.walk(method)
-        if isinstance(node, ast.Call)
-    ]
+    # v2 normalizes non-finite checkpoint metrics to JSON null; PCA keeps
+    # its legacy default=str serializer. Both checkpoint writers stay atomic.
+    if name == "run_comparative_suite_benchmark_v2.py":
+        assert any(
+            isinstance(node.func, ast.Name) and node.func.id == "_dump_json_null"
+            for node in checkpoint_calls
+        ), f"{name}: checkpoint must use the strict-JSON null serializer"
+    else:
+        assert any(
+            isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "json" and node.func.attr == "dump"
+            and len(node.args) >= 2
+            and isinstance(node.args[0], ast.Name) and node.args[0].id == "payload"
+            and isinstance(node.args[1], ast.Name) and node.args[1].id == "f"
+            and any(k.arg == "default" and isinstance(k.value, ast.Name)
+                    and k.value.id == "str" for k in node.keywords)
+            for node in checkpoint_calls
+        ), f"{name}: PCA checkpoint must preserve default=str serialization"
     assert any(
         isinstance(node.func, ast.Attribute)
         and isinstance(node.func.value, ast.Name)
