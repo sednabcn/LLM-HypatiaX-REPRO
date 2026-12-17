@@ -143,10 +143,14 @@ repository filename contract:
 `exp1_hypatiax_stats_8020-seed-42--family-A.json`
 
 The split token is `4060` or `8020`; the family token is always A, B, C, or D.
-The same convention is used for all five protocol seeds. The family finalizer
+The same convention is used for all five protocol seeds. Each seed worker commits its completed family payload immediately to its
+campaign/seed Git branch, so a failure in another seed does not discard that
+seed's result. After all five workers are available, the family finalizer also
 copies the validated raw payloads into
 `defi_stats_checkpoints/<campaign>/family_results/` on the campaign branch.
-Those raw files are immutable: a different payload at an existing name is
+The independent collector can recover committed files from the per-seed
+branches when the campaign-level family archive is not yet complete. Those raw
+files are immutable: a different payload at an existing name is
 rejected unless the selected family is explicitly force-rerun. A force-rerun
 invalidates that family and downstream family files, while preserving earlier
 families.
