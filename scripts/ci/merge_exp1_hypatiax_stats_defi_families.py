@@ -127,6 +127,13 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
         if current.get("family_manifest_sha256") != expected_hash:
             raise ValueError(f"{current_path}: family manifest hash mismatch")
         _validate_payload(current, expected_current, seed, split, "new family payload", aggregate)
+        current_config = json.dumps(current.get("run_config", {}), sort_keys=True)
+        if not current.get("run_config"):
+            raise ValueError(f"{current_path}: missing run_config provenance")
+        record_configs = _config_signatures(current.get("records", []))
+        if record_configs and record_configs != {current_config}:
+            raise ValueError(f"seed {seed}: record configuration differs from family run_config")
+
         archive_path = family_archive_root / ARCHIVE_FILENAME.format(
             split=split, seed=seed, family=family
         )
@@ -140,13 +147,6 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
                 )
         else:
             archive_path.write_text(encoded_current, encoding="utf-8")
-        current_config = json.dumps(current.get("run_config", {}), sort_keys=True)
-        if not current.get("run_config"):
-            raise ValueError(f"{current_path}: missing run_config provenance")
-        record_configs = _config_signatures(current.get("records", []))
-        if record_configs and record_configs != {current_config}:
-            raise ValueError(f"seed {seed}: record configuration differs from family run_config")
-
         destination = checkpoint_root / f"seed{seed}" / FILENAME.format(split=split, seed=seed)
         previous = _read(destination) if destination.is_file() else None
         if index == 0:
