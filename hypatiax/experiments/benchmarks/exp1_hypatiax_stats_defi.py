@@ -693,8 +693,6 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         except Exception as exc:
             # Retain a terminal failure record for each arm; never silently omit a case.
             failure = f"{type(exc).__name__}:{exc}"
-            if retry_c_failures and cached is not None:
-                records.extend(row for row in cached if str(row.get("arm")) not in retry_targets[str(tc["name"])])
             arms_on_failure = retry_targets[str(tc["name"])] if retry_c_failures else set(ARMS)
             for arm in ARMS:
                 if arm not in arms_on_failure:
