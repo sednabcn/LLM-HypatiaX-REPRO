@@ -219,15 +219,25 @@ def _status_of(v):
         return "failed"
 
 def _nulls(o):
-    """Recursively replace non-finite floats (incl. numpy floats) with None."""
+    """Recursively replace non-finite Python/NumPy numbers with JSON null."""
     if isinstance(o, dict):
         return {k: _nulls(v) for k, v in o.items()}
     if isinstance(o, (list, tuple)):
         return [_nulls(v) for v in o]
+    if isinstance(o, np.ndarray):
+        return _nulls(o.tolist())
+    if isinstance(o, np.generic):
+        try:
+            if not bool(np.isfinite(o)):
+                return None
+            native = o.item()
+            return float(o) if native is o else _nulls(native)
+        except (TypeError, ValueError, OverflowError):
+            return o
     if isinstance(o, _jnum.Real) and not isinstance(o, (bool, int)):
         try:
             return o if _jmath.isfinite(float(o)) else None
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return o
     return o
 
