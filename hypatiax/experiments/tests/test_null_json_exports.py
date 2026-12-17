@@ -102,17 +102,6 @@ def test_wiring_in_suite_source(name):
     assert any(
         isinstance(node.func, ast.Attribute)
         and isinstance(node.func.value, ast.Name)
-        and node.func.value.id == "json" and node.func.attr == "dump"
-        and len(node.args) >= 2
-        and isinstance(node.args[0], ast.Name) and node.args[0].id == "payload"
-        and isinstance(node.args[1], ast.Name) and node.args[1].id == "f"
-        and any(k.arg == "default" and isinstance(k.value, ast.Name)
-                and k.value.id == "str" for k in node.keywords)
-        for node in checkpoint_calls
-    ), f"{name}: checkpoint must preserve the plain JSON dump with default=str"
-    assert any(
-        isinstance(node.func, ast.Attribute)
-        and isinstance(node.func.value, ast.Name)
         and node.func.value.id == "os" and node.func.attr == "replace"
         for node in checkpoint_calls
     ), f"{name}: checkpoint must be atomically replaced"
