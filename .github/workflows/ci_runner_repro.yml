@@ -365,6 +365,24 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Inventory legacy per-case checkpoints for safe recovery
+        env:
+          CAMPAIGN_ID: ${{ steps.validate.outputs.campaign_id }}
+          SPLIT: ${{ steps.validate.outputs.split }}
+          SEED: ${{ steps.validate.outputs.seed }}
+          FAMILY: ${{ steps.validate.outputs.family }}
+        run: |
+          set -euo pipefail
+          if [[ "${SEED}" == "all" ]]; then SEEDS=(42 99 123 777 2024); else SEEDS=("${SEED}"); fi
+          for S in "${SEEDS[@]}"; do
+            CHECKPOINT_ROOT="defi_stats_case_checkpoints/${CAMPAIGN_ID}/${SPLIT}"
+            mkdir -p "${CHECKPOINT_ROOT}"
+            OUTPUT="defi_stats_checkpoints/${CAMPAIGN_ID}/inventory/${SPLIT}/seed-${S}/family-${FAMILY}/legacy_checkpoint_inventory.json"
+            ARGS=(--campaign-id "${CAMPAIGN_ID}" --split "${SPLIT}" --checkpoint-root "${CHECKPOINT_ROOT}" --output "${OUTPUT}" --seed "${S}")
+            if [[ "${FAMILY}" != "all" ]]; then ARGS+=(--family "${FAMILY}"); fi
+            python scripts/ci/inventory_exp1_hypatiax_stats_defi_checkpoints.py "${ARGS[@]}"
+          done
+
       - name: Collect and validate selected seed/family files
         env:
           CAMPAIGN_ID: ${{ steps.validate.outputs.campaign_id }}
@@ -394,6 +412,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f "defi_stats_checkpoints/${CAMPAIGN_ID}/collections/${SPLIT}/seed-${SEED}/family-${FAMILY}" || true
+          git add -f "defi_stats_checkpoints/${CAMPAIGN_ID}/inventory/${SPLIT}" || true
           if ! git diff --cached --quiet; then
             git commit -m "Collect DeFi ${SPLIT} results seed=${SEED} family=${FAMILY}"
             git push origin HEAD:"benchmark/defi-stats/${CAMPAIGN_ID}-${SPLIT}"
