@@ -161,6 +161,7 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
                 f"{shard_dir.name} must manifest one unique protocol file per assigned domain"
             )
         protocols = []
+        manifested_domains: list[str] = []
         for name in protocol_names:
             if not isinstance(name, str) or Path(name).name != name:
                 raise ValueError(f"{shard_dir.name} has an unsafe protocol filename")
@@ -189,6 +190,8 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
             }
             if len(test_domains) != 1 or not all(isinstance(test, dict) for test in tests):
                 raise ValueError(f"{shard_dir.name} protocol {name} must contain one domain only")
+            if protocol.get("total_tests") != len(tests):
+                raise ValueError(f"{shard_dir.name} protocol {name} total_tests differs from its test list")
             manifest_domain = manifest_entry.get("domain")
             if manifest_domain not in domains or test_domains != {manifest_domain}:
                 raise ValueError(
@@ -198,7 +201,10 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
                 raise ValueError(
                     f"{shard_dir.name} protocol {name} equation count differs from its manifest"
                 )
+            manifested_domains.append(manifest_domain)
             protocols.append(protocol_path)
+        if set(manifested_domains) != set(domains) or len(manifested_domains) != len(set(manifested_domains)):
+            raise ValueError(f"{shard_dir.name} protocol manifest does not cover each assigned domain exactly once")
         protocol_sources.extend((path, shard) for path in protocols)
         shard_summaries.append({"shard": shard, "domains": domains, "benchmark_rows": len(rows)})
 
@@ -222,6 +228,7 @@ def aggregate(artifacts_dir: Path, output_dir: Path, marker: Path) -> dict:
                 raise ValueError(f"{shard_dir.name} is missing {filename} or its summary manifest")
             if (
                 artifact.get("file") != filename
+                or artifact.get("status") != "present"
                 or artifact.get("sha256") != hashlib.sha256(sidecar.read_bytes()).hexdigest()
                 or isinstance(artifact.get("bytes"), bool)
                 or artifact.get("bytes") != sidecar.stat().st_size
