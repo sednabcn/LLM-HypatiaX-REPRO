@@ -33,7 +33,7 @@ def _ns(name):
     )
     assert valid, f"{name}: unexpected statements or imports in helper block"
 
-    ns = {"json": json}
+    ns = {"json": json, "np": pytest.importorskip("numpy")}
     exec(compile(tree, name, "exec"), ns)
     return ns
 
@@ -60,6 +60,14 @@ def test_status_and_numpy_floats(name):
     assert ns["_status_of"](True) == "failed"
     out = ns["_nulls"]({"a": np.float32("inf"), "b": np.float64("nan"), "c": np.float64(1.5), "d": 3})
     assert out == {"a": None, "b": None, "c": 1.5, "d": 3}
+    # Extended NumPy floats and arrays must not leak bare NaN/Infinity tokens.
+    extended = np.longdouble("nan")
+    array_out = ns["_nulls"]({"extended": extended, "array": np.array([1.0, np.nan, np.inf])})
+    assert array_out == {"extended": None, "array": [1.0, None, None]}
+    buf = io.StringIO()
+    ns["_dump_json_null"](array_out, buf)
+    strict = json.loads(buf.getvalue(), parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))
+    assert strict == {"extended": None, "array": [1.0, None, None]}
 
 
 @pytest.mark.parametrize("name", SUITES)
