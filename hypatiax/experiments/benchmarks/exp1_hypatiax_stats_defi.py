@@ -729,6 +729,11 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         "record_count": len(records),
         "family": family,
         "family_case_names": [str(case["name"]) for case in cases],
+        "result_scope": "targeted_arm_retry" if retry_c_failures else "complete_family",
+        "retry_targets": (
+            {name: sorted(arms) for name, arms in retry_targets.items()}
+            if retry_c_failures else None
+        ),
         "family_manifest_sha256": family_hash,
         "campaign_id": os.getenv("DEFI_STATS_RUN_ID") or None,
         "source_commit_sha": os.getenv("GITHUB_SHA") or None,
