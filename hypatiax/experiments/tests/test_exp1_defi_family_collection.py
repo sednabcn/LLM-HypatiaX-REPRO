@@ -222,6 +222,7 @@ def test_collection_workflow_runs_read_only_checkpoint_inventory():
     ).read_text(encoding="utf-8")
     assert "Inventory legacy per-case checkpoints for safe recovery" in workflow
     assert "git ls-tree -r --name-only" in workflow
+    assert '[[ "${CASE_PATH}" == *.json ]]' in workflow
     assert "experiment_execution_performed" in inventory
     assert "campaign_provenance_complete" in inventory
     assert "missing_campaign_provenance" in inventory
