@@ -8195,19 +8195,42 @@ jobs:
             echo "::error::ANTHROPIC_API_KEY secret is required for the full Hypatia arm."
             exit 1
           fi
-      - name: Remove stale result for the selected family before execution
+      - name: Invalidate stale family results before an explicit rerun
         if: inputs.aggregate_run_id != ''
         env:
           EXPERIMENT: "${{ inputs.experiment }}"
           CONFIG: "${{ inputs.defi_stats_config }}"
+          RUN_ID: "${{ inputs.aggregate_run_id }}"
           SEED: "${{ matrix.seed }}"
+          FORCE_RERUN: "${{ inputs.force_rerun }}"
         run: |
           set -euo pipefail
           FAMILY="${CONFIG##*:}"
           if [[ "${FAMILY}" != "A" && "${FAMILY}" != "B" && "${FAMILY}" != "C" && "${FAMILY}" != "D" ]]; then exit 0; fi
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           if [[ "${EXPERIMENT}" == expg_stats_* ]]; then OUT_ROOT="hypatiax/data/results/comparison_results/stats"; else OUT_ROOT="hypatiax/data/results/ablation"; fi
-          rm -f "${OUT_ROOT}/${EXPERIMENT}/seed${SEED}/exp1_hypatiax_stats_${SPLIT}-seed-${SEED}--family-${FAMILY}.json"
+          if [[ "${FORCE_RERUN}" == "true" ]]; then
+            FAMILIES=(A B C D)
+            START=0
+            for i in "${!FAMILIES[@]}"; do [[ "${FAMILIES[$i]}" == "${FAMILY}" ]] && START="${i}"; done
+            for ((i=START; i<${#FAMILIES[@]}; i++)); do
+              F="${FAMILIES[$i]}"
+              RESULT_FILE="${OUT_ROOT}/${EXPERIMENT}/seed${SEED}/exp1_hypatiax_stats_${SPLIT}-seed-${SEED}--family-${F}.json"
+              if git ls-files --error-unmatch "${RESULT_FILE}" >/dev/null 2>&1; then
+                git rm -f "${RESULT_FILE}"
+              fi
+            done
+            if ! git diff --cached --quiet; then
+              git commit -m "invalidate DeFi ${FAMILY}-and-later results seed ${SEED}"
+              git push origin "HEAD:refs/heads/benchmark/defi-stats/${RUN_ID}-${SPLIT}-seed-${SEED}"
+            fi
+          else
+            RESULT_FILE="${OUT_ROOT}/${EXPERIMENT}/seed${SEED}/exp1_hypatiax_stats_${SPLIT}-seed-${SEED}--family-${FAMILY}.json"
+            if git ls-files --error-unmatch "${RESULT_FILE}" >/dev/null 2>&1; then
+              echo "::error::Family ${FAMILY} seed ${SEED} already has a committed result; set force_rerun=true to replace it."
+              exit 1
+            fi
+          fi
 
       - name: Run DeFi three-arm benchmark
         env:
