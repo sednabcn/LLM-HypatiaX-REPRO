@@ -33,7 +33,13 @@ def _payload(cases, family, seed, split="8020"):
         "family_case_names": names,
         "family_manifest_sha256": manifest_sha256(cases),
         "campaign_id": "test-campaign",
-        "source_commit_sha": "a" * 40,
+        "source_commit_sha": f"{seed:040x}",
+        "source_provenance": {
+            "provenance_status": "verified_source_hashes",
+            "git_commit_sha": f"{seed:040x}",
+            "source_identity_sha256": "b" * 64,
+            "source_file_sha256": {"benchmark.py": "c" * 64},
+        },
         "workflow_run_id": "12345",
         "workflow_run_attempt": "1",
         "equation_count": len(names),
@@ -80,6 +86,10 @@ def test_collector_selects_one_family_across_seeds(tmp_path):
     assert manifest["complete"] is True
     assert manifest["collected_combinations"] == 5
     assert manifest["selected_families"] == ["D"]
+    assert {item["source_commit_sha"] for item in manifest["files"]} == {f"{seed:040x}" for seed in collector.SEEDS}
+    assert all(item["source_provenance_status"] == "verified_source_hashes" for item in manifest["files"])
+    assert all(item["source_identity_sha256"] == "b" * 64 for item in manifest["files"])
+    assert all(item["source_file_sha256"] == {"benchmark.py": "c" * 64} for item in manifest["files"])
 
 
 def test_collector_reports_missing_files_without_recomputing_or_failing(tmp_path):

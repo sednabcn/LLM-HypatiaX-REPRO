@@ -368,3 +368,50 @@ def test_cross_seed_source_provenance_rejects_missing_or_unverified_provenance()
     payloads[-1]["source_provenance"]["provenance_status"] = "unknown"
     with pytest.raises(ValueError, match="not verified_source_hashes"):
         _validate_cross_seed_source_provenance(payloads)
+
+
+def test_collector_source_provenance_allows_workflow_only_commit_difference_and_multiple_families():
+    import importlib.util
+    collector_path = ROOT / "scripts/ci/collect_exp1_hypatiax_stats_defi.py"
+    spec = importlib.util.spec_from_file_location("defi_collector_provenance_test", collector_path)
+    collector = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(collector)
+    source_files = {"benchmark.py": "d" * 64, "runner.py": "e" * 64}
+    payloads = []
+    for seed in MODULE.SEEDS:
+        provenance = {
+            "provenance_status": "verified_source_hashes",
+            "git_commit_sha": ("b" if seed == 123 else "a") * 40,
+            "source_identity_sha256": "c" * 64,
+            "source_file_sha256": source_files,
+        }
+        payloads.extend([
+            {"seed": seed, "source_commit_sha": provenance["git_commit_sha"],
+             "source_provenance": provenance},
+            {"seed": seed, "source_commit_sha": provenance["git_commit_sha"],
+             "source_provenance": provenance.copy()},
+        ])
+    commits = collector._validate_source_provenance(payloads, MODULE.SEEDS)
+    assert commits["123"] == "b" * 40
+    assert commits["42"] == "a" * 40
+
+
+def test_collector_source_provenance_rejects_changed_benchmark_hash():
+    import importlib.util
+    import pytest
+    collector_path = ROOT / "scripts/ci/collect_exp1_hypatiax_stats_defi.py"
+    spec = importlib.util.spec_from_file_location("defi_collector_provenance_reject_test", collector_path)
+    collector = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(collector)
+    payloads = [{
+        "seed": seed,
+        "source_commit_sha": "a" * 40,
+        "source_provenance": {
+            "provenance_status": "verified_source_hashes",
+            "git_commit_sha": "a" * 40,
+            "source_identity_sha256": "c" * 64,
+            "source_file_sha256": {"benchmark.py": ("f" if seed == 123 else "d") * 64},
+        },
+    } for seed in MODULE.SEEDS]
+    with pytest.raises(ValueError, match="benchmark source provenance differs"):
+        collector._validate_source_provenance(payloads, MODULE.SEEDS)

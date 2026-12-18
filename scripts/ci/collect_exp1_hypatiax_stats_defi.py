@@ -126,6 +126,50 @@ def _validate_payload(payload, split: str, seed: int, family: str, expected_case
         raise ValueError(f"{label}: missing equation/arm records: {missing[:8]}")
 
 
+
+def _validate_source_provenance(payloads, expected_seeds):
+    """Validate benchmark source fingerprints while preserving real worker commits.
+
+    Workflow-only commits may differ between seed workers. The source identity
+    and complete benchmark-file hash map must nevertheless match exactly.
+    """
+    by_seed = {}
+    for payload in payloads:
+        seed = int(payload.get("seed", -1))
+        provenance = payload.get("source_provenance")
+        if not isinstance(provenance, dict):
+            raise ValueError(f"seed {seed}: missing source_provenance")
+        if provenance.get("provenance_status") != "verified_source_hashes":
+            raise ValueError(f"seed {seed}: source provenance is not verified_source_hashes")
+        commit_sha = provenance.get("git_commit_sha")
+        identity = provenance.get("source_identity_sha256")
+        file_hashes = provenance.get("source_file_sha256")
+        if not isinstance(commit_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", commit_sha, re.I):
+            raise ValueError(f"seed {seed}: invalid or missing source provenance git_commit_sha")
+        if payload.get("source_commit_sha") != commit_sha:
+            raise ValueError(f"seed {seed}: source_commit_sha disagrees with verified source provenance git_commit_sha")
+        if not isinstance(identity, str) or not re.fullmatch(r"[0-9a-f]{64}", identity, re.I):
+            raise ValueError(f"seed {seed}: invalid or missing source_identity_sha256")
+        if not isinstance(file_hashes, dict) or not file_hashes or any(
+            not isinstance(path, str) or not path or not isinstance(digest, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", digest, re.I)
+            for path, digest in file_hashes.items()
+        ):
+            raise ValueError(f"seed {seed}: malformed or missing source_file_sha256 map")
+        item = {"git_commit_sha": commit_sha, "source_identity_sha256": identity,
+                "source_file_sha256": file_hashes}
+        if seed in by_seed and by_seed[seed] != item:
+            raise ValueError(f"seed {seed}: source provenance differs between selected family archives")
+        by_seed[seed] = item
+    if set(by_seed) != set(expected_seeds):
+        raise ValueError(f"source provenance requires selected seeds {tuple(expected_seeds)}; got {tuple(sorted(by_seed))}")
+    identities = {item["source_identity_sha256"] for item in by_seed.values()}
+    maps = {json.dumps(item["source_file_sha256"], sort_keys=True) for item in by_seed.values()}
+    if len(identities) != 1 or len(maps) != 1:
+        raise ValueError("benchmark source provenance differs across selected seeds: source_identity_sha256 and source_file_sha256 must match exactly")
+    return {str(seed): by_seed[seed]["git_commit_sha"] for seed in sorted(by_seed)}
+
+
 def collect(results_root: Path, output_dir: Path, split: str,
             seeds=None, families=None, catalogue=None, campaign_id=None):
     if split not in {"4060", "8020"}:
@@ -171,14 +215,26 @@ def collect(results_root: Path, output_dir: Path, split: str,
                 "family_manifest_sha256": payload["family_manifest_sha256"],
                 "campaign_id": payload.get("campaign_id"),
                 "source_commit_sha": payload.get("source_commit_sha"),
+                "source_provenance_status": payload.get("source_provenance", {}).get("provenance_status"),
+                "source_identity_sha256": payload.get("source_provenance", {}).get("source_identity_sha256"),
+                "source_file_sha256": payload.get("source_provenance", {}).get("source_file_sha256"),
                 "workflow_run_id": payload.get("workflow_run_id"),
                 "workflow_run_attempt": payload.get("workflow_run_attempt"),
             })
             records.extend(payload["records"])
+    if files:
+        try:
+            seed_commits = _validate_source_provenance(
+                [ _read_json(results_root / item["file"]) for item in files ],
+                sorted({item["seed"] for item in files}),
+            )
+            for item in files:
+                item["source_commit_sha"] = seed_commits[str(item["seed"])]
+        except Exception as exc:
+            errors.append({"seed": None, "family": None, "file": "<collection>", "error": str(exc)})
     config_signatures = {json.dumps(item["run_config"], sort_keys=True) for item in files}
     environment_signatures = {json.dumps(item["environment"], sort_keys=True) for item in files}
     family_manifests = {item["family_manifest_sha256"] for item in files}
-    source_commits = {item["source_commit_sha"] for item in files}
     campaign_ids = {item["campaign_id"] for item in files}
     if len(config_signatures) > 1:
         errors.append({"seed": None, "family": None, "file": "<collection>", "error": "run_config differs across selected files"})
@@ -186,8 +242,6 @@ def collect(results_root: Path, output_dir: Path, split: str,
         errors.append({"seed": None, "family": None, "file": "<collection>", "error": "environment provenance differs across selected files"})
     if len(family_manifests) > 1:
         errors.append({"seed": None, "family": None, "file": "<collection>", "error": "family manifest hash differs across selected files"})
-    if len(source_commits) > 1:
-        errors.append({"seed": None, "family": None, "file": "<collection>", "error": "source commit differs across selected files"})
     if len(campaign_ids) > 1:
         errors.append({"seed": None, "family": None, "file": "<collection>", "error": "campaign ID differs across selected files"})
     complete = not missing and not errors
