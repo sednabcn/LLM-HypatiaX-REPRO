@@ -6,11 +6,12 @@ ROOT = Path(__file__).resolve().parents[3]
 def test_exp1_llm_sensitivity_is_wired_to_both_canonical_launchers():
     workflow = (ROOT / '.github/workflows/ci_runner_repro.yml').read_text()
     launcher = (ROOT / 'run_all.sh').read_text()
+    planner = (ROOT / '.github/scripts/compute_pending_task_matrix.py').read_text()
     assert '- exp1_llm_sens' in workflow
     assert 'exp1_llm_sens' in workflow.split('VALID_IDS=', 1)[1].splitlines()[0]
     assert '            exp1_llm_sens)' in workflow
-    assert '"exp1_llm_sens":      6' in workflow
-    assert '"exp1_llm_sens":     ["pysr_only__na", "hypatia_nollm__na", "pure_llm__named", "pure_llm__neutral", "hypatia__named", "hypatia__neutral"]' in workflow
+    assert '"exp1_llm_sens":      6' in planner
+    assert '"exp1_llm_sens":     ["pysr_only__na", "hypatia_nollm__na", "pure_llm__named", "pure_llm__neutral", "hypatia__named", "hypatia__neutral"]' in planner
     assert 'LLM_SENS_RUNNER: "llm_sens_adapter:run"' in workflow
     assert 'LLM_SENS_PRIOR_TARGETS: "hypatia:get_llm_prior"' in workflow
     assert 'LLM_SENS_HOOKS: "hypatia_llm_hook:hybrid_llm_condition"' in workflow

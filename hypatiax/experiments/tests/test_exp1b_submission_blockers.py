@@ -150,9 +150,10 @@ def test_exp1b_verification_checks_fresh_seed_and_portfolio_provenance():
 
 def test_exp1b_seeds_planner_uses_one_worker_per_configured_seed():
     workflow = WORKFLOW.read_text()
+    planner = (ROOT / ".github/scripts/compute_pending_task_matrix.py").read_text()
     assert "DEFAULT_SEEDS" in workflow and "99,123,777,2024" in workflow
-    assert "N_SHARDS = max(1, len(SEEDS))" in workflow
-    assert '"exp1b_seeds":       [f"{d}_seed{s}" for s in SEEDS for d in DEFI_TASKS]' in workflow
+    assert "N_SHARDS = max(1, len(SEEDS))" in planner
+    assert '"exp1b_seeds":       [f"{d}_seed{s}" for s in SEEDS for d in DEFI_TASKS]' in planner
 
 
 def test_exp1b_clears_only_its_own_shard_outputs_before_rerun():

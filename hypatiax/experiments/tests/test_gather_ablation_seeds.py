@@ -142,7 +142,8 @@ def test_gatherer_detects_cross_seed_runtime_budget_mismatch(tmp_path):
 
 def test_workflow_configures_exactly_five_single_worker_seed_runs_within_budget():
     workflow = (ROOT / ".github/workflows/ci_runner_repro.yml").read_text()
-    assert '              "exp1_ablation":      1,' in workflow
+    planner = (ROOT / ".github/scripts/compute_pending_task_matrix.py").read_text()
+    assert '    "exp1_ablation":      1,' in planner
     assert '-f n_shards=1 \\' in workflow
     assert 'PYSR_TIMEOUT:   ${{ needs.plan.outputs.exp_id == \'exp1_ablation\' && \'300\'' in workflow
     assert 'HYPATIA_MAX_RETRIES: ${{ needs.plan.outputs.exp_id == \'exp1_ablation\' && \'1\'' in workflow

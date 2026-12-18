@@ -13,10 +13,11 @@ def test_exp1_ablation_pca_is_a_registered_single_seed_experiment():
     workflow_path = ROOT / ".github/workflows/ci_runner_repro.yml"
     workflow_text = workflow_path.read_text(encoding="utf-8")
     workflow = yaml.safe_load(workflow_text)
+    planner_text = (ROOT / ".github/scripts/compute_pending_task_matrix.py").read_text(encoding="utf-8")
 
     assert "- exp1_ablation_pca" in workflow_text
-    assert '"exp1_ablation_pca":  1' in workflow_text
-    assert '"exp1_ablation_pca": ABLATION_DOMAINS' in workflow_text
+    assert '"exp1_ablation_pca":  1' in planner_text
+    assert '"exp1_ablation_pca": ABLATION_DOMAINS' in planner_text
 
     # The PCA variant reuses the audited Core-15 benchmark implementation,
     # but is rejected unless an explicit PCA protocol was selected.
