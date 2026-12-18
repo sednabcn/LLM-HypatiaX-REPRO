@@ -555,7 +555,7 @@ jobs:
   defi_recovery_manifest:
     name: "Build DeFi recovery manifest (no experiment workers)"
     needs: [defi_campaign_validation]
-    if: ${{ inputs.campaign_action == 'recovery_manifest' && needs.defi_campaign_validation.result == 'success' }}
+    if: ${{ always() && inputs.campaign_action == 'recovery_manifest' && needs.defi_campaign_validation.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
