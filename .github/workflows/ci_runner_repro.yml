@@ -8220,6 +8220,25 @@ jobs:
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/defi-preflight"
           cp scripts/ci/validate_exp1_defi_family_config.py "${RUNNER_TEMP}/defi-preflight/validate_exp1_defi_family_config.py"
+      - name: Preserve targeted DeFi retry source from workflow revision
+        if: inputs.campaign_action == 'retry_c_failures'
+        env:
+          WORKFLOW_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          SOURCE_DIR="${RUNNER_TEMP}/defi-retry-source"
+          mkdir -p "${SOURCE_DIR}"
+          for SOURCE in \
+            hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py \
+            hypatiax/experiments/benchmarks/defi_stats_families.py \
+            hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py \
+            hypatiax/protocols/experiment_protocol_defi.py; do
+            mkdir -p "${SOURCE_DIR}/$(dirname "${SOURCE}")"
+            git show "${WORKFLOW_SHA}:${SOURCE}" > "${SOURCE_DIR}/${SOURCE}"
+            sha256sum "${SOURCE_DIR}/${SOURCE}" >> "${SOURCE_DIR}/SHA256SUMS"
+          done
+          echo "Pinned retry runner and its catalogue/protocol dependencies to ${WORKFLOW_SHA}."
+
       - name: Preserve cumulative predecessor checkpoint before per-seed checkout
         if: inputs.aggregate_run_id != '' && !endsWith(inputs.defi_stats_config, ':A') && inputs.campaign_action != 'retry_c_failures'
         env:
@@ -8285,6 +8304,41 @@ jobs:
           # commit that deletion before the later aggregation job runs.
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Restore and verify targeted retry source after checkpoint checkout
+        if: inputs.campaign_action == 'retry_c_failures'
+        run: |
+          set -euo pipefail
+          SOURCE_DIR="${RUNNER_TEMP}/defi-retry-source"
+          test -s "${SOURCE_DIR}/SHA256SUMS"
+          while read -r EXPECTED SOURCE; do
+            ACTUAL="$(sha256sum "${SOURCE_DIR}/${SOURCE}" | awk '{print $1}')"
+            if [[ "${ACTUAL}" != "${EXPECTED}" ]]; then
+              echo "::error::Preserved retry source checksum mismatch: ${SOURCE}"
+              exit 1
+            fi
+            mkdir -p "$(dirname "${SOURCE}")"
+            cp "${SOURCE_DIR}/${SOURCE}" "${SOURCE}"
+            RESTORED="$(sha256sum "${SOURCE}" | awk '{print $1}')"
+            if [[ "${RESTORED}" != "${EXPECTED}" ]]; then
+              echo "::error::Retry source was not restored from the workflow revision: ${SOURCE}"
+              exit 1
+            fi
+          done < "${SOURCE_DIR}/SHA256SUMS"
+          python - <<'PY'
+          from pathlib import Path
+          source = Path("hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py").read_text(encoding="utf-8")
+          required = (
+              '"Funding rate cost": {"hypatia"}',
+              '"Collateral ratio": {"hypatia", "hypatia_nollm"}',
+              '"Expected Shortfall at 99%": {"hypatia"}',
+              'cases = [case for case in cases if str(case["name"]) in retry_targets]',
+          )
+          missing = [item for item in required if item not in source]
+          if missing:
+              raise SystemExit(f"retry runner lacks the exact three-case selector: {missing}")
+          print("Verified workflow-pinned retry runner and exact three-case selector.")
+          PY
+
       - name: Preflight DeFi family search-budget continuity
         if: inputs.aggregate_run_id != '' && inputs.campaign_action != 'retry_c_failures'
         env:
