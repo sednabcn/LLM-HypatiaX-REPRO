@@ -8755,55 +8755,59 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  # Inspect matrix worker conclusions and dispatch one recovery run for failed seeds only.
-  # The retry run imports artifacts for successful seeds from the original run.
+  # Report worker failures for manual diagnosis. Never dispatch an automatic retry:
+  # preflight/provenance failures are deterministic, and rerunning a seed can overwrite
+  # case-level evidence or repeat expensive work without fixing the missing predecessor.
   defi_stats_worker_recovery_dispatch:
-    name: "Inspect DeFi workers and dispatch failed-seed recovery"
+    name: "Report failed DeFi workers (manual recovery only)"
     needs: [defi_stats_worker]
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && inputs.campaign_action != 'retry_c_failures' && (always() && needs.defi_stats_worker.result == 'failure' && inputs.defi_stats_full_run && inputs.aggregate_run_id != '' && inputs.experiments == '' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
+    if: ${{ !contains(fromJSON('[\"collect\",\"validate\",\"recovery_manifest\"]'), inputs.campaign_action) && inputs.campaign_action != 'retry_c_failures' && (always() && needs.defi_stats_worker.result == 'failure' && inputs.defi_stats_full_run && inputs.aggregate_run_id != '' && inputs.experiments == '' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      actions: read
     steps:
-      - name: Inspect each worker and dispatch one retry round
+      - name: Report failed worker stages without dispatching retries
         env:
-          GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
+          GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          REF: ${{ github.ref_name }}
-          EXPERIMENT: ${{ inputs.experiment }}
-          CONFIG: ${{ inputs.defi_stats_config }}
-          CAMPAIGN_ID: ${{ inputs.aggregate_run_id }}
           SOURCE_RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
-          test -n "${GH_TOKEN}" || { echo "::error::DISPATCH_PAT is required for recovery."; exit 1; }
           JOBS="$(gh api "repos/${REPO}/actions/runs/${SOURCE_RUN_ID}/jobs?per_page=100")"
-          mapfile -t ROWS < <(jq -r '.jobs[] | select(.name | startswith("DeFi matched ablation worker (")) | [.name, (.conclusion // "")] | join("|")' <<< "${JOBS}")
+          mapfile -t ROWS < <(jq -r '.jobs[] | select(.name | startswith("DeFi matched ablation worker (")) | [.name, (.conclusion // ""), ([.steps[]? | select(.name == "Preflight DeFi family search-budget continuity") | .conclusion][0] // "not_run")] | @tsv' <<< "${JOBS}")
           FAILED=()
+          PREFLIGHT_BLOCKED=()
+          FAILED_AFTER_PREFLIGHT=()
           SUCCEEDED=()
-          while IFS='|' read -r JOB_NAME CONCLUSION; do
-            [[ "${JOB_NAME}" =~ \(([0-9]+)\)$ ]] || continue
+          while IFS=$'\\t' read -r JOB_NAME CONCLUSION PREFLIGHT; do
+            [[ "${JOB_NAME}" =~ \\(([0-9]+)\\)$ ]] || continue
             SEED="${BASH_REMATCH[1]}"
             case "${CONCLUSION}" in
               success) SUCCEEDED+=("${SEED}") ;;
-              failure|cancelled|timed_out|startup_failure) FAILED+=("${SEED}") ;;
+              failure|cancelled|timed_out|startup_failure)
+                FAILED+=("${SEED}")
+                if [[ "${PREFLIGHT}" == "success" ]]; then
+                  FAILED_AFTER_PREFLIGHT+=("${SEED}")
+                else
+                  PREFLIGHT_BLOCKED+=("${SEED}:${PREFLIGHT}")
+                fi
+                ;;
               *) echo "::error::Unexpected conclusion for seed ${SEED}: ${CONCLUSION}"; exit 1 ;;
             esac
-          done < <(printf '%s\n' "${ROWS[@]}")
+          done < <(printf '%s\\n' "${ROWS[@]}")
           if (( ${#FAILED[@]} == 0 )); then
             echo "::error::No failed seed worker was found although the matrix failed."
             exit 1
           fi
-          RETRY_JSON="$(printf '%s\n' "${FAILED[@]}" | jq -R . | jq -s -c .)"
-          SUCCESS_CSV="$(IFS=,; echo "${SUCCEEDED[*]}")"
-          RECOVERY_JSON="$(jq -cn --argjson retry "${RETRY_JSON}" --arg source "${SOURCE_RUN_ID}" --arg success "${SUCCESS_CSV}" '{retry_seeds:$retry,source_run_id:$source,success_seeds:$success}')"
-          echo "::notice::Retrying only ${RETRY_JSON}; retaining successful seeds ${SUCCESS_CSV}."
-          gh workflow run ci_runner_repro.yml --repo "${REPO}" --ref "${REF}" \
-            -f experiment="${EXPERIMENT}" \
-            -f aggregate_run_id="${CAMPAIGN_ID}" \
-            -f defi_stats_full_run=true \
-            -f defi_stats_config="${CONFIG}" \
-            -f experiments="${RECOVERY_JSON}" \
-            -f force_rerun=false
+          echo "::notice::Failed seeds: ${FAILED[*]:-none}; successful seeds: ${SUCCEEDED[*]:-none}."
+          if (( ${#PREFLIGHT_BLOCKED[@]} > 0 )); then
+            echo "::error::Preflight did not pass for: ${PREFLIGHT_BLOCKED[*]}. These are blocked, not retryable worker failures."
+          fi
+          if (( ${#FAILED_AFTER_PREFLIGHT[@]} > 0 )); then
+            echo "::notice::Workers failed after preflight for seeds ${FAILED_AFTER_PREFLIGHT[*]}; inspect their logs and authorize any retry separately."
+          fi
+          echo "::notice::No automatic retry was dispatched. No new workflow run was started by this job."
 
   defi_stats_aggregate:
     name: "Validate and analyze five-seed DeFi ablation"
