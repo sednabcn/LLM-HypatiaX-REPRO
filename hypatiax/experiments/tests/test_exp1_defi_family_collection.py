@@ -130,7 +130,9 @@ def test_collection_mode_is_integrated_into_main_runner_and_gates_all_experiment
     assert "collect_defi_campaign:" in workflow
     assert "collect_exp1_hypatiax_stats_defi.py" in workflow
     assert "Collect committed DeFi family results (no experiment workers)" in workflow
-    assert "inputs.campaign_action != 'collect'" in workflow
+    assert "campaign_action == 'validate'" in workflow
+    assert "campaign_action == 'recovery_manifest'" in workflow
+    assert "no experiment workers" in workflow
     assert "Recover committed per-seed family files" in workflow
     assert "Run DeFi three-arm benchmark" in workflow
 
@@ -300,3 +302,19 @@ def test_targeted_retry_selector_is_exactly_three_cases_and_four_arms():
     }
     assert expected.issubset(set(line.strip().rstrip(",") for line in source.splitlines()))
     assert 'cases = [case for case in cases if str(case["name"]) in retry_targets]' in source
+
+
+def test_validation_and_recovery_manifest_are_distinct_non_execution_stages():
+    workflow = (
+        Path(__file__).resolve().parents[3]
+        / ".github/workflows/ci_runner_repro.yml"
+    ).read_text(encoding="utf-8")
+    assert "- validate" in workflow
+    assert "- recovery_manifest" in workflow
+    assert "defi_campaign_validation:" in workflow
+    assert "defi_recovery_manifest:" in workflow
+    assert "needs: [defi_campaign_validation]" in workflow
+    assert "experiment_execution_performed" in workflow
+    assert "recovery_manifest requires collect:<split>:all:all:false" in workflow
+    assert "!contains(fromJSON('[\"collect\",\"validate\",\"recovery_manifest\"]'), inputs.campaign_action)" in workflow
+    assert 'family == "D" and os.environ["CAMPAIGN_ID"] == "defi74-auto-8020-49876785523"' in workflow
