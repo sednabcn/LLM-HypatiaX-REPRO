@@ -85,7 +85,8 @@ class FreshModeWorkflowContract(unittest.TestCase):
         self.assertIn("github.event.inputs.fresh_mode != 'true'", baseline)
 
     def test_seed_sharding_and_artifact_upload_are_preserved(self):
-        self.assertIn('\"exp1-provenance\":    5', self.text)
+        planner = (ROOT / ".github/scripts/compute_pending_task_matrix.py").read_text(encoding="utf-8")
+        self.assertIn('"exp1-provenance":    5', planner)
         self.assertIn('name: results-${{ github.event.inputs.experiment }}-shard', self.text)
         self.assertIn('retention-days: ${{ github.event.inputs.experiment == \'exp1-provenance\' && 90 || 30 }}', self.text)
         self.assertIn("exp1-provenance-aggregate-run", self.text)
