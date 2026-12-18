@@ -75,6 +75,69 @@ def _validate_payload(payload, expected_cases, seed, split, label, aggregate):
         raise ValueError(f"{label}: validation failed: {'; '.join(errors[:12])}")
 
 
+
+def _validate_cross_seed_source_provenance(payloads):
+    """Require identical benchmark source fingerprints, not identical Git commits.
+
+    Workflow-only commits may differ between seed workers. Keep each worker's
+    real commit SHA, but require every benchmark source file and the derived
+    source identity to match exactly across the five seeds.
+    """
+    by_seed = {}
+    for payload in payloads:
+        seed = int(payload.get("seed", -1))
+        if seed in by_seed:
+            raise ValueError(f"duplicate seed {seed} in source provenance validation")
+        provenance = payload.get("source_provenance")
+        if not isinstance(provenance, dict):
+            raise ValueError(f"seed {seed}: missing source_provenance")
+        if provenance.get("provenance_status") != "verified_source_hashes":
+            raise ValueError(f"seed {seed}: source provenance is not verified_source_hashes")
+        commit_sha = provenance.get("git_commit_sha")
+        identity = provenance.get("source_identity_sha256")
+        file_hashes = provenance.get("source_file_sha256")
+        if not isinstance(commit_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", commit_sha, re.I):
+            raise ValueError(f"seed {seed}: invalid or missing source provenance git_commit_sha")
+        if not isinstance(identity, str) or not re.fullmatch(r"[0-9a-f]{64}", identity, re.I):
+            raise ValueError(f"seed {seed}: invalid or missing source_identity_sha256")
+        if not isinstance(file_hashes, dict) or not file_hashes:
+            raise ValueError(f"seed {seed}: missing source_file_sha256 map")
+        if any(
+            not isinstance(path, str) or not path
+            or not isinstance(digest, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", digest, re.I)
+            for path, digest in file_hashes.items()
+        ):
+            raise ValueError(f"seed {seed}: malformed source_file_sha256 entry")
+        by_seed[seed] = {
+            "git_commit_sha": commit_sha,
+            "source_identity_sha256": identity,
+            "source_file_sha256": file_hashes,
+        }
+
+    if tuple(sorted(by_seed)) != SEEDS:
+        raise ValueError(
+            f"source provenance requires exactly seeds {SEEDS}; got {tuple(sorted(by_seed))}"
+        )
+    identities = {item["source_identity_sha256"] for item in by_seed.values()}
+    file_maps = {
+        json.dumps(item["source_file_sha256"], sort_keys=True)
+        for item in by_seed.values()
+    }
+    if len(identities) != 1 or len(file_maps) != 1:
+        raise ValueError(
+            "benchmark source provenance differs across seed workers: "
+            "source_identity_sha256 and source_file_sha256 must match exactly"
+        )
+    return {
+        "source_identity_sha256": next(iter(identities)),
+        "source_file_sha256": by_seed[SEEDS[0]]["source_file_sha256"],
+        "seed_git_commit_shas": {
+            str(seed): by_seed[seed]["git_commit_sha"] for seed in SEEDS
+        },
+    }
+
+
 def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
                  split: str, run_id: str, force_rerun: bool = False):
     family = str(family).upper()
@@ -96,6 +159,45 @@ def merge_family(family_results_root: Path, checkpoint_root: Path, family: str,
     expected_prior = [name for key in prior_families for name in names[key]]
     expected_cumulative = expected_prior + expected_current
     aggregate = _aggregate_module()
+
+    # Validate all five worker payloads before creating, replacing, or deleting
+    # any archive/checkpoint. Different workflow commits are acceptable only
+    # when every benchmark-source file hash and the source identity are equal.
+    preflight_payloads = []
+    for seed in SEEDS:
+        candidate = family_results_root / f"seed{seed}" / ARCHIVE_FILENAME.format(
+            split=split, seed=seed, family=family
+        )
+        if not candidate.is_file():
+            candidate = family_results_root / f"seed{seed}" / FILENAME.format(
+                split=split, seed=seed
+            )
+        if not candidate.is_file():
+            raise FileNotFoundError(f"missing family worker output: {candidate}")
+        payload = _read(candidate)
+        if payload.get("family") != family:
+            raise ValueError(
+                f"{candidate}: expected family {family}, got {payload.get('family')!r}"
+            )
+        if payload.get("family_manifest_sha256") != expected_hash:
+            raise ValueError(f"{candidate}: family manifest hash mismatch")
+        _validate_payload(payload, expected_current, seed, split, "new family payload", aggregate)
+        if not payload.get("run_config"):
+            raise ValueError(f"{candidate}: missing run_config provenance")
+        record_configs = _config_signatures(payload.get("records", []))
+        if record_configs and record_configs != {
+            json.dumps(payload.get("run_config", {}), sort_keys=True)
+        }:
+            raise ValueError(
+                f"seed {seed}: record configuration differs from family run_config"
+            )
+        preflight_payloads.append(payload)
+    source_audit = _validate_cross_seed_source_provenance(preflight_payloads)
+    print(
+        "validated identical benchmark source identity across seeds; "
+        f"preserved per-seed source commits: {json.dumps(source_audit['seed_git_commit_shas'], sort_keys=True)}"
+    )
+
     checkpoint_root.mkdir(parents=True, exist_ok=True)
     # Raw family payloads are immutable repository records and the source of
     # truth for later collection. Cumulative checkpoints remain separate.
