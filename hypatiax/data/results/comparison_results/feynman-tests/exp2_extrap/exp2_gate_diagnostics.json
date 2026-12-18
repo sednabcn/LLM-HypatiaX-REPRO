@@ -1,0 +1,47 @@
+{
+  "schema_version": "exp2_gate_diagnostics_v1",
+  "report_count": 98,
+  "candidate_count": 419,
+  "pareto_candidate_count": 161,
+  "selected_candidate_count": 81,
+  "reports_with_multiple_candidate_sources": 68,
+  "reports_with_empty_pareto_set": 17,
+  "report_status_counts": {
+    "accepted": 81,
+    "insufficient_validation_evidence": 5,
+    "no_credible_candidate": 12
+  },
+  "candidate_source_counts": {
+    "llm_proposal": 332,
+    "pysr_search": 87
+  },
+  "pareto_candidate_source_counts": {
+    "llm_proposal": 93,
+    "pysr_search": 68
+  },
+  "selected_candidate_source_counts": {
+    "llm_proposal": 28,
+    "pysr_search": 53
+  },
+  "pareto_eligibility_reason_counts": {
+    "expression_stability_unavailable": 159,
+    "hard_constraint_fail:builtin.symbolic_validity": 31,
+    "insufficient_valid_training_folds": 159,
+    "symbolic validation failed: ('unexpected EOF in multi-line statement', (1, 0))": 1,
+    "symbolic validation failed: Could not parse mathematical expression: Only direct calls to approved math functions are allowed": 13,
+    "symbolic validation failed: Expression is too complex": 16,
+    "symbolic validation failed: Invalid mathematical expression: invalid syntax (<unknown>, line 1)": 1,
+    "symbolic_complexity_unavailable": 52
+  },
+  "constraint_severity_status_counts": {
+    "hard:fail": 31,
+    "hard:not_applicable": 776,
+    "hard:pass": 388
+  },
+  "interpretation": {
+    "selection_scope": "training_region_only",
+    "far_region_used_for_candidate_selection": false,
+    "gate_policy_changed": false,
+    "note": "Diagnostics describe candidate availability and gate outcomes; they do not establish comparative method superiority."
+  }
+}

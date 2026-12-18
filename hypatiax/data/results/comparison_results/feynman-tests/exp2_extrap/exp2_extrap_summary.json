@@ -1,24 +1,174 @@
 {
-  "generated_at_utc": "2026-11-08T09:25:49.710060+00:00",
+  "generated_at_utc": "2026-12-18T23:47:22.202150+00:00",
   "step": "exp2_feynman_extrap",
-  "extrap_dir": "/workspaces/LLM-HypatiaX-REPRO/hypatiax/data/results/comparison_results/feynman-tests/exp2_extrap",
-  "protocol_core_extrap_files": [
-    "protocol_core_extrap_20260812_064848.json",
-    "protocol_core_extrap_20260812_070705.json",
-    "protocol_core_extrap_20260812_070852.json",
-    "protocol_core_extrap_20260812_071701.json",
-    "protocol_core_extrap_20260812_072147.json"
+  "worker_outputs_complete": true,
+  "status": "complete",
+  "run_id": "50367383115",
+  "run_attempt": "1",
+  "git_sha": "94c0537c2a0a4f6603261c30e537d151e87b3580",
+  "shard": null,
+  "expected_domains": [
+    "feynman_biology",
+    "feynman_chemistry",
+    "feynman_electrochemistry",
+    "feynman_electromagnetism",
+    "feynman_electrostatics",
+    "feynman_magnetism",
+    "feynman_mechanics",
+    "feynman_optics",
+    "feynman_probability",
+    "feynman_quantum",
+    "feynman_thermodynamics"
   ],
-  "protocol_core_extrap_count": 5,
-  "protocol_core_extrap_saved_count": 5,
-  "benchmark_results_extrap_files": [
-    "benchmark_results_extrap.json",
-    "benchmark_results_extrap_shard0.json"
+  "ignored_foreign_protocol_files": [],
+  "ignored_foreign_benchmark_rows": 0,
+  "method_count": 6,
+  "equation_count": 98,
+  "expected_method_equation_rows": 588,
+  "benchmark_row_count": 588,
+  "protocol_files": [
+    {
+      "file": "protocol_core_extrap_20261218_194228_127920.json",
+      "sha256": "3c235e494982442f97b81dea3c080584338ad602a8e57c2b14af4d7290bcad9c",
+      "bytes": 599891,
+      "domain": "feynman_electrochemistry",
+      "equations": 4
+    },
+    {
+      "file": "protocol_core_extrap_20261218_195958_878786.json",
+      "sha256": "0da76aed4ed509a91456e326fc4c93cdcdb6b2d4569910b465fec81cf105e526",
+      "bytes": 762453,
+      "domain": "feynman_biology",
+      "equations": 6
+    },
+    {
+      "file": "protocol_core_extrap_20261218_200204_534618.json",
+      "sha256": "8bb01b4f1640451cd6fe00bc3cfbaf6f7eb935c767ccfa944f68aa53c1806e5d",
+      "bytes": 351976,
+      "domain": "feynman_magnetism",
+      "equations": 3
+    },
+    {
+      "file": "protocol_core_extrap_20261218_204215_324811.json",
+      "sha256": "aab553323e669c63408ac2bb2280a28f919451ca0878601b617731847b41c8ab",
+      "bytes": 1072452,
+      "domain": "feynman_optics",
+      "equations": 8
+    },
+    {
+      "file": "protocol_core_extrap_20261218_204454_482642.json",
+      "sha256": "3828ee13218d7f0a4a4d8dfeb04da59645561dfb2422387f0f19893f0195c260",
+      "bytes": 621809,
+      "domain": "feynman_chemistry",
+      "equations": 5
+    },
+    {
+      "file": "protocol_core_extrap_20261218_211431_057998.json",
+      "sha256": "3ee947a4a5aec0449b70e6f1f6502a90c591207b5da656add0f59df09a8c8e85",
+      "bytes": 1984292,
+      "domain": "feynman_electromagnetism",
+      "equations": 17
+    },
+    {
+      "file": "protocol_core_extrap_20261218_213838_856869.json",
+      "sha256": "ca846574d94aed2aa42285a073e2974c247105efb8d73bf1c9b1d6164aa0e805",
+      "bytes": 95014,
+      "domain": "feynman_probability",
+      "equations": 3
+    },
+    {
+      "file": "protocol_core_extrap_20261218_214958_222678.json",
+      "sha256": "5aa765e814d6e6c813993e2757ab43c73bab4973fc971fb24c7f979f0998cb03",
+      "bytes": 758623,
+      "domain": "feynman_electrostatics",
+      "equations": 8
+    },
+    {
+      "file": "protocol_core_extrap_20261218_220701_130182.json",
+      "sha256": "50cdb1b5ee3d517eae99ff296cc5a2c22c5723be0db0590a6e1b3b190bad68d0",
+      "bytes": 1564527,
+      "domain": "feynman_thermodynamics",
+      "equations": 14
+    },
+    {
+      "file": "protocol_core_extrap_20261218_224728_072846.json",
+      "sha256": "502757d2856242af8b5268d24d8b73f7185279aa72920892675e1ef97576b1c4",
+      "bytes": 1912296,
+      "domain": "feynman_mechanics",
+      "equations": 15
+    },
+    {
+      "file": "protocol_core_extrap_20261218_234639_768861.json",
+      "sha256": "44d8c12635c3da2809a98ce1fc03955d605573c2eb0f952dc67247a9f7c8799e",
+      "bytes": 1624408,
+      "domain": "feynman_quantum",
+      "equations": 15
+    }
   ],
-  "ablation_paired_json": {
-    "path": "/workspaces/LLM-HypatiaX-REPRO/hypatiax/data/results/comparison_results/feynman-tests/exp2_extrap/ablation_paired.json",
-    "present": false,
-    "record_count": null
+  "discovery_report_artifact": {
+    "file": "discovery_reports_extrap.json",
+    "sha256": "ebfe75486e00fe677140494159472f5cbd0497140479a7382744ceffd40174d7",
+    "bytes": 4154346,
+    "report_count": 98,
+    "status": "present"
   },
-  "status": "ok"
+  "gate_diagnostics_artifact": {
+    "file": "exp2_gate_diagnostics.json",
+    "sha256": "2140b30a111af6c73f8bac4b991fec963f8ff8b226557af52703a1081ab4d8b7",
+    "bytes": 1691,
+    "report_count": 98,
+    "candidate_count": 419,
+    "status": "present"
+  },
+  "benchmark_file": {
+    "file": "benchmark_results_extrap.json",
+    "sha256": "b13c71c6f8d7271c0d343b48b75bf8636002e1a00645e1f9f646ced03704317d",
+    "bytes": 2902712
+  },
+  "post_run_analysis": {
+    "repository": "sednabcn/LLM-HypatiaX-DEV",
+    "status": "delegated_to_post_run_repository"
+  },
+  "aggregation": {
+    "worker_count": 3,
+    "shards": [
+      {
+        "shard": 0,
+        "domains": [
+          "feynman_electromagnetism",
+          "feynman_probability",
+          "feynman_quantum"
+        ],
+        "benchmark_rows": 210,
+        "checkpoint_file": "_checkpoint_shard0.json",
+        "log_file": "exp2_extrap_run.log"
+      },
+      {
+        "shard": 1,
+        "domains": [
+          "feynman_electrochemistry",
+          "feynman_magnetism",
+          "feynman_optics",
+          "feynman_thermodynamics"
+        ],
+        "benchmark_rows": 174,
+        "checkpoint_file": "_checkpoint_shard1.json",
+        "log_file": "exp2_extrap_run.log"
+      },
+      {
+        "shard": 2,
+        "domains": [
+          "feynman_biology",
+          "feynman_chemistry",
+          "feynman_electrostatics",
+          "feynman_mechanics"
+        ],
+        "benchmark_rows": 204,
+        "checkpoint_file": "_checkpoint_shard2.json",
+        "log_file": "exp2_extrap_run.log"
+      }
+    ],
+    "domain_count": 11,
+    "domain_coverage_complete": true
+  }
 }
