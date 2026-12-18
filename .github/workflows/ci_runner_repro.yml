@@ -7,7 +7,7 @@ on:
     inputs:
 
       campaign_action:
-        description: "Campaign operation: run, validate, build recovery manifest, collect, or retry known failed Family-C arms."
+        description: "Campaign operation: run, validate, build recovery manifest, collect, import original Family-C artifacts, or restore cumulative Family-C checkpoints without workers."
         required: false
         type: choice
         options:
