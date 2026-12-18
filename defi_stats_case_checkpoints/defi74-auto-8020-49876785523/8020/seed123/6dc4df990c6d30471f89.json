@@ -6,7 +6,7 @@
   "family": "C",
   "family_manifest_sha256": "fcac99ece3db99aae8d81bb6ac87d286b0b50287f8ff60677e93af25c5f5d6aa",
   "source_provenance": {
-    "git_commit_sha": "52cbc8840c85fe3a7d6602aad087cc580d07c24d",
+    "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
     "source_file_sha256": {
       "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
       "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -56,7 +56,7 @@
         "equation_specific_candidate_shortcut": false
       },
       "source_provenance": {
-        "git_commit_sha": "52cbc8840c85fe3a7d6602aad087cc580d07c24d",
+        "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
         "source_file_sha256": {
           "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
           "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -101,8 +101,8 @@
       "test_r2": 1.0,
       "test_mae": 9.020562075079397e-18,
       "test_rmse": 1.5823112613210483e-17,
-      "elapsed_seconds": 14.55347725699994,
-      "expression": "borrow_rate*0.9*utilization",
+      "elapsed_seconds": 15.067966073999742,
+      "expression": "utilization*borrow_rate*0.9",
       "selected_predictor": "discovered_expression",
       "test_predictions": [
         0.17283204464533722,
@@ -209,7 +209,7 @@
         "equation_specific_candidate_shortcut": false
       },
       "source_provenance": {
-        "git_commit_sha": "52cbc8840c85fe3a7d6602aad087cc580d07c24d",
+        "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
         "source_file_sha256": {
           "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
           "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -254,7 +254,7 @@
       "test_r2": 0.07213200569517264,
       "test_mae": 0.023703334511754746,
       "test_rmse": 0.023862617262257704,
-      "elapsed_seconds": 14.348103074999926,
+      "elapsed_seconds": 15.498705877999782,
       "expression": "borrow_rate * utilization",
       "selected_predictor": "discovered_expression",
       "llm_source": null,
@@ -365,7 +365,7 @@
         "equation_specific_candidate_shortcut": false
       },
       "source_provenance": {
-        "git_commit_sha": "52cbc8840c85fe3a7d6602aad087cc580d07c24d",
+        "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
         "source_file_sha256": {
           "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
           "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -410,7 +410,7 @@
       "test_r2": 1.0,
       "test_mae": 0.0,
       "test_rmse": 0.0,
-      "elapsed_seconds": 443.4066223280006,
+      "elapsed_seconds": 464.37246120000054,
       "expression": "(0.9 ^ ((0.9 / 0.9) ^ (sqrt(utilization) + utilization))) * (utilization * borrow_rate)",
       "selected_predictor": "discovered_expression",
       "llm_source": null,
