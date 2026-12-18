@@ -314,6 +314,9 @@ def test_validation_and_recovery_manifest_are_distinct_non_execution_stages():
     assert "defi_campaign_validation:" in workflow
     assert "defi_recovery_manifest:" in workflow
     assert "needs: [defi_campaign_validation]" in workflow
+    assert 'path: "validation/${{ steps.scope.outputs.campaign_id }}"' in workflow
+    assert 'root = Path("validation")' in workflow
+    assert 'root = Path("validation") / os.environ["CAMPAIGN_ID"]' not in workflow
     assert "if: ${{ always() && inputs.campaign_action == 'recovery_manifest' && needs.defi_campaign_validation.result == 'success' }}" in workflow
     assert "experiment_execution_performed" in workflow
     assert "recovery_manifest requires collect:<split>:all:all:false" in workflow
