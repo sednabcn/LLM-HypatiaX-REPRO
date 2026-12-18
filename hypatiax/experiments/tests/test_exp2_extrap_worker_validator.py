@@ -199,3 +199,17 @@ def test_worker_ignores_protocol_files_for_unassigned_domains(tmp_path):
     summary = validator.validate_worker_outputs(tmp_path, marker, ["feynman_mechanics"])
     assert summary["ignored_foreign_protocol_files"] == ["protocol_core_extrap_20261215_old.json"]
     assert summary["expected_domains"] == ["feynman_mechanics"]
+
+
+def test_worker_drops_flat_rows_for_unassigned_domains(tmp_path):
+    marker = _fixture(tmp_path)
+    bench = tmp_path / "benchmark_results_extrap.json"
+    rows = json.loads(bench.read_text())
+    stale = dict(rows[0], domain="feynman_probability", test="old_equation")
+    bench.write_text(json.dumps(rows + [stale]), encoding="utf-8")
+    shard = tmp_path / "benchmark_results_extrap_shard2.json"
+    shard.write_text(json.dumps(rows + [stale]), encoding="utf-8")
+    summary = validator.validate_worker_outputs(tmp_path, marker, ["feynman_mechanics"])
+    assert summary["ignored_foreign_benchmark_rows"] == 1
+    for path in (bench, shard):
+        assert {r["domain"] for r in json.loads(path.read_text())} == {"feynman_mechanics"}

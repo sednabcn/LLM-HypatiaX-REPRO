@@ -19,6 +19,16 @@ from typing import Any
 
 
 EXPECTED_METHOD_COUNT = 6
+
+# Canonical campaign domains (same list as aggregate_exp2_feynman_extrap_shards).
+# Output for one of these that this worker was not assigned is another shard's
+# and is ignored; output for any other domain is still rejected.
+KNOWN_CAMPAIGN_DOMAINS = frozenset({
+    "feynman_biology", "feynman_chemistry", "feynman_electrochemistry",
+    "feynman_electromagnetism", "feynman_electrostatics", "feynman_magnetism",
+    "feynman_mechanics", "feynman_optics", "feynman_probability",
+    "feynman_quantum", "feynman_thermodynamics",
+})
 REQUIRED_DISCOVERY_REPORT_METHOD = "HybridDiscoverySystem v50_2 (tools)"
 
 
@@ -780,7 +790,7 @@ def validate_worker_outputs(
         if len(candidate_domains) != 1 or "" in candidate_domains:
             raise ValueError(f"{candidate_path.name}: protocol file must represent exactly one domain")
         candidate_domain = next(iter(candidate_domains))
-        if candidate_domain not in expected_domain_names:
+        if candidate_domain not in expected_domain_names and candidate_domain in KNOWN_CAMPAIGN_DOMAINS:
             # The shard directory also holds committed results from earlier runs
             # and files imported on resume for domains this worker was not
             # assigned. They are not this worker's output: ignore, never validate.
@@ -931,6 +941,30 @@ def validate_worker_outputs(
     if not isinstance(benchmark_rows, list):
         raise ValueError("benchmark_results_extrap.json must contain a JSON list")
 
+    # Resume imports and committed results can leave flat rows for domains this
+    # worker was not assigned (they belong to other shards). Drop them from this
+    # worker's flat outputs, so each shard file holds only its own domains, and
+    # record how many were removed. Rows with a missing/invalid domain are kept
+    # and still fail the identity checks below.
+    def _is_foreign(row: Any) -> bool:
+        domain = row.get("domain") if isinstance(row, dict) else None
+        return (isinstance(domain, str) and domain in KNOWN_CAMPAIGN_DOMAINS
+                and domain not in expected_domain_names)
+
+    foreign_benchmark_rows = [row for row in benchmark_rows if _is_foreign(row)]
+    if foreign_benchmark_rows:
+        benchmark_rows = [row for row in benchmark_rows if not _is_foreign(row)]
+        benchmark_path.write_text(
+            json.dumps(benchmark_rows, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        )
+        for shard_path in sorted(output_dir.glob("benchmark_results_extrap_shard*.json")):
+            shard_rows = _load_strict_json(shard_path)
+            if isinstance(shard_rows, list):
+                shard_path.write_text(
+                    json.dumps([r for r in shard_rows if not _is_foreign(r)], indent=2, allow_nan=False) + "\n",
+                    encoding="utf-8",
+                )
+
     row_counts: Counter[tuple[str, str, str]] = Counter()
     for row in benchmark_rows:
         if not isinstance(row, dict):
@@ -1005,6 +1039,7 @@ def validate_worker_outputs(
         "shard": os.environ.get("SHARD_INDEX", os.environ.get("SHARD")),
         "expected_domains": expected_domains,
         "ignored_foreign_protocol_files": sorted(foreign_protocol_files),
+        "ignored_foreign_benchmark_rows": len(foreign_benchmark_rows),
         "method_count": len(methods_reference or []),
         "equation_count": len(expected_identities) // EXPECTED_METHOD_COUNT,
         "expected_method_equation_rows": len(expected_identities),
