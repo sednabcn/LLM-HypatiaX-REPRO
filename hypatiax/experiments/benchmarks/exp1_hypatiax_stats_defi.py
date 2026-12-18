@@ -549,6 +549,25 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         cases = [c for c in cases if c["name"].lower() in wanted]
         if not cases:
             raise ValueError(f"no DeFi cases matched {sorted(wanted)}")
+
+    # Narrow recovery preset for the known Family-C validation failures.
+    # It deliberately reuses each case's committed checkpoint and reruns only
+    # failed arm rows; successful sibling arms are copied byte-for-byte.
+    retry_c_failures = os.getenv("DEFI_STATS_RETRY_C_FAILURES", "false").lower() == "true"
+    retry_targets = {
+        "Funding rate cost": {"hypatia"},
+        "Collateral ratio": {"hypatia", "hypatia_nollm"},
+        "Expected Shortfall at 99%": {"hypatia"},
+    }
+    if retry_c_failures:
+        if split != "8020" or family != "C":
+            raise ValueError("targeted C-failure retry is restricted to split=8020 and family=C")
+        if not os.getenv("DEFI_STATS_CASE_CHECKPOINT_DIR") or os.getenv("DEFI_STATS_GIT_CHECKPOINT", "0") != "1":
+            raise ValueError("targeted C-failure retry requires committed case checkpoints and Git checkpointing")
+        selected = {str(case["name"]) for case in cases}
+        if not set(retry_targets).issubset(selected):
+            raise ValueError("targeted C-failure cases do not match the canonical Family-C catalogue")
+        cases = [case for case in cases if str(case["name"]) in retry_targets]
     test_size = 0.6 if split == "4060" else 0.2
     split_name = f"pca_{split}_pc1"
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -584,16 +603,32 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                 branch = os.environ["DEFI_STATS_CHECKPOINT_BRANCH"]
                 subprocess.run(["git", "push", "origin", f"HEAD:refs/heads/{branch}"], check=True)
     for position, tc in enumerate(cases, 1):
+        case_record_start = len(records)
+        cached = None
         if checkpoint_dir is not None:
             cached = _load_case_checkpoint(
                 checkpoint_dir, tc["name"], seed, split, family, family_hash,
                 run_config,
             )
-            if cached is not None:
+            if retry_c_failures:
+                if cached is None:
+                    raise FileNotFoundError(
+                        f"targeted retry requires the original committed case checkpoint: {tc['name']}"
+                    )
+                cached_by_arm = {str(row.get("arm")): row for row in cached}
+                wanted_arms = retry_targets[str(tc["name"])]
+                for arm in wanted_arms:
+                    prior_row = cached_by_arm.get(arm)
+                    if prior_row is None or prior_row.get("status") != "failed":
+                        raise ValueError(
+                            f"refusing targeted retry for {tc['name']} / {arm}: "
+                            "the committed checkpoint does not contain a failed arm"
+                        )
+                records.extend(row for row in cached if str(row.get("arm")) not in wanted_arms)
+            elif cached is not None:
                 records.extend(cached)
                 print(f"[{position}/{len(cases)}] {tc['name']} restored from Git case checkpoint", flush=True)
                 continue
-        case_record_start = len(records)
         # Keep per-case random seeds identical to an uninterrupted 74-case run.
         ordinal = canonical_ordinals[str(tc["name"])]
         case_start = time.perf_counter()
@@ -624,7 +659,10 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
             X_fit, y_fit = X_train[fit_mask], y_train[fit_mask]
             X_val, y_val = X_train[val_mask], y_train[val_mask]
             safe_names, _ = _sanitize_names(variable_names)
+            arms_to_run = retry_targets[str(tc["name"])] if retry_c_failures else set(ARMS)
             for arm in ARMS:
+                if arm not in arms_to_run:
+                    continue
                 arm_seed = int(seed + ordinal * 1009)
                 random.seed(arm_seed)
                 np.random.seed(arm_seed % (2**32))
@@ -634,6 +672,14 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
                     evaluate_expression, engine, PySRRegressor,
                     niterations, populations, timeout,
                 )
+                if retry_c_failures:
+                    record["retry_provenance"] = {
+                        "mode": "targeted_family_c_failed_arm_retry",
+                        "source_campaign_id": os.getenv("DEFI_STATS_RUN_ID"),
+                        "workflow_run_id": os.getenv("GITHUB_RUN_ID"),
+                        "workflow_run_attempt": os.getenv("GITHUB_RUN_ATTEMPT"),
+                        "source_commit_sha": os.getenv("GITHUB_SHA"),
+                    }
                 records.append({
                     "experiment_id": f"exp1_hypatiax_stats_{split}_seeds",
                     "split_protocol": split_name,
@@ -657,7 +703,10 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         except Exception as exc:
             # Retain a terminal failure record for each arm; never silently omit a case.
             failure = f"{type(exc).__name__}:{exc}"
+            arms_on_failure = retry_targets[str(tc["name"])] if retry_c_failures else set(ARMS)
             for arm in ARMS:
+                if arm not in arms_on_failure:
+                    continue
                 records.append({
                     "experiment_id": f"exp1_hypatiax_stats_{split}_seeds",
                     "split_protocol": split_name, "equation_id": tc["name"],
@@ -690,6 +739,11 @@ def run(split: str, seed: int, output_dir: Path, cases_filter=None,
         "record_count": len(records),
         "family": family,
         "family_case_names": [str(case["name"]) for case in cases],
+        "result_scope": "targeted_arm_retry" if retry_c_failures else "complete_family",
+        "retry_targets": (
+            {name: sorted(arms) for name, arms in retry_targets.items()}
+            if retry_c_failures else None
+        ),
         "family_manifest_sha256": family_hash,
         "campaign_id": os.getenv("DEFI_STATS_RUN_ID") or None,
         "source_commit_sha": os.getenv("GITHUB_SHA") or None,
