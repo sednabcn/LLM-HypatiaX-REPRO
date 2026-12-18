@@ -315,7 +315,7 @@ def test_targeted_retry_selector_is_exactly_three_cases_and_four_arms():
 
 
 def test_family_c_cumulative_restore_is_artifact_only_and_strictly_scoped():
-    workflow = (ROOT / ".github" / "workflows" / "ci_runner_repro.yml").read_text(encoding="utf-8")
+    workflow = (Path(__file__).resolve().parents[3] / ".github" / "workflows" / "ci_runner_repro.yml").read_text(encoding="utf-8")
     assert "- restore_family_c_checkpoint" in workflow
     assert "restore_family_c_cumulative_checkpoint:" in workflow
     assert "if: ${{ inputs.campaign_action == 'restore_family_c_checkpoint' }}" in workflow
