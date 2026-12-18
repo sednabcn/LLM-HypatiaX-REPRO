@@ -575,7 +575,8 @@ jobs:
           import json, os
           from pathlib import Path
           split = os.environ["CONFIG"].split(":")[1]
-          root = Path("validation") / os.environ["CAMPAIGN_ID"]
+          # download-artifact places the uploaded campaign directory contents here.
+          root = Path("validation")
           family_report = json.loads((root / "family-validation" / "collection_manifest.json").read_text())
           inventories = []
           for seed in (42, 99, 123, 777, 2024):
