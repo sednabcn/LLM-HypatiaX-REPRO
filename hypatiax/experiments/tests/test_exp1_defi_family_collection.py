@@ -314,6 +314,18 @@ def test_targeted_retry_selector_is_exactly_three_cases_and_four_arms():
     assert 'cases = [case for case in cases if str(case["name"]) in retry_targets]' in source
 
 
+def test_family_c_cumulative_restore_is_artifact_only_and_strictly_scoped():
+    workflow = (Path(__file__).resolve().parents[3] / ".github" / "workflows" / "ci_runner_repro.yml").read_text(encoding="utf-8")
+    assert "- restore_family_c_checkpoint" in workflow
+    assert "restore_family_c_cumulative_checkpoint:" in workflow
+    assert "if: ${{ inputs.campaign_action == 'restore_family_c_checkpoint' }}" in workflow
+    assert "exp1_hypatiax_stats_8020_seeds" in workflow
+    assert "collect:8020:all:C:false" in workflow
+    assert "--family C --split 8020 --run-id" in workflow
+    assert "Prepared five original C archives and five verified A+B predecessors" in workflow
+    assert "no experiment workers" in workflow.lower()
+
+
 def test_validation_and_recovery_manifest_are_distinct_non_execution_stages():
     workflow = (
         Path(__file__).resolve().parents[3]
@@ -330,5 +342,5 @@ def test_validation_and_recovery_manifest_are_distinct_non_execution_stages():
     assert "if: ${{ always() && inputs.campaign_action == 'recovery_manifest' && needs.defi_campaign_validation.result == 'success' }}" in workflow
     assert "experiment_execution_performed" in workflow
     assert "recovery_manifest requires collect:<split>:all:all:false" in workflow
-    assert "!contains(fromJSON('[\"collect\",\"validate\",\"recovery_manifest\",\"import_family_c_artifacts\"]'), inputs.campaign_action)" in workflow
+    assert "!contains(fromJSON('[\"collect\",\"validate\",\"recovery_manifest\",\"import_family_c_artifacts\",\"restore_family_c_checkpoint\"]'), inputs.campaign_action)" in workflow
     assert 'family == "D" and os.environ["CAMPAIGN_ID"] == "defi74-auto-8020-49876785523"' in workflow
