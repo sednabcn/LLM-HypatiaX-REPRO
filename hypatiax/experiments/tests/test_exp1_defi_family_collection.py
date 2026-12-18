@@ -374,7 +374,7 @@ def test_family_c_restore_merger_validation_imports_without_ml_dependencies(monk
     spec = importlib.util.spec_from_file_location("restore_aggregate_no_numpy", aggregate_path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    errors, rows = module.validate([], [])
+    errors, rows = module.validate([{"seed": 42, "records": []}], [])
     assert errors == []
     assert rows == []
 
