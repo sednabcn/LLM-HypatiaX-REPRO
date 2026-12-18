@@ -8775,14 +8775,15 @@ jobs:
         run: |
           set -euo pipefail
           JOBS="$(gh api "repos/${REPO}/actions/runs/${SOURCE_RUN_ID}/jobs?per_page=100")"
-          mapfile -t ROWS < <(jq -r '.jobs[] | select(.name | startswith("DeFi matched ablation worker (")) | [.name, (.conclusion // ""), ([.steps[]? | select(.name == "Preflight DeFi family search-budget continuity") | .conclusion][0] // "not_run")] | @tsv' <<< "${JOBS}")
+          mapfile -t ROWS < <(jq -r '.jobs[] | select(.name | startswith("DeFi matched ablation worker (")) | [.name, (.conclusion // ""), ([.steps[]? | select(.name == "Preflight DeFi family search-budget continuity") | .conclusion][0] // "not_run")] | join("|")' <<< "${JOBS}")
           FAILED=()
           PREFLIGHT_BLOCKED=()
           FAILED_AFTER_PREFLIGHT=()
           SUCCEEDED=()
-          while IFS=$'\\t' read -r JOB_NAME CONCLUSION PREFLIGHT; do
-            [[ "${JOB_NAME}" =~ \\(([0-9]+)\\)$ ]] || continue
-            SEED="${BASH_REMATCH[1]}"
+          while IFS='|' read -r JOB_NAME CONCLUSION PREFLIGHT; do
+            SEED="${JOB_NAME##*(}"
+            SEED="${SEED%)}"
+            [[ "${SEED}" =~ ^(42|99|123|777|2024)$ ]] || continue
             case "${CONCLUSION}" in
               success) SUCCEEDED+=("${SEED}") ;;
               failure|cancelled|timed_out|startup_failure)
@@ -8795,7 +8796,7 @@ jobs:
                 ;;
               *) echo "::error::Unexpected conclusion for seed ${SEED}: ${CONCLUSION}"; exit 1 ;;
             esac
-          done < <(printf '%s\\n' "${ROWS[@]}")
+          done < <(printf '%s\n' "${ROWS[@]}")
           if (( ${#FAILED[@]} == 0 )); then
             echo "::error::No failed seed worker was found although the matrix failed."
             exit 1
