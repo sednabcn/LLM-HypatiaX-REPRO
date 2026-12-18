@@ -766,6 +766,8 @@ def validate_worker_outputs(
         key=lambda path: (path.stat().st_mtime_ns, path.name),
     )
     latest_protocol_by_domain: dict[str, Path] = {}
+    expected_domain_names = set(expected_domains)
+    foreign_protocol_files: list[str] = []
     for candidate_path in protocol_candidates:
         candidate = _load_strict_json(candidate_path)
         candidate_tests = candidate.get("tests")
@@ -777,7 +779,14 @@ def validate_worker_outputs(
         }
         if len(candidate_domains) != 1 or "" in candidate_domains:
             raise ValueError(f"{candidate_path.name}: protocol file must represent exactly one domain")
-        latest_protocol_by_domain[next(iter(candidate_domains))] = candidate_path
+        candidate_domain = next(iter(candidate_domains))
+        if candidate_domain not in expected_domain_names:
+            # The shard directory also holds committed results from earlier runs
+            # and files imported on resume for domains this worker was not
+            # assigned. They are not this worker's output: ignore, never validate.
+            foreign_protocol_files.append(candidate_path.name)
+            continue
+        latest_protocol_by_domain[candidate_domain] = candidate_path
     protocol_files = sorted(latest_protocol_by_domain.values())
     if len(protocol_files) != len(expected_domains):
         raise ValueError(
@@ -995,6 +1004,7 @@ def validate_worker_outputs(
         "git_sha": os.environ.get("GITHUB_SHA"),
         "shard": os.environ.get("SHARD_INDEX", os.environ.get("SHARD")),
         "expected_domains": expected_domains,
+        "ignored_foreign_protocol_files": sorted(foreign_protocol_files),
         "method_count": len(methods_reference or []),
         "equation_count": len(expected_identities) // EXPECTED_METHOD_COUNT,
         "expected_method_equation_rows": len(expected_identities),

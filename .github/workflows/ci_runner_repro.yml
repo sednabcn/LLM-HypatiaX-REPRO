@@ -4249,6 +4249,11 @@ jobs:
           echo "  OK exp2_five output files present."
 
       - name: Verify exp2_feynman_extrap output files exist
+        # Advisory here: a verification failure must never discard hours of
+        # compute. Results are still saved/uploaded below, and the strict gate
+        # is the exp2_feynman_extrap_aggregate job, which re-validates the
+        # shard artifacts and can be rerun without recomputing.
+        continue-on-error: true
         if: ${{ needs.plan.outputs.exp_id == 'exp2_feynman_extrap' && steps.resolve_ids.outputs.has_work == 'true' }}
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}

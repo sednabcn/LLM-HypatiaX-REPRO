@@ -185,3 +185,17 @@ def test_nonfinite_error_names_file_and_sanitizer_fixes_it(tmp_path):
         validator._load_strict_json(f)
     assert san.sanitize(tmp_path) == 1
     assert validator._load_strict_json(f) == {"tests": [{"r2": None}]}
+
+
+def test_worker_ignores_protocol_files_for_unassigned_domains(tmp_path):
+    """Stale committed/imported files for other domains must not count."""
+    marker = _fixture(tmp_path)
+    foreign = json.loads((tmp_path / "protocol_core_extrap_fixture.json").read_text())
+    for test in foreign["tests"]:
+        test["domain"] = "feynman_optics"
+    (tmp_path / "protocol_core_extrap_20261215_old.json").write_text(
+        json.dumps(foreign), encoding="utf-8"
+    )
+    summary = validator.validate_worker_outputs(tmp_path, marker, ["feynman_mechanics"])
+    assert summary["ignored_foreign_protocol_files"] == ["protocol_core_extrap_20261215_old.json"]
+    assert summary["expected_domains"] == ["feynman_mechanics"]
