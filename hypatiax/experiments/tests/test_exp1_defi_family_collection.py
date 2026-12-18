@@ -261,11 +261,11 @@ def test_targeted_family_c_retry_isolated_in_existing_workflow_without_family_ar
         Path(__file__).resolve().parents[3]
         / ".github/workflows/ci_runner_repro.yml"
     ).read_text(encoding="utf-8")
-    assert "defi_retry_c_failures:" in workflow
-    assert 'DEFI_STATS_RETRY_C_FAILURES: "${{ inputs.defi_retry_c_failures }}"' in workflow
+    assert "- retry_c_failures" in workflow
+    assert "DEFI_STATS_RETRY_C_FAILURES: \"${{ inputs.campaign_action == 'retry_c_failures' }}\"" in workflow
     assert 'OUT="${OUT}/retry-c-failures-${GITHUB_RUN_ID}"' in workflow
     assert 'if [[ "${RETRY_C_FAILURES}" == "true" ]]; then' in workflow
     assert "no finalized family archive is committed" in workflow
     assert "Targeted C retries require the 8020 DeFi experiment" in workflow
-    assert "&& !inputs.defi_retry_c_failures" in workflow
+    assert "inputs.campaign_action != 'retry_c_failures'" in workflow
     assert "no finalized family archive is committed" in workflow
