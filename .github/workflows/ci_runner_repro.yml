@@ -614,9 +614,9 @@ jobs:
           SOURCE_DIR: ${{ runner.temp }}/family-c-restore-source
         run: |
           set -euo pipefail
-          mkdir -p "${SOURCE_DIR}"
-          cp scripts/ci/merge_exp1_hypatiax_stats_defi_families.py "${SOURCE_DIR}/merge_exp1_hypatiax_stats_defi_families.py"
-          cp scripts/ci/aggregate_exp1_hypatiax_stats_defi.py "${SOURCE_DIR}/aggregate_exp1_hypatiax_stats_defi.py"
+          mkdir -p "${SOURCE_DIR}/scripts/ci"
+          cp scripts/ci/merge_exp1_hypatiax_stats_defi_families.py "${SOURCE_DIR}/scripts/ci/merge_exp1_hypatiax_stats_defi_families.py"
+          cp scripts/ci/aggregate_exp1_hypatiax_stats_defi.py "${SOURCE_DIR}/scripts/ci/aggregate_exp1_hypatiax_stats_defi.py"
           git archive HEAD hypatiax | tar -x -C "${SOURCE_DIR}"
 
       - name: Validate exact campaign and prepare isolated staging inputs
@@ -700,7 +700,7 @@ jobs:
           CAMPAIGN_ID: ${{ inputs.aggregate_run_id }}
         run: |
           set -euo pipefail
-          python "${SOURCE_DIR}/merge_exp1_hypatiax_stats_defi_families.py" \
+          python "${SOURCE_DIR}/scripts/ci/merge_exp1_hypatiax_stats_defi_families.py" \
             --family-results-root "${STAGE}/input" \
             --checkpoint-root "${STAGE}/checkpoints" \
             --family C --split 8020 --run-id "${CAMPAIGN_ID}"
