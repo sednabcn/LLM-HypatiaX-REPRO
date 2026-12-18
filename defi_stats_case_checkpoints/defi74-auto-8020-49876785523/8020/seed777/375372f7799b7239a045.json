@@ -6,7 +6,7 @@
   "family": "C",
   "family_manifest_sha256": "fcac99ece3db99aae8d81bb6ac87d286b0b50287f8ff60677e93af25c5f5d6aa",
   "source_provenance": {
-    "git_commit_sha": "ddb2c97d3798eacdf465ced9635772da104746f2",
+    "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
     "source_file_sha256": {
       "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
       "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -56,7 +56,7 @@
         "equation_specific_candidate_shortcut": false
       },
       "source_provenance": {
-        "git_commit_sha": "ddb2c97d3798eacdf465ced9635772da104746f2",
+        "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
         "source_file_sha256": {
           "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
           "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -101,7 +101,7 @@
       "test_r2": 0.9999999999998415,
       "test_mae": 0.0011560931596250156,
       "test_rmse": 0.001158470696090922,
-      "elapsed_seconds": 22.039172373999918,
+      "elapsed_seconds": 29.109813297000017,
       "expression": "deficit*1.0050251",
       "selected_predictor": "discovered_expression",
       "test_predictions": [
@@ -209,7 +209,7 @@
         "equation_specific_candidate_shortcut": false
       },
       "source_provenance": {
-        "git_commit_sha": "ddb2c97d3798eacdf465ced9635772da104746f2",
+        "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
         "source_file_sha256": {
           "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
           "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -254,7 +254,7 @@
       "test_r2": 0.9999999999998415,
       "test_mae": 0.0011560931596250156,
       "test_rmse": 0.001158470696090922,
-      "elapsed_seconds": 256.53980852099994,
+      "elapsed_seconds": 345.09269920500003,
       "expression": "deficit * 1.0050251",
       "selected_predictor": "discovered_expression",
       "llm_source": null,
@@ -365,7 +365,7 @@
         "equation_specific_candidate_shortcut": false
       },
       "source_provenance": {
-        "git_commit_sha": "ddb2c97d3798eacdf465ced9635772da104746f2",
+        "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
         "source_file_sha256": {
           "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
           "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -410,7 +410,7 @@
       "test_r2": 0.9999999999998415,
       "test_mae": 0.0011560931596250156,
       "test_rmse": 0.001158470696090922,
-      "elapsed_seconds": 249.34482463299992,
+      "elapsed_seconds": 341.19863485400003,
       "expression": "deficit * 1.0050251",
       "selected_predictor": "discovered_expression",
       "llm_source": null,
