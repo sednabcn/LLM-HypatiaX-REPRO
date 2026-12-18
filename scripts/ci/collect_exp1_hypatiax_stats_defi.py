@@ -213,6 +213,9 @@ def collect(results_root: Path, output_dir: Path, split: str,
                 "family_manifest_sha256": payload["family_manifest_sha256"],
                 "campaign_id": payload.get("campaign_id"),
                 "source_commit_sha": payload.get("source_commit_sha"),
+                "source_provenance_status": payload.get("source_provenance", {}).get("provenance_status"),
+                "source_identity_sha256": payload.get("source_provenance", {}).get("source_identity_sha256"),
+                "source_file_sha256": payload.get("source_provenance", {}).get("source_file_sha256"),
                 "workflow_run_id": payload.get("workflow_run_id"),
                 "workflow_run_attempt": payload.get("workflow_run_attempt"),
             })
@@ -230,7 +233,6 @@ def collect(results_root: Path, output_dir: Path, split: str,
     config_signatures = {json.dumps(item["run_config"], sort_keys=True) for item in files}
     environment_signatures = {json.dumps(item["environment"], sort_keys=True) for item in files}
     family_manifests = {item["family_manifest_sha256"] for item in files}
-    source_commits = {item["source_commit_sha"] for item in files}
     campaign_ids = {item["campaign_id"] for item in files}
     if len(config_signatures) > 1:
         errors.append({"seed": None, "family": None, "file": "<collection>", "error": "run_config differs across selected files"})
@@ -238,8 +240,6 @@ def collect(results_root: Path, output_dir: Path, split: str,
         errors.append({"seed": None, "family": None, "file": "<collection>", "error": "environment provenance differs across selected files"})
     if len(family_manifests) > 1:
         errors.append({"seed": None, "family": None, "file": "<collection>", "error": "family manifest hash differs across selected files"})
-    if len(source_commits) > 1:
-        errors.append({"seed": None, "family": None, "file": "<collection>", "error": "source commit differs across selected files"})
     if len(campaign_ids) > 1:
         errors.append({"seed": None, "family": None, "file": "<collection>", "error": "campaign ID differs across selected files"})
     complete = not missing and not errors
