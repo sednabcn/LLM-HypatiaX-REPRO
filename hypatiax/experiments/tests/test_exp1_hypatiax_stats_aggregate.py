@@ -138,11 +138,26 @@ def test_family_merger_builds_cumulative_a_then_b_checkpoint(tmp_path, monkeypat
     assert saved["equation_count"] == 2
     assert saved["record_count"] == 2 * len(MODULE.ARMS)
     archive_root = checkpoint.parent / "family_results"
-    for family in ("A", "B"):
+    for family in ("A", "B", "C"):
         for seed in MODULE.SEEDS:
             archived = archive_root / f"exp1_hypatiax_stats_{split}-seed-{seed}--family-{family}.json"
             assert archived.is_file()
             assert __import__("json").loads(archived.read_text())["family"] == family
+
+    # A changed source fingerprint must fail before force_rerun deletes or
+    # replaces any existing immutable family archive.
+    changed = family_results / "seed123" / f"exp1_hypatiax_stats_{split}_seed123.json"
+    changed_payload = __import__("json").loads(changed.read_text())
+    changed_payload["source_provenance"]["source_file_sha256"]["benchmark.py"] = "f" * 64
+    changed.write_text(__import__("json").dumps(changed_payload))
+    preserved = archive_root / f"exp1_hypatiax_stats_{split}-seed-42--family-C.json"
+    original_archive = preserved.read_text()
+    import pytest
+    with pytest.raises(ValueError, match="benchmark source provenance differs"):
+        merger.merge_family(
+            family_results, checkpoint, "C", split, run_id, force_rerun=True
+        )
+    assert preserved.read_text() == original_archive
 
 
 def test_defi_family_config_preflight_rejects_search_budget_drift(tmp_path):
