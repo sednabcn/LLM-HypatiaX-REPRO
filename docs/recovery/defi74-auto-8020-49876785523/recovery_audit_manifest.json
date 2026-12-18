@@ -1,0 +1,122 @@
+{
+  "campaign_id": "defi74-auto-8020-49876785523",
+  "split": "8020",
+  "seeds": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "scope": "read_only_recovery_audit",
+  "execution_authorized": false,
+  "repository_mutations_performed_before_manifest": false,
+  "restoration_or_reset_performed": false,
+  "collection_performed": false,
+  "family_d_status": {
+    "status": "not_executed",
+    "results_exist": false,
+    "interpretation": "Family D is unexecuted for all five seeds, not failed or completed, and is not eligible for collection. Never synthesize Family D from A-C checkpoints."
+  },
+  "seed_audit": {
+    "42": {
+      "baseline": "dd7f6f280ceb4a7899539ef37a9ef2c6baf4d7dc",
+      "head": "a2732580ac75342ad57d408c8368cba28a529bde",
+      "coverage": "all_18_case_checkpoint_files",
+      "modified_checkpoint_files": 18,
+      "findings": {
+        "changed_non_target_completed_arm_outputs": [
+          "Price slippage percentage / pysr_only",
+          "Multi-Collateral LTV / pysr_only",
+          "Spot price from AMM / pysr_only",
+          "Black-Scholes Put Price / pysr_only",
+          "Portfolio Sharpe Ratio / pysr_only",
+          "Put-call parity / pysr_only",
+          "Expected Shortfall at 99% / pysr_only"
+        ],
+        "target_failed_arms": "Original failed statuses and checked output fields unchanged in the three target cases.",
+        "provenance": "git_commit_sha changed from ddb2c97d3798eacdf465ced9635772da104746f2 to 4f2b63fbfd2c1c689d7b438145d511c833859e34."
+      }
+    },
+    "99": {
+      "baseline": "23abb24ca6803ca907f99d1b82de634e637bddbd",
+      "head": "1e942d1aa23621cd7aba5318da5a9e1222fb93e9",
+      "coverage": "all_18_case_checkpoint_files",
+      "modified_checkpoint_files": 18,
+      "findings": {
+        "completed_arms_became_failed": [
+          "Spot price from AMM / all 3 arms",
+          "Black-Scholes Put Price / all 3 arms",
+          "Reserve ratio / all 3 arms",
+          "Put-call parity / all 3 arms"
+        ],
+        "completed_arm_outputs_changed": 19,
+        "target_failed_arms": "Original failed statuses and checked output fields unchanged in the three target cases.",
+        "changed_completed_siblings_in_target_cases": [
+          "Funding rate cost / hypatia_nollm",
+          "Expected Shortfall at 99% / pysr_only",
+          "Expected Shortfall at 99% / hypatia_nollm"
+        ],
+        "provenance": "git_commit_sha changed from ddb2c97d3798eacdf465ced9635772da104746f2 to 4f2b63fbfd2c1c689d7b438145d511c833859e34."
+      }
+    },
+    "123": {
+      "baseline": "be8b8f6df4042d096dcb1d6f08ed6a0638a4e301",
+      "head": "4518f2f3ff2fff104fd2ce9e7a4d16d484ba2504",
+      "coverage": "three_target_case_checkpoint_files_only",
+      "findings": {
+        "target_failed_arms": "Original failed statuses and checked output fields unchanged in the three target cases.",
+        "non_target_cases": "Not content-compared in this audit pass."
+      }
+    },
+    "777": {
+      "baseline": "982fbc682c5eab31fd825c96c3b20a5e4bdf52d5",
+      "head": "ebd6d988f0077a9459df3b7c2ea135e403ae6333",
+      "coverage": "three_target_case_checkpoint_files_only",
+      "findings": {
+        "target_failed_arms": "Original failed-arm statuses retained in the three target cases.",
+        "additional_change": "One completed sibling output changed in Expected Shortfall at 99% (pysr_only).",
+        "non_target_cases": "Not content-compared in this audit pass."
+      }
+    },
+    "2024": {
+      "baseline": "92a0008661bcfcadbc88bf1a8cff992fa69e2797",
+      "head": "fbbda4a65cadb5718e4541a9d79369ccdbab5122",
+      "coverage": "three_target_case_checkpoint_files_only",
+      "findings": {
+        "target_failed_arms": "Original failed statuses and checked output fields unchanged in the three target cases.",
+        "non_target_cases": "Not content-compared in this audit pass."
+      }
+    }
+  },
+  "intended_retry_scope": {
+    "family": "C",
+    "cases_and_arms": {
+      "Funding rate cost": [
+        "hypatia"
+      ],
+      "Collateral ratio": [
+        "hypatia",
+        "hypatia_nollm"
+      ],
+      "Expected Shortfall at 99%": [
+        "hypatia"
+      ]
+    },
+    "total_failed_arms_across_five_seeds": 20,
+    "run_id": "50267502402",
+    "observed_actual_scope": "Each of five seed workers iterated all 18 Family-C cases. Exact count of additional fresh arm executions was not established."
+  },
+  "provenance_caveat": "The workflow checked out retry code from the workflow revision, then switched to seed checkpoint branches containing an older benchmark runner without DEFI_STATS_RETRY_C_FAILURES filtering. Provenance git_commit_sha was rewritten to 4f2b63fbfd2c1c689d7b438145d511c833859e34; that metadata alone does not prove the targeted retry selector ran.",
+  "remaining_read_only_work": [
+    "Compare the remaining 15 non-target checkpoint files for each of seeds 123, 777, and 2024 against their verified pre-run baselines.",
+    "Classify changed arms and fields for all remaining files.",
+    "Keep baseline and post-run revisions recorded; do not restore or reset branches without fresh explicit approval."
+  ],
+  "safeguards": [
+    "No experiment execution or collection is authorized by this manifest.",
+    "Do not restore, reset, rewrite, or otherwise mutate seed branches without fresh explicit authorization.",
+    "Do not synthesize Family D results from Family A, B, or C checkpoints.",
+    "Missing or invalid family results must be reported, not silently recomputed."
+  ]
+}
