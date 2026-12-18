@@ -322,7 +322,7 @@ def test_family_c_cumulative_restore_is_artifact_only_and_strictly_scoped():
     assert "exp1_hypatiax_stats_8020_seeds" in workflow
     assert "collect:8020:all:C:false" in workflow
     assert "--family C --split 8020 --run-id" in workflow
-    assert "Validated five original C archives and five verified A+B predecessors" in workflow
+    assert "Prepared five original C archives and five verified A+B predecessors" in workflow
     assert "no experiment workers" in workflow.lower()
 
 
