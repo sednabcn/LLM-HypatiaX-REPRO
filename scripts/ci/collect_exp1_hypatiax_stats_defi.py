@@ -136,8 +136,6 @@ def _validate_source_provenance(payloads, expected_seeds):
     by_seed = {}
     for payload in payloads:
         seed = int(payload.get("seed", -1))
-        if seed in by_seed:
-            raise ValueError(f"duplicate seed {seed} in source provenance validation")
         provenance = payload.get("source_provenance")
         if not isinstance(provenance, dict):
             raise ValueError(f"seed {seed}: missing source_provenance")
@@ -156,8 +154,11 @@ def _validate_source_provenance(payloads, expected_seeds):
             for path, digest in file_hashes.items()
         ):
             raise ValueError(f"seed {seed}: malformed or missing source_file_sha256 map")
-        by_seed[seed] = {"git_commit_sha": commit_sha, "source_identity_sha256": identity,
-                         "source_file_sha256": file_hashes}
+        item = {"git_commit_sha": commit_sha, "source_identity_sha256": identity,
+                "source_file_sha256": file_hashes}
+        if seed in by_seed and by_seed[seed] != item:
+            raise ValueError(f"seed {seed}: source provenance differs between selected family archives")
+        by_seed[seed] = item
     if set(by_seed) != set(expected_seeds):
         raise ValueError(f"source provenance requires selected seeds {tuple(expected_seeds)}; got {tuple(sorted(by_seed))}")
     identities = {item["source_identity_sha256"] for item in by_seed.values()}
