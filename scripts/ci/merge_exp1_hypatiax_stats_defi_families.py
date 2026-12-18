@@ -14,10 +14,6 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from hypatiax.experiments.benchmarks.defi_stats_families import (
-    FAMILIES, cases_for_family, completed_families, manifest_sha256,
-)
-
 SEEDS = (42, 99, 123, 777, 2024)
 ARMS = ("pysr_only", "hypatia", "hypatia_nollm")
 FILENAME = "exp1_hypatiax_stats_{split}_seed{seed}.json"
@@ -33,11 +29,24 @@ def _load_script(name, path):
     return module
 
 
+# Load these small, standard-library-only helpers by file path. Importing them
+# through hypatiax.experiments would execute package initializers and pull in
+# the full ML stack, which artifact-only restore jobs deliberately omit.
+_family_utils = _load_script(
+    "defi_stats_family_helpers",
+    ROOT / "hypatiax/experiments/benchmarks/defi_stats_families.py",
+)
+FAMILIES = _family_utils.FAMILIES
+cases_for_family = _family_utils.cases_for_family
+completed_families = _family_utils.completed_families
+manifest_sha256 = _family_utils.manifest_sha256
+
+
 def _catalogue():
     repo = Path(__file__).resolve().parents[2]
-    source = repo / "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py"
-    module = _load_script("defi_stats_family_catalogue", source)
-    return module._get_test_cases()
+    source = repo / "hypatiax/experiments/benchmarks/defi_stats_catalogue.py"
+    module = _load_script("defi_stats_lightweight_catalogue", source)
+    return module.get_test_cases()
 
 
 def _aggregate_module():
