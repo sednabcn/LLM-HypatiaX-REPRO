@@ -7,11 +7,13 @@ on:
     inputs:
 
       campaign_action:
-        description: "Campaign operation: run experiments, collect/validate committed DeFi results without workers, or retry only the known failed Family-C arms."
+        description: "Campaign operation: run, validate, build recovery manifest, collect, or retry known failed Family-C arms."
         required: false
         type: choice
         options:
           - run
+          - validate
+          - recovery_manifest
           - collect
           - retry_c_failures
         default: run
@@ -432,9 +434,193 @@ jobs:
           retention-days: 30
 
 
+
+  # Read-only validation: no workers, no commits, and no result synthesis.
+  defi_campaign_validation:
+    name: "Validate existing DeFi results (no experiment workers)"
+    if: ${{ inputs.campaign_action == 'validate' || inputs.campaign_action == 'recovery_manifest' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validate scope
+        id: scope
+        env:
+          CAMPAIGN_ID: ${{ inputs.aggregate_run_id }}
+          CONFIG: ${{ inputs.defi_stats_config }}
+          ACTION: ${{ inputs.campaign_action }}
+        run: |
+          set -euo pipefail
+          [[ -n "${CAMPAIGN_ID}" && "${CAMPAIGN_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$ ]]
+          IFS=: read -r PREFIX SPLIT SEED FAMILY REQUIRE_COMPLETE <<< "${CONFIG}"
+          [[ "${PREFIX}" == "collect" && "${SPLIT}" =~ ^(4060|8020)$ ]]
+          [[ "${SEED}" == "all" || "${SEED}" =~ ^(42|99|123|777|2024)$ ]]
+          [[ "${FAMILY}" == "all" || "${FAMILY}" =~ ^[ABCD]$ ]]
+          [[ "${REQUIRE_COMPLETE}" =~ ^(true|false)$ ]]
+          if [[ "${ACTION}" == "recovery_manifest" && ( "${SEED}" != "all" || "${FAMILY}" != "all" ) ]]; then
+            echo "::error::recovery_manifest requires collect:<split>:all:all:false."
+            exit 1
+          fi
+          printf 'campaign_id=%s\nsplit=%s\nseed=%s\nfamily=%s\nrequire_complete=%s\n' "${CAMPAIGN_ID}" "${SPLIT}" "${SEED}" "${FAMILY}" "${REQUIRE_COMPLETE}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout campaign branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ format('benchmark/defi-stats/{0}-{1}', steps.scope.outputs.campaign_id, steps.scope.outputs.split) }}
+          fetch-depth: 0
+
+      - name: Load validation tools from workflow revision
+        env:
+          WORKFLOW_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "${WORKFLOW_SHA}"
+          for SOURCE in scripts/ci/collect_exp1_hypatiax_stats_defi.py scripts/ci/inventory_exp1_hypatiax_stats_defi_checkpoints.py hypatiax/experiments/benchmarks/defi_stats_families.py hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py hypatiax/experiments/benchmarks/defi_stats_catalogue.py; do
+            git show "${WORKFLOW_SHA}:${SOURCE}" > "${SOURCE}"
+          done
+
+      - name: Read committed seed branch evidence
+        env:
+          CAMPAIGN_ID: ${{ steps.scope.outputs.campaign_id }}
+          SPLIT: ${{ steps.scope.outputs.split }}
+          SELECTED_SEED: ${{ steps.scope.outputs.seed }}
+          SELECTED_FAMILY: ${{ steps.scope.outputs.family }}
+        run: |
+          set -euo pipefail
+          RESULTS_ROOT="defi_stats_checkpoints/${CAMPAIGN_ID}/family_results"
+          mkdir -p "${RESULTS_ROOT}"
+          if [[ "${SELECTED_SEED}" == "all" ]]; then SEEDS=(42 99 123 777 2024); else SEEDS=("${SELECTED_SEED}"); fi
+          if [[ "${SELECTED_FAMILY}" == "all" ]]; then FAMILIES=(A B C D); else FAMILIES=("${SELECTED_FAMILY}"); fi
+          EXPERIMENT="exp1_hypatiax_stats_${SPLIT}_seeds"
+          for S in "${SEEDS[@]}"; do
+            BRANCH="benchmark/defi-stats/${CAMPAIGN_ID}-${SPLIT}-seed-${S}"
+            if ! git fetch --no-tags origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"; then
+              echo "::notice::No checkpoint branch found for seed ${S}."
+              continue
+            fi
+            CASE_ROOT="defi_stats_case_checkpoints/${CAMPAIGN_ID}/${SPLIT}/seed${S}"
+            mkdir -p "${CASE_ROOT}"
+            while IFS= read -r P; do
+              [[ -n "${P}" && "${P}" == *.json ]] || continue
+              git show "refs/remotes/origin/${BRANCH}:${P}" > "${CASE_ROOT}/${P##*/}"
+            done < <(git ls-tree -r --name-only "refs/remotes/origin/${BRANCH}" -- "defi_stats_case_checkpoints/${CAMPAIGN_ID}/${SPLIT}/seed${S}" || true)
+            for F in "${FAMILIES[@]}"; do
+              NAME="exp1_hypatiax_stats_${SPLIT}-seed-${S}--family-${F}.json"
+              SRC="hypatiax/data/results/ablation/${EXPERIMENT}/seed${S}/${NAME}"
+              DEST="${RESULTS_ROOT}/${NAME}"
+              if [[ ! -s "${DEST}" ]] && git show "refs/remotes/origin/${BRANCH}:${SRC}" > "${DEST}.tmp" 2>/dev/null; then mv "${DEST}.tmp" "${DEST}"; else rm -f "${DEST}.tmp"; fi
+            done
+          done
+
+      - name: Validate archives and inventory legacy checkpoints
+        env:
+          CAMPAIGN_ID: ${{ steps.scope.outputs.campaign_id }}
+          SPLIT: ${{ steps.scope.outputs.split }}
+          SEED: ${{ steps.scope.outputs.seed }}
+          FAMILY: ${{ steps.scope.outputs.family }}
+          REQUIRE_COMPLETE: ${{ steps.scope.outputs.require_complete }}
+        run: |
+          set -euo pipefail
+          python -m pip install pyyaml
+          if [[ "${SEED}" == "all" ]]; then SEEDS=(42 99 123 777 2024); else SEEDS=("${SEED}"); fi
+          mkdir -p "validation/${CAMPAIGN_ID}/inventory"
+          for S in "${SEEDS[@]}"; do
+            ARGS=(--campaign-id "${CAMPAIGN_ID}" --split "${SPLIT}" --checkpoint-root "defi_stats_case_checkpoints/${CAMPAIGN_ID}/${SPLIT}" --output "validation/${CAMPAIGN_ID}/inventory/seed-${S}.json" --seed "${S}")
+            if [[ "${FAMILY}" != "all" ]]; then ARGS+=(--family "${FAMILY}"); fi
+            python scripts/ci/inventory_exp1_hypatiax_stats_defi_checkpoints.py "${ARGS[@]}"
+          done
+          ARGS=(--split "${SPLIT}" --campaign-id "${CAMPAIGN_ID}" --results-root "defi_stats_checkpoints/${CAMPAIGN_ID}/family_results" --output-dir "validation/${CAMPAIGN_ID}/family-validation")
+          if [[ "${SEED}" != "all" ]]; then ARGS+=(--seed "${SEED}"); fi
+          if [[ "${FAMILY}" != "all" ]]; then ARGS+=(--family "${FAMILY}"); fi
+          python scripts/ci/collect_exp1_hypatiax_stats_defi.py "${ARGS[@]}"
+          if [[ "${REQUIRE_COMPLETE}" == "true" ]]; then
+            python -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); sys.exit(0 if json.loads(p.read_text())["complete"] else 2)' "validation/${CAMPAIGN_ID}/family-validation/collection_manifest.json"
+          fi
+
+      - name: Upload validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: "defi-validation-${{ steps.scope.outputs.campaign_id }}-${{ github.run_id }}"
+          path: "validation/${{ steps.scope.outputs.campaign_id }}"
+          if-no-files-found: warn
+          retention-days: 30
+
+  # This separate stage consumes validation output and only records recovery
+  # eligibility. It does not dispatch workers or synthesize family results.
+  defi_recovery_manifest:
+    name: "Build DeFi recovery manifest (no experiment workers)"
+    needs: [defi_campaign_validation]
+    if: ${{ inputs.campaign_action == 'recovery_manifest' && needs.defi_campaign_validation.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download validation report
+        uses: actions/download-artifact@v4
+        with:
+          name: "defi-validation-${{ inputs.aggregate_run_id }}-${{ github.run_id }}"
+          path: validation
+
+      - name: Build deterministic recovery manifest
+        env:
+          CAMPAIGN_ID: ${{ inputs.aggregate_run_id }}
+          CONFIG: ${{ inputs.defi_stats_config }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          split = os.environ["CONFIG"].split(":")[1]
+          root = Path("validation") / os.environ["CAMPAIGN_ID"]
+          family_report = json.loads((root / "family-validation" / "collection_manifest.json").read_text())
+          inventories = []
+          for seed in (42, 99, 123, 777, 2024):
+              report = json.loads((root / "inventory" / f"seed-{seed}.json").read_text())
+              inventories.extend(report.get("results", []))
+          valid = {(int(x["seed"]), str(x["family"])) for x in family_report.get("files", [])}
+          missing = {(int(x["seed"]), str(x["family"])) for x in family_report.get("missing_combinations", [])}
+          invalid = {(int(x["seed"]), str(x["family"])) for x in family_report.get("invalid_combinations", []) if x.get("seed") is not None}
+          entries = []
+          for seed in (42, 99, 123, 777, 2024):
+              for family in ("A", "B", "C", "D"):
+                  inv = next((x for x in inventories if x["seed"] == seed and x["family"] == family), None)
+                  if (seed, family) in valid: status = "validated_family_archive"
+                  elif (seed, family) in invalid: status = "invalid_family_archive"
+                  elif family == "D" and inv and inv["checkpoint_cases_found"] == 0 and (seed, family) in missing: status = "not_executed"
+                  elif inv and inv["checkpoint_cases_found"]: status = "legacy_checkpoints_only"
+                  else: status = "missing_unverified"
+                  entries.append({
+                      "seed": seed, "family": family, "status": status,
+                      "finalized_archive": (seed, family) in valid,
+                      "checkpoint_cases_found": inv["checkpoint_cases_found"] if inv else 0,
+                      "checkpoint_cases_expected": inv["expected_cases"] if inv else None,
+                      "campaign_provenance_complete": inv["campaign_provenance_complete"] if inv else False,
+                      "recovery_eligible": status in {"not_executed", "missing_unverified", "legacy_checkpoints_only", "invalid_family_archive"},
+                      "experiment_execution_performed_by_manifest_job": False,
+                  })
+          manifest = {
+              "schema_version": 1, "campaign_id": os.environ["CAMPAIGN_ID"],
+              "experiment_id": f"exp1_hypatiax_stats_{split}_seeds", "split": split,
+              "seeds": [42, 99, 123, 777, 2024], "families": ["A", "B", "C", "D"],
+              "family_d_status_policy": "not_executed when no Family-D archive or case checkpoints exist; never synthesize from A-C",
+              "validation_complete": family_report.get("validated", False),
+              "all_combinations_complete": family_report.get("complete", False),
+              "experiment_execution_performed": False, "entries": entries,
+          }
+          Path("recovery_manifest.json").write_text(json.dumps(manifest, indent=2, allow_nan=False) + "\n")
+          print(json.dumps({"entries": len(entries), "validated_archives": len(valid), "family_d_not_executed": sum(x["status"] == "not_executed" for x in entries if x["family"] == "D")}, indent=2))
+          PY
+
+      - name: Upload recovery manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: "defi-recovery-manifest-${{ inputs.aggregate_run_id }}-${{ github.run_id }}"
+          path: recovery_manifest.json
+          retention-days: 90
+
+
   dispatch_multi:
     name: "Dispatch multi - fan out '${{ github.event.inputs.experiments }}'"
-    if: ${{ inputs.campaign_action != 'collect' && (github.event.inputs.experiments != '' && github.event.inputs.aggregate_run_id == '') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (github.event.inputs.experiments != '' && github.event.inputs.aggregate_run_id == '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -544,7 +730,7 @@ jobs:
     # and one all-equations worker per run, then gather them.
     # Also reached by the legacy ablation_multi_seed=true input.
     name: "Dispatch exp1_ablation_seeds (one exp1_ablation run per seed) + gather"
-    if: ${{ inputs.campaign_action != 'collect' && ((github.event.inputs.experiment == 'exp1_ablation_seeds' || (github.event.inputs.experiment == 'exp1_ablation' && github.event.inputs.ablation_multi_seed == 'true')) && github.event.inputs.ablation_seeds_gather_only != 'true' && github.event.inputs.experiments == '' && github.event.inputs.aggregate_run_id == '') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && ((github.event.inputs.experiment == 'exp1_ablation_seeds' || (github.event.inputs.experiment == 'exp1_ablation' && github.event.inputs.ablation_multi_seed == 'true')) && github.event.inputs.ablation_seeds_gather_only != 'true' && github.event.inputs.experiments == '' && github.event.inputs.aggregate_run_id == '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -806,7 +992,7 @@ jobs:
 
   ablation_seeds_gather_only:
     name: "Gather and validate existing exp1_ablation_seeds results (no worker dispatch)"
-    if: ${{ inputs.campaign_action != 'collect' && (github.event.inputs.experiment == 'exp1_ablation_seeds' && github.event.inputs.ablation_seeds_gather_only == 'true' && github.event.inputs.experiments == '' && github.event.inputs.aggregate_run_id == '') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (github.event.inputs.experiment == 'exp1_ablation_seeds' && github.event.inputs.ablation_seeds_gather_only == 'true' && github.event.inputs.experiments == '' && github.event.inputs.aggregate_run_id == '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -903,7 +1089,7 @@ jobs:
 
   core15_matrix_master:
     name: "Core-15 master - 12 arm × split children"
-    if: ${{ inputs.campaign_action != 'collect' && (github.event.inputs.experiment == 'core15_ablation_matrix' && github.event.inputs.experiments == '' && (github.event.inputs.aggregate_run_id == '' || startsWith(github.event.inputs.aggregate_run_id, 'core15-resume:'))) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (github.event.inputs.experiment == 'core15_ablation_matrix' && github.event.inputs.experiments == '' && (github.event.inputs.aggregate_run_id == '' || startsWith(github.event.inputs.aggregate_run_id, 'core15-resume:'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
@@ -1159,7 +1345,7 @@ jobs:
   core15_matrix_aggregate:
     name: "Core-15 aggregate - wait, collect, and validate all 12 children"
     needs: [core15_matrix_master]
-    if: ${{ inputs.campaign_action != 'collect' && (needs.core15_matrix_master.result == 'success' && github.event.inputs.experiment == 'core15_ablation_matrix' && github.event.inputs.experiments == '' && (github.event.inputs.aggregate_run_id == '' || startsWith(github.event.inputs.aggregate_run_id, 'core15-resume:'))) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (needs.core15_matrix_master.result == 'success' && github.event.inputs.experiment == 'core15_ablation_matrix' && github.event.inputs.experiments == '' && (github.event.inputs.aggregate_run_id == '' || startsWith(github.event.inputs.aggregate_run_id, 'core15-resume:'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
@@ -1346,7 +1532,7 @@ jobs:
 
   pca_runner:
     name: "PCA gate - ${{ github.event.inputs.experiment }}"
-    if: ${{ inputs.campaign_action != 'collect' && (github.event.inputs.experiments == '' && (github.event.inputs.aggregate_run_id == '' || github.event.inputs.experiment == 'exp2_feynman_extrap' || startsWith(github.event.inputs.experiment, 'exp1_ablation_matrix_'))) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (github.event.inputs.experiments == '' && (github.event.inputs.aggregate_run_id == '' || github.event.inputs.experiment == 'exp2_feynman_extrap' || startsWith(github.event.inputs.experiment, 'exp1_ablation_matrix_'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -1386,7 +1572,7 @@ jobs:
   plan:
     name: "Plan - ${{ github.event.inputs.experiment }}"
     needs: pca_runner
-    if: ${{ inputs.campaign_action != 'collect' && (needs.pca_runner.outputs.skip_plan == 'false' && (github.event.inputs.aggregate_run_id == '' || github.event.inputs.experiment == 'exp2_feynman_extrap' || startsWith(github.event.inputs.experiment, 'exp1_ablation_matrix_'))) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (needs.pca_runner.outputs.skip_plan == 'false' && (github.event.inputs.aggregate_run_id == '' || github.event.inputs.experiment == 'exp2_feynman_extrap' || startsWith(github.event.inputs.experiment, 'exp1_ablation_matrix_'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -2176,7 +2362,7 @@ jobs:
   credential_preflight:
     name: "Credential preflight - ${{ github.event.inputs.experiment }}"
     needs: [pca_runner, plan]
-    if: ${{ inputs.campaign_action != 'collect' && (always() && needs.pca_runner.result == 'success' && (needs.plan.result == 'success' || needs.plan.result == 'skipped') && (github.event.inputs.aggregate_run_id == '' || github.event.inputs.experiment == 'exp2_feynman_extrap' || startsWith(github.event.inputs.experiment, 'exp1_ablation_matrix_')) && github.event.inputs.experiment != 'core15_ablation_matrix') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && needs.pca_runner.result == 'success' && (needs.plan.result == 'success' || needs.plan.result == 'skipped') && (github.event.inputs.aggregate_run_id == '' || github.event.inputs.experiment == 'exp2_feynman_extrap' || startsWith(github.event.inputs.experiment, 'exp1_ablation_matrix_')) && github.event.inputs.experiment != 'core15_ablation_matrix') }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
 
@@ -2213,7 +2399,7 @@ jobs:
       matrix:
         include: ${{ fromJson(needs.plan.outputs.shard_matrix) }}
 
-    if: ${{ inputs.campaign_action != 'collect' && (needs.pca_runner.outputs.skip_plan == 'false' && needs.plan.outputs.shard_matrix != '[]' && needs.plan.outputs.shard_matrix != '' && github.event.inputs.experiment != 'exp1_ablation_seeds' && (github.event.inputs.aggregate_run_id == '' || github.event.inputs.experiment == 'exp2_feynman_extrap' || startsWith(github.event.inputs.experiment, 'exp1_ablation_matrix_'))) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (needs.pca_runner.outputs.skip_plan == 'false' && needs.plan.outputs.shard_matrix != '[]' && needs.plan.outputs.shard_matrix != '' && github.event.inputs.experiment != 'exp1_ablation_seeds' && (github.event.inputs.aggregate_run_id == '' || github.event.inputs.experiment == 'exp2_feynman_extrap' || startsWith(github.event.inputs.experiment, 'exp1_ablation_matrix_'))) }}
 
     env:
       EXP:            ${{ needs.plan.outputs.exp_id }}
@@ -5244,7 +5430,7 @@ jobs:
   exp1_pca_seeds_aggregate:
     name: "Aggregate - exp1_pca_seeds (validate all five PCA 40/60 seed workers)"
     needs: [plan, worker]
-    if: ${{ inputs.campaign_action != 'collect' && (always() && github.event.inputs.dry_run != 'true' && github.event.inputs.experiment == 'exp1_pca_seeds' && needs.plan.outputs.exp_id == 'exp1_pca_seeds' && needs.worker.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && github.event.inputs.dry_run != 'true' && github.event.inputs.experiment == 'exp1_pca_seeds' && needs.plan.outputs.exp_id == 'exp1_pca_seeds' && needs.worker.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -5334,7 +5520,7 @@ jobs:
 
   exp1_pca_seeds_recovery_aggregate:
     name: "Recovery - exp1_pca_seeds (aggregate archived five-worker run)"
-    if: ${{ inputs.campaign_action != 'collect' && (github.event.inputs.experiment == 'exp1_pca_seeds' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.dry_run != 'true') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (github.event.inputs.experiment == 'exp1_pca_seeds' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.dry_run != 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -5431,7 +5617,7 @@ jobs:
   exp1_pca_seed_aggregate:
     name: "Aggregate - exp1_pca (validate five isolated seed workers)"
     needs: [plan, worker]
-    if: ${{ inputs.campaign_action != 'collect' && (always() && github.event.inputs.dry_run != 'true' && github.event.inputs.experiment == 'exp1_pca' && needs.plan.outputs.exp_id == 'exp1_pca_seeds' && needs.worker.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && github.event.inputs.dry_run != 'true' && github.event.inputs.experiment == 'exp1_pca' && needs.plan.outputs.exp_id == 'exp1_pca_seeds' && needs.worker.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -5521,7 +5707,7 @@ jobs:
 
   exp1_pca_8020_recovery_aggregate:
     name: "Recovery - PCA 80/20 (aggregate archived five-seed run)"
-    if: ${{ inputs.campaign_action != 'collect' && (github.event.inputs.experiment == 'exp1_pca_8020_seeds' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.dry_run != 'true') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (github.event.inputs.experiment == 'exp1_pca_8020_seeds' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.dry_run != 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -5711,7 +5897,7 @@ jobs:
   exp1_pca_8020_fresh_aggregate:
     name: "Aggregate - fresh PCA 80/20 five-seed worker run"
     needs: [plan, worker]
-    if: ${{ inputs.campaign_action != 'collect' && (always() && github.event.inputs.experiment == 'exp1_pca_8020_seeds' && github.event.inputs.aggregate_run_id == '' && github.event.inputs.dry_run != 'true' && needs.plan.result == 'success' && needs.worker.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && github.event.inputs.experiment == 'exp1_pca_8020_seeds' && github.event.inputs.aggregate_run_id == '' && github.event.inputs.dry_run != 'true' && needs.plan.result == 'success' && needs.worker.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -5870,7 +6056,7 @@ jobs:
   protocol30_aggregate:
     name: "Aggregate - manuscript Protocol-30 (five shards, registry identity gate)"
     needs: [plan, worker]
-    if: ${{ inputs.campaign_action != 'collect' && (always() && github.event.inputs.dry_run != 'true' && (needs.plan.outputs.exp_id == 'exp2_protocol30_random_8020' || needs.plan.outputs.exp_id == 'exp2_protocol30_pca_4060') && needs.worker.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && github.event.inputs.dry_run != 'true' && (needs.plan.outputs.exp_id == 'exp2_protocol30_random_8020' || needs.plan.outputs.exp_id == 'exp2_protocol30_pca_4060') && needs.worker.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -5958,7 +6144,7 @@ jobs:
   exp1_four_way_matched_aggregate:
     name: "Aggregate - Core-15 four-way (validate five shards + paired summary)"
     needs: [plan, worker]
-    if: ${{ inputs.campaign_action != 'collect' && (always() && github.event.inputs.dry_run != 'true' && github.event.inputs.four_way_smoke != 'true' && ((github.event.inputs.aggregate_run_id != '' && github.event.inputs.experiment == 'exp1_four_way_matched') || (github.event.inputs.aggregate_run_id == '' && needs.plan.outputs.exp_id == 'exp1_four_way_matched' && needs.worker.result == 'success'))) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && github.event.inputs.dry_run != 'true' && github.event.inputs.four_way_smoke != 'true' && ((github.event.inputs.aggregate_run_id != '' && github.event.inputs.experiment == 'exp1_four_way_matched') || (github.event.inputs.aggregate_run_id == '' && needs.plan.outputs.exp_id == 'exp1_four_way_matched' && needs.worker.result == 'success'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -6058,7 +6244,7 @@ jobs:
     name: "Aggregate - exp1_ablation (merge shards + LLM-CONTRIBUTION)"
     needs: [plan, worker]
     # Only after EVERY shard succeeded: a failed shard must stop the aggregate, not be back-filled from committed results.
-    if: ${{ inputs.campaign_action != 'collect' && (always() && github.event.inputs.dry_run != 'true' && (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca') && needs.worker.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && github.event.inputs.dry_run != 'true' && (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca') && needs.worker.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -6175,7 +6361,7 @@ jobs:
 
   exp1_ablation_recovery_aggregate:
     name: "Recovery - exp1_ablation (aggregate archived five-shard run)"
-    if: ${{ inputs.campaign_action != 'collect' && (github.event.inputs.experiment == 'exp1_ablation' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.dry_run != 'true') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (github.event.inputs.experiment == 'exp1_ablation' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.dry_run != 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -6336,7 +6522,7 @@ jobs:
   exp1_provenance_aggregate:
     name: "Aggregate and gate exp1-provenance five-seed run"
     needs: [plan, worker]
-    if: ${{ inputs.campaign_action != 'collect' && (always() && needs.plan.outputs.exp_id == 'exp1-provenance') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && needs.plan.outputs.exp_id == 'exp1-provenance') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -6534,7 +6720,7 @@ jobs:
   pca_run_exp2_feynman:
     name: "C5c-0 · Run exp2_feynman_pca (Feynman PCA 40/60)"
     needs: [pca_runner, credential_preflight]
-    if: ${{ inputs.campaign_action != 'collect' && (needs.pca_runner.outputs.is_pca == 'true') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (needs.pca_runner.outputs.is_pca == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     outputs:
@@ -6735,7 +6921,7 @@ jobs:
   pca_run_exp1:
     name: "C5c-1 · Run exp1_pca (DeFi all-74, PCA 40/60)"
     needs: [pca_runner, credential_preflight]
-    if: ${{ inputs.campaign_action != 'collect' && (needs.pca_runner.outputs.is_pca == 'true') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (needs.pca_runner.outputs.is_pca == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     outputs:
@@ -7103,7 +7289,7 @@ jobs:
   random_run_exp1_4060:
     name: "C5c-3 · Run exp1_4060_seeds (seed ${{ matrix.seed }}, all 74 equations)"
     needs: [credential_preflight]
-    if: ${{ inputs.campaign_action != 'collect' && (always() && github.event.inputs.experiment == 'exp1_4060_seeds' && needs.credential_preflight.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && github.event.inputs.experiment == 'exp1_4060_seeds' && needs.credential_preflight.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -7229,7 +7415,7 @@ jobs:
   aggregate_exp1_4060_seeds:
     name: "Aggregate five exp1_4060_seeds workers"
     needs: [random_run_exp1_4060]
-    if: ${{ inputs.campaign_action != 'collect' && (always() && github.event.inputs.experiment == 'exp1_4060_seeds' && github.event.inputs.dry_run != 'true' && needs.random_run_exp1_4060.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && github.event.inputs.experiment == 'exp1_4060_seeds' && github.event.inputs.dry_run != 'true' && needs.random_run_exp1_4060.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -7276,7 +7462,7 @@ jobs:
   random_run_exp1_8020:
     name: "C5c-4 · Run exp1_8020_seeds (seed ${{ matrix.seed }}, all 74 equations)"
     needs: [credential_preflight]
-    if: ${{ inputs.campaign_action != 'collect' && (always() && github.event.inputs.experiment == 'exp1_8020_seeds' && needs.credential_preflight.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && github.event.inputs.experiment == 'exp1_8020_seeds' && needs.credential_preflight.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -7402,7 +7588,7 @@ jobs:
   aggregate_exp1_8020_seeds:
     name: "Aggregate five exp1_8020_seeds workers"
     needs: [random_run_exp1_8020]
-    if: ${{ inputs.campaign_action != 'collect' && (always() && github.event.inputs.experiment == 'exp1_8020_seeds' && github.event.inputs.dry_run != 'true' && needs.random_run_exp1_8020.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && github.event.inputs.experiment == 'exp1_8020_seeds' && github.event.inputs.dry_run != 'true' && needs.random_run_exp1_8020.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -7453,7 +7639,7 @@ jobs:
     needs: [pca_run_exp2_feynman, pca_run_exp1, pca_run_exp1b]
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: ${{ inputs.campaign_action != 'collect' && (always() && needs.pca_run_exp2_feynman.result != 'skipped') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && needs.pca_run_exp2_feynman.result != 'skipped') }}
 
     steps:
       - name: Checkout
@@ -7648,7 +7834,7 @@ jobs:
     needs: [pca_run_exp2_feynman, pca_run_exp1, pca_run_exp1b]
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: ${{ inputs.campaign_action != 'collect' && (always() && needs.pca_run_exp2_feynman.result != 'skipped') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && needs.pca_run_exp2_feynman.result != 'skipped') }}
 
     steps:
       - name: Checkout
@@ -7802,7 +7988,7 @@ jobs:
     needs: [pca_run_exp2_feynman, pca_run_exp1, pca_run_exp1b]
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: ${{ inputs.campaign_action != 'collect' && (always() && needs.pca_run_exp2_feynman.result != 'skipped') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && needs.pca_run_exp2_feynman.result != 'skipped') }}
 
     steps:
       - name: Checkout
@@ -8140,7 +8326,7 @@ jobs:
   # reproducibility workflow so dispatch, artifacts, and CI remain centralized.
   defi_stats_contract_tests:
     name: "DeFi matched ablation contract tests"
-    if: ${{ inputs.campaign_action != 'collect' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -8163,7 +8349,7 @@ jobs:
   # Family A starts here; each successful family aggregate dispatches the next family.
   defi_stats_auto_family_start:
     name: "Start automatic DeFi A-D campaign"
-    if: ${{ inputs.campaign_action != 'collect' && (inputs.defi_stats_full_run && inputs.aggregate_run_id == '' && !endsWith(inputs.defi_stats_config, ':all') && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (inputs.defi_stats_full_run && inputs.aggregate_run_id == '' && !endsWith(inputs.defi_stats_config, ':all') && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -8201,7 +8387,7 @@ jobs:
   defi_stats_worker:
     name: "DeFi matched ablation worker"
     needs: [defi_stats_contract_tests]
-    if: ${{ inputs.campaign_action != 'collect' && ((inputs.aggregate_run_id != '' || !inputs.defi_stats_full_run || endsWith(inputs.defi_stats_config, ':all')) && !(startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && ((inputs.aggregate_run_id != '' || !inputs.defi_stats_full_run || endsWith(inputs.defi_stats_config, ':all')) && !(startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
@@ -8568,7 +8754,7 @@ jobs:
   defi_stats_worker_recovery_dispatch:
     name: "Inspect DeFi workers and dispatch failed-seed recovery"
     needs: [defi_stats_worker]
-    if: ${{ inputs.campaign_action != 'collect' && inputs.campaign_action != 'retry_c_failures' && (always() && needs.defi_stats_worker.result == 'failure' && inputs.defi_stats_full_run && inputs.aggregate_run_id != '' && inputs.experiments == '' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && inputs.campaign_action != 'retry_c_failures' && (always() && needs.defi_stats_worker.result == 'failure' && inputs.defi_stats_full_run && inputs.aggregate_run_id != '' && inputs.experiments == '' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -8616,7 +8802,7 @@ jobs:
   defi_stats_aggregate:
     name: "Validate and analyze five-seed DeFi ablation"
     needs: [defi_stats_worker, defi_stats_worker_recovery_dispatch]
-    if: ${{ inputs.campaign_action != 'collect' && inputs.campaign_action != 'retry_c_failures' && (always() && (inputs.defi_stats_full_run || (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)) && (inputs.aggregate_run_id != '' || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds') && (needs.defi_stats_worker.result == 'success' || (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)) && (inputs.experiments == '' || startsWith(inputs.experiments, '{'))) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && inputs.campaign_action != 'retry_c_failures' && (always() && (inputs.defi_stats_full_run || (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)) && (inputs.aggregate_run_id != '' || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds') && (needs.defi_stats_worker.result == 'success' || (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)) && (inputs.experiments == '' || startsWith(inputs.experiments, '{'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -9130,7 +9316,7 @@ jobs:
   exp2_feynman_extrap_aggregate:
     name: "Aggregate - exp2_feynman_extrap (validate three isolated domain workers)"
     needs: [plan, worker]
-    if: ${{ inputs.campaign_action != 'collect' && (always() && github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.dry_run != 'true' && needs.worker.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest"]'), inputs.campaign_action) && (always() && github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.dry_run != 'true' && needs.worker.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
