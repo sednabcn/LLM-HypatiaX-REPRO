@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "campaign_id": "defi74-auto-8020-49876785523",
+  "experiment_id": "exp1_hypatiax_stats_8020_seeds",
+  "split": "8020",
+  "seeds": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "families": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "family_d_status_policy": "not_executed when no Family-D archive or case checkpoints exist; never synthesize from A-C",
+  "validation_complete": true,
+  "all_combinations_complete": false,
+  "experiment_execution_performed": false,
+  "entries": [
+    {
+      "seed": 42,
+      "family": "A",
+      "status": "legacy_checkpoints_only",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 19,
+      "checkpoint_cases_expected": 19,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 42,
+      "family": "B",
+      "status": "legacy_checkpoints_only",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 19,
+      "checkpoint_cases_expected": 19,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 42,
+      "family": "C",
+      "status": "legacy_checkpoints_only",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 18,
+      "checkpoint_cases_expected": 18,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 42,
+      "family": "D",
+      "status": "not_executed",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 0,
+      "checkpoint_cases_expected": 18,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 99,
+      "family": "A",
+      "status": "legacy_checkpoints_only",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 19,
+      "checkpoint_cases_expected": 19,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 99,
+      "family": "B",
+      "status": "legacy_checkpoints_only",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 19,
+      "checkpoint_cases_expected": 19,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 99,
+      "family": "C",
+      "status": "legacy_checkpoints_only",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 18,
+      "checkpoint_cases_expected": 18,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 99,
+      "family": "D",
+      "status": "not_executed",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 0,
+      "checkpoint_cases_expected": 18,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 123,
+      "family": "A",
+      "status": "legacy_checkpoints_only",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 19,
+      "checkpoint_cases_expected": 19,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 123,
+      "family": "B",
+      "status": "legacy_checkpoints_only",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 19,
+      "checkpoint_cases_expected": 19,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 123,
+      "family": "C",
+      "status": "legacy_checkpoints_only",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 18,
+      "checkpoint_cases_expected": 18,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 123,
+      "family": "D",
+      "status": "not_executed",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 0,
+      "checkpoint_cases_expected": 18,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 777,
+      "family": "A",
+      "status": "legacy_checkpoints_only",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 19,
+      "checkpoint_cases_expected": 19,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 777,
+      "family": "B",
+      "status": "legacy_checkpoints_only",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 19,
+      "checkpoint_cases_expected": 19,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 777,
+      "family": "C",
+      "status": "legacy_checkpoints_only",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 18,
+      "checkpoint_cases_expected": 18,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 777,
+      "family": "D",
+      "status": "not_executed",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 0,
+      "checkpoint_cases_expected": 18,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 2024,
+      "family": "A",
+      "status": "legacy_checkpoints_only",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 19,
+      "checkpoint_cases_expected": 19,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 2024,
+      "family": "B",
+      "status": "legacy_checkpoints_only",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 19,
+      "checkpoint_cases_expected": 19,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 2024,
+      "family": "C",
+      "status": "legacy_checkpoints_only",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 18,
+      "checkpoint_cases_expected": 18,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    },
+    {
+      "seed": 2024,
+      "family": "D",
+      "status": "not_executed",
+      "finalized_archive": false,
+      "checkpoint_cases_found": 0,
+      "checkpoint_cases_expected": 18,
+      "campaign_provenance_complete": false,
+      "recovery_eligible": true,
+      "experiment_execution_performed_by_manifest_job": false
+    }
+  ]
+}
