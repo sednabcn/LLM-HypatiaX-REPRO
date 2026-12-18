@@ -524,6 +524,13 @@ jobs:
                   raise SystemExit(f"seed {seed}: unexpected split protocol {payload.get('split_protocol')!r}")
               if payload.get("record_count") != 54 or len(payload.get("records", [])) != 54:
                   raise SystemExit(f"seed {seed}: expected 54 original arm records")
+              expected_arms = {"pysr_only", "hypatia", "hypatia_nollm"}
+              pairs = [(row.get("equation_id"), row.get("arm")) for row in payload["records"]]
+              expected_cases = set(payload.get("family_case_names", []))
+              if len(expected_cases) != 18 or len(pairs) != 54 or len(set(pairs)) != 54:
+                  raise SystemExit(f"seed {seed}: duplicate or incomplete case/arm records")
+              if {case for case, _ in pairs} != expected_cases or {arm for _, arm in pairs} != expected_arms:
+                  raise SystemExit(f"seed {seed}: case/arm coverage mismatch")
               provenance = payload.get("source_provenance")
               if not isinstance(provenance, dict) or provenance.get("provenance_status") != "verified_source_hashes":
                   raise SystemExit(f"seed {seed}: missing verified source provenance")
@@ -561,7 +568,7 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f defi_stats_checkpoints/defi74-auto-8020-49876785523/family_results/exp1_hypatiax_stats_8020-seed-*-\-family-C.json
+          git add -f defi_stats_checkpoints/defi74-auto-8020-49876785523/family_results/exp1_hypatiax_stats_8020-seed-*--family-C.json
           git diff --cached --quiet && { echo "All five original Family-C payloads are already stored."; exit 0; }
           git commit -m "data: restore original Family C worker artifacts"
           git push origin HEAD:benchmark/defi-stats/defi74-auto-8020-49876785523-8020
