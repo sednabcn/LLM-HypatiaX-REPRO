@@ -135,8 +135,8 @@ def test_family_merger_builds_cumulative_a_through_c_checkpoint(tmp_path, monkey
         (checkpoint / "seed42" / f"exp1_hypatiax_stats_{split}_seed42.json").read_text()
     )
     assert saved["families_completed"] == ["A", "B", "C"]
-    assert saved["equation_count"] == 2
-    assert saved["record_count"] == 2 * len(MODULE.ARMS)
+    assert saved["equation_count"] == 3
+    assert saved["record_count"] == 3 * len(MODULE.ARMS)
     archive_root = checkpoint.parent / "family_results"
     for family in ("A", "B", "C"):
         for seed in MODULE.SEEDS:
