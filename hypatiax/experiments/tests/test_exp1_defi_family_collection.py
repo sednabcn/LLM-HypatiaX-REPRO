@@ -269,3 +269,34 @@ def test_targeted_family_c_retry_isolated_in_existing_workflow_without_family_ar
     assert "Targeted C retries require the 8020 DeFi experiment" in workflow
     assert "inputs.campaign_action != 'retry_c_failures'" in workflow
     assert "no finalized family archive is committed" in workflow
+
+def test_targeted_retry_restores_workflow_revision_sources_after_seed_branch_checkout():
+    workflow = (
+        Path(__file__).resolve().parents[3]
+        / ".github/workflows/ci_runner_repro.yml"
+    ).read_text(encoding="utf-8")
+    preserve = workflow.index("Preserve targeted DeFi retry source from workflow revision")
+    checkout = workflow.index("Prepare per-seed Git case checkpoint branch")
+    restore = workflow.index("Restore and verify targeted retry source after checkpoint checkout")
+    preflight = workflow.index("Preflight DeFi family search-budget continuity")
+    execute = workflow.index("Run DeFi three-arm benchmark")
+    assert preserve < checkout < restore < preflight < execute
+    assert 'git show "${WORKFLOW_SHA}:${SOURCE}"' in workflow
+    assert 'cp "${SOURCE_DIR}/${SOURCE}" "${SOURCE}"' in workflow
+    assert 'sha256sum "${SOURCE}"' in workflow
+    assert "exact three-case selector" in workflow
+    assert "inputs.campaign_action == 'retry_c_failures'" in workflow
+
+
+def test_targeted_retry_selector_is_exactly_three_cases_and_four_arms():
+    source = (
+        Path(__file__).resolve().parents[2]
+        / "experiments/benchmarks/exp1_hypatiax_stats_defi.py"
+    ).read_text(encoding="utf-8")
+    expected = {
+        '"Funding rate cost": {"hypatia"}',
+        '"Collateral ratio": {"hypatia", "hypatia_nollm"}',
+        '"Expected Shortfall at 99%": {"hypatia"}',
+    }
+    assert expected.issubset(set(line.strip().rstrip(",") for line in source.splitlines()))
+    assert 'cases = [case for case in cases if str(case["name"]) in retry_targets]' in source
