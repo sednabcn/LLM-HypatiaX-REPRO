@@ -146,6 +146,8 @@ def _validate_source_provenance(payloads, expected_seeds):
         file_hashes = provenance.get("source_file_sha256")
         if not isinstance(commit_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", commit_sha, re.I):
             raise ValueError(f"seed {seed}: invalid or missing source provenance git_commit_sha")
+        if payload.get("source_commit_sha") != commit_sha:
+            raise ValueError(f"seed {seed}: source_commit_sha disagrees with verified source provenance git_commit_sha")
         if not isinstance(identity, str) or not re.fullmatch(r"[0-9a-f]{64}", identity, re.I):
             raise ValueError(f"seed {seed}: invalid or missing source_identity_sha256")
         if not isinstance(file_hashes, dict) or not file_hashes or any(
