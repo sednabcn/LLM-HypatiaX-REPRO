@@ -6,7 +6,7 @@
   "family": "C",
   "family_manifest_sha256": "fcac99ece3db99aae8d81bb6ac87d286b0b50287f8ff60677e93af25c5f5d6aa",
   "source_provenance": {
-    "git_commit_sha": "52cbc8840c85fe3a7d6602aad087cc580d07c24d",
+    "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
     "source_file_sha256": {
       "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
       "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -56,7 +56,7 @@
         "equation_specific_candidate_shortcut": false
       },
       "source_provenance": {
-        "git_commit_sha": "52cbc8840c85fe3a7d6602aad087cc580d07c24d",
+        "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
         "source_file_sha256": {
           "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
           "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -101,7 +101,7 @@
       "test_r2": 1.0,
       "test_mae": 0.0,
       "test_rmse": 0.0,
-      "elapsed_seconds": 14.804593658000044,
+      "elapsed_seconds": 14.86269672200001,
       "expression": "reserve_b/reserve_a",
       "selected_predictor": "discovered_expression",
       "test_predictions": [
@@ -209,7 +209,7 @@
         "equation_specific_candidate_shortcut": false
       },
       "source_provenance": {
-        "git_commit_sha": "52cbc8840c85fe3a7d6602aad087cc580d07c24d",
+        "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
         "source_file_sha256": {
           "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
           "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -254,7 +254,7 @@
       "test_r2": 0.4465213637119776,
       "test_mae": 0.05058402171430195,
       "test_rmse": 0.10695554740590688,
-      "elapsed_seconds": 336.045838021,
+      "elapsed_seconds": 358.68325724299984,
       "expression": "log((((reserve_a ^ (reserve_a / (-0.47148132 - log((reserve_a / log(reserve_a)) + reserve_a)))) / 0.43429458) / reserve_b) + (((reserve_b / reserve_a) + 1.0000001) ^ 0.43429443))",
       "selected_predictor": "discovered_expression",
       "llm_source": null,
@@ -365,7 +365,7 @@
         "equation_specific_candidate_shortcut": false
       },
       "source_provenance": {
-        "git_commit_sha": "52cbc8840c85fe3a7d6602aad087cc580d07c24d",
+        "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
         "source_file_sha256": {
           "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
           "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -410,7 +410,7 @@
       "test_r2": 0.4480486758136244,
       "test_mae": 0.04946519129588917,
       "test_rmse": 0.10680787472243096,
-      "elapsed_seconds": 410.43122504400003,
+      "elapsed_seconds": 439.7345238319999,
       "expression": "(((((reserve_a / (reserve_b - 0.23957495)) + 0.23980255) ^ 0.79409724) + sqrt(sqrt((reserve_a / 1.0787903) / reserve_b))) ^ -1.5676776) + 0.0035569011",
       "selected_predictor": "discovered_expression",
       "llm_source": null,
