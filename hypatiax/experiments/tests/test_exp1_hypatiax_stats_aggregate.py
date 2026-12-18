@@ -232,3 +232,44 @@ def test_workflow_preflights_family_budget_before_expensive_setup():
     assert "aggregate_exp1_hypatiax_stats_defi.py" in aggregate_steps[aggregate_preserve]["run"]
     assert "${RUNNER_TEMP}/defi-finalizer" in aggregate_steps[aggregate_preserve]["run"]
     assert "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py" in aggregate_steps[aggregate_commit]["run"]
+
+
+def test_family_d_preflight_explains_legacy_case_checkpoints_are_not_predecessors(tmp_path):
+    import json
+    import pytest
+    from scripts.ci.validate_exp1_defi_family_config import validate
+
+    seed_dir = tmp_path / "seed42"
+    seed_dir.mkdir(parents=True)
+    (seed_dir / "exp1_hypatiax_stats_8020_seed42.json").write_text(
+        json.dumps({
+            "family": "B",
+            "families_completed": ["A", "B"],
+            "defi_stats_run_id": "campaign-1",
+            "run_config": {
+                "niterations": 100, "populations": 20,
+                "pysr_timeout_seconds": 300,
+            },
+        }),
+        encoding="utf-8",
+    )
+    with pytest.raises(
+        ValueError,
+        match=r"cumulative campaign checkpoint identifies family 'B'.*Legacy per-case checkpoints are not valid substitutes",
+    ):
+        validate(tmp_path, "D", "8020", 42, "campaign-1", 100, 20, 300)
+
+
+def test_failed_defi_workers_are_reported_without_automatic_retry_dispatch():
+    import yaml
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/ci_runner_repro.yml").read_text(encoding="utf-8")
+    )
+    recovery = workflow["jobs"]["defi_stats_worker_recovery_dispatch"]
+    assert "manual recovery only" in recovery["name"]
+    script = recovery["steps"][0]["run"]
+    assert "Preflight DeFi family search-budget continuity" in script
+    assert "PREFLIGHT_BLOCKED" in script
+    assert "No automatic retry was dispatched" in script
+    assert "gh workflow run" not in script
+    assert "DISPATCH_PAT" not in script

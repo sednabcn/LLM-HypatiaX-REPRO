@@ -40,7 +40,10 @@ def validate(checkpoint_root: Path, family: str, split: str, seed: int,
     if payload.get("family") != predecessor:
         raise ValueError(
             f"seed {seed}: family {family} requires predecessor {predecessor}; "
-            f"checkpoint identifies family {payload.get('family')!r}"
+            f"cumulative campaign checkpoint identifies family {payload.get('family')!r}. "
+            f"Legacy per-case checkpoints are not valid substitutes; complete and "
+            f"successfully merge Family {predecessor} for this seed before starting "
+            f"Family {family}."
         )
     if payload.get("families_completed") != expected_completed:
         raise ValueError(
