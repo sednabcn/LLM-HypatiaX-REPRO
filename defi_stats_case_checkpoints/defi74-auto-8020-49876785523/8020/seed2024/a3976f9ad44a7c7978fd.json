@@ -6,7 +6,7 @@
   "family": "C",
   "family_manifest_sha256": "fcac99ece3db99aae8d81bb6ac87d286b0b50287f8ff60677e93af25c5f5d6aa",
   "source_provenance": {
-    "git_commit_sha": "ddb2c97d3798eacdf465ced9635772da104746f2",
+    "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
     "source_file_sha256": {
       "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
       "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -57,7 +57,7 @@
         "equation_specific_candidate_shortcut": false
       },
       "source_provenance": {
-        "git_commit_sha": "ddb2c97d3798eacdf465ced9635772da104746f2",
+        "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
         "source_file_sha256": {
           "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
           "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -103,7 +103,7 @@
       "test_r2": 0.9999982300027126,
       "test_mae": 0.3068181001391167,
       "test_rmse": 0.30947282893785333,
-      "elapsed_seconds": 21.525536568999087,
+      "elapsed_seconds": 14.447376779000479,
       "expression": "trade_size*0.08037679 + 994.0358",
       "selected_predictor": "discovered_expression",
       "test_predictions": [
@@ -212,7 +212,7 @@
         "equation_specific_candidate_shortcut": false
       },
       "source_provenance": {
-        "git_commit_sha": "ddb2c97d3798eacdf465ced9635772da104746f2",
+        "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
         "source_file_sha256": {
           "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
           "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -258,7 +258,7 @@
       "test_r2": 0.9975452692050603,
       "test_mae": 11.510012002875579,
       "test_rmse": 11.524926383072618,
-      "elapsed_seconds": 8.031383978999656,
+      "elapsed_seconds": 6.450446432000717,
       "expression": "spot_price * (1 + trade_size / (sign(pool_depth)*(10**abs(pool_depth)-1)))",
       "selected_predictor": "discovered_expression",
       "llm_source": null,
@@ -370,7 +370,7 @@
         "equation_specific_candidate_shortcut": false
       },
       "source_provenance": {
-        "git_commit_sha": "ddb2c97d3798eacdf465ced9635772da104746f2",
+        "git_commit_sha": "4f2b63fbfd2c1c689d7b438145d511c833859e34",
         "source_file_sha256": {
           "runner": "cb01f5b5122f957670d5497b58da8a148e285a3612c008f50c247c1752bff3f8",
           "hybrid_engine": "6a9537b427358c66991b37aa487c658a3d0f6692b978470ed3bf5142d7a2c2b3",
@@ -416,7 +416,7 @@
       "test_r2": 0.999999971190095,
       "test_mae": 0.039288304561569024,
       "test_rmse": 0.03948272672761243,
-      "elapsed_seconds": 375.02000922499974,
+      "elapsed_seconds": 257.8924293050004,
       "expression": "(-21.853258 / sqrt(trade_size)) + (spot_price * 1.0025287)",
       "selected_predictor": "discovered_expression",
       "llm_source": null,
