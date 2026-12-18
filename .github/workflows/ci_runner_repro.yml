@@ -168,7 +168,7 @@ on:
         default: true
 
       defi_stats_config:
-        description: "Optional DeFi tuning: case:iterations:populations:timeout[:family]. Omit [:family] for the automatic A-D campaign; use A, B, C, or D to select one family manually. Append ':all' only for the legacy monolithic all-74 run. For collection, use collect:<4060|8020>:<all|seed>:<all|family>:<true|false> and set aggregate_run_id to the campaign ID."
+        description: "Optional DeFi tuning: case:iterations:populations:timeout[:family]. Omit [:family] for the automatic A-D campaign; use A, B, C, or D to select one family manually. Append ':all' only for the legacy monolithic all-74 run. For validation use campaign_action=validate with collect:<split>:<seed>:<family>:<true|false>; for a full recovery manifest use campaign_action=recovery_manifest with collect:<split>:all:all:false. Set aggregate_run_id to the campaign ID."
         required: false
         default: "Value at Risk at 95%:100:20:300"
 
@@ -585,7 +585,7 @@ jobs:
                   inv = next((x for x in inventories if x["seed"] == seed and x["family"] == family), None)
                   if (seed, family) in valid: status = "validated_family_archive"
                   elif (seed, family) in invalid: status = "invalid_family_archive"
-                  elif family == "D" and inv and inv["checkpoint_cases_found"] == 0 and (seed, family) in missing: status = "not_executed"
+                  elif family == "D" and os.environ["CAMPAIGN_ID"] == "defi74-auto-8020-49876785523" and split == "8020" and inv and inv["checkpoint_cases_found"] == 0 and (seed, family) in missing: status = "not_executed"
                   elif inv and inv["checkpoint_cases_found"]: status = "legacy_checkpoints_only"
                   else: status = "missing_unverified"
                   entries.append({
