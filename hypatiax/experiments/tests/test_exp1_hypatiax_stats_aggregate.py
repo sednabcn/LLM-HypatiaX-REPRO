@@ -385,8 +385,12 @@ def test_collector_source_provenance_allows_workflow_only_commit_difference_and_
             "source_identity_sha256": "c" * 64,
             "source_file_sha256": source_files,
         }
-        payloads.extend([{"seed": seed, "source_provenance": provenance},
-                         {"seed": seed, "source_provenance": provenance.copy()}])
+        payloads.extend([
+            {"seed": seed, "source_commit_sha": provenance["git_commit_sha"],
+             "source_provenance": provenance},
+            {"seed": seed, "source_commit_sha": provenance["git_commit_sha"],
+             "source_provenance": provenance.copy()},
+        ])
     commits = collector._validate_source_provenance(payloads, MODULE.SEEDS)
     assert commits["123"] == "b" * 40
     assert commits["42"] == "a" * 40
@@ -401,6 +405,7 @@ def test_collector_source_provenance_rejects_changed_benchmark_hash():
     spec.loader.exec_module(collector)
     payloads = [{
         "seed": seed,
+        "source_commit_sha": "a" * 40,
         "source_provenance": {
             "provenance_status": "verified_source_hashes",
             "git_commit_sha": "a" * 40,
