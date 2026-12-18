@@ -468,6 +468,11 @@ jobs:
           ref: ${{ format('benchmark/defi-stats/{0}-{1}', steps.scope.outputs.campaign_id, steps.scope.outputs.split) }}
           fetch-depth: 0
 
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Load validation tools from workflow revision
         env:
           WORKFLOW_SHA: ${{ github.sha }}
