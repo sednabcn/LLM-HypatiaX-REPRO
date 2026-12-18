@@ -169,19 +169,17 @@ class TestPca8020Aggregate(unittest.TestCase):
             self.assertFalse((output / "exp1_pca_8020_seeds_summary_run46292067701.json").exists())
 
     def test_workflow_fresh_path_runs_workers_then_aggregates_current_run(self):
-        workflow = (
-            Path(__file__).resolve().parents[3]
-            / ".github"
-            / "workflows"
-            / "ci_runner_repro.yml"
-        ).read_text(encoding="utf-8")
+        root = Path(__file__).resolve().parents[3]
+        workflow = (root / ".github" / "workflows" / "ci_runner_repro.yml").read_text(encoding="utf-8")
+        planner = (root / ".github" / "scripts" / "compute_pending_task_matrix.py").read_text(encoding="utf-8")
         self.assertIn(
             'if EXP in ("exp1_four_way_matched", "exp2_protocol30_random_8020", '
             '"exp2_protocol30_pca_4060", "exp2_protocol30_smoke_random_8020", '
             '"exp2_protocol30_smoke_pca_4060", "exp1_4060_seeds", '
             '"exp1_8020_seeds", "exp1_pca_8020_seeds"):',
-            workflow,
+            planner,
         )
+        self.assertIn("python3 .github/scripts/compute_pending_task_matrix.py", workflow)
         self.assertIn("  exp1_pca_8020_fresh_aggregate:", workflow)
         self.assertIn("needs: [plan, worker]", workflow)
         self.assertIn("needs.worker.result == 'success'", workflow)
