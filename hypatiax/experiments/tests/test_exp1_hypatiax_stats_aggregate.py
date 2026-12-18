@@ -107,12 +107,21 @@ def test_family_merger_builds_cumulative_a_then_b_checkpoint(tmp_path, monkeypat
                 "equation_specific_candidate_shortcut": False,
             },
             "environment": {"python": "3.12", "llm_model": "test"},
+            "source_provenance": {
+                "provenance_status": "verified_source_hashes",
+                "git_commit_sha": "b" * 40 if seed == 123 else "a" * 40,
+                "source_identity_sha256": "c" * 64,
+                "source_file_sha256": {
+                    "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py": "d" * 64,
+                    "hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py": "e" * 64,
+                },
+            },
             "records": records,
             "equation_count": len(names),
             "record_count": len(records),
         }
 
-    for family in ("A", "B"):
+    for family in ("A", "B", "C"):
         for seed in MODULE.SEEDS:
             out = family_results / f"seed{seed}" / f"exp1_hypatiax_stats_{split}_seed{seed}.json"
             out.parent.mkdir(parents=True, exist_ok=True)
@@ -273,3 +282,74 @@ def test_failed_defi_workers_are_reported_without_automatic_retry_dispatch():
     assert "No automatic retry was dispatched" in script
     assert "gh workflow run" not in script
     assert "DISPATCH_PAT" not in script
+
+
+def test_cross_seed_source_provenance_allows_workflow_only_commit_difference():
+    from scripts.ci.merge_exp1_hypatiax_stats_defi_families import (
+        _validate_cross_seed_source_provenance,
+    )
+
+    source_files = {"benchmark.py": "d" * 64, "runner.py": "e" * 64}
+    payloads = [
+        {
+            "seed": seed,
+            "source_provenance": {
+                "provenance_status": "verified_source_hashes",
+                "git_commit_sha": ("b" if seed == 123 else "a") * 40,
+                "source_identity_sha256": "c" * 64,
+                "source_file_sha256": source_files,
+            },
+        }
+        for seed in MODULE.SEEDS
+    ]
+    audit = _validate_cross_seed_source_provenance(payloads)
+    assert audit["source_identity_sha256"] == "c" * 64
+    assert audit["seed_git_commit_shas"]["123"] == "b" * 40
+    assert audit["seed_git_commit_shas"]["42"] == "a" * 40
+
+
+def test_cross_seed_source_provenance_rejects_changed_benchmark_file_hash():
+    import pytest
+    from scripts.ci.merge_exp1_hypatiax_stats_defi_families import (
+        _validate_cross_seed_source_provenance,
+    )
+
+    payloads = [
+        {
+            "seed": seed,
+            "source_provenance": {
+                "provenance_status": "verified_source_hashes",
+                "git_commit_sha": "a" * 40,
+                "source_identity_sha256": "c" * 64,
+                "source_file_sha256": {
+                    "benchmark.py": ("f" if seed == 123 else "d") * 64,
+                },
+            },
+        }
+        for seed in MODULE.SEEDS
+    ]
+    with pytest.raises(ValueError, match="benchmark source provenance differs"):
+        _validate_cross_seed_source_provenance(payloads)
+
+
+def test_cross_seed_source_provenance_rejects_missing_or_unverified_provenance():
+    import pytest
+    from scripts.ci.merge_exp1_hypatiax_stats_defi_families import (
+        _validate_cross_seed_source_provenance,
+    )
+
+    payloads = [
+        {
+            "seed": seed,
+            "source_provenance": {
+                "provenance_status": "verified_source_hashes",
+                "git_commit_sha": "a" * 40,
+                "source_identity_sha256": "c" * 64,
+                "source_file_sha256": {"benchmark.py": "d" * 64},
+            },
+        }
+        for seed in MODULE.SEEDS
+    ]
+    payloads[-1]["source_provenance"]["provenance_status"] = "unknown"
+    with pytest.raises(ValueError, match="not verified_source_hashes"):
+        _validate_cross_seed_source_provenance(payloads)
