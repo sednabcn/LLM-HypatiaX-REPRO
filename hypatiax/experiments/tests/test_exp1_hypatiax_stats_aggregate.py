@@ -64,7 +64,7 @@ def test_cluster_inference_is_deterministic_and_uses_equation_families():
 
 
 
-def test_family_merger_builds_cumulative_a_then_b_checkpoint(tmp_path, monkeypatch):
+def test_family_merger_builds_cumulative_a_through_c_checkpoint(tmp_path, monkeypatch):
     from scripts.ci import merge_exp1_hypatiax_stats_defi_families as merger
     from hypatiax.experiments.benchmarks.defi_stats_families import (
         FAMILIES, cases_for_family, manifest_sha256,
@@ -134,7 +134,7 @@ def test_family_merger_builds_cumulative_a_then_b_checkpoint(tmp_path, monkeypat
     saved = __import__("json").loads(
         (checkpoint / "seed42" / f"exp1_hypatiax_stats_{split}_seed42.json").read_text()
     )
-    assert saved["families_completed"] == ["A", "B"]
+    assert saved["families_completed"] == ["A", "B", "C"]
     assert saved["equation_count"] == 2
     assert saved["record_count"] == 2 * len(MODULE.ARMS)
     archive_root = checkpoint.parent / "family_results"
