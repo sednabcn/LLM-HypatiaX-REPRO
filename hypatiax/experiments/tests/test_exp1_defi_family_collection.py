@@ -344,3 +344,42 @@ def test_validation_and_recovery_manifest_are_distinct_non_execution_stages():
     assert "recovery_manifest requires collect:<split>:all:all:false" in workflow
     assert "!contains(fromJSON('[\"collect\",\"validate\",\"recovery_manifest\",\"import_family_c_artifacts\",\"restore_family_c_checkpoint\"]'), inputs.campaign_action)" in workflow
     assert 'family == "D" and os.environ["CAMPAIGN_ID"] == "defi74-auto-8020-49876785523"' in workflow
+
+
+
+def test_family_c_restore_merger_validation_imports_without_ml_dependencies(monkeypatch):
+    import builtins
+    import importlib.util
+
+    root = Path(__file__).resolve().parents[3]
+    merger_path = root / "scripts/ci/merge_exp1_hypatiax_stats_defi_families.py"
+    aggregate_path = root / "scripts/ci/aggregate_exp1_hypatiax_stats_defi.py"
+    merger_source = merger_path.read_text(encoding="utf-8")
+    aggregate_source = aggregate_path.read_text(encoding="utf-8")
+
+    assert "defi_stats_catalogue.py" in merger_source
+    assert "hypatiax_defi_benchmark_v3c.py" not in merger_source
+    assert "_load_script(" in merger_source
+    assert "from hypatiax.experiments.benchmarks.defi_stats_families import" not in merger_source
+    assert "import numpy as np" not in aggregate_source.split("def finite", 1)[0]
+
+    original_import = builtins.__import__
+
+    def reject_numpy(name, *args, **kwargs):
+        if name == "numpy" or name.startswith("numpy."):
+            raise ModuleNotFoundError("numpy intentionally unavailable in restore test")
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", reject_numpy)
+    spec = importlib.util.spec_from_file_location("restore_aggregate_no_numpy", aggregate_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    errors, rows = module.validate([], [])
+    assert errors == []
+    assert rows == []
+
+    merger_spec = importlib.util.spec_from_file_location("restore_merger_no_numpy", merger_path)
+    merger = importlib.util.module_from_spec(merger_spec)
+    merger_spec.loader.exec_module(merger)
+    assert len(merger._catalogue()) == 74
+    assert merger.FAMILIES == ("A", "B", "C", "D")
