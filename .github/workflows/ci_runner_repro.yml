@@ -17,6 +17,7 @@ on:
           - collect
           - retry_c_failures
           - import_family_c_artifacts
+          - restore_family_c_checkpoint
         default: run
 
       experiment:
@@ -589,6 +590,165 @@ jobs:
           git diff --cached --quiet && { echo "All five original Family-C payloads are already stored."; exit 0; }
           git commit -m "data: restore original Family C worker artifacts"
           git push origin HEAD:benchmark/defi-stats/defi74-auto-8020-49876785523-8020
+
+  # Rebuild cumulative Family-C checkpoints only from the immutable, provenance-verified
+  # original Family-C archives and the existing cumulative Family-B checkpoints.
+  # Work in a temporary staging tree first; publish only after all five seeds validate.
+  restore_family_c_cumulative_checkpoint:
+    name: "Restore cumulative Family-C checkpoints (artifact-only; no workers)"
+    if: ${{ inputs.campaign_action == 'restore_family_c_checkpoint' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout workflow source revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Preserve strict merger and benchmark source
+        env:
+          SOURCE_DIR: ${{ runner.temp }}/family-c-restore-source
+        run: |
+          set -euo pipefail
+          mkdir -p "${SOURCE_DIR}"
+          cp scripts/ci/merge_exp1_hypatiax_stats_defi_families.py "${SOURCE_DIR}/merge_exp1_hypatiax_stats_defi_families.py"
+          cp scripts/ci/aggregate_exp1_hypatiax_stats_defi.py "${SOURCE_DIR}/aggregate_exp1_hypatiax_stats_defi.py"
+          git archive HEAD hypatiax | tar -x -C "${SOURCE_DIR}"
+
+      - name: Validate exact campaign and prepare isolated staging inputs
+        env:
+          CAMPAIGN_ID: ${{ inputs.aggregate_run_id }}
+          CONFIG: ${{ inputs.defi_stats_config }}
+          EXPERIMENT: ${{ inputs.experiment }}
+          STAGE: ${{ runner.temp }}/family-c-restore-stage
+        run: |
+          set -euo pipefail
+          [[ "${CAMPAIGN_ID}" == "defi74-auto-8020-49876785523" ]] || {
+            echo "::error::This recovery action is allowlisted only for the original Family-C campaign."; exit 1;
+          }
+          [[ "${CONFIG}" == "collect:8020:all:C:false" ]] || {
+            echo "::error::Use defi_stats_config=collect:8020:all:C:false."; exit 1;
+          }
+          [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" ]] || {
+            echo "::error::Explicit experiment must be exp1_hypatiax_stats_8020_seeds."; exit 1;
+          }
+          BRANCH="benchmark/defi-stats/${CAMPAIGN_ID}-8020"
+          git fetch --no-tags origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
+          git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
+          export CAMPAIGN_BRANCH="${BRANCH}"
+          python - <<'PY'
+          import json, os, shutil
+          from pathlib import Path
+
+          campaign = os.environ["CAMPAIGN_ID"]
+          root = Path("defi_stats_checkpoints") / campaign
+          stage = Path(os.environ["STAGE"])
+          input_root = stage / "input"
+          checkpoint_stage = stage / "checkpoints"
+          expected = {
+              42: (50018012619, "ddb2c97d3798eacdf465ced9635772da104746f2"),
+              99: (50018012619, "ddb2c97d3798eacdf465ced9635772da104746f2"),
+              123: (50064471414, "52cbc8840c85fe3a7d6602aad087cc580d07c24d"),
+              777: (50018012619, "ddb2c97d3798eacdf465ced9635772da104746f2"),
+              2024: (50018012619, "ddb2c97d3798eacdf465ced9635772da104746f2"),
+          }
+          shutil.rmtree(stage, ignore_errors=True)
+          for seed, (worker_run, source_commit) in expected.items():
+              archive = root / "family_results" / f"exp1_hypatiax_stats_8020-seed-{seed}--family-C.json"
+              predecessor = root / "8020" / f"seed{seed}" / f"exp1_hypatiax_stats_8020_seed{seed}.json"
+              if not archive.is_file() or not predecessor.is_file():
+                  raise SystemExit(f"seed {seed}: missing immutable C archive or cumulative B predecessor")
+              current = json.loads(archive.read_text(encoding="utf-8"))
+              previous = json.loads(predecessor.read_text(encoding="utf-8"))
+              if current.get("campaign_id") != campaign or current.get("seed") != seed or current.get("family") != "C":
+                  raise SystemExit(f"seed {seed}: Family-C archive identity mismatch")
+              if current.get("split_protocol") != "pca_8020_pc1" or current.get("record_count") != 54 or len(current.get("records", [])) != 54:
+                  raise SystemExit(f"seed {seed}: Family-C archive has unexpected split or record coverage")
+              if current.get("workflow_run_id") != worker_run or current.get("workflow_run_attempt") != 1:
+                  raise SystemExit(f"seed {seed}: original Family-C workflow provenance mismatch")
+              provenance = current.get("source_provenance") or {}
+              if provenance.get("git_commit_sha") != source_commit or current.get("source_commit_sha") != source_commit:
+                  raise SystemExit(f"seed {seed}: original source commit SHA mismatch")
+              if provenance.get("provenance_status") != "verified_source_hashes":
+                  raise SystemExit(f"seed {seed}: original source hashes are not verified")
+              if previous.get("seed") != seed or previous.get("family") != "B" or previous.get("families_completed") != ["A", "B"]:
+                  raise SystemExit(f"seed {seed}: predecessor is not the committed cumulative A+B checkpoint")
+              if previous.get("defi_stats_run_id") != campaign or previous.get("split_protocol") != "pca_8020_pc1":
+                  raise SystemExit(f"seed {seed}: predecessor campaign/split mismatch")
+              old_provenance = previous.get("source_provenance") or {}
+              if old_provenance.get("source_identity_sha256") != provenance.get("source_identity_sha256") or old_provenance.get("source_file_sha256") != provenance.get("source_file_sha256"):
+                  raise SystemExit(f"seed {seed}: predecessor and Family-C benchmark source fingerprints differ")
+              # Stage only: no campaign-branch file is modified until all five
+              # cumulative checkpoints pass the strict merger and final audit.
+              seed_input = input_root / f"seed{seed}"
+              seed_checkpoint = checkpoint_stage / f"seed{seed}"
+              seed_input.mkdir(parents=True, exist_ok=True)
+              seed_checkpoint.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(archive, seed_input / archive.name)
+              shutil.copy2(predecessor, seed_checkpoint / predecessor.name)
+          print("Prepared five original C archives and five verified A+B predecessors; no branch files changed.")
+          PY
+
+      - name: Run strict Family-C merger against staged inputs
+        env:
+          SOURCE_DIR: ${{ runner.temp }}/family-c-restore-source
+          STAGE: ${{ runner.temp }}/family-c-restore-stage
+          CAMPAIGN_ID: ${{ inputs.aggregate_run_id }}
+        run: |
+          set -euo pipefail
+          python "${SOURCE_DIR}/merge_exp1_hypatiax_stats_defi_families.py" \
+            --family-results-root "${STAGE}/input" \
+            --checkpoint-root "${STAGE}/checkpoints" \
+            --family C --split 8020 --run-id "${CAMPAIGN_ID}"
+
+      - name: Audit all five cumulative C checkpoints, then publish atomically
+        env:
+          STAGE: ${{ runner.temp }}/family-c-restore-stage
+          CAMPAIGN_ID: ${{ inputs.aggregate_run_id }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, shutil
+          from pathlib import Path
+
+          campaign = os.environ["CAMPAIGN_ID"]
+          stage = Path(os.environ["STAGE"]) / "checkpoints"
+          staged_manifest = stage / "checkpoint_manifest_8020.json"
+          manifest = json.loads(staged_manifest.read_text(encoding="utf-8"))
+          if manifest.get("families_completed") != ["A", "B", "C"] or manifest.get("expected_case_count") != 56 or manifest.get("expected_seeds") != [42, 99, 123, 777, 2024] or manifest.get("validated") is not True:
+              raise SystemExit("staged Family-C manifest failed the exact five-seed/56-case audit")
+          staged_files = []
+          for seed in (42, 99, 123, 777, 2024):
+              path = stage / f"seed{seed}" / f"exp1_hypatiax_stats_8020_seed{seed}.json"
+              payload = json.loads(path.read_text(encoding="utf-8"))
+              if payload.get("seed") != seed or payload.get("family") != "C" or payload.get("families_completed") != ["A", "B", "C"]:
+                  raise SystemExit(f"seed {seed}: staged checkpoint family progression mismatch")
+              if payload.get("defi_stats_run_id") != campaign or payload.get("split_protocol") != "pca_8020_pc1":
+                  raise SystemExit(f"seed {seed}: staged checkpoint campaign/split mismatch")
+              if payload.get("equation_count") != 56 or payload.get("record_count") != 168 or len(payload.get("records", [])) != 168:
+                  raise SystemExit(f"seed {seed}: expected 56 cases / 168 arm records")
+              staged_files.append(path)
+          # Publish only after the strict merger and all five independent
+          # post-merge checks have succeeded. Immutable family archives remain
+          # untouched.
+          destination = Path("defi_stats_checkpoints") / campaign / "8020"
+          for seed, source in zip((42, 99, 123, 777, 2024), staged_files):
+              target = destination / f"seed{seed}" / source.name
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(source, target)
+          shutil.copy2(staged_manifest, destination / staged_manifest.name)
+          print("Published five validated cumulative Family-C checkpoints and the 8020 manifest.")
+          PY
+          git add -f "defi_stats_checkpoints/${CAMPAIGN_ID}/8020"
+          git diff --cached --quiet && { echo "::error::No checkpoint changes were produced; refusing an empty recovery commit."; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: restore cumulative Family C checkpoints"
+          git push origin "HEAD:refs/heads/benchmark/defi-stats/${CAMPAIGN_ID}-8020"
 
   # Read-only validation: no workers, no commits, and no result synthesis.
   defi_campaign_validation:
