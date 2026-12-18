@@ -120,6 +120,11 @@ jobs:
     name: "Experiment artifact and workflow contracts"
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      # Julia's bundled LibGit2 has intermittently failed while juliacall
+      # installs SymbolicRegression in this offline contract-test job.
+      # Use the runner's Git CLI for Pkg git clones instead.
+      JULIA_PKG_USE_CLI_GIT: "true"
     steps:
       - name: Checkout
         uses: actions/checkout@v7

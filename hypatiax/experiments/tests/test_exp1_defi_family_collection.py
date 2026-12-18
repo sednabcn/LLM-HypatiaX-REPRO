@@ -330,5 +330,5 @@ def test_validation_and_recovery_manifest_are_distinct_non_execution_stages():
     assert "if: ${{ always() && inputs.campaign_action == 'recovery_manifest' && needs.defi_campaign_validation.result == 'success' }}" in workflow
     assert "experiment_execution_performed" in workflow
     assert "recovery_manifest requires collect:<split>:all:all:false" in workflow
-    assert "!contains(fromJSON('[\"collect\",\"validate\",\"recovery_manifest\"]'), inputs.campaign_action)" in workflow
+    assert "!contains(fromJSON('[\"collect\",\"validate\",\"recovery_manifest\",\"import_family_c_artifacts\"]'), inputs.campaign_action)" in workflow
     assert 'family == "D" and os.environ["CAMPAIGN_ID"] == "defi74-auto-8020-49876785523"' in workflow
