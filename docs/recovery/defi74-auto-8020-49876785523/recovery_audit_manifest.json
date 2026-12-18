@@ -16,7 +16,7 @@
   "family_d_status": {
     "status": "not_executed",
     "results_exist": false,
-    "interpretation": "Family D is unexecuted for all five seeds, not failed or completed, and is not eligible for collection. Never synthesize Family D from A-C checkpoints."
+    "interpretation": "Family D has not executed for any of the five seeds. It is not failed, completed, or collectable. Never synthesize Family D from A-C checkpoints."
   },
   "seed_audit": {
     "42": {
@@ -63,30 +63,86 @@
     "123": {
       "baseline": "be8b8f6df4042d096dcb1d6f08ed6a0638a4e301",
       "head": "4518f2f3ff2fff104fd2ce9e7a4d16d484ba2504",
-      "coverage": "three_target_case_checkpoint_files_only",
-      "findings": {
-        "target_failed_arms": "Original failed statuses and checked output fields unchanged in the three target cases.",
-        "non_target_cases": "Not content-compared in this audit pass."
-      }
+      "coverage": "all_18_case_checkpoint_files",
+      "modified_checkpoint_files": 18,
+      "non_target_changed_arms": [
+        "Price slippage percentage / pysr_only",
+        "Multi-Collateral LTV / pysr_only",
+        "Supply APY from borrow / pysr_only (expression field only)",
+        "Black-Scholes Put Price / pysr_only",
+        "Convexity Adjustment / pysr_only",
+        "Portfolio Sharpe Ratio / pysr_only",
+        "Put-call parity / pysr_only"
+      ],
+      "non_target_status_changes": [],
+      "target_failed_arms": "Original failed statuses and checked output fields unchanged in the three target cases.",
+      "comparison_fields": [
+        "status",
+        "expression",
+        "train_r2",
+        "validation_r2",
+        "test_r2",
+        "test_mae",
+        "test_rmse",
+        "test_predictions",
+        "validation_predictions"
+      ]
     },
     "777": {
       "baseline": "982fbc682c5eab31fd825c96c3b20a5e4bdf52d5",
       "head": "ebd6d988f0077a9459df3b7c2ea135e403ae6333",
-      "coverage": "three_target_case_checkpoint_files_only",
-      "findings": {
-        "target_failed_arms": "Original failed-arm statuses retained in the three target cases.",
-        "additional_change": "One completed sibling output changed in Expected Shortfall at 99% (pysr_only).",
-        "non_target_cases": "Not content-compared in this audit pass."
-      }
+      "coverage": "all_18_case_checkpoint_files",
+      "modified_checkpoint_files": 18,
+      "non_target_changed_arms": [
+        "Price slippage percentage / pysr_only",
+        "Multi-Collateral LTV / pysr_only",
+        "Supply APY from borrow / pysr_only (expression field only)",
+        "Spot price from AMM / pysr_only",
+        "Black-Scholes Put Price / pysr_only",
+        "Convexity Adjustment / pysr_only",
+        "Portfolio Sharpe Ratio / pysr_only",
+        "Put-call parity / pysr_only"
+      ],
+      "non_target_status_changes": [],
+      "target_failed_arms": "Original failed-arm statuses retained; one completed sibling output changed in Expected Shortfall at 99% (pysr_only).",
+      "comparison_fields": [
+        "status",
+        "expression",
+        "train_r2",
+        "validation_r2",
+        "test_r2",
+        "test_mae",
+        "test_rmse",
+        "test_predictions",
+        "validation_predictions"
+      ]
     },
     "2024": {
       "baseline": "92a0008661bcfcadbc88bf1a8cff992fa69e2797",
       "head": "fbbda4a65cadb5718e4541a9d79369ccdbab5122",
-      "coverage": "three_target_case_checkpoint_files_only",
-      "findings": {
-        "target_failed_arms": "Original failed statuses and checked output fields unchanged in the three target cases.",
-        "non_target_cases": "Not content-compared in this audit pass."
-      }
+      "coverage": "all_18_case_checkpoint_files",
+      "modified_checkpoint_files": 18,
+      "non_target_changed_arms": [
+        "Price slippage percentage / pysr_only",
+        "Multi-Collateral LTV / pysr_only",
+        "Spot price from AMM / pysr_only",
+        "Black-Scholes Put Price / pysr_only",
+        "Portfolio Sharpe Ratio / pysr_only",
+        "Put-call parity / pysr_only"
+      ],
+      "non_target_status_changes": [],
+      "target_failed_arms": "Original failed statuses and checked output fields unchanged in the three target cases.",
+      "comparison_fields": [
+        "status",
+        "expression",
+        "train_r2",
+        "validation_r2",
+        "test_r2",
+        "test_mae",
+        "test_rmse",
+        "test_predictions",
+        "validation_predictions"
+      ]
     }
   },
   "intended_retry_scope": {
@@ -108,15 +164,35 @@
     "observed_actual_scope": "Each of five seed workers iterated all 18 Family-C cases. Exact count of additional fresh arm executions was not established."
   },
   "provenance_caveat": "The workflow checked out retry code from the workflow revision, then switched to seed checkpoint branches containing an older benchmark runner without DEFI_STATS_RETRY_C_FAILURES filtering. Provenance git_commit_sha was rewritten to 4f2b63fbfd2c1c689d7b438145d511c833859e34; that metadata alone does not prove the targeted retry selector ran.",
-  "remaining_read_only_work": [
-    "Compare the remaining 15 non-target checkpoint files for each of seeds 123, 777, and 2024 against their verified pre-run baselines.",
-    "Classify changed arms and fields for all remaining files.",
-    "Keep baseline and post-run revisions recorded; do not restore or reset branches without fresh explicit approval."
-  ],
+  "remaining_read_only_work": [],
   "safeguards": [
     "No experiment execution or collection is authorized by this manifest.",
     "Do not restore, reset, rewrite, or otherwise mutate seed branches without fresh explicit authorization.",
     "Do not synthesize Family D results from Family A, B, or C checkpoints.",
     "Missing or invalid family results must be reported, not silently recomputed."
-  ]
+  ],
+  "audit_completion": {
+    "status": "complete_for_all_90_case_checkpoint_files",
+    "files_content_compared": 90,
+    "seed_coverage": {
+      "42": "18/18",
+      "99": "18/18",
+      "123": "18/18",
+      "777": "18/18",
+      "2024": "18/18"
+    },
+    "comparison_fields": [
+      "status",
+      "expression",
+      "train_r2",
+      "validation_r2",
+      "test_r2",
+      "test_mae",
+      "test_rmse",
+      "test_predictions",
+      "validation_predictions"
+    ],
+    "interpretation": "For seeds 123, 777, and 2024, non-target differences were limited to completed pysr_only records in the fields listed per seed; no non-target arm status changed. This does not establish that every changed record was freshly executed during the accidental run; it records differences between the verified baseline and current checkpoint JSON.",
+    "remaining_content_comparison_work": []
+  }
 }
