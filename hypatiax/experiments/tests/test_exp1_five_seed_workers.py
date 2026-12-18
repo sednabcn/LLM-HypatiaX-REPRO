@@ -12,10 +12,12 @@ ROOT = Path(__file__).resolve().parents[3]
 def test_exp1_five_is_planned_as_one_full_suite_worker_per_seed():
     workflow_path = ROOT / ".github/workflows/ci_runner_repro.yml"
     workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
-    planner = next(
+    planner_step = next(
         step["run"] for step in workflow["jobs"]["plan"]["steps"]
         if step.get("id") == "split"
     )
+    planner = (ROOT / ".github/scripts/compute_pending_task_matrix.py").read_text(encoding="utf-8")
+    assert "compute_pending_task_matrix.py" in planner_step
     assert '"exp1_five":          5' in planner
     assert '"exp1_five":         [f"seed{s}" for s in SEEDS]' in planner
     # The planner shares the fixed five-seed contract across the legacy
