@@ -475,18 +475,35 @@ jobs:
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/family-c-artifacts"
           download_one() {
-            local artifact_id="$1" expected_sha="$2" label="$3"
+            local artifact_id="$1" label="$2"
             local zip="${RUNNER_TEMP}/family-c-artifacts/${label}.zip"
-            gh api -H "Accept: application/vnd.github+json"               "/repos/${REPO}/actions/artifacts/${artifact_id}/zip" > "${zip}"
-            echo "${expected_sha}  ${zip}" | sha256sum --check -
+            local metadata expected_sha actual_sha
+            metadata="$(gh api -H "Accept: application/vnd.github+json" "/repos/${REPO}/actions/artifacts/${artifact_id}")"
+            [[ "$(jq -r '.id' <<< "${metadata}")" == "${artifact_id}" ]] || {
+              echo "::error::Artifact metadata ID mismatch for ${label}."; exit 1;
+            }
+            [[ "$(jq -r '.expired' <<< "${metadata}")" == "false" ]] || {
+              echo "::error::Original artifact ${artifact_id} (${label}) is expired."; exit 1;
+            }
+            expected_sha="$(jq -r '.digest // empty' <<< "${metadata}")"
+            expected_sha="${expected_sha#sha256:}"
+            [[ "${expected_sha}" =~ ^[0-9a-f]{64}$ ]] || {
+              echo "::error::GitHub did not return a valid SHA-256 digest for artifact ${artifact_id} (${label})."; exit 1;
+            }
+            gh api -H "Accept: application/vnd.github+json" "/repos/${REPO}/actions/artifacts/${artifact_id}/zip" > "${zip}"
+            actual_sha="$(sha256sum "${zip}" | awk '{print $1}')"
+            [[ "${actual_sha}" == "${expected_sha}" ]] || {
+              echo "::error::Downloaded ZIP digest mismatch for artifact ${artifact_id} (${label}). Expected ${expected_sha}; got ${actual_sha}."; exit 1;
+            }
+            echo "Verified artifact ${artifact_id} (${label}) against GitHub's immutable artifact digest: ${actual_sha}"
             mkdir -p "${RUNNER_TEMP}/family-c-artifacts/${label}"
             unzip -q "${zip}" -d "${RUNNER_TEMP}/family-c-artifacts/${label}"
           }
-          download_one 17109263059 e8fef5a3ca3a2eac1bb5ec18c471d285e42c5333c3dc47042800d6ad1b4340ce seed-42
-          download_one 17120828095 ef4e2b44fd7fd84d71eee3ee6561f12456a71ec75cab37744f8dde4125d0acf4 seed-99
-          download_one 17141450949 481617f935011bc24eb93050813df171344b584d2fcb818f50fb9331a3df9740 seed-123
-          download_one 17110903679 10a601a06edcc24d5be3382701b702f8b9522c960703782c904a0c040394af8 seed-777
-          download_one 17114159706 a13b2d11d339a6a243626ee14a245bace9e71eb8d0cdac1d82a68f4601117887 seed-2024
+          download_one 17109263059 seed-42
+          download_one 17120828095 seed-99
+          download_one 17141450949 seed-123
+          download_one 17110903679 seed-777
+          download_one 17114159706 seed-2024
 
       - name: Validate, annotate provenance, and commit five Family-C payloads
         env:
