@@ -1,0 +1,62 @@
+{
+  "report_type": "family_c_original_worker_artifact_recovery_audit",
+  "campaign_id": "defi74-auto-8020-49876785523",
+  "split": "8020",
+  "family": "C",
+  "expected_seeds": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "experiment_execution_performed": false,
+  "source_payloads_modified": false,
+  "seed_branches_modified": false,
+  "cumulative_checkpoints_modified": false,
+  "original_artifacts": [
+    {
+      "seed": 42,
+      "workflow_run_id": 50018012619,
+      "workflow_run_attempt": 1,
+      "artifact_id": 17109263059,
+      "source_commit_sha": "ddb2c97d3798eacdf465ced9635772da104746f2"
+    },
+    {
+      "seed": 99,
+      "workflow_run_id": 50018012619,
+      "workflow_run_attempt": 1,
+      "artifact_id": 17120828095,
+      "source_commit_sha": "ddb2c97d3798eacdf465ced9635772da104746f2"
+    },
+    {
+      "seed": 123,
+      "workflow_run_id": 50064471414,
+      "workflow_run_attempt": 1,
+      "artifact_id": 17141450949,
+      "source_commit_sha": "52cbc8840c85fe3a7d6602aad087cc580d07c24d"
+    },
+    {
+      "seed": 777,
+      "workflow_run_id": 50018012619,
+      "workflow_run_attempt": 1,
+      "artifact_id": 17110903679,
+      "source_commit_sha": "ddb2c97d3798eacdf465ced9635772da104746f2"
+    },
+    {
+      "seed": 2024,
+      "workflow_run_id": 50018012619,
+      "workflow_run_attempt": 1,
+      "artifact_id": 17114159706,
+      "source_commit_sha": "ddb2c97d3798eacdf465ced9635772da104746f2"
+    }
+  ],
+  "validated_record_counts": {
+    "per_seed": 54,
+    "total": 270,
+    "completed": 250,
+    "failed": 20
+  },
+  "cross_seed_provenance": "source_identity_sha256 and source_file_sha256 maps match across all five original worker payloads; per-seed git_commit_sha values are preserved, including seed 123's workflow-only commit difference.",
+  "note": "This audit index records the independently recoverable provenance and artifact locations. It is not the worker payload archive itself. The original workflow artifacts remain the byte-preserved source of the five Family C payloads; no family_results archive was committed by this action."
+}
