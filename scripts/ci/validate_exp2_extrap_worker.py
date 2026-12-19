@@ -779,6 +779,24 @@ def validate_worker_outputs(
     expected_domain_names = set(expected_domains)
     foreign_protocol_files: list[str] = []
     for candidate_path in protocol_candidates:
+        # Stale files for other domains (committed earlier results, resume
+        # imports) may predate the null-for-NaN writers. Peek at the domain
+        # leniently so such a file is ignored instead of failing the shard; any
+        # file for an assigned or unknown domain is still parsed strictly.
+        try:
+            peek = json.loads(candidate_path.read_text(encoding="utf-8"), parse_constant=lambda _t: None)
+            peek_domains = {
+                str(t.get("domain") or "") for t in (peek.get("tests") or []) if isinstance(t, dict)
+            }
+        except (ValueError, AttributeError):
+            peek_domains = set()
+        if (
+            len(peek_domains) == 1
+            and next(iter(peek_domains)) in KNOWN_CAMPAIGN_DOMAINS
+            and next(iter(peek_domains)) not in expected_domain_names
+        ):
+            foreign_protocol_files.append(candidate_path.name)
+            continue
         candidate = _load_strict_json(candidate_path)
         candidate_tests = candidate.get("tests")
         if not isinstance(candidate_tests, list) or not candidate_tests:

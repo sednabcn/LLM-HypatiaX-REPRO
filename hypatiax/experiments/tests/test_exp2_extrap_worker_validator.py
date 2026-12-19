@@ -213,3 +213,22 @@ def test_worker_drops_flat_rows_for_unassigned_domains(tmp_path):
     assert summary["ignored_foreign_benchmark_rows"] == 1
     for path in (bench, shard):
         assert {r["domain"] for r in json.loads(path.read_text())} == {"feynman_mechanics"}
+
+
+def test_worker_ignores_stale_foreign_protocol_file_with_nan(tmp_path):
+    marker = _fixture(tmp_path)
+    (tmp_path / "protocol_core_extrap_20260812_old.json").write_text(
+        '{"tests": [{"domain": "feynman_optics", "r2": NaN}]}', encoding="utf-8"
+    )
+    summary = validator.validate_worker_outputs(tmp_path, marker, ["feynman_mechanics"])
+    assert "protocol_core_extrap_20260812_old.json" in summary["ignored_foreign_protocol_files"]
+
+
+def test_worker_still_rejects_nan_in_assigned_domain_file(tmp_path):
+    import pytest
+    marker = _fixture(tmp_path)
+    (tmp_path / "protocol_core_extrap_20260812_bad.json").write_text(
+        '{"tests": [{"domain": "feynman_mechanics", "r2": NaN}]}', encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="non-standard JSON numeric token"):
+        validator.validate_worker_outputs(tmp_path, marker, ["feynman_mechanics"])
