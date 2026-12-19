@@ -145,9 +145,8 @@ def test_aggregate_only_recovery_is_pinned_to_current_family_d_artifact_run():
     assert 'EXPECTED_SOURCE_RUN="50466505038"' in workflow
     assert 'fromJSON(inputs.experiments).aggregate_only == true' in workflow
     assert 'Verify archived DeFi source run and five seed artifacts' in workflow
-    assert 'DeFi matched ablation worker (\\d+)' in workflow
-    assert 'success_seeds == "42,99,123,777,2024"' in workflow
-    assert 'retry_seeds == []' in workflow
+    assert '.success_seeds == "42,99,123,777,2024"' in workflow
+    assert '.retry_seeds == []' in workflow
     preserve_start = workflow.index("Preserve DeFi finalizer, merger, and strict aggregator before checkpoint checkout")
     preserve_end = workflow.index("Validate aggregate-only recovery request", preserve_start)
     preserve_block = workflow[preserve_start:preserve_end]
@@ -156,5 +155,6 @@ def test_aggregate_only_recovery_is_pinned_to_current_family_d_artifact_run():
     assert 'git archive HEAD hypatiax | tar -x -C "${SOURCE_DIR}"' in preserve_block
     import yaml
     workflow_data = yaml.safe_load(workflow)
+    assert workflow_data["jobs"]["defi_stats_worker"]["name"] == "DeFi matched ablation worker"
     assert "aggregate_only == true" in workflow_data["jobs"]["defi_stats_worker"]["if"]
 
