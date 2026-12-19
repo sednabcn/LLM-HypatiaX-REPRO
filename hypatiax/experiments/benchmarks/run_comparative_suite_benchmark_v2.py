@@ -4358,6 +4358,15 @@ class ProtocolBenchmarkSuite:
                     "nn_correction_applied": False,
                     "pysr_selected": False,
                 })
+                _nn_predict = getattr(result, "_predict_fn", None)
+                if callable(_nn_predict):
+                    _nn_raw = np.asarray(_nn_predict(X), dtype=float).reshape(-1)
+                    if _nn_raw.shape == np.asarray(y).reshape(-1).shape and np.all(np.isfinite(_nn_raw)):
+                        result.metadata["raw_component_predictions"] = {
+                            "nn_only_prediction": _prediction_component_record(
+                                _nn_raw, "nn_only_prediction"
+                            )
+                        }
             result.time = time.time() - t0
             results[method.name] = result
 
