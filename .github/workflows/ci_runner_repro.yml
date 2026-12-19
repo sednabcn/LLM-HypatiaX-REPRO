@@ -8536,7 +8536,7 @@ jobs:
   defi_stats_worker_recovery_dispatch:
     name: "Report failed DeFi workers (manual recovery only)"
     needs: [defi_stats_worker]
-    if: ${{ !contains(fromJSON('[\"collect\",\"validate\",\"recovery_manifest\",\"import_family_c_artifacts\"]'), inputs.campaign_action) && inputs.campaign_action != 'retry_c_failures' && inputs.campaign_action != 'restore_family_c_checkpoint' && (always() && needs.defi_stats_worker.result == 'failure' && inputs.defi_stats_full_run && inputs.aggregate_run_id != '' && inputs.experiments == '' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts"]'), inputs.campaign_action) && inputs.campaign_action != 'retry_c_failures' && inputs.campaign_action != 'restore_family_c_checkpoint' && (always() && needs.defi_stats_worker.result == 'failure' && inputs.defi_stats_full_run && inputs.aggregate_run_id != '' && inputs.experiments == '' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
