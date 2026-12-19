@@ -3231,10 +3231,11 @@ class SymbolicEngineWithLLM(SymbolicEngine):
     ) -> np.ndarray:
         """Evaluate equation on data."""
 
-        # Build namespace with variables
+        # Build namespace: functions and physical constants first, then the data
+        # variables, so a dataset variable always wins over a same-named constant
+        # (I.24.6 has a spring constant `k`; the injected Boltzmann `k` used to
+        # overwrite it and silently dropped the 0.5*k*x**2 term).
         namespace = {}
-        for i, name in enumerate(variable_names):
-            namespace[name] = X[:, i]
 
         # Add numpy functions and physical constants
         namespace.update(
@@ -3278,6 +3279,8 @@ class SymbolicEngineWithLLM(SymbolicEngine):
                 "mu0":      1.25663706212e-6,  # vacuum permeability
             }
         )
+        for i, name in enumerate(variable_names):
+            namespace[name] = X[:, i]
 
         try:
             result = evaluate_expression(equation, namespace)
