@@ -713,3 +713,24 @@ def test_hybrid_replay_still_fails_closed_on_r2_mismatch_or_bad_replay():
     assert _hybrid_replay_consistent("ok", 1.0, 0.9972, 0.0, 0.0) == (False, "r2_mismatch")
     assert _hybrid_replay_consistent("failed", 1.0, 1.0, 0.1, 0.1)[0] is False
     assert _hybrid_replay_consistent("ok", float("nan"), 1.0, 0.1, 0.1)[0] is False
+
+
+def test_llm_only_symbolic_result_publishes_fit_contract_and_builds_predictor():
+    import numpy as np
+    import pytest
+    pytest.importorskip("psutil")
+    pytest.importorskip("sympy")
+    from hypatiax.tools.symbolic.symbolic_engine import publish_llm_fit_contract
+    from hypatiax.experiments.benchmarks.exp2_extrapolation_core import build_symbolic_fit_predictor
+
+    # "LLM solution excellent, skipping PySR" exit: previously no fit contract.
+    result = {"expression": "m*g*h", "llm_mode": "hybrid_llm_only", "variable_names": ["m", "g", "h"]}
+    assert publish_llm_fit_contract(result, ["m", "g", "h"]) is True
+    pred = build_symbolic_fit_predictor(
+        result["fit_expression"], result["fit_variable_names"], result["fit_transform_state"])
+    X = np.array([[2.0, 9.8, 3.0], [1.0, 9.8, 1.0]])
+    assert np.allclose(pred(X), [58.8, 9.8])
+
+    # Unrelated modes and existing contracts are untouched.
+    assert publish_llm_fit_contract({"expression": "x", "llm_mode": "seed"}, ["x"]) is False
+    assert publish_llm_fit_contract({"fit_expression": "x", "llm_mode": "hybrid_llm_only"}, ["x"]) is False

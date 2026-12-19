@@ -3495,16 +3495,10 @@ class SymbolicEngineMethod(BaseMethod):
                 _fit_replay_rmse = self._safe_rmse(y, _fit_replay)
                 _reported_r2 = float(result["r2"])
                 _reported_rmse = float(result["rmse"])
-                if (
-                    _fit_replay.shape != np.asarray(y).reshape(-1).shape
-                    or not np.isfinite(_fit_replay_r2)
-                    or not np.isfinite(_fit_replay_rmse)
-                    or not np.isclose(_fit_replay_r2, _reported_r2, rtol=1e-6, atol=1e-8)
-                    or not np.isclose(
-                        _fit_replay_rmse, _reported_rmse,
-                        rtol=1e-5, atol=1e-12,
-                    )
-                ):
+                _se_ok, _se_rmse_basis = _hybrid_replay_consistent(
+                    "ok", _fit_replay_r2, _reported_r2, _fit_replay_rmse, _reported_rmse,
+                )
+                if _fit_replay.shape != np.asarray(y).reshape(-1).shape or not _se_ok:
                     raise ValueError(
                         "replayed fit-space predictor does not reproduce worker metrics "
                         f"(r2={_fit_replay_r2!r} vs {_reported_r2!r}, "
@@ -3512,6 +3506,8 @@ class SymbolicEngineMethod(BaseMethod):
                     )
                 _transform_audit["training_replay_r2"] = float(_fit_replay_r2)
                 _transform_audit["training_replay_rmse"] = float(_fit_replay_rmse)
+                _transform_audit["training_rmse_basis"] = _se_rmse_basis
+                _transform_audit["worker_reported_rmse"] = _reported_rmse
                 _transform_audit["training_replay_verified"] = True
             except Exception as _handoff_exc:
                 return self._unavailable(
@@ -3525,7 +3521,11 @@ class SymbolicEngineMethod(BaseMethod):
             _method_result = MethodResult(
                 method=self.name, success=True,
                 r2=float(result["r2"]),
-                rmse=float(result["rmse"]) if result.get("rmse") is not None else float("nan"),
+                rmse=(
+                    float(_fit_replay_rmse)
+                    if _transform_audit.get("training_rmse_basis") == "replay_rmse_authoritative"
+                    else (float(result["rmse"]) if result.get("rmse") is not None else float("nan"))
+                ),
                 formula=formula[:500], formula_hash=BaseMethod._make_formula_result(formula)[1], formula_full=formula,
                 metadata={
                     **_no_llm_provenance,
