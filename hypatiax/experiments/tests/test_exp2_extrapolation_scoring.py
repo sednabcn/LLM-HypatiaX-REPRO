@@ -797,6 +797,66 @@ def test_identity_transform_handoff_rejects_wrong_raw_feature_width():
 
 
 
+@pytest.mark.parametrize(
+    "provenance, expected_path, expected_pysr, expected_reason",
+    [
+        ({"selected_route": "llm_only"}, "llm_only", False, "explicit_llm_only_route"),
+        (
+            {"selected_route": "pysr_selected_after_llm"},
+            "pysr_selected_after_llm", True, "explicit_pysr_selection_route",
+        ),
+        (
+            {"selected_route": "llm_selected_after_pysr"},
+            "llm_selected_after_pysr", False, "explicit_llm_selection_route",
+        ),
+        (
+            {"selected_route": "pysr_fallback_after_llm_failure"},
+            "pysr_fallback_after_llm_failure", True, "explicit_pysr_fallback_route",
+        ),
+        (
+            {
+                "selected_route": "pysr_only_or_llm_unavailable",
+                "llm_mode_active": "none",
+                "pysr_search_used": True,
+            },
+            "pysr_only", True, "llm_inactive_and_pysr_search_reported",
+        ),
+        (
+            {
+                "selected_route": "failed_required_pysr_refinement_budget_exhausted",
+            },
+            "failed_required_pysr_refinement_budget_exhausted", None,
+            "required_pysr_refinement_did_not_complete",
+        ),
+        (
+            {"selected_route": "route_unclassified"},
+            "unclassified_prediction_path", None,
+            "route_evidence_missing_inconsistent_or_unrecognized",
+        ),
+        (
+            {
+                "selected_route": "pysr_only_or_llm_unavailable",
+                "llm_mode_active": "hybrid",
+                "pysr_search_used": None,
+            },
+            "unclassified_prediction_path", None,
+            "route_evidence_missing_inconsistent_or_unrecognized",
+        ),
+    ],
+)
+def test_hybrid_discovery_route_classification_is_evidence_based(
+    provenance, expected_path, expected_pysr, expected_reason
+):
+    from hypatiax.experiments.benchmarks.run_comparative_suite_benchmark_v2 import (
+        _classify_hybrid_discovery_route,
+    )
+
+    result = _classify_hybrid_discovery_route(provenance)
+    assert result["method_path"] == expected_path
+    assert result["pysr_selected"] is expected_pysr
+    assert result["route_classification_reason"] == expected_reason
+
+
 def test_raw_component_prediction_record_preserves_values_and_digest():
     values = np.array([1.25, -2.0, 3.5], dtype=float)
     record = _prediction_component_record(values, "unit_test")
