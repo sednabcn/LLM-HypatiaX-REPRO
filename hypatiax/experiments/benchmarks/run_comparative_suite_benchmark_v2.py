@@ -493,6 +493,32 @@ def _provenance(d) -> dict:
     return out
 
 
+_WORKER_RMSE_SENTINEL = 1e100
+
+
+def _hybrid_replay_consistent(replay_status, replay_r2, reported_r2,
+                              replay_rmse, reported_rmse):
+    """Check a replayed HybridDiscovery predictor against worker training metrics.
+
+    R2 is scale-free and is the integrity check: it must agree. The worker RMSE is
+    not always comparable (it can be a ~1e149 failure sentinel or in fit-space
+    units even when R2 matches to 1e-12), so a mismatch there must not discard a
+    predictor whose R2 replays exactly. The replayed physical-space RMSE then
+    becomes authoritative. Returns (ok, rmse_basis).
+    """
+    if replay_status != "ok" or not np.isfinite(replay_r2) or not np.isfinite(replay_rmse):
+        return False, "replay_not_ok"
+    if not np.isclose(replay_r2, reported_r2, rtol=1e-6, atol=1e-8):
+        return False, "r2_mismatch"
+    if (
+        np.isfinite(reported_rmse)
+        and abs(reported_rmse) < _WORKER_RMSE_SENTINEL
+        and np.isclose(replay_rmse, reported_rmse, rtol=1e-5, atol=1e-12)
+    ):
+        return True, "worker_rmse_agrees"
+    return True, "replay_rmse_authoritative"
+
+
 @dataclass
 class MethodResult:
     method:        str
@@ -3910,19 +3936,25 @@ class HybridSystemV50_2Method(BaseMethod):
                     )
                     _reported_r2 = float(result["r2"])
                     _reported_rmse = float(result["rmse"])
-                    if (
-                        _replay_status != "ok"
-                        or not np.isclose(_replay_r2, _reported_r2, rtol=1e-6, atol=1e-8)
-                        or not np.isclose(_replay_rmse, _reported_rmse, rtol=1e-5, atol=1e-12)
-                    ):
+                    _replay_ok, _rmse_basis = _hybrid_replay_consistent(
+                        _replay_status, _replay_r2, _reported_r2,
+                        _replay_rmse, _reported_rmse,
+                    )
+                    if not _replay_ok:
                         raise ValueError(
                             "reconstructed HybridDiscovery predictor does not reproduce "
                             f"worker training metrics (r2={_replay_r2!r}/{_reported_r2!r}, "
                             f"rmse={_replay_rmse!r}/{_reported_rmse!r})"
                         )
+                    if _rmse_basis != "worker_rmse_agrees":
+                        # The worker RMSE was a sentinel or in another unit; the
+                        # replayed physical-space RMSE is authoritative.
+                        _method_result.rmse = float(_replay_rmse)
                     _method_result.metadata["symbolic_predictor_audit"] = {
                         "status": "frozen_fit_transform_replay",
                         "training_replay_verified": True,
+                        "training_rmse_basis": _rmse_basis,
+                        "worker_reported_rmse": _reported_rmse,
                         "training_replay_r2": _replay_r2,
                         "training_replay_rmse": _replay_rmse,
                         "fit_variable_names": list(result.get("fit_variable_names") or []),
