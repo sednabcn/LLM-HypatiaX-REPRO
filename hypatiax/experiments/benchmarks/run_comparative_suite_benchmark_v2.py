@@ -493,6 +493,35 @@ def _provenance(d) -> dict:
     return out
 
 
+
+def _emit_handoff_diagnostic(adapter: str, exc: BaseException, result: Any) -> None:
+    """Print one unwrapped, grep-able line describing a failed predictor handoff.
+
+    The method table truncates error text, which hid the cause of 5 failures in
+    pilot run 50499028380. This records the full message plus which fit-contract
+    fields the worker result actually carried.
+    """
+    try:
+        r = result if isinstance(result, dict) else {}
+        state = r.get("fit_transform_state")
+        diag = {
+            "adapter": adapter,
+            "error_type": type(exc).__name__,
+            "error": " ".join(str(exc).split())[:600],
+            "llm_mode": r.get("llm_mode"),
+            "result_keys": sorted(str(k) for k in r)[:40],
+            "has_fit_expression": bool(str(r.get("fit_expression") or "").strip()),
+            "n_fit_variable_names": len(r.get("fit_variable_names") or []),
+            "state_keys": sorted(state) if isinstance(state, dict) else type(state).__name__,
+            "n_x_scales": len(state.get("x_scales", [])) if isinstance(state, dict) else None,
+            "input_feature_count": state.get("input_feature_count") if isinstance(state, dict) else None,
+            "n_variable_names": len(r.get("variable_names") or []),
+        }
+        print("[HANDOFF-DIAG] " + json.dumps(diag, default=str, sort_keys=True), flush=True)
+    except Exception as diag_exc:  # diagnostics must never mask the real failure
+        print(f"[HANDOFF-DIAG] unavailable: {diag_exc!r}", flush=True)
+
+
 _WORKER_RMSE_SENTINEL = 1e100
 
 
@@ -3510,6 +3539,7 @@ class SymbolicEngineMethod(BaseMethod):
                 _transform_audit["worker_reported_rmse"] = _reported_rmse
                 _transform_audit["training_replay_verified"] = True
             except Exception as _handoff_exc:
+                _emit_handoff_diagnostic("SymbolicEngine", _handoff_exc, result)
                 return self._unavailable(
                     f"symbolic predictor handoff failed: {type(_handoff_exc).__name__}: {_handoff_exc}",
                     metadata={
@@ -3968,6 +3998,7 @@ class HybridSystemV50_2Method(BaseMethod):
                     _predictor_error = (
                         f"{type(_predictor_exc).__name__}: {_predictor_exc!r}"
                     )
+                    _emit_handoff_diagnostic("HybridDiscovery", _predictor_exc, result)
                     return self._unavailable(
                         "HybridDiscovery predictor handoff failed closed: "
                         f"{_predictor_error}",

@@ -734,3 +734,17 @@ def test_llm_only_symbolic_result_publishes_fit_contract_and_builds_predictor():
     # Unrelated modes and existing contracts are untouched.
     assert publish_llm_fit_contract({"expression": "x", "llm_mode": "seed"}, ["x"]) is False
     assert publish_llm_fit_contract({"fit_expression": "x", "llm_mode": "hybrid_llm_only"}, ["x"]) is False
+
+
+def test_handoff_diagnostic_is_one_unwrapped_line(capsys):
+    import json
+    from hypatiax.experiments.benchmarks.run_comparative_suite_benchmark_v2 import (
+        _emit_handoff_diagnostic,
+    )
+    _emit_handoff_diagnostic("SymbolicEngine", ValueError("a\nb  c"),
+                             {"llm_mode": "x", "fit_transform_state": {"x_scales": [1.0]}})
+    out = capsys.readouterr().out.strip().splitlines()
+    assert len(out) == 1 and out[0].startswith("[HANDOFF-DIAG] ")
+    d = json.loads(out[0].split(" ", 1)[1])
+    assert d["error"] == "a b c" and d["has_fit_expression"] is False and d["n_x_scales"] == 1
+    _emit_handoff_diagnostic("X", ValueError("e"), None)  # never raises
