@@ -298,7 +298,9 @@ def test_exp1_stats_use_v3c_catalogue_and_keep_matched_pca_split_logic():
 
     assert canonical in runner
     assert canonical in aggregator
-    assert canonical in family_merger
+    # The artifact-only merger uses the lightweight equivalent catalogue to avoid importing the ML benchmark stack.
+    assert "defi_stats_catalogue.py" in family_merger
+    assert canonical not in family_merger
     assert "hypatiax_defi_benchmark_pca.py" not in runner
     assert "hypatiax_defi_benchmark_pca.py" not in aggregator
     assert "hypatiax_defi_benchmark_pca.py" not in family_merger
