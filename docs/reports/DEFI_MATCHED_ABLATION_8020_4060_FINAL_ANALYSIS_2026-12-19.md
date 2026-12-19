@@ -6,10 +6,10 @@
 
 ## Executive findings
 
-1. The PCA 80/20 campaign contains 1,110 terminal records (74 equations × five seeds × three arms), and its aggregate manifest reports \`validated: true\` with no validation errors. All 1,110 records carry verified source provenance.
+1. The PCA 80/20 campaign contains 1,110 terminal records (74 equations × five seeds × three arms), and its aggregate manifest reports `validated: true` with no validation errors. All 1,110 records carry verified source provenance.
 2. The 80/20 primary LLM-toggle comparison does **not** establish a predictive benefit from enabling LLM proposals: Hypatia minus Hypatia-noLLM has mean ΔR² = +1.1545, 95% equation-family-cluster bootstrap interval [−0.0294, +3.3555], and equation-mean sign-flip p = 0.3531. The median of the pooled matched seed-pair differences is zero.
 3. The LLM-enabled arm has lower completion than no-LLM at 80/20: 290/370 (78.4%) versus 330/370 (89.2%). PySR-only completes 370/370.
-4. The newer PCA 40/60 campaign has 0/370 completed no-LLM records. All 370 fail with the same \`AttributeError: 'SymbolicEngine' object has no attribute '_predict_from_equation'\`. A 40/60 LLM-toggle predictive contrast is therefore not estimable from this campaign.
+4. The newer PCA 40/60 campaign has 0/370 completed no-LLM records. All 370 fail with the same `AttributeError: 'SymbolicEngine' object has no attribute '_predict_from_equation'`. A 40/60 LLM-toggle predictive contrast is therefore not estimable from this campaign.
 5. The 80/20 complete-case comparisons against PySR-only favour PySR-only: Hypatia − PySR mean ΔR² = −14.8099 (Holm-adjusted p = 0.0182); Hypatia-noLLM − PySR mean ΔR² = −15.5921 (Holm-adjusted p = 0.0182). These are completed-pair predictive-quality contrasts, not all-attempt performance or a direct LLM-only comparison.
 6. The 40/60 and 80/20 records are not a fully paired split-ratio experiment. Test/train indices differ for all 370 equation–seed groups, and 13 groups also have different dataset and target hashes. Five of those 13 also have different feature hashes. Cross-split differences must remain descriptive.
 7. The existing manuscript table cites earlier archived runs (47379608877 and 47379653394). Those earlier numbers are a separate artifact generation and must not be pooled with or silently replaced by the newer campaign checkpoints.
@@ -18,7 +18,7 @@
 
 ### PCA 80/20
 
-- Campaign: \`defi74-auto-8020-49876785523\`
+- Campaign: `defi74-auto-8020-49876785523`
 - Campaign-start workflow dispatch: [run 49876785523](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/49876785523)
 - Artifact-only finalization and validation: [run 50519812581](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/50519812581)
 - Campaign branch: [benchmark/defi-stats/defi74-auto-8020-49876785523-8020](https://github.com/sednabcn/LLM-HypatiaX-REPRO/tree/benchmark/defi-stats/defi74-auto-8020-49876785523-8020/defi_stats_checkpoints/defi74-auto-8020-49876785523)
@@ -27,17 +27,17 @@
 - Report: [report.md](https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/benchmark/defi-stats/defi74-auto-8020-49876785523-8020/defi_stats_checkpoints/defi74-auto-8020-49876785523/8020/exp1_hypatiax_stats_8020_multiseed/report.md)
 - Manifest: [exp1_hypatiax_stats_8020_manifest.json](https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/benchmark/defi-stats/defi74-auto-8020-49876785523-8020/defi_stats_checkpoints/defi74-auto-8020-49876785523/8020/exp1_hypatiax_stats_8020_manifest.json)
 
-The manifest records 74 equations, seeds 42, 99, 123, 777, and 2024, 1,110 expected and observed arm records, \`validated: true\`, and an empty validation-error list. All 1,110 CSV records have \`provenance_status=verified_source_hashes\` and share one source-identity fingerprint. The artifact-only finalization run validated and committed the existing results; its experiment-worker job was skipped. It must not be described as a new experiment execution.
+The manifest records 74 equations, seeds 42, 99, 123, 777, and 2024, 1,110 expected and observed arm records, `validated: true`, and an empty validation-error list. All 1,110 CSV records have `provenance_status=verified_source_hashes` and share one source-identity fingerprint. The artifact-only finalization run validated and committed the existing results; its experiment-worker job was skipped. It must not be described as a new experiment execution.
 
 ### PCA 40/60
 
-- Campaign: \`defi74-auto-4060-49375238503\`
+- Campaign: `defi74-auto-4060-49375238503`
 - Campaign-start workflow dispatch: [run 49375238503](https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/49375238503)
 - Raw records: [case_seed_records.csv](https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/defi-4060-checkpoint/exp1_hypatiax_stats_4060_multiseed/case_seed_records.csv)
 - Summary: [summary.json](https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/defi-4060-checkpoint/exp1_hypatiax_stats_4060_multiseed/summary.json)
 - Manifest: [checkpoint_manifest_4060.json](https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/defi-4060-checkpoint/checkpoint_manifest_4060.json)
 
-The manifest reports all four families, all five seeds, 74 equations, and \`validated: true\`. However, the 40/60 \`case_seed_records.csv\` has no \`source_provenance\` column. Its structural validation status is not equivalent to the strict per-record source-provenance validation applied to the 80/20 campaign. The campaign-start workflow's head SHA is \`b167a435f71d6a5bafddeb26bc9372843fb1fb64\`; that run-level SHA does not replace missing per-record provenance.
+The manifest reports all four families, all five seeds, 74 equations, and `validated: true`. However, the 40/60 `case_seed_records.csv` has no `source_provenance` column. Its structural validation status is not equivalent to the strict per-record source-provenance validation applied to the 80/20 campaign. The campaign-start workflow's head SHA is `b167a435f71d6a5bafddeb26bc9372843fb1fb64`; that run-level SHA does not replace missing per-record provenance.
 
 ## Protocol and matching audit
 
@@ -50,7 +50,7 @@ Both campaigns are PCA-directed PC1 splits on raw, unstandardized features, with
 | Seeds | 42, 99, 123, 777, 2024 | same |
 | Equations | 74 | 74 |
 | Arm records | 1,110 | 1,110 |
-| Protocol identifier | \`pca_4060_pc1\` | \`pca_8020_pc1\` |
+| Protocol identifier | `pca_4060_pc1` | `pca_8020_pc1` |
 
 Within each split, the three arms share the same test-index hash for all 370 equation–seed groups. This supports the within-split matched-arm comparisons. Across split protocols, train and test index hashes differ for all 370 groups, as expected from the different holdout fractions.
 
@@ -100,8 +100,8 @@ Therefore, the 40/60-versus-80/20 comparison is not a pure split-ratio intervent
 **PCA 40/60**
 
 - PySR-only: one invalid outer-test prediction.
-- Hypatia: 45 candidate invalid/non-finite prediction failures and 77 unsupported-expression (\`BinOp\`) replay failures.
-- Hypatia no-LLM: 370 identical missing-method \`AttributeError\` failures. This is a systematic implementation defect; it makes the arm's predictive quality unobserved, not zero.
+- Hypatia: 45 candidate invalid/non-finite prediction failures and 77 unsupported-expression (`BinOp`) replay failures.
+- Hypatia no-LLM: 370 identical missing-method `AttributeError` failures. This is a systematic implementation defect; it makes the arm's predictive quality unobserved, not zero.
 
 **PCA 80/20**
 
