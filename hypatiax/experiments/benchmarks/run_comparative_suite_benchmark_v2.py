@@ -460,6 +460,19 @@ def _recompute_prediction_metrics(y_true, y_pred):
     return float(_r2), _rmse, _status
 
 
+def _prediction_component_record(values, component: str) -> dict:
+    """Retain a validated raw component vector and a stable content digest."""
+    if values is None:
+        return {"available": False, "values": None, "sha256": None,
+                "reason": "component_did_not_expose_row_predictions"}
+    arr = np.asarray(values, dtype="<f8").reshape(-1)
+    if arr.size == 0 or not np.all(np.isfinite(arr)):
+        raise ValueError(f"{component} raw predictions must be non-empty and finite")
+    return {"available": True, "values": arr.tolist(),
+            "sha256": hashlib.sha256(arr.tobytes(order="C")).hexdigest(),
+            "row_count": int(arr.size), "dtype": "float64-le"}
+
+
 def _provenance(d) -> dict:
     """Preserve live-LLM provenance, including the requested/accepted temperature.
 
@@ -2582,6 +2595,26 @@ class HybridAllDomainsMethod(BaseMethod):
                     **_provenance(result),
                     "decision":   result.get("decision", "unknown"),
                     "nn_applied": nn_applied,
+                    "method_path": (
+                        "llm_plus_nn_residual" if nn_applied and _ypred_source != "direct_nn_log_fit"
+                        else "nn_only" if _ypred_source == "direct_nn_log_fit"
+                        else "llm_only" if _ypred_source in ("result_dict", "formula_eval")
+                        else "unclassified_prediction_path"
+                    ),
+                    "telemetry": {
+                        "llm_provider_called": _provenance(result).get("llm_called"),
+                        "llm_proposal_accepted": None,
+                        "llm_proposal_acceptance_reason": "not_exposed_by_all_domains_backend",
+                        "pysr_selected": None,
+                        "pysr_selection_reason": "PySR is not a component in this all-domains adapter",
+                        "nn_correction_applied": bool(nn_applied),
+                    },
+                    "raw_component_predictions": {
+                        "base_prediction": _prediction_component_record(y_pred_llm, "base_prediction"),
+                        "nn_corrected_prediction": _prediction_component_record(
+                            y_hybrid if nn_applied else None, "nn_corrected_prediction"
+                        ),
+                    },
                     "metric_verification_status": _metric_verification_status,
                     "external_predictor_available": callable(_predict_fn),
                     "external_predictor_route": (
@@ -3980,6 +4013,28 @@ class HybridSystemV50_2Method(BaseMethod):
                         # The worker RMSE was a sentinel or in another unit; the
                         # replayed physical-space RMSE is authoritative.
                         _method_result.rmse = float(_replay_rmse)
+                    _method_result.metadata["raw_component_predictions"] = {
+                        "hybrid_discovery_symbolic_fit": _prediction_component_record(
+                            _train_replay, "hybrid_discovery_symbolic_fit"
+                        )
+                    }
+                    _bp = result.get("benchmark_provenance") or {}
+                    _route = _bp.get("selected_route")
+                    _method_result.metadata["telemetry"] = {
+                        "llm_provider_called": _bp.get("llm_called"),
+                        "llm_proposal_accepted": _bp.get("llm_proposal_accepted"),
+                        "pysr_selected": (
+                            True if _route in ("pysr_selected_after_llm", "pysr_fallback_after_llm_failure")
+                            else False if _route in ("llm_only", "llm_selected_after_pysr")
+                            else None
+                        ),
+                        "nn_correction_applied": False,
+                    }
+                    _method_result.metadata["method_path"] = (
+                        "llm_pysr_hybrid" if _bp.get("llm_called") is True and _bp.get("pysr_search_used") is True
+                        else "llm_only" if _route == "llm_only"
+                        else "pysr_only_or_fallback"
+                    )
                     _method_result.metadata["symbolic_predictor_audit"] = {
                         "status": "frozen_fit_transform_replay",
                         "training_replay_verified": True,
@@ -4286,6 +4341,32 @@ class ProtocolBenchmarkSuite:
                 )
                 if verbose:
                     print("✗ method returned None; recorded as unavailable", flush=True)
+            result.metadata = dict(result.metadata or {})
+            if isinstance(method, PureLLMBaselineMethod):
+                result.metadata.setdefault("method_path", "llm_only")
+                result.metadata.setdefault("telemetry", {
+                    "llm_provider_called": result.metadata.get("llm_called"),
+                    "llm_proposal_accepted": None,
+                    "nn_correction_applied": False,
+                    "pysr_selected": False,
+                })
+            elif isinstance(method, ImprovedNNMethod):
+                result.metadata.setdefault("method_path", "nn_only")
+                result.metadata.setdefault("telemetry", {
+                    "llm_provider_called": False,
+                    "llm_proposal_accepted": False,
+                    "nn_correction_applied": False,
+                    "pysr_selected": False,
+                })
+                _nn_predict = getattr(result, "_predict_fn", None)
+                if callable(_nn_predict):
+                    _nn_raw = np.asarray(_nn_predict(X), dtype=float).reshape(-1)
+                    if _nn_raw.shape == np.asarray(y).reshape(-1).shape and np.all(np.isfinite(_nn_raw)):
+                        result.metadata["raw_component_predictions"] = {
+                            "nn_only_prediction": _prediction_component_record(
+                                _nn_raw, "nn_only_prediction"
+                            )
+                        }
             result.time = time.time() - t0
             results[method.name] = result
 

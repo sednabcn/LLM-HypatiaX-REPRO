@@ -8,6 +8,10 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from hypatiax.experiments.benchmarks.run_comparative_suite_benchmark_v2 import (
+    _prediction_component_record,
+)
+
 from hypatiax.experiments.benchmarks.exp2_extrapolation_core import (
     _runner_eval_formula,
     build_symbolic_fit_predictor,
@@ -790,3 +794,25 @@ def test_identity_transform_handoff_rejects_wrong_raw_feature_width():
     )
     with pytest.raises(ValueError, match="identity symbolic predictor input"):
         predictor(np.array([[1.0], [2.0]]))
+
+
+
+def test_raw_component_prediction_record_preserves_values_and_digest():
+    values = np.array([1.25, -2.0, 3.5], dtype=float)
+    record = _prediction_component_record(values, "unit_test")
+    assert record["available"] is True
+    assert record["values"] == [1.25, -2.0, 3.5]
+    assert record["row_count"] == 3
+    assert len(record["sha256"]) == 64
+
+
+def test_raw_component_prediction_record_marks_unavailable_without_fabrication():
+    record = _prediction_component_record(None, "unit_test")
+    assert record["available"] is False
+    assert record["values"] is None
+    assert record["sha256"] is None
+
+
+def test_raw_component_prediction_record_rejects_nonfinite_values():
+    with pytest.raises(ValueError, match="finite"):
+        _prediction_component_record(np.array([1.0, np.nan]), "unit_test")
