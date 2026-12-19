@@ -438,15 +438,26 @@ def test_family_aggregate_preserves_commit_provenance_but_compares_source_finger
         "records": records,
     }
 
-    errors, _ = module.validate([payload], ["case-1"])
+    import copy
+
+    payloads = []
+    for index, seed in enumerate((42, 99, 123, 777, 2024)):
+        seed_payload = copy.deepcopy(payload)
+        seed_payload["seed"] = seed
+        seed_payload["source_provenance"] = provenance(f"{index + 1:040x}")
+        for record in seed_payload["records"]:
+            record["source_provenance"] = provenance(f"{index + 6:040x}")
+        payloads.append(seed_payload)
+
+    errors, _ = module.validate(payloads, ["case-1"])
     assert errors == []
 
-    records[0]["source_provenance"] = provenance("b" * 40, "9" * 64)
-    errors, _ = module.validate([payload], ["case-1"])
+    payloads[0]["records"][0]["source_provenance"] = provenance("b" * 40, "9" * 64)
+    errors, _ = module.validate(payloads, ["case-1"])
     assert any("benchmark source identity/file hashes differ" in error for error in errors)
 
-    records[0]["source_provenance"] = None
-    errors, _ = module.validate([payload], ["case-1"])
+    payloads[0]["records"][0]["source_provenance"] = None
+    errors, _ = module.validate(payloads, ["case-1"])
     assert any("record source provenance is missing or unverified" in error for error in errors)
 
 
