@@ -3,7 +3,6 @@
 from __future__ import annotations
 import argparse, csv, hashlib, importlib.util, json, math, os
 from pathlib import Path
-import numpy as np
 
 SEEDS = (42, 99, 123, 777, 2024)
 ARMS = ("pysr_only", "hypatia", "hypatia_nollm")
@@ -62,6 +61,7 @@ def validate(payloads, expected_equations):
     return errors, rows
 
 def contrast(rows, left, right):
+    import numpy as np
     index = {(r["equation_id"], int(r["seed"]), r["arm"]): r for r in rows}
     result = {}
     for eq in sorted({r["equation_id"] for r in rows}):
@@ -74,6 +74,7 @@ def contrast(rows, left, right):
     return result
 
 def infer(groups, seed, n_boot, n_perm):
+    import numpy as np
     if not groups:
         return {"n_equation_families":0,"n_pairs":0,"mean":None,"median":None,"ci95":[None,None],"sign_flip_p":None}
     vals = list(groups.values())
@@ -104,6 +105,7 @@ def _catalogue_path():
 
 
 def aggregate(root, split, n_boot=10000, n_perm=20000, experiment_id=None):
+    import numpy as np
     p = _catalogue_path()
     if not p.is_file():
         raise FileNotFoundError(
