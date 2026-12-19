@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Strict five-seed aggregation and equation-family clustered inference."""
 from __future__ import annotations
-import argparse, csv, hashlib, importlib.util, json, math, os
+import argparse, csv, hashlib, importlib.util, json, math, os, re
 from pathlib import Path
 
 SEEDS = (42, 99, 123, 777, 2024)
@@ -20,12 +20,45 @@ def load_seed(root, split, seed):
         raise ValueError(f"{path}: arm registry mismatch")
     return data
 
+def _source_fingerprint(provenance):
+    """Return verified benchmark identity, deliberately excluding workflow commit SHA.
+
+    Git commits may differ because of workflow-only changes. Keep each commit
+    recorded in its provenance object, but compare the actual benchmark source
+    identity and complete source-file hash map.
+    """
+    if not isinstance(provenance, dict):
+        return None
+    commit_sha = provenance.get("git_commit_sha")
+    identity = provenance.get("source_identity_sha256")
+    file_hashes = provenance.get("source_file_sha256")
+    if provenance.get("provenance_status") != "verified_source_hashes":
+        return None
+    if not isinstance(commit_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", commit_sha, re.I):
+        return None
+    if not isinstance(identity, str) or not re.fullmatch(r"[0-9a-f]{64}", identity, re.I):
+        return None
+    if not isinstance(file_hashes, dict) or not file_hashes:
+        return None
+    if any(
+        not isinstance(path, str) or not path
+        or not isinstance(digest, str)
+        or not re.fullmatch(r"[0-9a-f]{64}", digest, re.I)
+        for path, digest in file_hashes.items()
+    ):
+        return None
+    return identity, json.dumps(file_hashes, sort_keys=True)
+
+
 def validate(payloads, expected_equations):
     errors, rows = [], []
     expected = {(eq, arm) for eq in expected_equations for arm in ARMS}
     environment_signatures = {json.dumps(p.get("environment", {}), sort_keys=True) for p in payloads}
     if len(environment_signatures) != 1:
         errors.append("environment provenance differs across seed workers")
+    payload_fingerprints = [_source_fingerprint(p.get("source_provenance")) for p in payloads]
+    if not payload_fingerprints or any(item is None for item in payload_fingerprints) or len(set(payload_fingerprints)) != 1:
+        errors.append("verified benchmark source identity/file hashes are missing or differ across seed workers")
     for payload in payloads:
         seed = int(payload["seed"])
         items = payload.get("records", [])
@@ -40,6 +73,15 @@ def validate(payloads, expected_equations):
             eq, arm = r.get("equation_id"), r.get("arm")
             by_eq.setdefault(eq, {})[arm] = r
             if arm not in ARMS: errors.append(f"seed {seed}/{eq}: unknown arm {arm}")
+            record_fingerprint = _source_fingerprint(r.get("source_provenance"))
+            payload_fingerprint = _source_fingerprint(payload.get("source_provenance"))
+            if record_fingerprint is None:
+                errors.append(f"seed {seed}/{eq}/{arm}: record source provenance is missing or unverified")
+            elif payload_fingerprint is None or record_fingerprint != payload_fingerprint:
+                errors.append(
+                    f"seed {seed}/{eq}/{arm}: benchmark source identity/file hashes differ from seed worker "
+                    "(different verified Git commit SHAs are allowed)"
+                )
             if r.get("equation_specific_candidate_shortcut") is not False:
                 errors.append(f"seed {seed}/{eq}/{arm}: exact-formula shortcut enabled")
             if r.get("llm_enabled") is not (arm == "hypatia"):

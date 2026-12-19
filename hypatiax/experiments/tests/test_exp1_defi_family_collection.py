@@ -375,7 +375,15 @@ def test_family_c_restore_merger_validation_imports_without_ml_dependencies(monk
     spec = importlib.util.spec_from_file_location("restore_aggregate_no_numpy", aggregate_path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    errors, rows = module.validate([{"seed": 42, "records": []}], [])
+    verified_source = {
+        "git_commit_sha": "a" * 40,
+        "source_file_sha256": {"runner": "b" * 64},
+        "source_identity_sha256": "c" * 64,
+        "provenance_status": "verified_source_hashes",
+    }
+    errors, rows = module.validate(
+        [{"seed": 42, "records": [], "source_provenance": verified_source}], []
+    )
     assert errors == []
     assert rows == []
 
@@ -384,3 +392,94 @@ def test_family_c_restore_merger_validation_imports_without_ml_dependencies(monk
     merger_spec.loader.exec_module(merger)
     assert len(merger._catalogue()) == 74
     assert merger.FAMILIES == ("A", "B", "C", "D")
+
+
+def test_family_aggregate_preserves_commit_provenance_but_compares_source_fingerprints():
+    import importlib.util
+
+    root = Path(__file__).resolve().parents[3]
+    aggregate_path = root / "scripts/ci/aggregate_exp1_hypatiax_stats_defi.py"
+    spec = importlib.util.spec_from_file_location("defi_source_fingerprint_aggregate", aggregate_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    def provenance(commit, file_digest="d" * 64):
+        return {
+            "git_commit_sha": commit,
+            "source_file_sha256": {"runner": file_digest},
+            "source_identity_sha256": "c" * 64,
+            "provenance_status": "verified_source_hashes",
+        }
+
+    payload_provenance = provenance("a" * 40)
+    records = []
+    for arm in ("pysr_only", "hypatia", "hypatia_nollm"):
+        records.append({
+            "equation_id": "case-1",
+            "arm": arm,
+            "source_provenance": provenance("b" * 40),
+            "equation_specific_candidate_shortcut": False,
+            "llm_enabled": arm == "hypatia",
+            "llm_called": False,
+            "status": "failed",
+            "model_config": {"niterations": 1},
+            "dataset_hash": "e" * 64,
+            "feature_hash": "f" * 64,
+            "target_hash": "1" * 64,
+            "train_index_hash": "2" * 64,
+            "validation_fit_index_hash": "3" * 64,
+            "validation_index_hash": "4" * 64,
+            "test_index_hash": "5" * 64,
+        })
+    payload = {
+        "seed": 42,
+        "environment": {"python": "3.12"},
+        "source_provenance": payload_provenance,
+        "records": records,
+    }
+
+    import copy
+
+    payloads = []
+    for index, seed in enumerate((42, 99, 123, 777, 2024)):
+        seed_payload = copy.deepcopy(payload)
+        seed_payload["seed"] = seed
+        seed_payload["source_provenance"] = provenance(f"{index + 1:040x}")
+        for record in seed_payload["records"]:
+            record["source_provenance"] = provenance(f"{index + 6:040x}")
+        payloads.append(seed_payload)
+
+    errors, _ = module.validate(payloads, ["case-1"])
+    assert errors == []
+
+    payloads[0]["records"][0]["source_provenance"] = provenance("b" * 40, "9" * 64)
+    errors, _ = module.validate(payloads, ["case-1"])
+    assert any("benchmark source identity/file hashes differ" in error for error in errors)
+
+    payloads[0]["records"][0]["source_provenance"] = None
+    errors, _ = module.validate(payloads, ["case-1"])
+    assert any("record source provenance is missing or unverified" in error for error in errors)
+
+
+def test_defi_aggregate_restores_workflow_revision_merger_after_campaign_checkout():
+    workflow = (
+        Path(__file__).resolve().parents[3]
+        / ".github/workflows/ci_runner_repro.yml"
+    ).read_text(encoding="utf-8")
+    preserve = workflow.index("Preserve DeFi finalizer, merger, and strict aggregator before checkpoint checkout")
+    checkout = workflow.index('git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"', preserve)
+    restore = workflow.index("# Restore and verify workflow-revision DeFi aggregation sources", checkout)
+    execute = workflow.index("python scripts/ci/merge_exp1_hypatiax_stats_defi_families.py", restore)
+    assert preserve < checkout < restore < execute
+    for source in (
+        "merge_exp1_hypatiax_stats_defi_families.py",
+        "aggregate_exp1_hypatiax_stats_defi.py",
+        "defi_stats_families.py",
+        "defi_stats_catalogue.py",
+    ):
+        assert source in workflow[workflow.index("Preserve DeFi finalizer", preserve):restore]
+    assert 'CAMPAIGN_ID}" == "defi74-auto-8020-49876785523"' in workflow
+    assert 'EXPECTED_SOURCE_RUN="50466505038"' in workflow
+    worker = workflow.index("defi_stats_worker:")
+    worker_condition = workflow[worker:workflow.index("runs-on:", worker)]
+    assert "aggregate_only == true" in worker_condition

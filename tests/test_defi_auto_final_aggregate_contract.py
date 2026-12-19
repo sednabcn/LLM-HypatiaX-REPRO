@@ -139,17 +139,22 @@ def test_aggregator_uses_preserved_catalogue_path(tmp_path, monkeypatch):
     assert module._catalogue_path() == catalogue.resolve()
 
 
-def test_checkpoint_only_recovery_finalizes_current_campaign_without_workers_or_artifact_replay():
+def test_aggregate_only_recovery_is_pinned_to_current_family_d_artifact_run():
     workflow = WORKFLOW.read_text(encoding="utf-8")
-    assert 'defi74-auto-8020-49375631862' in workflow
-    assert 'fromJSON(inputs.experiments).checkpoint_only == true' in workflow
-    assert 'Finalize existing committed DeFi checkpoint without workers' in workflow
-    assert 'git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"' in workflow
-    assert 'python "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py"' in workflow
-    preserve_start = workflow.index("Preserve DeFi finalizer and strict aggregator before checkpoint checkout")
+    assert 'defi74-auto-8020-49876785523' in workflow
+    assert 'EXPECTED_SOURCE_RUN="50466505038"' in workflow
+    assert 'fromJSON(inputs.experiments).aggregate_only == true' in workflow
+    assert 'Verify archived DeFi source run and five seed artifacts' in workflow
+    assert '.success_seeds == "42,99,123,777,2024"' in workflow
+    assert '.retry_seeds == []' in workflow
+    preserve_start = workflow.index("Preserve DeFi finalizer, merger, and strict aggregator before checkpoint checkout")
     preserve_end = workflow.index("Validate aggregate-only recovery request", preserve_start)
     preserve_block = workflow[preserve_start:preserve_end]
-    assert 'cp hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py "${RUNNER_TEMP}/defi-finalizer/hypatiax_defi_benchmark_v3c.py"' in preserve_block
+    assert 'cp scripts/ci/merge_exp1_hypatiax_stats_defi_families.py "${RUNNER_TEMP}/defi-finalizer/merge_exp1_hypatiax_stats_defi_families.py"' in preserve_block
+    assert 'cp hypatiax/experiments/benchmarks/defi_stats_catalogue.py "${RUNNER_TEMP}/defi-finalizer/defi_stats_catalogue.py"' in preserve_block
     assert 'git archive HEAD hypatiax | tar -x -C "${SOURCE_DIR}"' in preserve_block
-    assert preserve_block.index("git archive HEAD hypatiax") < workflow.index("Finalize existing committed DeFi checkpoint without workers")
-    assert 'fromJSON(inputs.experiments).checkpoint_only != true' in workflow
+    import yaml
+    workflow_data = yaml.safe_load(workflow)
+    assert workflow_data["jobs"]["defi_stats_worker"]["name"] == "DeFi matched ablation worker"
+    assert "aggregate_only == true" in workflow_data["jobs"]["defi_stats_worker"]["if"]
+

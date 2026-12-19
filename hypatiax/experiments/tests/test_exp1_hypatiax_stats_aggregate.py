@@ -13,6 +13,12 @@ SPEC.loader.exec_module(MODULE)
 def _row(equation, arm, seed=42):
     return {
         "equation_id": equation, "arm": arm, "seed": seed,
+        "source_provenance": {
+            "provenance_status": "verified_source_hashes",
+            "git_commit_sha": "a" * 40,
+            "source_identity_sha256": "c" * 64,
+            "source_file_sha256": {"benchmark.py": "d" * 64},
+        },
         "status": "completed", "test_r2": 0.9,
         "llm_enabled": arm == "hypatia",
         "llm_called": arm == "hypatia",
@@ -26,7 +32,16 @@ def _row(equation, arm, seed=42):
 def test_validator_accepts_complete_matched_arm_unit():
     rows = [_row("eq1", arm) for arm in MODULE.ARMS]
     errors, accepted = MODULE.validate(
-        [{"seed": 42, "records": rows}], ["eq1"]
+        [{
+            "seed": 42,
+            "source_provenance": {
+                "provenance_status": "verified_source_hashes",
+                "git_commit_sha": "a" * 40,
+                "source_identity_sha256": "c" * 64,
+                "source_file_sha256": {"benchmark.py": "d" * 64},
+            },
+            "records": rows,
+        }], ["eq1"]
     )
     assert errors == []
     assert len(accepted) == 3
@@ -80,10 +95,20 @@ def test_family_merger_builds_cumulative_a_through_c_checkpoint(tmp_path, monkey
 
     def make_payload(family, seed):
         names = [item["name"] for item in cases_for_family(cases, family)]
+        source_provenance = {
+            "provenance_status": "verified_source_hashes",
+            "git_commit_sha": "b" * 40 if seed == 123 else "a" * 40,
+            "source_identity_sha256": "c" * 64,
+            "source_file_sha256": {
+                "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py": "d" * 64,
+                "hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py": "e" * 64,
+            },
+        }
         records = []
         for equation in names:
             for arm in MODULE.ARMS:
                 row = _row(equation, arm, seed=seed)
+                row["source_provenance"] = dict(source_provenance)
                 row["model_config"] = {
                     "niterations": 100, "populations": 20, "pysr_timeout_seconds": 300,
                     "llm_model": "test", "llm_temperature": 0.25,
@@ -107,15 +132,7 @@ def test_family_merger_builds_cumulative_a_through_c_checkpoint(tmp_path, monkey
                 "equation_specific_candidate_shortcut": False,
             },
             "environment": {"python": "3.12", "llm_model": "test"},
-            "source_provenance": {
-                "provenance_status": "verified_source_hashes",
-                "git_commit_sha": "b" * 40 if seed == 123 else "a" * 40,
-                "source_identity_sha256": "c" * 64,
-                "source_file_sha256": {
-                    "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py": "d" * 64,
-                    "hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py": "e" * 64,
-                },
-            },
+            "source_provenance": source_provenance,
             "records": records,
             "equation_count": len(names),
             "record_count": len(records),
@@ -149,6 +166,8 @@ def test_family_merger_builds_cumulative_a_through_c_checkpoint(tmp_path, monkey
     changed = family_results / "seed123" / f"exp1_hypatiax_stats_{split}_seed123.json"
     changed_payload = __import__("json").loads(changed.read_text())
     changed_payload["source_provenance"]["source_file_sha256"]["benchmark.py"] = "f" * 64
+    for record in changed_payload["records"]:
+        record["source_provenance"]["source_file_sha256"]["benchmark.py"] = "f" * 64
     changed.write_text(__import__("json").dumps(changed_payload))
     preserved = archive_root / f"exp1_hypatiax_stats_{split}-seed-42--family-C.json"
     original_archive = preserved.read_text()
@@ -248,7 +267,7 @@ def test_workflow_preflights_family_budget_before_expensive_setup():
     aggregate_steps = workflow["jobs"]["defi_stats_aggregate"]["steps"]
     aggregate_names = [step.get("name") for step in aggregate_steps]
     aggregate_preserve = aggregate_names.index(
-        "Preserve DeFi finalizer and strict aggregator before checkpoint checkout"
+        "Preserve DeFi finalizer, merger, and strict aggregator before checkpoint checkout"
     )
     aggregate_commit = aggregate_names.index("Validate and commit cumulative family checkpoint")
     assert aggregate_preserve < aggregate_commit
