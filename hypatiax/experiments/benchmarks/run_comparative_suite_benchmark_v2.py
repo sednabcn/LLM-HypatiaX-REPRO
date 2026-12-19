@@ -5180,8 +5180,10 @@ class ProtocolBenchmarkSuite:
                 }
         n_trunc = sum(1 for v in truncation_audit.values() if v["truncated"])
 
+        from hypatiax.core.run_metadata import collect_run_metadata
         payload = {
             "timestamp":   datetime.now().isoformat(),
+            "run_metadata": collect_run_metadata(),
             "script":      "run_protocol_benchmark_core.py v2.2 (sign-fix + log-widen + domain-guard + formula-hash + complexity-score + json-export + extrap_r2_far-fix)",
             "protocol": {
                 "mode":        mode,
