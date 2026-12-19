@@ -478,3 +478,8 @@ def test_defi_aggregate_restores_workflow_revision_merger_after_campaign_checkou
         "defi_stats_catalogue.py",
     ):
         assert source in workflow[workflow.index("Preserve DeFi finalizer", preserve):restore]
+    assert 'CAMPAIGN_ID}" == "defi74-auto-8020-49876785523"' in workflow
+    assert 'EXPECTED_SOURCE_RUN="50466505038"' in workflow
+    worker = workflow.index("defi_stats_worker:")
+    worker_condition = workflow[worker:workflow.index("runs-on:", worker)]
+    assert "aggregate_only == true" in worker_condition
