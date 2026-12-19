@@ -4013,6 +4013,28 @@ class HybridSystemV50_2Method(BaseMethod):
                         # The worker RMSE was a sentinel or in another unit; the
                         # replayed physical-space RMSE is authoritative.
                         _method_result.rmse = float(_replay_rmse)
+                    _method_result.metadata["raw_component_predictions"] = {
+                        "hybrid_discovery_symbolic_fit": _prediction_component_record(
+                            _train_replay, "hybrid_discovery_symbolic_fit"
+                        )
+                    }
+                    _bp = result.get("benchmark_provenance") or {}
+                    _route = _bp.get("selected_route")
+                    _method_result.metadata["telemetry"] = {
+                        "llm_provider_called": _bp.get("llm_called"),
+                        "llm_proposal_accepted": _bp.get("llm_proposal_accepted"),
+                        "pysr_selected": (
+                            True if _route in ("pysr_selected_after_llm", "pysr_fallback_after_llm_failure")
+                            else False if _route in ("llm_only", "llm_selected_after_pysr")
+                            else None
+                        ),
+                        "nn_correction_applied": False,
+                    }
+                    _method_result.metadata["method_path"] = (
+                        "llm_pysr_hybrid" if _bp.get("llm_called") is True and _bp.get("pysr_search_used") is True
+                        else "llm_only" if _route == "llm_only"
+                        else "pysr_only_or_fallback"
+                    )
                     _method_result.metadata["symbolic_predictor_audit"] = {
                         "status": "frozen_fit_transform_replay",
                         "training_replay_verified": True,
