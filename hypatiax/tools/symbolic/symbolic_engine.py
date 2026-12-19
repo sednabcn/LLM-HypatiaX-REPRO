@@ -80,7 +80,7 @@ import subprocess
 import time
 import warnings
 from dataclasses import dataclass, field
-from typing import ClassVar
+from typing import Any, ClassVar
 
 import numpy as np
 from hypatiax.safe_formula import evaluate_expression
@@ -2400,6 +2400,38 @@ class SymbolicEngine:
 # ============================================================================
 
 
+
+# LLM-selected results that carry no PySR fit state. "hybrid_llm_only" is the
+# "LLM solution excellent, skipping PySR" exit; it was previously missing here, so
+# SymbolicEngine's predictor handoff failed closed exactly when the LLM was right.
+_LLM_OUTER_FIT_SPACE_MODES = ("hybrid_llm_only",)
+
+
+def publish_llm_fit_contract(result: Any, variable_names: Any) -> bool:
+    """Attach the identity inner-transform fit contract to an LLM-selected result."""
+    if not isinstance(result, dict) or "fit_expression" in result:
+        return False
+    mode = str(result.get("llm_mode", ""))
+    if not (mode.endswith("_llm_better") or mode in _LLM_OUTER_FIT_SPACE_MODES):
+        return False
+    # LLM-selected equations are expressed in the outer Hybrid fit space but have
+    # no PySR inner X/y scaling or engineered-feature state, so publish an explicit
+    # identity inner-transform contract for the candidate-level fold evaluator.
+    names = list(result.get("variable_names") or variable_names)
+    result["fit_expression"] = str(result.get("expression", "")).replace("^", "**")
+    result["fit_variable_names"] = names
+    result["fit_transform_state"] = {
+        "input_feature_count": len(names),
+        "x_scales": [1.0] * len(names),
+        "gm_pairs": [],
+        "ratio_pairs": [],
+        "y_std": 1.0,
+        "feature_names": list(names),
+        "transform_source": "llm_outer_fit_space_identity_inner_transform",
+    }
+    return True
+
+
 class SymbolicEngineWithLLM(SymbolicEngine):
     """Symbolic Engine v20 - Integrated LLM guidance + Variable Name Validation."""
 
@@ -2536,23 +2568,7 @@ class SymbolicEngineWithLLM(SymbolicEngine):
         # Publish an explicit identity inner-transform contract so the same
         # candidate-level fold evaluator can replay the outer transforms learned
         # independently inside each fold.
-        if (
-            isinstance(result, dict)
-            and "fit_expression" not in result
-            and str(result.get("llm_mode", "")).endswith("_llm_better")
-        ):
-            _llm_names = list(result.get("variable_names") or variable_names)
-            result["fit_expression"] = str(result.get("expression", "")).replace("^", "**")
-            result["fit_variable_names"] = _llm_names
-            result["fit_transform_state"] = {
-                "input_feature_count": len(_llm_names),
-                "x_scales": [1.0] * len(_llm_names),
-                "gm_pairs": [],
-                "ratio_pairs": [],
-                "y_std": 1.0,
-                "feature_names": list(_llm_names),
-                "transform_source": "llm_outer_fit_space_identity_inner_transform",
-            }
+        publish_llm_fit_contract(result, variable_names)
 
         # Typed HybridDiscovery needs the complete inner proposal pool, not only
         # the compatibility winner. Each item carries its own fit-space contract;
