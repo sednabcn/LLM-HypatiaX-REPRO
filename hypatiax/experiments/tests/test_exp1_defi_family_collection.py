@@ -287,17 +287,18 @@ def test_targeted_retry_restores_workflow_revision_sources_after_seed_branch_che
         Path(__file__).resolve().parents[3]
         / ".github/workflows/ci_runner_repro.yml"
     ).read_text(encoding="utf-8")
-    preserve = workflow.index("Preserve targeted DeFi retry source from workflow revision")
+    preserve = workflow.index("Preserve DeFi execution source from workflow revision")
     checkout = workflow.index("Prepare per-seed Git case checkpoint branch")
-    restore = workflow.index("Restore and verify targeted retry source after checkpoint checkout")
+    restore = workflow.index("Restore and verify DeFi execution source after checkpoint checkout")
     preflight = workflow.index("Preflight DeFi family search-budget continuity")
     execute = workflow.index("Run DeFi three-arm benchmark")
     assert preserve < checkout < restore < preflight < execute
+    assert "if: inputs.aggregate_run_id != ''" in workflow[preserve:checkout]
+    assert "run_all.sh" in workflow[preserve:checkout]
     assert 'git show "${WORKFLOW_SHA}:${SOURCE}"' in workflow
     assert 'cp "${SOURCE_DIR}/${SOURCE}" "${SOURCE}"' in workflow
     assert 'sha256sum "${SOURCE}"' in workflow
-    assert "exact three-case selector" in workflow
-    assert "inputs.campaign_action == 'retry_c_failures'" in workflow
+    assert "run_all.sh does not forward the selected family" in workflow
 
 
 def test_targeted_retry_selector_is_exactly_three_cases_and_four_arms():
