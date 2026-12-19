@@ -1,0 +1,1343 @@
+{
+ "equations": 98,
+ "solved": 97,
+ "picks": {
+  "PureLLM": 86,
+  "SymbolicEngine": 8,
+  "ImprovedNN": 4
+ },
+ "choices": {
+  "Allometric scaling law (metabolic rate vs mass) [extrap:M]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Allometric scaling law (metabolic rate vs mass) [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Arrhenius rate constant (Feynman variant) \u2014 cross-benchmark consistency check [extrap:T]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Arrhenius rate constant (Feynman variant) \u2014 cross-benchmark consistency check [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Bose-Einstein occupation number for bosons [extrap:T]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Bose-Einstein occupation number for bosons [extrap:f]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Bose-Einstein occupation number for bosons [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Clausius-Mossotti: effective field in dielectric [extrap:E0]": {
+   "method": "SymbolicEngineWithLLM (tools)",
+   "family": "SymbolicEngine",
+   "train_r2": 0.9999999999677207,
+   "reason": "eligible",
+   "tied": [
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 0.9999999998787871,
+   "solved": true
+  },
+  "Clausius-Mossotti: effective field in dielectric [extrap:epsilon]": {
+   "method": "SymbolicEngineWithLLM (tools)",
+   "family": "SymbolicEngine",
+   "train_r2": 0.9999999999998976,
+   "reason": "eligible",
+   "tied": [
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 0.9999999999999433,
+   "solved": true
+  },
+  "Clausius-Mossotti: effective field in dielectric [extrap:joint]": {
+   "method": "SymbolicEngineWithLLM (tools)",
+   "family": "SymbolicEngine",
+   "train_r2": 0.9999999998905165,
+   "reason": "eligible",
+   "tied": [
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 0.999999998889142,
+   "solved": true
+  },
+  "Coulomb force between two point charges (1D, simplified) [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Coulomb force between two point charges (1D, simplified) [extrap:q1]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Coulomb force between two point charges (1D, simplified) [extrap:q2]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Coulomb force between two point charges (1D, simplified) [extrap:r]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Coulomb's law: electric force between charges [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Coulomb's law: electric force between charges [extrap:q1]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Coulomb's law: electric force between charges [extrap:q2]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Coulomb's law: electric force between charges [extrap:r]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Curie's law for magnetic susceptibility: chi = C/T [extrap:C]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Curie's law for magnetic susceptibility: chi = C/T [extrap:T]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Curie's law for magnetic susceptibility: chi = C/T [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Dielectric polarisation: P = n * alpha * E (dilute limit) [extrap:E]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Dielectric polarisation: P = n * alpha * E (dilute limit) [extrap:alpha]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Dielectric polarisation: P = n * alpha * E (dilute limit) [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Dielectric polarisation: P = n * alpha * E (dilute limit) [extrap:n]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Double-slit wave interference intensity [extrap:I1]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Double-slit wave interference intensity [extrap:I2]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Double-slit wave interference intensity [extrap:delta]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Double-slit wave interference intensity [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Energy stored in a capacitor: E = 0.5 * C * V^2 [extrap:C]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Energy stored in a capacitor: E = 0.5 * C * V^2 [extrap:V]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Energy stored in a capacitor: E = 0.5 * C * V^2 [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Fermi-Dirac occupation number for fermions [extrap:E]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Fermi-Dirac occupation number for fermions [extrap:T]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Fermi-Dirac occupation number for fermions [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Fermi-Dirac occupation number for fermions [extrap:mu]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Fourier's law of heat conduction: heat flux across material [extrap:T1]": {
+   "method": "ImprovedNN (core)",
+   "family": "ImprovedNN",
+   "train_r2": 0.9999676480390554,
+   "reason": "eligible",
+   "tied": [
+    "ImprovedNN (core)"
+   ],
+   "far_r2": 0.9963385665538282,
+   "solved": true
+  },
+  "Fourier's law of heat conduction: heat flux across material [extrap:T2]": {
+   "method": "ImprovedNN (core)",
+   "family": "ImprovedNN",
+   "train_r2": 0.9953093766846535,
+   "reason": "eligible",
+   "tied": [
+    "ImprovedNN (core)"
+   ],
+   "far_r2": 0.9989031575137343,
+   "solved": true
+  },
+  "Fourier's law of heat conduction: heat flux across material [extrap:d]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Fourier's law of heat conduction: heat flux across material [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Fourier's law of heat conduction: heat flux across material [extrap:kappa]": {
+   "method": "ImprovedNN (core)",
+   "family": "ImprovedNN",
+   "train_r2": 0.9999756008948575,
+   "reason": "eligible",
+   "tied": [
+    "ImprovedNN (core)"
+   ],
+   "far_r2": 0.9986813885730169,
+   "solved": true
+  },
+  "Gaussian/normal distribution probability density [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Gaussian/normal distribution probability density [extrap:sigma]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Gaussian/normal distribution probability density [extrap:theta]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Henderson-Hasselbalch equation for buffer pH [extrap:A_minus]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Henderson-Hasselbalch equation for buffer pH [extrap:HA]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Henderson-Hasselbalch equation for buffer pH [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Ideal gas law: pressure from moles, temperature, volume [extrap:T]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Ideal gas law: pressure from moles, temperature, volume [extrap:V]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Ideal gas law: pressure from moles, temperature, volume [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Ideal gas law: pressure from moles, temperature, volume [extrap:n]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Kinetic energy (classical): KE = 0.5 * m * v\u00b2 [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Kinetic energy (classical): KE = 0.5 * m * v\u00b2 [extrap:m]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Kinetic energy (classical): KE = 0.5 * m * v\u00b2 [extrap:v]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Logistic growth rate \u2014 cross-benchmark consistency check [extrap:N]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Logistic growth rate \u2014 cross-benchmark consistency check [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Lorentz force on moving charge in magnetic field: F = qvB [extrap:B]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Lorentz force on moving charge in magnetic field: F = qvB [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Lorentz force on moving charge in magnetic field: F = qvB [extrap:q]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Lorentz force on moving charge in magnetic field: F = qvB [extrap:v]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Michaelis-Menten enzyme kinetics \u2014 cross-benchmark consistency check [extrap:S]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)",
+    "ImprovedNN (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Michaelis-Menten enzyme kinetics \u2014 cross-benchmark consistency check [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Nernst equation for electrode potential \u2014 cross-benchmark consistency check [extrap:T]": {
+   "method": "SymbolicEngineWithLLM (tools)",
+   "family": "SymbolicEngine",
+   "train_r2": 0.9999999999999972,
+   "reason": "eligible",
+   "tied": [
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 0.9999999999999972,
+   "solved": true
+  },
+  "Nernst equation for electrode potential \u2014 cross-benchmark consistency check [extrap:joint]": {
+   "method": "SymbolicEngineWithLLM (tools)",
+   "family": "SymbolicEngine",
+   "train_r2": 0.9999999999851793,
+   "reason": "eligible",
+   "tied": [
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 0.9999999999942056,
+   "solved": true
+  },
+  "Nernst equation for electrode potential \u2014 cross-benchmark consistency check [extrap:ox]": {
+   "method": "SymbolicEngineWithLLM (tools)",
+   "family": "SymbolicEngine",
+   "train_r2": 0.9999999999999665,
+   "reason": "eligible",
+   "tied": [
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 0.9999999999999387,
+   "solved": true
+  },
+  "Nernst equation for electrode potential \u2014 cross-benchmark consistency check [extrap:red]": {
+   "method": "SymbolicEngineWithLLM (tools)",
+   "family": "SymbolicEngine",
+   "train_r2": 0.9999999892894933,
+   "reason": "eligible",
+   "tied": [
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 0.999999980739988,
+   "solved": true
+  },
+  "Newton's gravitational force between two masses [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Newton's gravitational force between two masses [extrap:m1]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Newton's gravitational force between two masses [extrap:m2]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Newton's gravitational force between two masses [extrap:r]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Ohm's law: voltage as product of current and resistance [extrap:I]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Ohm's law: voltage as product of current and resistance [extrap:R]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Ohm's law: voltage as product of current and resistance [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Photon energy: E = h * f (Planck relation) [extrap:f]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Photon energy: E = h * f (Planck relation) [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Planck blackbody spectral radiance (dimensionless: x=hf/kT) [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Planck blackbody spectral radiance (dimensionless: x=hf/kT) [extrap:x]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Rabi frequency of two-level atom in magnetic field [extrap:B]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Rabi frequency of two-level atom in magnetic field [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Rabi frequency of two-level atom in magnetic field [extrap:mu]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Reduced mass of a two-body system [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Reduced mass of a two-body system [extrap:m1]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Reduced mass of a two-body system [extrap:m2]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Snell's law: refracted angle from incident angle and refractive indices [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Snell's law: refracted angle from incident angle and refractive indices [extrap:n1]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Snell's law: refracted angle from incident angle and refractive indices [extrap:n2]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Snell's law: refracted angle from incident angle and refractive indices [extrap:theta1]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Stefan-Boltzmann law: blackbody radiated power [extrap:A]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Stefan-Boltzmann law: blackbody radiated power [extrap:T]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Stefan-Boltzmann law: blackbody radiated power [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Total mechanical energy: spring potential + kinetic [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Total mechanical energy: spring potential + kinetic [extrap:k]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Total mechanical energy: spring potential + kinetic [extrap:m]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Total mechanical energy: spring potential + kinetic [extrap:v]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Total mechanical energy: spring potential + kinetic [extrap:x]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Zeeman energy: electron spin in magnetic field [extrap:B]": {
+   "method": "SymbolicEngineWithLLM (tools)",
+   "family": "SymbolicEngine",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Zeeman energy: electron spin in magnetic field [extrap:joint]": {
+   "method": "EnhancedHybridSystemDeFi (core)",
+   "family": "PureLLM",
+   "train_r2": 1.0,
+   "reason": "eligible",
+   "tied": [
+    "EnhancedHybridSystemDeFi (core)",
+    "HybridSystemLLMNN all-domains (core)",
+    "PureLLM Baseline (core)",
+    "SymbolicEngineWithLLM (tools)",
+    "HybridDiscoverySystem v50_2 (tools)"
+   ],
+   "far_r2": 1.0,
+   "solved": true
+  },
+  "Zeeman energy: electron spin in magnetic field [extrap:ms]": {
+   "method": "ImprovedNN (core)",
+   "family": "ImprovedNN",
+   "train_r2": 0.9999737490235423,
+   "reason": "eligible",
+   "tied": [
+    "ImprovedNN (core)"
+   ],
+   "far_r2": 0.9674995614827435,
+   "solved": false
+  }
+ }
+}
