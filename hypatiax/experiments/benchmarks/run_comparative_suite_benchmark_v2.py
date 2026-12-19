@@ -473,6 +473,52 @@ def _prediction_component_record(values, component: str) -> dict:
             "row_count": int(arr.size), "dtype": "float64-le"}
 
 
+def _classify_hybrid_discovery_route(provenance: dict) -> dict:
+    """Classify only explicit HybridDiscovery route evidence; unknown stays unknown."""
+    provenance = provenance if isinstance(provenance, dict) else {}
+    route = provenance.get("selected_route")
+    active_mode = provenance.get("llm_mode_active")
+    pysr_search_used = provenance.get("pysr_search_used")
+
+    classifications = {
+        "llm_only": ("llm_only", False, "explicit_llm_only_route"),
+        "pysr_selected_after_llm": (
+            "pysr_selected_after_llm", True, "explicit_pysr_selection_route"
+        ),
+        "llm_selected_after_pysr": (
+            "llm_selected_after_pysr", False, "explicit_llm_selection_route"
+        ),
+        "pysr_fallback_after_llm_failure": (
+            "pysr_fallback_after_llm_failure", True, "explicit_pysr_fallback_route"
+        ),
+        "failed_required_pysr_refinement_budget_exhausted": (
+            "failed_required_pysr_refinement_budget_exhausted", None,
+            "required_pysr_refinement_did_not_complete",
+        ),
+    }
+    if route in classifications:
+        method_path, pysr_selected, reason = classifications[route]
+    elif (
+        route == "pysr_only_or_llm_unavailable"
+        and active_mode == "none"
+        and pysr_search_used is True
+    ):
+        method_path, pysr_selected, reason = (
+            "pysr_only", True, "llm_inactive_and_pysr_search_reported"
+        )
+    else:
+        method_path, pysr_selected, reason = (
+            "unclassified_prediction_path", None,
+            "route_evidence_missing_inconsistent_or_unrecognized",
+        )
+
+    return {
+        "method_path": method_path,
+        "pysr_selected": pysr_selected,
+        "route_classification_reason": reason,
+    }
+
+
 def _provenance(d) -> dict:
     """Preserve live-LLM provenance, including the requested/accepted temperature.
 
@@ -4019,22 +4065,20 @@ class HybridSystemV50_2Method(BaseMethod):
                         )
                     }
                     _bp = result.get("benchmark_provenance") or {}
-                    _route = _bp.get("selected_route")
+                    _route_audit = _classify_hybrid_discovery_route(_bp)
                     _method_result.metadata["telemetry"] = {
                         "llm_provider_called": _bp.get("llm_called"),
-                        "llm_proposal_accepted": _bp.get("llm_proposal_accepted"),
-                        "pysr_selected": (
-                            True if _route in ("pysr_selected_after_llm", "pysr_fallback_after_llm_failure")
-                            else False if _route in ("llm_only", "llm_selected_after_pysr")
-                            else None
+                        "llm_proposal_accepted": None,
+                        "llm_proposal_acceptance_reason": (
+                            "backend_reports_proposal_generated_but_not_acceptance"
                         ),
+                        "pysr_selected": _route_audit["pysr_selected"],
+                        "route_classification_reason": _route_audit["route_classification_reason"],
+                        "pysr_search_used": _bp.get("pysr_search_used"),
+                        "pysr_refinement_used": _bp.get("pysr_refinement_used"),
                         "nn_correction_applied": False,
                     }
-                    _method_result.metadata["method_path"] = (
-                        "llm_pysr_hybrid" if _bp.get("llm_called") is True and _bp.get("pysr_search_used") is True
-                        else "llm_only" if _route == "llm_only"
-                        else "pysr_only_or_fallback"
-                    )
+                    _method_result.metadata["method_path"] = _route_audit["method_path"]
                     _method_result.metadata["symbolic_predictor_audit"] = {
                         "status": "frozen_fit_transform_replay",
                         "training_replay_verified": True,
