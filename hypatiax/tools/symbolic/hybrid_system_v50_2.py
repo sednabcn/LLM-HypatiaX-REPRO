@@ -425,14 +425,51 @@ def _predict_selected_fit_space_candidate(
     y_log: bool = False,
 ) -> tuple[np.ndarray, dict[str, Any]]:
     """Replay a selected candidate with its frozen SymbolicEngine fit transforms."""
-    fit_expression = str(candidate_result.get("fit_expression") or "").strip()
-    fit_names = list(candidate_result.get("fit_variable_names") or [])
+    # LLM-proposed candidates can be validated directly in the declared raw
+    # feature space and therefore legitimately have no SymbolicEngine fit
+    # transform envelope. Prefer the validator-preserved raw expression for
+    # this identity-transform case; never infer or reconstruct a missing scale.
+    fit_expression = str(
+        candidate_result.get("fit_expression")
+        or candidate_result.get("raw_candidate_expression")
+        or ""
+    ).strip()
+    fit_names = list(candidate_result.get("fit_variable_names") or raw_feature_names)
     state = candidate_result.get("fit_transform_state")
-    if not fit_expression or not fit_names or not isinstance(state, Mapping):
-        raise ValueError("selected candidate is missing its fit-space expression/schema/state")
 
     values = np.asarray(X_raw, dtype=float)
     raw_names = list(raw_feature_names)
+    if not fit_expression or not fit_names:
+        raise ValueError("selected candidate is missing its executable expression/schema")
+    if not isinstance(state, Mapping) or not state:
+        if fit_names != raw_names:
+            raise ValueError(
+                "selected candidate has no frozen transform state and its variable "
+                "schema is not identical to the declared raw input schema"
+            )
+        if values.ndim != 2 or values.shape[1] != len(raw_names):
+            raise ValueError("selected raw-expression candidate input schema mismatch")
+        if not np.isfinite(values).all():
+            raise ValueError("selected raw-expression candidate inputs are non-finite")
+        prediction = np.asarray(
+            symbolic_engine._predict_from_equation(fit_expression, values, raw_names),
+            dtype=float,
+        ).reshape(-1)
+        if prediction.shape != (values.shape[0],) or not np.isfinite(prediction).all():
+            raise FloatingPointError(
+                "selected raw-expression candidate produced invalid predictions"
+            )
+        return prediction, {
+            "status": "validated_raw_expression_identity_transform",
+            "fit_expression": fit_expression,
+            "fit_variable_names": fit_names,
+            "input_feature_count": len(raw_names),
+            "transformed_feature_count": len(raw_names),
+            "transform_fit_scope": "identity_no_fitted_transform",
+            "raw_expression_sha256": hashlib.sha256(
+                fit_expression.encode("utf-8")
+            ).hexdigest(),
+        }
     input_count = int(state.get("input_feature_count", -1))
     if values.ndim != 2 or values.shape[1] != len(raw_names) or input_count != len(raw_names):
         raise ValueError("selected candidate raw input schema does not match frozen fit state")
