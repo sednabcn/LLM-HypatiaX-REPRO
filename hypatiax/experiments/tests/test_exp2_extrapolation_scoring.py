@@ -10,6 +10,7 @@ import pytest
 
 from hypatiax.experiments.benchmarks.exp2_extrapolation_core import (
     _runner_eval_formula,
+    build_symbolic_fit_predictor,
     build_extrap_split,
     compute_extrap_r2_far,
 )
@@ -767,3 +768,25 @@ def test_dataset_variable_shadows_injected_physical_constant():
     # Constants still resolve when no variable uses the name.
     kb = engine._predict_from_equation("k_B*x", X[:, :1], ["x"])
     assert np.allclose(kb, 1.380649e-23 * X[:, 0])
+
+
+
+def test_hybrid_discovery_identity_transform_handoff_replays_validated_raw_formula():
+    """LLM/raw-space candidates need no invented scaler state to become predictors."""
+    predictor = build_symbolic_fit_predictor(
+        "a * b + 2",
+        ["a", "b"],
+        {},
+    )
+    X = np.array([[1.0, 3.0], [2.0, 4.0], [5.0, 6.0]])
+    np.testing.assert_allclose(predictor(X), [5.0, 10.0, 32.0])
+
+
+def test_identity_transform_handoff_rejects_wrong_raw_feature_width():
+    predictor = build_symbolic_fit_predictor(
+        "a * b",
+        ["a", "b"],
+        {},
+    )
+    with pytest.raises(ValueError, match="identity symbolic predictor input"):
+        predictor(np.array([[1.0], [2.0]]))
