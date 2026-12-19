@@ -1,0 +1,76 @@
+name: Revalidate Exp2 extrapolation run (no compute)
+
+# Re-runs the per-shard validator and the aggregate validation on the saved shard
+# artifacts of an earlier exp2_feynman_extrap run. No experiments are executed, so
+# a validator fix can be checked against real results in a few minutes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run ID of an exp2_feynman_extrap run whose shard artifacts to revalidate"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  revalidate:
+    name: "Revalidate exp2_feynman_extrap run ${{ inputs.run_id }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+
+      - name: Install validation dependency
+        run: python -m pip install --disable-pip-version-check sympy
+
+      - name: Download shard artifacts of the source run
+        uses: actions/download-artifact@v4
+        with:
+          pattern: results-exp2_feynman_extrap-shard*
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/source
+          merge-multiple: false
+
+      - name: Validate each shard, then the three-shard union
+        env:
+          SRC: ${{ runner.temp }}/source
+          WORK: ${{ runner.temp }}/work
+          OUT: ${{ runner.temp }}/aggregate
+        run: |
+          set -euo pipefail
+          # Work on copies: the validator rewrites reports and may drop other
+          # shards' rows. The downloaded originals stay untouched.
+          mkdir -p "${WORK}" "${OUT}"
+          cp -a "${SRC}/." "${WORK}/"
+          ls "${WORK}"
+          touch -d '@0' "${RUNNER_TEMP}/marker"
+          fail=0
+          for shard_dir in "${WORK}"/results-exp2_feynman_extrap-shard*; do
+            [ -d "${shard_dir}" ] || continue
+            domains=$(python3 -c "import json,sys;print(' '.join(json.load(open(sys.argv[1]))['expected_domains']))" "${shard_dir}/exp2_extrap_summary.json")
+            echo "=== $(basename "${shard_dir}") expected domains: ${domains}"
+            if ! python3 scripts/ci/validate_exp2_extrap_worker.py \
+                 --output-dir "${shard_dir}" \
+                 --run-start-marker "${RUNNER_TEMP}/marker" \
+                 --expected-domains "${domains}"; then
+              echo "::error::$(basename "${shard_dir}") failed per-shard validation"
+              fail=1
+            fi
+          done
+          [ "${fail}" = "0" ] || exit 1
+          python3 scripts/ci/aggregate_exp2_feynman_extrap_shards.py \
+            --artifacts-dir "${WORK}" \
+            --output-dir "${OUT}" \
+            --run-start-marker "${RUNNER_TEMP}/marker"
+          echo "### Revalidation of run ${{ inputs.run_id }} passed" >> "${GITHUB_STEP_SUMMARY}"

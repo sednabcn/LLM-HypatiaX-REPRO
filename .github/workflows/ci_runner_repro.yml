@@ -2775,6 +2775,29 @@ jobs:
           )
           PY
 
+      - name: Restore Exp2 per-domain checkpoints into the live checkpoint dir
+        # The benchmark skips finished equations from
+        # comparison_results/feynman_extrap_checkpoint_<domain>.json. Those files
+        # were never saved with the shard output, so every resume recomputed all
+        # equations. They are now stored in <shard>/_domain_checkpoints/ (artifact
+        # and cache) and copied back here before the run.
+        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        env:
+          RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          STORE="${OUT_BASE}/${RESULT_SUBDIR}/shard${SHARD}/_domain_checkpoints"
+          LIVE="${GITHUB_WORKSPACE}/hypatiax/data/results/comparison_results"
+          if compgen -G "${STORE}/feynman_extrap_checkpoint_*.json" > /dev/null; then
+            mkdir -p "${LIVE}"
+            cp -n "${STORE}"/feynman_extrap_checkpoint_*.json "${LIVE}/"
+            echo "Restored $(ls "${STORE}"/feynman_extrap_checkpoint_*.json | wc -l) domain checkpoint(s) into ${LIVE}:"
+            ls -l "${LIVE}"/feynman_extrap_checkpoint_*.json
+          else
+            echo "No saved per-domain checkpoints in ${STORE}; the first domain run will compute from scratch."
+          fi
+
       - name: Environment check and repro.yaml audit
         run: |
           echo "Python: $(python3 --version)"
@@ -5019,6 +5042,25 @@ jobs:
             echo "Copied ${CKPT_SRC} → ${CKPT_DEST}"
           else
             echo "::warning::Shard checkpoint not found at ${CKPT_SRC} — skipping copy."
+          fi
+
+      - name: Preserve Exp2 per-domain checkpoints with the shard output
+        # Runs even after a failed or cancelled run so a resume can skip every
+        # equation that already finished.
+        if: ${{ always() && github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        env:
+          RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          STORE="${OUT_BASE}/${RESULT_SUBDIR}/shard${SHARD}/_domain_checkpoints"
+          LIVE="${GITHUB_WORKSPACE}/hypatiax/data/results/comparison_results"
+          if compgen -G "${LIVE}/feynman_extrap_checkpoint_*.json" > /dev/null; then
+            mkdir -p "${STORE}"
+            cp -f "${LIVE}"/feynman_extrap_checkpoint_*.json "${STORE}/"
+            echo "Preserved $(ls "${STORE}"/feynman_extrap_checkpoint_*.json | wc -l) domain checkpoint(s) in ${STORE}"
+          else
+            echo "No per-domain checkpoints found in ${LIVE}."
           fi
 
       - name: Save Exp2 extrapolation shard outputs
