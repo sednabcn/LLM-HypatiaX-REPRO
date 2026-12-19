@@ -305,7 +305,12 @@ def _runner_eval_formula(
             )
             expression = match.group(1) if match else code
 
-            namespace = {name: X[:, i] for i, name in enumerate(var_names)}
+            # Standard physical constants (h, q_e, k_B, ...) sit below the data
+            # variables: formulas may reference them by name, but a dataset
+            # variable with the same name always wins.
+            from hypatiax.core.constants import PHYSICAL_CONSTANTS
+            namespace = dict(PHYSICAL_CONSTANTS)
+            namespace.update({name: X[:, i] for i, name in enumerate(var_names)})
             namespace.update({
                 "pi": np.pi, "e": np.e,
                 "exp": lambda x: np.exp(np.clip(x, -500.0, 500.0)),
