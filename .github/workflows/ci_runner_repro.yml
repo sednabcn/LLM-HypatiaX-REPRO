@@ -8683,7 +8683,11 @@ jobs:
             echo "::notice::Using the already committed A-D campaign checkpoint; no seed artifacts or workers will be replayed."
             exit 0
           fi
-          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" ]]; then
+          if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" && "${CAMPAIGN_ID}" == "defi74-auto-8020-49876785523" && "${FAMILY}" == "D" ]]; then
+            SPLIT="8020"
+            EXPECTED_CAMPAIGN="defi74-auto-8020-49876785523"
+            EXPECTED_SOURCE_RUN="50466505038"
+          elif [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_8020_seeds" ]]; then
             SPLIT="8020"
             EXPECTED_CAMPAIGN="defi74-auto-8020-46926042467"
             case "${FAMILY}" in
