@@ -8234,15 +8234,16 @@ jobs:
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/defi-preflight"
           cp scripts/ci/validate_exp1_defi_family_config.py "${RUNNER_TEMP}/defi-preflight/validate_exp1_defi_family_config.py"
-      - name: Preserve targeted DeFi retry source from workflow revision
-        if: inputs.campaign_action == 'retry_c_failures'
+      - name: Preserve DeFi execution source from workflow revision
+        if: inputs.aggregate_run_id != ''
         env:
           WORKFLOW_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          SOURCE_DIR="${RUNNER_TEMP}/defi-retry-source"
+          SOURCE_DIR="${RUNNER_TEMP}/defi-execution-source"
           mkdir -p "${SOURCE_DIR}"
           for SOURCE in \
+            run_all.sh \
             hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py \
             hypatiax/experiments/benchmarks/defi_stats_families.py \
             hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py \
@@ -8251,7 +8252,7 @@ jobs:
             git show "${WORKFLOW_SHA}:${SOURCE}" > "${SOURCE_DIR}/${SOURCE}"
             sha256sum "${SOURCE_DIR}/${SOURCE}" >> "${SOURCE_DIR}/SHA256SUMS"
           done
-          echo "Pinned retry runner and its catalogue/protocol dependencies to ${WORKFLOW_SHA}."
+          echo "Pinned DeFi execution entrypoint, runner, catalogue, and protocol sources to ${WORKFLOW_SHA}."
 
       - name: Preserve cumulative predecessor checkpoint before per-seed checkout
         if: inputs.aggregate_run_id != '' && !endsWith(inputs.defi_stats_config, ':A') && inputs.campaign_action != 'retry_c_failures'
@@ -8318,23 +8319,23 @@ jobs:
           # commit that deletion before the later aggregation job runs.
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - name: Restore and verify targeted retry source after checkpoint checkout
-        if: inputs.campaign_action == 'retry_c_failures'
+      - name: Restore and verify DeFi execution source after checkpoint checkout
+        if: inputs.aggregate_run_id != ''
         run: |
           set -euo pipefail
-          SOURCE_DIR="${RUNNER_TEMP}/defi-retry-source"
+          SOURCE_DIR="${RUNNER_TEMP}/defi-execution-source"
           test -s "${SOURCE_DIR}/SHA256SUMS"
           while read -r EXPECTED SOURCE; do
             ACTUAL="$(sha256sum "${SOURCE_DIR}/${SOURCE}" | awk '{print $1}')"
             if [[ "${ACTUAL}" != "${EXPECTED}" ]]; then
-              echo "::error::Preserved retry source checksum mismatch: ${SOURCE}"
+              echo "::error::Preserved DeFi execution source checksum mismatch: ${SOURCE}"
               exit 1
             fi
             mkdir -p "$(dirname "${SOURCE}")"
             cp "${SOURCE_DIR}/${SOURCE}" "${SOURCE}"
             RESTORED="$(sha256sum "${SOURCE}" | awk '{print $1}')"
             if [[ "${RESTORED}" != "${EXPECTED}" ]]; then
-              echo "::error::Retry source was not restored from the workflow revision: ${SOURCE}"
+              echo "::error::DeFi execution source was not restored from the workflow revision: ${SOURCE}"
               exit 1
             fi
           done < "${SOURCE_DIR}/SHA256SUMS"
@@ -8350,7 +8351,10 @@ jobs:
           missing = [item for item in required if item not in source]
           if missing:
               raise SystemExit(f"retry runner lacks the exact three-case selector: {missing}")
-          print("Verified workflow-pinned retry runner and exact three-case selector.")
+          run_all = Path("run_all.sh").read_text(encoding="utf-8")
+          if 'args+=(--family "${DEFI_STATS_FAMILY}")' not in run_all:
+              raise SystemExit("workflow-pinned run_all.sh does not forward the selected family")
+          print("Verified workflow-pinned family selector, runner, catalogue, and protocol sources.")
           PY
 
       - name: Preflight DeFi family search-budget continuity
