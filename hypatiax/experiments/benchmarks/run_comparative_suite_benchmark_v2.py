@@ -460,6 +460,19 @@ def _recompute_prediction_metrics(y_true, y_pred):
     return float(_r2), _rmse, _status
 
 
+def _prediction_component_record(values, component: str) -> dict:
+    """Retain a validated raw component vector and a stable content digest."""
+    if values is None:
+        return {"available": False, "values": None, "sha256": None,
+                "reason": "component_did_not_expose_row_predictions"}
+    arr = np.asarray(values, dtype="<f8").reshape(-1)
+    if arr.size == 0 or not np.all(np.isfinite(arr)):
+        raise ValueError(f"{component} raw predictions must be non-empty and finite")
+    return {"available": True, "values": arr.tolist(),
+            "sha256": hashlib.sha256(arr.tobytes(order="C")).hexdigest(),
+            "row_count": int(arr.size), "dtype": "float64-le"}
+
+
 def _provenance(d) -> dict:
     """Preserve live-LLM provenance, including the requested/accepted temperature.
 
@@ -2582,7 +2595,27 @@ class HybridAllDomainsMethod(BaseMethod):
                     **_provenance(result),
                     "decision":   result.get("decision", "unknown"),
                     "nn_applied": nn_applied,
-                    "metric_verification_status": _metric_verification_status,
+                    "method_path": (
+                        "llm_plus_nn_residual" if nn_applied and _ypred_source != "direct_nn_log_fit"
+                        else "nn_only" if _ypred_source == "direct_nn_log_fit"
+                        else "llm_only" if _ypred_source in ("result_dict", "formula_eval")
+                        else "unclassified_prediction_path"
+                    ),
+                    "telemetry": {
+                        "llm_provider_called": _provenance(result).get("llm_called"),
+                        "llm_proposal_accepted": None,
+                        "llm_proposal_acceptance_reason": "not_exposed_by_all_domains_backend",
+                        "pysr_selected": None,
+                        "pysr_selection_reason": "PySR is not a component in this all-domains adapter",
+                        "nn_correction_applied": bool(nn_applied),
+                    },
+                    "raw_component_predictions": {
+                        "base_prediction": _prediction_component_record(y_pred_llm, "base_prediction"),
+                        "nn_corrected_prediction": _prediction_component_record(
+                            y_hybrid if nn_applied else None, "nn_corrected_prediction"
+                        ),
+                    },
+                    "metric_verification_status": _metric_verification_status
                     "external_predictor_available": callable(_predict_fn),
                     "external_predictor_route": (
                         "base_plus_residual_nn" if nn_applied and callable(_predict_fn)
