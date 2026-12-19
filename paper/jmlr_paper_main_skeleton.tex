@@ -1147,8 +1147,14 @@ reliable, faster, or causally improved by LLM proposals. In particular,
 the five-seed v50\_2 adapter experiment is not an LLM-enabled
 end-to-end comparison; the new four-split Core-15 matrix is paired
 on dataset identity but does not show a statistically robust
-far-extrapolation benefit from the LLM toggle; and the separate
-DeFi matched proposal contrasts remain inconclusive. Any
+far-extrapolation benefit from the LLM toggle; and the latest DeFi
+matched ablation does not establish an incremental predictive benefit.
+At PCA-directed PC1 80/20, Hypatia minus Hypatia-noLLM has mean
+$\Delta R^2=+1.1545$ with a 95\% equation-family-cluster interval
+$[-0.0294,+3.3555]$ and sign-flip $p=0.3531$, while completion is
+290/370 for Hypatia versus 330/370 for no-LLM. At PCA-directed PC1
+40/60, all 370 no-LLM attempts fail with the same missing-method
+replay error, so the primary contrast is not estimable. Any
 publication-ready superiority claim requires a locked confirmatory
 analysis plan, additional independent equation families, family-level
 uncertainty estimates, and complete reporting of failures and costs.
