@@ -19,7 +19,9 @@ on raw, unstandardized features; the split is transductive because all
 feature rows contribute to the PC1 ordering. The 40/60 and 80/20
 campaigns are not a split-only paired experiment: their train/test
 indices differ for every equation--seed group, and 13 groups also have
-different dataset and target hashes.
+different dataset and target hashes. Within each campaign, however,
+all three arms share identical dataset, feature, target, and ordered
+train/validation/test index hashes for every equation--seed group.
 
 \paragraph{Latest campaign generation: coverage and completion.}
 The PCA 40/60 campaign was initiated by workflow run
