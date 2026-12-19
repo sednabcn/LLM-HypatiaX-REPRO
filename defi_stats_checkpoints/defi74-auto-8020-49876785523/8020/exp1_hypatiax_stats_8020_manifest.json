@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "experiment_id": "exp1_hypatiax_stats_8020_seeds",
+  "split_protocol": "pca_8020_pc1",
+  "catalogue_source": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
+  "catalogue_sha256": "2ee3983e3ad3f1e6312a052bdce0837cd5e56952bdf630a13642cebb36b1ea3f",
+  "expected_seeds": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "expected_equations": 74,
+  "expected_arm_records": 1110,
+  "observed_arm_records": 1110,
+  "validation_errors": [],
+  "validated": true
+}

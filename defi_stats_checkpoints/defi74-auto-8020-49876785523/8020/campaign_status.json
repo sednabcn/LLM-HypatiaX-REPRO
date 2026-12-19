@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "campaign_id": "defi74-auto-8020-49876785523",
+  "experiment_id": "exp1_hypatiax_stats_8020_seeds",
+  "split": "8020",
+  "state": "campaign_complete",
+  "state_history": [
+    "family_checkpoint_pending",
+    "family_checkpoint_complete",
+    "aggregate_pending",
+    "aggregate_complete",
+    "campaign_complete"
+  ],
+  "families_completed": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "expected_seeds": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "expected_equations": 74,
+  "expected_arms": [
+    "pysr_only",
+    "hypatia",
+    "hypatia_nollm"
+  ],
+  "expected_arm_records": 1110,
+  "aggregate_validated": true,
+  "aggregate_manifest": "exp1_hypatiax_stats_8020_manifest.json",
+  "aggregate_summary": "exp1_hypatiax_stats_8020_multiseed/summary.json",
+  "aggregate_report": "exp1_hypatiax_stats_8020_multiseed/report.md",
+  "case_seed_records": "exp1_hypatiax_stats_8020_multiseed/case_seed_records.csv"
+}

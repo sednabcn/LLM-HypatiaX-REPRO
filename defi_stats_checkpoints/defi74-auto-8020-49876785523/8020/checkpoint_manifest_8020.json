@@ -6,7 +6,8 @@
   "families_completed": [
     "A",
     "B",
-    "C"
+    "C",
+    "D"
   ],
   "family_case_names": {
     "A": [
@@ -70,9 +71,29 @@
       "Convexity Adjustment",
       "Required collateral",
       "Put-call parity"
+    ],
+    "D": [
+      "Constant product formula",
+      "LP share percentage",
+      "Validator commission adjusted",
+      "Cross-margin available balance",
+      "ES scaling for multi-day",
+      "Impermanent loss breakeven fee rate",
+      "Effective Leverage",
+      "APY calculation",
+      "Information ratio",
+      "Health factor",
+      "Funding rate cost (extended)",
+      "Optimal LP Position (Kelly)",
+      "Concentrated liquidity position width (v2)",
+      "Component ES",
+      "Correlated Portfolio VaR",
+      "Liquidation price for leveraged long",
+      "Forward price for derivative",
+      "Simple options moneyness"
     ]
   },
-  "expected_case_count": 56,
+  "expected_case_count": 74,
   "expected_total_cases": 74,
   "expected_seeds": [
     42,

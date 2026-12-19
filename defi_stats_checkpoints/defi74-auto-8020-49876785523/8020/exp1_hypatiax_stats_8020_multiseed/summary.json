@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "experiment_id": "exp1_hypatiax_stats_8020_seeds",
+  "split_protocol": "pca_8020_pc1",
+  "catalogue_source": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
+  "catalogue_sha256": "2ee3983e3ad3f1e6312a052bdce0837cd5e56952bdf630a13642cebb36b1ea3f",
+  "expected_seeds": [
+    42,
+    99,
+    123,
+    777,
+    2024
+  ],
+  "expected_equations": 74,
+  "expected_arm_records": 1110,
+  "observed_arm_records": 1110,
+  "validation_errors": [],
+  "validated": true,
+  "coverage": {
+    "pysr_only": {
+      "attempts": 370,
+      "completed": 370,
+      "failed": 0,
+      "negative_r2": 32,
+      "mean_test_r2_complete": -0.17426088350369243
+    },
+    "hypatia": {
+      "attempts": 370,
+      "completed": 290,
+      "failed": 80,
+      "negative_r2": 58,
+      "mean_test_r2_complete": -15.556741205418959
+    },
+    "hypatia_nollm": {
+      "attempts": 370,
+      "completed": 330,
+      "failed": 40,
+      "negative_r2": 90,
+      "mean_test_r2_complete": -15.634533073483654
+    }
+  },
+  "contrasts": {
+    "hypatia_minus_hypatia_nollm": {
+      "n_equation_families": 60,
+      "n_pairs": 290,
+      "mean": 1.15448433954152,
+      "median": 0.0,
+      "ci95": [
+        -0.029395186787799645,
+        3.3554653238201766
+      ],
+      "sign_flip_p": 0.35313234338283084
+    },
+    "hypatia_minus_pysr_only": {
+      "n_equation_families": 60,
+      "n_pairs": 290,
+      "mean": -14.809873977771721,
+      "median": 0.0,
+      "ci95": [
+        -37.47742500080538,
+        -1.6780260399389155
+      ],
+      "sign_flip_p": 0.009099545022748862,
+      "holm_adjusted_p": 0.018199090045497725
+    },
+    "hypatia_nollm_minus_pysr_only": {
+      "n_equation_families": 70,
+      "n_pairs": 330,
+      "mean": -15.592053363892251,
+      "median": -7.605027718682322e-15,
+      "ci95": [
+        -36.546381221336596,
+        -3.428013464255576
+      ],
+      "sign_flip_p": 0.0008499575021248938,
+      "holm_adjusted_p": 0.018199090045497725
+    }
+  },
+  "inference": {
+    "bootstrap": "equation-family cluster bootstrap, retaining all seed pairs",
+    "test": "two-sided equation-family sign-flip permutation",
+    "n_bootstrap": 10000,
+    "n_permutations": 20000,
+    "failed_attempts": "retained in coverage; never imputed as numeric R2"
+  }
+}
