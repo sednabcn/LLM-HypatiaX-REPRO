@@ -4341,6 +4341,23 @@ class ProtocolBenchmarkSuite:
                 )
                 if verbose:
                     print("✗ method returned None; recorded as unavailable", flush=True)
+            result.metadata = dict(result.metadata or {})
+            if isinstance(method, PureLLMBaselineMethod):
+                result.metadata.setdefault("method_path", "llm_only")
+                result.metadata.setdefault("telemetry", {
+                    "llm_provider_called": result.metadata.get("llm_called"),
+                    "llm_proposal_accepted": None,
+                    "nn_correction_applied": False,
+                    "pysr_selected": False,
+                })
+            elif isinstance(method, ImprovedNNMethod):
+                result.metadata.setdefault("method_path", "nn_only")
+                result.metadata.setdefault("telemetry", {
+                    "llm_provider_called": False,
+                    "llm_proposal_accepted": False,
+                    "nn_correction_applied": False,
+                    "pysr_selected": False,
+                })
             result.time = time.time() - t0
             results[method.name] = result
 
