@@ -154,6 +154,7 @@ def test_aggregate_only_recovery_is_pinned_to_current_family_d_artifact_run():
     assert 'cp scripts/ci/merge_exp1_hypatiax_stats_defi_families.py "${RUNNER_TEMP}/defi-finalizer/merge_exp1_hypatiax_stats_defi_families.py"' in preserve_block
     assert 'cp hypatiax/experiments/benchmarks/defi_stats_catalogue.py "${RUNNER_TEMP}/defi-finalizer/defi_stats_catalogue.py"' in preserve_block
     assert 'git archive HEAD hypatiax | tar -x -C "${SOURCE_DIR}"' in preserve_block
-    worker_job = workflow.split("  defi_stats_worker:", 1)[1].split("\n  ", 1)[0]
-    assert "aggregate_only == true" in worker_job
+    import yaml
+    workflow_data = yaml.safe_load(workflow)
+    assert "aggregate_only == true" in workflow_data["jobs"]["defi_stats_worker"]["if"]
 
