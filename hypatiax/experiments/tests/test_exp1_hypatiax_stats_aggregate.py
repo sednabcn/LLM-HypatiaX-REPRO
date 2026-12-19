@@ -166,6 +166,8 @@ def test_family_merger_builds_cumulative_a_through_c_checkpoint(tmp_path, monkey
     changed = family_results / "seed123" / f"exp1_hypatiax_stats_{split}_seed123.json"
     changed_payload = __import__("json").loads(changed.read_text())
     changed_payload["source_provenance"]["source_file_sha256"]["benchmark.py"] = "f" * 64
+    for record in changed_payload["records"]:
+        record["source_provenance"]["source_file_sha256"]["benchmark.py"] = "f" * 64
     changed.write_text(__import__("json").dumps(changed_payload))
     preserved = archive_root / f"exp1_hypatiax_stats_{split}-seed-42--family-C.json"
     original_archive = preserved.read_text()
