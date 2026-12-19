@@ -688,3 +688,28 @@ def test_v2_hybrid_adapter_preserves_nested_discovery_report_on_handoff_failure(
     ).read_text(encoding="utf-8")
     assert source.count('"discovery_report": extract_discovery_report(result)') == 3
     assert '"predictor_handoff_traceback": _traceback.format_exc(limit=8)' in source
+
+
+def test_hybrid_replay_accepts_exact_r2_with_sentinel_or_fit_space_rmse():
+    from hypatiax.experiments.benchmarks.run_comparative_suite_benchmark_v2 import (
+        _hybrid_replay_consistent,
+    )
+
+    # Observed in run 50367383115: R2 identical, worker RMSE a 1e149 sentinel.
+    assert _hybrid_replay_consistent("ok", 1.0, 1.0, 2.7e-12, 8.8e149) == (
+        True, "replay_rmse_authoritative")
+    # Worker RMSE in different units (0.039 vs 5e-6) with identical R2.
+    assert _hybrid_replay_consistent("ok", 0.99999994, 0.99999994, 5.0e-6, 0.039)[0]
+    assert _hybrid_replay_consistent("ok", 0.9, 0.9, 1.0, 1.0) == (
+        True, "worker_rmse_agrees")
+
+
+def test_hybrid_replay_still_fails_closed_on_r2_mismatch_or_bad_replay():
+    from hypatiax.experiments.benchmarks.run_comparative_suite_benchmark_v2 import (
+        _hybrid_replay_consistent,
+    )
+
+    # Observed: replay R2 1.0 vs worker 0.997 must stay rejected.
+    assert _hybrid_replay_consistent("ok", 1.0, 0.9972, 0.0, 0.0) == (False, "r2_mismatch")
+    assert _hybrid_replay_consistent("failed", 1.0, 1.0, 0.1, 0.1)[0] is False
+    assert _hybrid_replay_consistent("ok", float("nan"), 1.0, 0.1, 0.1)[0] is False
