@@ -382,6 +382,30 @@ def build_symbolic_fit_predictor(
     if not expression or not names or len(set(names)) != len(names):
         raise ValueError("symbolic fit expression/schema is missing or invalid")
 
+    # A candidate produced and validated directly in raw feature space has
+    # an identity transform, not a missing/unknown transform. Permit that
+    # narrow case only when its declared variable schema exactly matches the
+    # incoming raw matrix width. Never estimate or infer transform parameters.
+    if not transform_state:
+        def predict_identity(raw_X: np.ndarray) -> np.ndarray:
+            values = np.asarray(raw_X, dtype=float)
+            if (
+                values.ndim != 2
+                or values.shape[1] != len(names)
+                or not np.isfinite(values).all()
+            ):
+                raise ValueError(
+                    "identity symbolic predictor input does not match its declared raw schema"
+                )
+            prediction = _runner_eval_formula(expression, values, names)
+            if prediction is None:
+                raise ValueError("identity symbolic predictor could not evaluate its validated expression")
+            prediction = np.asarray(prediction, dtype=float).reshape(-1)
+            if prediction.shape != (values.shape[0],) or not np.isfinite(prediction).all():
+                raise FloatingPointError("identity symbolic predictor returned invalid predictions")
+            return prediction
+        return predict_identity
+
     input_count = int(transform_state.get("input_feature_count", -1))
     scales = np.asarray(transform_state.get("x_scales", []), dtype=float)
     y_scale = float(transform_state.get("y_std", float("nan")))
