@@ -52,7 +52,7 @@ Both campaigns are PCA-directed PC1 splits on raw, unstandardized features, with
 | Arm records | 1,110 | 1,110 |
 | Protocol identifier | `pca_4060_pc1` | `pca_8020_pc1` |
 
-Within each split, the three arms share the same test-index hash for all 370 equation–seed groups. This supports the within-split matched-arm comparisons. Across split protocols, train and test index hashes differ for all 370 groups, as expected from the different holdout fractions.
+Within each split, all three arms have identical dataset, feature, target, train-index, validation-fit-index, validation-index, and test-index hashes for all 370 equation–seed groups. This supports the within-split matched-arm comparisons. Across split protocols, train and test index hashes differ for all 370 groups, as expected from the different holdout fractions.
 
 Across the 370 shared equation–seed keys between the two campaigns:
 
