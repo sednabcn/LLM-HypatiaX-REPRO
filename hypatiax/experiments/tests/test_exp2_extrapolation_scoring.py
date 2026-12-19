@@ -748,3 +748,22 @@ def test_handoff_diagnostic_is_one_unwrapped_line(capsys):
     d = json.loads(out[0].split(" ", 1)[1])
     assert d["error"] == "a b c" and d["has_fit_expression"] is False and d["n_x_scales"] == 1
     _emit_handoff_diagnostic("X", ValueError("e"), None)  # never raises
+
+
+def test_dataset_variable_shadows_injected_physical_constant():
+    import numpy as np
+    import pytest
+    pytest.importorskip("psutil")
+    pytest.importorskip("sympy")
+    from hypatiax.tools.symbolic.symbolic_engine import SymbolicEngineWithLLM
+
+    # I.24.6: variable `k` (spring constant) must not be replaced by Boltzmann's k.
+    rng = np.random.default_rng(0)
+    X = rng.uniform(0.5, 2.0, size=(20, 4))
+    expected = 0.5 * X[:, 0] * X[:, 1] ** 2 + 0.5 * X[:, 2] * X[:, 3] ** 2
+    engine = SymbolicEngineWithLLM.__new__(SymbolicEngineWithLLM)
+    got = engine._predict_from_equation("0.5*k*x**2 + 0.5*m*v**2", X, ["k", "x", "m", "v"])
+    assert np.allclose(got, expected)
+    # Constants still resolve when no variable uses the name.
+    kb = engine._predict_from_equation("k_B*x", X[:, :1], ["x"])
+    assert np.allclose(kb, 1.380649e-23 * X[:, 0])
