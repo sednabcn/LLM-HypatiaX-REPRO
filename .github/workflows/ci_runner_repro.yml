@@ -8640,7 +8640,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4.2.2
-      - name: Preserve DeFi finalizer and strict aggregator before checkpoint checkout
+      - name: Preserve DeFi finalizer, merger, and strict aggregator before checkpoint checkout
         if: inputs.aggregate_run_id != '' && endsWith(inputs.defi_stats_config, ':D')
         run: |
           set -euo pipefail
@@ -8648,6 +8648,9 @@ jobs:
           cp scripts/ci/finalize_exp1_hypatiax_stats_defi.py "${RUNNER_TEMP}/defi-finalizer/finalize_exp1_hypatiax_stats_defi.py"
           cp scripts/ci/aggregate_exp1_hypatiax_stats_defi.py "${RUNNER_TEMP}/defi-finalizer/aggregate_exp1_hypatiax_stats_defi.py"
           cp hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py "${RUNNER_TEMP}/defi-finalizer/hypatiax_defi_benchmark_v3c.py"
+          cp scripts/ci/merge_exp1_hypatiax_stats_defi_families.py "${RUNNER_TEMP}/defi-finalizer/merge_exp1_hypatiax_stats_defi_families.py"
+          cp hypatiax/experiments/benchmarks/defi_stats_families.py "${RUNNER_TEMP}/defi-finalizer/defi_stats_families.py"
+          cp hypatiax/experiments/benchmarks/defi_stats_catalogue.py "${RUNNER_TEMP}/defi-finalizer/defi_stats_catalogue.py"
           SOURCE_DIR="${RUNNER_TEMP}/defi-source"
           mkdir -p "${SOURCE_DIR}"
           git archive HEAD hypatiax | tar -x -C "${SOURCE_DIR}"
@@ -8895,6 +8898,23 @@ jobs:
             git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
             git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
           fi
+          # Restore and verify workflow-revision DeFi aggregation sources.
+          cp "${RUNNER_TEMP}/defi-finalizer/merge_exp1_hypatiax_stats_defi_families.py" scripts/ci/merge_exp1_hypatiax_stats_defi_families.py
+          cp "${RUNNER_TEMP}/defi-finalizer/aggregate_exp1_hypatiax_stats_defi.py" scripts/ci/aggregate_exp1_hypatiax_stats_defi.py
+          cp "${RUNNER_TEMP}/defi-finalizer/defi_stats_families.py" hypatiax/experiments/benchmarks/defi_stats_families.py
+          cp "${RUNNER_TEMP}/defi-finalizer/defi_stats_catalogue.py" hypatiax/experiments/benchmarks/defi_stats_catalogue.py
+          for source in \
+            scripts/ci/merge_exp1_hypatiax_stats_defi_families.py \
+            scripts/ci/aggregate_exp1_hypatiax_stats_defi.py \
+            hypatiax/experiments/benchmarks/defi_stats_families.py \
+            hypatiax/experiments/benchmarks/defi_stats_catalogue.py; do
+            expected="$(sha256sum "${RUNNER_TEMP}/defi-finalizer/${source##*/}" | awk '{print $1}')"
+            actual="$(sha256sum "${source}" | awk '{print $1}')"
+            [[ "${actual}" == "${expected}" ]] || {
+              echo "::error::Workflow-revision source checksum mismatch: ${source}"
+              exit 1
+            }
+          done
           MERGE_ARGS=()
           if [[ "${FORCE_RERUN}" == "true" ]]; then MERGE_ARGS+=(--force-rerun); fi
           python scripts/ci/merge_exp1_hypatiax_stats_defi_families.py \
