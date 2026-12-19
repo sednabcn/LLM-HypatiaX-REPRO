@@ -2615,7 +2615,7 @@ class HybridAllDomainsMethod(BaseMethod):
                             y_hybrid if nn_applied else None, "nn_corrected_prediction"
                         ),
                     },
-                    "metric_verification_status": _metric_verification_status
+                    "metric_verification_status": _metric_verification_status,
                     "external_predictor_available": callable(_predict_fn),
                     "external_predictor_route": (
                         "base_plus_residual_nn" if nn_applied and callable(_predict_fn)
