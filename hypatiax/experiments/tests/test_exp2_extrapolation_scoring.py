@@ -876,3 +876,22 @@ def test_raw_component_prediction_record_marks_unavailable_without_fabrication()
 def test_raw_component_prediction_record_rejects_nonfinite_values():
     with pytest.raises(ValueError, match="finite"):
         _prediction_component_record(np.array([1.0, np.nan]), "unit_test")
+
+
+def test_frozen_predictor_resolves_physical_constants_but_variables_win():
+    import numpy as np
+    from hypatiax.experiments.benchmarks.exp2_extrapolation_core import build_symbolic_fit_predictor
+
+    # Pilot 50532324676 (quantum): replay failed with "Unknown expression name: h"/"q_e".
+    state = {"input_feature_count": 1, "x_scales": [1.0], "y_std": 1.0, "feature_names": ["f"],
+             "gm_pairs": [], "ratio_pairs": []}
+    pred = build_symbolic_fit_predictor("h*f", ["f"], state)
+    f = np.array([[1.0e14], [2.0e14]])
+    assert np.allclose(pred(f), 6.62607015e-34 * f[:, 0], rtol=1e-12)
+    pred2 = build_symbolic_fit_predictor("q_e*f", ["f"], state)
+    assert np.allclose(pred2(f), 1.602176634e-19 * f[:, 0], rtol=1e-12)
+
+    # A dataset variable named like a constant is not replaced.
+    state_k = dict(state, feature_names=["k"])
+    pred3 = build_symbolic_fit_predictor("2*k", ["k"], state_k)
+    assert np.allclose(pred3(np.array([[3.0]])), [6.0])
