@@ -36,6 +36,62 @@ def _reject_nonfinite(token: str) -> None:
     raise ValueError(f"non-standard JSON numeric token: {token}")
 
 
+
+def _load_run_metadata_module():
+    """Load run_metadata.py by path so the script works without repo on sys.path."""
+    path = Path(__file__).resolve().parents[2] / "hypatiax" / "core" / "run_metadata.py"
+    spec = importlib.util.spec_from_file_location("_hypatiax_run_metadata", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+
+def _method_equivalence(rows: list[dict[str, Any]], tol: float = 1e-9) -> dict[str, Any]:
+    """Audit whether methods are distinguishable on far-region R2 (task 2).
+
+    Reports, for every method pair, the number of shared equations with identical
+    far R2, and for methods with an NN residual correction the number of
+    equations where it was applied and how far R2 changed versus PureLLM.
+    Advisory only: it documents when 'different' methods behave identically.
+    """
+    by_method: dict[str, dict[str, dict[str, Any]]] = {}
+    for row in rows:
+        if isinstance(row, dict) and row.get("method") and row.get("test"):
+            by_method.setdefault(str(row["method"]), {})[str(row["test"])] = row
+
+    def far(row):
+        v = row.get("extrap_r2_far")
+        return float(v) if isinstance(v, (int, float)) and math.isfinite(v) else None
+
+    names = sorted(by_method)
+    pairs = []
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            shared = sorted(set(by_method[a]) & set(by_method[b]))
+            both = [(far(by_method[a][t]), far(by_method[b][t])) for t in shared]
+            comparable = [(x, y) for x, y in both if x is not None and y is not None]
+            ident = sum(1 for x, y in comparable if abs(x - y) <= tol * max(1.0, abs(x)))
+            pairs.append({"a": a, "b": b, "shared": len(shared), "comparable": len(comparable),
+                          "identical_far_r2": ident,
+                          "fully_identical": bool(comparable) and ident == len(comparable)})
+    base = next((m for m in names if m.startswith("PureLLM")), None)
+    residual = {}
+    for m in names:
+        applied = [t for t, r in by_method[m].items() if r.get("residual_correction_applied") is True]
+        deltas = []
+        if base and m != base:
+            for t in applied:
+                x, y = far(by_method[m][t]), far(by_method[base].get(t, {}))
+                if x is not None and y is not None:
+                    deltas.append(x - y)
+        if applied:
+            residual[m] = {"applied_equations": len(applied),
+                           "max_abs_far_r2_change_vs_pure_llm": max((abs(d) for d in deltas), default=None)}
+    return {"pairs": pairs, "residual_correction": residual,
+            "fully_identical_pairs": [f"{p['a']} == {p['b']}" for p in pairs if p["fully_identical"]]}
+
+
 def _load_strict_json(path: Path) -> Any:
     try:
         return json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_nonfinite)
@@ -832,8 +888,12 @@ def validate_worker_outputs(
     expected_discovery_report_identities: set[tuple[str, str, str]] = set()
     hybrid_discovery_report_count = 0
 
+    run_metadata_missing: dict[str, list[str]] = {}
     for protocol_path in protocol_files:
         protocol = _load_strict_json(protocol_path)
+        _missing = _load_run_metadata_module().missing_required(protocol.get("run_metadata") if isinstance(protocol, dict) else None)
+        if _missing:
+            run_metadata_missing[protocol_path.name] = _missing
         methods = protocol.get("methods")
         tests = protocol.get("tests")
         if not isinstance(methods, list) or len(methods) != EXPECTED_METHOD_COUNT:
@@ -1039,6 +1099,11 @@ def validate_worker_outputs(
         json.dumps(report_artifact, indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
     )
+    if run_metadata_missing and os.environ.get("EXP2_REQUIRE_RUN_METADATA") == "1":
+        raise ValueError(
+            "run_metadata missing or incomplete (set by EXP2_REQUIRE_RUN_METADATA=1): "
+            + json.dumps(run_metadata_missing, sort_keys=True)
+        )
     gate_diagnostics = _build_gate_diagnostics(discovery_report_records)
     gate_diagnostics_path = output_dir / "exp2_gate_diagnostics.json"
     gate_diagnostics_path.write_text(
@@ -1056,6 +1121,8 @@ def validate_worker_outputs(
         "git_sha": os.environ.get("GITHUB_SHA"),
         "shard": os.environ.get("SHARD_INDEX", os.environ.get("SHARD")),
         "expected_domains": expected_domains,
+        "run_metadata_missing": run_metadata_missing,
+        "method_equivalence": _method_equivalence(benchmark_rows if isinstance(benchmark_rows, list) else []),
         "ignored_foreign_protocol_files": sorted(foreign_protocol_files),
         "ignored_foreign_benchmark_rows": len(foreign_benchmark_rows),
         "method_count": len(methods_reference or []),

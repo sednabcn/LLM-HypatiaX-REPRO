@@ -232,3 +232,36 @@ def test_worker_still_rejects_nan_in_assigned_domain_file(tmp_path):
     )
     with pytest.raises(ValueError, match="non-standard JSON numeric token"):
         validator.validate_worker_outputs(tmp_path, marker, ["feynman_mechanics"])
+
+
+def _validator_module():
+    import importlib.util
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[3] / "scripts" / "ci" / "validate_exp2_extrap_worker.py"
+    spec = importlib.util.spec_from_file_location("_v_equiv", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_method_equivalence_flags_identical_methods_and_inert_residual():
+    mod = _validator_module()
+    rows = []
+    for t, far in (("e1", 1.0), ("e2", -5.0)):
+        rows.append({"method": "PureLLM Baseline (core)", "test": t, "extrap_r2_far": far})
+        rows.append({"method": "EnhancedHybrid", "test": t, "extrap_r2_far": far,
+                     "residual_correction_applied": t == "e1"})
+        rows.append({"method": "ImprovedNN", "test": t, "extrap_r2_far": 0.9})
+    out = mod._method_equivalence(rows)
+    assert "EnhancedHybrid == PureLLM Baseline (core)" in out["fully_identical_pairs"]
+    assert not any("ImprovedNN" in p for p in out["fully_identical_pairs"])
+    assert out["residual_correction"]["EnhancedHybrid"] == {
+        "applied_equations": 1, "max_abs_far_r2_change_vs_pure_llm": 0.0}
+
+
+def test_run_metadata_collected_and_validated():
+    from hypatiax.core.run_metadata import collect_run_metadata, missing_required
+    meta = collect_run_metadata()
+    assert missing_required(meta) == []
+    assert meta["llm"]["model"] and meta["prompt_source_sha256"]
+    assert "git_sha" in missing_required({})
