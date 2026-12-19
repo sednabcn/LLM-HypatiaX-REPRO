@@ -13,6 +13,12 @@ SPEC.loader.exec_module(MODULE)
 def _row(equation, arm, seed=42):
     return {
         "equation_id": equation, "arm": arm, "seed": seed,
+        "source_provenance": {
+            "provenance_status": "verified_source_hashes",
+            "git_commit_sha": "a" * 40,
+            "source_identity_sha256": "c" * 64,
+            "source_file_sha256": {"benchmark.py": "d" * 64},
+        },
         "status": "completed", "test_r2": 0.9,
         "llm_enabled": arm == "hypatia",
         "llm_called": arm == "hypatia",
@@ -26,7 +32,16 @@ def _row(equation, arm, seed=42):
 def test_validator_accepts_complete_matched_arm_unit():
     rows = [_row("eq1", arm) for arm in MODULE.ARMS]
     errors, accepted = MODULE.validate(
-        [{"seed": 42, "records": rows}], ["eq1"]
+        [{
+            "seed": 42,
+            "source_provenance": {
+                "provenance_status": "verified_source_hashes",
+                "git_commit_sha": "a" * 40,
+                "source_identity_sha256": "c" * 64,
+                "source_file_sha256": {"benchmark.py": "d" * 64},
+            },
+            "records": rows,
+        }], ["eq1"]
     )
     assert errors == []
     assert len(accepted) == 3
@@ -248,7 +263,7 @@ def test_workflow_preflights_family_budget_before_expensive_setup():
     aggregate_steps = workflow["jobs"]["defi_stats_aggregate"]["steps"]
     aggregate_names = [step.get("name") for step in aggregate_steps]
     aggregate_preserve = aggregate_names.index(
-        "Preserve DeFi finalizer and strict aggregator before checkpoint checkout"
+        "Preserve DeFi finalizer, merger, and strict aggregator before checkpoint checkout"
     )
     aggregate_commit = aggregate_names.index("Validate and commit cumulative family checkpoint")
     assert aggregate_preserve < aggregate_commit
