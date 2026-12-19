@@ -8323,19 +8323,19 @@ jobs:
         if: inputs.aggregate_run_id != ''
         run: |
           set -euo pipefail
-          SOURCE_DIR="${RUNNER_TEMP}/defi-retry-source"
+          SOURCE_DIR="${RUNNER_TEMP}/defi-execution-source"
           test -s "${SOURCE_DIR}/SHA256SUMS"
           while read -r EXPECTED SOURCE; do
             ACTUAL="$(sha256sum "${SOURCE_DIR}/${SOURCE}" | awk '{print $1}')"
             if [[ "${ACTUAL}" != "${EXPECTED}" ]]; then
-              echo "::error::Preserved retry source checksum mismatch: ${SOURCE}"
+              echo "::error::Preserved DeFi execution source checksum mismatch: ${SOURCE}"
               exit 1
             fi
             mkdir -p "$(dirname "${SOURCE}")"
             cp "${SOURCE_DIR}/${SOURCE}" "${SOURCE}"
             RESTORED="$(sha256sum "${SOURCE}" | awk '{print $1}')"
             if [[ "${RESTORED}" != "${EXPECTED}" ]]; then
-              echo "::error::Retry source was not restored from the workflow revision: ${SOURCE}"
+              echo "::error::DeFi execution source was not restored from the workflow revision: ${SOURCE}"
               exit 1
             fi
           done < "${SOURCE_DIR}/SHA256SUMS"
