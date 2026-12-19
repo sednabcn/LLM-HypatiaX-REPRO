@@ -95,10 +95,20 @@ def test_family_merger_builds_cumulative_a_through_c_checkpoint(tmp_path, monkey
 
     def make_payload(family, seed):
         names = [item["name"] for item in cases_for_family(cases, family)]
+        source_provenance = {
+            "provenance_status": "verified_source_hashes",
+            "git_commit_sha": "b" * 40 if seed == 123 else "a" * 40,
+            "source_identity_sha256": "c" * 64,
+            "source_file_sha256": {
+                "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py": "d" * 64,
+                "hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py": "e" * 64,
+            },
+        }
         records = []
         for equation in names:
             for arm in MODULE.ARMS:
                 row = _row(equation, arm, seed=seed)
+                row["source_provenance"] = dict(source_provenance)
                 row["model_config"] = {
                     "niterations": 100, "populations": 20, "pysr_timeout_seconds": 300,
                     "llm_model": "test", "llm_temperature": 0.25,
@@ -122,15 +132,7 @@ def test_family_merger_builds_cumulative_a_through_c_checkpoint(tmp_path, monkey
                 "equation_specific_candidate_shortcut": False,
             },
             "environment": {"python": "3.12", "llm_model": "test"},
-            "source_provenance": {
-                "provenance_status": "verified_source_hashes",
-                "git_commit_sha": "b" * 40 if seed == 123 else "a" * 40,
-                "source_identity_sha256": "c" * 64,
-                "source_file_sha256": {
-                    "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py": "d" * 64,
-                    "hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py": "e" * 64,
-                },
-            },
+            "source_provenance": source_provenance,
             "records": records,
             "equation_count": len(names),
             "record_count": len(records),
