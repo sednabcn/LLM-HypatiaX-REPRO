@@ -136,6 +136,8 @@ All values below are conditional on completed records. R² is bounded above by o
 
 The ceiling-saturated medians are not a sufficient performance summary. The large negative tails, failure denominators, and paired contrasts must be shown. The 80/20 Hypatia and no-LLM arms each have severe negative outliers; their conditional means are strongly negative despite medians near one.
 
+The domain breakdown shows that the 80/20 completion burden is concentrated in lending (Hypatia 25/45 failures; no-LLM 13/45) and AMM (Hypatia 17/65; no-LLM 11/65). The negative-score tail is concentrated in derivatives (26/50 negative PySR scores and 27/50 for each Hypatia arm) and AMM (24/48 Hypatia and 31/54 no-LLM). These domain concentrations are hidden by a single pooled median and should be retained in any domain-level follow-up.
+
 Median elapsed time (all attempted records) was 16.98 s, 209.14 s, and 293.66 s for 40/60 PySR, Hypatia, and no-LLM respectively; and 15.93 s, 245.32 s, and 358.01 s for the corresponding 80/20 arms. These are descriptive only: budgets, execution paths, retries, and failure endpoints are not established as a controlled runtime comparison. The 40/60 no-LLM runtime is especially not comparable because every attempt failed in the same replay method.
 
 ## Matched inferential results
