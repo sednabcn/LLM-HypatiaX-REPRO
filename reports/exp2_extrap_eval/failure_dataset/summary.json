@@ -1,0 +1,30 @@
+{
+ "records": 588,
+ "failures": 184,
+ "by_family_and_category": {
+  "LLM|both": 12,
+  "LLM|none": 86,
+  "LLM+NN|both": 12,
+  "LLM+NN|none": 86,
+  "LLM+NN residual|both": 12,
+  "LLM+NN residual|none": 86,
+  "NN|both": 1,
+  "NN|extrapolation_only": 46,
+  "NN|in_sample_only": 2,
+  "NN|none": 49,
+  "PySR+LLM|extrapolation_only": 2,
+  "PySR+LLM|no_prediction": 41,
+  "PySR+LLM|none": 55,
+  "PySR+LLM discovery|extrapolation_only": 2,
+  "PySR+LLM discovery|no_prediction": 54,
+  "PySR+LLM discovery|none": 42
+ },
+ "recomputed_records": 184,
+ "recomputed_far_r2_within_0.05_of_saved": 154,
+ "recomputed_compared": 164,
+ "v50_2_candidates": 419,
+ "v50_2_candidates_by_source": {
+  "llm_proposal": 332,
+  "pysr_search": 87
+ }
+}
