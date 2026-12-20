@@ -15,12 +15,14 @@ def test_route_smoke_manifest_is_exactly_three_fixed_cases():
     assert len({case["id"] for case in CASES}) == 3
     assert all(case["domain"].startswith("feynman_") for case in CASES)
     assert [case["feature_index"] for case in CASES] == ["0", "0", "joint"]
+    assert [case["expected_direction"] for case in CASES] == ["n1", "x0", "joint"]
 
 
 def test_protocol_summary_preserves_unknown_route_and_component_hash(tmp_path: Path):
     case = CASES[0]
     protocol = {
         "tests": [{
+            "domain": case["domain"],
             "description": "Snell law [extrap:n1]",
             "extrap_r2_far": 0.91,
             "results": {
