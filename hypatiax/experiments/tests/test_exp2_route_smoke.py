@@ -14,6 +14,7 @@ def test_route_smoke_manifest_is_exactly_three_fixed_cases():
     ]
     assert len({case["id"] for case in CASES}) == 3
     assert all(case["domain"].startswith("feynman_") for case in CASES)
+    assert [case["feature_index"] for case in CASES] == ["0", "0", "joint"]
 
 
 def test_protocol_summary_preserves_unknown_route_and_component_hash(tmp_path: Path):
