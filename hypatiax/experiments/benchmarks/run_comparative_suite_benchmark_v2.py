@@ -4394,6 +4394,21 @@ class ProtocolBenchmarkSuite:
                     "nn_correction_applied": False,
                     "pysr_selected": False,
                 })
+                _raw = None
+                if result.success:
+                    _raw = _runner_eval_formula(
+                        result.formula_full or result.formula or "", X, var_names
+                    )
+                if _raw is not None:
+                    _raw = np.asarray(_raw, dtype=float).reshape(-1)
+                if _raw is not None and _raw.shape == np.asarray(y).reshape(-1).shape and np.all(np.isfinite(_raw)):
+                    result.metadata["raw_component_predictions"] = {
+                        "llm_formula_replay": _prediction_component_record(_raw, "llm_formula_replay")
+                    }
+                else:
+                    result.metadata["raw_component_predictions_unavailable_reason"] = (
+                        "validated_formula_replay_unavailable_or_not_row_aligned"
+                    )
             elif isinstance(method, ImprovedNNMethod):
                 result.metadata.setdefault("method_path", "nn_only")
                 result.metadata.setdefault("telemetry", {
@@ -4493,22 +4508,6 @@ class ProtocolBenchmarkSuite:
                 else:
                     result.metadata["raw_component_predictions_unavailable_reason"] = (
                         "symbolic_predictor_callable_not_retained"
-                    )
-            elif isinstance(method, PureLLMBaselineMethod):
-                _raw = None
-                if result.success:
-                    _raw = _runner_eval_formula(
-                        result.formula_full or result.formula or "", X, var_names
-                    )
-                if _raw is not None:
-                    _raw = np.asarray(_raw, dtype=float).reshape(-1)
-                if _raw is not None and _raw.shape == np.asarray(y).reshape(-1).shape and np.all(np.isfinite(_raw)):
-                    result.metadata["raw_component_predictions"] = {
-                        "llm_formula_replay": _prediction_component_record(_raw, "llm_formula_replay")
-                    }
-                else:
-                    result.metadata["raw_component_predictions_unavailable_reason"] = (
-                        "validated_formula_replay_unavailable_or_not_row_aligned"
                     )
             result.time = time.time() - t0
             results[method.name] = result
