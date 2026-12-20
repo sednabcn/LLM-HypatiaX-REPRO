@@ -196,7 +196,9 @@ def main() -> int:
     if args.samples < 4 or args.seed != 42:
         raise SystemExit("route smoke requires samples >= 4 and the pre-registered seed 42")
     root = Path(args.output_root).resolve()
-    root.mkdir(parents=True, exist_ok=False)
+    root.mkdir(parents=True, exist_ok=True)
+    if any(root.iterdir()):
+        raise SystemExit(f"refusing to reuse non-empty diagnostic output root: {root}")
     results = []
     for case in CASES:
         results.append(run_case(case, args, root))
