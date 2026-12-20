@@ -1,11 +1,11 @@
 {
-  "generated_at_utc": "2026-12-20T03:20:41.227809+00:00",
+  "generated_at_utc": "2026-12-20T18:30:45.560209+00:00",
   "step": "exp2_feynman_extrap",
   "worker_outputs_complete": true,
   "status": "complete",
-  "run_id": "50550481094",
+  "run_id": "50634657642",
   "run_attempt": "1",
-  "git_sha": "593a5e7ce5397fc1776492eccb1bca4afafb690c",
+  "git_sha": "698fb7c143262af5dc482c1740f10b3912f9ee40",
   "shard": null,
   "expected_domains": [
     "feynman_biology",
@@ -27,8 +27,8 @@
         "a": "EnhancedHybridSystemDeFi (core)",
         "b": "HybridDiscoverySystem v50_2 (tools)",
         "shared": 98,
-        "comparable": 66,
-        "identical_far_r2": 39,
+        "comparable": 68,
+        "identical_far_r2": 38,
         "fully_identical": false
       },
       {
@@ -59,23 +59,23 @@
         "a": "EnhancedHybridSystemDeFi (core)",
         "b": "SymbolicEngineWithLLM (tools)",
         "shared": 98,
-        "comparable": 82,
-        "identical_far_r2": 59,
+        "comparable": 94,
+        "identical_far_r2": 65,
         "fully_identical": false
       },
       {
         "a": "HybridDiscoverySystem v50_2 (tools)",
         "b": "HybridSystemLLMNN all-domains (core)",
         "shared": 98,
-        "comparable": 66,
-        "identical_far_r2": 39,
+        "comparable": 68,
+        "identical_far_r2": 38,
         "fully_identical": false
       },
       {
         "a": "HybridDiscoverySystem v50_2 (tools)",
         "b": "ImprovedNN (core)",
         "shared": 98,
-        "comparable": 67,
+        "comparable": 69,
         "identical_far_r2": 0,
         "fully_identical": false
       },
@@ -83,16 +83,16 @@
         "a": "HybridDiscoverySystem v50_2 (tools)",
         "b": "PureLLM Baseline (core)",
         "shared": 98,
-        "comparable": 66,
-        "identical_far_r2": 39,
+        "comparable": 68,
+        "identical_far_r2": 38,
         "fully_identical": false
       },
       {
         "a": "HybridDiscoverySystem v50_2 (tools)",
         "b": "SymbolicEngineWithLLM (tools)",
         "shared": 98,
-        "comparable": 61,
-        "identical_far_r2": 45,
+        "comparable": 69,
+        "identical_far_r2": 44,
         "fully_identical": false
       },
       {
@@ -115,8 +115,8 @@
         "a": "HybridSystemLLMNN all-domains (core)",
         "b": "SymbolicEngineWithLLM (tools)",
         "shared": 98,
-        "comparable": 82,
-        "identical_far_r2": 59,
+        "comparable": 94,
+        "identical_far_r2": 65,
         "fully_identical": false
       },
       {
@@ -131,7 +131,7 @@
         "a": "ImprovedNN (core)",
         "b": "SymbolicEngineWithLLM (tools)",
         "shared": 98,
-        "comparable": 84,
+        "comparable": 95,
         "identical_far_r2": 0,
         "fully_identical": false
       },
@@ -139,8 +139,8 @@
         "a": "PureLLM Baseline (core)",
         "b": "SymbolicEngineWithLLM (tools)",
         "shared": 98,
-        "comparable": 82,
-        "identical_far_r2": 59,
+        "comparable": 94,
+        "identical_far_r2": 65,
         "fully_identical": false
       }
     ],
@@ -164,102 +164,102 @@
   "benchmark_row_count": 588,
   "protocol_files": [
     {
-      "file": "protocol_core_extrap_20261219_234027_906202.json",
-      "sha256": "3397d59caaadb577ecec8262d5dfdf858eb1c4130dbbb71d74ac70002c037e1d",
-      "bytes": 914656,
-      "domain": "feynman_biology",
-      "equations": 6
-    },
-    {
-      "file": "protocol_core_extrap_20261219_234129_169662.json",
-      "sha256": "1e3f15c48d71cbac52d113751394da91657293ec30291b7014bde57076af8ada",
-      "bytes": 710959,
+      "file": "protocol_core_extrap_20261220_144114_068320.json",
+      "sha256": "eeceb69598b254f0b07826030ac9b76186135f220f2b51193ef45ecf5813c34b",
+      "bytes": 763642,
       "domain": "feynman_electrochemistry",
       "equations": 4
     },
     {
-      "file": "protocol_core_extrap_20261220_000516_444657.json",
-      "sha256": "424b23e4932dbf8eb86d805c4e711ff085dc8979df1ab502500ce373d5bed293",
-      "bytes": 419592,
+      "file": "protocol_core_extrap_20261220_145815_957077.json",
+      "sha256": "095af01b249bf77dbae27c5d38ca72e6bc824137c5c82d1c825a5ec2bf3d2ae7",
+      "bytes": 863346,
+      "domain": "feynman_biology",
+      "equations": 6
+    },
+    {
+      "file": "protocol_core_extrap_20261220_150051_139907.json",
+      "sha256": "dcac690c5d823dabab726076392ccba630df2a44a62dbba4b9c4bbda6cf69bc6",
+      "bytes": 463037,
       "domain": "feynman_magnetism",
       "equations": 3
     },
     {
-      "file": "protocol_core_extrap_20261220_002219_778773.json",
-      "sha256": "c870b8d71a9481c14dec28253f8854bb03c957c72812aad13c0d53b878a56864",
-      "bytes": 744778,
-      "domain": "feynman_chemistry",
-      "equations": 5
-    },
-    {
-      "file": "protocol_core_extrap_20261220_005246_881594.json",
-      "sha256": "aa82aacba3ecf612cf95113dc393f0e058ba64bed06e56857efd0e8b62460fa9",
-      "bytes": 1275716,
+      "file": "protocol_core_extrap_20261220_154403_050969.json",
+      "sha256": "f7757ab41f737ed05ac42c94647393e6740fc39de4287bc6684356a282beb49a",
+      "bytes": 1379910,
       "domain": "feynman_optics",
       "equations": 8
     },
     {
-      "file": "protocol_core_extrap_20261220_010526_129166.json",
-      "sha256": "e0d3f43a17f0b02c44bf084ef3b1d4ccf236c911eb5dae4469a24740a89c912a",
-      "bytes": 2548138,
+      "file": "protocol_core_extrap_20261220_154614_820953.json",
+      "sha256": "3bcd999e0e5dcfb59864f2d9e219fa9da33d7fd47651aea5d3866a673b201045",
+      "bytes": 849994,
+      "domain": "feynman_chemistry",
+      "equations": 5
+    },
+    {
+      "file": "protocol_core_extrap_20261220_160822_562847.json",
+      "sha256": "4f0b795612db7e6436f1be04d9d975cb0b37dbeee3a4463ae3e4c955fdc3ccd8",
+      "bytes": 2517076,
       "domain": "feynman_electromagnetism",
       "equations": 17
     },
     {
-      "file": "protocol_core_extrap_20261220_011741_133093.json",
-      "sha256": "fc6c782f5a9f640915a73a9151d4754b0a7a2f620ad01cc85935c7cdb9e15ee5",
-      "bytes": 1054644,
-      "domain": "feynman_electrostatics",
-      "equations": 8
-    },
-    {
-      "file": "protocol_core_extrap_20261220_012930_070497.json",
-      "sha256": "5c4b1403c41406115f4e9a80ca34fd06b97626a1e827b0d9188581d08b13e97d",
-      "bytes": 177733,
+      "file": "protocol_core_extrap_20261220_163203_030148.json",
+      "sha256": "71c01f0b201c33e8526052e46ce41dca81f273f695f520b9e0d2be900a708ff5",
+      "bytes": 220330,
       "domain": "feynman_probability",
       "equations": 3
     },
     {
-      "file": "protocol_core_extrap_20261220_020831_444149.json",
-      "sha256": "61d1888bc5dd6d6908c9f2f30e6fc802fa3254386f726638aea9d5ed1f3a1149",
-      "bytes": 2271143,
-      "domain": "feynman_mechanics",
-      "equations": 15
+      "file": "protocol_core_extrap_20261220_164029_941182.json",
+      "sha256": "4913f73ce21d5fd3c6b3b833922ca7b38a351b5d618b5dd1098342258a6e4e49",
+      "bytes": 1197495,
+      "domain": "feynman_electrostatics",
+      "equations": 8
     },
     {
-      "file": "protocol_core_extrap_20261220_024015_790643.json",
-      "sha256": "9e6269c41f66bbabe83ea8f58741535f1d89e75221763cef47c400b02703eb60",
-      "bytes": 1749324,
+      "file": "protocol_core_extrap_20261220_171214_822929.json",
+      "sha256": "8af96dabb7abb066c7435629d049a0b88e9105bcb67ea7db66a85345d3ed7b47",
+      "bytes": 2122286,
       "domain": "feynman_thermodynamics",
       "equations": 14
     },
     {
-      "file": "protocol_core_extrap_20261220_032005_020118.json",
-      "sha256": "aa5e32157af43cda12909a9af025440962d78d04d0f908f0c33c29804178214d",
-      "bytes": 1834457,
+      "file": "protocol_core_extrap_20261220_174000_062145.json",
+      "sha256": "a9e0a9b90f32311dbe68bf0f73d3808790c3e3c2693fdb2927d71399b908bd37",
+      "bytes": 2504401,
+      "domain": "feynman_mechanics",
+      "equations": 15
+    },
+    {
+      "file": "protocol_core_extrap_20261220_183010_387229.json",
+      "sha256": "eb2e9b183e58773975a6ad32bea360c4b6da610ae892b54fce9f3a0f7dfcc785",
+      "bytes": 2299668,
       "domain": "feynman_quantum",
       "equations": 15
     }
   ],
   "discovery_report_artifact": {
     "file": "discovery_reports_extrap.json",
-    "sha256": "693e09c6cdfa662f09f5e4158e82f51e49cc68c21bb32e28c6d5b6427227f756",
-    "bytes": 4248998,
+    "sha256": "6e016497585e864b37a72ee9177289535011f74d9e86739ac7c15088b9bedbc0",
+    "bytes": 4217022,
     "report_count": 98,
     "status": "present"
   },
   "gate_diagnostics_artifact": {
     "file": "exp2_gate_diagnostics.json",
-    "sha256": "f05c567ffd9a44eab3ac1fad99af21838120781341f033e950f85b51c72b3209",
-    "bytes": 1769,
+    "sha256": "73f98597f2aa4039bdbe6094579483b5394a765e0737c855f7155344b42eca69",
+    "bytes": 1633,
     "report_count": 98,
     "candidate_count": 433,
     "status": "present"
   },
   "benchmark_file": {
     "file": "benchmark_results_extrap.json",
-    "sha256": "a893083a2465b4d31d3133f94eed2ec107fffd19ea6807138242d0b2aaabdb51",
-    "bytes": 3128901
+    "sha256": "fd1931b00ed598cf84a88176eda5dcd62e2a365ead5719eb978e6cc90da9c657",
+    "bytes": 3195059
   },
   "post_run_analysis": {
     "repository": "sednabcn/LLM-HypatiaX-DEV",
