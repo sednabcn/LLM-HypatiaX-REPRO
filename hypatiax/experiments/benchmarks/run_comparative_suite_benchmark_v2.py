@@ -3039,6 +3039,12 @@ try:
                     )
                 ),
                 "engine_route": _discovery.get("llm_mode", "unknown"),
+                "selected_route": _discovery.get("selected_route"),
+                "selected_candidate_source": (
+                    _discovery.get("selected_candidate_source")
+                    or _discovery.get("candidate_source")
+                ),
+                "pysr_search_used": _discovery.get("pysr_search_used"),
                 "pysr_refinement_used": (
                     _discovery.get("pysr_time") is not None
                     or _discovery.get("pysr_candidate") is not None
