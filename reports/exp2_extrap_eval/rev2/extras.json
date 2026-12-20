@@ -1,0 +1,15 @@
+{
+ "shapley_collapsed": {
+  "LLM-trio": 35.08333333333333,
+  "ImprovedNN": 15.25,
+  "SymbolicEngine+LLM": 28.083333333333332,
+  "HybridDiscovery-v50.2": 19.583333333333332
+ },
+ "loo_collapsed": {
+  "LLM-trio": 9,
+  "ImprovedNN": 0,
+  "SymbolicEngine+LLM": 0,
+  "HybridDiscovery-v50.2": 0
+ },
+ "unsolved": []
+}
