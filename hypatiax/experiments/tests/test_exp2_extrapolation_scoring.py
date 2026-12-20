@@ -895,3 +895,27 @@ def test_frozen_predictor_resolves_physical_constants_but_variables_win():
     state_k = dict(state, feature_names=["k"])
     pred3 = build_symbolic_fit_predictor("2*k", ["k"], state_k)
     assert np.allclose(pred3(np.array([[3.0]])), [6.0])
+
+
+def test_protocol_method_telemetry_has_explicit_unavailable_reasons_and_verified_replay():
+    """Audit adapter-boundary telemetry without changing scientific selection."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3]
+    source = (
+        root / "hypatiax/experiments/benchmarks/run_comparative_suite_benchmark_v2.py"
+    ).read_text(encoding="utf-8")
+
+    # Each route label is derived from a backend decision/selected_route, never
+    # from aggregate metrics. Missing evidence remains explicitly unclassified.
+    assert '"backend_decision_missing_or_unrecognized"' in source
+    assert '"selected_route_missing_or_unrecognized"' in source
+    assert '"backend_does_not_expose_acceptance_event"' in source
+
+    # Raw vectors are retained only from actual predictor/formula replay and
+    # carry a row-alignment + finite-value gate before hashing.
+    assert '"symbolic_engine_fit_replay"' in source
+    assert '"llm_formula_replay"' in source
+    assert '"no_verified_row_aligned_component_predictor_available"' in source
+    assert '"validated_formula_replay_unavailable_or_not_row_aligned"' in source
+    assert '"symbolic_predictor_callable_not_retained"' in source
