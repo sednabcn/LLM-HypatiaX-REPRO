@@ -3,7 +3,8 @@ from pathlib import Path
 
 from hypatiax.analysis.training_only_selector import evaluate, select
 
-RUN = Path(__file__).resolve().parents[2] / "data/results/comparison_results/feynman-tests/exp2_extrap/benchmark_results_extrap.json"
+# Frozen copy of run 50367383115 (the repo's results folder is overwritten by later runs).
+RUN = Path(__file__).resolve().parent / "fixtures" / "exp2_run50367383115_selector_rows.json"
 
 
 def _row(method, r2, far, success=True):
