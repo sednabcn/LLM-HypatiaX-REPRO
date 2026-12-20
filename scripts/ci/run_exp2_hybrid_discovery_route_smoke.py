@@ -22,6 +22,7 @@ CASES = (
         "match": "Snell",
         "description": "LLM-selected candidate in the prior protocol",
         "expected_route_family": "llm_selected",
+        "feature_index": "0",
     },
     {
         "id": "nernst_equation",
@@ -29,6 +30,7 @@ CASES = (
         "match": "Nernst",
         "description": "PySR selected after LLM proposal attempts in the prior protocol",
         "expected_route_family": "pysr_selected_after_llm",
+        "feature_index": "0",
     },
     {
         "id": "double_slit",
@@ -36,6 +38,7 @@ CASES = (
         "match": "Double-slit",
         "description": "PySR selected with mixed LLM proposal-generation evidence in the prior protocol",
         "expected_route_family": "pysr_selected_with_llm_generation_failure_evidence",
+        "feature_index": "joint",
     },
 )
 METHOD_NAME = "HybridDiscoverySystem v50_2 (tools)"
@@ -147,6 +150,7 @@ def run_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         "--extrap",
         "--extrap-multiplier", "2.0",
         "--extrap-train-frac", "0.8",
+        "--extrap-feature-index", str(case["feature_index"]),
         "--pysr-timeout", str(args.pysr_timeout),
         "--method-timeout", str(args.method_timeout),
         "--populations", str(args.populations),
