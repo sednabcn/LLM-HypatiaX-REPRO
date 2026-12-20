@@ -31,6 +31,10 @@ def test_protocol_summary_preserves_unknown_route_and_component_hash(tmp_path: P
                     "r2": 0.99,
                     "metadata": {
                         "method_path": "unclassified_prediction_path",
+                        "discovery_report": {
+                            "selected_route": "pysr_selected_after_llm",
+                            "selected_candidate_source": "pysr_search",
+                        },
                         "telemetry": {
                             "llm_provider_called": True,
                             "llm_proposal_accepted": None,
@@ -58,6 +62,8 @@ def test_protocol_summary_preserves_unknown_route_and_component_hash(tmp_path: P
     assert result["direction_count"] == 1
     direction = result["directions"][0]
     assert direction["method_path"] == "unclassified_prediction_path"
+    assert direction["selected_route"] == "pysr_selected_after_llm"
+    assert direction["selected_candidate_source"] == "pysr_search"
     assert direction["llm_proposal_accepted"] is None
     assert direction["raw_component_predictions"]["hybrid_discovery_symbolic_fit"]["sha256"] == "a" * 64
     assert result["classified_direction_count"] == 0
