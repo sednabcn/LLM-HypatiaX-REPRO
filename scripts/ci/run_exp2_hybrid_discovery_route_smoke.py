@@ -74,9 +74,10 @@ def summarize_protocol(protocol_path: Path, case: dict) -> dict:
         if isinstance(item, dict)
         and case["match"].lower() in str(item.get("description", "")).lower()
     ]
-    if not matching:
+    if len(matching) != 1:
         raise ValueError(
-            f"{protocol_path.name}: no test description matched {case['match']!r}"
+            f"{protocol_path.name}: expected exactly one selected direction for "
+            f"{case['match']!r}, found {len(matching)}"
         )
 
     directions = []
@@ -213,6 +214,10 @@ def main() -> int:
         "official_benchmark": False,
         "seed": args.seed,
         "samples": args.samples,
+        "github_run_id": os.environ.get("GITHUB_RUN_ID"),
+        "github_run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+        "git_sha": os.environ.get("GITHUB_SHA"),
+        "workflow": os.environ.get("GITHUB_WORKFLOW"),
         "method": METHOD_NAME,
         "cases": results,
         "summary": {
