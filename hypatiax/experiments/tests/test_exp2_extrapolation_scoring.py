@@ -668,6 +668,64 @@ def test_v50_2_enforces_explicit_training_acceptance_threshold():
 
 
 
+
+def test_final_training_acceptance_failure_downgrades_report_to_provisional():
+    from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+        _mark_discovery_report_provisional_after_failure,
+    )
+
+    report = {
+        "schema_version": "1.0",
+        "status": "accepted",
+        "selected_candidate_id": "candidate-1",
+        "candidates": [{"candidate_id": "candidate-1", "eligible": True}],
+        "failure_reasons": [],
+        "provenance": {"selection_data_scope": "training_region_only"},
+    }
+
+    updated = _mark_discovery_report_provisional_after_failure(
+        report,
+        failure_stage="final_training_acceptance",
+        failure_reason="training R2=0.91 below threshold=0.97",
+        threshold=0.97,
+        observed_r2=0.91,
+    )
+
+    assert updated["status"] == "provisional"
+    assert updated["selected_candidate_id"] == "candidate-1"
+    assert updated["candidates"] == report["candidates"]
+    final_gate = updated["provenance"]["final_predictor_acceptance"]
+    assert final_gate["status"] == "failed"
+    assert final_gate["failure_stage"] == "final_training_acceptance"
+    assert final_gate["observed_training_r2"] == pytest.approx(0.91)
+    assert final_gate["required_training_r2"] == pytest.approx(0.97)
+    assert final_gate["far_test_data_used"] is False
+    assert final_gate["predictor_published"] is False
+    assert "final_training_acceptance" in updated["failure_reasons"][0]
+    # The helper returns a new envelope; source evidence is not mutated.
+    assert report["status"] == "accepted"
+
+
+def test_final_training_acceptance_failure_does_not_relabel_nonaccepted_reports():
+    from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+        _mark_discovery_report_provisional_after_failure,
+    )
+
+    report = {
+        "status": "no_credible_candidate",
+        "selected_candidate_id": None,
+        "failure_reasons": ["no candidate passed"],
+        "provenance": {},
+    }
+    updated = _mark_discovery_report_provisional_after_failure(
+        report,
+        failure_stage="top_level_discover_exception",
+        failure_reason="ValueError: failed",
+        threshold=0.97,
+        observed_r2=float("nan"),
+    )
+    assert updated == report
+
 def test_discovery_report_extraction_preserves_nested_worker_envelopes():
     from hypatiax.experiments.benchmarks.exp2_extrapolation_core import (
         extract_discovery_report,
@@ -691,8 +749,10 @@ def test_v2_hybrid_adapter_preserves_nested_discovery_report_on_handoff_failure(
     source = (
         root / "hypatiax/experiments/benchmarks/run_comparative_suite_benchmark_v2.py"
     ).read_text(encoding="utf-8")
-    assert source.count('"discovery_report": extract_discovery_report(result)') == 3
+    assert source.count('"discovery_report": extract_discovery_report(result)') == 2
     assert '"predictor_handoff_traceback": _traceback.format_exc(limit=8)' in source
+    assert '"predictor_handoff_failure"' in source
+    assert '_mark_discovery_report_provisional_after_failure' in source
 
 
 def test_hybrid_replay_accepts_exact_r2_with_sentinel_or_fit_space_rmse():

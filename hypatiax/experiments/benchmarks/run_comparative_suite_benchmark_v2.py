@@ -4098,6 +4098,18 @@ class HybridSystemV50_2Method(BaseMethod):
                         f"{type(_predictor_exc).__name__}: {_predictor_exc!r}"
                     )
                     _emit_handoff_diagnostic("HybridDiscovery", _predictor_exc, result)
+                    _failed_report = extract_discovery_report(result)
+                    if isinstance(_failed_report, dict) and _failed_report.get("status") in {
+                        "accepted", "accepted_with_warnings"
+                    }:
+                        from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+                            _mark_discovery_report_provisional_after_failure,
+                        )
+                        _failed_report = _mark_discovery_report_provisional_after_failure(
+                            _failed_report,
+                            failure_stage="predictor_handoff_failure",
+                            failure_reason=_predictor_error,
+                        )
                     return self._unavailable(
                         "HybridDiscovery predictor handoff failed closed: "
                         f"{_predictor_error}",
@@ -4106,7 +4118,7 @@ class HybridSystemV50_2Method(BaseMethod):
                             "predictor_handoff_status": "failed_closed",
                             "predictor_handoff_error": _predictor_error,
                             "predictor_handoff_traceback": _traceback.format_exc(limit=8),
-                            "discovery_report": extract_discovery_report(result),
+                            "discovery_report": _failed_report,
                             "discovery_problem_contract": (
                                 result.get("benchmark_provenance") or {}
                             ).get("discovery_problem_contract", {}),
