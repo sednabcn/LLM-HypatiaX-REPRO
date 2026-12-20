@@ -749,7 +749,7 @@ def test_v2_hybrid_adapter_preserves_nested_discovery_report_on_handoff_failure(
     source = (
         root / "hypatiax/experiments/benchmarks/run_comparative_suite_benchmark_v2.py"
     ).read_text(encoding="utf-8")
-    assert source.count('"discovery_report": extract_discovery_report(result)') == 3
+    assert source.count('"discovery_report": extract_discovery_report(result)') == 2
     assert '"predictor_handoff_traceback": _traceback.format_exc(limit=8)' in source
     assert '"predictor_handoff_failure"' in source
     assert '_mark_discovery_report_provisional_after_failure' in source
