@@ -4411,6 +4411,105 @@ class ProtocolBenchmarkSuite:
                                 _nn_raw, "nn_only_prediction"
                             )
                         }
+                else:
+                    result.metadata.setdefault("raw_component_predictions_unavailable_reason",
+                                               "nn_predictor_callable_not_retained")
+            elif isinstance(method, HybridDeFiMethod):
+                _decision = str(result.metadata.get("decision", "unknown")).lower()
+                _route_map = {
+                    "llm": "llm_only",
+                    "nn": "nn_only",
+                    "nn_fallback": "nn_only",
+                    "blend": "llm_plus_nn_residual",
+                    "ensemble": "llm_plus_nn_residual",
+                }
+                _path = _route_map.get(_decision, "unclassified_prediction_path")
+                result.metadata["method_path"] = _path
+                result.metadata["method_path_classification_reason"] = (
+                    "explicit_backend_decision" if _path != "unclassified_prediction_path"
+                    else "backend_decision_missing_or_unrecognized"
+                )
+                result.metadata["telemetry"] = {
+                    "llm_provider_called": result.metadata.get("llm_called"),
+                    "llm_proposal_accepted": None,
+                    "llm_proposal_acceptance_reason": "backend_does_not_expose_acceptance_event",
+                    "nn_correction_applied": result.metadata.get("residual_correction_applied"),
+                    "pysr_selected": False,
+                }
+                _raw = None
+                if result.success and _path == "llm_only":
+                    _raw = _runner_eval_formula(
+                        result.formula_full or result.formula or "", X, var_names
+                    )
+                if _raw is not None:
+                    _raw = np.asarray(_raw, dtype=float).reshape(-1)
+                if _raw is not None and _raw.shape == np.asarray(y).reshape(-1).shape and np.all(np.isfinite(_raw)):
+                    result.metadata["raw_component_predictions"] = {
+                        "llm_formula_replay": _prediction_component_record(_raw, "llm_formula_replay")
+                    }
+                else:
+                    result.metadata["raw_component_predictions_unavailable_reason"] = (
+                        "no_verified_row_aligned_component_predictor_available"
+                    )
+            elif isinstance(method, SymbolicEngineMethod):
+                _provenance = result.metadata
+                _route = str(_provenance.get("selected_route", "unknown")).lower()
+                _route_map = {
+                    "llm_only": "llm_only",
+                    "pysr_selected_after_llm": "pysr_selected_after_llm",
+                    "llm_selected_after_pysr": "llm_selected_after_pysr",
+                    "pysr_fallback_after_llm_failure": "pysr_fallback_after_llm_failure",
+                    "pysr_only_or_llm_unavailable": "pysr_only",
+                }
+                _path = _route_map.get(_route, "unclassified_prediction_path")
+                result.metadata["method_path"] = _path
+                result.metadata["method_path_classification_reason"] = (
+                    "explicit_selected_route" if _path != "unclassified_prediction_path"
+                    else "selected_route_missing_or_unrecognized"
+                )
+                result.metadata["telemetry"] = {
+                    "llm_provider_called": _provenance.get("llm_called"),
+                    "llm_proposal_accepted": None,
+                    "llm_proposal_acceptance_reason": "backend_does_not_expose_acceptance_event",
+                    "nn_correction_applied": False,
+                    "pysr_selected": (
+                        True if _path in {"pysr_selected_after_llm", "pysr_fallback_after_llm_failure", "pysr_only"}
+                        else False if _path in {"llm_only", "llm_selected_after_pysr"} else None
+                    ),
+                }
+                _symbolic_predict = getattr(result, "_predict_fn", None)
+                if callable(_symbolic_predict):
+                    _symbolic_raw = np.asarray(_symbolic_predict(X), dtype=float).reshape(-1)
+                    if _symbolic_raw.shape == np.asarray(y).reshape(-1).shape and np.all(np.isfinite(_symbolic_raw)):
+                        result.metadata["raw_component_predictions"] = {
+                            "symbolic_engine_fit_replay": _prediction_component_record(
+                                _symbolic_raw, "symbolic_engine_fit_replay"
+                            )
+                        }
+                    else:
+                        result.metadata["raw_component_predictions_unavailable_reason"] = (
+                            "symbolic_fit_replay_shape_or_finiteness_check_failed"
+                        )
+                else:
+                    result.metadata["raw_component_predictions_unavailable_reason"] = (
+                        "symbolic_predictor_callable_not_retained"
+                    )
+            elif isinstance(method, PureLLMBaselineMethod):
+                _raw = None
+                if result.success:
+                    _raw = _runner_eval_formula(
+                        result.formula_full or result.formula or "", X, var_names
+                    )
+                if _raw is not None:
+                    _raw = np.asarray(_raw, dtype=float).reshape(-1)
+                if _raw is not None and _raw.shape == np.asarray(y).reshape(-1).shape and np.all(np.isfinite(_raw)):
+                    result.metadata["raw_component_predictions"] = {
+                        "llm_formula_replay": _prediction_component_record(_raw, "llm_formula_replay")
+                    }
+                else:
+                    result.metadata["raw_component_predictions_unavailable_reason"] = (
+                        "validated_formula_replay_unavailable_or_not_row_aligned"
+                    )
             result.time = time.time() - t0
             results[method.name] = result
 
