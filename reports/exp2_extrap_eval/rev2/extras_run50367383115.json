@@ -1,0 +1,17 @@
+{
+ "shapley_collapsed": {
+  "LLM-trio": 44.333333333333336,
+  "ImprovedNN": 19.833333333333332,
+  "SymbolicEngine+LLM": 19.666666666666664,
+  "HybridDiscovery-v50.2": 13.166666666666666
+ },
+ "loo_collapsed": {
+  "LLM-trio": 18,
+  "ImprovedNN": 3,
+  "SymbolicEngine+LLM": 0,
+  "HybridDiscovery-v50.2": 0
+ },
+ "unsolved": [
+  "Zeeman energy: electron spin in magnetic field [extrap:ms]"
+ ]
+}

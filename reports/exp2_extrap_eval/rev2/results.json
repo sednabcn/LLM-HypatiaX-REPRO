@@ -1,0 +1,590 @@
+{
+ "meta": {
+  "run_id": "50550481094",
+  "git_sha": "593a5e7ce5397fc1776492eccb1bca4afafb690c",
+  "equations": 98,
+  "laws": 30,
+  "domains": 11,
+  "methods": 6,
+  "rows": 588
+ },
+ "methods": [
+  {
+   "method": "PureLLM",
+   "avail": 96,
+   "solved99": 86,
+   "solved90": 86,
+   "rate": 0.8775510204081632,
+   "wlo": 0.7980698895315725,
+   "whi": 0.9285487024779795,
+   "clo": 0.7555496453900709,
+   "chi": 0.9782608695652174,
+   "precision": 0.8958333333333334,
+   "median_far": 1.0,
+   "n_neg": 10,
+   "median_nrmse": 0.0,
+   "rt_med": 10.220658898353577,
+   "rt_tot_h": 0.2811720583173964
+  },
+  {
+   "method": "EnhancedHybrid",
+   "avail": 96,
+   "solved99": 86,
+   "solved90": 86,
+   "rate": 0.8775510204081632,
+   "wlo": 0.7980698895315725,
+   "whi": 0.9285487024779795,
+   "clo": 0.7575757575757576,
+   "chi": 0.979381443298969,
+   "precision": 0.8958333333333334,
+   "median_far": 1.0,
+   "n_neg": 10,
+   "median_nrmse": 0.0,
+   "rt_med": 12.978282809257507,
+   "rt_tot_h": 0.34568027284410263
+  },
+  {
+   "method": "HybridLLMNN",
+   "avail": 96,
+   "solved99": 86,
+   "solved90": 86,
+   "rate": 0.8775510204081632,
+   "wlo": 0.7980698895315725,
+   "whi": 0.9285487024779795,
+   "clo": 0.7596064814814815,
+   "chi": 0.978494623655914,
+   "precision": 0.8958333333333334,
+   "median_far": 1.0,
+   "n_neg": 10,
+   "median_nrmse": 0.0,
+   "rt_med": 11.407588958740234,
+   "rt_tot_h": 0.3102257627248764
+  },
+  {
+   "method": "ImprovedNN",
+   "avail": 97,
+   "solved99": 51,
+   "solved90": 76,
+   "rate": 0.5204081632653061,
+   "wlo": 0.4226063199448908,
+   "whi": 0.6166703607042743,
+   "clo": 0.40425531914893614,
+   "chi": 0.6336633663366337,
+   "precision": 0.5257731958762887,
+   "median_far": 0.9934212374308282,
+   "n_neg": 8,
+   "median_nrmse": 0.04694224278287046,
+   "rt_med": 0.7184157371520996,
+   "rt_tot_h": 0.020217054353819954
+  },
+  {
+   "method": "SymbolicEngine+LLM",
+   "avail": 84,
+   "solved99": 83,
+   "solved90": 83,
+   "rate": 0.8469387755102041,
+   "wlo": 0.762709561432064,
+   "whi": 0.9049940096037408,
+   "clo": 0.7346938775510204,
+   "chi": 0.9462508579272476,
+   "precision": 0.9880952380952381,
+   "median_far": 1.0,
+   "n_neg": 1,
+   "median_nrmse": 2.908068111073e-10,
+   "rt_med": 138.7724393606186,
+   "rt_tot_h": 2.791057984497812
+  },
+  {
+   "method": "HybridDiscovery-v50.2",
+   "avail": 68,
+   "solved99": 64,
+   "solved90": 68,
+   "rate": 0.6530612244897959,
+   "wlo": 0.5546595815062417,
+   "whi": 0.7399155233624956,
+   "clo": 0.5101989795918368,
+   "chi": 0.7884868421052628,
+   "precision": 0.9411764705882353,
+   "median_far": 0.9999999999999998,
+   "n_neg": 0,
+   "median_nrmse": 6.4139431810913415e-09,
+   "rt_med": 242.8772795200348,
+   "rt_tot_h": 7.443925021092097
+  }
+ ],
+ "mcnemar": {
+  "PureLLM|EnhancedHybrid": {
+   "a_only": 0,
+   "b_only": 0,
+   "p": 1.0
+  },
+  "PureLLM|HybridLLMNN": {
+   "a_only": 0,
+   "b_only": 0,
+   "p": 1.0
+  },
+  "PureLLM|ImprovedNN": {
+   "a_only": 45,
+   "b_only": 10,
+   "p": 2.0572645155203517e-06
+  },
+  "PureLLM|SymbolicEngine+LLM": {
+   "a_only": 15,
+   "b_only": 12,
+   "p": 0.7011080384254456
+  },
+  "PureLLM|HybridDiscovery-v50.2": {
+   "a_only": 33,
+   "b_only": 11,
+   "p": 0.0012600338162656044
+  },
+  "EnhancedHybrid|HybridLLMNN": {
+   "a_only": 0,
+   "b_only": 0,
+   "p": 1.0
+  },
+  "EnhancedHybrid|ImprovedNN": {
+   "a_only": 45,
+   "b_only": 10,
+   "p": 2.0572645155203517e-06
+  },
+  "EnhancedHybrid|SymbolicEngine+LLM": {
+   "a_only": 15,
+   "b_only": 12,
+   "p": 0.7011080384254456
+  },
+  "EnhancedHybrid|HybridDiscovery-v50.2": {
+   "a_only": 33,
+   "b_only": 11,
+   "p": 0.0012600338162656044
+  },
+  "HybridLLMNN|ImprovedNN": {
+   "a_only": 45,
+   "b_only": 10,
+   "p": 2.0572645155203517e-06
+  },
+  "HybridLLMNN|SymbolicEngine+LLM": {
+   "a_only": 15,
+   "b_only": 12,
+   "p": 0.7011080384254456
+  },
+  "HybridLLMNN|HybridDiscovery-v50.2": {
+   "a_only": 33,
+   "b_only": 11,
+   "p": 0.0012600338162656044
+  },
+  "ImprovedNN|SymbolicEngine+LLM": {
+   "a_only": 5,
+   "b_only": 37,
+   "p": 4.4337048166198656e-07
+  },
+  "ImprovedNN|HybridDiscovery-v50.2": {
+   "a_only": 12,
+   "b_only": 25,
+   "p": 0.04703102743951604
+  },
+  "SymbolicEngine+LLM|HybridDiscovery-v50.2": {
+   "a_only": 23,
+   "b_only": 4,
+   "p": 0.000310748815536499
+  }
+ },
+ "oracle_solved": 98,
+ "contrib": {
+  "PureLLM": {
+   "loo": 0,
+   "unique": 0,
+   "shapley": 18.3
+  },
+  "EnhancedHybrid": {
+   "loo": 0,
+   "unique": 0,
+   "shapley": 18.3
+  },
+  "HybridLLMNN": {
+   "loo": 0,
+   "unique": 0,
+   "shapley": 18.3
+  },
+  "ImprovedNN": {
+   "loo": 0,
+   "unique": 0,
+   "shapley": 10.900000000000004
+  },
+  "SymbolicEngine+LLM": {
+   "loo": 0,
+   "unique": 0,
+   "shapley": 18.45
+  },
+  "HybridDiscovery-v50.2": {
+   "loo": 0,
+   "unique": 0,
+   "shapley": 13.750000000000002
+  }
+ },
+ "trio_identical_far_r2": 98,
+ "trio_identical_formula_text": 0,
+ "resid_applied": {
+  "PureLLM": 0,
+  "EnhancedHybrid": 12,
+  "HybridLLMNN": 0
+ },
+ "resid_delta": [
+  [
+   1.0,
+   1.0
+  ],
+  [
+   1.0,
+   1.0
+  ],
+  [
+   1.0,
+   1.0
+  ],
+  [
+   1.0,
+   1.0
+  ],
+  [
+   1.0,
+   1.0
+  ],
+  [
+   1.0,
+   1.0
+  ],
+  [
+   1.0,
+   1.0
+  ],
+  [
+   1.0,
+   1.0
+  ],
+  [
+   1.0,
+   1.0
+  ],
+  [
+   1.0,
+   1.0
+  ],
+  [
+   1.0,
+   1.0
+  ],
+  [
+   1.0,
+   1.0
+  ]
+ ],
+ "per_domain": {
+  "feynman_biology": {
+   "n": 6,
+   "PureLLM": 6,
+   "EnhancedHybrid": 6,
+   "HybridLLMNN": 6,
+   "ImprovedNN": 1,
+   "SymbolicEngine+LLM": 6,
+   "HybridDiscovery-v50.2": 6,
+   "oracle": 6
+  },
+  "feynman_chemistry": {
+   "n": 5,
+   "PureLLM": 5,
+   "EnhancedHybrid": 5,
+   "HybridLLMNN": 5,
+   "ImprovedNN": 3,
+   "SymbolicEngine+LLM": 5,
+   "HybridDiscovery-v50.2": 2,
+   "oracle": 5
+  },
+  "feynman_electrochemistry": {
+   "n": 4,
+   "PureLLM": 0,
+   "EnhancedHybrid": 0,
+   "HybridLLMNN": 0,
+   "ImprovedNN": 4,
+   "SymbolicEngine+LLM": 4,
+   "HybridDiscovery-v50.2": 4,
+   "oracle": 4
+  },
+  "feynman_electromagnetism": {
+   "n": 17,
+   "PureLLM": 14,
+   "EnhancedHybrid": 14,
+   "HybridLLMNN": 14,
+   "ImprovedNN": 8,
+   "SymbolicEngine+LLM": 17,
+   "HybridDiscovery-v50.2": 12,
+   "oracle": 17
+  },
+  "feynman_electrostatics": {
+   "n": 8,
+   "PureLLM": 8,
+   "EnhancedHybrid": 8,
+   "HybridLLMNN": 8,
+   "ImprovedNN": 4,
+   "SymbolicEngine+LLM": 1,
+   "HybridDiscovery-v50.2": 3,
+   "oracle": 8
+  },
+  "feynman_magnetism": {
+   "n": 3,
+   "PureLLM": 3,
+   "EnhancedHybrid": 3,
+   "HybridLLMNN": 3,
+   "ImprovedNN": 3,
+   "SymbolicEngine+LLM": 3,
+   "HybridDiscovery-v50.2": 3,
+   "oracle": 3
+  },
+  "feynman_mechanics": {
+   "n": 15,
+   "PureLLM": 15,
+   "EnhancedHybrid": 15,
+   "HybridLLMNN": 15,
+   "ImprovedNN": 6,
+   "SymbolicEngine+LLM": 15,
+   "HybridDiscovery-v50.2": 15,
+   "oracle": 15
+  },
+  "feynman_optics": {
+   "n": 8,
+   "PureLLM": 8,
+   "EnhancedHybrid": 8,
+   "HybridLLMNN": 8,
+   "ImprovedNN": 7,
+   "SymbolicEngine+LLM": 7,
+   "HybridDiscovery-v50.2": 7,
+   "oracle": 8
+  },
+  "feynman_probability": {
+   "n": 3,
+   "PureLLM": 3,
+   "EnhancedHybrid": 3,
+   "HybridLLMNN": 3,
+   "ImprovedNN": 2,
+   "SymbolicEngine+LLM": 3,
+   "HybridDiscovery-v50.2": 0,
+   "oracle": 3
+  },
+  "feynman_quantum": {
+   "n": 15,
+   "PureLLM": 13,
+   "EnhancedHybrid": 13,
+   "HybridLLMNN": 13,
+   "ImprovedNN": 4,
+   "SymbolicEngine+LLM": 8,
+   "HybridDiscovery-v50.2": 4,
+   "oracle": 15
+  },
+  "feynman_thermodynamics": {
+   "n": 14,
+   "PureLLM": 11,
+   "EnhancedHybrid": 11,
+   "HybridLLMNN": 11,
+   "ImprovedNN": 9,
+   "SymbolicEngine+LLM": 14,
+   "HybridDiscovery-v50.2": 8,
+   "oracle": 14
+  }
+ },
+ "llm_fail": [
+  {
+   "test": "Clausius-Mossotti: effective field in dielectric [extrap:E0]",
+   "domain": "feynman_electromagnetism",
+   "PureLLM": null,
+   "EnhancedHybrid": null,
+   "HybridLLMNN": null,
+   "ImprovedNN": 0.999740463629853,
+   "SymbolicEngine+LLM": 0.9999999999861242,
+   "HybridDiscovery-v50.2": 0.9999999987963207
+  },
+  {
+   "test": "Clausius-Mossotti: effective field in dielectric [extrap:epsilon]",
+   "domain": "feynman_electromagnetism",
+   "PureLLM": -71.16832079659362,
+   "EnhancedHybrid": -71.16832079659362,
+   "HybridLLMNN": -71.16832079659362,
+   "ImprovedNN": 0.9987815799639289,
+   "SymbolicEngine+LLM": 0.9999999999944943,
+   "HybridDiscovery-v50.2": 0.999999999988848
+  },
+  {
+   "test": "Clausius-Mossotti: effective field in dielectric [extrap:joint]",
+   "domain": "feynman_electromagnetism",
+   "PureLLM": null,
+   "EnhancedHybrid": null,
+   "HybridLLMNN": null,
+   "ImprovedNN": 0.9425034316218349,
+   "SymbolicEngine+LLM": 0.9999999943933472,
+   "HybridDiscovery-v50.2": 0.9999999107308156
+  },
+  {
+   "test": "Fourier's law of heat conduction: heat flux across material [extrap:T1]",
+   "domain": "feynman_thermodynamics",
+   "PureLLM": -3.500433531624738,
+   "EnhancedHybrid": -3.500433531624738,
+   "HybridLLMNN": -3.500433531624738,
+   "ImprovedNN": 0.9963344645890883,
+   "SymbolicEngine+LLM": 1.0,
+   "HybridDiscovery-v50.2": 1.0
+  },
+  {
+   "test": "Fourier's law of heat conduction: heat flux across material [extrap:T2]",
+   "domain": "feynman_thermodynamics",
+   "PureLLM": -4.589107768972809,
+   "EnhancedHybrid": -4.589107768972809,
+   "HybridLLMNN": -4.589107768972809,
+   "ImprovedNN": 0.998902506452765,
+   "SymbolicEngine+LLM": 1.0,
+   "HybridDiscovery-v50.2": null
+  },
+  {
+   "test": "Fourier's law of heat conduction: heat flux across material [extrap:kappa]",
+   "domain": "feynman_thermodynamics",
+   "PureLLM": -4.121226911653985,
+   "EnhancedHybrid": -4.121226911653985,
+   "HybridLLMNN": -4.121226911653985,
+   "ImprovedNN": 0.9986811593461605,
+   "SymbolicEngine+LLM": 1.0,
+   "HybridDiscovery-v50.2": 1.0
+  },
+  {
+   "test": "Nernst equation for electrode potential \u2014 cross-benchmark consistency check [extrap:T]",
+   "domain": "feynman_electrochemistry",
+   "PureLLM": -3.0147044603238484,
+   "EnhancedHybrid": -3.0147044603238484,
+   "HybridLLMNN": -3.0147044603238484,
+   "ImprovedNN": 0.9998749166093648,
+   "SymbolicEngine+LLM": 0.9999999999999896,
+   "HybridDiscovery-v50.2": 0.9994939591610397
+  },
+  {
+   "test": "Nernst equation for electrode potential \u2014 cross-benchmark consistency check [extrap:joint]",
+   "domain": "feynman_electrochemistry",
+   "PureLLM": -3.392322900996443,
+   "EnhancedHybrid": -3.392322900996443,
+   "HybridLLMNN": -3.392322900996443,
+   "ImprovedNN": 0.9997992363610075,
+   "SymbolicEngine+LLM": 0.9999999999952688,
+   "HybridDiscovery-v50.2": 0.9997457930542005
+  },
+  {
+   "test": "Nernst equation for electrode potential \u2014 cross-benchmark consistency check [extrap:ox]",
+   "domain": "feynman_electrochemistry",
+   "PureLLM": -6.602347982200735,
+   "EnhancedHybrid": -6.602347982200735,
+   "HybridLLMNN": -6.602347982200735,
+   "ImprovedNN": 0.999713956523349,
+   "SymbolicEngine+LLM": 0.99999999755934,
+   "HybridDiscovery-v50.2": 0.9999675609014422
+  },
+  {
+   "test": "Nernst equation for electrode potential \u2014 cross-benchmark consistency check [extrap:red]",
+   "domain": "feynman_electrochemistry",
+   "PureLLM": -7.125985516198606,
+   "EnhancedHybrid": -7.125985516198606,
+   "HybridLLMNN": -7.125985516198606,
+   "ImprovedNN": 0.9981442739736031,
+   "SymbolicEngine+LLM": 0.999999999999964,
+   "HybridDiscovery-v50.2": 0.9991058359309143
+  },
+  {
+   "test": "Zeeman energy: electron spin in magnetic field [extrap:B]",
+   "domain": "feynman_quantum",
+   "PureLLM": -3.0641819944068267,
+   "EnhancedHybrid": -3.0641819944068267,
+   "HybridLLMNN": -3.0641819944068267,
+   "ImprovedNN": 0.9989901872551206,
+   "SymbolicEngine+LLM": 1.0,
+   "HybridDiscovery-v50.2": 1.0
+  },
+  {
+   "test": "Zeeman energy: electron spin in magnetic field [extrap:ms]",
+   "domain": "feynman_quantum",
+   "PureLLM": -15.559258070838851,
+   "EnhancedHybrid": -15.559258070838851,
+   "HybridLLMNN": -15.559258070838851,
+   "ImprovedNN": 0.9674995614827435,
+   "SymbolicEngine+LLM": 0.9999999999999981,
+   "HybridDiscovery-v50.2": 0.9999999999999981
+  }
+ ],
+ "llm_fail_rescue": {
+  "PureLLM": 0,
+  "EnhancedHybrid": 0,
+  "HybridLLMNN": 0,
+  "ImprovedNN": 10,
+  "SymbolicEngine+LLM": 12,
+  "HybridDiscovery-v50.2": 11
+ },
+ "v50": {
+  "status_vs_success": {
+   "accepted|True": 68,
+   "accepted|False": 10,
+   "no_credible_candidate|False": 11,
+   "insufficient_validation_evidence|False": 9
+  },
+  "selected_source": {
+   "pysr_search": 52,
+   "llm_proposal": 26
+  },
+  "selected_source_outcome": {
+   "pysr_search|success=True|solved=True": 42,
+   "pysr_search|success=False|solved=False": 6,
+   "pysr_search|success=True|solved=False": 4,
+   "llm_proposal|success=False|solved=False": 4,
+   "llm_proposal|success=True|solved=True": 22
+  },
+  "diag": {
+   "report_count": 98,
+   "candidate_count": 433,
+   "pareto_candidate_count": 155,
+   "selected_candidate_count": 78,
+   "reports_with_empty_pareto_set": 20,
+   "report_status_counts": {
+    "accepted": 78,
+    "insufficient_validation_evidence": 9,
+    "no_credible_candidate": 11
+   },
+   "candidate_source_counts": {
+    "llm_proposal": 338,
+    "pysr_search": 95
+   },
+   "pareto_candidate_source_counts": {
+    "llm_proposal": 89,
+    "pysr_search": 66
+   },
+   "selected_candidate_source_counts": {
+    "llm_proposal": 26,
+    "pysr_search": 52
+   }
+  }
+ },
+ "law_counts": [
+  [
+   "Fourier's law of heat conduction: heat flux across material",
+   5
+  ],
+  [
+   "Total mechanical energy: spring potential + kinetic",
+   5
+  ],
+  [
+   "Coulomb force between two point charges (1D, simplified)",
+   4
+  ],
+  [
+   "Coulomb's law: electric force between charges",
+   4
+  ],
+  [
+   "Dielectric polarisation: P = n * alpha * E (dilute limit)",
+   4
+  ]
+ ],
+ "multi_variant_laws": 30
+}

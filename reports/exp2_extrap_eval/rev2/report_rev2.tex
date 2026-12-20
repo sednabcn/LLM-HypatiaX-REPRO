@@ -1,0 +1,163 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs,longtable,tabularx,array,float,caption,amsmath,graphicx,enumitem}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{nosep,leftmargin=*}
+\newcommand{\rsq}{$R^2$}
+\title{Scientific evaluation of the \texttt{exp2\_feynman\_extrap} extrapolation benchmark:\\ per-method contribution and publication readiness (revision 2)}
+\author{Run 50550481094 (commit \texttt{593a5e7}) compared with run 50367383115; \texttt{sednabcn/LLM-HypatiaX-REPRO}}
+\date{20 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Revision 1 analysed run 50367383115 and concluded the results were not publishable, largely because predictor-handoff defects discarded many symbolic results. Those defects have since been fixed (PRs 731, 736, 738, 742), and a new full run, 50550481094, completed on all 11 domains. On it, SymbolicEngine+LLM solves 83/98 (was 55) and HybridDiscovery v50.2 solves 64/98 (was 42); a training-only selector over the methods solves 98/98, equal to the oracle. The three LLM-based ``hybrid'' variants still solve 86/98 and are still identical on every comparable equation, with zero measurable effect from the NN residual correction.
+\textbf{Verdict: improved, but still not ready to publish as evidence for the hybrid architecture.} The remaining blockers are the duplicated LLM variants, memorisation risk, noiseless single-seed data and the selector having been designed after seeing the first run. Section~\ref{sec:tasks} gives the updated task list and the gate for the next expensive run.
+\end{abstract}
+
+\section{Setup}
+Numbers come from the checked-in results of run 50550481094 (588 rows, 98 equations, 30 laws, 11 domains, single seed), using the scripts in \texttt{reports/exp2\_extrap\_eval/analysis}. \emph{Solved} means far-region \rsq{}~$\ge0.99$ (160 training / 40 far points). \emph{Available} means the method returned a usable predictor. Intervals are law-cluster bootstrap 95\% intervals (30 laws as the independent units); Wilson intervals treating 98 equations as independent are narrower and are given in the repository tables.
+
+\section{What changed between the two runs}
+\begin{table}[H]\centering\small
+\caption{Predictors returned (Avail.) and equations solved, old run 50367383115 versus new run 50550481094.}
+\begin{tabular}{lrrrrr}\toprule Method & Avail. old & Avail. new & Solved old & Solved new & Change\\\midrule
+PureLLM & 96 & 96 & 86 & 86 & +0\\
+EnhancedHybrid & 96 & 96 & 86 & 86 & +0\\
+HybridLLMNN & 96 & 96 & 86 & 86 & +0\\
+ImprovedNN & 97 & 97 & 51 & 51 & +0\\
+SymbolicEngine+LLM & 57 & 84 & 55 & 83 & +28\\
+HybridDiscovery v50.2 & 44 & 68 & 42 & 64 & +22\\
+\bottomrule\end{tabular}\end{table}
+The LLM variants and ImprovedNN are unchanged, as expected, since the fixes listed below touched only the symbolic handoff and evaluation. The gain in SymbolicEngine+LLM and v50.2 comes mainly from predictors that were previously discarded, not from better search; the new run is also a different LLM sample, so small differences are not attributable. The fixes were: an R$^2$-authoritative replay check instead of a worker-RMSE check (PR 731, 736); the ``LLM solution excellent, skipping PySR'' exit now publishes its fit contract (736); a dataset variable named \texttt{k} no longer gets overwritten by Boltzmann's constant (738); and the frozen replay evaluator now resolves physical constants (742). The R$^2$ mismatch check stayed fail-closed, and it caught the \texttt{k} bug.
+
+\section{Headline results}
+\begin{table}[H]\centering\small
+\caption{Run 50550481094, 98 equations. Cluster = law-cluster bootstrap CI. Precision = solved among available. Hours are total runtime.}
+\begin{tabular}{lrrrcrrr}\toprule Method & Avail. & Solved & \% & Cluster 95\% & $\ge$0.9 & Prec.\% & h\\\midrule
+PureLLM & 96 & 86 & 87.8 & [75.6, 97.8] & 86 & 89.6 & 0.28\\
+EnhancedHybrid & 96 & 86 & 87.8 & [75.8, 97.9] & 86 & 89.6 & 0.35\\
+HybridLLMNN & 96 & 86 & 87.8 & [76.0, 97.8] & 86 & 89.6 & 0.31\\
+ImprovedNN & 97 & 51 & 52.0 & [40.4, 63.4] & 76 & 52.6 & 0.02\\
+SymbolicEngine+LLM & 84 & 83 & 84.7 & [73.5, 94.6] & 83 & 98.8 & 2.79\\
+HybridDiscovery v50.2 & 68 & 64 & 65.3 & [51.0, 78.8] & 68 & 94.1 & 7.44\\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{fig_methods.pdf}\caption{Solved fraction (bars, Wilson CI) and coverage (black ticks), run 50550481094.}\end{figure}
+SymbolicEngine+LLM now has the best precision (98.8\%) and 83/98 solved at 2.8~h total, against 0.28~h for PureLLM, which solves 86. v50.2 remains the slowest (7.4~h) with the lowest coverage among the symbolic methods.
+
+\section{Contribution of each method}
+\subsection{The three LLM variants are still one method}
+PureLLM, EnhancedHybrid and HybridLLMNN have identical far-region \rsq{} on 96 of 96 comparable equations (the method-equivalence audit in the shard summary confirms this independently). The residual correction in EnhancedHybrid was applied on 12 equations and changed far \rsq{} by at most 0.0 on all of them. \textbf{There is still no measurable contribution from the NN components of the hybrids.}
+
+\subsection{Pairwise comparison}
+\begin{table}[H]\centering\small
+\caption{Exact McNemar tests on solved@0.99 (equations solved only by the first / only by the second method).}
+\begin{tabular}{lrrr}\toprule Pair & first only & second only & $p$\\\midrule
+PureLLM vs ImprovedNN & 45 & 10 & $<$0.001\\
+PureLLM vs SymbolicEngine+LLM & 15 & 12 & 0.701\\
+PureLLM vs HybridDiscovery v50.2 & 33 & 11 & 0.001\\
+ImprovedNN vs SymbolicEngine+LLM & 5 & 37 & $<$0.001\\
+ImprovedNN vs HybridDiscovery v50.2 & 12 & 25 & 0.047\\
+SymbolicEngine+LLM vs HybridDiscovery v50.2 & 23 & 4 & $<$0.001\\
+PureLLM vs EnhancedHybrid & 0 & 0 & 1.000\\
+PureLLM vs HybridLLMNN & 0 & 0 & 1.000\\
+\bottomrule\end{tabular}\end{table}
+The LLM trio still beats ImprovedNN and v50.2. SymbolicEngine+LLM is now significantly better than both ImprovedNN ($p<0.001$) and v50.2 ($p<0.001$) and is the only method that is competitive with the LLM trio (83 vs 86). $p$-values are uncorrected for the 8 comparisons shown.
+
+\subsection{Marginal and Shapley contribution}
+\begin{table}[H]\centering\small
+\caption{Contribution to the union of solved equations (oracle = 98/98), LLM trio as one player.}
+\begin{tabular}{lrr}\toprule Player & Shapley (equations) & Leave-one-out loss\\\midrule
+LLM trio (as one player) & 35.1 & 9\\
+ImprovedNN & 15.2 & 0\\
+SymbolicEngine+LLM & 28.1 & 0\\
+HybridDiscovery v50.2 & 19.6 & 0\\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.75\textwidth]{fig_contrib.pdf}\caption{Shapley value and leave-one-out loss.}\end{figure}
+Removing the LLM trio now costs only 9 equations, and removing any one of the other three costs nothing, because they overlap. In revision 1 the LLM trio was irreplaceable on 18; the repaired symbolic methods have absorbed much of what only the LLM trio covered. Conversely, the LLM trio is the only method that solves 9 equations. The methods are genuinely complementary at the union level.
+
+\subsection{Where the LLM fails}
+The LLM trio fails on the same 12 equations as before (four laws: Nernst, Clausius--Mossotti, Fourier, Zeeman), all with negative far-region \rsq{}. They are rescued by ImprovedNN on 10, SymbolicEngine+LLM on 12 and v50.2 on 11 of the 12. In revision 1 these counts were 10, 8 and 8.
+\begin{table}[H]\centering\scriptsize
+\caption{Far \rsq{} of the non-LLM methods on the 12 equations where the LLM trio fails (`--' = no predictor).}
+\begin{tabular}{lrrr}\toprule Equation & ImprovedNN & SymbolicEng. & v50.2\\\midrule
+Clausius-Mossotti: effective field in dielec [E0] & 1.000 & 1.000 & 1.000\\
+Clausius-Mossotti: effective field in dielec [epsilon] & 0.999 & 1.000 & 1.000\\
+Clausius-Mossotti: effective field in dielec [joint] & 0.943 & 1.000 & 1.000\\
+Fourier's law of heat conduction: heat flux  [T1] & 0.996 & 1.000 & 1.000\\
+Fourier's law of heat conduction: heat flux  [T2] & 0.999 & 1.000 & --\\
+Fourier's law of heat conduction: heat flux  [kappa] & 0.999 & 1.000 & 1.000\\
+Nernst equation for electrode potential — cr [T] & 1.000 & 1.000 & 0.999\\
+Nernst equation for electrode potential — cr [joint] & 1.000 & 1.000 & 1.000\\
+Nernst equation for electrode potential — cr [ox] & 1.000 & 1.000 & 1.000\\
+Nernst equation for electrode potential — cr [red] & 0.998 & 1.000 & 0.999\\
+Zeeman energy: electron spin in magnetic fie [B] & 0.999 & 1.000 & 1.000\\
+Zeeman energy: electron spin in magnetic fie [ms] & 0.967 & 1.000 & 1.000\\
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Per-domain view}
+\begin{table}[H]\centering\small
+\caption{Equations solved per domain. LLM = PureLLM, Enh = EnhancedHybrid, LNN = HybridLLMNN, INN = ImprovedNN, SE = SymbolicEngine+LLM, v50 = v50.2.}
+\begin{tabular}{lrrrrrrrr}\toprule Domain & $n$ & LLM & Enh & LNN & INN & SE & v50 & Oracle\\\midrule
+biology & 6 & 6 & 6 & 6 & 1 & 6 & 6 & 6\\
+chemistry & 5 & 5 & 5 & 5 & 3 & 5 & 2 & 5\\
+electrochemistry & 4 & 0 & 0 & 0 & 4 & 4 & 4 & 4\\
+electromagnetism & 17 & 14 & 14 & 14 & 8 & 17 & 12 & 17\\
+electrostatics & 8 & 8 & 8 & 8 & 4 & 1 & 3 & 8\\
+magnetism & 3 & 3 & 3 & 3 & 3 & 3 & 3 & 3\\
+mechanics & 15 & 15 & 15 & 15 & 6 & 15 & 15 & 15\\
+optics & 8 & 8 & 8 & 8 & 7 & 7 & 7 & 8\\
+probability & 3 & 3 & 3 & 3 & 2 & 3 & 0 & 3\\
+quantum & 15 & 13 & 13 & 13 & 4 & 8 & 4 & 15\\
+thermodynamics & 14 & 11 & 11 & 11 & 9 & 14 & 8 & 14\\
+\midrule
+Total & 98 & 86 & 86 & 86 & 51 & 83 & 64 & 98\\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.8\textwidth]{fig_laws.pdf}\caption{Fraction of variants solved per law (30 laws).}\end{figure}
+
+\section{HybridDiscovery v50.2: remaining gaps}
+\begin{table}[H]\centering\small
+\caption{Discovery-report status versus predictor availability: old run and new run.}
+\begin{tabular}{lrrrr}\toprule Report status & old: predictor & old: none & new: predictor & new: none\\\midrule
+accepted & 44 & 37 & 68 & 10\\
+insufficient\_validation\_evidence & 0 & 5 & 0 & 9\\
+no\_credible\_candidate & 0 & 12 & 0 & 11\\\bottomrule\end{tabular}\end{table}
+Accepted reports without a usable predictor fell from 37 of 81 to 10 of 78. The remaining 10 are still handoff failures worth diagnosing; the structured \texttt{[HANDOFF-DIAG]} log line added in PR 737 now records the cause. A further 20 equations end with no credible or insufficiently validated candidate; these are search failures, not plumbing. When a predictor is returned, v50.2 is accurate (94.1\% precision), and its selected PySR candidates were solved in 42 of 52 cases. The candidate pool had 433 candidates (338 LLM proposals, 95 PySR) and 20 reports with an empty Pareto set. Selection used training data only in all inspected reports.
+
+\section{Training-only selector}
+A selector that chooses one method per equation from training-side fields only (success flag, training \rsq{}, a fixed priority order; far data never read) solves \textbf{98/98} on this run, equal to the oracle, choosing PureLLM on 86 equations and SymbolicEngine+LLM on 12. This is the strongest result so far in favour of combining methods: the LLM fails visibly in training on its 12 failing equations (training \rsq{} below 0), so a training-only rule can route around it. Caveats: the rule was designed after seeing run 50367383115; the data are noiseless, which makes training \rsq{} an unusually clean signal; and the same 98 equations were used for design and test. It must be validated on held-out laws and with noise before it is claimed.
+
+\section{Validity threats (unchanged unless stated)}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{lXX}\toprule Threat & Evidence & Effect on claims\\\midrule
+Effective sample size & 98 equations are variants of 30 laws & Use law-clustered intervals\\
+Memorisation & 57/98 equation names contain named-law text & LLM success may be recall; favours LLM methods\\
+LLM ceiling & LLM alone reaches 87.8\% & Limited headroom for a hybrid\\
+Duplicate methods & Trio identical on all comparable equations & Three ``methods'' are one; no ablation of NN components\\
+Single run, noiseless & One seed, one far-region split & No variance estimate, no noise robustness\\
+Selector design reuse & Rule designed on run 1, tested on the same laws & Optimistic; needs held-out laws\\
+Metadata & Run metadata now recorded (PR 732) & Improved: model, prompt hashes and versions are logged\\
+Cost & v50.2 about 26$\times$ PureLLM runtime & Efficiency claim unsupported\\\bottomrule\end{tabularx}
+\caption{Threats to validity.}\end{table}
+
+\section{Publication readiness}
+\textbf{Not yet, but much closer.} Claimable now: a reproducible pipeline that completes end to end with run metadata and method-equivalence audits; a descriptive benchmark in which an LLM alone solves 87.8\% and non-LLM methods cover its four failing laws; SymbolicEngine+LLM as a strong, precise method (83/98, 98.8\% precision); and an exploratory training-only combination at 98/98. Not claimable: that the NN residual correction or the hybrid architecture adds anything beyond the LLM; that the selector generalises; or that v50.2 is competitive in cost or coverage.
+
+\section{Task status and plan}\label{sec:tasks}
+\begin{longtable}{p{0.04\textwidth}p{0.47\textwidth}p{0.12\textwidth}p{0.27\textwidth}}\toprule
+\# & Task & Status & Evidence / next step\\\midrule\endhead
+1 & Fix v50.2 predictor handoff & mostly done & 37/81 to 10/78 accepted-without-predictor; diagnose the remaining 10 from \texttt{[HANDOFF-DIAG]}\\
+2 & Make LLM trio genuinely different, real ablations & open & Audit added (PR 732) and shows identity; ablation arms still to build\\
+3 & v50.2 ablations: LLM-only, PySR-only, both & open & Candidate table identifies sources; arms not run\\
+4 & Contamination control: renamed, reparametrised and novel laws & open & Needed before any hybrid claim\\
+5 & Seeds (5), LLM repeats ($\ge$3), law-clustered intervals, multiplicity correction & open & Single seed so far\\
+6 & Noise levels and several far-region distances & open & Noiseless only; also stress-tests the selector\\
+7 & Training-only selector & done, unvalidated & 98/98 here; validate on held-out laws and noise\\
+8 & Record model, prompt hashes, versions, git sha & done & \texttt{run\_metadata} in every protocol file (PR 732)\\
+9 & Pilot on few domains before full runs, resume fix verified & partly done & Pilots found four bugs; resume-checkpoint fix (PR 728) still not verified on a real run\\\bottomrule
+\end{longtable}
+\paragraph{Go/no-go for the next expensive run.} Proceed when tasks 2 and 3 have working arms (verified on one-domain pilots), the remaining 10 v50.2 handoff failures are diagnosed, tasks 4--6 are specified with a stated cost cap, and the resume-checkpoint fix has been exercised on a real run. A rerun of the same 98 equations with the same settings would add little.
+
+\section*{Sources}
+Failure dataset for run 50367383115: \texttt{reports/exp2\_extrap\_eval/failure\_dataset}; for run 50550481094: \texttt{failure\_dataset\_run50550481094}. Scripts in \texttt{reports/exp2\_extrap\_eval/analysis}.
+\end{document}
