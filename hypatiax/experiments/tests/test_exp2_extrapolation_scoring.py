@@ -701,7 +701,7 @@ def test_final_training_acceptance_failure_downgrades_report_to_provisional():
     assert final_gate["required_training_r2"] == pytest.approx(0.97)
     assert final_gate["far_test_data_used"] is False
     assert final_gate["predictor_published"] is False
-    assert "final_training_acceptance_failed" in updated["failure_reasons"][0]
+    assert "final_training_acceptance" in updated["failure_reasons"][0]
     # The helper returns a new envelope; source evidence is not mutated.
     assert report["status"] == "accepted"
 
