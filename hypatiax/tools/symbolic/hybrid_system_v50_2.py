@@ -211,6 +211,62 @@ def _build_training_search_failure_report(selection_audit, *, discovery_problem=
     return report.to_dict()
 
 
+def _mark_discovery_report_provisional_after_training_acceptance_failure(
+    report: Mapping[str, Any] | None,
+    *,
+    threshold: float,
+    observed_r2: float,
+) -> dict[str, Any] | None:
+    """Keep candidate selection evidence, but revoke final acceptance on fit failure.
+
+    A typed report's accepted state means a selected candidate passed the
+    fold-level gates. Exp2 also requires the selected full-training replay to
+    meet its explicit training-acceptance threshold before a usable predictor
+    is published. If that final gate fails, preserve the selected candidate and
+    its evidence while changing the report to provisional.
+    """
+    if not isinstance(report, Mapping):
+        return None
+    updated = dict(report)
+    if updated.get("status") not in {"accepted", "accepted_with_warnings"}:
+        return updated
+
+    try:
+        threshold_value = float(threshold)
+    except (TypeError, ValueError):
+        threshold_value = float("nan")
+    try:
+        observed_value = float(observed_r2)
+    except (TypeError, ValueError):
+        observed_value = float("nan")
+
+    finite_observed = float(observed_value) if np.isfinite(observed_value) else None
+    reason = (
+        "final_training_acceptance_failed: "
+        f"observed_r2={finite_observed!r}, threshold="
+        f"{threshold_value if np.isfinite(threshold_value) else None!r}"
+    )
+    reasons = list(updated.get("failure_reasons") or [])
+    if reason not in reasons:
+        reasons.append(reason)
+    provenance = dict(updated.get("provenance") or {})
+    provenance["final_training_acceptance"] = {
+        "status": "failed",
+        "selection_scope": "training_region_only",
+        "observed_training_r2": finite_observed,
+        "observed_training_r2_finite": finite_observed is not None,
+        "required_training_r2": (
+            float(threshold_value) if np.isfinite(threshold_value) else None
+        ),
+        "far_test_data_used": False,
+        "predictor_published": False,
+    }
+    updated["status"] = "provisional"
+    updated["failure_reasons"] = reasons
+    updated["provenance"] = provenance
+    return updated
+
+
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
@@ -2391,6 +2447,17 @@ class HybridDiscoverySystem:
                     or best_r2 < _acceptance_threshold
                 )
             ):
+                # Fold-level candidate acceptance is not final predictor
+                # acceptance. Keep candidate evidence, but make the report
+                # provisional when the full-training replay fails its gate.
+                self._last_discovery_report = (
+                    _mark_discovery_report_provisional_after_training_acceptance_failure(
+                        getattr(self, "_last_discovery_report", None),
+                        threshold=_acceptance_threshold,
+                        observed_r2=best_r2,
+                    )
+                )
+                best_result["discovery_report"] = self._last_discovery_report
                 raise ValueError(
                     "TRAINING_ACCEPTANCE_FAILED: selected V50.2 candidate "
                     f"training R2={best_r2:.6g} is below the required "
