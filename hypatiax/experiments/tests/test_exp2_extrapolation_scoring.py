@@ -979,3 +979,20 @@ def test_protocol_method_telemetry_has_explicit_unavailable_reasons_and_verified
     assert '"no_verified_row_aligned_component_predictor_available"' in source
     assert '"validated_formula_replay_unavailable_or_not_row_aligned"' in source
     assert '"symbolic_predictor_callable_not_retained"' in source
+
+
+def test_selected_predictor_replay_failure_is_distinguished_from_r2_rejection():
+    """Replay exceptions remain auditable and are not mislabeled as low R2."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3]
+    source = (
+        root / "hypatiax/tools/symbolic/hybrid_system_v50_2.py"
+    ).read_text(encoding="utf-8")
+    assert '"failure_stage": "selected_candidate_predictor_replay"' in source
+    assert '"error_type": type(_diagnostic_exc).__name__' in source
+    assert '"candidate_id": best_result.get("candidate_id")' in source
+    assert '"selected_candidate_formula_sha256"' in source
+    assert '"SELECTED_CANDIDATE_PREDICTOR_REPLAY_FAILED:"' in source
+    assert '_failure_stage = (' in source
+    assert '"final_training_acceptance"' in source
