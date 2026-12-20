@@ -671,7 +671,7 @@ def test_v50_2_enforces_explicit_training_acceptance_threshold():
 
 def test_final_training_acceptance_failure_downgrades_report_to_provisional():
     from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
-        _mark_discovery_report_provisional_after_training_acceptance_failure,
+        _mark_discovery_report_provisional_after_failure,
     )
 
     report = {
@@ -683,15 +683,20 @@ def test_final_training_acceptance_failure_downgrades_report_to_provisional():
         "provenance": {"selection_data_scope": "training_region_only"},
     }
 
-    updated = _mark_discovery_report_provisional_after_training_acceptance_failure(
-        report, threshold=0.97, observed_r2=0.91
+    updated = _mark_discovery_report_provisional_after_failure(
+        report,
+        failure_stage="final_training_acceptance",
+        failure_reason="training R2=0.91 below threshold=0.97",
+        threshold=0.97,
+        observed_r2=0.91,
     )
 
     assert updated["status"] == "provisional"
     assert updated["selected_candidate_id"] == "candidate-1"
     assert updated["candidates"] == report["candidates"]
-    final_gate = updated["provenance"]["final_training_acceptance"]
+    final_gate = updated["provenance"]["final_predictor_acceptance"]
     assert final_gate["status"] == "failed"
+    assert final_gate["failure_stage"] == "final_training_acceptance"
     assert final_gate["observed_training_r2"] == pytest.approx(0.91)
     assert final_gate["required_training_r2"] == pytest.approx(0.97)
     assert final_gate["far_test_data_used"] is False
@@ -703,7 +708,7 @@ def test_final_training_acceptance_failure_downgrades_report_to_provisional():
 
 def test_final_training_acceptance_failure_does_not_relabel_nonaccepted_reports():
     from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
-        _mark_discovery_report_provisional_after_training_acceptance_failure,
+        _mark_discovery_report_provisional_after_failure,
     )
 
     report = {
@@ -712,8 +717,12 @@ def test_final_training_acceptance_failure_does_not_relabel_nonaccepted_reports(
         "failure_reasons": ["no candidate passed"],
         "provenance": {},
     }
-    updated = _mark_discovery_report_provisional_after_training_acceptance_failure(
-        report, threshold=0.97, observed_r2=float("nan")
+    updated = _mark_discovery_report_provisional_after_failure(
+        report,
+        failure_stage="top_level_discover_exception",
+        failure_reason="ValueError: failed",
+        threshold=0.97,
+        observed_r2=float("nan"),
     )
     assert updated == report
 
