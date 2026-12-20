@@ -993,6 +993,6 @@ def test_selected_predictor_replay_failure_is_distinguished_from_r2_rejection():
     assert '"error_type": type(_diagnostic_exc).__name__' in source
     assert '"candidate_id": best_result.get("candidate_id")' in source
     assert '"selected_candidate_formula_sha256"' in source
-    assert '"SELECTED_CANDIDATE_PREDICTOR_REPLAY_FAILED:"' in source
+    assert "SELECTED_CANDIDATE_PREDICTOR_REPLAY_FAILED:" in source
     assert '_failure_stage = (' in source
     assert '"final_training_acceptance"' in source
