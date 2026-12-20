@@ -134,12 +134,10 @@ def min_informative_pairs(alpha: float = 0.05, k: int = 3) -> int:
 
 
 def far_region_r2(y_true, y_pred) -> float:
-    """Far-region R^2 on the clean test rows (rows from split_index onward)."""
-    y_true = np.asarray(y_true, float)
-    y_pred = np.asarray(y_pred, float)
-    ss_res = float(np.sum((y_true - y_pred) ** 2))
-    ss_tot = float(np.sum((y_true - y_true.mean()) ** 2))
-    return 1.0 - ss_res / ss_tot
+    """Far-region R^2 on the clean test rows (rows from split_index onward).
+    Uses the repo's canonical R^2 (hypatiax.core.r2_canonical)."""
+    from hypatiax.core.r2_canonical import r2
+    return float(r2(y_true, y_pred))
 
 
 def is_failure(r2: float) -> bool:
