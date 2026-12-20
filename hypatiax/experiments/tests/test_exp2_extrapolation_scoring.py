@@ -917,6 +917,38 @@ def test_hybrid_discovery_route_classification_is_evidence_based(
     assert result["route_classification_reason"] == expected_reason
 
 
+@pytest.mark.parametrize(
+    "candidate_source, candidate_sources, llm_attempts, llm_mode, expected_route",
+    [
+        ("llm_proposal", ["llm_proposal"], [{"llm_called": True}], "hybrid", "llm_only"),
+        ("llm_proposal", ["llm_proposal", "pysr_search"], [{"llm_called": True}], "hybrid", "llm_selected_after_pysr"),
+        ("pysr_search", ["pysr_search"], [{"llm_attempted": True, "llm_called": True}], "hybrid", "pysr_selected_after_llm"),
+        ("pysr_search", ["pysr_search"], [{"llm_attempted": True, "llm_called": False}], "hybrid", "pysr_fallback_after_llm_failure"),
+        ("pysr_search", ["pysr_search"], [], "none", "pysr_only_or_llm_unavailable"),
+        ("domain_template", ["domain_template"], [], "hybrid", "route_unclassified"),
+    ],
+)
+def test_selected_hybrid_discovery_route_uses_winner_and_attempt_evidence(
+    candidate_source, candidate_sources, llm_attempts, llm_mode, expected_route
+):
+    from types import SimpleNamespace
+    from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+        _attach_selected_route_provenance,
+    )
+
+    candidate_attempts = [
+        (SimpleNamespace(source=source), {}) for source in candidate_sources
+    ]
+    result = _attach_selected_route_provenance(
+        {"candidate_source": candidate_source},
+        candidate_attempts,
+        llm_attempts,
+        llm_mode,
+    )
+    assert result["selected_route"] == expected_route
+    assert result["selected_candidate_source"] == candidate_source
+    assert result["pysr_search_used"] is ("pysr_search" in candidate_sources)
+
 def test_raw_component_prediction_record_preserves_values_and_digest():
     values = np.array([1.25, -2.0, 3.5], dtype=float)
     record = _prediction_component_record(values, "unit_test")

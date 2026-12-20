@@ -508,9 +508,11 @@ def test_physics_fallback_disabled_is_explicitly_not_attempted():
     assert telemetry["success"] is None
     assert telemetry["trigger_reason"] == "disabled"
     assert result["timed_out"] is False
-    # The hybrid wrapper labels candidates accepted through this path as symbolic;
-    # this mocked discovery result does not identify a distinct PySR route.
-    assert result["selected_route"] == "symbolic"
+    # LLM is inactive and the selected candidate came from the recorded PySR
+    # search. Preserve the explicit route instead of collapsing it to "symbolic".
+    assert result["selected_route"] == "pysr_only_or_llm_unavailable"
+    assert result["selected_candidate_source"] == "pysr_search"
+    assert result["pysr_search_used"] is True
     assert len(result["selected_predictor_identity"]) == 64
 
 
@@ -597,7 +599,7 @@ def test_candidate_selection_engine_telemetry_covers_success_and_adapter_project
         "generation_path": "symbolic+llm",
     })
     assert events["routing"]["selected_candidate_id"] == "candidate-success"
-    assert events["routing"]["selected_route"] == "symbolic"
+    assert events["routing"]["selected_route"] == "pysr_only_or_llm_unavailable"
     assert events["fallbacks"]["candidate_selection"]["engine_telemetry"] == telemetry
     assert validate_integrated_protocol_events(events) == []
 
