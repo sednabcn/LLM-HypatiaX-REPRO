@@ -145,11 +145,18 @@ def _attach_selected_route_provenance(best_result, candidate_attempts, llm_attem
     attempts = [item for item in (llm_attempt_info or []) if isinstance(item, Mapping)]
     llm_attempted = any(item.get("llm_attempted") is True for item in attempts)
     llm_called = any(item.get("llm_called") is True for item in attempts)
-    pysr_search_used = any(
-        str(getattr(record, "source", "")) == "pysr_search"
-        for record, _ in (candidate_attempts or [])
-    )
     selected_source = best_result.get("candidate_source")
+    # A selected candidate explicitly labelled as a PySR result is itself
+    # evidence that the PySR search path was used. Keep the attempt ledger as
+    # additional evidence, but do not report False when a compatibility
+    # discovery result carries the selected source and has no typed ledger.
+    pysr_search_used = (
+        selected_source == "pysr_search"
+        or any(
+            str(getattr(record, "source", "")) == "pysr_search"
+            for record, _ in (candidate_attempts or [])
+        )
+    )
     if selected_source == "llm_proposal":
         route = "llm_selected_after_pysr" if pysr_search_used else "llm_only"
     elif selected_source == "pysr_search":
