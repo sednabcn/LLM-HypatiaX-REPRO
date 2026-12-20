@@ -1,42 +1,43 @@
 {
   "schema_version": "exp2_gate_diagnostics_v1",
   "report_count": 98,
-  "candidate_count": 419,
-  "pareto_candidate_count": 161,
-  "selected_candidate_count": 81,
-  "reports_with_multiple_candidate_sources": 68,
-  "reports_with_empty_pareto_set": 17,
+  "candidate_count": 433,
+  "pareto_candidate_count": 155,
+  "selected_candidate_count": 78,
+  "reports_with_multiple_candidate_sources": 69,
+  "reports_with_empty_pareto_set": 20,
   "report_status_counts": {
-    "accepted": 81,
-    "insufficient_validation_evidence": 5,
-    "no_credible_candidate": 12
+    "accepted": 78,
+    "insufficient_validation_evidence": 9,
+    "no_credible_candidate": 11
   },
   "candidate_source_counts": {
-    "llm_proposal": 332,
-    "pysr_search": 87
+    "llm_proposal": 338,
+    "pysr_search": 95
   },
   "pareto_candidate_source_counts": {
-    "llm_proposal": 93,
-    "pysr_search": 68
+    "llm_proposal": 89,
+    "pysr_search": 66
   },
   "selected_candidate_source_counts": {
-    "llm_proposal": 28,
-    "pysr_search": 53
+    "llm_proposal": 26,
+    "pysr_search": 52
   },
   "pareto_eligibility_reason_counts": {
-    "expression_stability_unavailable": 159,
-    "hard_constraint_fail:builtin.symbolic_validity": 31,
-    "insufficient_valid_training_folds": 159,
-    "symbolic validation failed: ('unexpected EOF in multi-line statement', (1, 0))": 1,
-    "symbolic validation failed: Could not parse mathematical expression: Only direct calls to approved math functions are allowed": 13,
-    "symbolic validation failed: Expression is too complex": 16,
+    "expression_stability_unavailable": 171,
+    "hard_constraint_fail:builtin.symbolic_validity": 25,
+    "insufficient_valid_training_folds": 172,
+    "missing_or_nonfinite_normalized_fold_scores": 1,
+    "symbolic validation failed: Could not parse mathematical expression: Only direct calls to approved math functions are allowed": 9,
+    "symbolic validation failed: Could not parse mathematical expression: Undeclared variable: import_log_HA": 1,
+    "symbolic validation failed: Expression is too complex": 14,
     "symbolic validation failed: Invalid mathematical expression: invalid syntax (<unknown>, line 1)": 1,
-    "symbolic_complexity_unavailable": 52
+    "symbolic_complexity_unavailable": 62
   },
   "constraint_severity_status_counts": {
-    "hard:fail": 31,
-    "hard:not_applicable": 776,
-    "hard:pass": 388
+    "hard:fail": 25,
+    "hard:not_applicable": 816,
+    "hard:pass": 408
   },
   "interpretation": {
     "selection_scope": "training_region_only",
