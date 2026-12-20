@@ -53,13 +53,12 @@ def _load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"), parse_constant=reject_constant)
 
 
-def _nested_value(record: dict, key: str):
+def _nested_value(metadata: dict, key: str):
     sources = [
-        record,
-        record.get("metadata"),
-        (record.get("metadata") or {}).get("discovery_report"),
-        (record.get("metadata") or {}).get("benchmark_provenance"),
-        (record.get("metadata") or {}).get("training_only_search_selection"),
+        metadata,
+        metadata.get("discovery_report"),
+        metadata.get("benchmark_provenance"),
+        metadata.get("training_only_search_selection"),
     ]
     for source in sources:
         if isinstance(source, dict) and source.get(key) is not None:
