@@ -1,0 +1,96 @@
+% References for literature_failure_dataset.csv and experiment_protocol_literature_failures.py
+% Entries marked "retrieval" were read (full text or search snippet) in this session.
+% Where authors were not retrieved, the field says so rather than guessing. Fill from the arXiv page before submission.
+
+@misc{fall2026ddep,
+  author = {Fall, Thi{\'e}mokho and Gaba, Ya{\'e} U.},
+  title  = {Data-derived extrapolation priors for post-hoc Pareto reranking in symbolic regression},
+  year   = {2026}, eprint = {2611.38355}, archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2611.38355},
+  note   = {retrieval: full text. Source of the PySR far-region R2 rows and the 18-target spec (Table 7). Preprint}
+}
+@misc{rao2026sysbiosr,
+  author = {Rao, Heng and Gao, Dan and Hoffman, Benjamin J. and Gu, Yu and Liu, Zhenghao and Yu, Ge and Cao, Yang and Chen, Minghan},
+  title  = {{SysBio-SR}: Benchmarking Symbolic Regression for Trajectory Fidelity and Mechanism Recovery in Systems Biology},
+  year   = {2026}, eprint = {2611.34106}, archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2611.34106},
+  note   = {retrieval: full text. Source of the PySR, LLM-SR and ODEFormer OOD R2 rows (Tables 2 and 8). Preprint}
+}
+@misc{merler2024icsr,
+  author = {Merler, Matteo and Haitsiukevich, Katsiaryna and Dainese, Nicola and Marttinen, Pekka},
+  title  = {In-Context Symbolic Regression: Leveraging Large Language Models for Function Discovery},
+  year   = {2024}, eprint = {2404.19094}, archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2404.19094},
+  note   = {retrieval: full text. OOD behaviour shown in Figure 2 only (no numeric R2 in text)}
+}
+@misc{asr2026,
+  author = {Zhao, Wenxiao and others},
+  title  = {{A-SR}: Self-Evolving Agentic {LLMs} for Symbolic Regression via Hierarchical Coordination},
+  year   = {2026}, eprint = {2608.04872}, archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2608.04872},
+  note   = {retrieval: Table 10 (OOD NMSE on LSR-Synth) read in full text; NMSE normalisation not stated on the page}
+}
+@misc{mci2026,
+  author = {{Authors not retrieved}},
+  title  = {Machine Collective Intelligence for Explainable Scientific Discovery},
+  year   = {2026}, eprint = {2604.27297}, archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2604.27297},
+  note   = {retrieval: search snippet (DNN and LLM-SR OOD WMAPE). Not a full read}
+}
+@inproceedings{xu2021extrapolate,
+  title  = {How Neural Networks Extrapolate: From Feedforward to Graph Neural Networks},
+  booktitle = {International Conference on Learning Representations},
+  year   = {2021}, eprint = {2009.11848}, archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2009.11848},
+  author = {{Authors not retrieved}},
+  note   = {retrieval: search snippets. Theory plus experiments on ReLU MLP extrapolation}
+}
+@misc{neuralcompiler2026,
+  author = {{Authors not retrieved}},
+  title  = {The Neural Compiler: Program-to-Network Translation for Hybrid Scientific Machine Learning},
+  year   = {2026}, eprint = {2605.22498}, archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2605.22498},
+  note   = {retrieval: search snippet. MLP baseline extrapolation on 15 Feynman equations (MSE)}
+}
+@misc{phasetransitions2026,
+  author = {{Authors not retrieved}},
+  title  = {Extrapolation across Phase Transitions with Polynomial and Kernel Regression: Error Bounds and Power-Law Scaling},
+  year   = {2026}, eprint = {2611.38278}, archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2611.38278},
+  note   = {retrieval: search snippet. MLP fails to infer the unobserved phase}
+}
+@misc{defranca2023gecco,
+  author = {de Fran{\c{c}}a, Fabr{\'i}cio O. and Virgolin, Marco and Kommenda, Michael and Majumder, Mohammad S. and Cranmer, Miles and Espada, Guilherme and Ingelse, Leon and others},
+  title  = {Interpretable Symbolic Regression for Data Science: Analysis of the 2022 Competition},
+  year   = {2023}, eprint = {2304.01117}, archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2304.01117},
+  note   = {SECONDARY: reference taken from the bibliography of fall2026ddep; the paper itself was not fetched}
+}
+@misc{cranmer2023pysr,
+  author = {Cranmer, Miles},
+  title  = {Interpretable Machine Learning for Science with {PySR} and {SymbolicRegression.jl}},
+  year   = {2023}, eprint = {2305.01582}, archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2305.01582},
+  note   = {method reference, taken from the bibliographies of the fetched papers}
+}
+@misc{shojaee2024llmsr,
+  author = {Shojaee, Parshin and Meidani, Kazem and Gupta, Shashank and Barati Farimani, Amir and Reddy, Chandan K.},
+  title  = {{LLM-SR}: Scientific Equation Discovery via Programming with Large Language Models},
+  year   = {2024}, eprint = {2404.18400}, archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2404.18400},
+  note   = {method reference, taken from the bibliography of rao2026sysbiosr}
+}
+@misc{dascoli2023odeformer,
+  author = {d'Ascoli, St{\'e}phane and Becker, S{\"o}ren and Mathis, Alexander and Schwaller, Philippe and Kilbertus, Niki},
+  title  = {{ODEFormer}: Symbolic Regression of Dynamical Systems with Transformers},
+  year   = {2023}, eprint = {2310.05573}, archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2310.05573},
+  note   = {method reference, taken from the bibliography of rao2026sysbiosr}
+}
+@misc{lacava2021srbench,
+  author = {La Cava, William and Burlacu, Bogdan and Virgolin, Marco and Kommenda, Michael and Orzechowski, Patryk and de Fran{\c{c}}a, Fabr{\'i}cio Olivetti and Jin, Ying and Moore, Jason H.},
+  title  = {Contemporary Symbolic Regression Methods and their Relative Performance},
+  year   = {2021}, eprint = {2107.14351}, archivePrefix = {arXiv},
+  url    = {https://arxiv.org/abs/2107.14351},
+  note   = {SRBench; benchmark behind the Feynman/Strogatz targets in fall2026ddep Table 18. Taken from a bibliography, not fetched}
+}

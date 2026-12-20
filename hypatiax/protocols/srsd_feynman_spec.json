@@ -1,0 +1,3834 @@
+[
+ {
+  "class": "FeynmanICh6Eq20",
+  "eq_name": "feynman-i.6.20",
+  "set": "hard",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "sqrt(2)*exp(-x0**2/(2*x1**2))/(2*sqrt(pi)*x1)",
+  "doc_raw": "exp(-(theta / sigma) ** 2 / 2) / (sqrt(2 * pi) * sigma)"
+ },
+ {
+  "class": "FeynmanICh6Eq20a",
+  "eq_name": "feynman-i.6.20a",
+  "set": "hard",
+  "num_vars": 1,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "sqrt(2)*exp(-x0**2/2)/(2*sqrt(pi))",
+  "doc_raw": "exp(-theta ** 2 / 2) / sqrt(2 * pi)"
+ },
+ {
+  "class": "FeynmanICh6Eq20b",
+  "eq_name": "feynman-i.6.20b",
+  "set": "hard",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "sqrt(2)*exp(-(x0 - x1)**2/(2*x2**2))/(2*sqrt(pi)*x2)",
+  "doc_raw": "exp(-((theta - theta1) / sigma) ** 2 / 2) / (sqrt(2 * pi) * sigma)"
+ },
+ {
+  "class": "FeynmanICh8Eq14",
+  "eq_name": "feynman-i.8.14",
+  "set": "medium",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "sqrt((x0 - x1)**2 + (x2 - x3)**2)",
+  "doc_raw": "sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)"
+ },
+ {
+  "class": "FeynmanICh9Eq18",
+  "eq_name": "feynman-i.9.18",
+  "set": "hard",
+  "num_vars": 8,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1.0,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1.0,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1.0,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1.0,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1.0,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1.0,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "6.6743e-11*x0*x1/((x2 - x3)**2 + (x4 - x5)**2 + (x6 - x7)**2)",
+  "doc_raw": "6.6743e-11 * m1 * m2 / ((x2 - x1) ** 2 + (y2 - y1) ** 2 + (z2 - z1) ** 2)"
+ },
+ {
+  "class": "FeynmanICh10Eq7",
+  "eq_name": "feynman-i.10.7",
+  "set": "medium",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000.0,
+    "max": 100000000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0/sqrt(1 - 1.11265005605362e-17*x1**2)",
+  "doc_raw": "m_0 / sqrt(1 - v ** 2 / 2.99792458e8 ** 2)"
+ },
+ {
+  "class": "FeynmanICh11Eq19",
+  "eq_name": "feynman-i.11.19",
+  "set": "medium",
+  "num_vars": 6,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "x0*x1 + x2*x3 + x4*x5",
+  "doc_raw": "x1 * y1 + x2 * y2 + x3 * y3"
+ },
+ {
+  "class": "FeynmanICh12Eq1",
+  "eq_name": "feynman-i.12.1",
+  "set": "easy",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*x1",
+  "doc_raw": "mu * Nn"
+ },
+ {
+  "class": "FeynmanICh12Eq2",
+  "eq_name": "feynman-i.12.2",
+  "set": "medium",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "28235825615.541*x0*x1/(pi*x2**2)",
+  "doc_raw": "q1 * q2 * r / (4 * pi * 8.854e-12 * r ** 3)"
+ },
+ {
+  "class": "FeynmanICh12Eq4",
+  "eq_name": "feynman-i.12.4",
+  "set": "easy",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "28235825615.541*x0/(pi*x1**2)",
+  "doc_raw": "q1 * r / (4 * pi * 8.854e-12 * r ** 3)"
+ },
+ {
+  "class": "FeynmanICh12Eq5",
+  "eq_name": "feynman-i.12.5",
+  "set": "easy",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "x0*x1",
+  "doc_raw": "q2 * Ef"
+ },
+ {
+  "class": "FeynmanICh12Eq11",
+  "eq_name": "feynman-i.12.11",
+  "set": "medium",
+  "num_vars": 5,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 1.5707963267948966,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*(x1 + x2*x3*sin(x4))",
+  "doc_raw": "q * (Ef + B * v * sin(theta))"
+ },
+ {
+  "class": "FeynmanICh13Eq4",
+  "eq_name": "feynman-i.13.4",
+  "set": "medium",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "0.5*x0*(x1**2 + x2**2 + x3**2)",
+  "doc_raw": "1 / 2 * m * (v ** 2 + u ** 2 + w ** 2)"
+ },
+ {
+  "class": "FeynmanICh13Eq12",
+  "eq_name": "feynman-i.13.12",
+  "set": "medium",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "6.6743e-11*x0*x1*(-1/x3 + 1/x2)",
+  "doc_raw": "6.67430e-11 * m1 * m2 * (1 / r2 - 1 / r1)"
+ },
+ {
+  "class": "FeynmanICh14Eq3",
+  "eq_name": "feynman-i.14.3",
+  "set": "easy",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "9.80665*x0*x1",
+  "doc_raw": "9.8066 * m * z"
+ },
+ {
+  "class": "FeynmanICh14Eq4",
+  "eq_name": "feynman-i.14.4",
+  "set": "easy",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 100.0,
+    "max": 10000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "0.5*x0*x1**2",
+  "doc_raw": "1 / 2 * k_spring * x ** 2"
+ },
+ {
+  "class": "FeynmanICh15Eq10",
+  "eq_name": "feynman-i.15.10",
+  "set": "medium",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000.0,
+    "max": 10000000.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "x0*x1/sqrt(1 - 1.11265005605362e-17*x1**2)",
+  "doc_raw": "m_0 * v / sqrt(1 - v ** 2 / 2.99792458e8 ** 2)"
+ },
+ {
+  "class": "FeynmanICh15Eq3t",
+  "eq_name": "feynman-i.15.3t",
+  "set": "hard",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-06,
+    "max": 0.0001,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000.0,
+    "max": 10000000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1.0,
+    "max": 100.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "(x0 - 1.11265005605362e-17*x1*x2)/sqrt(1 - 1.11265005605362e-17*x1**2)",
+  "doc_raw": "(t - u * x / c ** 2) / sqrt(1 - u ** 2 / 2.99792458e8 ** 2)"
+ },
+ {
+  "class": "FeynmanICh15Eq3x",
+  "eq_name": "feynman-i.15.3x",
+  "set": "hard",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1.0,
+    "max": 100.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000.0,
+    "max": 100000000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-06,
+    "max": 0.0001,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "(x0 - x1*x2)/sqrt(1 - 1.11265005605362e-17*x1**2)",
+  "doc_raw": "(x - u * t) / sqrt(1 - u ** 2 / 2.99792458e8 ** 2)"
+ },
+ {
+  "class": "FeynmanICh16Eq6",
+  "eq_name": "feynman-i.16.6",
+  "set": "medium",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1000000.0,
+    "max": 100000000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000.0,
+    "max": 100000000.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "(x0 + x1)/(1.11265005605362e-17*x0*x1 + 1)",
+  "doc_raw": "(u + v) / (1 + u * v / 2.99792458e8 ** 2)"
+ },
+ {
+  "class": "FeynmanICh18Eq4",
+  "eq_name": "feynman-i.18.4",
+  "set": "medium",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "(x0*x1 + x2*x3)/(x0 + x2)",
+  "doc_raw": "(m1 * r1 + m2 * r2) / (m1 + m2)"
+ },
+ {
+  "class": "FeynmanICh18Eq12",
+  "eq_name": "feynman-i.18.12",
+  "set": "easy",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*x1*sin(x2)",
+  "doc_raw": "r * F * sin(theta)"
+ },
+ {
+  "class": "FeynmanICh18Eq16",
+  "eq_name": "feynman-i.18.16",
+  "set": "easy",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*x1*x2*sin(x3)",
+  "doc_raw": "m * r * v * sin(theta)"
+ },
+ {
+  "class": "FeynmanICh24Eq6",
+  "eq_name": "feynman-i.24.6",
+  "set": "medium",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "0.25*x0*x3**2*(x1**2 + x2**2)",
+  "doc_raw": "1 / 2 * m * (omega ** 2 + omega_0 ** 2) * 1 / 2 * x ** 2"
+ },
+ {
+  "class": "FeynmanICh25Eq13",
+  "eq_name": "feynman-i.25.13",
+  "set": "easy",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-05,
+    "max": 0.001,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-05,
+    "max": 0.001,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0/x1",
+  "doc_raw": "q / C"
+ },
+ {
+  "class": "FeynmanICh26Eq2",
+  "eq_name": "feynman-i.26.2",
+  "set": "easy",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 1.5707963267948966,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 1.5707963267948966,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "sin(x0)/sin(x1)",
+  "doc_raw": "sin(theta1) / sin(theta2)"
+ },
+ {
+  "class": "FeynmanICh27Eq6",
+  "eq_name": "feynman-i.27.6",
+  "set": "easy",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "1/(x1/x2 + 1/x0)",
+  "doc_raw": "1 / (1 / d1 + n / d2)"
+ },
+ {
+  "class": "FeynmanICh29Eq4",
+  "eq_name": "feynman-i.29.4",
+  "set": "medium",
+  "num_vars": 1,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1000000000.0,
+    "max": 100000000000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "3.33564095198152e-9*x0",
+  "doc_raw": "omega / 2.99792458e8"
+ },
+ {
+  "class": "FeynmanICh29Eq16",
+  "eq_name": "feynman-i.29.16",
+  "set": "hard",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "sqrt(x0**2 + 2*x0*x1*cos(x2 - x3) + x1**2)",
+  "doc_raw": "sqrt(x1 ** 2 + x2 ** 2 + 2 * x1 * x2 * cos(theta1 - theta2))"
+ },
+ {
+  "class": "FeynmanICh30Eq3",
+  "eq_name": "feynman-i.30.3",
+  "set": "hard",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "IntegerSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": -6.283185307179586,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*sin(x1*x2/2)**2/sin(x2/2)**2",
+  "doc_raw": "Int_0 * sin(n * theta / 2) ** 2 / sin(theta / 2) ** 2"
+ },
+ {
+  "class": "FeynmanICh30Eq5",
+  "eq_name": "feynman-i.30.5",
+  "set": "easy",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "IntegerSampling",
+    "min": 1.0,
+    "max": 100.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 1.5707963267948966,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0/(x1*sin(x2))",
+  "doc_raw": "lambda / (n * sin(theta))"
+ },
+ {
+  "class": "FeynmanICh32Eq5",
+  "eq_name": "feynman-i.32.5",
+  "set": "medium",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000.0,
+    "max": 10000000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "6.9862982685735e-16*x0**2*x1**2/pi",
+  "doc_raw": "q ** 2 * a ** 2 / (6 * pi * 8.854e-12 * 2.99792458e8 ** 3)"
+ },
+ {
+  "class": "FeynmanICh32Eq17",
+  "eq_name": "feynman-i.32.17",
+  "set": "hard",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000000.0,
+    "max": 100000000000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000000.0,
+    "max": 100000000000.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "0.00353914989750933*pi*x0**2*x1**2*x2**4/(x2**2 - x3**2)**2",
+  "doc_raw": "(1 / 2 * 8.854e-12 * 2.99792458e8 * Ef ** 2) * (8 * pi * r ** 2 / 3) * (omega ** 4 / (omega ** 2 - omega_0 ** 2) ** 2)"
+ },
+ {
+  "class": "FeynmanICh34Eq10",
+  "eq_name": "feynman-i.34.10",
+  "set": "medium",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1000000000.0,
+    "max": 100000000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000.0,
+    "max": 10000000.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "x0/(1 - 3.33564095198152e-9*x1)",
+  "doc_raw": "omega_0 / (1 - v / 2.99792458e8)"
+ },
+ {
+  "class": "FeynmanICh34Eq8",
+  "eq_name": "feynman-i.34.8",
+  "set": "medium",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000.0,
+    "max": 10000000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000000.0,
+    "max": 100000000000.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "x0*x1*x2/x3",
+  "doc_raw": "q * v * B / p"
+ },
+ {
+  "class": "FeynmanICh34Eq14",
+  "eq_name": "feynman-i.34.14",
+  "set": "hard",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1000000.0,
+    "max": 100000000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000000.0,
+    "max": 100000000000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x1*(3.33564095198152e-9*x0 + 1)/sqrt(1 - 1.11265005605362e-17*x0**2)",
+  "doc_raw": "(1 + v / 2.99792458e8) / sqrt(1 - v ** 2 / 2.99792458e8 ** 2) * omega_0"
+ },
+ {
+  "class": "FeynmanICh34Eq27",
+  "eq_name": "feynman-i.34.27",
+  "set": "medium",
+  "num_vars": 1,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1000000000.0,
+    "max": 100000000000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "3.313e-34*x0/pi",
+  "doc_raw": "(6.626e-34 / (2 * pi)) * omega"
+ },
+ {
+  "class": "FeynmanICh37Eq4",
+  "eq_name": "feynman-i.37.4",
+  "set": "hard",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0 + x1 + 2*sqrt(x0*x1)*cos(x2)",
+  "doc_raw": "I1 + I2 + 2 * sqrt(I1 * I2) * cos(delta)"
+ },
+ {
+  "class": "FeynmanICh38Eq12",
+  "eq_name": "feynman-i.38.12",
+  "set": "medium",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-28,
+    "max": 1e-26,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "3.88724918104e-78/(pi*x0*x1**2)",
+  "doc_raw": "4 * pi * 8.854e-12 * (6.626e-34 / (2 * pi)) ** 2 / (m * q ** 2)"
+ },
+ {
+  "class": "FeynmanICh39Eq10",
+  "eq_name": "feynman-i.39.10",
+  "set": "medium",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 10000.0,
+    "max": 1000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-05,
+    "max": 0.001,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "1.5*x0*x1",
+  "doc_raw": "3 / 2 * pr * V"
+ },
+ {
+  "class": "FeynmanICh39Eq11",
+  "eq_name": "feynman-i.39.11",
+  "set": "medium",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "SimpleSampling",
+    "min": 1.0,
+    "max": 2.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10000.0,
+    "max": 1000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-05,
+    "max": 0.001,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x1*x2/(x0 - 1)",
+  "doc_raw": "1 / (gamma - 1) * pr * V"
+ },
+ {
+  "class": "FeynmanICh39Eq22",
+  "eq_name": "feynman-i.39.22",
+  "set": "hard",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e+23,
+    "max": 1e+25,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-05,
+    "max": 0.001,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "1.380649e-23*x0*x1/x2",
+  "doc_raw": "n * 1.380649e-23 * T / V"
+ },
+ {
+  "class": "FeynmanICh40Eq1",
+  "eq_name": "feynman-i.40.1",
+  "set": "hard",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e+25,
+    "max": 1e+27,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-24,
+    "max": 1e-22,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*exp(-7.10292768111229e+23*x1*x2/x3)",
+  "doc_raw": "n_0 * exp(-m * 9.80665 * x / (1.380649e-23 * T))"
+ },
+ {
+  "class": "FeynmanICh41Eq16",
+  "eq_name": "feynman-i.41.16",
+  "set": "hard",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "3.68620963570564e-51*x0**3/(pi**3*(exp(2.39959613196403e-11*x0/(pi*x1)) - 1))",
+  "doc_raw": "6.626e-34 / (2 * pi) * omega ** 3 / (pi ** 2 * 2.99792458e8 ** 2 * (exp((6.626e-34 / (2 * pi)) * omega / (1.380649e-23 * T)) - 1))"
+ },
+ {
+  "class": "FeynmanICh43Eq16",
+  "eq_name": "feynman-i.43.16",
+  "set": "easy",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-06,
+    "max": 0.0001,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*x1*x2/x3",
+  "doc_raw": "mu_drift * q * Volt / d"
+ },
+ {
+  "class": "FeynmanICh43Eq31",
+  "eq_name": "feynman-i.43.31",
+  "set": "medium",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 10000000000000.0,
+    "max": 1000000000000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "1.380649e-23*x0*x1",
+  "doc_raw": "mob * 1.380649e-23 * T"
+ },
+ {
+  "class": "FeynmanICh43Eq43",
+  "eq_name": "feynman-i.43.43",
+  "set": "medium",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "SimpleSampling",
+    "min": 1.0,
+    "max": 2.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100.0,
+    "max": 10000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-21,
+    "max": 1e-19,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "1.380649e-23*x1/(x2*(x0 - 1))",
+  "doc_raw": "1 / (gamma - 1) * 1.380649e-23 * v / A"
+ },
+ {
+  "class": "FeynmanICh44Eq4",
+  "eq_name": "feynman-i.44.4",
+  "set": "hard",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e+25,
+    "max": 1e+27,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-05,
+    "max": 0.001,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-05,
+    "max": 0.001,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "1.380649e-23*x0*x1*log(x2/x3)",
+  "doc_raw": "n * 1.380649e-23 * T * ln(V2 / V1)"
+ },
+ {
+  "class": "FeynmanICh47Eq23",
+  "eq_name": "feynman-i.47.23",
+  "set": "easy",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "SimpleSampling",
+    "min": 1.0,
+    "max": 2.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 5e-06,
+    "max": 1.5e-05,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 1.0,
+    "max": 2.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "sqrt(x0*x1/x2)",
+  "doc_raw": "sqrt(gamma * pr / rho)"
+ },
+ {
+  "class": "FeynmanICh48Eq2",
+  "eq_name": "feynman-i.48.2",
+  "set": "medium",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-29,
+    "max": 1e-27,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000.0,
+    "max": 100000000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "8.98755178736818e+16*x0/sqrt(1 - 1.11265005605362e-17*x1**2)",
+  "doc_raw": "m * 2.99792458e8 ** 2 / sqrt(1 - v ** 2 / 2.99792458e8 ** 2)"
+ },
+ {
+  "class": "FeynmanICh50Eq26",
+  "eq_name": "feynman-i.50.26",
+  "set": "hard",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "x0*(x3*cos(x1*x2)**2 + cos(x1*x2))",
+  "doc_raw": "x1 * (cos(omega * t) + alpha * cos(omega * t) ** 2)"
+ },
+ {
+  "class": "FeynmanIICh2Eq42",
+  "eq_name": "feynman-ii.2.42",
+  "set": "easy",
+  "num_vars": 5,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.0001,
+    "max": 0.01,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*x3*(x1 - x2)/x4",
+  "doc_raw": "kappa * (T2 - T1) * A / d"
+ },
+ {
+  "class": "FeynmanIICh3Eq24",
+  "eq_name": "feynman-ii.3.24",
+  "set": "easy",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1.0,
+    "max": 100.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0/(4*pi*x1**2)",
+  "doc_raw": "Pwr / (4 * pi * r ** 2)"
+ },
+ {
+  "class": "FeynmanIICh4Eq23",
+  "eq_name": "feynman-ii.4.23",
+  "set": "easy",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "28235825615.541*x0/(pi*x1)",
+  "doc_raw": "q / (4 * pi * 8.854e-12 * r)"
+ },
+ {
+  "class": "FeynmanIICh6Eq11",
+  "eq_name": "feynman-ii.6.11",
+  "set": "medium",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-22,
+    "max": 1e-20,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-10,
+    "max": 1e-08,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "28235825615.541*x0*cos(x1)/(pi*x2**2)",
+  "doc_raw": "1 / (4 * pi * 8.854e-12) * p_d * cos(theta) / r ** 2"
+ },
+ {
+  "class": "FeynmanIICh6Eq15a",
+  "eq_name": "feynman-ii.6.15a",
+  "set": "hard",
+  "num_vars": 5,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-22,
+    "max": 1e-20,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-10,
+    "max": 1e-08,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-10,
+    "max": 1e-08,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-10,
+    "max": 1e-08,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-10,
+    "max": 1e-08,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "84707476846.623*x0*x1*sqrt(x3**2 + x4**2)/(pi*x2**5)",
+  "doc_raw": "p_d / (4 * pi * 8.854e-12) * 3 * z / r ** 5 * sqrt(x ** 2 + y ** 2)"
+ },
+ {
+  "class": "FeynmanIICh6Eq15b",
+  "eq_name": "feynman-ii.6.15b",
+  "set": "hard",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-22,
+    "max": 1e-20,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 3.141592653589793,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-10,
+    "max": 1e-08,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "84707476846.623*x0*sin(x1)*cos(x1)/(pi*x2**3)",
+  "doc_raw": "p_d / (4 * pi * 8.854e-12) * 3 * cos(theta) * sin(theta) / r ** 3"
+ },
+ {
+  "class": "FeynmanIICh8Eq7",
+  "eq_name": "feynman-ii.8.7",
+  "set": "medium",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-12,
+    "max": 1e-10,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "16941495369.3246*x0**2/(pi*x1)",
+  "doc_raw": "3 / 5 * q ** 2 / (4 * pi * 8.854e-12 * d)"
+ },
+ {
+  "class": "FeynmanIICh8Eq31",
+  "eq_name": "feynman-ii.8.31",
+  "set": "easy",
+  "num_vars": 1,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "4.427e-12*x0**2",
+  "doc_raw": "8.854e-12 * Ef ** 2 / 2"
+ },
+ {
+  "class": "FeynmanIICh10Eq9",
+  "eq_name": "feynman-ii.10.9",
+  "set": "easy",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1.0,
+    "max": 100.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "112943302462.164*x0/(x1 + 1)",
+  "doc_raw": "sigma_den / 8.854e-12 * 1 / (1 + chi)"
+ },
+ {
+  "class": "FeynmanIICh11Eq3",
+  "eq_name": "feynman-ii.11.3",
+  "set": "medium",
+  "num_vars": 5,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-09,
+    "max": 1e-07,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-28,
+    "max": 1e-26,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000000.0,
+    "max": 100000000000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000000.0,
+    "max": 100000000000.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "x0*x1/(x2*(x3**2 - x4**2))",
+  "doc_raw": "q * Ef / (m * (omega_0 ** 2 - omega ** 2))"
+ },
+ {
+  "class": "FeynmanIICh11Eq17",
+  "eq_name": "feynman-ii.11.17",
+  "set": "hard",
+  "num_vars": 5,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e+27,
+    "max": 1e+29,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-22,
+    "max": 1e-20,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*(7.24297051603992e+22*x1*x2*cos(x3)/x4 + 1)",
+  "doc_raw": "n_0 * (1 + p_d * Ef * cos(theta) / (1.380649e-23 * T))"
+ },
+ {
+  "class": "FeynmanIICh11Eq20",
+  "eq_name": "feynman-ii.11.20",
+  "set": "hard",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e+23,
+    "max": 1e+25,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-22,
+    "max": 1e-20,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "2.41432350534664e+22*x0*x1**2*x2/x3",
+  "doc_raw": "n_rho * p_d ** 2 * Ef / (3 * 1.380649e-23 * T)"
+ },
+ {
+  "class": "FeynmanIICh11Eq27",
+  "eq_name": "feynman-ii.11.27",
+  "set": "hard",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e+23,
+    "max": 1e+25,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-33,
+    "max": 1e-31,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "8.854e-12*x0*x1*x2/(-x0*x1/3 + 1)",
+  "doc_raw": "n * alpha / (1 - (n * alpha / 3)) * 8.854e-12 * Ef"
+ },
+ {
+  "class": "FeynmanIICh11Eq28",
+  "eq_name": "feynman-ii.11.28",
+  "set": "hard",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e+23,
+    "max": 1e+25,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-33,
+    "max": 1e-31,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*x1/(-x0*x1/3 + 1) + 1",
+  "doc_raw": "1 + n * alpha / (1 - (n * alpha / 3))"
+ },
+ {
+  "class": "FeynmanIICh13Eq17",
+  "eq_name": "feynman-ii.13.17",
+  "set": "easy",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "6.28331859077038e-7*x0/(pi*x1)",
+  "doc_raw": "1 / (4 * pi * 8.854e-12 * 2.99792458e8 ** 2) * 2 * I / r"
+ },
+ {
+  "class": "FeynmanIICh13Eq23",
+  "eq_name": "feynman-ii.13.23",
+  "set": "hard",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e+27,
+    "max": 1e+29,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000.0,
+    "max": 100000000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0/sqrt(1 - 1.11265005605362e-17*x1**2)",
+  "doc_raw": "rho_c_0 / sqrt(1 - v ** 2 / 2.99792458e8 ** 2)"
+ },
+ {
+  "class": "FeynmanIICh13Eq34",
+  "eq_name": "feynman-ii.13.34",
+  "set": "hard",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e+27,
+    "max": 1e+29,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000.0,
+    "max": 100000000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*x1/sqrt(1 - 1.11265005605362e-17*x1**2)",
+  "doc_raw": "rho_c_0 * v / sqrt(1 - v ** 2 / 2.99792458e8 ** 2)"
+ },
+ {
+  "class": "FeynmanIICh15Eq4",
+  "eq_name": "feynman-ii.15.4",
+  "set": "easy",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-25,
+    "max": 1e-23,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "-x0*x1*cos(x2)",
+  "doc_raw": "-mom * B * cos(theta)"
+ },
+ {
+  "class": "FeynmanIICh15Eq5",
+  "eq_name": "feynman-ii.15.5",
+  "set": "easy",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-22,
+    "max": 1e-20,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "-x0*x1*cos(x2)",
+  "doc_raw": "-p_d * Ef * cos(theta)"
+ },
+ {
+  "class": "FeynmanIICh21Eq32",
+  "eq_name": "feynman-ii.21.32",
+  "set": "medium",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1.0,
+    "max": 100.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000.0,
+    "max": 100000000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "28235825615.541*x0/(pi*x1*(1 - 3.33564095198152e-9*x2))",
+  "doc_raw": "q / (4 * pi * 8.854e-12 * r * (1 - v / 2.99792458e8))"
+ },
+ {
+  "class": "FeynmanIICh24Eq17",
+  "eq_name": "feynman-ii.24.17",
+  "set": "hard",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1000000000.0,
+    "max": 100000000000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "sqrt(1.11265005605362e-17*x0**2 - pi**2/x1**2)",
+  "doc_raw": "sqrt(omega ** 2 / 2.99792458e8 ** 2 - pi ** 2 / d ** 2)"
+ },
+ {
+  "class": "FeynmanIICh27Eq16",
+  "eq_name": "feynman-ii.27.16",
+  "set": "easy",
+  "num_vars": 1,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "0.002654362423132*x0**2",
+  "doc_raw": "8.854e-12 * 2.99792458e8 * Ef ** 2"
+ },
+ {
+  "class": "FeynmanIICh27Eq18",
+  "eq_name": "feynman-ii.27.18",
+  "set": "easy",
+  "num_vars": 1,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "8.854e-12*x0**2",
+  "doc_raw": "8.854e-12 * Ef ** 2"
+ },
+ {
+  "class": "FeynmanIICh34Eq2a",
+  "eq_name": "feynman-ii.34.2a",
+  "set": "medium",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000.0,
+    "max": 10000000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*x1/(2*pi*x2)",
+  "doc_raw": "q * v / (2 * pi * r)"
+ },
+ {
+  "class": "FeynmanIICh34Eq2",
+  "eq_name": "feynman-ii.34.2",
+  "set": "medium",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000.0,
+    "max": 10000000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*x1*x2/2",
+  "doc_raw": "q * v * r / 2"
+ },
+ {
+  "class": "FeynmanIICh34Eq11",
+  "eq_name": "feynman-ii.34.11",
+  "set": "easy",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "SimpleSampling",
+    "min": -1.0,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-09,
+    "max": 1e-07,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-30,
+    "max": 1e-28,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*x1*x2/(2*x3)",
+  "doc_raw": "g_ * q * B / (2 * m)"
+ },
+ {
+  "class": "FeynmanIICh34Eq29a",
+  "eq_name": "feynman-ii.34.29a",
+  "set": "medium",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-30,
+    "max": 1e-28,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "1.6565e-34*x0/(pi*x1)",
+  "doc_raw": "q * 6.626e-34 / (4 * pi * m)"
+ },
+ {
+  "class": "FeynmanIICh34Eq29b",
+  "eq_name": "feynman-ii.34.29b",
+  "set": "easy",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "SimpleSampling",
+    "min": -1.0,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-26,
+    "max": 1e-22,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "27992786230.9085*pi*x0*x1*x2",
+  "doc_raw": "g_ * 9.2740100783e-24 * B * Jz / (6.626e-34 / (2 * pi))"
+ },
+ {
+  "class": "FeynmanIICh35Eq18",
+  "eq_name": "feynman-ii.35.18",
+  "set": "hard",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e+23,
+    "max": 1e+25,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-25,
+    "max": 1e-23,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0/(exp(7.24297051603992e+22*x1*x2/x3) + exp(-7.24297051603992e+22*x1*x2/x3))",
+  "doc_raw": "n_0 / (exp(mom * B / (1.380649e-23 * T)) + exp(-mom * B / (1.380649e-23 * T)))"
+ },
+ {
+  "class": "FeynmanIICh35Eq21",
+  "eq_name": "feynman-ii.35.21",
+  "set": "hard",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e+23,
+    "max": 1e+25,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-25,
+    "max": 1e-23,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*x1*tanh(7.24297051603992e+22*x1*x2/x3)",
+  "doc_raw": "n_rho * mom * tanh(mom * B / (1.380649e-23 * T))"
+ },
+ {
+  "class": "FeynmanIICh36Eq38",
+  "eq_name": "feynman-ii.36.38",
+  "set": "hard",
+  "num_vars": 5,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-25,
+    "max": 1e-23,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e+23,
+    "max": 1e+25,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "7.24297051603992e+22*x0*x1/x2 + 9.10197825916707e+16*x0*x3*x4/x2",
+  "doc_raw": "mom * H / (1.380649e-23 * T) + (mom * alpha) / (8.854e-12 * 2.99792458e8 ** 2 * 1.380649e-23 * T) * M"
+ },
+ {
+  "class": "FeynmanIICh37Eq1",
+  "eq_name": "feynman-ii.37.1",
+  "set": "medium",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-25,
+    "max": 1e-23,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10000.0,
+    "max": 1000000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "x0*x2*(x1 + 1)",
+  "doc_raw": "mom * (1 + chi) * B"
+ },
+ {
+  "class": "FeynmanIICh38Eq3",
+  "eq_name": "feynman-ii.38.3",
+  "set": "easy",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.0001,
+    "max": 0.01,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*x1*x2/x3",
+  "doc_raw": "Y * A * x / d"
+ },
+ {
+  "class": "FeynmanIICh38Eq14",
+  "eq_name": "feynman-ii.38.14",
+  "set": "easy",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0/(2*x1 + 2)",
+  "doc_raw": "Y / (2 * (1 + sigma))"
+ },
+ {
+  "class": "FeynmanIIICh4Eq32",
+  "eq_name": "feynman-iii.4.32",
+  "set": "medium",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 100000000.0,
+    "max": 10000000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "1/(exp(2.39959613196403e-11*x0/(pi*x1)) - 1)",
+  "doc_raw": "1 / (exp((6.626e-34 / (2 * pi)) * omega / (1.380649e-23 * T)) - 1)"
+ },
+ {
+  "class": "FeynmanIIICh4Eq33",
+  "eq_name": "feynman-iii.4.33",
+  "set": "hard",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 100000000.0,
+    "max": 10000000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "3.313e-34*x0/(pi*(exp(2.39959613196403e-11*x0/(pi*x1)) - 1))",
+  "doc_raw": "(6.626e-34 / (2 * pi)) * omega / (exp((6.626e-34 / (2 * pi)) * omega / (1.380649e-23 * T)) - 1)"
+ },
+ {
+  "class": "FeynmanIIICh7Eq38",
+  "eq_name": "feynman-iii.7.38",
+  "set": "easy",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "6.03682463024449e+33*pi*x0*x1",
+  "doc_raw": "2 * mom * B / (6.626e-34 / (2 * pi))"
+ },
+ {
+  "class": "FeynmanIIICh8Eq54",
+  "eq_name": "feynman-iii.8.54",
+  "set": "medium",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-18,
+    "max": 1e-16,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-18,
+    "max": 1e-16,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "sin(3018412315122245888053292650463232*pi*x0*x1)**2",
+  "doc_raw": "sin(E_n * t / (6.626e-34 / (2 * pi))) ** 2"
+ },
+ {
+  "class": "FeynmanIIICh9Eq52",
+  "eq_name": "feynman-iii.9.52",
+  "set": "hard",
+  "num_vars": 5,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-22,
+    "max": 1e-20,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-18,
+    "max": 1e-16,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000000.0,
+    "max": 10000000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000000.0,
+    "max": 10000000000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "1.2073649260489e+34*pi*x0*x1*sin(x2*(x3 - x4)/2)**2/(x2*(x3 - x4)**2)",
+  "doc_raw": "(p_d * Ef * t / (6.626e-34 / (2 * pi))) ** 2 * sin((omega - omega_0) * t / 2) ** 2 / ((omega - omega_0) * t / 2) ** 2"
+ },
+ {
+  "class": "FeynmanIIICh10Eq19",
+  "eq_name": "feynman-iii.10.19",
+  "set": "hard",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-25,
+    "max": 1e-23,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "x0*sqrt(x1**2 + x2**2 + x3**2)",
+  "doc_raw": "mom * sqrt(Bx ** 2 + By ** 2 + Bz ** 2)"
+ },
+ {
+  "class": "FeynmanIIICh12Eq43",
+  "eq_name": "feynman-iii.12.43",
+  "set": "easy",
+  "num_vars": 1,
+  "vars": [
+   {
+    "type": "IntegerSampling",
+    "min": 1.0,
+    "max": 100.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "3.313e-34*x0/pi",
+  "doc_raw": "n * (6.626e-34 / (2 * pi))"
+ },
+ {
+  "class": "FeynmanIIICh13Eq18",
+  "eq_name": "feynman-iii.13.18",
+  "set": "medium",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-18,
+    "max": 1e-16,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-10,
+    "max": 1e-08,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "6.03682463024449e+33*pi*x0*x1**2*x2",
+  "doc_raw": "2 * E_n * d ** 2 * k / (6.626e-34 / (2 * pi))"
+ },
+ {
+  "class": "FeynmanIIICh14Eq14",
+  "eq_name": "feynman-iii.14.14",
+  "set": "medium",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-22,
+    "max": 1e-20,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*(exp(7.24297051603992e+22*x1*x2/x3) - 1)",
+  "doc_raw": "I_0 * (exp(q * Volt / (1.380649e-23 * T)) - 1)"
+ },
+ {
+  "class": "FeynmanIIICh15Eq12",
+  "eq_name": "feynman-iii.15.12",
+  "set": "medium",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-18,
+    "max": 1e-16,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-10,
+    "max": 1e-08,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "2*x0*(1 - cos(x1*x2))",
+  "doc_raw": "2 * U * (1 - cos(k * d))"
+ },
+ {
+  "class": "FeynmanIIICh15Eq14",
+  "eq_name": "feynman-iii.15.14",
+  "set": "medium",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-18,
+    "max": 1e-16,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-10,
+    "max": 1e-08,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "5.4879845e-68/(pi**2*x0*x1**2)",
+  "doc_raw": "(6.626e-34 / (2 * pi)) ** 2 / (2 * E_n * d ** 2)"
+ },
+ {
+  "class": "FeynmanIIICh15Eq27",
+  "eq_name": "feynman-iii.15.27",
+  "set": "easy",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "IntegerSampling",
+    "min": 1.0,
+    "max": 100.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "IntegerSampling",
+    "min": 1.0,
+    "max": 100.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-10,
+    "max": 1e-08,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "2*pi*x0/(x1*x2)",
+  "doc_raw": "2 * pi * alpha / (n * d)"
+ },
+ {
+  "class": "FeynmanIIICh17Eq37",
+  "eq_name": "feynman-iii.17.37",
+  "set": "medium",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-18,
+    "max": 1e-16,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-18,
+    "max": 1e-16,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*(x1*cos(x2) + 1)",
+  "doc_raw": "beta * (1 + alpha * cos(theta))"
+ },
+ {
+  "class": "FeynmanIIICh19Eq51",
+  "eq_name": "feynman-iii.19.51",
+  "set": "medium",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-30,
+    "max": 1e-28,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "IntegerSampling",
+    "min": 1.0,
+    "max": 100.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "-3.63185176721637e+87*x0*x1**4/x2**2",
+  "doc_raw": "-m * q ** 4 / (2 * (4 * pi * 8.854e-12) ** 2 * (6.626e-34 / (2 * pi)) ** 2) * (1 / n ** 2)"
+ },
+ {
+  "class": "FeynmanIIICh21Eq20",
+  "eq_name": "feynman-iii.21.20",
+  "set": "hard",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-29,
+    "max": 1e-27,
+    "pos": false,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": false,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-30,
+    "max": 1e-28,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "-x0*x1*x2/x3",
+  "doc_raw": "-rho_c_0 * q * A_vec / m"
+ },
+ {
+  "class": "FeynmanBonus1",
+  "eq_name": "feynman-bonus.1",
+  "set": "hard",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "IntegerSampling",
+    "min": 1.0,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "IntegerSampling",
+    "min": 1.0,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-18,
+    "max": 1e-16,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "3.32662926626791e-57*x0**2*x1**2/(x2**2*sin(x3/2)**4)",
+  "doc_raw": "(Z_1 * Z_2 * alpha * 1.054571817e-34 * 2.99792458e8 / (4 * E_n * sin(theta / 2) ** 2)) ** 2"
+ },
+ {
+  "class": "FeynmanBonus2",
+  "eq_name": "feynman-bonus.2",
+  "set": "hard",
+  "num_vars": 6,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e+23,
+    "max": 1e+25,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000000.0,
+    "max": 100000000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000000.0,
+    "max": 10000000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e+25,
+    "max": 1e+27,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*x1*(sqrt(1 + 2*x2**2*x3/(x0*x1**2))*cos(x4 - x5) + 1)/x2**2",
+  "doc_raw": "m * k_G / L ** 2 * (1 + sqrt(1 + 2 * E_n * L ** 2 / (m * k_G ** 2)) * cos(theta1 - theta2))"
+ },
+ {
+  "class": "FeynmanBonus3",
+  "eq_name": "feynman-bonus.3",
+  "set": "hard",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 100000000.0,
+    "max": 10000000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*(1 - x1**2)/(x1*cos(x2 - x3) + 1)",
+  "doc_raw": "d * (1 - alpha ** 2) / (1 + alpha * cos(theta1 - theta2))"
+ },
+ {
+  "class": "FeynmanBonus4",
+  "eq_name": "feynman-bonus.4",
+  "set": "hard",
+  "num_vars": 5,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e+23,
+    "max": 1e+25,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e+25,
+    "max": 1e+27,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e+25,
+    "max": 1e+27,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000000.0,
+    "max": 10000000000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000000.0,
+    "max": 10000000000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "sqrt(2)*sqrt((x1 - x2 - x3**2/(2*x0*x4**2))/x0)",
+  "doc_raw": "sqrt(2 / m * (E_n - U - L ** 2 / (2 * m * r ** 2)))"
+ },
+ {
+  "class": "FeynmanBonus5",
+  "eq_name": "feynman-bonus.5",
+  "set": "hard",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 100000000.0,
+    "max": 10000000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e+23,
+    "max": 1e+25,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e+23,
+    "max": 1e+25,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "2*pi*x0**1.5/sqrt(6.6743e-11*x1 + 6.6743e-11*x2)",
+  "doc_raw": "2 * pi * d ** (3 / 2) / sqrt(6.67430e-11 * (m1 + m2))"
+ },
+ {
+  "class": "FeynmanBonus6",
+  "eq_name": "feynman-bonus.6",
+  "set": "hard",
+  "num_vars": 7,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-18,
+    "max": 1e-16,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-18,
+    "max": 1e-16,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-10,
+    "max": 1e-08,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-30,
+    "max": 1e-28,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "IntegerSampling",
+    "min": 1.0,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "IntegerSampling",
+    "min": 1.0,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "sqrt(2*x0*x1*x2**2/(x3*x4**2*x5**2*x6**4) + 1)",
+  "doc_raw": "sqrt(1 + 2 * epsilon ** 2 * E_n * L ** 2 / (m * (Z_1 * Z_2 * q ** 2) ** 2))"
+ },
+ {
+  "class": "FeynmanBonus7",
+  "eq_name": "feynman-bonus.7",
+  "set": "hard",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-28,
+    "max": 1e-26,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "IntegerSampling",
+    "min": -1.0,
+    "max": 2.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e+25,
+    "max": 1e+27,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "sqrt(1.77981333333333e-10*pi*x0 - 8.98755178736818e+16*x1/x2**2)",
+  "doc_raw": "sqrt(8 * pi * 6.67430e-11 * rho / 3 - alpha * 2.99792458e8 ** 2 / d ** 2)"
+ },
+ {
+  "class": "FeynmanBonus8",
+  "eq_name": "feynman-bonus.8",
+  "set": "medium",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-24,
+    "max": 1e-22,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": -3.141592653589793,
+    "max": 3.141592653589793,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "x0/(12214328760283.5*x0*(1 - cos(x1)) + 1)",
+  "doc_raw": "E_n / (1 + E_n / (9.10938356e-31 * 2.99792458e8 ** 2) * (1 - cos(theta)))"
+ },
+ {
+  "class": "FeynmanBonus9",
+  "eq_name": "feynman-bonus.9",
+  "set": "hard",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e+23,
+    "max": 1e+25,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e+23,
+    "max": 1e+25,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000000.0,
+    "max": 10000000000.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "-5.24444281156413e-83*x0**2*x1**2*(x0 + x1)/x2**5",
+  "doc_raw": "-32/5 * 6.67430e-11 ** 4 / 2.99792458e8 ** 5 * (m1 * m2) ** 2 * (m1 + m2) / r ** 5"
+ },
+ {
+  "class": "FeynmanBonus10",
+  "eq_name": "feynman-bonus.10",
+  "set": "hard",
+  "num_vars": 2,
+  "vars": [
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 3.141592653589793,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000.0,
+    "max": 100000000.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "(-3.33564095198152e-9*x1 + cos(x0))/(-3.33564095198152e-9*x1*cos(x0) + 1)",
+  "doc_raw": "(cos(theta2) - v / 2.99792458e8) / (1 - v / 2.99792458e8 * cos(theta2))"
+ },
+ {
+  "class": "FeynmanBonus11",
+  "eq_name": "feynman-bonus.11",
+  "set": "hard",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "IntegerSampling",
+    "min": 1.0,
+    "max": 100.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "4*x0*sin(x1/2)**2*sin(x2*x3/2)**2/(x1**2*sin(x3/2)**2)",
+  "doc_raw": "I_0 * (sin(alpha / 2) * sin(n * delta / 2) / (alpha / 2 * sin(delta / 2))) ** 2"
+ },
+ {
+  "class": "FeynmanBonus12",
+  "eq_name": "feynman-bonus.12",
+  "set": "hard",
+  "num_vars": 5,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-12,
+    "max": 1e-10,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*(-x0*x2**3*x4/(x2**2 - x4**2)**2 + 4*pi*x1*x3*x4)/(4*pi*x1*x2**2)",
+  "doc_raw": "q / (4 * pi * epsilon * y ** 2) * (4 * pi * epsilon * Volt * d - q * d * y ** 3 / (y ** 2 - d ** 2) ** 2)"
+ },
+ {
+  "class": "FeynmanBonus13",
+  "eq_name": "feynman-bonus.13",
+  "set": "hard",
+  "num_vars": 5,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-12,
+    "max": 1e-10,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.001,
+    "max": 0.1,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 3.141592653589793,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x1/(4*pi*x0*sqrt(x2**2 - 2*x2*x3*cos(x4) + x3**2))",
+  "doc_raw": "1 / (4 * pi * epsilon) * q / sqrt(r ** 2 + d ** 2 - 2 * r * d * cos(alpha))"
+ },
+ {
+  "class": "FeynmanBonus14",
+  "eq_name": "feynman-bonus.14",
+  "set": "hard",
+  "num_vars": 5,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 3.141592653589793,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.01,
+    "max": 1.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x0*(-x2 + x3**3*(x4 - 1)/(x2**2*(x4 + 2)))*cos(x1)",
+  "doc_raw": "Ef * cos(theta) * (-r + d ** 3 / r ** 2 * (alpha - 1) / (alpha + 2))"
+ },
+ {
+  "class": "FeynmanBonus15",
+  "eq_name": "feynman-bonus.15",
+  "set": "hard",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 100000.0,
+    "max": 10000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000000.0,
+    "max": 100000000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "x1*sqrt(1 - 1.11265005605362e-17*x0**2)/(3.33564095198152e-9*x0*cos(x2) + 1)",
+  "doc_raw": "sqrt(1 - v ** 2 / 2.99792458e8 ** 2) * omega / (1 + v / 2.99792458e8 * cos(theta))"
+ },
+ {
+  "class": "FeynmanBonus16",
+  "eq_name": "feynman-bonus.16",
+  "set": "hard",
+  "num_vars": 5,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-09,
+    "max": 1e-07,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-30,
+    "max": 1e-28,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "x1*x4 + sqrt(8.07760871306249e+33*x3**2 + 8.98755178736818e+16*(x0 - x1*x2)**2)",
+  "doc_raw": "sqrt((p - q * A_vec) ** 2 * 2.99792458e8 ** 2 + m ** 2 * 2.99792458e8 ** 4) + q * Volt"
+ },
+ {
+  "class": "FeynmanBonus17",
+  "eq_name": "feynman-bonus.17",
+  "set": "hard",
+  "num_vars": 6,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1e-30,
+    "max": 1e-28,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-09,
+    "max": 1e-07,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000000.0,
+    "max": 100000000000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 0.1,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1e-11,
+    "max": 1e-09,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "(x0**2*x2**2*x3**2*(x3*x4/x5 + 1) + x1**2)/(2*x0)",
+  "doc_raw": "1 / (2 * m) * (p ** 2 + m ** 2 * omega ** 2 * x ** 2 * (1 + alpha * x / y))"
+ },
+ {
+  "class": "FeynmanBonus18",
+  "eq_name": "feynman-bonus.18",
+  "set": "medium",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000000.0,
+    "max": 10000000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1.0,
+    "max": 100.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "5618566741.08146*(8.98755178736818e+16*x0/x1**2 + x2**2)/pi",
+  "doc_raw": "3 / (8 * pi * 6.67430e-11) * (2.99792458e8 ** 2 * k_f / r ** 2 + H_G ** 2)"
+ },
+ {
+  "class": "FeynmanBonus19",
+  "eq_name": "feynman-bonus.19",
+  "set": "hard",
+  "num_vars": 4,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 10.0,
+    "max": 1000.0,
+    "pos": true,
+    "neg": true
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 100000000.0,
+    "max": 10000000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1.0,
+    "max": 100.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": -10.0,
+    "max": 10.0,
+    "pos": true,
+    "neg": true
+   }
+  ],
+  "sympy": "-1872855580.36049*(8.07760871306249e+33*x0/x1**2 + 8.98755178736818e+16*x2**2*(1 - 2*x3))/pi",
+  "doc_raw": "-1 / (8 * pi * 6.67430e-11) * (2.99792458e8 ** 4 * k_f / r ** 2 + H_G ** 2 * 2.99792458e8 ** 2 * (1 - 2 * alpha))"
+ },
+ {
+  "class": "FeynmanBonus20",
+  "eq_name": "feynman-bonus.20",
+  "set": "hard",
+  "num_vars": 3,
+  "vars": [
+   {
+    "type": "DefaultSampling",
+    "min": 1000000000.0,
+    "max": 100000000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "DefaultSampling",
+    "min": 1000000000.0,
+    "max": 100000000000.0,
+    "pos": true,
+    "neg": false
+   },
+   {
+    "type": "SimpleSampling",
+    "min": 0.0,
+    "max": 6.283185307179586,
+    "pos": true,
+    "neg": false
+   }
+  ],
+  "sympy": "7.83707760458308e-29*x0**2*(x0/x1 - sin(x2)**2 + x1/x0)/(pi*x1**2)",
+  "doc_raw": "1 / (4 * pi) * 7.2973525693e-3 ** 2 * 6.626e-34 ** 2 / (9.10938356e-31 ** 2 * 2.99792458e8 ** 2) * (omega_0 / omega) ** 2 * (omega_0 / omega + omega / omega_0 - sin(beta) ** 2)"
+ }
+]
