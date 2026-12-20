@@ -2398,7 +2398,13 @@ class HybridDiscoverySystem:
                     )
                     best_result["training_predictor_handoff"] = {
                         "status": "failed_closed",
+                        "failure_stage": "selected_candidate_predictor_replay",
+                        "error_type": type(_diagnostic_exc).__name__,
                         "error": best_result["training_r2_diagnostic_error"],
+                        "candidate_id": best_result.get("candidate_id"),
+                        "selected_candidate_formula_sha256": best_result.get(
+                            "selected_candidate_formula_sha256"
+                        ),
                     }
             elif _selected_raw_expression:
                 # Compatibility path for pre-envelope results with no fit-space contract.
@@ -2445,18 +2451,32 @@ class HybridDiscoverySystem:
                 # Fold-level candidate acceptance is not final predictor
                 # acceptance. Keep candidate evidence, but make the report
                 # provisional when the full-training replay fails its gate.
+                _handoff_failure = best_result.get("training_predictor_handoff") or {}
+                _replay_error = best_result.get("training_r2_diagnostic_error")
+                _failure_stage = (
+                    "selected_candidate_predictor_replay"
+                    if _replay_error else "final_training_acceptance"
+                )
+                _failure_reason = (
+                    str(_replay_error)
+                    if _replay_error
+                    else f"training R2={best_r2!r} below threshold={_acceptance_threshold!r}"
+                )
                 self._last_discovery_report = (
                     _mark_discovery_report_provisional_after_failure(
                         getattr(self, "_last_discovery_report", None),
-                        failure_stage="final_training_acceptance",
-                        failure_reason=(
-                            f"training R2={best_r2!r} below threshold={_acceptance_threshold!r}"
-                        ),
+                        failure_stage=_failure_stage,
+                        failure_reason=_failure_reason,
                         threshold=_acceptance_threshold,
                         observed_r2=best_r2,
                     )
                 )
                 best_result["discovery_report"] = self._last_discovery_report
+                if _replay_error:
+                    raise ValueError(
+                        "SELECTED_CANDIDATE_PREDICTOR_REPLAY_FAILED: "
+                        f"{_replay_error}"
+                    )
                 raise ValueError(
                     "TRAINING_ACCEPTANCE_FAILED: selected V50.2 candidate "
                     f"training R2={best_r2:.6g} is below the required "
