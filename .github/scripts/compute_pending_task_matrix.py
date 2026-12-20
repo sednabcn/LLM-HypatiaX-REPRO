@@ -33,6 +33,7 @@ EXP_SHARD_TABLE = {
     "exp2_protocol30_smoke_pca_4060": 1, # bounded 3-5 equation smoke run, artifact-only
     "exp2_feynman":        1,
     "exp2_feynman_extrap": 3,
+    "exp2_route_smoke":   1, # three fixed Feynman equations, one isolated diagnostic worker
     "exp2_feynman_pca":    1,  # mirrors exp2_feynman (same FEYNMAN_DOMAINS registry, single shard)
     "exp2":               1,
     "exp3":               1,
@@ -168,6 +169,7 @@ registry = {
     "exp1_five":         [f"seed{s}" for s in SEEDS],
     "exp2_feynman":       FEYNMAN_DOMAINS,
     "exp2_feynman_extrap": FEYNMAN_DOMAINS,
+    "exp2_route_smoke": ["snell_law", "nernst_equation", "double_slit"],
     "exp2_feynman_pca":   FEYNMAN_DOMAINS,
     "exp1_pca":          DEFI_TASKS,
     "exp1_4060_seeds":   DEFI_TASKS,
@@ -190,6 +192,11 @@ if EXP == "exp1_ablation_seeds" and OVERRIDE:
     print("ERROR: exp1_ablation_seeds does not allow task_ids_override; all five domains are required for every seed.", file=sys.stderr)
     sys.exit(1)
 all_ids = OVERRIDE if OVERRIDE else registry.get(EXP, [])
+if EXP == "exp2_route_smoke":
+    required = ["snell_law", "nernst_equation", "double_slit"]
+    if all_ids != required:
+        print(f"ERROR: exp2_route_smoke is a fixed three-case diagnostic; expected {required}, got {all_ids}.", file=sys.stderr)
+        sys.exit(1)
 if EXP == "exp1_four_way_matched":
     if FOUR_WAY_SMOKE:
         valid_core15_ids = {str(i) for i in range(15)}

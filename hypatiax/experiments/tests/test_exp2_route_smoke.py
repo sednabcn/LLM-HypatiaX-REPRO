@@ -1,0 +1,69 @@
+import json
+from pathlib import Path
+
+from scripts.ci.run_exp2_hybrid_discovery_route_smoke import (
+    CASES,
+    METHOD_NAME,
+    summarize_protocol,
+)
+
+
+def test_route_smoke_manifest_is_exactly_three_fixed_cases():
+    assert [case["id"] for case in CASES] == [
+        "snell_law", "nernst_equation", "double_slit"
+    ]
+    assert len({case["id"] for case in CASES}) == 3
+    assert all(case["domain"].startswith("feynman_") for case in CASES)
+    assert [case["feature_index"] for case in CASES] == ["0", "0", "joint"]
+    assert [case["expected_direction"] for case in CASES] == ["n1", "x0", "joint"]
+
+
+def test_protocol_summary_preserves_unknown_route_and_component_hash(tmp_path: Path):
+    case = CASES[0]
+    protocol = {
+        "tests": [{
+            "domain": case["domain"],
+            "description": "Snell law [extrap:n1]",
+            "extrap_r2_far": 0.91,
+            "results": {
+                METHOD_NAME: {
+                    "success": True,
+                    "r2": 0.99,
+                    "metadata": {
+                        "method_path": "unclassified_prediction_path",
+                        "discovery_report": {
+                            "selected_route": "pysr_selected_after_llm",
+                            "selected_candidate_source": "pysr_search",
+                        },
+                        "telemetry": {
+                            "llm_provider_called": True,
+                            "llm_proposal_accepted": None,
+                            "pysr_selected": None,
+                            "pysr_search_used": None,
+                            "nn_correction_applied": False,
+                            "route_classification_reason": "evidence_missing",
+                        },
+                        "raw_component_predictions": {
+                            "hybrid_discovery_symbolic_fit": {
+                                "available": True,
+                                "sha256": "a" * 64,
+                                "row_count": 10,
+                            }
+                        },
+                    },
+                }
+            },
+        }]
+    }
+    path = tmp_path / "protocol_core_extrap_test.json"
+    path.write_text(json.dumps(protocol), encoding="utf-8")
+
+    result = summarize_protocol(path, case)
+    assert result["direction_count"] == 1
+    direction = result["directions"][0]
+    assert direction["method_path"] == "unclassified_prediction_path"
+    assert direction["selected_route"] == "pysr_selected_after_llm"
+    assert direction["selected_candidate_source"] == "pysr_search"
+    assert direction["llm_proposal_accepted"] is None
+    assert direction["raw_component_predictions"]["hybrid_discovery_symbolic_fit"]["sha256"] == "a" * 64
+    assert result["classified_direction_count"] == 0

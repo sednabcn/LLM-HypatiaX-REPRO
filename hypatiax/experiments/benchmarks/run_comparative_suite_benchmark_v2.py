@@ -253,7 +253,11 @@ if not _jmath.isfinite(_HYPATIAX_NOISE_LEVEL) or _HYPATIAX_NOISE_LEVEL < 0.0:
 # Canonical output roots. --output-dir may redirect per-run exports, while
 # flat benchmark records and resume checkpoints remain anchored at the shared
 # comparison_results root so separate experiment subdirectories can resume.
-_FLAT_OUTPUT_DIR = _PKG_ROOT / "data" / "results" / "comparison_results"
+_FLAT_OUTPUT_DIR = Path(
+    os.environ.get("HYPATIAX_FLAT_OUTPUT_DIR", "").strip()
+).resolve() if os.environ.get("HYPATIAX_FLAT_OUTPUT_DIR", "").strip() else (
+    _PKG_ROOT / "data" / "results" / "comparison_results"
+)
 _OUTPUT_DIR = _FLAT_OUTPUT_DIR
 _CHECKPOINT_NAME = "protocol_core_checkpoint"
 
@@ -5876,6 +5880,18 @@ Examples
     )
 
     parser.add_argument(
+        "--extrap-feature-index",
+        default="all",
+        dest="extrap_feature_index",
+        metavar="INDEX|joint|all",
+        help=(
+            "Optional single extrapolation direction: a zero-based feature index, "
+            "'joint', or 'all' (default). Used by bounded diagnostic runs; "
+            "the official protocol keeps the default 'all' behavior."
+        ),
+    )
+
+    parser.add_argument(
         "--hybrid-implementation", choices=["v50_2", "v60"],
         default=None,
         help="HybridDiscovery implementation for method 6 (default: config/repro.yaml engine.implementation; v50_2 if unset).",
@@ -6231,8 +6247,25 @@ Examples
         for _desc, _X, _y, _vnames, _meta, _dom in all_tests:
             # Fit/evaluate a fresh method set for every input direction. The
             # joint direction uses mean empirical percentile across all columns.
-            _directions = [(i, str(_vnames[i])) for i in range(_X.shape[1])]
-            _directions.append((None, "joint"))
+            _feature_selector = str(getattr(args, "extrap_feature_index", "all")).strip().lower()
+            if _feature_selector == "all":
+                _directions = [(i, str(_vnames[i])) for i in range(_X.shape[1])]
+                _directions.append((None, "joint"))
+            elif _feature_selector == "joint":
+                _directions = [(None, "joint")]
+            else:
+                try:
+                    _selected_feature = int(_feature_selector)
+                except ValueError as _feature_exc:
+                    raise ValueError(
+                        "--extrap-feature-index must be 'all', 'joint', or a zero-based integer"
+                    ) from _feature_exc
+                if _selected_feature < 0 or _selected_feature >= _X.shape[1]:
+                    raise ValueError(
+                        f"--extrap-feature-index {_selected_feature} is outside "
+                        f"the available feature range [0, {_X.shape[1]})"
+                    )
+                _directions = [(_selected_feature, str(_vnames[_selected_feature]))]
             for _feature_index, _direction_label in _directions:
                 _direction_desc = f"{_desc} [extrap:{_direction_label}]"
                 try:
