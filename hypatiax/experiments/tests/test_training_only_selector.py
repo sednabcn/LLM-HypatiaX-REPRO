@@ -1,4 +1,6 @@
 import json
+import math
+from collections import defaultdict
 from pathlib import Path
 
 from hypatiax.analysis.training_only_selector import evaluate, select
@@ -28,7 +30,28 @@ def test_fallback_when_nothing_meets_threshold():
     assert select([_row("PureLLM Baseline (core)", 1.0, 1.0, success=False)])["method"] is None
 
 
-def test_selector_on_saved_run_matches_oracle_except_one_equation():
+def test_selector_on_saved_run_matches_oracle():
     rows = json.loads(RUN.read_text())
     out = evaluate(rows)
-    assert out["equations"] == 98 and out["solved"] == 97
+
+    # The checked-in benchmark file is the oracle source for this regression:
+    # an equation is oracle-solvable when any successful method reaches the
+    # far-region threshold. Keep the expected count tied to this same snapshot,
+    # rather than a historical report generated from a different run/commit.
+    by_equation = defaultdict(list)
+    for row in rows:
+        by_equation[str(row["test"])].append(row)
+    oracle_solved = sum(
+        any(
+            row.get("success")
+            and isinstance(row.get("extrap_r2_far"), (int, float))
+            and math.isfinite(row["extrap_r2_far"])
+            and row["extrap_r2_far"] >= 0.99
+            for row in group
+        )
+        for group in by_equation.values()
+    )
+
+    assert out["equations"] == len(by_equation) == 98
+    assert oracle_solved == 98
+    assert out["solved"] == oracle_solved
