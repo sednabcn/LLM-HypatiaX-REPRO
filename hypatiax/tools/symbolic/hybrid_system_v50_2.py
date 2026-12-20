@@ -137,6 +137,40 @@ from typing import Any, Mapping
 import numpy as np
 from dotenv import load_dotenv
 
+def _attach_selected_route_provenance(best_result, candidate_attempts, llm_attempt_info, llm_mode_active):
+    """Attach route evidence from the selected candidate and observed attempts.
+
+    Unknown or contradictory combinations remain explicitly unclassified.
+    """
+    attempts = [item for item in (llm_attempt_info or []) if isinstance(item, Mapping)]
+    llm_attempted = any(item.get("llm_attempted") is True for item in attempts)
+    llm_called = any(item.get("llm_called") is True for item in attempts)
+    pysr_search_used = any(
+        str(getattr(record, "source", "")) == "pysr_search"
+        for record, _ in (candidate_attempts or [])
+    )
+    selected_source = best_result.get("candidate_source")
+    if selected_source == "llm_proposal":
+        route = "llm_selected_after_pysr" if pysr_search_used else "llm_only"
+    elif selected_source == "pysr_search":
+        if llm_called:
+            route = "pysr_selected_after_llm"
+        elif llm_attempted:
+            route = "pysr_fallback_after_llm_failure"
+        elif llm_mode_active in (None, "none"):
+            route = "pysr_only_or_llm_unavailable"
+        else:
+            route = "route_unclassified"
+    else:
+        route = "route_unclassified"
+    best_result["selected_candidate_source"] = selected_source
+    best_result["selected_route"] = route
+    best_result["pysr_search_used"] = bool(pysr_search_used)
+    best_result["llm_mode_active"] = llm_mode_active
+    best_result["llm_attempted"] = bool(llm_attempted)
+    best_result["llm_called"] = bool(llm_called)
+    return best_result
+
 def _build_unexpected_discovery_failure_report(
     exc,
     *,
@@ -1958,8 +1992,11 @@ class HybridDiscoverySystem:
             best_result["candidate_selection_telemetry"] = dict(_candidate_selection_telemetry)
             best_result["physics_fallback_telemetry"] = dict(_physics_fallback_telemetry)
             best_result["timed_out"] = bool(_discovery_timed_out)
-            best_result["selected_route"] = (
-                best_result.get("discovery_engine") or best_result.get("candidate_source") or "symbolic_search"
+            _attach_selected_route_provenance(
+                best_result,
+                _candidate_attempts,
+                getattr(self, "_llm_attempt_info", None),
+                getattr(self, "llm_mode", None),
             )
             best_result["selected_candidate_id"] = _selected_candidate_id
             best_result["selected_predictor_identity"] = hashlib.sha256(
@@ -2542,8 +2579,11 @@ class HybridDiscoverySystem:
             best_result["candidate_selection_telemetry"] = dict(_candidate_selection_telemetry)
             best_result["physics_fallback_telemetry"] = dict(_physics_fallback_telemetry)
             best_result["timed_out"] = bool(_discovery_timed_out)
-            best_result["selected_route"] = (
-                best_result.get("discovery_engine") or best_result.get("candidate_source") or "symbolic_search"
+            _attach_selected_route_provenance(
+                best_result,
+                _candidate_attempts,
+                getattr(self, "_llm_attempt_info", None),
+                getattr(self, "llm_mode", None),
             )
             best_result["selected_candidate_id"] = _selected_candidate_id
             best_result["selected_predictor_identity"] = hashlib.sha256(
