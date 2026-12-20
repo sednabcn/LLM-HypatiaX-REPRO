@@ -211,19 +211,21 @@ def _build_training_search_failure_report(selection_audit, *, discovery_problem=
     return report.to_dict()
 
 
-def _mark_discovery_report_provisional_after_training_acceptance_failure(
+def _mark_discovery_report_provisional_after_failure(
     report: Mapping[str, Any] | None,
     *,
-    threshold: float,
-    observed_r2: float,
+    failure_stage: str,
+    failure_reason: str,
+    threshold: float | None = None,
+    observed_r2: float | None = None,
 ) -> dict[str, Any] | None:
-    """Keep candidate selection evidence, but revoke final acceptance on fit failure.
+    """Keep candidate evidence, but revoke report acceptance when discovery fails.
 
-    A typed report's accepted state means a selected candidate passed the
-    fold-level gates. Exp2 also requires the selected full-training replay to
-    meet its explicit training-acceptance threshold before a usable predictor
-    is published. If that final gate fails, preserve the selected candidate and
-    its evidence while changing the report to provisional.
+    Candidate-level fold acceptance is not final predictor acceptance. A usable
+    predictor is published only after the selected full-training fit passes its
+    configured gate and the inference handoff completes. If a later stage fails,
+    preserve the selected candidate and its evidence while marking the report
+    provisional so it is not counted as a final accepted report.
     """
     if not isinstance(report, Mapping):
         return None
@@ -231,33 +233,27 @@ def _mark_discovery_report_provisional_after_training_acceptance_failure(
     if updated.get("status") not in {"accepted", "accepted_with_warnings"}:
         return updated
 
-    try:
-        threshold_value = float(threshold)
-    except (TypeError, ValueError):
-        threshold_value = float("nan")
-    try:
-        observed_value = float(observed_r2)
-    except (TypeError, ValueError):
-        observed_value = float("nan")
+    def _finite_or_none(value):
+        try:
+            numeric = float(value)
+        except (TypeError, ValueError):
+            return None
+        return numeric if np.isfinite(numeric) else None
 
-    finite_observed = float(observed_value) if np.isfinite(observed_value) else None
-    reason = (
-        "final_training_acceptance_failed: "
-        f"observed_r2={finite_observed!r}, threshold="
-        f"{threshold_value if np.isfinite(threshold_value) else None!r}"
-    )
+    threshold_value = _finite_or_none(threshold)
+    observed_value = _finite_or_none(observed_r2)
+    reason = f"{failure_stage}: {str(failure_reason)[:400]}"
     reasons = list(updated.get("failure_reasons") or [])
     if reason not in reasons:
         reasons.append(reason)
     provenance = dict(updated.get("provenance") or {})
-    provenance["final_training_acceptance"] = {
+    provenance["final_predictor_acceptance"] = {
         "status": "failed",
+        "failure_stage": str(failure_stage),
+        "failure_reason": str(failure_reason)[:400],
         "selection_scope": "training_region_only",
-        "observed_training_r2": finite_observed,
-        "observed_training_r2_finite": finite_observed is not None,
-        "required_training_r2": (
-            float(threshold_value) if np.isfinite(threshold_value) else None
-        ),
+        "observed_training_r2": observed_value,
+        "required_training_r2": threshold_value,
         "far_test_data_used": False,
         "predictor_published": False,
     }
@@ -265,7 +261,6 @@ def _mark_discovery_report_provisional_after_training_acceptance_failure(
     updated["failure_reasons"] = reasons
     updated["provenance"] = provenance
     return updated
-
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -2451,8 +2446,12 @@ class HybridDiscoverySystem:
                 # acceptance. Keep candidate evidence, but make the report
                 # provisional when the full-training replay fails its gate.
                 self._last_discovery_report = (
-                    _mark_discovery_report_provisional_after_training_acceptance_failure(
+                    _mark_discovery_report_provisional_after_failure(
                         getattr(self, "_last_discovery_report", None),
+                        failure_stage="final_training_acceptance",
+                        failure_reason=(
+                            f"training R2={best_r2!r} below threshold={_acceptance_threshold!r}"
+                        ),
                         threshold=_acceptance_threshold,
                         observed_r2=best_r2,
                     )
@@ -3566,6 +3565,17 @@ class HybridDiscoverySystem:
                         "llm_cost_usd": None,
                     })
             _discovery_report = getattr(self, "_last_discovery_report", None)
+            if isinstance(_discovery_report, dict) and _discovery_report.get("status") in {
+                "accepted", "accepted_with_warnings"
+            }:
+                _discovery_report = _mark_discovery_report_provisional_after_failure(
+                    _discovery_report,
+                    failure_stage="top_level_discover_exception",
+                    failure_reason=f"{type(exc).__name__}: {exc}",
+                    threshold=getattr(self, "_active_training_acceptance_threshold", None),
+                    observed_r2=locals().get("best_r2"),
+                )
+                self._last_discovery_report = _discovery_report
             if _discovery_report is None:
                 _discovery_report = _build_unexpected_discovery_failure_report(
                     exc,
