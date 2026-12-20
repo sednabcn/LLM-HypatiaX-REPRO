@@ -23,7 +23,6 @@ CASES = (
         "description": "LLM-selected candidate in the prior protocol",
         "expected_route_family": "llm_selected",
         "feature_index": "0",
-        "expected_direction": "x0",
         "expected_direction": "n1",
     },
     {
@@ -33,6 +32,7 @@ CASES = (
         "description": "PySR selected after LLM proposal attempts in the prior protocol",
         "expected_route_family": "pysr_selected_after_llm",
         "feature_index": "0",
+        "expected_direction": "x0",
     },
     {
         "id": "double_slit",
