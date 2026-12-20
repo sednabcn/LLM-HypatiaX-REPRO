@@ -4439,6 +4439,8 @@ class ProtocolBenchmarkSuite:
                     "ensemble": "llm_plus_nn_residual",
                 }
                 _path = _route_map.get(_decision, "unclassified_prediction_path")
+                if _decision == "llm" and result.metadata.get("residual_correction_applied") is True:
+                    _path = "llm_plus_nn_residual"
                 result.metadata["method_path"] = _path
                 result.metadata["method_path_classification_reason"] = (
                     "explicit_backend_decision" if _path != "unclassified_prediction_path"
@@ -4477,6 +4479,13 @@ class ProtocolBenchmarkSuite:
                     "pysr_only_or_llm_unavailable": "pysr_only",
                 }
                 _path = _route_map.get(_route, "unclassified_prediction_path")
+                if _route == "pysr_only_or_llm_unavailable":
+                    _path = (
+                        "pysr_only"
+                        if _provenance.get("llm_mode_active") == "none"
+                        and _provenance.get("pysr_search_used") is True
+                        else "unclassified_prediction_path"
+                    )
                 result.metadata["method_path"] = _path
                 result.metadata["method_path_classification_reason"] = (
                     "explicit_selected_route" if _path != "unclassified_prediction_path"
