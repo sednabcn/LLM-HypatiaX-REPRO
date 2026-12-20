@@ -23,6 +23,8 @@ CASES = (
         "description": "LLM-selected candidate in the prior protocol",
         "expected_route_family": "llm_selected",
         "feature_index": "0",
+        "expected_direction": "x0",
+        "expected_direction": "n1",
     },
     {
         "id": "nernst_equation",
@@ -39,6 +41,7 @@ CASES = (
         "description": "PySR selected with mixed LLM proposal-generation evidence in the prior protocol",
         "expected_route_family": "pysr_selected_with_llm_generation_failure_evidence",
         "feature_index": "joint",
+        "expected_direction": "joint",
     },
 )
 METHOD_NAME = "HybridDiscoverySystem v50_2 (tools)"
@@ -72,7 +75,9 @@ def summarize_protocol(protocol_path: Path, case: dict) -> dict:
     matching = [
         item for item in tests
         if isinstance(item, dict)
+        and item.get("domain") == case["domain"]
         and case["match"].lower() in str(item.get("description", "")).lower()
+        and f"[extrap:{case['expected_direction']}]" in str(item.get("description", ""))
     ]
     if len(matching) != 1:
         raise ValueError(
