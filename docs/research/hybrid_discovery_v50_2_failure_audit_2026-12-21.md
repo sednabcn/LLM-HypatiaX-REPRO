@@ -32,7 +32,7 @@ Affected records include:
 
 The preserved artifact traces contain subprocess exits, invalid inverse-trigonometric evaluations, expression-complexity/power-operator diagnostics, and an API error fragment. However, the historical wrapper retained only a short stderr tail and the adapter truncated the error string. These fragments do not establish a single root cause for all 11 cases.
 
-**Classification:** execution failure; equation-level capability unresolved. The updated runner now records a structured failure stage, return code/timeout, and a longer bounded stderr tail. The adapter emits the distinct `execution_failed` discovery status rather than treating a failed subprocess as `no_credible_candidate`.
+**Classification:** execution failure; equation-level capability unresolved. The updated runner now records a structured failure stage, return code/timeout, and a longer bounded stderr tail. The adapter and the top-level discovery exception boundary emit the distinct `execution_failed` discovery status rather than treating an interrupted search as `no_credible_candidate`.
 
 ### 2. Five insufficient-validation cases — candidate pipeline defects
 
