@@ -89,7 +89,6 @@ def test_gap_manifest_contains_baseline_far_target_fingerprints():
 
 def _forward_fold_metadata():
     strategy_names = ("baseline", "lower_parsimony", "higher_parsimony")
-    expected = ((64, 64), (96, 96), (128, 128))
     ranked = []
     for name in strategy_names:
         ranked.append({
