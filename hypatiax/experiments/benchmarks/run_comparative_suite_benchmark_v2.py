@@ -3362,18 +3362,27 @@ def _run_pysr_in_subprocess(
                 # don't let cleanup itself hang the harness.
                 stderr_bytes = b""
             stderr_tail = (
-                stderr_bytes.decode(errors="replace")[-300:] if stderr_bytes else ""
+                stderr_bytes.decode(errors="replace")[-4000:] if stderr_bytes else ""
             )
             return {
                 "success": False,
+                "failure_stage": "pysr_subprocess_timeout",
+                "subprocess_timeout_seconds": int(timeout),
+                "stderr_tail": stderr_tail,
                 "error": (
                     f"PySR subprocess timed out after {timeout}s. "
                     f"stderr: {stderr_tail or '(empty)'}"
                 ),
             }
         if proc.returncode != 0:
-            stderr = stderr_bytes.decode(errors="replace")[-1200:]
-            return {"success": False, "error": f"subprocess exit {proc.returncode}: {stderr}"}
+            stderr = stderr_bytes.decode(errors="replace")[-4000:]
+            return {
+                "success": False,
+                "failure_stage": "pysr_subprocess_exit",
+                "subprocess_returncode": int(proc.returncode),
+                "stderr_tail": stderr,
+                "error": f"subprocess exit {proc.returncode}: {stderr}",
+            }
         stdout = stdout_bytes.decode(errors="replace").strip()
         stderr_out = stderr_bytes.decode(errors="replace").strip()
         # Julia/PySR may emit warnings after the JSON line — scan in reverse
@@ -3388,15 +3397,23 @@ def _run_pysr_in_subprocess(
         # No valid JSON found — surface stderr so the caller can diagnose
         return {
             "success": False,
+            "failure_stage": "pysr_subprocess_invalid_json",
+            "stderr_tail": stderr_out[-4000:],
+            "stdout_tail": stdout[-2000:],
             "error": (
                 f"No valid JSON in subprocess stdout. "
-                f"stderr tail: {stderr_out[-400:] or '(empty)'}"
+                f"stderr tail: {stderr_out[-4000:] or '(empty)'}"
             ),
         }
     except Exception as exc:
         if proc is not None:
             proc.kill()
-        return {"success": False, "error": f"subprocess launch failed: {exc}"}
+        return {
+            "success": False,
+            "failure_stage": "pysr_subprocess_launch",
+            "exception_type": type(exc).__name__,
+            "error": f"subprocess launch failed: {type(exc).__name__}: {exc}",
+        }
     finally:
         # FIX-ISSUE10B-OUTER-TIMEOUT: unregister on every exit path (normal
         # return, inner-timeout return, or exception) so the outer handler
@@ -3721,9 +3738,13 @@ class HybridSystemV50_2Method(BaseMethod):
         try:
             result = self._run_unguarded(description, X, y, var_names, metadata, verbose)
         except Exception as exc:  # noqa: BLE001 - recorded as an explicit failure
+            _adapter_error = f"{type(exc).__name__}: {exc}"[:4000]
             result = self._unavailable(
-                f"{type(exc).__name__}: {exc}"[:300],
-                metadata={"adapter_exception": f"{type(exc).__name__}: {exc}"[:600]},
+                _adapter_error,
+                metadata={
+                    "failure_stage": "hybrid_adapter_exception",
+                    "adapter_exception": _adapter_error,
+                },
             )
         if result is None or getattr(result, "success", False):
             return result
@@ -4152,6 +4173,13 @@ class HybridSystemV50_2Method(BaseMethod):
         _failure_metadata = _provenance(result) if isinstance(result, dict) else {}
         if isinstance(result, dict):
             _failure_metadata.update({
+                "failure_stage": result.get("failure_stage", "hybrid_discovery_returned_failure"),
+                "subprocess_returncode": result.get("subprocess_returncode"),
+                "subprocess_timeout_seconds": result.get("subprocess_timeout_seconds"),
+                "subprocess_stderr_tail": result.get("stderr_tail"),
+                "subprocess_stdout_tail": result.get("stdout_tail"),
+                "subprocess_exception_type": result.get("exception_type"),
+                "subprocess_error": str(err)[:8000],
                 "discovery_report": extract_discovery_report(result),
                 "discovery_problem_contract": (
                     result.get("benchmark_provenance") or {}
@@ -4163,7 +4191,7 @@ class HybridSystemV50_2Method(BaseMethod):
                 "v50_2_compatibility_result": result.get("v50_2_compatibility_result"),
             })
         return self._unavailable(
-            str(err)[:150],
+            str(err)[:8000],
             metadata=_failure_metadata,
         )
 
