@@ -54,6 +54,10 @@ def _nested_value(metadata: dict, key: str):
 
 def validate_case_manifest(cases=CASES) -> None:
     """Fail before any worker cost if a fixed selector is absent or mis-domain."""
+    expected_ids = tuple(case["id"] for case in CASES)
+    supplied_ids = tuple(case.get("id") for case in cases)
+    if supplied_ids != expected_ids:
+        raise ValueError(f"v50.2 closure manifest is fixed; expected {expected_ids!r}, got {supplied_ids!r}")
     for case in cases:
         equation_id = case["equation_id"]
         equation = FEYNMAN_BY_ID.get(equation_id)
