@@ -514,6 +514,10 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
             "forward_fold_contract_verified": forward_fold_verified,
             "comparable": comparable,
             "comparability_reasons": comparison_reasons,
+            "historical_source_sha": baseline["git_sha"],
+            "current_source_sha": os.environ.get("GITHUB_SHA"),
+            "source_revisions_match": os.environ.get("GITHUB_SHA") == baseline["git_sha"],
+            "causal_attribution_to_expanding_window_alone": False,
             "far_r2_delta_vs_baseline": delta,
             "far_r2_improved": (delta > 1e-6) if delta is not None else None,
         },
@@ -576,6 +580,12 @@ def main() -> int:
         "split": {"train_fraction": 0.8, "multiplier": 2.0, "train_rows": 160, "far_rows": 40},
         "method": METHOD_NAME,
         "validation_change": "expanding_window",
+        "comparison_scope": (
+            "same seed, sample count, far targets, and split boundaries as the historical artifact; "
+            "intervening source changes mean score differences cannot be attributed solely to expanding-window validation"
+        ),
+        "historical_reference_run_id": "50634657642",
+        "historical_reference_source_sha": "698fb7c143262af5dc482c1740f10b3912f9ee40",
         "cases": outcomes,
         "summary": {
             "case_count": len(outcomes),
