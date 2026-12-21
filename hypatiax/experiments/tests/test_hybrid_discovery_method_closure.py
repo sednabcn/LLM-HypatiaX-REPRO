@@ -22,3 +22,11 @@ def test_structural_risk_and_nonfinite_scores_never_short_circuit():
     assert not llm_only_short_circuit_allowed(
         "seed", score=float("nan"), threshold=0.95, structural_guard=False
     )
+
+
+def test_hybrid_llm_high_training_score_does_not_short_circuit_pysr():
+    # The hybrid candidate pool must reach outer fold validation before either
+    # source is selected, even when the LLM's in-sample score is excellent.
+    assert not llm_only_short_circuit_allowed(
+        "hybrid", score=0.9999, threshold=0.95, structural_guard=False
+    )
