@@ -3910,6 +3910,10 @@ class HybridSystemV50_2Method(BaseMethod):
                 "n_splits": 3,
                 "validation_fraction": 0.2,
                 "minimum_valid_folds": 3,
+                # Exp2 training rows are sorted by the requested extrapolation
+                # coordinate. Use forward-only validation to test the next
+                # higher-range block without consulting the held-out far region.
+                "fold_strategy": "expanding_window",
                 "fold_iterations": 30,
                 "fold_timeout_seconds": 30,
             },
