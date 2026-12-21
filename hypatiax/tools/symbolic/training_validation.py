@@ -23,6 +23,7 @@ class TrainingFold:
     fold: int
     train_indices: tuple[int, ...]
     validation_indices: tuple[int, ...]
+    strategy: str = "repeated_random"
 
 
 @dataclass(frozen=True)
@@ -135,6 +136,7 @@ def make_training_folds(
                     repeat, fold_index,
                     tuple(int(i) for i in train),
                     tuple(int(i) for i in validation),
+                    strategy=strategy,
                 ))
         elif strategy == "blocked":
             # One deterministic contiguous partition; blocked mode is not
@@ -153,6 +155,7 @@ def make_training_folds(
                     repeat, fold_index,
                     tuple(int(i) for i in train),
                     tuple(int(i) for i in validation),
+                    strategy=strategy,
                 ))
         else:
             # Expanding-window validation is intended for input rows already
@@ -188,6 +191,7 @@ def make_training_folds(
                     repeat, fold_index,
                     tuple(int(i) for i in train),
                     tuple(int(i) for i in validation),
+                    strategy=strategy,
                 ))
     return tuple(folds)
 
@@ -237,8 +241,29 @@ def evaluate_candidate_on_training_folds(
         combined = np.concatenate((train_idx, valid_idx))
         if np.intersect1d(train_idx, valid_idx).size:
             raise ValueError("training and validation indices overlap")
-        if combined.size != len(y) or not np.array_equal(np.sort(combined), np.arange(len(y))):
-            raise ValueError("each fold must partition all supplied training rows")
+        fold_strategy = getattr(fold, "strategy", "repeated_random")
+        if fold_strategy not in {"repeated_random", "blocked", "expanding_window"}:
+            raise ValueError(f"unsupported training fold strategy: {fold_strategy!r}")
+        if fold_strategy == "expanding_window":
+            # Forward folds intentionally leave a future suffix unused. They
+            # must be an ordered prefix fit followed immediately by one
+            # contiguous validation block; no later row may enter the fit.
+            expected_train = np.arange(valid_idx[0], dtype=int)
+            expected_valid = np.arange(
+                train_idx.size, train_idx.size + valid_idx.size, dtype=int
+            )
+            if (
+                not np.array_equal(train_idx, expected_train)
+                or not np.array_equal(valid_idx, expected_valid)
+            ):
+                raise ValueError(
+                    "expanding-window fold must use a chronological prefix "
+                    "followed by the next contiguous validation block"
+                )
+        elif combined.size != len(y) or not np.array_equal(
+            np.sort(combined), np.arange(len(y))
+        ):
+            raise ValueError("each non-expanding fold must partition all supplied training rows")
 
         truth = y[valid_idx]
         try:
