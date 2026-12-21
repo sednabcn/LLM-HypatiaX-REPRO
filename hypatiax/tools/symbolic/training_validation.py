@@ -274,6 +274,7 @@ def make_symbolic_refit_predictor(
         raise ValueError("max_nfev must be >= 1")
     import sympy as sp
     from hypatiax.tools.validation.safe_sympy_parser import parse_sympy_expression
+    from hypatiax.core.constants import PHYSICAL_CONSTANTS
 
     names = tuple(variable_names)
     if len(set(names)) != len(names):
@@ -281,7 +282,7 @@ def make_symbolic_refit_predictor(
     # PySR's printable equations use Julia-style '^' for powers; the
     # restricted Python AST parser requires '**'. No other syntax is rewritten.
     expression = str(expression).replace("^", "**")
-    parsed = parse_sympy_expression(expression, list(names))
+    parsed = parse_sympy_expression(expression, list(names), constants=PHYSICAL_CONSTANTS)
     symbols = [sp.Symbol(name, real=True) for name in names]
     exponent_literals = {
         power.exp for power in parsed.atoms(sp.Pow)
@@ -1076,9 +1077,10 @@ def evaluate_engine_candidate_on_training_folds(
     raw_names = tuple(raw_feature_names)
     import sympy as sp
     from hypatiax.tools.validation.safe_sympy_parser import parse_sympy_expression
+    from hypatiax.core.constants import PHYSICAL_CONSTANTS
 
     normalized_expression = str(expression).replace("^", "**")
-    parsed = parse_sympy_expression(normalized_expression, list(names))
+    parsed = parse_sympy_expression(normalized_expression, list(names), constants=PHYSICAL_CONSTANTS)
     used_names = tuple(
         name for name in names
         if sp.Symbol(name, real=True) in parsed.free_symbols
