@@ -3151,6 +3151,9 @@ class HybridDiscoverySystem:
                             "max_mean_normalized_rmse"
                         ),
                         budget_runtime=self._active_budget_runtime,
+                        fold_strategy=str(
+                            _validation_settings.get("fold_strategy", "repeated_random")
+                        ),
                     )
                     self._training_only_search_selection = _selection.to_dict()
                     if _selection.status != "selected" or not _selection.selected_strategy:
