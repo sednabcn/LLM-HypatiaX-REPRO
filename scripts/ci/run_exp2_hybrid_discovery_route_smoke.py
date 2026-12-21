@@ -15,6 +15,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+# Direct script execution sets sys.path[0] to scripts/ci, not the repo root.
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
 from hypatiax.protocols.experiment_protocol_benchmark_v2 import FEYNMAN_BY_ID
 
 CASES = (
@@ -193,6 +198,11 @@ def run_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         "--output-dir", str(case_dir),
     ]
     env = os.environ.copy()
+    # Keep the source checkout importable in the child runner as well.
+    existing_pythonpath = env.get("PYTHONPATH")
+    env["PYTHONPATH"] = os.pathsep.join(
+        part for part in (str(REPO_ROOT), existing_pythonpath) if part
+    )
     # This helper runs one direct case at a time, not a shard-aware runner.
     # The workflow value is JSON, while legacy runner code splits it on spaces.
     env.pop("SHARD_IDS", None)
