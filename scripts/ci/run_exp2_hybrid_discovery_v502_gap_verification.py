@@ -18,9 +18,11 @@ from typing import Any
 
 import numpy as np
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+SCRIPT_DIR = Path(__file__).resolve().parent
+REPO_ROOT = SCRIPT_DIR.parents[1]
+for entry in (str(REPO_ROOT), str(SCRIPT_DIR)):
+    if entry not in sys.path:
+        sys.path.insert(0, entry)
 
 from hypatiax.protocols.experiment_protocol_benchmark_v2 import FEYNMAN_BY_ID
 from hypatiax.core.r2_canonical import r2_scored
@@ -243,15 +245,10 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         "method": METHOD_NAME,
         "success": result.get("success") is True,
         "method_error": result.get("error"),
-        "method_path": metadata.get("method_path"),
-        "selected_route": (
-            metadata.get("telemetry", {}).get("selected_route")
-            if isinstance(metadata.get("telemetry"), dict) else None
-        ),
-        "selected_candidate_source": (
-            metadata.get("telemetry", {}).get("selected_candidate_source")
-            if isinstance(metadata.get("telemetry"), dict) else None
-        ),
+        "method_path": summary["directions"][0].get("method_path"),
+        "selected_route": summary["directions"][0].get("selected_route"),
+        "selected_candidate_source": summary["directions"][0].get("selected_candidate_source"),
+        "raw_component_predictions": summary["directions"][0].get("raw_component_predictions", {}),
         "training_r2": training_r2,
         "training_replay_r2": training_replay_r2,
         "far_r2_reported": reported_far_r2,
