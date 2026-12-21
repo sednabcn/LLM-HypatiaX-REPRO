@@ -147,6 +147,20 @@ def test_forward_fold_audit_requires_prefix_search_and_candidate_windows():
     assert audit["selected_search_strategy"] == "baseline"
 
 
+def test_forward_fold_audit_can_verify_selected_strategy_when_alternatives_are_rejected():
+    module = _load_gap_module()
+    metadata = _forward_fold_metadata()
+    ranked = metadata["training_only_search_selection"]["ranked_strategies"]
+    metadata["training_only_search_selection"]["ranked_strategies"] = [
+        item for item in ranked if item["strategy_name"] == "baseline"
+    ]
+    audit = module._forward_fold_audit(metadata)
+    assert audit["selected_search_strategy"] == "baseline"
+    assert audit["search_strategy_forward_fold_contract_verified"] is True
+    assert audit["candidate_training_fold_contract_verified"] is True
+    assert audit["forward_fold_contract_verified"] is True
+
+
 def test_forward_fold_audit_rejects_randomized_fit_rows_or_missing_candidate_fold():
     module = _load_gap_module()
     metadata = _forward_fold_metadata()
