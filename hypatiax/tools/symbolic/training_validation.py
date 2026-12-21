@@ -93,10 +93,13 @@ def make_training_folds(
     seed: int = 42,
     strategy: str = "repeated_random",
 ) -> tuple[TrainingFold, ...]:
-    """Create deterministic repeated holdouts or contiguous blocked holdouts.
+    """Create deterministic training-only random, blocked, or forward folds.
 
     The returned indices refer only to the caller-supplied training arrays.
-    Blocked folds hold out contiguous ranges and train on the complement.
+    ``blocked`` holds out contiguous ranges and trains on the complement.
+    ``expanding_window`` assumes rows are already ordered by a scientific
+    coordinate; it fits on each lower-coordinate prefix and validates on the
+    immediately following contiguous block, never using future rows.
     """
     if n_samples < 4:
         raise ValueError("at least 4 training samples are required")
