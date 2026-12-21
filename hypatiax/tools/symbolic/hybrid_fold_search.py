@@ -212,7 +212,7 @@ def select_hybrid_search_configuration(
         n_repeats=1,
         validation_fraction=float(validation_fraction),
         seed=int(seed),
-        strategy="repeated_random",
+        strategy=str(fold_strategy),
     )
 
     base = float(base_config.parsimony)
