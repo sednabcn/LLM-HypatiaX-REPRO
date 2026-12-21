@@ -46,7 +46,7 @@ The preserved artifact traces contain subprocess exits, invalid inverse-trigonom
 Two defects are addressed in this change set:
 
 1. The restricted AST parser now accepts bounded, positional SymPy-style `Max(...)` and `Min(...)` calls emitted by PySR.
-2. Both fold-level symbolic refitting and Pareto complexity parsing now use the same explicitly declared physical-constant registry as scientific candidate validation.
+2. Both fold-level symbolic refitting and Pareto complexity parsing now use the same explicitly declared physical-constant registry as scientific candidate validation. Physical constants are excluded from the set of free numeric coefficients, so fold refitting cannot silently change h, k_B, q_e, etc.
 
 The parser still rejects undeclared names and arbitrary function calls. This does not weaken the scientific contract.
 
