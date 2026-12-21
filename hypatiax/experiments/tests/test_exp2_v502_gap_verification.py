@@ -64,6 +64,7 @@ def test_gap_manifest_matches_exact_three_historical_equation_directions():
     assert [case["feature_index"] for case in module.CASES] == [
         "joint", "1", "0"
     ]
+    assert all(case["expected_route_family"] == "not_predeclared" for case in module.CASES)
 
 
 def test_gap_manifest_contains_baseline_far_target_fingerprints():
