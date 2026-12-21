@@ -92,7 +92,7 @@ def main() -> int:
         },
     }
     (root / "bose_smoke_summary.json").write_text(
-        json.dumps(payload, indent=2, allow_nan=False) + "\\n", encoding="utf-8"
+        json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
     print(json.dumps(payload["summary"], sort_keys=True), flush=True)
     return 0
