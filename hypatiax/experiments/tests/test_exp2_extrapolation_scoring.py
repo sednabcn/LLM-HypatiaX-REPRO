@@ -1028,3 +1028,9 @@ def test_selected_predictor_replay_failure_is_distinguished_from_r2_rejection():
     assert "SELECTED_CANDIDATE_PREDICTOR_REPLAY_FAILED:" in source
     assert '_failure_stage = (' in source
     assert '"final_training_acceptance"' in source
+
+
+def test_runner_formula_evaluator_accepts_bare_asin_alias():
+    X = np.array([[0.2], [0.5], [-0.4]], dtype=float)
+    predicted = _runner_eval_formula("asin(x)", X, ["x"])
+    np.testing.assert_allclose(predicted, np.arcsin(X[:, 0]))
