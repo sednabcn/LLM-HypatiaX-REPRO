@@ -34,6 +34,7 @@ EXP_SHARD_TABLE = {
     "exp2_feynman":        1,
     "exp2_feynman_extrap": 3,
     "exp2_route_smoke":   1, # three fixed Feynman equations, one isolated diagnostic worker
+    "exp2_v502_closure": 1, # six fixed directions, one artifact-only diagnostic worker
     "exp2_feynman_pca":    1,  # mirrors exp2_feynman (same FEYNMAN_DOMAINS registry, single shard)
     "exp2":               1,
     "exp3":               1,
