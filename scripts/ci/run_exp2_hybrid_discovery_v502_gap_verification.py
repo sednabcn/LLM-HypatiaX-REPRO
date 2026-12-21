@@ -650,6 +650,17 @@ def main() -> int:
             "audit_inconsistent_count": sum(x.get("case_status") == "audit_inconsistent" for x in outcomes),
             "score_unavailable_count": sum(x.get("case_status") == "score_unavailable" for x in outcomes),
             "scored_case_count": sum(x.get("case_status") == "scored" for x in outcomes),
+            "training_far_gap_audited_count": sum(
+                x.get("training_far_r2_gap") is not None for x in outcomes
+            ),
+            "training_far_gap_closed_count": sum(
+                x.get("training_far_gap_closed") is True for x in outcomes
+            ),
+            "training_far_gap_widened_count": sum(
+                x.get("training_far_gap_magnitude_delta") is not None
+                and x.get("training_far_gap_magnitude_delta") > 1e-6
+                for x in outcomes
+            ),
             "comparable_case_count": len(comparable),
             "improved_case_count": sum(
                 x["comparison"]["far_r2_improved"] is True for x in comparable
