@@ -622,6 +622,7 @@ def test_exp2_v50_2_search_selection_uses_three_paired_training_only_folds():
 
     assert '"n_splits": 3' in method
     assert '"minimum_valid_folds": 3' in method
+    assert '"fold_strategy": "expanding_window"' in method
     assert '"fold_iterations": 30' in method
     assert '"fold_timeout_seconds": 30' in method
     assert "_reserved_overhead = 300" in method

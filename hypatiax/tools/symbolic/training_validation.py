@@ -93,10 +93,13 @@ def make_training_folds(
     seed: int = 42,
     strategy: str = "repeated_random",
 ) -> tuple[TrainingFold, ...]:
-    """Create deterministic repeated holdouts or contiguous blocked holdouts.
+    """Create deterministic training-only random, blocked, or forward folds.
 
     The returned indices refer only to the caller-supplied training arrays.
-    Blocked folds hold out contiguous ranges and train on the complement.
+    ``blocked`` holds out contiguous ranges and trains on the complement.
+    ``expanding_window`` assumes rows are already ordered by a scientific
+    coordinate; it fits on each lower-coordinate prefix and validates on the
+    immediately following contiguous block, never using future rows.
     """
     if n_samples < 4:
         raise ValueError("at least 4 training samples are required")
@@ -104,10 +107,14 @@ def make_training_folds(
         raise ValueError("n_splits must be >= 2 and n_repeats must be >= 1")
     if not 0.0 < validation_fraction < 0.5:
         raise ValueError("validation_fraction must be between 0 and 0.5")
-    if strategy not in {"repeated_random", "blocked"}:
-        raise ValueError("strategy must be 'repeated_random' or 'blocked'")
-    if strategy == "blocked" and n_repeats != 1:
-        raise ValueError("blocked strategy requires n_repeats=1; repeated blocked folds would be duplicates")
+    if strategy not in {"repeated_random", "blocked", "expanding_window"}:
+        raise ValueError(
+            "strategy must be 'repeated_random', 'blocked', or 'expanding_window'"
+        )
+    if strategy in {"blocked", "expanding_window"} and n_repeats != 1:
+        raise ValueError(
+            f"{strategy} strategy requires n_repeats=1; repeating identical ordered folds adds no evidence"
+        )
 
     validation_size = max(1, int(round(n_samples * validation_fraction)))
     if n_samples - validation_size < 2:
@@ -129,7 +136,7 @@ def make_training_folds(
                     tuple(int(i) for i in train),
                     tuple(int(i) for i in validation),
                 ))
-        else:
+        elif strategy == "blocked":
             # One deterministic contiguous partition; blocked mode is not
             # repeated because repeating identical ranges adds no evidence.
             starts = np.linspace(
@@ -140,10 +147,43 @@ def make_training_folds(
             for fold_index, start_value in enumerate(starts):
                 start = int(start_value)
                 stop = start + validation_size
-                if n_samples - validation_size < 2:
-                    raise ValueError("blocked split produced an invalid fold")
                 validation = all_indices[start:stop]
                 train = np.concatenate((all_indices[:start], all_indices[stop:]))
+                folds.append(TrainingFold(
+                    repeat, fold_index,
+                    tuple(int(i) for i in train),
+                    tuple(int(i) for i in validation),
+                ))
+        else:
+            # Expanding-window validation is intended for input rows already
+            # ordered by the scientific extrapolation coordinate. Each fold
+            # fits only on the lower-coordinate prefix and validates on the
+            # immediately following contiguous block; no future rows enter fit.
+            minimum_train_size = max(
+                2, int(np.ceil(n_samples * 0.4)), validation_size
+            )
+            maximum_start = n_samples - validation_size
+            if maximum_start < minimum_train_size:
+                raise ValueError(
+                    "expanding-window split needs at least 40% fitting rows "
+                    "before its first validation block"
+                )
+            starts = np.linspace(
+                minimum_train_size, maximum_start, n_splits, dtype=int
+            )
+            if np.unique(starts).size != n_splits:
+                raise ValueError(
+                    "expanding-window split requires distinct validation windows"
+                )
+            if starts.size > 1 and np.any(np.diff(starts) < validation_size):
+                raise ValueError(
+                    "expanding-window validation windows must not overlap"
+                )
+            for fold_index, start_value in enumerate(starts):
+                start = int(start_value)
+                stop = start + validation_size
+                validation = all_indices[start:stop]
+                train = all_indices[:start]
                 folds.append(TrainingFold(
                     repeat, fold_index,
                     tuple(int(i) for i in train),
