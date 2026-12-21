@@ -84,6 +84,8 @@ def test_gap_manifest_contains_baseline_far_target_fingerprints():
         assert baseline["multiplier"] == 2.0
         assert np.isfinite(baseline["x_train_max"])
         assert np.isfinite(baseline["far_ceiling"])
+        assert baseline["training_replay_verified"] is True
+        assert baseline["training_replay_r2"] == pytest.approx(baseline["training_r2"])
         assert baseline["far_r2"] == pytest.approx(expected_far_r2[case["id"]])
 
 
