@@ -1,0 +1,356 @@
+#!/usr/bin/env python3
+"""Artifact-only, three-case HybridDiscovery Exp2 gap verification.
+
+Uses the merged expanding-window validation implementation and compares the
+same pre-registered equation/direction cases against run 50634657642. The
+historical target-vector digest must match before a far-R2 delta is labelled
+comparable. This is a diagnostic, not an official benchmark aggregate.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from hypatiax.protocols.experiment_protocol_benchmark_v2 import FEYNMAN_BY_ID
+from hypatiax.core.r2_canonical import r2_scored
+from run_exp2_hybrid_discovery_v502_closure import METHOD_NAME, run_case
+
+CASES = (
+    {
+        "id": "capacitor_energy_joint",
+        "domain": "feynman_electromagnetism",
+        "match": "Energy stored in a capacitor",
+        "equation_id": "II_11_28_capacitor",
+        "feature_index": "joint",
+        "expected_direction": "joint",
+        "variable_names": ["C", "V"],
+        "baseline": {
+            "run_id": "50634657642",
+            "git_sha": "698fb7c143262af5dc482c1740f10b3912f9ee40",
+            "training_r2": 0.99786000068302,
+            "far_r2": 0.32444672040181477,
+            "far_rmse": 20.26714374026198,
+            "n_train": 160,
+            "n_far": 40,
+            "train_fraction": 0.8,
+            "multiplier": 2.0,
+            "far_y_true_sha256": "d1f52d0b5e3af615aeebda61c769359d94ccbdb1e7785b4a78cfcf94566e4bc6",
+        },
+    },
+    {
+        "id": "stefan_boltzmann_T",
+        "domain": "feynman_thermodynamics",
+        "match": "Stefan-Boltzmann law: blackbody radiated power",
+        "equation_id": "FEY_THERMO_SB",
+        "feature_index": "1",
+        "expected_direction": "T",
+        "variable_names": ["A", "T"],
+        "baseline": {
+            "run_id": "50634657642",
+            "git_sha": "698fb7c143262af5dc482c1740f10b3912f9ee40",
+            "training_r2": 0.9973836039109732,
+            "far_r2": 0.9043907637436875,
+            "far_rmse": 43368667.700055145,
+            "n_train": 160,
+            "n_far": 40,
+            "train_fraction": 0.8,
+            "multiplier": 2.0,
+            "far_y_true_sha256": "5725f1df70c4f594ed22057e645ed7b783239b079dc7afe6290b8273d3a9ffca",
+        },
+    },
+    {
+        "id": "coulomb_q1",
+        "domain": "feynman_electrostatics",
+        "match": "Coulomb's law: electric force between charges",
+        "equation_id": "I.12.2",
+        "feature_index": "0",
+        "expected_direction": "q1",
+        "variable_names": ["q1", "q2", "r"],
+        "baseline": {
+            "run_id": "50634657642",
+            "git_sha": "698fb7c143262af5dc482c1740f10b3912f9ee40",
+            "training_r2": 0.9938200109655341,
+            "far_r2": 0.983736700771775,
+            "far_rmse": 32360.613379867445,
+            "n_train": 160,
+            "n_far": 40,
+            "train_fraction": 0.8,
+            "multiplier": 2.0,
+            "far_y_true_sha256": "a8868da6b2b017193074c8261c2c820d800d374e0227878cf5aa09e0e18820dd",
+        },
+    },
+)
+
+def _load_json(path: Path) -> Any:
+    def reject_constant(value: str):
+        raise ValueError(f"non-standard JSON constant {value!r} in {path}")
+    return json.loads(path.read_text(encoding="utf-8"), parse_constant=reject_constant)
+
+def _sha256_float64(values: Any) -> str:
+    array = np.asarray(values, dtype=np.float64).reshape(-1)
+    if not np.isfinite(array).all():
+        raise ValueError("prediction audit arrays contain non-finite values")
+    return hashlib.sha256(array.tobytes()).hexdigest()
+
+def validate_manifest() -> None:
+    expected = (
+        "capacitor_energy_joint",
+        "stefan_boltzmann_T",
+        "coulomb_q1",
+    )
+    supplied = tuple(case["id"] for case in CASES)
+    if supplied != expected:
+        raise ValueError(f"fixed gap-verification manifest mismatch: {supplied!r}")
+    for case in CASES:
+        equation = FEYNMAN_BY_ID.get(case["equation_id"])
+        if equation is None:
+            raise ValueError(f"{case['id']}: unknown equation ID {case['equation_id']!r}")
+        expected_domain = case["domain"].removeprefix("feynman_")
+        if equation.domain != expected_domain:
+            raise ValueError(
+                f"{case['id']}: {case['equation_id']} belongs to {equation.domain!r}, "
+                f"not {expected_domain!r}"
+            )
+        if case["match"].lower() not in equation.description.lower():
+            raise ValueError(
+                f"{case['id']}: equation title mismatch: {equation.description!r}"
+            )
+        if list(equation.variable_names) != case["variable_names"]:
+            raise ValueError(
+                f"{case['id']}: variable schema changed: {equation.variable_names!r}"
+            )
+        if case["expected_direction"] == "joint":
+            if case["feature_index"] != "joint":
+                raise ValueError(f"{case['id']}: joint direction selector mismatch")
+        else:
+            feature_index = int(case["feature_index"])
+            if not 0 <= feature_index < len(equation.variable_names):
+                raise ValueError(f"{case['id']}: feature index is out of range")
+            if equation.variable_names[feature_index] != case["expected_direction"]:
+                raise ValueError(
+                    f"{case['id']}: direction maps to {equation.variable_names[feature_index]!r}"
+                )
+        baseline = case["baseline"]
+        if (
+            baseline["n_train"] != 160
+            or baseline["n_far"] != 40
+            or baseline["train_fraction"] != 0.8
+            or baseline["multiplier"] != 2.0
+        ):
+            raise ValueError(f"{case['id']}: baseline split contract is not the agreed 80/20 x2 split")
+
+def _find_test(protocol: dict, case: dict) -> dict:
+    tests = protocol.get("tests")
+    if not isinstance(tests, list):
+        raise ValueError("protocol has no tests list")
+    expected_suffix = f"[extrap:{case['expected_direction']}]"
+    matches = [
+        item for item in tests
+        if isinstance(item, dict)
+        and item.get("domain") == case["domain"]
+        and case["match"].lower() in str(item.get("description", "")).lower()
+        and str(item.get("description", "")).endswith(expected_suffix)
+    ]
+    if len(matches) != 1:
+        raise ValueError(
+            f"{case['id']}: expected one test matching domain/title/direction, got {len(matches)}"
+        )
+    return matches[0]
+
+def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
+    # run_case refuses to reuse a case directory and invokes method 6 only,
+    # --no-checkpoint, one direction, seed 42, 200 samples, and the 80/20 x2 split.
+    summary = run_case(case, args, root)
+    case_dir = root / case["id"]
+    protocol_path = case_dir / summary["protocol_file"]
+    protocol = _load_json(protocol_path)
+    test = _find_test(protocol, case)
+
+    result = (test.get("results") or {}).get(METHOD_NAME)
+    if not isinstance(result, dict):
+        raise ValueError(f"{case['id']}: missing HybridDiscovery method result")
+    metadata = result.get("metadata") if isinstance(result.get("metadata"), dict) else {}
+    prediction_audit = (test.get("extrap_prediction_audit") or {}).get(METHOD_NAME)
+    if not isinstance(prediction_audit, dict):
+        raise ValueError(f"{case['id']}: missing saved far-region target/prediction audit")
+    if prediction_audit.get("verification_status") != "recomputed_from_aligned_far_predictions":
+        raise ValueError(f"{case['id']}: far prediction audit is not a recomputed aligned prediction record")
+
+    y_true = np.asarray(prediction_audit.get("y_true"), dtype=np.float64).reshape(-1)
+    y_pred = np.asarray(prediction_audit.get("y_pred"), dtype=np.float64).reshape(-1)
+    if y_true.shape != y_pred.shape or y_true.size != 40:
+        raise ValueError(f"{case['id']}: expected 40 aligned far predictions, got {y_true.size}/{y_pred.size}")
+    target_hash = _sha256_float64(y_true)
+    prediction_hash = _sha256_float64(y_pred)
+    baseline = case["baseline"]
+    target_match = target_hash == baseline["far_y_true_sha256"]
+
+    recomputed_far_r2, recomputed_status = r2_scored(y_true, y_pred)
+    if recomputed_status != "ok" or recomputed_far_r2 is None:
+        raise ValueError(
+            f"{case['id']}: canonical far R2 recomputation status={recomputed_status!r}"
+        )
+    reported_far_r2 = (test.get("extrap_r2_far") or {}).get(METHOD_NAME)
+    if reported_far_r2 is None or not np.isclose(
+        float(reported_far_r2), float(recomputed_far_r2), rtol=1e-9, atol=1e-10
+    ):
+        raise ValueError(
+            f"{case['id']}: protocol far R2 differs from canonical recomputation"
+        )
+
+    split_metadata = {
+        "train_fraction": test.get("extrap_train_frac"),
+        "multiplier": test.get("extrap_multiplier"),
+        "n_train": test.get("extrap_n_train"),
+        "n_far": test.get("extrap_n_test"),
+        "x_train_max": test.get("extrap_x_train_max"),
+        "far_ceiling": test.get("extrap_far_ceiling"),
+    }
+    split_matches = (
+        split_metadata["train_fraction"] == 0.8
+        and split_metadata["multiplier"] == 2.0
+        and split_metadata["n_train"] == 160
+        and split_metadata["n_far"] == 40
+    )
+    training_r2 = result.get("r2")
+    training_audit = metadata.get("symbolic_predictor_audit")
+    training_replay_r2 = (
+        training_audit.get("training_replay_r2")
+        if isinstance(training_audit, dict) else None
+    )
+
+    comparable = bool(target_match and split_matches)
+    delta = (
+        float(recomputed_far_r2) - float(baseline["far_r2"])
+        if comparable else None
+    )
+    return {
+        "case_id": case["id"],
+        "domain": case["domain"],
+        "equation_id": case["equation_id"],
+        "direction": case["expected_direction"],
+        "method": METHOD_NAME,
+        "success": result.get("success") is True,
+        "method_error": result.get("error"),
+        "method_path": metadata.get("method_path"),
+        "selected_route": (
+            metadata.get("telemetry", {}).get("selected_route")
+            if isinstance(metadata.get("telemetry"), dict) else None
+        ),
+        "selected_candidate_source": (
+            metadata.get("telemetry", {}).get("selected_candidate_source")
+            if isinstance(metadata.get("telemetry"), dict) else None
+        ),
+        "training_r2": training_r2,
+        "training_replay_r2": training_replay_r2,
+        "far_r2_reported": reported_far_r2,
+        "far_r2_recomputed": recomputed_far_r2,
+        "far_rmse": (test.get("extrap_rmse_far") or {}).get(METHOD_NAME),
+        "far_target_sha256": target_hash,
+        "far_prediction_sha256": prediction_hash,
+        "far_row_count": int(y_true.size),
+        "split_metadata": split_metadata,
+        "baseline": baseline,
+        "comparison": {
+            "target_vector_matches_baseline": target_match,
+            "split_contract_matches": split_matches,
+            "comparable": comparable,
+            "far_r2_delta_vs_baseline": delta,
+            "far_r2_improved": (delta > 1e-6) if delta is not None else None,
+        },
+        "training_validation_strategy": (
+            metadata.get("training_only_search_selection", {}).get("validation_strategy")
+            if isinstance(metadata.get("training_only_search_selection"), dict) else None
+        ),
+        "output_dir": str(case_dir.relative_to(root)),
+    }
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-root", required=True)
+    parser.add_argument("--runner", default="hypatiax/experiments/benchmarks/run_comparative_suite_benchmark_v2.py")
+    parser.add_argument("--samples", type=int, default=200)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--pysr-timeout", type=int, default=1100)
+    parser.add_argument("--method-timeout", type=int, default=900)
+    parser.add_argument("--populations", type=int, default=30)
+    args = parser.parse_args()
+
+    if args.samples != 200 or args.seed != 42:
+        raise SystemExit("gap verification is fixed to samples=200 and seed=42")
+    validate_manifest()
+    root = Path(args.output_root).resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    if any(root.iterdir()):
+        raise SystemExit(f"refusing to reuse non-empty diagnostic output root: {root}")
+
+    outcomes = []
+    for case in CASES:
+        try:
+            outcomes.append(_audit_case(case, args, root))
+        except Exception as exc:
+            outcomes.append({
+                "case_id": case["id"],
+                "domain": case["domain"],
+                "equation_id": case["equation_id"],
+                "direction": case["expected_direction"],
+                "case_status": "harness_error",
+                "error_type": type(exc).__name__,
+                "error": str(exc),
+                "comparison": {
+                    "target_vector_matches_baseline": False,
+                    "split_contract_matches": False,
+                    "comparable": False,
+                    "far_r2_delta_vs_baseline": None,
+                    "far_r2_improved": None,
+                },
+            })
+
+    comparable = [x for x in outcomes if x.get("comparison", {}).get("comparable") is True]
+    payload = {
+        "schema_version": "exp2_hybrid_discovery_v502_gap_verification_v1",
+        "diagnostic_only": True,
+        "official_benchmark": False,
+        "manifest": [case["id"] for case in CASES],
+        "run_id": os.environ.get("GITHUB_RUN_ID"),
+        "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+        "git_sha": os.environ.get("GITHUB_SHA"),
+        "workflow": os.environ.get("GITHUB_WORKFLOW"),
+        "seed": args.seed,
+        "samples": args.samples,
+        "split": {"train_fraction": 0.8, "multiplier": 2.0, "train_rows": 160, "far_rows": 40},
+        "method": METHOD_NAME,
+        "validation_change": "expanding_window",
+        "cases": outcomes,
+        "summary": {
+            "case_count": len(outcomes),
+            "harness_error_count": sum(x.get("case_status") == "harness_error" for x in outcomes),
+            "comparable_case_count": len(comparable),
+            "improved_case_count": sum(
+                x["comparison"]["far_r2_improved"] is True for x in comparable
+            ),
+            "degraded_case_count": sum(
+                x["comparison"]["far_r2_delta_vs_baseline"] < -1e-6 for x in comparable
+            ),
+            "non_comparable_case_count": len(outcomes) - len(comparable),
+        },
+    }
+    (root / "gap_verification_summary.json").write_text(
+        json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
+    print(json.dumps(payload["summary"], sort_keys=True), flush=True)
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
