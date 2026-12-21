@@ -4,6 +4,7 @@ from pathlib import Path
 from scripts.ci.run_exp2_hybrid_discovery_route_smoke import (
     CASES,
     METHOD_NAME,
+    validate_case_manifest,
     summarize_protocol,
 )
 
@@ -15,6 +16,8 @@ def test_route_smoke_manifest_is_exactly_three_fixed_cases():
     assert len({case["id"] for case in CASES}) == 3
     assert all(case["domain"].startswith("feynman_") for case in CASES)
     assert [case["feature_index"] for case in CASES] == ["0", "0", "joint"]
+    assert [case["equation_id"] for case in CASES] == ["I.26.2", "FEY_CHEM_NERNST", "I.37.4"]
+    validate_case_manifest()
     assert [case["expected_direction"] for case in CASES] == ["n1", "x0", "joint"]
 
 
