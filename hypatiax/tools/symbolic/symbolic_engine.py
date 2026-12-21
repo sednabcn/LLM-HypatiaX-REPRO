@@ -85,6 +85,7 @@ from typing import Any, ClassVar
 import numpy as np
 from hypatiax.safe_formula import evaluate_expression
 from hypatiax.core.routing import structural_risk_tokens
+from hypatiax.tools.symbolic.hybrid_candidate_policy import llm_only_short_circuit_allowed
 import psutil
 import sympy as sp
 
@@ -2432,24 +2433,6 @@ def publish_llm_fit_contract(result: Any, variable_names: Any) -> bool:
     return True
 
 
-def _llm_only_short_circuit_allowed(
-    configured_mode: str, score: Any, threshold: float, structural_guard: bool
-) -> bool:
-    """Only non-hybrid modes may short-circuit before outer candidate validation.
-
-    HybridDiscovery's outer layer must compare LLM and PySR candidates on the
-    same training-only folds. An in-sample LLM score is not that validation.
-    """
-    if str(configured_mode).strip().lower() == "hybrid" or structural_guard:
-        return False
-    try:
-        value = float(score)
-        limit = float(threshold)
-    except (TypeError, ValueError):
-        return False
-    return math.isfinite(value) and value > limit
-
-
 class SymbolicEngineWithLLM(SymbolicEngine):
     """Symbolic Engine v20 - Integrated LLM guidance + Variable Name Validation."""
 
@@ -2946,7 +2929,7 @@ class SymbolicEngineWithLLM(SymbolicEngine):
         print(f"   LLM time: {llm_time:.2f}s")
 
         # Decision: Is LLM good enough?
-        if _llm_only_short_circuit_allowed(
+        if llm_only_short_circuit_allowed(
             self.llm_mode, best_hyp.r2_score, self._LLM_ACCEPT_R2, _structural_guard
         ):
             print("   ✅ LLM solution excellent, skipping PySR")
