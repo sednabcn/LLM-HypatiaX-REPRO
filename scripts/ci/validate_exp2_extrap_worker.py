@@ -112,7 +112,7 @@ def _sha256(path: Path) -> str:
 
 DISCOVERY_REPORT_SCHEMA_VERSIONS = {"1.0", "discovery_contract_v1"}
 DISCOVERY_REPORT_STATUSES = {
-    "accepted", "provisional", "no_credible_candidate",
+    "accepted", "provisional", "no_credible_candidate", "execution_failed",
     "invalid_problem_specification", "no_candidates_generated",
     "all_candidates_failed_symbolic_validation",
     "all_candidates_failed_physical_gates", "insufficient_validation_evidence",
@@ -652,7 +652,7 @@ def _discovery_report_from_result(result: Any) -> dict[str, Any] | None:
     if selected_id is not None and selected_id not in pareto_ids:
         raise ValueError("discovery_report selected candidate must belong to the Pareto set")
     if report["status"] in {
-        "no_credible_candidate", "invalid_problem_specification",
+        "no_credible_candidate", "execution_failed", "invalid_problem_specification",
         "no_candidates_generated", "all_candidates_failed_symbolic_validation",
         "all_candidates_failed_physical_gates", "insufficient_validation_evidence",
         "search_budget_exhausted",
