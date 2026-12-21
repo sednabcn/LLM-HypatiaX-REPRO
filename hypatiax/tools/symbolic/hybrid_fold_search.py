@@ -201,6 +201,7 @@ def select_hybrid_search_configuration(
     allow_pow: bool | None = None,
     max_mean_normalized_rmse: float | None = None,
     budget_runtime: Any | None = None,
+    fold_strategy: str = "repeated_random",
 ) -> tuple[TrainingOnlySearchSelection, dict[str, float]]:
     """Choose a PySR parsimony configuration using only internal training folds."""
     X = np.asarray(X_train, dtype=float)
