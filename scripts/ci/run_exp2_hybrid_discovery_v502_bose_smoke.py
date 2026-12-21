@@ -57,7 +57,20 @@ def main() -> int:
     root.mkdir(parents=True, exist_ok=True)
     if any(root.iterdir()):
         raise SystemExit(f"refusing to reuse non-empty diagnostic output root: {root}")
-    result = run_case(CASE, args, root)
+    try:
+        result = run_case(CASE, args, root)
+    except Exception as exc:
+        result = {
+            "case_id": CASE["id"],
+            "domain": CASE["domain"],
+            "equation_id": CASE["equation_id"],
+            "case_status": "harness_error",
+            "error_type": type(exc).__name__,
+            "error": str(exc),
+            "direction_count": 0,
+            "classified_direction_count": 0,
+            "directions": [],
+        }
     payload = {
         "schema_version": "exp2_hybrid_discovery_v502_bose_smoke_v1",
         "diagnostic_only": True,
