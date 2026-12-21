@@ -261,7 +261,7 @@ env:
   HYPATIA_MAX_RETRIES: "3"
   PYSR_POST_PROC_BUDGET: "300"
   FEYNMAN_NOISELESS_THRESHOLD: "0.999999"  # matches run_noise_sweep_benchmark.py --threshold-noiseless default
-  OUT_BASE:            ${{ github.event.inputs.fresh_mode == 'true' && format('{0}/hypatiax-fresh-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || (github.event.inputs.experiment == 'exp2_route_smoke' || github.event.inputs.experiment == 'exp2_v502_closure' || github.event.inputs.experiment == 'exp2_v502_bose_smoke' || github.event.inputs.experiment == 'exp2_v502_gap_verify') && format('{0}/hypatiax-route-smoke-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || format('{0}/hypatiax/data/results', github.workspace) }}
+  OUT_BASE:            ${{ github.event.inputs.fresh_mode == 'true' && format('{0}/hypatiax-fresh-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || github.event.inputs.experiment == 'exp2_v502_gap_verify' && format('{0}/hypatiax-gap-verify-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || (github.event.inputs.experiment == 'exp2_route_smoke' || github.event.inputs.experiment == 'exp2_v502_closure' || github.event.inputs.experiment == 'exp2_v502_bose_smoke') && format('{0}/hypatiax-route-smoke-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || format('{0}/hypatiax/data/results', github.workspace) }}
   REPRO_CFG:           "${{ github.workspace }}/config/repro.yaml"
   PYTHON_JULIACALL_HANDLE_SIGNALS: "yes"
   # Clean live-LLM run: read by PureLLMBaseline. Local shell exports do NOT reach CI.
