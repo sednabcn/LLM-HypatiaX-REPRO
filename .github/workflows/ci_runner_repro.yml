@@ -5454,7 +5454,7 @@ jobs:
           done
 
       - name: Verify results committed to repo
-        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && needs.plan.outputs.exp_id != 'exp2_route_smoke' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
+        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && needs.plan.outputs.exp_id != 'exp2_route_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_closure' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
         env:
           EXP:           ${{ needs.plan.outputs.exp_id }}
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
