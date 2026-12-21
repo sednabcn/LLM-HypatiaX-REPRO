@@ -200,16 +200,21 @@ def _forward_fold_audit(metadata: dict) -> dict:
                 "fold": item.get("fold"),
                 "fit_rows": item.get("fit_rows"),
                 "validation_rows": item.get("validation_rows"),
+                "fit_scope": item.get("fit_scope"),
             }
             for item in ordered
         ]
     expected = [
-        {"fold": 0, "fit_rows": 64, "validation_rows": 32},
-        {"fold": 1, "fit_rows": 96, "validation_rows": 32},
-        {"fold": 2, "fit_rows": 128, "validation_rows": 32},
+        {"fold": 0, "fit_rows": 64, "validation_rows": 32, "fit_scope": "fold_fitting_rows_only"},
+        {"fold": 1, "fit_rows": 96, "validation_rows": 32, "fit_scope": "fold_fitting_rows_only"},
+        {"fold": 2, "fit_rows": 128, "validation_rows": 32, "fit_scope": "fold_fitting_rows_only"},
     ]
+    selection_status = selection.get("status")
+    selected_strategy = selection.get("selected_strategy")
     strategy_contract = (
-        len(strategy_folds) == 3
+        selection_status == "selected"
+        and selected_strategy in strategy_folds
+        and len(strategy_folds) == 3
         and all(strategy_folds.get(name) == expected
                 for name in ("baseline", "lower_parsimony", "higher_parsimony"))
     )
@@ -232,13 +237,25 @@ def _forward_fold_audit(metadata: dict) -> dict:
     )
     candidate_folds = training_validation.get("fold_metrics")
     candidate_folds = candidate_folds if isinstance(candidate_folds, list) else []
+    candidate_fold_contract = (
+        len(candidate_folds) == 3
+        and [
+            (item.get("fold"), item.get("validation_size"))
+            for item in sorted(
+                (entry for entry in candidate_folds if isinstance(entry, dict)),
+                key=lambda entry: int(entry.get("fold", -1)),
+            )
+        ] == [(0, 32), (1, 32), (2, 32)]
+    )
     return {
         "selected_candidate_id": selected_id,
-        "selected_search_strategy": selection.get("selected_strategy"),
+        "selected_search_strategy": selected_strategy,
         "search_strategy_folds": strategy_folds,
         "candidate_training_fold_metrics": candidate_folds,
-        "forward_fold_contract_verified": strategy_contract,
-        "selection_status": selection.get("status"),
+        "search_strategy_forward_fold_contract_verified": strategy_contract,
+        "candidate_training_fold_contract_verified": candidate_fold_contract,
+        "forward_fold_contract_verified": bool(strategy_contract and candidate_fold_contract),
+        "selection_status": selection_status,
     }
 
 def _non_comparable_case(
