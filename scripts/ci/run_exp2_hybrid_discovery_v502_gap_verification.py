@@ -580,6 +580,11 @@ def main() -> int:
         "summary": {
             "case_count": len(outcomes),
             "harness_error_count": sum(x.get("case_status") == "harness_error" for x in outcomes),
+            "method_failure_count": sum(x.get("case_status") == "method_failure" for x in outcomes),
+            "audit_incomplete_count": sum(x.get("case_status") == "audit_incomplete" for x in outcomes),
+            "audit_inconsistent_count": sum(x.get("case_status") == "audit_inconsistent" for x in outcomes),
+            "score_unavailable_count": sum(x.get("case_status") == "score_unavailable" for x in outcomes),
+            "scored_case_count": sum(x.get("case_status") == "scored" for x in outcomes),
             "comparable_case_count": len(comparable),
             "improved_case_count": sum(
                 x["comparison"]["far_r2_improved"] is True for x in comparable
