@@ -61,7 +61,7 @@ def test_excessive_numeric_exponent_rejected():
 
 def test_nested_max_min_calls_are_supported_for_pysr_clipping_expressions():
     x = sp.Symbol("x", real=True)
-    expression = parse_sympy_expression("Max(-1, Min(1, sin(x)))", ["x"])
+    expression = parse_sympy_expression("Max(-1, Min(1, 2*x))", ["x"])
     assert float(expression.subs(x, 2.0)) == pytest.approx(1.0)
     assert float(expression.subs(x, -2.0)) == pytest.approx(-1.0)
 
