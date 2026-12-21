@@ -3182,7 +3182,7 @@ def _emit_result_json(value):
             _fcntl.fcntl(_fd, _fcntl.F_SETFL, _flags & ~_os.O_NONBLOCK)
     except (ImportError, OSError, AttributeError):
         _fd = sys.stdout.fileno()
-    _pending = memoryview((json.dumps(value) + "\n").encode("utf-8"))
+    _pending = memoryview((json.dumps(value) + "\\n").encode("utf-8"))
     while _pending:
         try:
             _written = _os.write(_fd, _pending)
