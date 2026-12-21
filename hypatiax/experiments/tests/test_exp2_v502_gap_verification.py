@@ -185,6 +185,33 @@ def test_gap_runner_rejects_nonregistered_sample_count_before_creating_output(tm
     assert not output.exists()
 
 
+
+def test_gap_workflow_is_artifact_only_and_disables_checkpoint_reuse():
+    workflow = (ROOT / ".github" / "workflows" / "ci_runner_repro.yml").read_text()
+    assert "exp2_v502_gap_verify" in workflow
+    assert "run_exp2_hybrid_discovery_v502_gap_verification.py" in workflow
+    assert "actions/upload-artifact@v4.3.6" in workflow
+
+    lines = workflow.splitlines()
+    commit_line = next(i for i, line in enumerate(lines) if "- name: Commit and push shard results to repo" in line)
+    commit_if = lines[commit_line + 1]
+    verify_line = next(i for i, line in enumerate(lines) if "- name: Verify results committed to repo" in line)
+    verify_if = lines[verify_line + 1]
+    assert "needs.plan.outputs.exp_id != 'exp2_v502_gap_verify'" in commit_if
+    assert "needs.plan.outputs.exp_id != 'exp2_v502_gap_verify'" in verify_if
+
+    restore_plan = next(i for i, line in enumerate(lines) if "- name: Restore shared checkpoint (plan)" in line)
+    restore_worker = next(i for i, line in enumerate(lines) if "- name: Restore shard checkpoint" in line)
+    assert "github.event.inputs.experiment != 'exp2_v502_gap_verify'" in lines[restore_plan + 2]
+    assert "github.event.inputs.experiment != 'exp2_v502_gap_verify'" in lines[restore_worker + 2]
+
+    save_plan = next(i for i, line in enumerate(lines) if "- name: Save plan checkpoint cache" in line)
+    save_worker = next(i for i, line in enumerate(lines) if "- name: Persist shard checkpoint to cache" in line)
+    assert "github.event.inputs.experiment != 'exp2_v502_gap_verify'" in lines[save_plan + 1]
+    assert "github.event.inputs.experiment != 'exp2_v502_gap_verify'" in lines[save_worker + 1]
+
+
+
 def test_gap_planner_emits_exact_three_tasks_in_one_shard(tmp_path):
     result = _run_planner(tmp_path)
     assert result.returncode == 0, result.stderr
