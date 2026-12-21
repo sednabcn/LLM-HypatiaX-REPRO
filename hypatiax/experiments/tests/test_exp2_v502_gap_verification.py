@@ -226,6 +226,83 @@ def test_gap_workflow_is_artifact_only_and_disables_checkpoint_reuse():
 
 
 
+
+def test_method_failure_is_preserved_without_a_far_r2_delta(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    module = _load_gap_module()
+    case = module.CASES[0]
+    case_dir = tmp_path / case["id"]
+    case_dir.mkdir()
+    protocol = {
+        "tests": [{
+            "domain": case["domain"],
+            "description": f"{case['match']} [extrap:{case['expected_direction']}]",
+            "results": {
+                module.METHOD_NAME: {
+                    "success": False,
+                    "error": "TRAINING_ACCEPTANCE_FAILED",
+                    "r2": None,
+                    "metadata": {},
+                }
+            },
+        }]
+    }
+    (case_dir / "protocol.json").write_text(json.dumps(protocol))
+    monkeypatch.setattr(
+        module, "run_case",
+        lambda case, args, root: {"protocol_file": "protocol.json"},
+    )
+
+    outcome = module._audit_case(case, SimpleNamespace(), tmp_path)
+    assert outcome["case_status"] == "method_failure"
+    assert outcome["comparison"]["comparable"] is False
+    assert outcome["comparison"]["far_r2_delta_vs_baseline"] is None
+
+
+def test_nonfinite_far_predictions_are_score_unavailable_not_harness_errors(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    module = _load_gap_module()
+    case = module.CASES[0]
+    case_dir = tmp_path / case["id"]
+    case_dir.mkdir()
+    y_true = np.linspace(1.0, 2.0, 40).tolist()
+    y_pred = y_true.copy()
+    y_pred[0] = None
+    protocol = {
+        "tests": [{
+            "domain": case["domain"],
+            "description": f"{case['match']} [extrap:{case['expected_direction']}]",
+            "results": {
+                module.METHOD_NAME: {
+                    "success": True,
+                    "r2": 0.99,
+                    "metadata": {},
+                }
+            },
+            "extrap_prediction_audit": {
+                module.METHOD_NAME: {
+                    "verification_status": "recomputed_from_aligned_far_predictions",
+                    "y_true": y_true,
+                    "y_pred": y_pred,
+                }
+            },
+        }]
+    }
+    (case_dir / "protocol.json").write_text(json.dumps(protocol))
+    monkeypatch.setattr(
+        module, "run_case",
+        lambda case, args, root: {"protocol_file": "protocol.json"},
+    )
+
+    outcome = module._audit_case(case, SimpleNamespace(), tmp_path)
+    assert outcome["case_status"] == "score_unavailable"
+    assert "non-finite" in outcome["audit_reason"]
+    assert outcome["comparison"]["far_r2_delta_vs_baseline"] is None
+
+
+
 def test_gap_planner_emits_exact_three_tasks_in_one_shard(tmp_path):
     result = _run_planner(tmp_path)
     assert result.returncode == 0, result.stderr
