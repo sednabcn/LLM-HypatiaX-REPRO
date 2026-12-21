@@ -42,6 +42,8 @@ CASES = (
             "run_id": "50634657642",
             "git_sha": "698fb7c143262af5dc482c1740f10b3912f9ee40",
             "training_r2": 0.99786000068302,
+            "training_replay_r2": 0.99786000068302,
+            "training_replay_verified": True,
             "far_r2": 0.32444672040181477,
             "far_rmse": 20.26714374026198,
             "n_train": 160,
@@ -66,6 +68,8 @@ CASES = (
             "run_id": "50634657642",
             "git_sha": "698fb7c143262af5dc482c1740f10b3912f9ee40",
             "training_r2": 0.9973836039109732,
+            "training_replay_r2": 0.9973836039109732,
+            "training_replay_verified": True,
             "far_r2": 0.9043907637436875,
             "far_rmse": 43368667.700055145,
             "n_train": 160,
@@ -90,6 +94,8 @@ CASES = (
             "run_id": "50634657642",
             "git_sha": "698fb7c143262af5dc482c1740f10b3912f9ee40",
             "training_r2": 0.9938200109655341,
+            "training_replay_r2": 0.9938200109655341,
+            "training_replay_verified": True,
             "far_r2": 0.983736700771775,
             "far_rmse": 32360.613379867445,
             "n_train": 160,
@@ -471,6 +477,31 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         training_audit.get("training_replay_r2")
         if isinstance(training_audit, dict) else None
     )
+    try:
+        training_replay_r2 = float(training_replay_r2)
+        training_replay_verified = bool(
+            isinstance(training_audit, dict)
+            and training_audit.get("training_replay_verified") is True
+            and np.isfinite(training_replay_r2)
+        )
+    except (TypeError, ValueError):
+        training_replay_r2 = None
+        training_replay_verified = False
+    baseline_training_replay_r2 = float(baseline["training_replay_r2"])
+    baseline_training_far_gap = baseline_training_replay_r2 - float(baseline["far_r2"])
+    training_far_gap = (
+        training_replay_r2 - float(recomputed_far_r2)
+        if training_replay_verified else None
+    )
+    training_far_gap_magnitude_delta = (
+        abs(training_far_gap) - abs(baseline_training_far_gap)
+        if training_far_gap is not None and baseline.get("training_replay_verified") is True
+        else None
+    )
+    training_far_gap_closed = (
+        training_far_gap_magnitude_delta < -1e-6
+        if training_far_gap_magnitude_delta is not None else None
+    )
     forward_fold_verified = (
         forward_fold_audit.get("forward_fold_contract_verified") is True
     )
@@ -503,6 +534,11 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         "forward_fold_audit": forward_fold_audit,
         "training_r2": training_r2,
         "training_replay_r2": training_replay_r2,
+        "training_replay_verified": training_replay_verified,
+        "training_far_r2_gap": training_far_gap,
+        "baseline_training_far_r2_gap": baseline_training_far_gap,
+        "training_far_gap_magnitude_delta": training_far_gap_magnitude_delta,
+        "training_far_gap_closed": training_far_gap_closed,
         "far_r2_reported": reported_far_r2,
         "far_r2_recomputed": recomputed_far_r2,
         "far_rmse": far_rmse,
