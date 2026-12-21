@@ -3167,7 +3167,33 @@ def _to_native(obj):
         return obj.item()
     return obj
 
-print(json.dumps(_to_native(result) if result else {"success": False, "error": "No result"}))
+# Julia/PySR can leave fd 1 in O_NONBLOCK mode. The parent is using
+# communicate(), so it is draining this pipe, but a final large JSON write
+# can still raise BlockingIOError if the descriptor remains non-blocking.
+# Restore blocking mode where supported, then write the complete frame.
+def _emit_result_json(value):
+    import os as _os
+    import select as _select
+    try:
+        import fcntl as _fcntl
+        _fd = sys.stdout.fileno()
+        _flags = _fcntl.fcntl(_fd, _fcntl.F_GETFL)
+        if _flags & _os.O_NONBLOCK:
+            _fcntl.fcntl(_fd, _fcntl.F_SETFL, _flags & ~_os.O_NONBLOCK)
+    except (ImportError, OSError, AttributeError):
+        _fd = sys.stdout.fileno()
+    _pending = memoryview((json.dumps(value) + "\\n").encode("utf-8"))
+    while _pending:
+        try:
+            _written = _os.write(_fd, _pending)
+            if _written <= 0:
+                raise OSError("subprocess result pipe accepted zero bytes")
+            _pending = _pending[_written:]
+        except BlockingIOError:
+            # If a runtime re-enables O_NONBLOCK, wait until the parent drains.
+            _select.select([], [_fd], [], 30.0)
+
+_emit_result_json(_to_native(result) if result else {"success": False, "error": "No result"})
 """
 
 
