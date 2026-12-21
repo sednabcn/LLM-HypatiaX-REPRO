@@ -1,0 +1,292 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor,hyperref,listings}
+\usepackage{fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\pagestyle{fancy}\fancyhf{}\lhead{HypatiaX / HybridDiscovery v50.2}\rhead{Extrapolation investigation}\cfoot{\thepage}
+\setlist{nosep,leftmargin=*}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single}
+\title{HybridDiscovery v50.2 Extrapolation Investigation\\\large Evidence review, failure analysis, and transferable evaluation protocol}
+\author{HypatiaX reproducibility investigation}
+\date{21 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This report consolidates the HybridDiscovery v50.2 extrapolation investigation in the HypatiaX reproducibility pipeline. It records implementation and observability changes, experiment runs, historical measurements, validation strategies, diagnostic failures, limitations, and a proposed Extrapolation Defect Profile (EDP). It also defines a method-independent protocol for evaluating PureLLM, SymbolicEngine, ImprovedNN, HybridSystemLLMNN, and other methods. The central conclusion is that observability and workflow isolation improved, but the latest bounded forward-validation diagnostic failed before candidate search because the shared fold evaluator rejected valid expanding-window folds. Therefore, the effect of forward validation on extrapolation remains unmeasured.
+\end{abstract}
+\tableofcontents
+\newpage
+
+\section{Executive summary}
+The investigation progressed from partially observable and fragile execution toward an auditable pipeline: frozen predictor replay, raw component prediction recording and hashes, method-path telemetry, explicit provisional outcomes, selected-candidate replay diagnostics, subprocess failure classification, candidate-level LLM proposal acceptance evidence, and isolated artifact-only diagnostics.
+
+The historical one-seed Exp2 run showed that near-perfect training fit can coexist with poor extrapolation. The clearest example is capacitor energy (training replay $R^2=0.99786$, far $R^2=0.32445$). Stefan--Boltzmann had far $R^2=0.90439$ and Coulomb had $0.98374$. These are observations, not causal diagnoses.
+
+The latest bounded three-case run \#50920238527 passed its workflow, isolation, manifest, and artifact controls, but all three cases failed before PySR search or LLM proposal generation. A shared evaluator incorrectly required each expanding-window fold to partition all training rows, although early folds intentionally leave a future suffix unused. The run therefore produced no new predictive-performance evidence.
+
+\section{Scope, research questions, and evidence hierarchy}
+\subsection{Research questions}
+\begin{enumerate}
+\item Can the saved predictor be replayed without refitting or changing transforms?
+\item Does high training fit transfer to a held-out far extrapolation region?
+\item Does the selected PySR strategy execute the intended expanding-window folds?
+\item Can failures be separated into harness, subprocess, search, candidate, acceptance, replay, and scoring failures?
+\item Can route selection and candidate acceptance be audited from actual events rather than inferred?
+\item Can likely extrapolation regimes be characterized before far-region labels are observed?
+\item Can one common evaluation contract be applied to all HypatiaX methods?
+\end{enumerate}
+
+\subsection{Evidence levels}
+\begin{itemize}
+\item \textbf{Unit/regression tests:} local behavior and specific bug fixes.
+\item \textbf{CI:} repository and workflow contracts on a commit; not scientific performance.
+\item \textbf{Workflow smoke:} orchestration, task mapping, imports, routes, artifact handling.
+\item \textbf{Experiment execution:} actual candidate generation, selection, and predictor freeze.
+\item \textbf{Predictive audit:} independently checked aligned finite predictions, fingerprints, replay, and far metrics.
+\item \textbf{Scientific replication:} repeated seeds/cases, controls, and uncertainty estimates.
+\end{itemize}
+A success at one level does not imply success at the next.
+
+\subsection{Resource and provenance safeguards}
+No broad reruns to discover integration defects; reuse artifacts; no experiment dispatch without explicit authorization; preserve source-SHA and seed provenance; collection, validation, import, and restore must not launch workers; do not overwrite canonical results or checkpoints. Missing combinations are reported rather than silently recomputed. \texttt{force\_rerun=true} invalidates only selected/downstream combinations.
+
+\section{Protocol and comparison contract}
+The focal diagnostic protocol used seed 42, 200 samples, 80/20 training/far split, 160 training rows, 40 far rows, and extrapolation multiplier 2.0.
+
+\begin{longtable}{p{0.25\linewidth}p{0.34\linewidth}p{0.16\linewidth}p{0.16\linewidth}}
+\toprule
+Case ID & Equation / domain & Target & Direction\\\midrule
+\texttt{capacitor\_energy\_joint} & II\_11\_28\_capacitor / feynman\_electromagnetism & joint & joint\\
+\texttt{stefan\_boltzmann\_T} & FEY\_THERMO\_SB / feynman\_thermodynamics & feature 1 & T\\
+\texttt{coulomb\_q1} & I.12.2 / feynman\_electrostatics & feature 0 & q1\\
+\bottomrule
+\end{longtable}
+
+A valid before/after comparison requires same case, seed, sample count, split, extrapolation multiplier, domain boundaries, ordered target-vector fingerprint, alignment, and metric implementation. It also requires saved predictions and frozen replay evidence. If any condition fails, withhold far-$R^2$ and gap deltas. Define the train--far gap as frozen training replay $R^2$ minus far-region $R^2$.
+
+\section{Implementation and observability history}
+\begin{longtable}{p{0.15\linewidth}p{0.48\linewidth}p{0.29\linewidth}}
+\toprule
+Change & Implementation summary & Interpretation\\\midrule
+PR \#739 & Raw-space replay works when transform state is an empty dictionary; exact variable names, finite 2-D inputs, row alignment and finite output enforced. & Frozen replay integrity.\\
+PR \#740 & Raw component vectors, row counts, dtype, SHA-256 and method-path telemetry for hybrid, PureLLM and ImprovedNN paths. & Auditability.\\
+PR \#741 & Evidence-based HybridDiscovery route classification; unknown stays unknown; acceptance null without backend event. & No inferred route/acceptance.\\
+PR \#743 & Extended raw prediction recording to PureLLM and SymbolicEngine; HybridDeFi route telemetry. & Cross-method observability.\\
+PR \#746 & Reports provisional when training acceptance or predictor handoff fails; threshold remains 0.97. & Correct status semantics.\\
+PR \#748 & Selected-candidate replay failures get stage, exception and distinct failure code. & Failure attribution.\\
+PR \#751 & Worker-boundary route evidence tied to selected candidate source and actual PySR/LLM attempts. & Route provenance.\\
+PRs \#752--\#757 & Three-route smoke and planner/import/harness/artifact-only gate fixes. & End-to-end smoke and artifact integrity.\\
+PR \#758 & Hybrid mode no longer skips PySR merely because LLM training score is high; Max/Min parser support; safe asin alias; subprocess errors categorized as execution failures. & Search reachability/parser reliability changed; threshold unchanged.\\
+PRs \#759--\#760 & Six-case v50.2 closure diagnostic and task registration fix. & Bounded experiment mapping.\\
+PR \#761 & Fixes PySR child-process JSON writing under nonblocking stdout; subprocess regression test. & Execution reliability.\\
+PR \#762 & Focused Bose--Einstein artifact-only smoke. & Verifies subprocess fix.\\
+PR \#763 & Candidate-level LLM lifecycle: generated, admitted, validated, accepted, rejected, unresolved, Pareto and selected states. & Acceptance must be evidenced, not inferred from provider call.\\
+PR \#765 & Forward-validation implementation used by gap diagnostic. & Expanding-window semantics need matching evaluator.\\
+PR \#766 & Three-case gap runner, fixed manifest, split/fingerprint checks, fold audit and artifact-only isolation. & Exposed evaluator incompatibility.\\
+\bottomrule
+\end{longtable}
+The acceptance threshold remained 0.97. PR \#758 changed search-route reachability and is a version confound in comparisons across source versions.
+
+\section{Experiment history and results}
+\subsection{Three-route smoke: run \#50842670131}
+The Snell, Nernst, and double-slit smoke completed and uploaded artifact 17455494133. Snell selected LLM-only (far $R^2=0.9973$); Nernst selected PySR after LLM (0.9754); double slit selected LLM after PySR (1.0000). Raw predictions were recorded with hashes. This demonstrates route diversity and artifact handling, not broad method superiority.
+
+\subsection{Exp2 Feynman one-seed baseline: run \#50634657642}
+Seed 42, 200 samples, three shards; all workers succeeded. Artifact 17380424540 contained 98 equation reports and 433 candidates:
+\begin{itemize}
+\item 70 accepted, 12 provisional, 11 no credible candidate, 5 insufficient validation evidence.
+\item All 70 accepted reports had corresponding successful scored HybridDiscovery predictors (70/70 conditional handoff success); this is not 98/98 overall success.
+\item HybridDiscovery mean far $R^2$ was approximately 0.987965; aggregate context only, not a replacement for per-case analysis.
+\item Twelve provisional reports comprised eleven final training acceptance failures and one predictor replay failure.
+\item Eleven no-credible-candidate outcomes were associated with subprocess/adapter execution failures; five insufficient-evidence cases involved physical-constant parser registry or complexity issues.
+\end{itemize}
+Historical telemetry had 70 HybridDiscovery successful reports unclassified and 28 missing; proposal acceptance was null because the backend did not yet expose reliable acceptance events. Do not infer acceptance from provider calls or generated proposals.
+
+\subsection{Component-method comparison}
+EnhancedHybrid, HybridSystemLLMNN, and PureLLM had identical far $R^2$ on 96/96 comparable rows. EnhancedHybrid residual correction was applied in 12 rows, but maximum far-$R^2$ change versus PureLLM was 0.0. Raw component vectors were absent for the EnhancedHybrid path, preventing full component-level explanation. This illustrates why final metrics without raw component vectors are insufficient for causal attribution.
+
+Observed telemetry: PureLLM \texttt{llm\_only}; ImprovedNN \texttt{nn\_only}; HybridSystemLLMNN had 86 LLM-only and 12 blend rows; SymbolicEngine had 55 PySR-selected-after-LLM and 43 LLM-only rows. These are path observations, not quality rankings.
+
+\subsection{Six-case v50.2 closure: run \#50880640088}
+Artifact 17474058098 covered photon energy f and joint, Rabi frequency B and joint, Bose--Einstein f, and Snell n2. Five cases succeeded with PySR-selected-after-LLM:
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Case & Training replay $R^2$ & Far $R^2$\\\midrule
+Photon energy f & 0.99999999 & 0.99999658\\
+Photon energy joint & 0.99999987 & 0.99999411\\
+Rabi B & 1.00000000 & 1.00000000\\
+Rabi joint & 1.00000000 & 1.00000000\\
+Snell n2 & 1.00000000 & 1.00000000\\
+\bottomrule
+\end{tabular}
+\end{center}
+Bose--Einstein failed in PySR subprocess final stdout writing with \texttt{BlockingIOError [Errno 11]}. The five successful cases had finite 160-row symbolic predictions and SHA-256. Acceptance remained unknown in this artifact.
+
+\subsection{Bose--Einstein focused run: \#50899480432}
+On source SHA \texttt{e722c6a}, Bose--Einstein f completed: training replay $R^2=0.9856$, far $R^2=0.8093$, accepted report, PySR-selected-after-LLM, provider called, two proposals generated. Frozen replay was verified; raw symbolic prediction vector was finite with 160 rows and SHA-256. This run predates PR \#763; acceptance event cannot be inferred retrospectively from provider call/proposal count.
+
+\subsection{Three-case gap verification: run \#50920238527}
+The PR \#766 merged source ran one shard, seed 42, 200 samples, method 6, 80/20, multiplier 2.0. The fixed three-case manifest was planned. Output root was unique to run/attempt. Checkpoint restore/import, committed-checkpoint seeding, checkpoint save/cache/copy, repository commit and verification were skipped. Manifest validation and artifact upload passed.
+
+All three cases failed before candidate search. The shared fold evaluator rejected expanding-window folds because it required fit and validation indices to partition every training row. Early expanding folds intentionally leave a future suffix unused. There were zero PySR search attempts, zero LLM requests, and zero candidates for all three cases. No current training replay score, far score, prediction vector, or target fingerprint was available. This is a successful workflow-isolation test but a failed scientific measurement attempt, not evidence of scientific inability to discover the equations.
+
+\section{Historical three-case extrapolation baseline}
+\begin{longtable}{p{0.23\linewidth}rrrr}
+\toprule
+Case & Train replay $R^2$ & Far $R^2$ & Gap & $x_{\max,\mathrm{train}}$\\\midrule
+Capacitor joint & 0.997860 & 0.324447 & 0.673413 & 0.683417\\
+Stefan--Boltzmann T & 0.997384 & 0.904391 & 0.092993 & 4810.280052\\
+Coulomb q1 & 0.993820 & 0.983737 & 0.010083 & 0.000816730\\
+\bottomrule
+\end{longtable}
+Far ceilings were respectively 1.914573, 13722.953088, and 0.002446958. Historical ordered target SHA-256 fingerprints:
+\begin{itemize}
+\item Capacitor: \texttt{d1f52d0b5e3af615aeebda61c769359d94ccbdb1e7785b4a78cfcf94566e4bc6}
+\item Stefan--Boltzmann: \texttt{5725f1df70c4f594ed22057e645ed7b783239b079dc7afe6290b8273d3a9ffca}
+\item Coulomb: \texttt{a8868da6b2b017193074c8261c2c820d800d374e0227878cf5aa09e0e18820dd}
+\end{itemize}
+Capacitor is the highest-priority generalization issue; Stefan--Boltzmann is intermediate; Coulomb is strong on the measured far region. $R^2$ alone cannot identify structural, parametric, or physical causes.
+
+\section{Forward validation: strategy and defect}
+For 160 training rows, the intended expanding-window folds are:
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Fold & Fit prefix & Validation block & Unused future suffix\\\midrule
+1 & 64 & 32 & 64\\
+2 & 96 & 32 & 32\\
+3 & 128 & 32 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each fold fits on a past prefix and validates on the next contiguous block. The shared evaluator in \texttt{hypatiax/tools/symbolic/training\_validation.py} (reported around lines 235--240) required fit and validation indices to partition the full training set. That condition is incompatible with expanding-window folds. Baseline, higher-parsimony, and lower-parsimony configurations were rejected by the same validation error.
+
+\subsection{Required correction}
+\begin{enumerate}
+\item Make fold validation strategy-aware. For expanding windows require disjoint indices, valid bounds, chronological ordering, non-empty blocks, and prefix/next-block semantics; permit only the intended future suffix to remain unused.
+\item Retain full-partition checks for strategies that require a complete partition.
+\item Test the actual strategy-selection plus evaluator path, not only fold generation.
+\item Record selected strategy, attempted/rejected alternatives, fold fit/validation counts, fit scope, and actual fold execution.
+\item Keep search-strategy folds distinct from final candidate-validation folds.
+\end{enumerate}
+No claim about forward validation's effect is justified until this correction passes CI and a bounded run actually executes the folds.
+
+\section{Proposed Extrapolation Defect Profile (EDP)}
+A qualitative characterization should explain likely failure mechanisms rather than collapse all behavior into far-region $R^2$. Proposed vector:
+\[
+\mathrm{EDP}=(S,P,R,I,D)
+\]
+where each component is operationally defined and reported separately:
+\begin{itemize}
+\item \textbf{S -- Structural defect:} wrong functional family/operator structure; compare symbolic structure to known equations or trusted alternatives.
+\item \textbf{P -- Parameter defect:} plausible structure but inaccurate coefficients, exponents, or constants; compare parameters only after structure matching.
+\item \textbf{R -- Regime-transition defect:} far domain crosses a threshold, saturation, singularity, phase transition, or piecewise regime.
+\item \textbf{I -- Identifiability defect:} multiple materially different expressions fit training data similarly; examine candidate multiplicity, parameter sensitivity, and ensemble disagreement.
+\item \textbf{D -- Domain-distance defect:} distance between training support and extrapolation region, including joint-feature combinations, not only univariate bounds.
+\end{itemize}
+Scores may be normalized to [0,1] only after each proxy is operationally defined and calibrated. Tag every value as measured, estimated, or unknown and attach evidence confidence. Do not aggregate into a weighted scalar before validation.
+
+\subsection{Extrapolation ambiguity}
+For candidate equations $f_j$ with comparable training fit, define far-domain disagreement:
+\[
+ED_{\mathrm{div}} =
+\frac{1}{|\Omega_{\mathrm{far}}|}
+\int_{\Omega_{\mathrm{far}}}
+\frac{\operatorname{Var}_j[f_j(x)]}{\sigma_f^2+\epsilon}\,dx.
+\]
+High disagreement means training data do not constrain extrapolation uniquely. This is an ambiguity measure, not a prediction-error measure. Candidate consensus can still share common bias.
+
+\subsection{Qualitative regimes}
+\begin{description}
+\item[A -- Structurally identified:] structure and parameters supported, alternatives agree, no transition detected.
+\item[B -- Parameter-limited:] plausible structure but parameter uncertainty grows outside training.
+\item[C -- Locally identified, globally ambiguous:] training-equivalent expressions diverge in the far region.
+\item[D -- Transition-sensitive:] extrapolation may cross a physical or mathematical regime boundary.
+\item[E -- Structurally unreliable:] expression conflicts with known physics or robust evidence.
+\item[U -- Undetermined:] evidence is insufficient.
+\end{description}
+Regimes may coexist. The proxy $1-R^2_{\mathrm{far}}$ is a performance summary, not an EDP score or causal diagnosis.
+
+\section{Transferable evaluation protocol for all methods}
+Use one shared evidence contract while preserving method-specific telemetry.
+
+\subsection{Phase 0: freeze the contract}
+Fix case/equation IDs, target feature, seeds, sample count, split boundaries, extrapolation multiplier, units, and schema. Record source SHA, workflow run/attempt, environment, configuration, cache/checkpoint policy, and artifact identity. Use unique output roots. Predeclare baselines and primary metrics.
+
+\subsection{Phase 1: execution and provenance}
+Trace dispatch inputs $\rightarrow$ planner mapping $\rightarrow$ task matrix $\rightarrow$ worker command/environment $\rightarrow$ output paths $\rightarrow$ cache/checkpoint behavior $\rightarrow$ validation $\rightarrow$ artifact upload $\rightarrow$ optional commit/verification. Verify that the method actually ran. Keep failure categories distinct: harness/import/configuration, subprocess execution, search failure, no candidate, candidate rejection, acceptance failure, predictor handoff/replay failure, and score unavailable. Never encode infrastructure failures as scientific no-candidate outcomes.
+
+\subsection{Phase 2: method-specific evidence}
+\begin{itemize}
+\item \textbf{HybridDiscovery:} LLM proposal lifecycle, PySR strategy attempts, candidate pool, selected source, validation folds, acceptance, predictor freeze and replay.
+\item \textbf{PureLLM:} model/prompt/version, proposals, parser outcomes, validation, selection, frozen expression replay; PySR fields are not applicable.
+\item \textbf{SymbolicEngine:} PySR/LLM attempt order, selected route, operator and constant registry, complexity, candidate provenance.
+\item \textbf{ImprovedNN:} architecture/configuration, training/early stopping, preprocessing, frozen weights, prediction replay; symbolic route fields are not applicable.
+\item \textbf{HybridSystemLLMNN / EnhancedHybrid:} raw component vectors, hashes, row alignment, residual/correction vectors, blend weights, and final output. Component predictions must explain the final prediction.
+\end{itemize}
+
+\subsection{Phase 3: frozen predictor and metrics}
+Replay without refitting. Require exact variables, valid shape, row alignment, finite predictions, and explicit transform state. Recompute training replay and far metrics independently. Store prediction dtype, row count, ordered target/prediction fingerprints, units, and metric version. Report $R^2$ with normalized RMSE/MAE and physical-unit error where meaningful.
+
+\subsection{Phase 4: extrapolation characterization}
+Report train/far boundaries and normalized domain distance, including joint-feature support. Measure candidate divergence and structural/parameter sensitivity. Check physical constraints, dimensional consistency, asymptotic limits, singularities, and regime boundaries. Report EDP with measured/estimated/unknown tags. Low disagreement does not guarantee correctness; high disagreement does not prove failure.
+
+\subsection{Phase 5: fair method comparisons}
+Use paired cases/seeds, identical generated data/splits, same metric code, comparable information and compute budgets. Report LLM calls, PySR budgets, runtime, and tuning. Do not compare pooled averages when row coverage differs. Report paired per-case outcomes and all failure denominators. Repeat seeds and provide uncertainty intervals before general claims.
+
+\section{Minimum reporting schema}
+\begin{lstlisting}
+run_id, run_attempt, source_sha, artifact_id, method, method_version,
+case_id, equation_id, target_feature, seed, n_samples,
+train_rows, far_rows, train_fraction, extrapolation_multiplier,
+train_bounds, far_bounds, joint_domain_distance,
+route_attempts, selected_route, candidate_count, candidate_status,
+acceptance_threshold, acceptance_event, acceptance_evidence,
+search_strategy_selected, search_strategy_attempts,
+search_fold_manifest, final_validation_fold_manifest,
+training_replay_status, training_replay_r2, far_r2,
+far_nrmse, far_mae, train_far_gap,
+prediction_dtype, prediction_rows, prediction_sha256, target_sha256,
+frozen_predictor_sha256, S_structural, P_parameter, R_regime,
+I_identifiability, D_distance, extrapolation_divergence,
+qualitative_regime, evidence_level, failure_stage, failure_code
+\end{lstlisting}
+Every unavailable field needs an explicit reason: not run, not exposed, not comparable, not applicable, or audit incomplete. Never infer acceptance from provider-called or proposal-generated.
+
+\section{Threats to validity}
+\begin{itemize}
+\item \textbf{Version confounding:} historical baseline predates parser/subprocess fixes, proposal acceptance telemetry, and forward-validation changes. A before/after difference cannot be attributed to forward validation alone.
+\item \textbf{Single seed:} seed 42 is a reproducibility anchor, not expected performance across seeds.
+\item \textbf{Case selection:} three gap cases are diagnostic, not a random sample of Feynman equations.
+\item \textbf{Selection bias:} report full denominators and failures, not accepted predictors alone.
+\item \textbf{Metric sensitivity:} $R^2$ depends on target variance; pair it with normalized and physical-unit errors.
+\item \textbf{Candidate leakage:} do not use far labels for candidate selection if far performance is presented as held-out extrapolation.
+\item \textbf{Ensemble limitations:} agreement may reflect shared bias; disagreement indicates ambiguity, not necessarily error.
+\item \textbf{Telemetry gaps:} historical acceptance events cannot be reconstructed by inference.
+\item \textbf{Artifact integrity:} workflow success/upload does not prove aligned, finite, complete scientific predictions.
+\end{itemize}
+For causal attribution, compare expanding-window with randomized/blocked-fold control on the same source SHA, data, splits, paired seeds, and compute budget. The old SHA is not a suitable single-factor control.
+
+\section{Recommended next actions}
+\begin{enumerate}
+\item Fix fold semantics in the shared evaluator, strategy-aware, preserving strict partition rules for other strategies.
+\item Add regression tests for the exact 64/32, 96/32, 128/32 folds through the actual search strategy-selection/evaluator path, including invalid indices and rejected alternatives.
+\item Run CI only before experiment spending.
+\item After CI passes and with explicit authorization, run one bounded three-case artifact-only diagnostic with same seed/split, isolated output, no checkpoint/cache restore, and no canonical commits.
+\item Audit fold execution, selected strategy, predictions, targets, fingerprints, finite values, and frozen replay before interpreting scores.
+\item For causal inference, add a same-source randomized/blocked-fold control.
+\item Reuse the common audit contract for PureLLM, SymbolicEngine, ImprovedNN, and hybrid component methods, beginning with one representative case per route.
+\end{enumerate}
+No further worker dispatch is justified solely to compensate for a known evaluator defect. Fix and test the software first.
+
+\section{Final assessment}
+HybridDiscovery v50.2 now has substantially better observability and workflow isolation. Historical measurements establish a wide range of extrapolation behavior, with capacitor energy a priority weakness. The latest three-case diagnostic did not produce new predictive evidence because the evaluator rejected expanding-window folds before search. The effect of forward validation remains unmeasured. The EDP proposal and shared evaluation contract provide a path from raw performance measurement toward qualitative diagnosis and fair cross-method comparison.
+
+\textbf{Overall verdict:} software observability and workflow isolation improved; selected historical extrapolation behavior is characterized; forward-validation benefit is not yet established; and a transferable scientific evaluation protocol is specified.
+\end{document}
