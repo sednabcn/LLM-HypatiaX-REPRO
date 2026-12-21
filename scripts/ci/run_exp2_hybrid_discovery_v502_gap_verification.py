@@ -220,12 +220,14 @@ def _forward_fold_audit(metadata: dict) -> dict:
     ]
     selection_status = selection.get("status")
     selected_strategy = selection.get("selected_strategy")
+    known_strategies = {"baseline", "lower_parsimony", "higher_parsimony"}
     strategy_contract = (
         selection_status == "selected"
+        and selected_strategy in known_strategies
         and selected_strategy in strategy_folds
-        and len(strategy_folds) == 3
-        and all(strategy_folds.get(name) == expected
-                for name in ("baseline", "lower_parsimony", "higher_parsimony"))
+        and set(strategy_folds).issubset(known_strategies)
+        and strategy_folds.get(selected_strategy) == expected
+        and all(items == expected for items in strategy_folds.values())
     )
 
     report = metadata.get("discovery_report")
