@@ -38,15 +38,15 @@ The preserved artifact traces contain subprocess exits, invalid inverse-trigonom
 
 | Equation / direction | Evidence | Interpretation |
 |---|---|---|
-| Photon energy, f and joint | LLM proposals used undeclared constants such as h, hbar, and k_B; PySR was skipped | Constant-symbol contract and premature LLM short-circuit |
-| Rabi frequency, B | LLM proposals used undeclared q_e; PySR was skipped | Constant-symbol contract and premature LLM short-circuit |
-| Bose–Einstein, f | PySR candidates had three valid folds and low normalized fold error, but complexity was unavailable; LLM proposals also used undeclared constants | Pareto complexity parser did not support the emitted expression/constant vocabulary |
-| Rabi frequency, joint | PySR candidate fold normalized RMSE was approximately 6.9e-16, but complexity was unavailable; LLM proposals used undeclared q_e | Candidate had promising fit evidence but was excluded by complexity parsing |
+| Photon energy, f and joint | LLM proposals used constants such as h, hbar, and k_B; fold refit parsing did not receive the declared constant registry; PySR was skipped | Fold-parser constant contract and premature LLM short-circuit |
+| Rabi frequency, B | LLM proposals used q_e; fold refit parsing did not receive the declared constant registry; PySR was skipped | Fold-parser constant contract and premature LLM short-circuit |
+| Bose–Einstein, f | PySR candidates had three valid folds and low normalized fold error, but complexity was unavailable; LLM proposals also used physical constants | Pareto complexity parser did not support the emitted expression/constant vocabulary |
+| Rabi frequency, joint | PySR candidate fold normalized RMSE was approximately 6.9e-16, but complexity was unavailable; LLM proposals used physical constant q_e | Candidate had promising fit evidence but was excluded by complexity parsing |
 
 Two defects are addressed in this change set:
 
 1. The restricted AST parser now accepts bounded, positional SymPy-style `Max(...)` and `Min(...)` calls emitted by PySR.
-2. Pareto complexity parsing now uses the same explicitly declared physical-constant registry as scientific candidate validation.
+2. Both fold-level symbolic refitting and Pareto complexity parsing now use the same explicitly declared physical-constant registry as scientific candidate validation.
 
 The parser still rejects undeclared names and arbitrary function calls. This does not weaken the scientific contract.
 
