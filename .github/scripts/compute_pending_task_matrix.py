@@ -171,6 +171,7 @@ registry = {
     "exp2_feynman":       FEYNMAN_DOMAINS,
     "exp2_feynman_extrap": FEYNMAN_DOMAINS,
     "exp2_route_smoke": ["snell_law", "nernst_equation", "double_slit"],
+    "exp2_v502_closure": ["photon_energy_f", "photon_energy_joint", "rabi_frequency_B", "rabi_frequency_joint", "bose_einstein_f", "snell_law_n2"],
     "exp2_feynman_pca":   FEYNMAN_DOMAINS,
     "exp1_pca":          DEFI_TASKS,
     "exp1_4060_seeds":   DEFI_TASKS,
@@ -193,6 +194,14 @@ if EXP == "exp1_ablation_seeds" and OVERRIDE:
     print("ERROR: exp1_ablation_seeds does not allow task_ids_override; all five domains are required for every seed.", file=sys.stderr)
     sys.exit(1)
 all_ids = OVERRIDE if OVERRIDE else registry.get(EXP, [])
+if EXP == "exp2_v502_closure" and OVERRIDE:
+    print("ERROR: exp2_v502_closure is a fixed six-direction diagnostic; task_ids_override is not allowed.", file=sys.stderr)
+    sys.exit(1)
+if EXP == "exp2_v502_closure":
+    required = ["photon_energy_f", "photon_energy_joint", "rabi_frequency_B", "rabi_frequency_joint", "bose_einstein_f", "snell_law_n2"]
+    if all_ids != required:
+        print(f"ERROR: exp2_v502_closure requires the exact fixed six-direction task set; got {all_ids}.", file=sys.stderr)
+        sys.exit(1)
 if EXP == "exp2_route_smoke":
     required = ["snell_law", "nernst_equation", "double_slit"]
     if all_ids != required:
