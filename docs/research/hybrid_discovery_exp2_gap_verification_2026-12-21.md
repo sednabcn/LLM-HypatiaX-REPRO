@@ -4,6 +4,8 @@
 
 Measure whether PR #765's training-only `expanding_window` validation changes HybridDiscovery's extrapolation results on three fixed cases selected from the previous 98-case Exp2 artifact. This is a bounded diagnostic, not an official aggregate and not evidence about all equations.
 
+**Causal limitation:** the historical run predates PR #758 (parser, failure handling, and hybrid-search repairs), PR #761 (subprocess output repair), PR #763 (acceptance telemetry), and PR #765 (expanding-window validation). Therefore a before/after score difference measures the combined evolution of the pipeline; it cannot be attributed to PR #765 alone. A same-source randomized-fold control would be required for isolated causal attribution.
+
 ## Fixed cases
 
 | Task | Equation ID | Domain | Direction | Earlier training R² | Earlier far R² |
@@ -52,6 +54,6 @@ The result reports:
 - Selected candidate route and method path when the report exposes them.
 - A count of comparable, improved, degraded, and non-comparable cases.
 
-A better far-region R² on this diagnostic is evidence only for that equation/direction and seed. It does not establish general improvement across the 98-case benchmark. A score change without a matching target-vector fingerprint and split boundary is not considered comparable.
+A better far-region R² on this diagnostic is evidence only for that equation/direction and seed. It does not establish general improvement across the 98-case benchmark. A score change without a matching target-vector fingerprint and split boundary is not considered protocol-comparable. Even when protocol-comparable, the historical code revision differs, so the delta is not evidence that expanding-window validation alone caused the change.
 
 No experiment workers are dispatched by this PR. A manual workflow dispatch after PR merge is required for measurement.
