@@ -31,3 +31,12 @@ def test_bose_smoke_planner_rejects_task_override(tmp_path):
     assert result.returncode != 0
     assert "task_ids_override is not allowed" in result.stderr
     assert not (tmp_path / "github_output.txt").exists()
+def test_bose_smoke_runner_rejects_non_preregistered_seed_before_execution(tmp_path):
+    runner = ROOT / "scripts" / "ci" / "run_exp2_hybrid_discovery_v502_bose_smoke.py"
+    result = subprocess.run(
+        [sys.executable, str(runner), "--output-root", str(tmp_path / "out"), "--seed", "43"],
+        cwd=ROOT, text=True, capture_output=True, check=False,
+    )
+    assert result.returncode != 0
+    assert "fixed to samples=200 and seed=42" in result.stderr
+    assert not (tmp_path / "out").exists()
