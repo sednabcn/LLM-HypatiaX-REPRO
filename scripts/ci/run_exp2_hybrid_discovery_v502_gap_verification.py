@@ -31,6 +31,7 @@ from run_exp2_hybrid_discovery_v502_closure import METHOD_NAME, run_case
 CASES = (
     {
         "id": "capacitor_energy_joint",
+        "expected_route_family": "not_predeclared",
         "domain": "feynman_electromagnetism",
         "match": "Energy stored in a capacitor",
         "equation_id": "II_11_28_capacitor",
@@ -54,6 +55,7 @@ CASES = (
     },
     {
         "id": "stefan_boltzmann_T",
+        "expected_route_family": "not_predeclared",
         "domain": "feynman_thermodynamics",
         "match": "Stefan-Boltzmann law: blackbody radiated power",
         "equation_id": "FEY_THERMO_SB",
@@ -77,6 +79,7 @@ CASES = (
     },
     {
         "id": "coulomb_q1",
+        "expected_route_family": "not_predeclared",
         "domain": "feynman_electrostatics",
         "match": "Coulomb's law: electric force between charges",
         "equation_id": "I.12.2",
