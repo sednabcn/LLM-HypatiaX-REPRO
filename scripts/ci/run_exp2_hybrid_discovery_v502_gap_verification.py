@@ -241,6 +241,42 @@ def _forward_fold_audit(metadata: dict) -> dict:
         "selection_status": selection.get("status"),
     }
 
+def _non_comparable_case(
+    case: dict,
+    *,
+    case_status: str,
+    reason: str,
+    training_r2: Any = None,
+    forward_fold_audit: dict | None = None,
+    extra: dict | None = None,
+) -> dict:
+    """Preserve a failed or incomplete measurement without manufacturing a score delta."""
+    result = {
+        "case_id": case["id"],
+        "domain": case["domain"],
+        "equation_id": case["equation_id"],
+        "direction": case["expected_direction"],
+        "method": METHOD_NAME,
+        "case_status": case_status,
+        "audit_reason": reason,
+        "training_r2": training_r2,
+        "baseline": case["baseline"],
+        "forward_fold_audit": forward_fold_audit or {},
+        "comparison": {
+            "target_vector_matches_baseline": False,
+            "split_contract_matches": False,
+            "forward_fold_contract_verified": bool(
+                (forward_fold_audit or {}).get("forward_fold_contract_verified")
+            ),
+            "comparable": False,
+            "far_r2_delta_vs_baseline": None,
+            "far_r2_improved": None,
+        },
+    }
+    if extra:
+        result.update(extra)
+    return result
+
 
 def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
     # run_case refuses to reuse a case directory and invokes method 6 only,
@@ -253,73 +289,131 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
 
     result = (test.get("results") or {}).get(METHOD_NAME)
     if not isinstance(result, dict):
-        raise ValueError(f"{case['id']}: missing HybridDiscovery method result")
+        return _non_comparable_case(
+            case, case_status="method_record_missing",
+            reason="protocol did not contain a HybridDiscovery method record",
+        )
     metadata = result.get("metadata") if isinstance(result.get("metadata"), dict) else {}
     forward_fold_audit = _forward_fold_audit(metadata)
+    training_r2 = result.get("r2")
     if result.get("success") is not True:
-        return {
-            "case_id": case["id"],
-            "domain": case["domain"],
-            "equation_id": case["equation_id"],
-            "direction": case["expected_direction"],
-            "method": METHOD_NAME,
-            "case_status": "method_failure",
-            "method_error": result.get("error"),
-            "training_r2": result.get("r2"),
-            "baseline": case["baseline"],
-            "forward_fold_audit": forward_fold_audit,
-            "comparison": {
-                "target_vector_matches_baseline": False,
-                "split_contract_matches": False,
-                "comparable": False,
-                "far_r2_delta_vs_baseline": None,
-                "far_r2_improved": None,
-            },
-        }
+        return _non_comparable_case(
+            case,
+            case_status="method_failure",
+            reason=str(result.get("error") or result.get("failure_reason") or "method returned success=false"),
+            training_r2=training_r2,
+            forward_fold_audit=forward_fold_audit,
+        )
+
     prediction_audit = (test.get("extrap_prediction_audit") or {}).get(METHOD_NAME)
     if not isinstance(prediction_audit, dict):
-        return {
-            "case_id": case["id"],
-            "domain": case["domain"],
-            "equation_id": case["equation_id"],
-            "direction": case["expected_direction"],
-            "method": METHOD_NAME,
-            "case_status": "audit_incomplete",
-            "audit_failure": "missing saved far-region target/prediction audit",
-            "training_r2": result.get("r2"),
-            "baseline": case["baseline"],
-            "forward_fold_audit": forward_fold_audit,
-            "comparison": {
-                "target_vector_matches_baseline": False,
-                "split_contract_matches": False,
-                "comparable": False,
-                "far_r2_delta_vs_baseline": None,
-                "far_r2_improved": None,
-            },
-        }
+        return _non_comparable_case(
+            case,
+            case_status="audit_incomplete",
+            reason="missing saved far-region target/prediction audit",
+            training_r2=training_r2,
+            forward_fold_audit=forward_fold_audit,
+        )
     if prediction_audit.get("verification_status") != "recomputed_from_aligned_far_predictions":
-        raise ValueError(f"{case['id']}: far prediction audit is not a recomputed aligned prediction record")
+        return _non_comparable_case(
+            case,
+            case_status="audit_inconsistent",
+            reason=(
+                "far prediction audit verification_status was "
+                f"{prediction_audit.get('verification_status')!r}"
+            ),
+            training_r2=training_r2,
+            forward_fold_audit=forward_fold_audit,
+        )
 
-    y_true = np.asarray(prediction_audit.get("y_true"), dtype=np.float64).reshape(-1)
-    y_pred = np.asarray(prediction_audit.get("y_pred"), dtype=np.float64).reshape(-1)
-    if y_true.shape != y_pred.shape or y_true.size != 40:
-        raise ValueError(f"{case['id']}: expected 40 aligned far predictions, got {y_true.size}/{y_pred.size}")
+    try:
+        y_true = np.asarray(prediction_audit.get("y_true"), dtype=np.float64).reshape(-1)
+        y_pred = np.asarray(prediction_audit.get("y_pred"), dtype=np.float64).reshape(-1)
+    except (TypeError, ValueError) as exc:
+        return _non_comparable_case(
+            case,
+            case_status="audit_inconsistent",
+            reason=f"saved far prediction arrays could not be parsed: {type(exc).__name__}: {exc}",
+            training_r2=training_r2,
+            forward_fold_audit=forward_fold_audit,
+        )
+    if y_true.size != 40 or not np.isfinite(y_true).all():
+        return _non_comparable_case(
+            case,
+            case_status="audit_inconsistent",
+            reason=f"expected 40 finite far targets, received {y_true.size}",
+            training_r2=training_r2,
+            forward_fold_audit=forward_fold_audit,
+        )
+    if y_pred.shape != y_true.shape:
+        return _non_comparable_case(
+            case,
+            case_status="audit_inconsistent",
+            reason=f"far target/prediction alignment mismatch: {y_true.size} targets versus {y_pred.size} predictions",
+            training_r2=training_r2,
+            forward_fold_audit=forward_fold_audit,
+        )
+
     target_hash = _sha256_float64(y_true)
-    prediction_hash = _sha256_float64(y_pred)
     baseline = case["baseline"]
     target_match = target_hash == baseline["far_y_true_sha256"]
+    prediction_finite = bool(np.isfinite(y_pred).all())
+    prediction_hash = _sha256_float64(y_pred) if prediction_finite else None
+
+    reported_far_r2 = (test.get("extrap_r2_far") or {}).get(METHOD_NAME)
+    far_rmse = (test.get("extrap_rmse_far") or {}).get(METHOD_NAME)
+    if not prediction_finite:
+        return _non_comparable_case(
+            case,
+            case_status="score_unavailable",
+            reason="far predictions contain non-finite values; no R2 comparison is valid",
+            training_r2=training_r2,
+            forward_fold_audit=forward_fold_audit,
+            extra={
+                "far_target_sha256": target_hash,
+                "far_prediction_sha256": None,
+                "far_row_count": int(y_true.size),
+                "far_r2_reported": reported_far_r2,
+                "far_rmse_reported": far_rmse,
+                "target_vector_matches_baseline": target_match,
+            },
+        )
 
     recomputed_far_r2, recomputed_status = r2_scored(y_true, y_pred)
     if recomputed_status != "ok" or recomputed_far_r2 is None:
-        raise ValueError(
-            f"{case['id']}: canonical far R2 recomputation status={recomputed_status!r}"
+        return _non_comparable_case(
+            case,
+            case_status="score_unavailable",
+            reason=f"canonical far R2 scorer returned status={recomputed_status!r}",
+            training_r2=training_r2,
+            forward_fold_audit=forward_fold_audit,
+            extra={
+                "far_target_sha256": target_hash,
+                "far_prediction_sha256": prediction_hash,
+                "far_row_count": int(y_true.size),
+                "far_r2_reported": reported_far_r2,
+                "far_rmse_reported": far_rmse,
+                "target_vector_matches_baseline": target_match,
+            },
         )
-    reported_far_r2 = (test.get("extrap_r2_far") or {}).get(METHOD_NAME)
+
     if reported_far_r2 is None or not np.isclose(
         float(reported_far_r2), float(recomputed_far_r2), rtol=1e-9, atol=1e-10
     ):
-        raise ValueError(
-            f"{case['id']}: protocol far R2 differs from canonical recomputation"
+        return _non_comparable_case(
+            case,
+            case_status="audit_inconsistent",
+            reason="protocol far R2 does not match canonical recomputation from saved predictions",
+            training_r2=training_r2,
+            forward_fold_audit=forward_fold_audit,
+            extra={
+                "far_target_sha256": target_hash,
+                "far_prediction_sha256": prediction_hash,
+                "far_row_count": int(y_true.size),
+                "far_r2_reported": reported_far_r2,
+                "far_r2_recomputed": recomputed_far_r2,
+                "target_vector_matches_baseline": target_match,
+            },
         )
 
     split_metadata = {
@@ -351,36 +445,47 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         )
     except (TypeError, ValueError):
         split_matches = False
-    training_r2 = result.get("r2")
+
     training_audit = metadata.get("symbolic_predictor_audit")
     training_replay_r2 = (
         training_audit.get("training_replay_r2")
         if isinstance(training_audit, dict) else None
     )
-
-    comparable = bool(target_match and split_matches)
+    forward_fold_verified = (
+        forward_fold_audit.get("forward_fold_contract_verified") is True
+    )
+    comparable = bool(target_match and split_matches and forward_fold_verified)
+    comparison_reasons = []
+    if not target_match:
+        comparison_reasons.append("far target vector differs from historical artifact")
+    if not split_matches:
+        comparison_reasons.append("train/far split boundary or row counts differ from historical artifact")
+    if not forward_fold_verified:
+        comparison_reasons.append("saved search-fold evidence does not verify the expected expanding windows")
     delta = (
         float(recomputed_far_r2) - float(baseline["far_r2"])
         if comparable else None
     )
+    direction_summary = summary["directions"][0]
     return {
         "case_id": case["id"],
         "domain": case["domain"],
         "equation_id": case["equation_id"],
         "direction": case["expected_direction"],
         "method": METHOD_NAME,
-        "success": result.get("success") is True,
+        "case_status": "scored",
+        "success": True,
         "method_error": result.get("error"),
-        "method_path": summary["directions"][0].get("method_path"),
-        "selected_route": summary["directions"][0].get("selected_route"),
-        "selected_candidate_source": summary["directions"][0].get("selected_candidate_source"),
-        "raw_component_predictions": summary["directions"][0].get("raw_component_predictions", {}),
+        "method_path": direction_summary.get("method_path"),
+        "selected_route": direction_summary.get("selected_route"),
+        "selected_candidate_source": direction_summary.get("selected_candidate_source"),
+        "raw_component_predictions": direction_summary.get("raw_component_predictions", {}),
         "forward_fold_audit": forward_fold_audit,
         "training_r2": training_r2,
         "training_replay_r2": training_replay_r2,
         "far_r2_reported": reported_far_r2,
         "far_r2_recomputed": recomputed_far_r2,
-        "far_rmse": (test.get("extrap_rmse_far") or {}).get(METHOD_NAME),
+        "far_rmse": far_rmse,
         "far_target_sha256": target_hash,
         "far_prediction_sha256": prediction_hash,
         "far_row_count": int(y_true.size),
@@ -389,14 +494,12 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         "comparison": {
             "target_vector_matches_baseline": target_match,
             "split_contract_matches": split_matches,
+            "forward_fold_contract_verified": forward_fold_verified,
             "comparable": comparable,
+            "comparability_reasons": comparison_reasons,
             "far_r2_delta_vs_baseline": delta,
             "far_r2_improved": (delta > 1e-6) if delta is not None else None,
         },
-        "training_validation_strategy": (
-            metadata.get("training_only_search_selection", {}).get("validation_strategy")
-            if isinstance(metadata.get("training_only_search_selection"), dict) else None
-        ),
         "output_dir": str(case_dir.relative_to(root)),
     }
 
