@@ -482,11 +482,26 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         training_replay_verified = bool(
             isinstance(training_audit, dict)
             and training_audit.get("training_replay_verified") is True
+            and training_audit.get("status") == "frozen_fit_transform_replay"
             and np.isfinite(training_replay_r2)
         )
     except (TypeError, ValueError):
         training_replay_r2 = None
         training_replay_verified = False
+    try:
+        reported_training_r2 = float(training_r2)
+        training_r2_report_matches_replay = bool(
+            training_replay_verified
+            and np.isfinite(reported_training_r2)
+            and np.isclose(
+                reported_training_r2,
+                training_replay_r2,
+                rtol=1e-9,
+                atol=1e-10,
+            )
+        )
+    except (TypeError, ValueError):
+        training_r2_report_matches_replay = False
     baseline_training_replay_r2 = float(baseline["training_replay_r2"])
     baseline_training_far_gap = baseline_training_replay_r2 - float(baseline["far_r2"])
     training_far_gap = (
@@ -535,6 +550,7 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         "training_r2": training_r2,
         "training_replay_r2": training_replay_r2,
         "training_replay_verified": training_replay_verified,
+        "training_r2_report_matches_replay": training_r2_report_matches_replay,
         "training_far_r2_gap": training_far_gap,
         "baseline_training_far_r2_gap": baseline_training_far_gap,
         "training_far_gap_magnitude_delta": training_far_gap_magnitude_delta,
