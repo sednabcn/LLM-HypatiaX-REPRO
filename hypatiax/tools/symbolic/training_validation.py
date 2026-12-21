@@ -288,8 +288,14 @@ def make_symbolic_refit_predictor(
         power.exp for power in parsed.atoms(sp.Pow)
         if isinstance(power.exp, sp.Float)
     }
+    # Declared physical constants are numeric in the safe SymPy AST, but they
+    # are not fitted coefficients. Keep them fixed while refitting only
+    # literal model coefficients on each training fold.
+    fixed_constant_values = {
+        sp.Float(value) for value in PHYSICAL_CONSTANTS.values()
+    }
     coefficients = sorted(
-        parsed.atoms(sp.Float) - exponent_literals,
+        parsed.atoms(sp.Float) - exponent_literals - fixed_constant_values,
         key=lambda value: (float(value), str(value)),
     )
     coefficient_symbols = sp.symbols(f"_coef0:{len(coefficients)}") if coefficients else ()
