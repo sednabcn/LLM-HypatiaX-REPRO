@@ -491,7 +491,7 @@ def test_unexpected_discover_exception_builds_typed_failure_report_without_candi
     )
 
     assert report["schema_version"] == "1.0"
-    assert report["status"] == "no_credible_candidate"
+    assert report["status"] == "execution_failed"
     assert report["selected_candidate_id"] is None
     assert report["candidates"] == []
     assert report["failure_reasons"] == [
@@ -516,7 +516,7 @@ def test_unexpected_discover_exception_report_supports_missing_problem_snapshot(
 
     report = _build_unexpected_discovery_failure_report(RuntimeError("handoff interrupted"))
 
-    assert report["status"] == "no_credible_candidate"
+    assert report["status"] == "execution_failed"
     assert report["candidates"] == []
     assert report["selected_candidate_id"] is None
     assert report["provenance"]["discovery_problem"] is None

@@ -15,6 +15,9 @@ ALLOWED_UNARY_FUNCTIONS = frozenset({
 # They build the same sympy Pow node as ``a**b`` so structural gates (for
 # example a required ``r**0.5`` term) do not depend on the textual spelling.
 ALLOWED_BINARY_FUNCTIONS = frozenset({"pow", "safe_pow"})
+# PySR can emit explicit clipping expressions using SymPy-style Max/Min calls.
+# These are bounded to two or more positional arguments by the AST evaluator.
+ALLOWED_NARY_FUNCTIONS = frozenset({"Max", "Min"})
 
 
 def _insert_implicit_multiplication(source):
@@ -95,8 +98,9 @@ def parse_sympy_expression(source, variable_names=None, constants=None):
         "asin_of_sin": lambda x: sp.asin(sp.Max(-1, sp.Min(1, sp.sin(x)))),
         "acos_of_cos": lambda x: sp.acos(sp.Max(-1, sp.Min(1, sp.cos(x)))),
         "atan_of_tan": sp.atan,
+        "Max": sp.Max, "Min": sp.Min,
     }
-    if frozenset(functions) != ALLOWED_UNARY_FUNCTIONS:
+    if frozenset(functions) != (ALLOWED_UNARY_FUNCTIONS | ALLOWED_NARY_FUNCTIONS):
         raise RuntimeError("restricted parser unary-function allowlist is inconsistent")
     constant_values = {"pi": sp.pi, "E": sp.E}
     for constant_name, constant_value in dict(constants or {}).items():
@@ -192,6 +196,10 @@ def parse_sympy_expression(source, variable_names=None, constants=None):
                 return sp.Pow(build(node.args[0]), build(node.args[1]), evaluate=False)
             if name not in functions:
                 raise ValueError(f"Function is not allowed: {name}")
+            if name in ALLOWED_NARY_FUNCTIONS:
+                if len(node.args) < 2 or node.keywords:
+                    raise ValueError(f"{name} requires at least two positional arguments")
+                return functions[name](*(build(argument) for argument in node.args))
             if len(node.args) != 1 or node.keywords:
                 raise ValueError(f"{name} requires exactly one positional argument")
             return functions[name](build(node.args[0]))

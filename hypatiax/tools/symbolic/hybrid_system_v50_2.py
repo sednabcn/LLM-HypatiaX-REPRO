@@ -211,7 +211,7 @@ def _build_unexpected_discovery_failure_report(
         "llm_attempt_info": list(llm_attempt_info or []),
     }
     return DiscoveryReport(
-        status="no_credible_candidate",
+        status="execution_failed",
         failure_reasons=(f"{exception_type}: {exception_message}",),
         provenance=provenance,
     ).to_dict()
