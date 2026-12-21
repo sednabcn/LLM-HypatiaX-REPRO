@@ -508,19 +508,24 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         training_replay_r2 - float(recomputed_far_r2)
         if training_replay_verified else None
     )
+    forward_fold_verified = (
+        forward_fold_audit.get("forward_fold_contract_verified") is True
+    )
+    comparable = bool(target_match and split_matches and forward_fold_verified)
+    training_far_gap_comparable = bool(
+        comparable
+        and training_replay_verified
+        and baseline.get("training_replay_verified") is True
+    )
     training_far_gap_magnitude_delta = (
         abs(training_far_gap) - abs(baseline_training_far_gap)
-        if training_far_gap is not None and baseline.get("training_replay_verified") is True
+        if training_far_gap_comparable and training_far_gap is not None
         else None
     )
     training_far_gap_closed = (
         training_far_gap_magnitude_delta < -1e-6
         if training_far_gap_magnitude_delta is not None else None
     )
-    forward_fold_verified = (
-        forward_fold_audit.get("forward_fold_contract_verified") is True
-    )
-    comparable = bool(target_match and split_matches and forward_fold_verified)
     comparison_reasons = []
     if not target_match:
         comparison_reasons.append("far target vector differs from historical artifact")
@@ -553,6 +558,7 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         "training_r2_report_matches_replay": training_r2_report_matches_replay,
         "training_far_r2_gap": training_far_gap,
         "baseline_training_far_r2_gap": baseline_training_far_gap,
+        "training_far_gap_comparable": training_far_gap_comparable,
         "training_far_gap_magnitude_delta": training_far_gap_magnitude_delta,
         "training_far_gap_closed": training_far_gap_closed,
         "far_r2_reported": reported_far_r2,
