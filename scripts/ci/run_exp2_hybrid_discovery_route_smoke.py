@@ -41,7 +41,7 @@ CASES = (
         "description": "PySR selected after LLM proposal attempts in the prior protocol",
         "expected_route_family": "pysr_selected_after_llm",
         "feature_index": "0",
-        "expected_direction": "x0",
+        "expected_direction": "T",
     },
     {
         "id": "double_slit",
@@ -139,6 +139,8 @@ def summarize_protocol(protocol_path: Path, case: dict) -> dict:
         directions.append({
             "description": item.get("description"),
             "success": result.get("success"),
+            "method_outcome": "success" if result.get("success") is True else "failed_or_unavailable",
+            "error": result.get("error") or result.get("failure_reason"),
             "r2": result.get("r2"),
             "extrap_r2_far": item.get("extrap_r2_far"),
             "method_path": metadata.get("method_path"),
@@ -250,7 +252,23 @@ def main() -> int:
         raise SystemExit(f"refusing to reuse non-empty diagnostic output root: {root}")
     results = []
     for case in CASES:
-        results.append(run_case(case, args, root))
+        try:
+            # A rejected/unavailable predictor is a diagnostic outcome, not a harness failure.
+            results.append(run_case(case, args, root))
+        except Exception as exc:
+            # Preserve case-level harness failures and continue through the fixed manifest.
+            results.append({
+                "case_id": case["id"],
+                "domain": case["domain"],
+                "equation_id": case["equation_id"],
+                "prior_protocol_route_hypothesis": case["expected_route_family"],
+                "case_status": "harness_error",
+                "error_type": type(exc).__name__,
+                "error": str(exc),
+                "direction_count": 0,
+                "classified_direction_count": 0,
+                "directions": [],
+            })
 
     payload = {
         "schema_version": "exp2_hybrid_discovery_route_smoke_v1",
@@ -266,6 +284,11 @@ def main() -> int:
         "cases": results,
         "summary": {
             "case_count": len(results),
+            "case_harness_error_count": sum(x.get("case_status") == "harness_error" for x in results),
+            "method_failure_direction_count": sum(
+                1 for case_result in results for direction in case_result.get("directions", [])
+                if direction.get("success") is not True
+            ),
             "classified_direction_count": sum(x["classified_direction_count"] for x in results),
             "direction_count": sum(x["direction_count"] for x in results),
             "unclassified_direction_count": sum(
