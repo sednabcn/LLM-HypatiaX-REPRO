@@ -15,11 +15,14 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from hypatiax.protocols.experiment_protocol_benchmark_v2 import FEYNMAN_BY_ID
+
 CASES = (
     {
         "id": "snell_law",
         "domain": "feynman_optics",
         "match": "Snell",
+        "equation_id": "I.26.2",
         "description": "LLM-selected candidate in the prior protocol",
         "expected_route_family": "llm_selected",
         "feature_index": "0",
@@ -29,6 +32,7 @@ CASES = (
         "id": "nernst_equation",
         "domain": "feynman_electrochemistry",
         "match": "Nernst",
+        "equation_id": "FEY_CHEM_NERNST",
         "description": "PySR selected after LLM proposal attempts in the prior protocol",
         "expected_route_family": "pysr_selected_after_llm",
         "feature_index": "0",
@@ -38,6 +42,7 @@ CASES = (
         "id": "double_slit",
         "domain": "feynman_optics",
         "match": "Double-slit",
+        "equation_id": "I.37.4",
         "description": "PySR selected with mixed LLM proposal-generation evidence in the prior protocol",
         "expected_route_family": "pysr_selected_with_llm_generation_failure_evidence",
         "feature_index": "joint",
@@ -64,6 +69,26 @@ def _nested_value(metadata: dict, key: str):
         if isinstance(source, dict) and source.get(key) is not None:
             return source[key]
     return None
+
+
+def validate_case_manifest(cases=CASES) -> None:
+    """Fail before any worker cost if a fixed selector is absent or mis-domain."""
+    for case in cases:
+        equation_id = case["equation_id"]
+        equation = FEYNMAN_BY_ID.get(equation_id)
+        if equation is None:
+            raise ValueError(f"{case['id']}: unknown Feynman equation ID {equation_id!r}")
+        expected_domain = case["domain"].removeprefix("feynman_")
+        if equation.domain != expected_domain:
+            raise ValueError(
+                f"{case['id']}: {equation_id} belongs to {equation.domain!r}, "
+                f"not expected domain {expected_domain!r}"
+            )
+        if case["match"].lower() not in equation.description.lower():
+            raise ValueError(
+                f"{case['id']}: title check {case['match']!r} does not match "
+                f"{equation.description!r}"
+            )
 
 
 def summarize_protocol(protocol_path: Path, case: dict) -> dict:
@@ -131,6 +156,7 @@ def summarize_protocol(protocol_path: Path, case: dict) -> dict:
         "case_id": case["id"],
         "domain": case["domain"],
         "equation_match": case["match"],
+        "equation_id": case["equation_id"],
         "prior_protocol_route_hypothesis": case["expected_route_family"],
         "protocol_file": protocol_path.name,
         "direction_count": len(directions),
@@ -149,7 +175,7 @@ def run_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         sys.executable, str(runner),
         "--benchmark", "feynman",
         "--domain", case["domain"],
-        "--test", case["match"],
+        "--test", case["equation_id"],
         "--samples", str(args.samples),
         "--methods", "6",
         "--extrap",
@@ -167,6 +193,9 @@ def run_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         "--output-dir", str(case_dir),
     ]
     env = os.environ.copy()
+    # This helper runs one direct case at a time, not a shard-aware runner.
+    # The workflow value is JSON, while legacy runner code splits it on spaces.
+    env.pop("SHARD_IDS", None)
     env["HYPATIAX_FLAT_OUTPUT_DIR"] = str(flat_dir)
     env["PYSR_SEED"] = str(args.seed)
     env["EXPERIMENT_SEED"] = str(args.seed)
@@ -204,6 +233,7 @@ def main() -> int:
 
     if args.samples < 4 or args.seed != 42:
         raise SystemExit("route smoke requires samples >= 4 and the pre-registered seed 42")
+    validate_case_manifest()
     root = Path(args.output_root).resolve()
     root.mkdir(parents=True, exist_ok=True)
     if any(root.iterdir()):
