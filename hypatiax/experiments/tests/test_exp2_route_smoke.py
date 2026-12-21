@@ -1,4 +1,7 @@
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 from scripts.ci.run_exp2_hybrid_discovery_route_smoke import (
@@ -70,3 +73,20 @@ def test_protocol_summary_preserves_unknown_route_and_component_hash(tmp_path: P
     assert direction["llm_proposal_accepted"] is None
     assert direction["raw_component_predictions"]["hybrid_discovery_symbolic_fit"]["sha256"] == "a" * 64
     assert result["classified_direction_count"] == 0
+
+
+def test_route_smoke_cli_imports_from_outside_repository(tmp_path: Path):
+    repo_root = Path(__file__).resolve().parents[3]
+    script = repo_root / "scripts" / "ci" / "run_exp2_hybrid_discovery_route_smoke.py"
+    env = os.environ.copy()
+    env.pop("PYTHONPATH", None)
+
+    completed = subprocess.run(
+        [sys.executable, str(script), "--help"],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "--output-root" in completed.stdout
