@@ -2,6 +2,10 @@ import numpy as np
 
 from hypatiax.core.constants import PHYSICAL_CONSTANTS
 from hypatiax.tools.symbolic.training_validation import make_symbolic_refit_predictor
+from hypatiax.experiments.benchmarks.run_comparative_suite_benchmark_v2 import (
+    BaseMethod,
+    HybridSystemV50_2Method,
+)
 from hypatiax.tools.symbolic.hybrid_candidate_policy import (
     llm_only_short_circuit_allowed,
 )
@@ -45,3 +49,24 @@ def test_fold_refit_parser_accepts_declared_physical_constants():
     np.testing.assert_allclose(
         prediction, PHYSICAL_CONSTANTS["h"] * X_validation[:, 0]
     )
+
+
+def test_adapter_does_not_label_subprocess_failure_as_no_credible_candidate():
+    method = HybridSystemV50_2Method.__new__(HybridSystemV50_2Method)
+    BaseMethod.__init__(method, "HybridDiscoverySystem v50_2 (tools)", False)
+    failed = method._unavailable(
+        "subprocess exit 1: Julia worker failed",
+        metadata={
+            "failure_stage": "pysr_subprocess_exit",
+            "subprocess_returncode": 1,
+            "subprocess_stderr_tail": "Julia worker failed",
+        },
+    )
+    method._run_unguarded = lambda *args, **kwargs: failed
+
+    result = method.run("test equation", np.array([[1.0]]), np.array([1.0]), ["x"], {})
+    report = result.metadata["discovery_report"]
+    assert report["status"] == "execution_failed"
+    assert report["provenance"]["search_execution"] == "failed"
+    assert report["provenance"]["failure_stage"] == "pysr_subprocess_exit"
+    assert result.metadata["subprocess_returncode"] == 1
