@@ -43,9 +43,10 @@ def test_hybrid_llm_high_training_score_does_not_short_circuit_pysr():
 def test_fold_refit_parser_accepts_declared_physical_constants():
     predictor = make_symbolic_refit_predictor("h * x", ["x"])
     X_fit = np.array([[1.0], [2.0]])
-    y_fit = PHYSICAL_CONSTANTS["h"] * X_fit[:, 0]
+    y_fit = 2.0 * PHYSICAL_CONSTANTS["h"] * X_fit[:, 0]
     X_validation = np.array([[3.0], [4.0]])
     prediction, _ = predictor(X_fit, y_fit, X_validation)
+    # The declared h value is fixed, not a coefficient the fold refitter may alter.
     np.testing.assert_allclose(
         prediction, PHYSICAL_CONSTANTS["h"] * X_validation[:, 0]
     )
