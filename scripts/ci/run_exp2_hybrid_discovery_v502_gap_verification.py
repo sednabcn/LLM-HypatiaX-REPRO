@@ -176,6 +176,72 @@ def _find_test(protocol: dict, case: dict) -> dict:
         )
     return matches[0]
 
+def _forward_fold_audit(metadata: dict) -> dict:
+    """Extract observable fold-window sizes from persisted search and candidate records."""
+    selection = metadata.get("training_only_search_selection")
+    selection = selection if isinstance(selection, dict) else {}
+    ranked = selection.get("ranked_strategies")
+    ranked = ranked if isinstance(ranked, list) else []
+    strategy_folds = {}
+    for strategy in ranked:
+        if not isinstance(strategy, dict):
+            continue
+        name = strategy.get("strategy_name")
+        validation = strategy.get("validation")
+        validation = validation if isinstance(validation, dict) else {}
+        fold_searches = validation.get("fold_searches")
+        fold_searches = fold_searches if isinstance(fold_searches, list) else []
+        ordered = sorted(
+            (item for item in fold_searches if isinstance(item, dict)),
+            key=lambda item: int(item.get("fold", -1)),
+        )
+        strategy_folds[str(name)] = [
+            {
+                "fold": item.get("fold"),
+                "fit_rows": item.get("fit_rows"),
+                "validation_rows": item.get("validation_rows"),
+            }
+            for item in ordered
+        ]
+    expected = [
+        {"fold": 0, "fit_rows": 64, "validation_rows": 32},
+        {"fold": 1, "fit_rows": 96, "validation_rows": 32},
+        {"fold": 2, "fit_rows": 128, "validation_rows": 32},
+    ]
+    strategy_contract = (
+        len(strategy_folds) == 3
+        and all(strategy_folds.get(name) == expected
+                for name in ("baseline", "lower_parsimony", "higher_parsimony"))
+    )
+
+    report = metadata.get("discovery_report")
+    report = report if isinstance(report, dict) else {}
+    selected_id = report.get("selected_candidate_id")
+    candidates = report.get("candidates")
+    candidates = candidates if isinstance(candidates, list) else []
+    selected = next(
+        (item for item in candidates
+         if isinstance(item, dict) and item.get("candidate_id") == selected_id),
+        None,
+    )
+    metrics = selected.get("metrics") if isinstance(selected, dict) else {}
+    metrics = metrics if isinstance(metrics, dict) else {}
+    training_validation = metrics.get("training_validation")
+    training_validation = (
+        training_validation if isinstance(training_validation, dict) else {}
+    )
+    candidate_folds = training_validation.get("fold_metrics")
+    candidate_folds = candidate_folds if isinstance(candidate_folds, list) else []
+    return {
+        "selected_candidate_id": selected_id,
+        "selected_search_strategy": selection.get("selected_strategy"),
+        "search_strategy_folds": strategy_folds,
+        "candidate_training_fold_metrics": candidate_folds,
+        "forward_fold_contract_verified": strategy_contract,
+        "selection_status": selection.get("status"),
+    }
+
+
 def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
     # run_case refuses to reuse a case directory and invokes method 6 only,
     # --no-checkpoint, one direction, seed 42, 200 samples, and the 80/20 x2 split.
@@ -189,9 +255,48 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
     if not isinstance(result, dict):
         raise ValueError(f"{case['id']}: missing HybridDiscovery method result")
     metadata = result.get("metadata") if isinstance(result.get("metadata"), dict) else {}
+    forward_fold_audit = _forward_fold_audit(metadata)
+    if result.get("success") is not True:
+        return {
+            "case_id": case["id"],
+            "domain": case["domain"],
+            "equation_id": case["equation_id"],
+            "direction": case["expected_direction"],
+            "method": METHOD_NAME,
+            "case_status": "method_failure",
+            "method_error": result.get("error"),
+            "training_r2": result.get("r2"),
+            "baseline": case["baseline"],
+            "forward_fold_audit": forward_fold_audit,
+            "comparison": {
+                "target_vector_matches_baseline": False,
+                "split_contract_matches": False,
+                "comparable": False,
+                "far_r2_delta_vs_baseline": None,
+                "far_r2_improved": None,
+            },
+        }
     prediction_audit = (test.get("extrap_prediction_audit") or {}).get(METHOD_NAME)
     if not isinstance(prediction_audit, dict):
-        raise ValueError(f"{case['id']}: missing saved far-region target/prediction audit")
+        return {
+            "case_id": case["id"],
+            "domain": case["domain"],
+            "equation_id": case["equation_id"],
+            "direction": case["expected_direction"],
+            "method": METHOD_NAME,
+            "case_status": "audit_incomplete",
+            "audit_failure": "missing saved far-region target/prediction audit",
+            "training_r2": result.get("r2"),
+            "baseline": case["baseline"],
+            "forward_fold_audit": forward_fold_audit,
+            "comparison": {
+                "target_vector_matches_baseline": False,
+                "split_contract_matches": False,
+                "comparable": False,
+                "far_r2_delta_vs_baseline": None,
+                "far_r2_improved": None,
+            },
+        }
     if prediction_audit.get("verification_status") != "recomputed_from_aligned_far_predictions":
         raise ValueError(f"{case['id']}: far prediction audit is not a recomputed aligned prediction record")
 
@@ -225,24 +330,27 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         "x_train_max": test.get("extrap_x_train_max"),
         "far_ceiling": test.get("extrap_far_ceiling"),
     }
-    split_matches = (
-        split_metadata["train_fraction"] == 0.8
-        and split_metadata["multiplier"] == 2.0
-        and split_metadata["n_train"] == 160
-        and split_metadata["n_far"] == 40
-        and np.isclose(
-            float(split_metadata["x_train_max"]),
-            float(baseline["x_train_max"]),
-            rtol=1e-12,
-            atol=1e-15,
+    try:
+        split_matches = (
+            split_metadata["train_fraction"] == 0.8
+            and split_metadata["multiplier"] == 2.0
+            and split_metadata["n_train"] == 160
+            and split_metadata["n_far"] == 40
+            and np.isclose(
+                float(split_metadata["x_train_max"]),
+                float(baseline["x_train_max"]),
+                rtol=1e-12,
+                atol=1e-15,
+            )
+            and np.isclose(
+                float(split_metadata["far_ceiling"]),
+                float(baseline["far_ceiling"]),
+                rtol=1e-12,
+                atol=1e-15,
+            )
         )
-        and np.isclose(
-            float(split_metadata["far_ceiling"]),
-            float(baseline["far_ceiling"]),
-            rtol=1e-12,
-            atol=1e-15,
-        )
-    )
+    except (TypeError, ValueError):
+        split_matches = False
     training_r2 = result.get("r2")
     training_audit = metadata.get("symbolic_predictor_audit")
     training_replay_r2 = (
@@ -267,6 +375,7 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         "selected_route": summary["directions"][0].get("selected_route"),
         "selected_candidate_source": summary["directions"][0].get("selected_candidate_source"),
         "raw_component_predictions": summary["directions"][0].get("raw_component_predictions", {}),
+        "forward_fold_audit": forward_fold_audit,
         "training_r2": training_r2,
         "training_replay_r2": training_replay_r2,
         "far_r2_reported": reported_far_r2,
