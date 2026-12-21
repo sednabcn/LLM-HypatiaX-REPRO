@@ -86,6 +86,12 @@ def test_gap_manifest_contains_baseline_far_target_fingerprints():
         assert np.isfinite(baseline["far_ceiling"])
         assert baseline["training_replay_verified"] is True
         assert baseline["training_replay_r2"] == pytest.approx(baseline["training_r2"])
+        expected_gap = {
+            "capacitor_energy_joint": 0.6734132802812052,
+            "stefan_boltzmann_T": 0.0929928401672857,
+            "coulomb_q1": 0.0100833101937591,
+        }[case["id"]]
+        assert baseline["training_replay_r2"] - baseline["far_r2"] == pytest.approx(expected_gap)
         assert baseline["far_r2"] == pytest.approx(expected_far_r2[case["id"]])
 
 
