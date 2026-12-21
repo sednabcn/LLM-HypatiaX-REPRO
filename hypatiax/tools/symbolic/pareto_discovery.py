@@ -49,9 +49,15 @@ def _complexity(candidate: CandidateRecord, variable_names: Sequence[str]) -> in
             return count
     try:
         import sympy as sp
+        # Candidate validation uses the repository's explicitly declared
+        # physical-constant registry. Complexity must use the same symbol
+        # contract or valid expressions containing h, k_B, q_e, etc. are
+        # incorrectly excluded from the Pareto front.
+        from hypatiax.core.constants import PHYSICAL_CONSTANTS
         parsed = parse_sympy_expression(
             candidate.normalized_expression or candidate.expression,
             list(variable_names),
+            constants=PHYSICAL_CONSTANTS,
         )
         return int(sp.count_ops(parsed, visual=False))
     except Exception:
