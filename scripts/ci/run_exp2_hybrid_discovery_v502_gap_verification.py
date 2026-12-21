@@ -47,6 +47,8 @@ CASES = (
             "n_far": 40,
             "train_fraction": 0.8,
             "multiplier": 2.0,
+            "x_train_max": 0.6834170854271356,
+            "far_ceiling": 1.9145728643216078,
             "far_y_true_sha256": "d1f52d0b5e3af615aeebda61c769359d94ccbdb1e7785b4a78cfcf94566e4bc6",
         },
     },
@@ -68,6 +70,8 @@ CASES = (
             "n_far": 40,
             "train_fraction": 0.8,
             "multiplier": 2.0,
+            "x_train_max": 4810.280052411516,
+            "far_ceiling": 13722.953087952876,
             "far_y_true_sha256": "5725f1df70c4f594ed22057e645ed7b783239b079dc7afe6290b8273d3a9ffca",
         },
     },
@@ -89,6 +93,8 @@ CASES = (
             "n_far": 40,
             "train_fraction": 0.8,
             "multiplier": 2.0,
+            "x_train_max": 0.0008167298118398549,
+            "far_ceiling": 0.0024469584888453227,
             "far_y_true_sha256": "a8868da6b2b017193074c8261c2c820d800d374e0227878cf5aa09e0e18820dd",
         },
     },
@@ -224,6 +230,18 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         and split_metadata["multiplier"] == 2.0
         and split_metadata["n_train"] == 160
         and split_metadata["n_far"] == 40
+        and np.isclose(
+            float(split_metadata["x_train_max"]),
+            float(baseline["x_train_max"]),
+            rtol=1e-12,
+            atol=1e-15,
+        )
+        and np.isclose(
+            float(split_metadata["far_ceiling"]),
+            float(baseline["far_ceiling"]),
+            rtol=1e-12,
+            atol=1e-15,
+        )
     )
     training_r2 = result.get("r2")
     training_audit = metadata.get("symbolic_predictor_audit")
