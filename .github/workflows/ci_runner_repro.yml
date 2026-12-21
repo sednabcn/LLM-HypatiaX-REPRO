@@ -5205,6 +5205,39 @@ jobs:
           PY
           fi
 
+      - name: Verify artifact-only HybridDiscovery gap manifest
+        if: ${{ success() && needs.plan.outputs.exp_id == 'exp2_v502_gap_verify' }}
+        env:
+          RESULT_ROOT: ${{ env.OUT_BASE }}/${{ needs.plan.outputs.result_subdir }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RESULT_ROOT"])
+          summary_path = root / "gap_verification_summary.json"
+          if not summary_path.is_file():
+              raise SystemExit(f"missing gap verification summary: {summary_path}")
+          payload = json.loads(summary_path.read_text(encoding="utf-8"))
+          expected = [
+              "capacitor_energy_joint",
+              "stefan_boltzmann_T",
+              "coulomb_q1",
+          ]
+          if payload.get("diagnostic_only") is not True or payload.get("official_benchmark") is not False:
+              raise SystemExit("gap verification is not explicitly marked diagnostic/artifact-only")
+          if payload.get("manifest") != expected:
+              raise SystemExit(f"unexpected gap verification manifest: {payload.get('manifest')!r}")
+          cases = payload.get("cases")
+          if not isinstance(cases, list) or [item.get("case_id") for item in cases] != expected:
+              raise SystemExit("gap verification did not preserve every fixed case outcome")
+          if len(cases) != 3:
+              raise SystemExit(f"expected three case outcomes, found {len(cases)}")
+          print("Verified artifact-only HybridDiscovery gap diagnostic: all three fixed outcomes preserved.")
+          PY
+
       - name: Exclude stale seed42 alias from Exp1 artifacts
         if: ${{ needs.plan.outputs.exp_id == 'exp1' && steps.resolve_ids.outputs.has_work == 'true' }}
         env:
