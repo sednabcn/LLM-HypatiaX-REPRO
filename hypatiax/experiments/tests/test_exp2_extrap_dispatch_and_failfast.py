@@ -130,7 +130,7 @@ def test_v50_2_adapter_always_attaches_failure_report(monkeypatch):
     result = method.run("d", np.zeros((3, 1)), np.zeros(3), ["x"], {})
     report = result.metadata["discovery_report"]
     assert result.success is False
-    assert report["status"] == "no_credible_candidate"
+    assert report["status"] == "execution_failed"
     assert report["far_evaluation_used_for_selection"] is False
     assert report["candidates"] == [] and report["selected_candidate_id"] is None
     assert validator._discovery_report_from_result({"metadata": result.metadata}) is not None
