@@ -76,6 +76,8 @@ def test_gap_manifest_contains_baseline_far_target_fingerprints():
         assert len(baseline["far_y_true_sha256"]) == 64
         assert baseline["train_fraction"] == 0.8
         assert baseline["multiplier"] == 2.0
+        assert np.isfinite(baseline["x_train_max"])
+        assert np.isfinite(baseline["far_ceiling"])
 
 
 def test_gap_float64_digest_is_deterministic_and_rejects_nonfinite_values():
