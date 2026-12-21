@@ -1920,6 +1920,11 @@ class HybridDeFiMethod(BaseMethod):
                 and np.all(np.isfinite(_y_pred_defi))
                 and _finite(r2_val) and r2_val > -1.0
             )
+            _base_r2_defi = float(r2_val) if _y_pred_defi is not None else None
+            _base_rmse_defi = float(rmse_val) if _y_pred_defi is not None else None
+            _y_hybrid = None
+            _r2h = None
+            _rmh = None
             _residual_predictor_defi = None
             if _residual_correction_attempted:
                 if callable(_base_predictor_defi):
@@ -1981,6 +1986,17 @@ class HybridDeFiMethod(BaseMethod):
             elif not _nn_applied_defi and callable(_base_predictor_defi):
                 _final_predictor_defi = _base_predictor_defi
 
+            _nn_delta_summary = None
+            if _nn_applied_defi and _y_pred_defi is not None and _y_hybrid is not None:
+                _delta = np.asarray(_y_hybrid, dtype=float) - np.asarray(_y_pred_defi, dtype=float)
+                _nn_delta_summary = {
+                    "row_count": int(_delta.size),
+                    "max_abs_delta": float(np.max(np.abs(_delta))),
+                    "mean_abs_delta": float(np.mean(np.abs(_delta))),
+                    "nonzero_delta_count": int(np.count_nonzero(_delta)),
+                    "exactly_unchanged": bool(np.array_equal(_y_hybrid, _y_pred_defi)),
+                }
+
             # If a learned correction changed the reported method but no
             # complete inference callable could be retained, do not let the
             # base symbolic formula masquerade as the final method.
@@ -2041,6 +2057,41 @@ class HybridDeFiMethod(BaseMethod):
                         else "unavailable"
                     ),
                     "nn_applied": _nn_applied_defi,
+                    "method_path": (
+                        "llm_plus_nn_residual" if _nn_applied_defi and _llm_code
+                        else "llm_only" if _llm_code
+                        else "nn_fallback" if str(decision).lower().startswith("nn")
+                        else "unclassified_prediction_path"
+                    ),
+                    "telemetry": {
+                        "llm_provider_called": _provenance(result).get("llm_called"),
+                        "llm_proposal_accepted": None,
+                        "llm_proposal_acceptance_reason": (
+                            "acceptance_event_not_exposed_by_enhanced_defi_backend"
+                        ),
+                        "nn_correction_attempted": _residual_correction_attempted,
+                        "nn_correction_applied": _nn_applied_defi,
+                        "pysr_component_present": False,
+                        "pysr_selected": False,
+                    },
+                    "raw_component_predictions": {
+                        "base_prediction": _prediction_component_record(
+                            _y_pred_defi, "defi_base_prediction"
+                        ),
+                        "nn_corrected_prediction": _prediction_component_record(
+                            _y_hybrid if _nn_applied_defi else None,
+                            "defi_nn_corrected_prediction",
+                        ),
+                    },
+                    "nn_correction_audit": {
+                        "base_training_r2": _base_r2_defi,
+                        "base_training_rmse": _base_rmse_defi,
+                        "corrected_training_r2": float(_r2h) if _nn_applied_defi and _r2h is not None else None,
+                        "corrected_training_rmse": float(_rmh) if _nn_applied_defi and _rmh is not None else None,
+                        "delta": _nn_delta_summary,
+                        "fit_scope": "training_rows_only",
+                        "generalization_claim": "not_established_by_training_residual_fit",
+                    },
                     "external_predictor_available": callable(_final_predictor_defi),
                     "external_predictor_route": (
                         "formula_plus_residual_nn" if _nn_applied_defi and callable(_final_predictor_defi)
