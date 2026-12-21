@@ -285,6 +285,28 @@ For causal attribution, compare expanding-window with randomized/blocked-fold co
 \end{enumerate}
 No further worker dispatch is justified solely to compensate for a known evaluator defect. Fix and test the software first.
 
+
+\section{Evaluator correction and next scientific evaluation criteria}
+\subsection{Correction applied in the follow-up implementation}
+The shared evaluator defect was localized to \texttt{hypatiax/tools/symbolic/training\_validation.py}. Fold records now carry their declared strategy. For \texttt{expanding\_window}, the evaluator checks unique, in-range, disjoint indices and requires the fitting indices to be the ordered prefix \texttt{0,\ldots,k-1}, followed immediately by one contiguous validation block \texttt{k,\ldots,k+m-1}. Rows after that block may remain unused as the future suffix. The evaluator still requires random and blocked folds to partition all supplied training rows. This is a strategy-specific contract, not a relaxation of leakage checks.
+
+Regression coverage exercises the actual shared candidate evaluator on the intended 160-row sequence (64/32, 96/32, 128/32), verifies that all three callbacks execute with only prefix fit data, and rejects malformed/non-prefix expanding folds. These tests are implementation evidence only. The branch still requires CI before the correction can be considered integrated; no experiment workers have been dispatched.
+
+\subsection{Next scientific evaluation criteria}
+After the fold evaluator correction is merged and CI passes, a valid repeat must report, for every case:
+\begin{enumerate}
+\item Frozen predictor training replay $R^2$.
+\item Far-region $R^2$ recomputed independently from the saved, row-aligned predictions.
+\item Training-to-far gap, defined as frozen training replay $R^2$ minus far-region $R^2$.
+\item Expanding-window fold evidence and the selected PySR strategy, including attempted alternatives, actual fit/validation row counts, and fit scope.
+\item Target-vector fingerprint and split-boundary/protocol match against the registered baseline.
+\item Candidate-generation and candidate-acceptance audit, distinguishing generated, admitted, validated, accepted, rejected, unresolved, Pareto-retained, and selected states.
+\end{enumerate}
+A meaningful improvement requires a comparable far-region score and a smaller training-to-far gap, with matching target fingerprints, split boundaries, and predictor replay integrity. A successful workflow, passing CI, successful candidate generation, or high training $R^2$ alone is not evidence of improved extrapolation.
+
+\subsection{Current evidence status}
+The historical scientific baseline remains available. Run \#50920238527 passed its workflow and artifact/isolation controls but failed all three cases before candidate search because of the evaluator contract mismatch. It therefore provides zero new predictive-performance evidence: no current frozen training replay scores, far-region predictions, far $R^2$, training-to-far gaps, or candidate-generation/acceptance evidence were produced for those cases. No score improvement should be claimed. The correction above is intended to make a future authorized measurement possible; it does not retroactively create measurements or establish that expanding-window validation improves extrapolation.
+
 \section{Final assessment}
 HybridDiscovery v50.2 now has substantially better observability and workflow isolation. Historical measurements establish a wide range of extrapolation behavior, with capacitor energy a priority weakness. The latest three-case diagnostic did not produce new predictive evidence because the evaluator rejected expanding-window folds before search. The effect of forward validation remains unmeasured. The EDP proposal and shared evaluation contract provide a path from raw performance measurement toward qualitative diagnosis and fair cross-method comparison.
 
