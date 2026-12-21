@@ -1,6 +1,7 @@
 import numpy as np
 
 from hypatiax.core.constants import PHYSICAL_CONSTANTS
+from hypatiax.safe_formula import parse_formula
 from hypatiax.tools.symbolic.training_validation import make_symbolic_refit_predictor
 from hypatiax.experiments.benchmarks.run_comparative_suite_benchmark_v2 import (
     BaseMethod,
@@ -71,3 +72,9 @@ def test_adapter_does_not_label_subprocess_failure_as_no_credible_candidate():
     assert report["provenance"]["search_execution"] == "failed"
     assert report["provenance"]["failure_stage"] == "pysr_subprocess_exit"
     assert result.metadata["subprocess_returncode"] == 1
+
+
+def test_safe_formula_function_parser_accepts_bare_asin():
+    formula = parse_formula("def formula(x):\n    return asin(x)")
+    values = np.array([0.2, -0.4], dtype=float)
+    np.testing.assert_allclose(formula(values), np.arcsin(values))
