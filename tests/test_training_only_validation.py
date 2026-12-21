@@ -29,6 +29,34 @@ def test_blocked_folds_hold_out_contiguous_ranges():
         assert len(validation) == 4
 
 
+def test_expanding_window_folds_validate_successive_higher_ranges_without_future_rows():
+    folds = make_training_folds(
+        160,
+        n_splits=3,
+        n_repeats=1,
+        validation_fraction=0.2,
+        strategy="expanding_window",
+    )
+    assert [len(fold.train_indices) for fold in folds] == [64, 96, 128]
+    assert [fold.validation_indices[0] for fold in folds] == [64, 96, 128]
+    for fold in folds:
+        start = fold.validation_indices[0]
+        assert fold.train_indices == tuple(range(start))
+        assert fold.validation_indices == tuple(range(start, start + 32))
+        assert max(fold.train_indices) < min(fold.validation_indices)
+        assert set(fold.train_indices).isdisjoint(fold.validation_indices)
+
+
+def test_expanding_window_requires_nonoverlapping_windows_and_one_repeat():
+    with pytest.raises(ValueError, match="n_repeats=1"):
+        make_training_folds(160, n_splits=3, n_repeats=2, strategy="expanding_window")
+    with pytest.raises(ValueError, match="must not overlap"):
+        make_training_folds(
+            20, n_splits=4, n_repeats=1,
+            validation_fraction=0.2, strategy="expanding_window",
+        )
+
+
 def test_fold_metrics_are_aggregated_using_training_target_scale():
     X = np.arange(40, dtype=float).reshape(20, 2)
     y = X[:, 0] * 0.5 + 2.0
