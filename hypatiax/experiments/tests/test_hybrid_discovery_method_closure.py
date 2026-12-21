@@ -1,3 +1,7 @@
+import numpy as np
+
+from hypatiax.core.constants import PHYSICAL_CONSTANTS
+from hypatiax.tools.symbolic.training_validation import make_symbolic_refit_predictor
 from hypatiax.tools.symbolic.hybrid_candidate_policy import (
     llm_only_short_circuit_allowed,
 )
@@ -29,4 +33,15 @@ def test_hybrid_llm_high_training_score_does_not_short_circuit_pysr():
     # source is selected, even when the LLM's in-sample score is excellent.
     assert not llm_only_short_circuit_allowed(
         "hybrid", score=0.9999, threshold=0.95, structural_guard=False
+    )
+
+
+def test_fold_refit_parser_accepts_declared_physical_constants():
+    predictor = make_symbolic_refit_predictor("h * x", ["x"])
+    X_fit = np.array([[1.0], [2.0]])
+    y_fit = PHYSICAL_CONSTANTS["h"] * X_fit[:, 0]
+    X_validation = np.array([[3.0], [4.0]])
+    prediction, _ = predictor(X_fit, y_fit, X_validation)
+    np.testing.assert_allclose(
+        prediction, PHYSICAL_CONSTANTS["h"] * X_validation[:, 0]
     )
