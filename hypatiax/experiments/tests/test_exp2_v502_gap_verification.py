@@ -80,6 +80,75 @@ def test_gap_manifest_contains_baseline_far_target_fingerprints():
         assert np.isfinite(baseline["far_ceiling"])
 
 
+
+def _forward_fold_metadata():
+    strategy_names = ("baseline", "lower_parsimony", "higher_parsimony")
+    expected = ((64, 64), (96, 96), (128, 128))
+    ranked = []
+    for name in strategy_names:
+        ranked.append({
+            "strategy_name": name,
+            "validation": {
+                "fold_searches": [
+                    {
+                        "fold": fold,
+                        "fit_rows": fit_rows,
+                        "validation_rows": 32,
+                        "fit_scope": "fold_fitting_rows_only",
+                    }
+                    for fold, fit_rows in enumerate((64, 96, 128))
+                ]
+            },
+        })
+    return {
+        "training_only_search_selection": {
+            "status": "selected",
+            "selected_strategy": "baseline",
+            "ranked_strategies": ranked,
+        },
+        "discovery_report": {
+            "selected_candidate_id": "candidate-1",
+            "candidates": [{
+                "candidate_id": "candidate-1",
+                "metrics": {
+                    "training_validation": {
+                        "fold_metrics": [
+                            {"fold": 0, "validation_size": 32},
+                            {"fold": 1, "validation_size": 32},
+                            {"fold": 2, "validation_size": 32},
+                        ]
+                    }
+                },
+            }],
+        },
+    }
+
+
+def test_forward_fold_audit_requires_prefix_search_and_candidate_windows():
+    module = _load_gap_module()
+    audit = module._forward_fold_audit(_forward_fold_metadata())
+    assert audit["forward_fold_contract_verified"] is True
+    assert audit["search_strategy_forward_fold_contract_verified"] is True
+    assert audit["candidate_training_fold_contract_verified"] is True
+    assert audit["selected_search_strategy"] == "baseline"
+
+
+def test_forward_fold_audit_rejects_randomized_fit_rows_or_missing_candidate_fold():
+    module = _load_gap_module()
+    metadata = _forward_fold_metadata()
+    metadata["training_only_search_selection"]["ranked_strategies"][0]["validation"]["fold_searches"][0]["fit_rows"] = 128
+    audit = module._forward_fold_audit(metadata)
+    assert audit["search_strategy_forward_fold_contract_verified"] is False
+    assert audit["forward_fold_contract_verified"] is False
+
+    metadata = _forward_fold_metadata()
+    metadata["discovery_report"]["candidates"][0]["metrics"]["training_validation"]["fold_metrics"].pop()
+    audit = module._forward_fold_audit(metadata)
+    assert audit["candidate_training_fold_contract_verified"] is False
+    assert audit["forward_fold_contract_verified"] is False
+
+
+
 def test_gap_float64_digest_is_deterministic_and_rejects_nonfinite_values():
     module = _load_gap_module()
     values = np.array([1.0, 2.5, -3.0], dtype=np.float64)
