@@ -17,9 +17,9 @@ RUNNER = ROOT / "scripts" / "ci" / "run_exp2_hybrid_discovery_v502_gap_verificat
 
 
 def _load_gap_module():
-    script_dir = str(RUNNER.parent)
-    if script_dir not in sys.path:
-        sys.path.insert(0, script_dir)
+    for entry in (str(ROOT), str(RUNNER.parent)):
+        if entry not in sys.path:
+            sys.path.insert(0, entry)
     spec = importlib.util.spec_from_file_location("exp2_v502_gap_verification", RUNNER)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
@@ -68,6 +68,11 @@ def test_gap_manifest_matches_exact_three_historical_equation_directions():
 
 def test_gap_manifest_contains_baseline_far_target_fingerprints():
     module = _load_gap_module()
+    expected_far_r2 = {
+        "capacitor_energy_joint": 0.32444672040181477,
+        "stefan_boltzmann_T": 0.9043907637436875,
+        "coulomb_q1": 0.983736700771775,
+    }
     for case in module.CASES:
         baseline = case["baseline"]
         assert baseline["run_id"] == "50634657642"
@@ -78,6 +83,7 @@ def test_gap_manifest_contains_baseline_far_target_fingerprints():
         assert baseline["multiplier"] == 2.0
         assert np.isfinite(baseline["x_train_max"])
         assert np.isfinite(baseline["far_ceiling"])
+        assert baseline["far_r2"] == pytest.approx(expected_far_r2[case["id"]])
 
 
 
