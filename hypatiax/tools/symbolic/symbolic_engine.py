@@ -2432,6 +2432,24 @@ def publish_llm_fit_contract(result: Any, variable_names: Any) -> bool:
     return True
 
 
+def _llm_only_short_circuit_allowed(
+    configured_mode: str, score: Any, threshold: float, structural_guard: bool
+) -> bool:
+    """Only non-hybrid modes may short-circuit before outer candidate validation.
+
+    HybridDiscovery's outer layer must compare LLM and PySR candidates on the
+    same training-only folds. An in-sample LLM score is not that validation.
+    """
+    if str(configured_mode).strip().lower() == "hybrid" or structural_guard:
+        return False
+    try:
+        value = float(score)
+        limit = float(threshold)
+    except (TypeError, ValueError):
+        return False
+    return math.isfinite(value) and value > limit
+
+
 class SymbolicEngineWithLLM(SymbolicEngine):
     """Symbolic Engine v20 - Integrated LLM guidance + Variable Name Validation."""
 
@@ -2579,10 +2597,10 @@ class SymbolicEngineWithLLM(SymbolicEngine):
             _candidate_items = []
             _seen_candidates = {}
             _llm_mode = str(result.get("llm_mode", ""))
-            _llm_only = (
-                _llm_mode.endswith("_llm_only")
-                or _llm_mode == "hybrid_budget_exhausted_llm_better"
+            _budget_exhausted_llm_winner = (
+                _llm_mode == "hybrid_budget_exhausted_llm_better"
             )
+            _llm_only = _llm_mode.endswith("_llm_only") or _budget_exhausted_llm_winner
             _pysr_candidate = result.get("pysr_candidate")
             if not isinstance(_pysr_candidate, dict):
                 # The compatibility result may already carry an identity
@@ -2687,7 +2705,12 @@ class SymbolicEngineWithLLM(SymbolicEngine):
             result["discovery_candidates"] = _candidate_items
             _generation_counts.update({
                 "pysr_search_attempted": not bool(_llm_only),
-                "pysr_skipped_by_llm_acceptance": bool(_llm_only),
+                "pysr_skipped_by_llm_acceptance": _llm_mode.endswith("_llm_only"),
+                "pysr_skipped_by_budget": _budget_exhausted_llm_winner,
+                "pysr_skip_reason": (
+                    "candidate_budget_exhausted" if _budget_exhausted_llm_winner
+                    else ("llm_training_score_short_circuit" if _llm_mode.endswith("_llm_only") else None)
+                ),
                 "raw_proposal_count": (
                     _generation_counts["llm_hypotheses_observed"] + int(bool(_pysr_generated))
                 ),
@@ -2923,8 +2946,9 @@ class SymbolicEngineWithLLM(SymbolicEngine):
         print(f"   LLM time: {llm_time:.2f}s")
 
         # Decision: Is LLM good enough?
-        if (best_hyp.r2_score and best_hyp.r2_score > self._LLM_ACCEPT_R2
-                and not _structural_guard):
+        if _llm_only_short_circuit_allowed(
+            self.llm_mode, best_hyp.r2_score, self._LLM_ACCEPT_R2, _structural_guard
+        ):
             print("   ✅ LLM solution excellent, skipping PySR")
             return {
                 "expression": best_hyp.equation,
