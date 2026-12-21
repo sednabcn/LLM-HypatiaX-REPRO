@@ -104,10 +104,14 @@ def make_training_folds(
         raise ValueError("n_splits must be >= 2 and n_repeats must be >= 1")
     if not 0.0 < validation_fraction < 0.5:
         raise ValueError("validation_fraction must be between 0 and 0.5")
-    if strategy not in {"repeated_random", "blocked"}:
-        raise ValueError("strategy must be 'repeated_random' or 'blocked'")
-    if strategy == "blocked" and n_repeats != 1:
-        raise ValueError("blocked strategy requires n_repeats=1; repeated blocked folds would be duplicates")
+    if strategy not in {"repeated_random", "blocked", "expanding_window"}:
+        raise ValueError(
+            "strategy must be 'repeated_random', 'blocked', or 'expanding_window'"
+        )
+    if strategy in {"blocked", "expanding_window"} and n_repeats != 1:
+        raise ValueError(
+            f"{strategy} strategy requires n_repeats=1; repeating identical ordered folds adds no evidence"
+        )
 
     validation_size = max(1, int(round(n_samples * validation_fraction)))
     if n_samples - validation_size < 2:
