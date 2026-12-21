@@ -3752,12 +3752,22 @@ class HybridSystemV50_2Method(BaseMethod):
         if meta.get("discovery_report") is None:
             from hypatiax.tools.symbolic.discovery_contracts import DiscoveryReport
             reason = str(getattr(result, "error", None) or "HybridDiscovery failed")[:400]
+            failure_stage = str(meta.get("failure_stage") or "hybrid_adapter_boundary")
+            execution_failed_stages = {
+                "pysr_subprocess_exit", "pysr_subprocess_timeout",
+                "pysr_subprocess_launch", "pysr_subprocess_invalid_json",
+                "hybrid_adapter_exception",
+            }
+            search_execution = (
+                "failed" if failure_stage in execution_failed_stages
+                else "interrupted_or_unknown"
+            )
             meta["discovery_report"] = DiscoveryReport(
-                status="no_credible_candidate",
+                status="execution_failed" if search_execution == "failed" else "no_credible_candidate",
                 failure_reasons=(reason,),
                 provenance={
-                    "failure_stage": "hybrid_adapter_boundary",
-                    "search_execution": "interrupted_or_unknown",
+                    "failure_stage": failure_stage,
+                    "search_execution": search_execution,
                     "far_test_data_used": False,
                     "report_synthesized_by_adapter": True,
                 },
