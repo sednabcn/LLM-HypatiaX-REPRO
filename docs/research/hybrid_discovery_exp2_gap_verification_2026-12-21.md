@@ -47,6 +47,8 @@ If any comparability test fails, the diagnostic records the outcome as non-compa
 
 ## Interpretation
 
+For the training-to-far gap, the helper uses the saved frozen-predictor training replay R² only when its verification flag is true. It reports `training_replay_R² − far_R²`, the change in the absolute gap relative to the historical artifact, and a separate `training_far_gap_closed` flag. This is distinct from the far-R² delta: a gap can narrow because training fit changed, because far performance changed, or both.
+
 The result reports:
 - Training R² (recorded by the benchmark) and available frozen-predictor training replay R².
 - Far-region R² recomputed from saved aligned predictions.
