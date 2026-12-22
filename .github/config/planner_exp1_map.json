@@ -1,0 +1,343 @@
+{
+ "_doc": "Single mapping for every exp1* experiment in the planner (.github/scripts/compute_pending_task_matrix.py). result_subdir is relative to hypatiax/data/results. Defaults are what the experiment uses when only `experiment` is set. Checked by hypatiax/experiments/tests/test_planner_exp1_map.py.",
+ "results_root": "hypatiax/data/results",
+ "experiments": [
+  {
+   "experiment_id": "exp1",
+   "script": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
+   "run_all_step": "exp1",
+   "default_seeds": "42",
+   "split_protocol": "random_8020",
+   "result_subdir": "comparison_results/noise-noiseless/noiseless/defi",
+   "needs_julia": false,
+   "planner": {
+    "ok": true,
+    "n_shards": 1,
+    "n_units": 10
+   }
+  },
+  {
+   "experiment_id": "exp1-provenance",
+   "script": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
+   "run_all_step": "exp1-provenance",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "random_8020",
+   "result_subdir": "comparison_results/noise-noiseless/noiseless/defi/exp1-provenance",
+   "run_scoped": "run-{run_id}-attempt-{attempt}",
+   "needs_julia": false,
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 50
+   }
+  },
+  {
+   "experiment_id": "exp1b",
+   "script": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
+   "run_all_step": "exp1b",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "random_8020",
+   "result_subdir": "comparison_results/noise-noiseless/15",
+   "needs_julia": false,
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 5
+   }
+  },
+  {
+   "experiment_id": "exp1b_seeds",
+   "script": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
+   "run_all_step": "exp1b_seeds",
+   "default_seeds": "99,123,777,2024",
+   "split_protocol": "random_8020",
+   "result_subdir": "comparison_results/noise-noiseless/noiseless/defi/multi-seeds",
+   "needs_julia": false,
+   "planner": {
+    "ok": true,
+    "n_shards": 4,
+    "n_units": 40
+   }
+  },
+  {
+   "experiment_id": "exp1b_pca",
+   "script": "scripts/ci/run_exp1b_pca.sh",
+   "run_all_step": "exp1b_pca",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "pca_4060",
+   "result_subdir": "comparison_results/noise-noiseless/15_pca",
+   "needs_julia": true,
+   "planner": {
+    "ok": true,
+    "n_shards": 1,
+    "n_units": 5
+   }
+  },
+  {
+   "experiment_id": "exp1_pca",
+   "script": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py",
+   "run_all_step": "exp1_pca",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "pca_4060",
+   "result_subdir": "comparison_results/noise-noiseless/noiseless/defi_pca",
+   "needs_julia": true,
+   "planner": {
+    "ok": true,
+    "n_shards": 1,
+    "n_units": 10
+   }
+  },
+  {
+   "experiment_id": "exp1_pca_seeds",
+   "script": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py",
+   "run_all_step": "exp1_pca_seeds",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "pca_4060",
+   "result_subdir": "comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds",
+   "needs_julia": true,
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 50
+   }
+  },
+  {
+   "experiment_id": "exp1_pca_8020_seeds",
+   "script": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca_8020.py",
+   "run_all_step": "exp1_pca_8020_seeds",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "pca_8020",
+   "result_subdir": "comparison_results/noise-noiseless/noiseless/defi_pca_8020",
+   "needs_julia": true,
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 50
+   }
+  },
+  {
+   "experiment_id": "exp1_4060_seeds",
+   "script": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c_4060.py",
+   "run_all_step": "exp1_4060_seeds",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "random_4060",
+   "result_subdir": "comparison_results/noise-noiseless/noiseless/defi_random_4060",
+   "needs_julia": false,
+   "planner": {
+    "ok": true,
+    "n_shards": 1,
+    "n_units": 10
+   }
+  },
+  {
+   "experiment_id": "exp1_8020_seeds",
+   "script": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
+   "run_all_step": "exp1_8020_seeds",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "random_8020",
+   "result_subdir": "comparison_results/noise-noiseless/noiseless/defi_random_8020",
+   "needs_julia": false,
+   "planner": {
+    "ok": true,
+    "n_shards": 1,
+    "n_units": 10
+   }
+  },
+  {
+   "experiment_id": "exp1c",
+   "script": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py",
+   "run_all_step": null,
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "random_8020",
+   "result_subdir": "comparison_results/noise-noiseless/exp1c",
+   "needs_julia": false,
+   "dispatchable": false,
+   "note": "in the planner registry; commented out of the workflow dropdown",
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 5
+   }
+  },
+  {
+   "experiment_id": "exp1_ablation",
+   "script": "hypatiax/experiments/benchmarks/exp1_ablation.py",
+   "run_all_step": "exp1_ablation",
+   "default_seeds": "42",
+   "split_protocol": "random_8020",
+   "result_subdir": "ablation/exp1_ablation_{split_protocol}_campaign/exp1_ablation",
+   "needs_julia": true,
+   "note": "one seed per dispatch; non-42 seeds write to .../exp1_ablation_seed<N>",
+   "planner": {
+    "ok": true,
+    "n_shards": 1,
+    "n_units": 5
+   }
+  },
+  {
+   "experiment_id": "exp1_ablation_pca",
+   "script": "hypatiax/experiments/benchmarks/exp1_ablation.py",
+   "run_all_step": "exp1_ablation_pca",
+   "default_seeds": "42",
+   "split_protocol": "pca_4060",
+   "result_subdir": "ablation/exp1_ablation_pca_{train_test_pct}_campaign/exp1_ablation",
+   "needs_julia": true,
+   "note": "PCA only; default split is pca_4060",
+   "planner": {
+    "ok": true,
+    "n_shards": 1,
+    "n_units": 5
+   }
+  },
+  {
+   "experiment_id": "exp1_ablation_seeds",
+   "script": "hypatiax/experiments/benchmarks/exp1_ablation.py",
+   "run_all_step": "exp1_ablation_seeds",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "random_8020",
+   "result_subdir": "ablation/exp1_ablation_seeds",
+   "needs_julia": true,
+   "note": "random 80/20 -> exp1_ablation_seeds; other splits -> exp1_ablation_<method>_<pct>_seeds",
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 25
+   }
+  },
+  {
+   "experiment_id": "exp1_ablation_matrix_pysr_only",
+   "script": "hypatiax/experiments/benchmarks/exp1_ablation.py",
+   "run_all_step": "exp1_ablation_matrix_child",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "random_8020",
+   "result_subdir": "ablation/core15_matrix/{matrix_run_id}/{split_protocol}/pysr_only",
+   "needs_julia": true,
+   "arm": "pysr_only",
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 5
+   }
+  },
+  {
+   "experiment_id": "exp1_ablation_matrix_hypatia_nollm",
+   "script": "hypatiax/experiments/benchmarks/exp1_ablation.py",
+   "run_all_step": "exp1_ablation_matrix_child",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "random_8020",
+   "result_subdir": "ablation/core15_matrix/{matrix_run_id}/{split_protocol}/hypatia_nollm",
+   "needs_julia": true,
+   "arm": "hypatia_nollm",
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 5
+   }
+  },
+  {
+   "experiment_id": "exp1_ablation_matrix_hypatia",
+   "script": "hypatiax/experiments/benchmarks/exp1_ablation.py",
+   "run_all_step": "exp1_ablation_matrix_child",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "random_8020",
+   "result_subdir": "ablation/core15_matrix/{matrix_run_id}/{split_protocol}/hypatia",
+   "needs_julia": true,
+   "arm": "hypatia",
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 5
+   }
+  },
+  {
+   "experiment_id": "exp1_llm_sens",
+   "script": "hypatiax/experiments/benchmarks/exp1_llm_sens.py",
+   "run_all_step": "exp1_llm_sens",
+   "default_seeds": "42",
+   "split_protocol": "random_8020",
+   "result_subdir": "ablation/exp1_llm_sens",
+   "run_scoped": "run-{run_id}-attempt-{attempt}",
+   "needs_julia": true,
+   "planner": {
+    "ok": true,
+    "n_shards": 6,
+    "n_units": 6
+   }
+  },
+  {
+   "experiment_id": "exp1_four_way_matched",
+   "script": "hypatiax/experiments/benchmarks/exp1_four_way_matched.py",
+   "run_all_step": "exp1_four_way_matched",
+   "default_seeds": "42",
+   "split_protocol": "random_8020",
+   "result_subdir": "four_way_matched",
+   "needs_julia": true,
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 15
+   }
+  },
+  {
+   "experiment_id": "exp1_five",
+   "script": "hypatiax/experiments/benchmarks/exp1_five_system.py",
+   "run_all_step": "exp1_five",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "random_8020",
+   "result_subdir": "five_systems/exp1_five",
+   "run_scoped": "run-{run_id}-attempt-{attempt}/seed{seed}",
+   "needs_julia": true,
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 5
+   }
+  },
+  {
+   "experiment_id": "exp1_hypatiax_stats_4060_seeds",
+   "script": "hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py",
+   "run_all_step": "exp1_hypatiax_stats_4060_seeds",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "pca_4060",
+   "result_subdir": "ablation/exp1_hypatiax_stats_defi",
+   "campaign_layout": "{campaign_id}/{split}/...  (family_results, collections, inventory, seed<N>)",
+   "local_seed_subdir": "ablation/exp1_hypatiax_stats_4060_seeds/seed{seed}",
+   "families": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "needs_julia": true,
+   "note": "matched DeFi three-arm statistical benchmark, 40/60; CI campaign root moved from repo-root defi_stats_checkpoints/",
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 20
+   }
+  },
+  {
+   "experiment_id": "exp1_hypatiax_stats_8020_seeds",
+   "script": "hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py",
+   "run_all_step": "exp1_hypatiax_stats_8020_seeds",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "pca_8020",
+   "result_subdir": "ablation/exp1_hypatiax_stats_defi",
+   "campaign_layout": "{campaign_id}/{split}/...  (family_results, collections, inventory, seed<N>)",
+   "local_seed_subdir": "ablation/exp1_hypatiax_stats_8020_seeds/seed{seed}",
+   "families": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "needs_julia": true,
+   "note": "matched DeFi three-arm statistical benchmark, 80/20; CI campaign root moved from repo-root defi_stats_checkpoints/",
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 20
+   }
+  }
+ ]
+}

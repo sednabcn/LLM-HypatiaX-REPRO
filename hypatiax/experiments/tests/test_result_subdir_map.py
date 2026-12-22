@@ -28,7 +28,7 @@ def test_exp1_provenance_is_one_fixed_five_seed_experiment():
     assert '"exp1-provenance":    5' in planner
     assert 'required_seeds = ["42", "99", "123", "777", "2024"]' in planner
     assert '"exp1-provenance":   [f"{d}_seed{s}" for s in SEEDS for d in DEFI_TASKS]' in planner
-    assert 'if EXP in ("exp1-provenance", "exp1_ablation_seeds", "exp1_five", "exp1_ablation_matrix_pysr_only", "exp1_ablation_matrix_hypatia_nollm", "exp1_ablation_matrix_hypatia"):' in planner
+    assert 'if EXP in ("exp1-provenance", "exp1_ablation_seeds", "exp1_five", "exp1_ablation_matrix_pysr_only", "exp1_ablation_matrix_hypatia_nollm", "exp1_ablation_matrix_hypatia"' in planner
     assert 'exp1-provenance shard and write provenance manifest' in workflow
     assert 'Aggregate and gate exp1-provenance five-seed run' in workflow
     assert 'validated_shard_count' in workflow

@@ -50,7 +50,7 @@ hypatiax/data/results/comparison_results/
         └── <same five-seed structure>
 ```
 
-Campaign checkpoints remain in the separate `defi_stats_checkpoints/<campaign>/<split>/`
+Campaign checkpoints remain in the separate `hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/<campaign>/<split>/`
 tree and on their existing `benchmark/defi-stats/<campaign>-<split>` branches.
 This keeps resumability mechanics independent from the canonical result directory.
 The existing pinned archived-artifact-only recovery validator remains scoped to the

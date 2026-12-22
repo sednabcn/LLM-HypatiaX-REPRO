@@ -77,17 +77,20 @@ if FOUR_WAY_SMOKE:
 SEEDS        = [s.strip() for s in os.environ["EFFECTIVE_SEEDS"].split(",") if s.strip()]
 NOISE_LEVELS = [l.strip() for l in os.environ["NOISE_LEVELS"].split(",") if l.strip()]
 
-if EXP in ("exp1-provenance", "exp1_ablation_seeds", "exp1_five", "exp1_ablation_matrix_pysr_only", "exp1_ablation_matrix_hypatia_nollm", "exp1_ablation_matrix_hypatia"):
+if EXP in ("exp1-provenance", "exp1_ablation_seeds", "exp1_five", "exp1_ablation_matrix_pysr_only", "exp1_ablation_matrix_hypatia_nollm", "exp1_ablation_matrix_hypatia", "exp1_hypatiax_stats_4060_seeds", "exp1_hypatiax_stats_8020_seeds"):
     required_seeds = ["42", "99", "123", "777", "2024"]
     if SEEDS != required_seeds:
         print(f"ERROR: {EXP} requires the fixed seed set {required_seeds}; got {SEEDS}", file=sys.stderr)
         sys.exit(1)
     N_SHARDS = 5
-elif EXP in ("exp1b_seeds", "exp1_pca_seeds"):
+elif EXP in ("exp1b_seeds", "exp1_pca_seeds", "exp1_pca_8020_seeds"):
     # One shard == one runner == one seed (each runs all 74 tasks for that seed).
     # Anything else means several seeds share one 330-min job.
-    _is_pca = EXP == "exp1_pca_seeds"
-    _base_exp, _base_dir = ("exp1_pca", "defi_pca") if _is_pca else ("exp1", "defi")
+    _is_pca = EXP in ("exp1_pca_seeds", "exp1_pca_8020_seeds")
+    _base_exp, _base_dir = {
+        "exp1_pca_seeds":      ("exp1_pca", "defi_pca"),
+        "exp1_pca_8020_seeds": ("exp1_pca_8020_seeds", "defi_pca_8020"),
+    }.get(EXP, ("exp1", "defi"))
     _normal = "42,99,123,777,2024"
     if N_SHARDS_RAW != len(SEEDS):
         print(f"::notice::{EXP}: n_shards={N_SHARDS_RAW} input ignored — "
@@ -141,6 +144,7 @@ SUPPB_SC_IDS = [f"sc_n{n}__{eq}" for n in SUPPB_SC_SAMPLE_COUNTS
                 for eq in FEYNMAN_DOMAINS]
 
 ABLATION_DOMAINS = ["chemistry", "defi_risk", "biology", "physics", "defi_amm"]
+DEFI_STATS_FAMILIES = ["A", "B", "C", "D"]
 
 registry = {
     "exp1":              DEFI_TASKS,
@@ -155,6 +159,11 @@ registry = {
     # seed-major order so the block partition gives exactly one seed per shard
     "exp1b_seeds":       [f"{d}_seed{s}" for s in SEEDS for d in DEFI_TASKS],
     "exp1_pca_seeds":   [f"{d}_seed{s}" for s in SEEDS for d in DEFI_TASKS],
+    "exp1_pca_8020_seeds": [f"{d}_seed{s}" for s in SEEDS for d in DEFI_TASKS],
+    # DeFi matched stats benchmark: families A-D per seed, seed-major so the block
+    # partition gives exactly one seed (four family units) to each of the five shards.
+    "exp1_hypatiax_stats_4060_seeds": [f"{f}_seed{s}" for s in SEEDS for f in DEFI_STATS_FAMILIES],
+    "exp1_hypatiax_stats_8020_seeds": [f"{f}_seed{s}" for s in SEEDS for f in DEFI_STATS_FAMILIES],
     "exp1c":             [f"seed{s}" for s in SEEDS],
     "exp1_ablation":     ABLATION_DOMAINS,
     "exp1_ablation_pca": ABLATION_DOMAINS,
@@ -240,7 +249,7 @@ if os.path.exists(ckpt_path):
 # Core-15 has its own per-equation resumable checkpoints in isolated shard
 # directories. The planner checkpoint is not authoritative for this protocol;
 # dispatch all 15 equation IDs so the aggregate can prove full coverage.
-if EXP in ("exp1_four_way_matched", "exp2_protocol30_random_8020", "exp2_protocol30_pca_4060", "exp2_protocol30_smoke_random_8020", "exp2_protocol30_smoke_pca_4060", "exp1_4060_seeds", "exp1_8020_seeds", "exp1_pca_8020_seeds"):
+if EXP in ("exp1_four_way_matched", "exp2_protocol30_random_8020", "exp2_protocol30_pca_4060", "exp2_protocol30_smoke_random_8020", "exp2_protocol30_smoke_pca_4060", "exp1_4060_seeds", "exp1_8020_seeds", "exp1_pca_8020_seeds", "exp1_hypatiax_stats_4060_seeds", "exp1_hypatiax_stats_8020_seeds"):
     # These protocols have no resumable per-equation checkpoint contract in this
     # workflow. Every dispatch must execute the full assigned registry exactly.
     done = set()
@@ -300,7 +309,7 @@ matrix = [
         "shard":    orig_j,
         "shard_id": orig_j + 1,
         "ids":      json.dumps(s),
-        "seed":     (s[0][4:] if EXP in ("exp1_five", "exp1_ablation_matrix_pysr_only", "exp1_ablation_matrix_hypatia_nollm", "exp1_ablation_matrix_hypatia") and len(s) == 1 and s[0].startswith("seed") else ""),
+        "seed":     (s[0].rsplit("_seed", 1)[1] if EXP in ("exp1_hypatiax_stats_4060_seeds", "exp1_hypatiax_stats_8020_seeds") and s and all(t.rsplit("_seed", 1)[1] == s[0].rsplit("_seed", 1)[1] for t in s) else s[0][4:] if EXP in ("exp1_five", "exp1_ablation_matrix_pysr_only", "exp1_ablation_matrix_hypatia_nollm", "exp1_ablation_matrix_hypatia") and len(s) == 1 and s[0].startswith("seed") else ""),
         "run_ids":  json.dumps([f"{EXP}-{global_index[t]}" for t in s]),
     }
     for orig_j, s in raw_shards_indexed
