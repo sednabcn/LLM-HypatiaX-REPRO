@@ -2280,8 +2280,7 @@ class HybridDiscoverySystem:
                                     "source": "pysr_search",
                                     "search_strategy": "fold_local_promoted",
                                     "seed": _promotion_seed,
-                                    "fold": _promotion.get("fold"),
-                                    "repeat": _promotion.get("repeat"),
+                                    "fold_origins": list(_promotion.get("fold_origins") or []),
                                 }],
                             }
                             _promotion_record = dataclass_replace(
