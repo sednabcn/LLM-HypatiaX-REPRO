@@ -297,3 +297,53 @@ def test_pareto_complexity_accepts_pysr_clipping_and_declared_constants():
     )
     assert _complexity(clipped, ["x"]) is not None
     assert _complexity(physical, ["x"]) is not None
+
+
+def test_candidate_fold_quality_threshold_marks_selected_candidate_provisional():
+    candidate = _candidate("x**2", 41, [1.2, 1.4, 1.6])
+
+    report = select_pareto_discovery_report(
+        [candidate],
+        variable_names=["x"],
+        minimum_valid_folds=2,
+        max_candidate_mean_normalized_rmse=1.0,
+    )
+
+    assert report.status == "provisional"
+    assert report.selected_candidate_id == candidate.candidate_id
+    assert report.candidates[0].metrics["pareto_selection"]["eligible_for_pareto"] is True
+    gate = report.provenance["candidate_quality_gate"]
+    assert gate["max_mean_normalized_rmse"] == 1.0
+    assert abs(gate["selected_mean_normalized_rmse"] - 1.4) < 1e-12
+    assert gate["passed"] is False
+    assert gate["action"] == "mark_provisional"
+    assert gate["calibration_status"] == "caller_declared_threshold_not_automatically_calibrated"
+
+
+def test_candidate_fold_quality_threshold_does_not_change_selection_when_passed():
+    candidate = _candidate("x**2", 42, [0.2, 0.3])
+
+    report = select_pareto_discovery_report(
+        [candidate],
+        variable_names=["x"],
+        max_candidate_mean_normalized_rmse=1.0,
+    )
+
+    assert report.status == "accepted"
+    assert report.selected_candidate_id == candidate.candidate_id
+    assert report.provenance["candidate_quality_gate"]["passed"] is True
+
+
+def test_candidate_fold_quality_threshold_rejects_invalid_values():
+    candidate = _candidate("x", 43, [0.2, 0.3])
+    for invalid in (-1.0, float("nan"), float("inf"), True, "1.0"):
+        try:
+            select_pareto_discovery_report(
+                [candidate],
+                variable_names=["x"],
+                max_candidate_mean_normalized_rmse=invalid,
+            )
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"invalid threshold accepted: {invalid!r}")

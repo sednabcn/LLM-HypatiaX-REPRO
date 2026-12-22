@@ -3967,6 +3967,11 @@ class HybridSystemV50_2Method(BaseMethod):
                 "fold_strategy": "expanding_window",
                 "fold_iterations": 30,
                 "fold_timeout_seconds": 30,
+                # A final candidate with mean forward-fold NRMSE above this
+                # operational ceiling remains visible but is marked provisional.
+                # This is a conservative policy threshold, not a calibrated
+                # probability or a universal scientific acceptance boundary.
+                "max_candidate_mean_normalized_rmse": 1.0,
             },
         }
         _active = globals().get("_ACTIVE_SUITE")

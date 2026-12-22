@@ -2364,6 +2364,9 @@ class HybridDiscoverySystem:
                     spec.constraint_id for spec in _problem.constraints
                     if spec.severity == "soft"
                 ],
+                max_candidate_mean_normalized_rmse=_validation_settings.get(
+                    "max_candidate_mean_normalized_rmse"
+                ),
             )
             self._last_discovery_report = _report.to_dict()
             if isinstance(self._last_discovery_report, dict):
