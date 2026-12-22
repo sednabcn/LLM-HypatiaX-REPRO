@@ -127,9 +127,13 @@ def _audit_case(case_id: str, case_dir: Path) -> dict:
     reference_values = TARGET_REFERENCE.get("targets", {}).get(case_id)
     target_max_abs_diff = target_max_rel_diff = None
     numeric_target_match = False
+    reference_integrity_verified = False
     if target_hash and isinstance(reference_values, list):
         reference = np.asarray(reference_values, dtype=np.float64).reshape(-1)
-        if y.shape == reference.shape and np.isfinite(reference).all():
+        reference_integrity_verified = (
+            _sha256(reference) == baseline["far_y_true_sha256"]
+        )
+        if reference_integrity_verified and y.shape == reference.shape and np.isfinite(reference).all():
             differences = np.abs(y - reference)
             target_max_abs_diff = float(np.max(differences)) if differences.size else 0.0
             denominators = np.maximum(np.abs(reference), np.finfo(np.float64).tiny)
@@ -168,6 +172,7 @@ def _audit_case(case_id: str, case_dir: Path) -> dict:
         "far_row_count": row_count, "far_target_sha256": target_hash, "far_prediction_sha256": prediction_hash,
         "target_vector_matches_baseline": target_match, "target_vector_match_kind": target_match_kind,
         "target_vector_exact_hash_match": exact_target_hash_match,
+        "target_vector_reference_integrity_verified": reference_integrity_verified,
         "target_vector_numeric_equivalence": numeric_target_match,
         "target_vector_max_abs_difference": target_max_abs_diff,
         "target_vector_max_relative_difference": target_max_rel_diff,
