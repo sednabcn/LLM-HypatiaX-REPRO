@@ -11,6 +11,11 @@ from typing import Any
 import numpy as np
 
 METHOD = "HybridDiscoverySystem v50_2 (tools)"
+
+TARGET_REFERENCE_PATH = Path(__file__).resolve().parents[2] / "scripts" / "ci" / "data" / "v502_stefan_target_reference_seed42.json"
+TARGET_REFERENCE = json.loads(TARGET_REFERENCE_PATH.read_text(encoding="utf-8"))
+TARGET_RTOL = 1e-14
+TARGET_ATOL = 0.0
 CASES = {
     "capacitor_energy_joint": {
         "domain": "feynman_electromagnetism", "equation_id": "II_11_28_capacitor", "direction": "joint",
@@ -118,9 +123,28 @@ def _audit_case(case_id: str, case_dir: Path) -> dict:
         except (TypeError, ValueError, OverflowError) as exc:
             reasons.append(f"prediction audit parse failure: {type(exc).__name__}: {exc}")
     baseline = cfg["baseline"]
-    target_match = target_hash == baseline["far_y_true_sha256"] if target_hash else False
+    exact_target_hash_match = bool(target_hash and target_hash == baseline["far_y_true_sha256"])
+    reference_values = TARGET_REFERENCE.get("targets", {}).get(case_id)
+    target_max_abs_diff = target_max_rel_diff = None
+    numeric_target_match = False
+    reference_integrity_verified = False
+    if target_hash and isinstance(reference_values, list):
+        reference = np.asarray(reference_values, dtype=np.float64).reshape(-1)
+        reference_integrity_verified = (
+            _sha256(reference) == baseline["far_y_true_sha256"]
+        )
+        if reference_integrity_verified and y.shape == reference.shape and np.isfinite(reference).all():
+            differences = np.abs(y - reference)
+            target_max_abs_diff = float(np.max(differences)) if differences.size else 0.0
+            denominators = np.maximum(np.abs(reference), np.finfo(np.float64).tiny)
+            target_max_rel_diff = float(np.max(differences / denominators)) if differences.size else 0.0
+            numeric_target_match = bool(np.allclose(y, reference, rtol=TARGET_RTOL, atol=TARGET_ATOL))
+    target_match = bool(exact_target_hash_match or numeric_target_match)
+    target_match_kind = ("exact_sha256" if exact_target_hash_match else
+                         "numerically_equivalent" if numeric_target_match else
+                         "mismatch" if target_hash else "unavailable")
     if not target_match:
-        reasons.append("far target-vector SHA-256 missing or differs from historical baseline")
+        reasons.append("far target-vector SHA-256 differs and values are not within the locked numeric-equivalence tolerance")
     split = {k: test.get(k) for k in ("extrap_train_frac", "extrap_multiplier", "extrap_n_train",
              "extrap_n_test", "extrap_x_train_max", "extrap_far_ceiling")}
     try:
@@ -146,7 +170,14 @@ def _audit_case(case_id: str, case_dir: Path) -> dict:
         "far_r2_reported": (test.get("extrap_r2_far") or {}).get(METHOD),
         "far_r2_recomputed": recomputed_r2, "far_rmse_reported": (test.get("extrap_rmse_far") or {}).get(METHOD),
         "far_row_count": row_count, "far_target_sha256": target_hash, "far_prediction_sha256": prediction_hash,
-        "target_vector_matches_baseline": target_match, "split_metadata": split,
+        "target_vector_matches_baseline": target_match, "target_vector_match_kind": target_match_kind,
+        "target_vector_exact_hash_match": exact_target_hash_match,
+        "target_vector_reference_integrity_verified": reference_integrity_verified,
+        "target_vector_numeric_equivalence": numeric_target_match,
+        "target_vector_max_abs_difference": target_max_abs_diff,
+        "target_vector_max_relative_difference": target_max_rel_diff,
+        "target_vector_numeric_tolerance": {"rtol": TARGET_RTOL, "atol": TARGET_ATOL},
+        "split_metadata": split,
         "split_contract_matches": bool(split_ok), "forward_fold_contract_verified": bool(fold_ok),
         "forward_fold_audit": folds, "comparable": comparable, "far_r2_delta_vs_baseline": delta,
         "comparability_reasons": reasons,
@@ -177,6 +208,8 @@ def audit_zip(artifact: Path) -> dict:
                 "case_count": len(outcomes), "scored_case_count": sum(x.get("far_r2_recomputed") is not None for x in outcomes),
                 "comparable_case_count": len(comparable), "non_comparable_case_count": len(outcomes)-len(comparable),
                 "target_hash_match_count": sum(x.get("target_vector_matches_baseline") is True for x in outcomes),
+                "exact_target_hash_match_count": sum(x.get("target_vector_exact_hash_match") is True for x in outcomes),
+                "numerically_equivalent_target_count": sum(x.get("target_vector_numeric_equivalence") is True for x in outcomes),
                 "split_contract_match_count": sum(x.get("split_contract_matches") is True for x in outcomes),
                 "forward_fold_verified_count": sum(x.get("forward_fold_contract_verified") is True for x in outcomes)}}
 
