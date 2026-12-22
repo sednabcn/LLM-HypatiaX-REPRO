@@ -34,9 +34,9 @@ Mean/median are averages of the five per-seed values; shares use all cases (unde
 
 | arm | success | failed | median test R2 | mean test R2 (95% CI) | min | far outcome present | far catastrophic | far R2 < 0.95 |
 |---|---:|---:|---:|---|---:|---:|---:|---:|
-| pysr_only | 75/75 | 0 | 0.997 | 0.984 [0.971, 0.993] | 0.590 | 75/75 | 7 | 12 |
-| hypatia | 57/75 | 18 | 0.997 | 0.915 [0.760, 0.996] | -3.271 | 58/75 | 1 | 5 |
-| hypatia_nollm | 62/75 | 13 | 0.997 | 0.997 [0.996, 0.997] | 0.971 | 63/75 | 0 | 4 |
+| pysr_only | 75/75 | 0 | 0.997 | 0.983 [0.968, 0.992] | 0.590 | 75/75 | 5 | 17 |
+| hypatia | 57/75 | 18 | 0.997 | 0.915 [0.760, 0.996] | -3.271 | 59/75 | 2 | 5 |
+| hypatia_nollm | 61/75 | 14 | 0.997 | 0.997 [0.995, 0.997] | 0.971 | 61/75 | 0 | 4 |
 
 Test-R2 statistics cover successful units only; failures are reported in the success column, never imputed.
 
@@ -44,14 +44,14 @@ Test-R2 statistics cover successful units only; failures are reported in the suc
 
 | comparison | families | mean diff | 95% CI | Wilcoxon p | Holm p | matched success units |
 |---|---:|---:|---|---:|---:|---|
-| hypatia - hypatia_nollm (median test R2 per family, both-success units) | 12 | -0.000 | [-0.000, 0.000] | 1.000 | 1.000 | {'both': 52, 'a_only': 5, 'b_only': 10, 'neither': 8} |
-| hypatia - pysr_only (median test R2 per family, both-success units) | 13 | 0.005 | [0.000, 0.015] | 0.168 | 0.335 | {'both': 57, 'a_only': 0, 'b_only': 18, 'neither': 0} |
-| hypatia_nollm - pysr_only (median test R2 per family, both-success units) | 13 | 0.005 | [0.000, 0.014] | 0.064 | 0.192 | {'both': 62, 'a_only': 0, 'b_only': 13, 'neither': 0} |
+| hypatia - hypatia_nollm (median test R2 per family, both-success units) | 12 | -0.000 | [-0.000, 0.000] | 1.000 | 1.000 | {'both': 52, 'a_only': 5, 'b_only': 9, 'neither': 9} |
+| hypatia - pysr_only (median test R2 per family, both-success units) | 13 | 0.006 | [-0.000, 0.017] | 0.191 | 0.382 | {'both': 57, 'a_only': 0, 'b_only': 18, 'neither': 0} |
+| hypatia_nollm - pysr_only (median test R2 per family, both-success units) | 13 | 0.006 | [0.000, 0.015] | 0.064 | 0.192 | {'both': 61, 'a_only': 0, 'b_only': 14, 'neither': 0} |
 
-## Notes and discrepancies with the 2026-11-29 roadmap
+## Notes
 
 * Success = the record's `success` flag. For `hypatia_nollm`, 4 units have `fit_status=success` but `success=false`; they count as failures here.
-* The roadmap reports noLLM 61/75 and far-OOD catastrophic flags 5 / 2 / 0; the raw files give the counts in the tables above. Far status counts per arm are in `summary.json` (`far_status_counts`). Reconcile before quoting either set.
-* The 2024 raw file also contains a `__reproducibility_manifest__` key; it is ignored as a non-record.
+* With manifest-verified inputs these counts reproduce the 2026-11-28 audit and the 2026-11-29 roadmap (noLLM 61/75; far catastrophic flags 5 / 2 / 0; matched Hypatia/noLLM units 52 / 5 / 9 / 9). Far status counts per arm are in `summary.json`.
+* Each seed's file is the one whose SHA-256 equals the manifest. For seed 2024 that is `shards/exp1_ablation_merged_checkpoint_shard*.json`; the committed `exp1_ablation_results.json` there is a later, different run and is not used.
 * Different splits (random vs PCA, 40/60 vs 80/20) have different test sets: those paired rows compare protocols, not identical test points.
 * The pure-LLM route is unreachable in the DeFi v3c family (`not_calibrated` degradation); see `defi_routes.csv` for the route mix actually executed.

@@ -156,11 +156,28 @@ def defi_comparisons(per_case):
 
 
 # --------------------------------------------------------------------- WP3
+def manifest_verified_path(v):
+    """Raw results file whose SHA-256 equals the manifest's recorded hash.
+
+    The seed-2024 `exp1_ablation_results.json` committed later (Dec 2026) is a different
+    run than the one the 2026-11-28 manifest hashed; the manifest-era content survives as
+    the merged checkpoint under `shards/`.  Search the seed directory for the verified file.
+    """
+    import hashlib
+    d = ROOT / v["directory"]
+    want = v["files"]["exp1_ablation_results.json"]["sha256"]
+    cands = [d / "exp1_ablation_results.json"] + sorted(d.glob("shards/*.json")) + sorted(d.glob("*.json"))
+    for c in cands:
+        if c.exists() and hashlib.sha256(c.read_bytes()).hexdigest() == want:
+            return c
+    raise SystemExit(f"no file under {d} matches manifest sha256 {want[:12]}")
+
+
 def load_core15():
     m = json.loads((RES / "ablation/exp1_ablation_seeds/exp1_ablation_seeds_manifest.json").read_text())
     units, files = [], {}
     for s, v in m["per_seed"].items():
-        p = ROOT / v["directory"] / "exp1_ablation_results.json"
+        p = manifest_verified_path(v)
         files[s] = str(p.relative_to(ROOT))
         for e in json.loads(p.read_text()).values():
             if not isinstance(e, dict) or "name" not in e or not any(isinstance(e.get(a), dict) for a in ARMS):
@@ -340,11 +357,10 @@ def main():
     for c in c_comps:
         L.append(f"| {c['comparison']} | {c['n_pairs']} | {f3(c['mean_diff'])} | [{f3(c['ci95_mean'][0])}, {f3(c['ci95_mean'][1])}] | "
                  f"{fp(c['wilcoxon_p'])} | {fp(c['holm_p'])} | {c['matched_units']} |")
-    L += ["", "## Notes and discrepancies with the 2026-11-29 roadmap", "",
+    L += ["", "## Notes", "",
           "* Success = the record's `success` flag. For `hypatia_nollm`, 4 units have `fit_status=success` but `success=false`; they count as failures here.",
-          "* The roadmap reports noLLM 61/75 and far-OOD catastrophic flags 5 / 2 / 0; the raw files give the counts in the tables above. "
-          "Far status counts per arm are in `summary.json` (`far_status_counts`). Reconcile before quoting either set.",
-          "* The 2024 raw file also contains a `__reproducibility_manifest__` key; it is ignored as a non-record.",
+          "* With manifest-verified inputs these counts reproduce the 2026-11-28 audit and the 2026-11-29 roadmap (noLLM 61/75; far catastrophic flags 5 / 2 / 0; matched Hypatia/noLLM units 52 / 5 / 9 / 9). Far status counts per arm are in `summary.json`.",
+          "* Each seed's file is the one whose SHA-256 equals the manifest. For seed 2024 that is `shards/exp1_ablation_merged_checkpoint_shard*.json`; the committed `exp1_ablation_results.json` there is a later, different run and is not used.",
           "* Different splits (random vs PCA, 40/60 vs 80/20) have different test sets: those paired rows compare protocols, not identical test points.",
           "* The pure-LLM route is unreachable in the DeFi v3c family (`not_calibrated` degradation); see `defi_routes.csv` for the route mix actually executed."]
     (out / "README.md").write_text("\n".join(L) + "\n")

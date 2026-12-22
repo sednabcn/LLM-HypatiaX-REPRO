@@ -45,7 +45,7 @@
     },
     "core15_files": {
       "123": "hypatiax/data/results/ablation/exp1_ablation_seed123/exp1_ablation_results.json",
-      "2024": "hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_results.json",
+      "2024": "hypatiax/data/results/ablation/exp1_ablation_seed2024/shards/exp1_ablation_merged_checkpoint_shard0.json",
       "42": "hypatiax/data/results/ablation/exp1_ablation/exp1_ablation_results.json",
       "777": "hypatiax/data/results/ablation/exp1_ablation_seed777/exp1_ablation_results.json",
       "99": "hypatiax/data/results/ablation/exp1_ablation_seed99/exp1_ablation_results.json"
@@ -181,23 +181,23 @@
       "failed_or_missing": 0,
       "success_rate": 1.0,
       "test_r2_n_finite": 75,
-      "test_r2_median": 0.9969272348400462,
-      "test_r2_mean": 0.9843080189891071,
+      "test_r2_median": 0.9968589131173644,
+      "test_r2_mean": 0.9827071853496111,
       "test_r2_mean_ci95": [
-        0.9705947984630268,
-        0.9929010737430297
+        0.9684968584307416,
+        0.9916980914371375
       ],
       "test_r2_min": 0.5898455784859227,
       "far_have_outcome": 75,
       "far_missing_outcome": 0,
-      "far_catastrophic_flag": 7,
+      "far_catastrophic_flag": 5,
       "far_status_counts": {
-        "catastrophic": 7,
-        "ok": 67,
+        "catastrophic": 5,
+        "ok": 69,
         "nonfinite_pred": 1
       },
-      "far_r2_below_0.95": 12,
-      "far_r2_median": 0.9998338129678238
+      "far_r2_below_0.95": 17,
+      "far_r2_median": 0.9995704863804891
     },
     "hypatia": {
       "attempted": 75,
@@ -206,40 +206,40 @@
       "success_rate": 0.76,
       "test_r2_n_finite": 57,
       "test_r2_median": 0.9970408969696622,
-      "test_r2_mean": 0.9149039383622054,
+      "test_r2_mean": 0.9149039291105812,
       "test_r2_mean_ci95": [
-        0.7596734295503131,
-        0.9958760214820321
+        0.7596734207548984,
+        0.995876020948241
       ],
       "test_r2_min": -3.270864840326385,
-      "far_have_outcome": 58,
-      "far_missing_outcome": 17,
-      "far_catastrophic_flag": 1,
+      "far_have_outcome": 59,
+      "far_missing_outcome": 16,
+      "far_catastrophic_flag": 2,
       "far_status_counts": {
         "ok": 57,
-        "catastrophic": 1
+        "catastrophic": 2
       },
       "far_r2_below_0.95": 5,
       "far_r2_median": 0.9999722917153275
     },
     "hypatia_nollm": {
       "attempted": 75,
-      "success": 62,
-      "failed_or_missing": 13,
-      "success_rate": 0.8266666666666667,
-      "test_r2_n_finite": 62,
-      "test_r2_median": 0.9972560907051402,
-      "test_r2_mean": 0.9965423015128873,
+      "success": 61,
+      "failed_or_missing": 14,
+      "success_rate": 0.8133333333333334,
+      "test_r2_n_finite": 61,
+      "test_r2_median": 0.9972412577609454,
+      "test_r2_mean": 0.9965256629078023,
       "test_r2_mean_ci95": [
-        0.9955618624624937,
-        0.9972577014507202
+        0.9954308935924017,
+        0.9972438983712594
       ],
       "test_r2_min": 0.9714023711191218,
-      "far_have_outcome": 63,
-      "far_missing_outcome": 12,
+      "far_have_outcome": 61,
+      "far_missing_outcome": 14,
       "far_catastrophic_flag": 0,
       "far_status_counts": {
-        "ok": 63
+        "ok": 61
       },
       "far_r2_below_0.95": 4,
       "far_r2_median": 0.9995625228159449
@@ -248,11 +248,11 @@
   "core15_comparisons": [
     {
       "n_pairs": 12,
-      "mean_diff": -4.780524651684659e-05,
+      "mean_diff": -4.784879193158361e-05,
       "median_diff": 0.0,
       "ci95_mean": [
-        -0.00017014432825722587,
-        2.5954004039568934e-05
+        -0.0001700698440988767,
+        2.5562424698051995e-05
       ],
       "wilcoxon_p": 1.0,
       "a_better": 3,
@@ -262,20 +262,20 @@
       "matched_units": {
         "both": 52,
         "a_only": 5,
-        "b_only": 10,
-        "neither": 8
+        "b_only": 9,
+        "neither": 9
       },
       "holm_p": 1.0
     },
     {
       "n_pairs": 13,
-      "mean_diff": 0.005179118992329001,
+      "mean_diff": 0.0064214298691062785,
       "median_diff": 2.4719940002748686e-06,
       "ci95_mean": [
-        5.5141634665964016e-05,
-        0.014723760604227927
+        -2.4144773567448816e-06,
+        0.01730222515492374
       ],
-      "wilcoxon_p": 0.167724609375,
+      "wilcoxon_p": 0.19091796875,
       "a_better": 8,
       "b_better": 5,
       "comparison": "hypatia - pysr_only (median test R2 per family, both-success units)",
@@ -286,15 +286,15 @@
         "b_only": 18,
         "neither": 0
       },
-      "holm_p": 0.33544921875
+      "holm_p": 0.3818359375
     },
     {
       "n_pairs": 13,
-      "mean_diff": 0.0049206443536524615,
+      "mean_diff": 0.005850073393133055,
       "median_diff": 2.4719940002748686e-06,
       "ci95_mean": [
-        0.00010276195990819624,
-        0.014251656445761807
+        6.0515180837835604e-05,
+        0.015180406810697381
       ],
       "wilcoxon_p": 0.06396484375,
       "a_better": 8,
@@ -302,9 +302,9 @@
       "comparison": "hypatia_nollm - pysr_only (median test R2 per family, both-success units)",
       "unit": "equation family",
       "matched_units": {
-        "both": 62,
+        "both": 61,
         "a_only": 0,
-        "b_only": 13,
+        "b_only": 14,
         "neither": 0
       },
       "holm_p": 0.19189453125

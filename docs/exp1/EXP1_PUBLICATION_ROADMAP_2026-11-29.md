@@ -283,3 +283,8 @@ The recommended publication path is to complete WP2–WP4 and WP6 before decidin
 - Portfolio sweep: `hypatiax/data/results/comparison_results/noise-noiseless/15/portfolio_variance_seed_sweep.json`
 
 **Audit limitation:** this roadmap summarizes the available audit and the completed Core-15 manifest/results. The DeFi random/PCA headline values still require a common raw-record recomputation, and Core-15 symbolic equivalence remains unadjudicated.
+
+## 12. Data-provenance caveat (added 2026-12-22)
+
+The committed `hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_results.json` is **not** the file hashed by the Core-15 manifest (different size and SHA-256; it comes from a later run, first committed 2026-12-15). The manifest-era seed-2024 results survive as `shards/exp1_ablation_merged_checkpoint_shard*.json`, whose SHA-256 matches the manifest. All Core-15 figures in this roadmap reproduce from the manifest-verified files, not from the committed `exp1_ablation_results.json` of seed 2024; `scripts/analysis/exp1_offline_analysis.py` selects files by manifest hash. Do not use the later file for the five-seed collection.
+
