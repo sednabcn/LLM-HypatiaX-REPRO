@@ -93,6 +93,26 @@ on:
         required: false
         default: ""
 
+      seeds:
+        description: "Comma-separated seed list (e.g. 42,99,123,777,2024) - overrides per-experiment default; exp1-provenance and exp1_ablation_seeds require exactly 42,99,123,777,2024 in that order"
+        required: false
+        default: ""
+
+      n_samples:
+        description: "Samples per equation (Feynman / suppB noise experiments)"
+        required: false
+        default: "200"
+
+      task_ids_override:
+        description: "Space-separated task IDs to run (blank = full experiment set). Protocol-30 smoke variants accept 1-5 unique IDs; Core-15 smoke accepts exactly one ID 0-14; official protocols require their full registry."
+        required: false
+        default: ""
+
+      defi_stats_config:
+        description: "Optional DeFi tuning: case:iterations:populations:timeout[:family]. Omit [:family] for the automatic A-D campaign; use A, B, C, or D to select one family manually. Append ':all' only for the legacy monolithic all-74 run. For validation use campaign_action=validate with collect:<split>:<seed>:<family>:<true|false>; for a full recovery manifest use campaign_action=recovery_manifest with collect:<split>:all:all:false. Set aggregate_run_id to the campaign ID."
+        required: false
+        default: "Value at Risk at 95%:100:20:300"
+
       advanced_config:
         description: >-
           JSON object for advanced runner options. Defaults: {"archive_isolated":"false","n_shards":"1","ablation_seeds_gather_only":"false","search_profile":"baseline","exp1_split_protocol":"random_8020","noise_levels":"0.0,0.05,0.1,0.5,1.0","pysr_generations":"1000","pysr_populations":"30","four_way_smoke":"false","defi_stats_full_run":"true","methods_override":"","resume":"true","dry_run":"false","force_rerun":"false","clean_llm_rerun":"false","fresh_mode":"false","sparse_seed":"fallback","ablation_multi_seed":"false","results_dir":"hypatiax/data/results"}
@@ -100,6 +120,7 @@ on:
         required: false
         type: string
         default: '{"archive_isolated":"false","n_shards":"1","ablation_seeds_gather_only":"false","search_profile":"baseline","exp1_split_protocol":"random_8020","noise_levels":"0.0,0.05,0.1,0.5,1.0","pysr_generations":"1000","pysr_populations":"30","four_way_smoke":"false","defi_stats_full_run":"true","methods_override":"","resume":"true","dry_run":"false","force_rerun":"false","clean_llm_rerun":"false","fresh_mode":"false","sparse_seed":"fallback","ablation_multi_seed":"false","results_dir":"hypatiax/data/results"}'
+
 
 # A unique group per workflow run prevents same-experiment dispatches from being serialized.
 concurrency:
