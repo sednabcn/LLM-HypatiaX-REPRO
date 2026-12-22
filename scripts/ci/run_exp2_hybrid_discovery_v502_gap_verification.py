@@ -109,6 +109,17 @@ CASES = (
     },
 )
 
+def _json_safe(value: Any) -> Any:
+    """Recursively convert NumPy scalar values into JSON-native Python values."""
+    if isinstance(value, np.generic):
+        return _json_safe(value.item())
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    return value
+
+
 def _load_json(path: Path) -> Any:
     def reject_constant(value: str):
         raise ValueError(f"non-standard JSON constant {value!r} in {path}")
@@ -680,7 +691,7 @@ def main() -> int:
         },
     }
     (root / "gap_verification_summary.json").write_text(
-        json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        json.dumps(_json_safe(payload), indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
     print(json.dumps(payload["summary"], sort_keys=True), flush=True)
     return 0
