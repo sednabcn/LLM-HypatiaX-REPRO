@@ -630,7 +630,7 @@ def test_exp2_v50_2_search_selection_uses_three_paired_training_only_folds():
     assert '"fold_iterations": 30' in method
     assert '"fold_timeout_seconds": 30' in method
     assert "_reserved_overhead = 300" in method
-    assert "_fold_validation_reserve = 270" in method
+    assert "_fold_validation_reserve = 360" in method
     assert '"binary_operators": _exp2_binary_operators(X)' in method
     assert '_meta["training_acceptance_threshold"] = 0.97' in method
 
