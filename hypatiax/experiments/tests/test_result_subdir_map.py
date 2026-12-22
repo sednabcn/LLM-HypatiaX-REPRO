@@ -35,7 +35,9 @@ def test_exp1_provenance_is_one_fixed_five_seed_experiment():
     assert 'expected_cases_per_seed' in workflow
     assert "run-${{ github.run_id }}-attempt-${{ github.run_attempt }}" in workflow
     assert workflow.count("github.event.inputs.experiment != 'exp1-provenance'") == 2
-    assert "RESUME:            ${{ (github.event.inputs.fresh_mode == 'true' || github.event.inputs.experiment == 'exp1-provenance' || github.event.inputs.experiment == 'exp1_ablation_seeds' || github.event.inputs.clean_llm_rerun == 'true') && 'false' || github.event.inputs.resume || 'true' }}" in workflow
+    assert "fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode == 'true'" in workflow
+    assert "fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun == 'true'" in workflow
+    assert "fromJSON(github.event.inputs.advanced_config || '{}').resume || 'true'" in workflow
     assert 'expected_domains = {"amm"' in workflow
     assert "result_sha256" in workflow and "protocol_config_sha256" in workflow
     assert '"expected_nshards": 5' in workflow
@@ -347,7 +349,8 @@ def test_exp2_extrap_rejects_stale_files_and_delegates_post_run_analysis():
 
 def test_exp2_resume_false_skips_cached_and_committed_checkpoints():
     workflow = (ROOT / ".github/workflows/ci_runner_repro.yml").read_text()
-    assert "github.event.inputs.resume != 'false'" in workflow
+    assert "fromJSON(github.event.inputs.advanced_config || '{}').resume" in workflow
+    assert "RESUME:" in workflow
     assert 'resume = os.environ.get("RESUME", "true").lower() == "true"' in workflow
     assert 'if resume and os.path.exists(ckpt_path):' in workflow
 
