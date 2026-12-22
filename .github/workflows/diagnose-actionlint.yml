@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - diagnostic/actionlint-startup-failure-d8c18c29
+  pull_request:
+    branches:
+      - master
 
 permissions:
   contents: read
