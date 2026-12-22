@@ -193,13 +193,13 @@ class HybridFoldPySRSearcher:
 def extract_identity_safe_fold_promotions(
     fold_searches: list[dict], variable_names: list[str]
 ) -> list[dict]:
-    """Return fold winners provably expressed in raw input/output coordinates.
+    """Return unique fold winners provably expressed in raw input/output coordinates.
 
     Fail closed on every non-identity transform. Promoted expressions are
     subsequently refit and scored on all training-only folds before selection.
     """
     names = [str(name) for name in variable_names]
-    promoted = []
+    by_expression = {}
     for item in fold_searches or []:
         if not isinstance(item, dict):
             continue
@@ -232,18 +232,22 @@ def extract_identity_safe_fold_promotions(
         expression = str(item.get("fit_expression") or "").strip()
         if not expression or expression.startswith("["):
             continue
-        promoted.append({
+        entry = by_expression.setdefault(expression, {
             "expression": expression,
             "variable_names": names,
+            "seed": item.get("seed"),
+            "promotion_contract": "identity_raw_space_v1",
+            "far_test_data_used": False,
+            "fold_origins": [],
+        })
+        entry["fold_origins"].append({
             "repeat": item.get("repeat"),
             "fold": item.get("fold"),
             "seed": item.get("seed"),
             "fit_rows": item.get("fit_rows"),
             "validation_rows": item.get("validation_rows"),
-            "promotion_contract": "identity_raw_space_v1",
-            "far_test_data_used": False,
         })
-    return promoted
+    return list(by_expression.values())
 
 
 
