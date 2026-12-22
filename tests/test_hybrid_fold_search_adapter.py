@@ -315,7 +315,10 @@ def test_fold_promotion_audit_counts_searches_not_unique_expressions():
     )
     assert len(promoted) == 1
     assert len(promoted[0]["fold_origins"]) == 2
-    assert audit == {
-        "identity_safe_fold_searches": 2,
-        "ineligible_transform_contract": 1,
-    }
+    assert audit["identity_safe_fold_searches"] == 2
+    assert audit["ineligible_transform_contract"] == 1
+    assert len(audit["fold_search_audit"]) == 3
+    assert audit["fold_search_audit"][0]["raw_space_eligible"] is True
+    assert audit["fold_search_audit"][2]["raw_space_eligible"] is False
+    assert audit["fold_search_audit"][2]["eligibility_reason"] == "nonidentity_input_scale"
+    assert promoted[0]["recurrence_count"] == 2
