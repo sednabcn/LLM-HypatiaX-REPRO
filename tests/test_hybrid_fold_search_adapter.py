@@ -221,3 +221,67 @@ def test_nested_structure_search_fits_a_fresh_engine_inside_each_fold(monkeypatc
     for engine, fold in zip(FakeEngine.instances, folds):
         assert engine.fit_X.shape[0] == len(fold.train_indices)
         assert engine.fit_y.shape[0] == len(fold.train_indices)
+
+
+
+def test_fold_local_promotion_requires_exact_identity_raw_space_contract():
+    state = {
+        "input_feature_count": 2,
+        "x_scales": [1.0, 1.0],
+        "gm_pairs": [],
+        "ratio_pairs": [],
+        "reciprocal_indices": [],
+        "y_std": 1.0,
+        "feature_names": ["x0", "x1"],
+    }
+    item = {
+        "fit_expression": "x0 * x1",
+        "fit_variable_names": ["x0", "x1"],
+        "fit_transform_state": state,
+        "outer_x_log_flags": [False, False],
+        "outer_y_log": False,
+        "seed": 17,
+        "repeat": 0,
+        "fold": 1,
+        "fit_rows": 64,
+        "validation_rows": 16,
+    }
+
+    promoted = fold_search.extract_identity_safe_fold_promotions(
+        [item], ["x0", "x1"]
+    )
+    assert len(promoted) == 1
+    assert promoted[0]["expression"] == "x0 * x1"
+    assert promoted[0]["promotion_contract"] == "identity_raw_space_v1"
+    assert promoted[0]["far_test_data_used"] is False
+
+
+def test_fold_local_promotion_fails_closed_for_nonidentity_transforms():
+    base_state = {
+        "input_feature_count": 2,
+        "x_scales": [1.0, 1.0],
+        "gm_pairs": [],
+        "ratio_pairs": [],
+        "reciprocal_indices": [],
+        "y_std": 1.0,
+        "feature_names": ["x0", "x1"],
+    }
+    base = {
+        "fit_expression": "x0 * x1",
+        "fit_variable_names": ["x0", "x1"],
+        "fit_transform_state": base_state,
+        "outer_x_log_flags": [False, False],
+        "outer_y_log": False,
+    }
+    cases = []
+    scaled = {**base, "fit_transform_state": {**base_state, "x_scales": [2.0, 1.0]}}
+    logged_x = {**base, "outer_x_log_flags": [True, False]}
+    logged_y = {**base, "outer_y_log": True}
+    scaled_y = {**base, "fit_transform_state": {**base_state, "y_std": 3.0}}
+    engineered = {**base, "fit_transform_state": {**base_state, "gm_pairs": [[0, 1]]}}
+    renamed = {**base, "fit_variable_names": ["safe_x0", "x1"]}
+    cases.extend([scaled, logged_x, logged_y, scaled_y, engineered, renamed])
+
+    assert fold_search.extract_identity_safe_fold_promotions(
+        cases, ["x0", "x1"]
+    ) == []

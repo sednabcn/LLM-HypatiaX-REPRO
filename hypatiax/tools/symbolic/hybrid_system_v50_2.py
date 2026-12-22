@@ -2214,10 +2214,20 @@ class HybridDiscoverySystem:
             _require_nested = bool(_nested_cfg.get("require_for_selection", True)) if _nested_enabled else False
             _nested_matching = None
             _nested_error = None
+            _nested_promotion_audit = {
+                "enabled": bool(_nested_enabled and _nested_cfg.get("promote_fold_candidates", True)),
+                "contract": "identity_raw_space_v1",
+                "discovered": 0,
+                "promoted_to_candidate_pool": 0,
+                "rejected_by_candidate_validator": 0,
+                "ineligible_transform_contract": 0,
+                "far_test_data_used": False,
+            }
             if _nested_enabled:
                 try:
                     from hypatiax.tools.symbolic.hybrid_fold_search import (
                         evaluate_nested_hybrid_structure_search_on_training_folds,
+                        extract_identity_safe_fold_promotions,
                     )
                     _nested_result = evaluate_nested_hybrid_structure_search_on_training_folds(
                         _raw_X,
@@ -2238,6 +2248,52 @@ class HybridDiscoverySystem:
                         budget_runtime=getattr(self, "_active_budget_runtime", None),
                     )
                     _nested_matching = _nested_result.get("structure_matching")
+                    if _nested_promotion_audit["enabled"]:
+                        _fold_searches = _nested_result.get("fold_searches") or []
+                        _promotions = extract_identity_safe_fold_promotions(
+                            _fold_searches, list(_problem.variable_names)
+                        )
+                        _nested_promotion_audit["discovered"] = len(_fold_searches)
+                        _nested_promotion_audit["promoted_to_candidate_pool"] = len(_promotions)
+                        _nested_promotion_audit["ineligible_transform_contract"] = (
+                            len(_fold_searches) - len(_promotions)
+                        )
+                        for _promotion in _promotions:
+                            if _budget_runtime is not None and _budget_runtime.record_candidates(1) == 0:
+                                _nested_promotion_audit["rejected_by_candidate_validator"] += 1
+                                continue
+                            _promotion_expression = _promotion["expression"]
+                            _promotion_seed = int(_promotion.get("seed") or seed)
+                            _promotion_record = self._candidate_validator.validate(
+                                _problem,
+                                _promotion_expression,
+                                source="pysr_search",
+                                search_strategy="fold_local_promoted",
+                                seed=_promotion_seed,
+                            )
+                            _promotion_result = {
+                                "expression": _promotion_expression,
+                                "fit_expression": _promotion_expression,
+                                "fit_variable_names": list(_promotion["variable_names"]),
+                                "fold_local_promotion": dict(_promotion),
+                                "source_provenance": [{
+                                    "source": "pysr_search",
+                                    "search_strategy": "fold_local_promoted",
+                                    "seed": _promotion_seed,
+                                    "fold_origins": list(_promotion.get("fold_origins") or []),
+                                }],
+                            }
+                            _promotion_record = dataclass_replace(
+                                _promotion_record,
+                                metrics={
+                                    **dict(_promotion_record.metrics or {}),
+                                    "fold_local_promotion": dict(_promotion),
+                                    "source_provenance": _promotion_result["source_provenance"],
+                                },
+                            )
+                            _candidate_attempts.append((_promotion_record, _promotion_result))
+                            if not _promotion_record.eligible:
+                                _nested_promotion_audit["rejected_by_candidate_validator"] += 1
                 except Exception as _nested_exc:
                     _nested_error = f"{type(_nested_exc).__name__}: {_nested_exc}"[:500]
             # CandidateRecord IDs describe scientific identity, so repeated
@@ -2347,6 +2403,7 @@ class HybridDiscoverySystem:
                     "nested_structure_matching": _nested_matching,
                     "nested_structure_search_error": _nested_error,
                     "nested_structure_search_scope": "fresh_pure_pysr_per_training_fold",
+                    "fold_local_candidate_promotion": _nested_promotion_audit,
                     "candidate_source_counts": dict(sorted(_candidate_source_counts.items())),
                     "duplicate_candidate_attempt_count": _duplicate_candidate_attempt_count,
                     "unique_candidate_identity_count": len(_unique_candidate_attempts),
