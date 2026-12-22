@@ -478,6 +478,10 @@ def test_exp2_hybrid_discovery_uses_llm_hybrid_and_repro_search_config():
     assert '"candidate_selection": "prefer_non_overfit_then_training_r2_with_simplicity_tiebreak"' in source
     assert '"extrapolation_metric_used_for_selection": False' in source
     assert '"training_acceptance_threshold": 0.97' in source
+    assert '"nested_structure_evidence": {' in source
+    assert '"promote_fold_candidates": True' in source
+    assert '"require_for_selection": False' in source
+    assert '_fold_validation_reserve = 360' in source
     assert '"physics_fallback_enabled": system.enable_physics_fallback' in source
 
 
