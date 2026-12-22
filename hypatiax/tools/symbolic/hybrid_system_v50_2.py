@@ -2219,6 +2219,7 @@ class HybridDiscoverySystem:
                 "contract": "identity_raw_space_v1",
                 "discovered": 0,
                 "promoted_to_candidate_pool": 0,
+                "unique_identity_safe_expressions": 0,
                 "rejected_by_candidate_validator": 0,
                 "skipped_candidate_budget": 0,
                 "identity_safe_fold_searches": 0,
@@ -2258,7 +2259,7 @@ class HybridDiscoverySystem:
                             audit=_nested_promotion_audit,
                         )
                         _nested_promotion_audit["discovered"] = len(_fold_searches)
-                        _nested_promotion_audit["promoted_to_candidate_pool"] = len(_promotions)
+                        _nested_promotion_audit["unique_identity_safe_expressions"] = len(_promotions)
                         for _promotion in _promotions:
                             if _budget_runtime is not None and _budget_runtime.record_candidates(1) == 0:
                                 _nested_promotion_audit["skipped_candidate_budget"] += 1
@@ -2293,6 +2294,7 @@ class HybridDiscoverySystem:
                                 },
                             )
                             _candidate_attempts.append((_promotion_record, _promotion_result))
+                            _nested_promotion_audit["promoted_to_candidate_pool"] += 1
                             if not _promotion_record.eligible:
                                 _nested_promotion_audit["rejected_by_candidate_validator"] += 1
                 except Exception as _nested_exc:
@@ -2429,6 +2431,49 @@ class HybridDiscoverySystem:
             self._last_discovery_report = _report.to_dict()
             if isinstance(self._last_discovery_report, dict):
                 _report_provenance = self._last_discovery_report.setdefault("provenance", {})
+                _pareto_candidate_ids_for_audit = set(_report.pareto_candidate_ids or ())
+                _fold_promotion_outcomes = []
+                for _candidate_record in _reported_candidates:
+                    _candidate_metrics = dict(_candidate_record.metrics or {})
+                    _promotion_evidence = _candidate_metrics.get("fold_local_promotion")
+                    if not isinstance(_promotion_evidence, dict):
+                        continue
+                    _candidate_validation = _candidate_metrics.get("training_validation")
+                    _candidate_validation = (
+                        _candidate_validation if isinstance(_candidate_validation, dict) else {}
+                    )
+                    _candidate_in_pareto = (
+                        _candidate_record.candidate_id in _pareto_candidate_ids_for_audit
+                    )
+                    _candidate_selected = (
+                        _candidate_record.candidate_id == _report.selected_candidate_id
+                    )
+                    _fold_promotion_outcomes.append({
+                        "candidate_id": _candidate_record.candidate_id,
+                        "expression": _promotion_evidence.get("expression"),
+                        "fold_origins": list(_promotion_evidence.get("fold_origins") or []),
+                        "recurrence_count": _promotion_evidence.get("recurrence_count"),
+                        "candidate_validator_eligible": bool(_candidate_record.eligible),
+                        "training_validation_status": (
+                            "evaluated" if _candidate_validation else
+                            "failed" if _candidate_metrics.get("training_validation_error") else
+                            "not_evaluated"
+                        ),
+                        "training_validation_error": _candidate_metrics.get("training_validation_error"),
+                        "mean_normalized_rmse": _candidate_validation.get("mean_normalized_rmse"),
+                        "pareto_eligible": _candidate_in_pareto,
+                        "selected": _candidate_selected,
+                        "selection_outcome": (
+                            "selected" if _candidate_selected else
+                            "pareto_not_selected" if _candidate_in_pareto else
+                            "not_pareto_eligible"
+                        ),
+                        "far_test_data_used": False,
+                    })
+                _report_provenance["fold_local_candidate_outcomes"] = _fold_promotion_outcomes
+                _report_provenance["fold_local_candidate_quality_gate"] = (
+                    _report_provenance.get("candidate_quality_gate")
+                )
                 _report_provenance["llm_proposal_acceptance"] = _build_llm_proposal_acceptance_audit(
                     _reported_candidates,
                     generation_summary=result.get("discovery_candidate_generation"),
