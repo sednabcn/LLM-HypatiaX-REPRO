@@ -34,7 +34,6 @@ on:
           - portfolio_bootstrap_pca
           - portfolio_feature_ranking
           - portfolio_pca_tail_error
-#         - exp1c
           - exp1_ablation
           - exp1_ablation_pca
           - exp1_ablation_seeds
@@ -62,7 +61,6 @@ on:
           - exp1_failure_pca_seeds
           - exp1_hypatiax_stats_4060_seeds
           - exp1_hypatiax_stats_8020_seeds
-#         - exp1c_pca
           - exp2_feynman_pca
           - exp2_feynman
           - exp2_feynman_extrap
@@ -120,7 +118,6 @@ on:
         default: '{"archive_isolated":"false","n_shards":"1","ablation_seeds_gather_only":"false","search_profile":"baseline","exp1_split_protocol":"random_8020","noise_levels":"0.0,0.05,0.1,0.5,1.0","pysr_generations":"1000","pysr_populations":"30","four_way_smoke":"false","defi_stats_full_run":"true","methods_override":"","resume":"true","dry_run":"false","force_rerun":"false","clean_llm_rerun":"false","fresh_mode":"false","sparse_seed":"fallback","ablation_multi_seed":"false","results_dir":"hypatiax/data/results"}'
 
 
-# A unique group per workflow run prevents same-experiment dispatches from being serialized.
 concurrency:
   group: ${{ github.workflow }}-${{ github.run_id }}-${{ github.run_attempt }}
   cancel-in-progress: false
@@ -132,13 +129,10 @@ permissions:
 env:
   HYPATIAX_R2_SIGN_FLIP: "0"
   HYPATIAX_STRICT: "1"
-  # exp1_ablation: run the third (no-LLM) arm. Ignored by every other experiment.
   HYPATIAX_NOLLM_ARM: "1"
-  # Tree composition is opt-in for the isolated capacitor diagnostic only.
   HYPATIAX_ENABLE_FOLD_SUBTREE_COMPOSITION: "${{ github.event.inputs.experiment == 'exp2_v502_capacitor_tree_smoke' && '1' || '0' }}"
   HYPATIAX_HOLDOUT: "1"   # L06: held-out llm/nn/blend R2 (extra NN fit per case)
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
-  # Informational legacy budget only; GitHub Actions timeout-minutes is the hard job limit.
   JOB_DEADLINE:        "19800"
   PYSR_GENERATIONS:    "${{ fromJSON(github.event.inputs.advanced_config || '{}').pysr_generations || '1000' }}"
   PCA_PORTFOLIO_SWEEP: "${{ startsWith(fromJSON(github.event.inputs.advanced_config || '{}').exp1_split_protocol, 'pca_') }}"
@@ -156,14 +150,12 @@ env:
   LLM_METHOD_TIMEOUT:  "120"   # tight timeout for LLM/NN-only runs (methods 1-4, no PySR)
   PYSR_FIT_WALL_TIMEOUT: "1200" # repro.yaml timeouts.fit_wall_timeout → DiscoveryConfig
   PYSR_FIT_GRACE_SECS: "120"   # repro.yaml timeouts.fit_grace_secs → DiscoveryConfig
-  # exp1_ablation per-case wall clock = HYPATIA_MAX_RETRIES x PYSR_TIMEOUT(=FEYNMAN_TIMEOUT) + post-proc; recorded in provenance_generation_shard<N>.json
   HYPATIA_MAX_RETRIES: "3"
   PYSR_POST_PROC_BUDGET: "300"
   FEYNMAN_NOISELESS_THRESHOLD: "0.999999"  # matches run_noise_sweep_benchmark.py --threshold-noiseless default
   OUT_BASE:            ${{ fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode == 'true' && format('{0}/hypatiax-fresh-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || github.event.inputs.experiment == 'exp2_v502_capacitor_tree_smoke' && format('{0}/hypatiax-capacitor-tree-smoke-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || github.event.inputs.experiment == 'exp2_v502_gap_verify' && format('{0}/hypatiax-gap-verify-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || (github.event.inputs.experiment == 'exp2_route_smoke' || github.event.inputs.experiment == 'exp2_v502_closure' || github.event.inputs.experiment == 'exp2_v502_bose_smoke') && format('{0}/hypatiax-route-smoke-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || format('{0}/hypatiax/data/results', github.workspace) }}
   REPRO_CFG:           "${{ github.workspace }}/config/repro.yaml"
   PYTHON_JULIACALL_HANDLE_SIGNALS: "yes"
-  # Clean live-LLM run: read by PureLLMBaseline. Local shell exports do NOT reach CI.
   HYPATIAX_DISABLE_HARDCODED: "1"
   HYPATIAX_DISABLE_PROMPT_HINTS: "1"
   JULIA_NUM_THREADS:   "4"
@@ -340,9 +332,6 @@ jobs:
 
 
 
-  # Import the five original Family-C worker artifacts without running experiments.
-  # This is an artifact-only recovery: it preserves nested provenance and adds
-  # the original run identifiers required by the strict family collector.
   import_family_c_original_artifacts:
     name: "Import original Family-C worker artifacts (no experiment workers)"
     if: ${{ inputs.campaign_action == 'import_family_c_artifacts' }}
@@ -494,9 +483,6 @@ jobs:
           git commit -m "data: restore original Family C worker artifacts"
           git push origin HEAD:benchmark/defi-stats/defi74-auto-8020-49876785523-8020
 
-  # Rebuild cumulative Family-C checkpoints only from the immutable, provenance-verified
-  # original Family-C archives and the existing cumulative Family-B checkpoints.
-  # Work in a temporary staging tree first; publish only after all five seeds validate.
   restore_family_c_cumulative_checkpoint:
     name: "Restore cumulative Family-C checkpoints (artifact-only; no workers)"
     if: ${{ inputs.campaign_action == 'restore_family_c_checkpoint' }}
@@ -653,7 +639,6 @@ jobs:
           git commit -m "data: restore cumulative Family C checkpoints"
           git push origin "HEAD:refs/heads/benchmark/defi-stats/${CAMPAIGN_ID}-8020"
 
-  # Read-only validation: no workers, no commits, and no result synthesis.
   defi_campaign_validation:
     name: "Validate existing DeFi results (no experiment workers)"
     if: ${{ inputs.campaign_action == 'validate' || inputs.campaign_action == 'recovery_manifest' }}
@@ -768,8 +753,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  # This separate stage consumes validation output and only records recovery
-  # eligibility. It does not dispatch workers or synthesize family results.
   defi_recovery_manifest:
     name: "Build DeFi recovery manifest (no experiment workers)"
     needs: [defi_campaign_validation]
@@ -950,9 +933,6 @@ jobs:
           done
 
   dispatch_exp1_ablation_multi_seed:
-    # exp1_ablation_seeds: dispatch five ordinary exp1_ablation runs, one seed
-    # and one all-equations worker per run, then gather them.
-    # Also reached by the legacy ablation_multi_seed=true input.
     name: "Dispatch exp1_ablation_seeds (one exp1_ablation run per seed) + gather"
     if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && ((github.event.inputs.experiment == 'exp1_ablation_seeds' || (github.event.inputs.experiment == 'exp1_ablation' && fromJSON(github.event.inputs.advanced_config || '{}').ablation_multi_seed == 'true')) && fromJSON(github.event.inputs.advanced_config || '{}').ablation_seeds_gather_only != 'true' && github.event.inputs.experiments == '' && github.event.inputs.aggregate_run_id == '') }}
     runs-on: ubuntu-latest
@@ -2377,10 +2357,7 @@ jobs:
       SCRIPT_PATH:    ${{ needs.plan.outputs.script_path }}
       NEEDS_JULIA:    ${{ needs.plan.outputs.needs_julia }}
       RESULT_SUBDIR:  ${{ needs.plan.outputs.result_subdir }}
-      # Explicit seed override is permitted only for the seed-varying Core-15 protocols.
       PYSR_SEED:      ${{ matrix.seed || needs.plan.outputs.ablation_seed || '42' }}
-      # Fixed wall-clock profile for the 15-equation, three-arm Core-15 seed worker.
-      # Provenance records these values in experiment_config.
       PYSR_TIMEOUT:   ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '300' || '1100' }}
       METHOD_TIMEOUT: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '300' || '900' }}
       HYPATIA_MAX_RETRIES: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '1' || '3' }}
@@ -2449,9 +2426,6 @@ jobs:
         with:
           python-version: "3.12"
 
-      # Cache the installed environment itself, not only pip's downloaded wheels.
-      # The key is intentionally experiment-independent so every experiment and shard
-      # on this ref can reuse the same Python 3.12 environment.
       - name: Restore shared Python environment
         id: python_env_cache
         uses: actions/cache@v4
@@ -2498,8 +2472,6 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.julia
-          # Use an exact, workflow-versioned depot cache only. A broad restore prefix
-          # can resurrect a partially initialized PythonCall environment.
           key: julia-depot-${{ runner.os }}-${{ hashFiles('**/Project.toml', '**/Manifest.toml', '.github/workflows/ci_runner_repro.yml') }}
 
       - name: Install Python dependencies
@@ -2742,11 +2714,6 @@ jobs:
           PY
 
       - name: Restore Exp2 per-domain checkpoints into the live checkpoint dir
-        # The benchmark skips finished equations from
-        # comparison_results/feynman_extrap_checkpoint_<domain>.json. Those files
-        # were never saved with the shard output, so every resume recomputed all
-        # equations. They are now stored in <shard>/_domain_checkpoints/ (artifact
-        # and cache) and copied back here before the run.
         if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' }}
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
@@ -2785,9 +2752,6 @@ jobs:
             echo "WARNING: repro.yaml not found at ${REPRO_CFG} - using workflow env defaults"
           fi
 
-      # credential_preflight checks secret presence once. Each isolated worker
-      # receives its own secret reference only in the experiment task step; no
-      # shard performs an extra live API validation request.
 
       - name: Create results directory structure
         run: |
@@ -4438,10 +4402,6 @@ jobs:
           echo "  OK exp2_five output files present."
 
       - name: Verify exp2_feynman_extrap output files exist
-        # Advisory here: a verification failure must never discard hours of
-        # compute. Results are still saved/uploaded below, and the strict gate
-        # is the exp2_feynman_extrap_aggregate job, which re-validates the
-        # shard artifacts and can be rerun without recomputing.
         continue-on-error: true
         if: ${{ needs.plan.outputs.exp_id == 'exp2_feynman_extrap' && steps.resolve_ids.outputs.has_work == 'true' }}
         env:
@@ -5020,8 +4980,6 @@ jobs:
           fi
 
       - name: Preserve Exp2 per-domain checkpoints with the shard output
-        # Runs even after a failed or cancelled run so a resume can skip every
-        # equation that already finished.
         if: ${{ always() && github.event.inputs.experiment == 'exp2_feynman_extrap' && fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' }}
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
@@ -6165,7 +6123,6 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          # Inline dependency pins live in this workflow; use it as the cache key input.
           cache-dependency-path: .github/workflows/ci_runner_repro.yml
 
       - name: Install run_all configuration parser
@@ -6249,7 +6206,6 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          # Inline dependency pins live in this workflow; use it as the cache key input.
           cache-dependency-path: .github/workflows/ci_runner_repro.yml
 
       - name: Install aggregation dependencies
@@ -6330,7 +6286,6 @@ jobs:
   exp1_ablation_aggregate:
     name: "Aggregate - exp1_ablation (merge shards + LLM-CONTRIBUTION)"
     needs: [plan, worker]
-    # Only after EVERY shard succeeded: a failed shard must stop the aggregate, not be back-filled from committed results.
     if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca') && needs.worker.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -6351,7 +6306,6 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          # Inline dependency pins live in this workflow; use it as the cache key input.
           cache-dependency-path: .github/workflows/ci_runner_repro.yml
 
       - name: Install Python dependencies
@@ -6378,10 +6332,6 @@ jobs:
           path: ${{ github.workspace }}/ablation_artifacts
 
       - name: Overlay partial re-run onto committed results
-        # Only partial dispatches need the committed-results overlay. On a full five-shard
-        # run, the artifacts can contain historical shard-named files from the checkout;
-        # the strict shard merger must consume the current run's exact shard artifacts
-        # directly instead of scanning those historical files here.
         if: ${{ github.event.inputs.task_ids_override != '' }}
         env:
           RESULTS_DIR:            ${{ env.OUT_BASE }}
@@ -6398,7 +6348,6 @@ jobs:
           ANTHROPIC_API_KEY:     ${{ secrets.ANTHROPIC_API_KEY }}
           RESULTS_DIR:           ${{ env.OUT_BASE }}
           ABLATION_ARTIFACTS_DIR: ${{ github.workspace }}/ablation_artifacts
-          # strict merge (this run's shards only) unless this is a deliberate partial re-run
           ABLATION_ALLOW_MASTER_FILL: ${{ github.event.inputs.task_ids_override != '' && '1' || '' }}
         run: |
           set -euo pipefail
@@ -6497,8 +6446,6 @@ jobs:
           cache: pip
           cache-dependency-path: .github/workflows/ci_runner_repro.yml
 
-      # Match the worker runtime: without this, JuliaCall downloads a newer
-      # Julia release during recovery and the archived Core-15 manifest fails.
       - name: Set up Julia 1.11
         uses: julia-actions/setup-julia@v2.6.1
         with:
@@ -7179,8 +7126,6 @@ jobs:
 
   pca_run_exp1b:
     name: "C5c-2 · Run exp1b_pca (DeFi portfolio seed sweep, PCA 40/60)"
-    # This runner is selected directly by its dispatch input; the PCA gate is
-    # informational only and must not be a dependency for scheduling this job.
     needs: [credential_preflight]
     if: ${{ always() && github.event.inputs.experiment == 'exp1b_pca' && needs.credential_preflight.result == 'success' }}
     runs-on: ubuntu-latest
@@ -7419,7 +7364,6 @@ jobs:
           fi
           bash scripts/ci/run_exp1_named.sh "$EXP" "${{ matrix.seed }}"
       - name: Commit and push this seed's result
-        # smoke runs (task_ids_override = strata) are artifact-only: a 4-case file must not look like a full result
         if: success() && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && github.event.inputs.task_ids_override == ''
         env:
           RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
@@ -8265,8 +8209,6 @@ jobs:
             fi
           fi
   
-  # DeFi matched three-arm PCA ablation. These jobs live in the canonical
-  # reproducibility workflow so dispatch, artifacts, and CI remain centralized.
   defi_stats_contract_tests:
     name: "DeFi matched ablation contract tests"
     if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds') }}
@@ -8288,8 +8230,6 @@ jobs:
       - name: Run DeFi contract regression tests
         run: python -m pytest -q hypatiax/experiments/tests/test_exp1_hypatiax_stats_defi.py hypatiax/experiments/tests/test_exp1_hypatiax_stats_aggregate.py
 
-  # A blank campaign ID on a full DeFi run starts the automatic A-D chain.
-  # Family A starts here; each successful family aggregate dispatches the next family.
   defi_stats_auto_family_start:
     name: "Start automatic DeFi A-D campaign"
     if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (fromJSON(github.event.inputs.advanced_config || '{}').defi_stats_full_run == 'true' && inputs.aggregate_run_id == '' && !endsWith(inputs.defi_stats_config, ':all') && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
@@ -8338,7 +8278,6 @@ jobs:
       matrix:
         seed: ${{ inputs.experiments != '' && startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).retry_seeds || fromJSON('[42,99,123,777,2024]') }}
     env:
-      # Match config/repro.yaml; the per-worker seed override is explicit below.
       JULIA_NUM_THREADS: "4"
       PYSR_SEED: "${{ matrix.seed }}"
       EXPERIMENT_SEED: "${{ matrix.seed }}"
@@ -8696,9 +8635,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  # Report worker failures for manual diagnosis. Never dispatch an automatic retry:
-  # preflight/provenance failures are deterministic, and rerunning a seed can overwrite
-  # case-level evidence or repeat expensive work without fixing the missing predecessor.
   defi_stats_worker_recovery_dispatch:
     name: "Report failed DeFi workers (manual recovery only)"
     needs: [defi_stats_worker]
