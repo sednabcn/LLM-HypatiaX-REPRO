@@ -285,3 +285,37 @@ def test_fold_local_promotion_fails_closed_for_nonidentity_transforms():
     assert fold_search.extract_identity_safe_fold_promotions(
         cases, ["x0", "x1"]
     ) == []
+
+
+def test_fold_promotion_audit_counts_searches_not_unique_expressions():
+    state = {
+        "input_feature_count": 1,
+        "x_scales": [1.0],
+        "gm_pairs": [],
+        "ratio_pairs": [],
+        "reciprocal_indices": [],
+        "y_std": 1.0,
+        "feature_names": ["x0"],
+    }
+    valid = {
+        "fit_expression": "x0**2",
+        "fit_variable_names": ["x0"],
+        "fit_transform_state": state,
+        "outer_x_log_flags": [False],
+        "outer_y_log": False,
+        "seed": 5,
+    }
+    invalid = {
+        **valid,
+        "fit_transform_state": {**state, "x_scales": [2.0]},
+    }
+    audit = {}
+    promoted = fold_search.extract_identity_safe_fold_promotions(
+        [valid, {**valid, "fold": 2}, invalid], ["x0"], audit=audit
+    )
+    assert len(promoted) == 1
+    assert len(promoted[0]["fold_origins"]) == 2
+    assert audit == {
+        "identity_safe_fold_searches": 2,
+        "ineligible_transform_contract": 1,
+    }
