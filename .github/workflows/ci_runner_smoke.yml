@@ -11,9 +11,11 @@ on:
         required: false
         default: ""
 
+# Smoke runs are short, independent validations. Give each event its own
+# concurrency group so a later push cannot cancel an in-progress audit.
 concurrency:
-  group: smoke-${{ github.ref }}
-  cancel-in-progress: true
+  group: smoke-${{ github.run_id }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
