@@ -3926,10 +3926,10 @@ class HybridSystemV50_2Method(BaseMethod):
         # the worker has a chance to return its best result.
         _MAX_RETRIES_V50_2 = 2
         _reserved_overhead = 300
-        # Reserve a bounded 3-strategy × 3-fold validation budget before the
-        # final full-training retries. Every strategy sees the same three
-        # training-only partitions; each fold gets a 30-second search cap.
-        _fold_validation_reserve = 270
+        # Reserve bounded time for 3 search strategies × 3 training folds
+        # (270s), plus 3 independent fold-local structure searches (90s)
+        # used to seed the final candidate pool. All use training rows only.
+        _fold_validation_reserve = 360
         _t_available = max(120, _METHOD_TIMEOUT_SECS - _reserved_overhead)
         _budget_per_attempt = max(
             60, (_t_available - _fold_validation_reserve) // _MAX_RETRIES_V50_2
@@ -3972,6 +3972,21 @@ class HybridSystemV50_2Method(BaseMethod):
                 # This is a conservative policy threshold, not a calibrated
                 # probability or a universal scientific acceptance boundary.
                 "max_candidate_mean_normalized_rmse": 1.0,
+                # Preserve independently discovered fold winners as additional
+                # final-pool proposals only when their complete transform
+                # contract is exactly raw-space identity. Non-identity folds
+                # remain audit-only; no transform is guessed or inverted.
+                "nested_structure_evidence": {
+                    "enabled": True,
+                    "promote_fold_candidates": True,
+                    # Promotion candidates still pass the normal candidate
+                    # validator, fold evaluator, and Pareto/quality gates.
+                    "require_for_selection": False,
+                    "fold_iterations": 30,
+                    "fold_timeout_seconds": 30,
+                    "minimum_recurrence": 2,
+                    "minimum_recurrence_fraction": 0.5,
+                },
             },
         }
         _active = globals().get("_ACTIVE_SUITE")
