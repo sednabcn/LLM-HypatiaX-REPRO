@@ -58,6 +58,8 @@ on:
           - exp1_8020_seeds
           - exp1_pca_seeds
           - exp1_pca_8020_seeds
+          - exp1_failure_seeds
+          - exp1_failure_pca_seeds
           - exp1_hypatiax_stats_4060_seeds
           - exp1_hypatiax_stats_8020_seeds
 #         - exp1c_pca
@@ -979,7 +981,7 @@ jobs:
             exit 1
           fi
 
-          VALID_IDS="exp1 exp1b exp1b_seeds exp1-provenance portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1c exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_ablation_matrix_pysr_only exp1_ablation_matrix_hypatia_nollm exp1_ablation_matrix_hypatia core15_ablation_matrix exp1_llm_sens exp1_four_way_matched exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_8020_seeds exp1_pca_seeds exp1_pca_8020_seeds exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds \
+          VALID_IDS="exp1 exp1b exp1b_seeds exp1-provenance portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1c exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_ablation_matrix_pysr_only exp1_ablation_matrix_hypatia_nollm exp1_ablation_matrix_hypatia core15_ablation_matrix exp1_llm_sens exp1_four_way_matched exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_8020_seeds exp1_pca_seeds exp1_pca_8020_seeds exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds exp1_failure_seeds exp1_failure_pca_seeds \
             exp2_feynman_pca exp2_feynman exp2_feynman_extrap exp2_route_smoke exp2_v502_closure exp2_v502_bose_smoke exp2_v502_gap_verify exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2 exp2_five \
             exp3 exp3b suppA suppB suppB_sc hybrid_all_domains instability extrap"
 
@@ -1878,7 +1880,7 @@ jobs:
             echo "is_pca=false"   >> "$GITHUB_OUTPUT"
             echo "skip_plan=true" >> "$GITHUB_OUTPUT"
             echo "::notice::Core-15 master orchestration runs in this workflow; generic planning is disabled."
-          elif [[ "$EXP" == "exp1_4060_seeds" || "$EXP" == "exp1_8020_seeds" || "$EXP" == "exp1_hypatiax_stats_4060_seeds" || "$EXP" == "exp1_hypatiax_stats_8020_seeds" || "$EXP" == "expg_stats_4060_seeds" || "$EXP" == "expg_stats_8020_seeds" ]]; then
+          elif [[ "$EXP" == "exp1_4060_seeds" || "$EXP" == "exp1_8020_seeds" || "$EXP" == "exp1_failure_seeds" || "$EXP" == "exp1_failure_pca_seeds" || "$EXP" == "exp1_hypatiax_stats_4060_seeds" || "$EXP" == "exp1_hypatiax_stats_8020_seeds" || "$EXP" == "expg_stats_4060_seeds" || "$EXP" == "expg_stats_8020_seeds" ]]; then
             # Dedicated five-seed matrix owns this run; disable generic planning without
             # activating the unrelated PCA runner jobs.
             echo "is_pca=false"   >> "$GITHUB_OUTPUT"
@@ -2054,6 +2056,19 @@ jobs:
               NEEDS_JULIA=true
               RESULT_SUBDIR="comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds"
               DEFAULT_SEEDS="${SEEDS_IN:-42,99,123,777,2024}"
+              ;;
+
+            exp1_failure_seeds|exp1_failure_pca_seeds)
+              # Literature-failure dataset (341 equations) with the v3c / PCA hybrid; dedicated
+              # per-seed job (failure_run_seeds). Needs no Julia.
+              SCRIPT="hypatiax/experiments/benchmarks/exp1_failure_benchmark.py"
+              NEEDS_JULIA=false
+              if [[ "$EXP" == "exp1_failure_seeds" ]]; then
+                RESULT_SUBDIR="comparison_results/noise-noiseless/noiseless/defi_failure_v3c"
+              else
+                RESULT_SUBDIR="comparison_results/noise-noiseless/noiseless/defi_failure_pca"
+              fi
+              DEFAULT_SEEDS="42,99,123,777,2024"
               ;;
 
             exp1_4060_seeds)
@@ -7421,6 +7436,85 @@ jobs:
           fi
 
 
+
+  failure_run_seeds:
+    name: "C5c-5 · Run ${{ github.event.inputs.experiment }} (seed ${{ matrix.seed }}, literature-failure dataset)"
+    needs: [credential_preflight]
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && (github.event.inputs.experiment == 'exp1_failure_seeds' || github.event.inputs.experiment == 'exp1_failure_pca_seeds') && needs.credential_preflight.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        seed: [42, 99, 123, 777, 2024]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+          fetch-depth: 1
+      - name: Set up Python
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION || '3.12' }}
+          cache: pip
+          cache-dependency-path: .github/workflows/ci_runner_repro.yml
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi
+          pip install numpy scipy scikit-learn pint anthropic torch --index-url https://download.pytorch.org/whl/cpu python-dotenv psutil
+      - name: Run this seed (341 equations, protocol far-region split)
+        env:
+          REPO_ROOT: ${{ github.workspace }}
+          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RUNNER_TEMP: ${{ runner.temp }}
+          EXP: ${{ github.event.inputs.experiment }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          set -euo pipefail
+          if [[ "$DRY_RUN" == "true" ]]; then
+            python3 hypatiax/experiments/benchmarks/exp1_failure_benchmark.py \
+              --variant "$([[ "$EXP" == exp1_failure_seeds ]] && echo v3c || echo pca)" --list
+            echo "[dry-run] Would run $EXP for seed ${{ matrix.seed }}."
+            exit 0
+          fi
+          bash scripts/ci/run_exp1_named.sh "$EXP" "${{ matrix.seed }}"
+      - name: Commit and push this seed's result
+        if: success() && github.event.inputs.dry_run != 'true'
+        env:
+          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          EXP: ${{ github.event.inputs.experiment }}
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          DIR="$(python3 .github/scripts/result_subdir_map.py "$EXP")"
+          git add "${RESULTS_DIR}/${DIR}/"*"_results_seed${SEED}.json"
+          git commit -m "ci: ${EXP} result for seed ${SEED} [skip ci]"
+          PUSHED=false
+          for i in 1 2 3 4 5; do
+            git rebase --abort 2>/dev/null || true
+            git stash --include-untracked --quiet || true
+            if git pull --rebase -X ours origin "${{ github.ref_name }}" && git push origin HEAD:"${{ github.ref_name }}"; then
+              git stash pop --quiet 2>/dev/null || true
+              PUSHED=true; break
+            fi
+            git rebase --abort 2>/dev/null || true
+            git stash pop --quiet 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          [[ "$PUSHED" == "true" ]] || { echo "::error::Could not push seed $SEED"; exit 1; }
+      - name: Upload seed result artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ github.event.inputs.experiment }}-seed${{ matrix.seed }}
+          path: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}/comparison_results/noise-noiseless/noiseless/defi_failure_*/*_results_seed${{ matrix.seed }}.json
+          if-no-files-found: warn
 
   random_run_exp1_4060:
     name: "C5c-3 · Run exp1_4060_seeds (seed ${{ matrix.seed }}, all 74 equations)"

@@ -5,7 +5,8 @@
 #   DRY_RUN=1 run_exp1_named.sh <experiment_id>   print the commands only
 #
 # Covers the experiments that run_all.sh had no step for: exp1-provenance, exp1b_seeds,
-# exp1_pca_seeds, exp1_pca_8020_seeds and the three exp1_ablation_matrix_* arms. Scripts,
+# exp1_pca_seeds, exp1_pca_8020_seeds, the three exp1_ablation_matrix_* arms and the failure-dataset
+# experiments exp1_failure_seeds / exp1_failure_pca_seeds. Scripts,
 # default seeds, split and result directory all come from .github/config/planner_exp1_map.json
 # (the single mapping); results always land under hypatiax/data/results/<result_subdir>.
 set -euo pipefail
@@ -73,6 +74,17 @@ for SEED in "${SEEDS[@]}"; do
         CORE15_MATRIX_RUN_ID="${CORE15_MATRIX_RUN_ID:-local}" SHARD_SEEDS="${SEED}" PYSR_SEED="${SEED}" \
         RESULTS_DIR="${RESULTS_DIR}" OUT_BASE="${RESULTS_DIR}" NUMERICAL_ONLY=true \
         bash "${REPO_ROOT}/run_all.sh" --step exp1_ablation_matrix_child
+      ;;
+    exp1_failure_seeds|exp1_failure_pca_seeds)
+      # literature-failure protocol (341 equations, protocol far-region split); STRATA="controls ..." narrows it
+      VARIANT="$(field variant)"
+      DEST="${RESULTS_DIR}/${SUBDIR}"
+      act mkdir -p "${DEST}"
+      # shellcheck disable=SC2086
+      act env PYSR_SEED="${SEED}" EXPERIMENT_SEED="${SEED}" NN_SEED="${SEED}" HYPATIAX_ENGINE_SEED="${SEED}" \
+        RESULTS_DIR="${RESULTS_DIR}" OUT_BASE="${RESULTS_DIR}" NUMERICAL_ONLY=true \
+        python3 "${SCRIPT_REL}" --variant "${VARIANT}" --seed "${SEED}" --output-dir "${DEST}" \
+        ${STRATA:+--strata ${STRATA}} ${RESUME:+--resume}
       ;;
     *)
       echo "run_exp1_named.sh handles only experiments without a dedicated run_all.sh step; use: run_all.sh --step ${EXP}" >&2

@@ -338,6 +338,38 @@
     "n_shards": 5,
     "n_units": 20
    }
+  },
+  {
+   "experiment_id": "exp1_failure_seeds",
+   "script": "hypatiax/experiments/benchmarks/exp1_failure_benchmark.py",
+   "run_all_step": "exp1_failure_seeds",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "far_region_protocol",
+   "result_subdir": "comparison_results/noise-noiseless/noiseless/defi_failure_v3c",
+   "needs_julia": false,
+   "variant": "v3c",
+   "note": "v3c hybrid/NN on the 341-equation literature-failure protocol; protocol train/far-region split; test_r2 = far-region R2",
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 20
+   }
+  },
+  {
+   "experiment_id": "exp1_failure_pca_seeds",
+   "script": "hypatiax/experiments/benchmarks/exp1_failure_benchmark.py",
+   "run_all_step": "exp1_failure_pca_seeds",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "far_region_protocol_pca_axis",
+   "result_subdir": "comparison_results/noise-noiseless/noiseless/defi_failure_pca",
+   "needs_julia": false,
+   "variant": "pca",
+   "note": "PCA benchmark hybrid/NN (PC1 validation axis from training covariates) on the same protocol and split",
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 20
+   }
   }
  ]
 }
