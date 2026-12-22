@@ -1,0 +1,39 @@
+# exp1_failure_seeds and exp1_failure_pca_seeds
+
+Two Exp1 experiments that run the **literature-failure dataset** (341 equations: `literature_failures` 23,
+`controls` 4, `feynman_extrap` 114, `generated_families` 200; see `reports/exp2_extrap_eval/literature_failure_dataset/GUIDE.md`)
+through the same hybrid (LLM formula + NN, trust gate, OOD-weighted ensemble) and NN code as the DeFi benchmarks.
+
+| Experiment | Hybrid/NN code | Result directory (under `hypatiax/data/results/`) |
+|---|---|---|
+| `exp1_failure_seeds` | `hypatiax_defi_benchmark_v3c.py` | `comparison_results/noise-noiseless/noiseless/defi_failure_v3c/` |
+| `exp1_failure_pca_seeds` | `hypatiax_defi_benchmark_pca.py` | `comparison_results/noise-noiseless/noiseless/defi_failure_pca/` |
+
+Runner: `hypatiax/experiments/benchmarks/exp1_failure_benchmark.py` (`--variant v3c|pca --seed N`).
+Result files: `exp1_failure_<v3c|pca>_results_seed<N>.json`, one per seed (42, 99, 123, 777, 2024).
+
+## What differs from the DeFi runs
+
+* **Split.** The protocol fixes it: rows `[:split_index]` are the (noisy) training region, the rest the clean **far region**.
+  A random 80/20 or PCA split would leak far-region points into training, so both experiments use the protocol split.
+  `test_r2` of every arm is therefore the **far-region R²** (canonical R²); `far_failure` = R² < 0.95 or non-finite.
+* **PCA variant.** Same data and split. It gives the PCA benchmark code a PC1 validation axis computed from the *training*
+  covariates only (orientation from test covariates, never labels). It is the PCA *code path*, not a PCA-directed outer split.
+* **Seeds** vary NN initialisation, PySR and LLM sampling. The data of each equation is fixed by the protocol.
+* **Prompt.** Reused unchanged from the benchmark: it says "DeFi" and receives only the case name, stratum, variable names,
+  constants and guidance. Ground truth is audit-only. Neutral case names mean the LLM cannot recall the law in the
+  generated strata, while `feynman_extrap` uses named laws (see the memorisation note in the pre-registration).
+
+## Run
+
+* GitHub Actions: dispatch `ci_runner_repro.yml` with `experiment` = `exp1_failure_seeds` or `exp1_failure_pca_seeds`
+  (job `failure_run_seeds`, five seed workers, each commits its result file). Needs `ANTHROPIC_API_KEY`, no Julia.
+  Roughly 341 LLM calls and 341 NN fits per seed and experiment.
+* Locally: `bash run_all.sh --step exp1_failure_seeds` (all seeds) or `SEED=42 STRATA="controls" bash run_all.sh --step exp1_failure_pca_seeds`.
+  Smoke: `python hypatiax/experiments/benchmarks/exp1_failure_benchmark.py --variant v3c --list`.
+
+## Analysis (after the runs)
+
+Pre-registration is in `hypatiax/protocols/experiment_protocol_literature_failures.py::PREREGISTRATION`: cluster means per
+equation/family/law, strata never pooled, headline stratum `feynman_extrap`, controls must stay >= 0.95 or the run is flagged
+as a pipeline fault. No selector, prompt or threshold may be tuned on this benchmark.
