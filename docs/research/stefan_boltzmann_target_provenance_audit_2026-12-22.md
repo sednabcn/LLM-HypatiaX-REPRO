@@ -20,7 +20,7 @@ The split contracts also match: 160 training rows, 40 far rows, training maximum
 
 This is a machine-precision target-value discrepancy, not a changed split, changed sample count, changed equation registry, or material target-data shift. The platform change is a plausible source of floating-point evaluation variation, but the artifacts do not prove the exact low-level cause. We therefore retain both exact hashes and classify the arrays as numerically equivalent under a locked strict tolerance (`rtol=1e-14`, `atol=0`). The tolerance is far below any meaningful scientific or metric resolution in this experiment.
 
-With this explicit numerical-equivalence rule, the Stefan–Boltzmann comparison is protocol-comparable. Its far (R^2) delta is approximately (+0.0770154743) versus the historical value `0.9043907637436875`, yielding `0.9814062380084028` in the gap run. This remains a descriptive before/after difference across different source revisions; it cannot be attributed to expanding-window validation alone.
+With this explicit numerical-equivalence rule, the Stefan–Boltzmann comparison is protocol-comparable. Its far-R² delta is approximately `+0.0770154743` versus the historical value `0.9043907637436875`, yielding `0.9814062380084028` in the gap run. This remains a descriptive before/after difference across different source revisions; it cannot be attributed to expanding-window validation alone.
 
 ## Audit implementation
 
