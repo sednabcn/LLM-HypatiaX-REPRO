@@ -71,3 +71,26 @@ def test_fold_audit_requires_expanding_windows_and_candidate_evidence() -> None:
     assert audit._fold_contract(metadata)[0]
     metadata["training_only_search_selection"]["ranked_strategies"][0]["validation"]["fold_searches"][0]["fit_rows"] = 65
     assert not audit._fold_contract(metadata)[0]
+
+
+def test_stefan_target_two_ulp_drift_is_numerically_equivalent(tmp_path: Path) -> None:
+    case_id = "stefan_boltzmann_T"
+    y = np.asarray(audit.TARGET_REFERENCE["targets"][case_id], dtype=np.float64)
+    # The saved cross-run artifact differs from the reference at one target
+    # element by two representable float64 steps (relative error ~3e-16).
+    y[10] = np.nextafter(np.nextafter(y[10], np.inf), np.inf)
+    pred = (y * 0.99).tolist()
+    archive_path = tmp_path / "stefan-ulp.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr(
+            f"{case_id}/protocol_core_extrap_test.json",
+            json.dumps(_protocol(case_id, y.tolist(), pred)),
+        )
+    report = audit.audit_zip(archive_path)
+    row = next(x for x in report["cases"] if x["case_id"] == case_id)
+    assert row["target_vector_exact_hash_match"] is False
+    assert row["target_vector_numeric_equivalence"] is True
+    assert row["target_vector_match_kind"] == "numerically_equivalent"
+    assert row["target_vector_max_relative_difference"] < 1e-14
+    assert row["comparable"] is True
+    assert row["far_r2_delta_vs_baseline"] is not None
