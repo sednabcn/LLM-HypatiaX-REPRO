@@ -196,52 +196,93 @@ def extract_identity_safe_fold_promotions(
     """Return unique fold winners provably expressed in raw input/output coordinates.
 
     Fail closed on every non-identity transform. Audit counts are per fold
-    search, while the returned promotions are unique expressions.
+    search, while the returned promotions are unique expressions. The optional
+    audit also retains a compact, serializable record for every fold winner.
     """
     names = [str(name) for name in variable_names]
     by_expression = {}
     audit_counts = audit if audit is not None else {}
     audit_counts.setdefault("identity_safe_fold_searches", 0)
     audit_counts.setdefault("ineligible_transform_contract", 0)
+    fold_audit = audit_counts.setdefault("fold_search_audit", [])
 
-    def is_identity_safe(item):
+    def identity_safety_reason(item):
         if not isinstance(item, dict):
-            return False
+            return "invalid_fold_search_record"
         state = item.get("fit_transform_state")
         if not isinstance(state, dict):
-            return False
+            return "missing_fit_transform_state"
         flags = item.get("outer_x_log_flags")
         if not isinstance(flags, list) or len(flags) != len(names):
-            return False
-        if any(flag is not False for flag in flags) or item.get("outer_y_log") is not False:
-            return False
+            return "missing_or_misaligned_input_log_flags"
+        if any(flag is not False for flag in flags):
+            return "nonidentity_input_log_transform"
+        if item.get("outer_y_log") is not False:
+            return "nonidentity_or_unknown_target_log_transform"
         scales = state.get("x_scales")
         if not isinstance(scales, list) or len(scales) != len(names):
-            return False
+            return "missing_or_misaligned_input_scales"
         try:
             if not all(float(value) == 1.0 for value in scales):
-                return False
+                return "nonidentity_input_scale"
             if float(state.get("y_std")) != 1.0:
-                return False
+                return "nonidentity_or_unknown_target_scale"
         except (TypeError, ValueError, OverflowError):
-            return False
+            return "invalid_scale_metadata"
         if state.get("gm_pairs") or state.get("ratio_pairs") or state.get("reciprocal_indices"):
-            return False
+            return "engineered_features_present"
         if state.get("input_feature_count") != len(names):
-            return False
+            return "raw_input_feature_count_mismatch"
         if list(state.get("feature_names") or []) != names:
-            return False
+            return "raw_feature_names_mismatch"
         if list(item.get("fit_variable_names") or []) != names:
-            return False
+            return "fit_variable_names_mismatch"
         expression = str(item.get("fit_expression") or "").strip()
-        return bool(expression and not expression.startswith("["))
+        if not expression:
+            return "missing_fit_expression"
+        if expression.startswith("["):
+            return "unsupported_expression_schema"
+        return None
 
     for item in fold_searches or []:
-        if not is_identity_safe(item):
+        reason = identity_safety_reason(item)
+        state = item.get("fit_transform_state") if isinstance(item, dict) else None
+        expression = (
+            str(item.get("fit_expression") or "").strip()
+            if isinstance(item, dict) else ""
+        )
+        fold_record = {
+            "repeat": item.get("repeat") if isinstance(item, dict) else None,
+            "fold": item.get("fold") if isinstance(item, dict) else None,
+            "seed": item.get("seed") if isinstance(item, dict) else None,
+            "fit_rows": item.get("fit_rows") if isinstance(item, dict) else None,
+            "validation_rows": item.get("validation_rows") if isinstance(item, dict) else None,
+            "expression": expression or None,
+            "fit_variable_names": (
+                list(item.get("fit_variable_names") or [])
+                if isinstance(item, dict) else []
+            ),
+            "raw_space_eligible": reason is None,
+            "eligibility_reason": reason or "identity_raw_space_contract_passed",
+            "transform_contract": {
+                "outer_x_log_flags": (
+                    list(item.get("outer_x_log_flags") or [])
+                    if isinstance(item, dict) else []
+                ),
+                "outer_y_log": item.get("outer_y_log") if isinstance(item, dict) else None,
+                "x_scales": list(state.get("x_scales") or []) if isinstance(state, dict) else [],
+                "y_std": state.get("y_std") if isinstance(state, dict) else None,
+                "gm_pairs": list(state.get("gm_pairs") or []) if isinstance(state, dict) else [],
+                "ratio_pairs": list(state.get("ratio_pairs") or []) if isinstance(state, dict) else [],
+                "reciprocal_indices": list(state.get("reciprocal_indices") or []) if isinstance(state, dict) else [],
+                "feature_names": list(state.get("feature_names") or []) if isinstance(state, dict) else [],
+            },
+        }
+        fold_audit.append(fold_record)
+        if reason is not None:
             audit_counts["ineligible_transform_contract"] += 1
             continue
         audit_counts["identity_safe_fold_searches"] += 1
-        expression = str(item["fit_expression"]).strip()
         entry = by_expression.setdefault(expression, {
             "expression": expression,
             "variable_names": names,
@@ -257,8 +298,10 @@ def extract_identity_safe_fold_promotions(
             "fit_rows": item.get("fit_rows"),
             "validation_rows": item.get("validation_rows"),
         })
-    return list(by_expression.values())
-
+    promotions = list(by_expression.values())
+    for promotion in promotions:
+        promotion["recurrence_count"] = len(promotion["fold_origins"])
+    return promotions
 
 def select_hybrid_search_configuration(
     X_train: np.ndarray,
