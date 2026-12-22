@@ -154,13 +154,13 @@ def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
     inputs = trigger["workflow_dispatch"]["inputs"]
     assert "[:family]" in inputs["defi_stats_config"]["description"]
     assert "DeFi A-D campaigns" in inputs["aggregate_run_id"]["description"]
-    assert len(inputs) <= 25
+    assert len(inputs) <= 10
     worker = workflow["jobs"]["defi_stats_worker"]
     assert "!(startsWith(inputs.experiments" in worker["if"]
     assert any(step.get("name") == "Checkout cumulative DeFi checkpoint code" for step in worker["steps"])
     aggregate = workflow["jobs"]["defi_stats_aggregate"]
     aggregate_if = aggregate["if"]
-    assert "inputs.defi_stats_full_run ||" in aggregate_if
+    assert "fromJSON(github.event.inputs.advanced_config || '{}').defi_stats_full_run == 'true'" in aggregate_if
     assert "fromJSON(inputs.experiments).aggregate_only == true" in aggregate_if
     assert "aggregate_only == true" in aggregate["if"]
     validation = next(step for step in aggregate["steps"] if step.get("name") == "Validate aggregate-only recovery request")
@@ -377,4 +377,6 @@ def test_defi_stats_workflow_defaults_to_full_catalogue():
     workflow_path = ROOT / ".github/workflows/ci_runner_repro.yml"
     workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
     trigger = workflow.get("on", workflow.get(True, {}))
-    assert trigger["workflow_dispatch"]["inputs"]["defi_stats_full_run"]["default"] is True
+    import json
+    advanced = json.loads(trigger["workflow_dispatch"]["inputs"]["advanced_config"]["default"])
+    assert advanced["defi_stats_full_run"] == "true"

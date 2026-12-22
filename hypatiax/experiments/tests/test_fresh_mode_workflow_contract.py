@@ -18,8 +18,8 @@ class FreshModeWorkflowContract(unittest.TestCase):
         cls.text = WORKFLOW.read_text(encoding="utf-8")
 
     def test_fresh_mode_is_opt_in_and_limited_to_provenance_run(self):
-        self.assertIn("      fresh_mode:", self.text)
-        self.assertIn('        default: "false"', self.text)
+        self.assertIn('"fresh_mode":"false"', self.text)
+        self.assertIn("fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode", self.text)
         planner = (ROOT / ".github/scripts/compute_pending_task_matrix.py").read_text(encoding="utf-8")
         self.assertIn('"exp1-provenance":    5', planner)
         self.assertIn("python3 .github/scripts/compute_pending_task_matrix.py", self.text)
@@ -51,7 +51,7 @@ class FreshModeWorkflowContract(unittest.TestCase):
         self.assertGreaterEqual(cache_actions, 4)
 
     def test_fresh_mode_never_seeds_or_resumes_checkpoints(self):
-        self.assertIn("github.event.inputs.fresh_mode != 'true' }}", self.text)
+        self.assertIn("fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true'", self.text)
         resume_lines = [line for line in self.text.splitlines() if "RESUME:" in line]
         self.assertTrue(any("fresh_mode == 'true'" in line and "'false'" in line for line in resume_lines))
 
@@ -78,12 +78,12 @@ class FreshModeWorkflowContract(unittest.TestCase):
                 len(lines),
             )
             step_block = "\\n".join(lines[start:end])
-            self.assertIn("github.event.inputs.fresh_mode != 'true'", step_block)
+            self.assertIn("fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true'", step_block)
             for exclusion in smoke_exclusions:
                 self.assertIn(exclusion, step_block)
 
         baseline = self.text.split("Commit and push corrected baseline", 1)[1]
-        self.assertIn("github.event.inputs.fresh_mode != 'true'", baseline)
+        self.assertIn("fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true'", baseline)
 
     def test_route_smoke_is_artifact_only_across_both_commit_gates(self):
         lines = self.text.splitlines()
