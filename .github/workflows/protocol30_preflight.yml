@@ -48,6 +48,7 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
+          import json
           import re
           import yaml
 
@@ -55,20 +56,13 @@ jobs:
           config = yaml.safe_load(Path("config/repro.yaml").read_text())
           pysr = config["pysr"]
 
-          def input_default(input_name):
-              lines = workflow.splitlines()
-              marker = f"      {input_name}:"
-              try:
-                  start = lines.index(marker)
-              except ValueError:
-                  raise SystemExit(f"Missing workflow input: {input_name}")
-              for line in lines[start + 1:]:
-                  if line.startswith("      ") and not line.startswith("        "):
-                      break
-                  match = re.match(r'\s+default:\s*["\']?([^"\']+)["\']?\s*$', line)
-                  if match:
-                      return match.group(1)
-              raise SystemExit(f"Missing default for workflow input: {input_name}")
+          workflow_doc = yaml.safe_load(workflow)
+          # PyYAML's YAML 1.1 resolver parses GitHub's "on" key as True.
+          dispatch_inputs = workflow_doc.get(True, {}).get("workflow_dispatch", {}).get("inputs", {})
+          try:
+              advanced_config = json.loads(dispatch_inputs["advanced_config"]["default"])
+          except (KeyError, TypeError, json.JSONDecodeError) as exc:
+              raise SystemExit(f"Invalid advanced_config workflow default: {exc}")
 
           def env_fallback(name):
               match = re.search(
@@ -93,7 +87,9 @@ jobs:
               "pysr_populations": str(pysr["populations"]),
           }
           for input_name, config_value in expected.items():
-              actual = input_default(input_name)
+              actual = advanced_config.get(input_name)
+              if actual is None:
+                  raise SystemExit(f"Missing {input_name} in advanced_config default")
               if actual != config_value:
                   raise SystemExit(
                       f"{input_name} default {actual} != repro.yaml {config_value}"
