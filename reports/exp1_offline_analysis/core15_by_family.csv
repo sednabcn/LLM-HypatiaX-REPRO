@@ -1,0 +1,46 @@
+arm,family,attempted,success,failed,median_test_r2
+pysr_only,Allometric Scaling,5,5,0,0.99724
+pysr_only,Arrhenius,5,5,0,0.996833
+pysr_only,Constant Product,5,5,0,0.992054
+pysr_only,Gravitational Force,5,5,0,0.949931
+pysr_only,Henderson-Hasselbalch,5,5,0,0.996014
+pysr_only,Ideal Gas Law,5,5,0,0.997853
+pysr_only,Impermanent Loss,5,5,0,0.997825
+pysr_only,Kinetic Energy,5,5,0,0.998117
+pysr_only,Liquidation Price,5,5,0,0.996851
+pysr_only,Logistic Growth,5,5,0,0.996847
+pysr_only,Michaelis-Menten,5,5,0,0.995785
+pysr_only,Portfolio Std Dev,5,5,0,0.936649
+pysr_only,Price Impact,5,5,0,0.997594
+pysr_only,Rate Law,5,5,0,0.997087
+pysr_only,Value at Risk,5,5,0,0.99588
+hypatia,Allometric Scaling,5,5,0,0.997216
+hypatia,Arrhenius,5,1,4,0.997524
+hypatia,Constant Product,5,5,0,0.992054
+hypatia,Gravitational Force,5,5,0,0.955104
+hypatia,Henderson-Hasselbalch,5,0,5,
+hypatia,Ideal Gas Law,5,1,4,0.998275
+hypatia,Impermanent Loss,5,0,5,
+hypatia,Kinetic Energy,5,5,0,0.998117
+hypatia,Liquidation Price,5,5,0,0.996845
+hypatia,Logistic Growth,5,5,0,0.996849
+hypatia,Michaelis-Menten,5,5,0,0.997444
+hypatia,Portfolio Std Dev,5,5,0,0.997102
+hypatia,Price Impact,5,5,0,0.996927
+hypatia,Rate Law,5,5,0,0.99717
+hypatia,Value at Risk,5,5,0,0.995878
+hypatia_nollm,Allometric Scaling,5,5,0,0.997271
+hypatia_nollm,Arrhenius,5,2,3,0.997542
+hypatia_nollm,Constant Product,5,5,0,0.992054
+hypatia_nollm,Gravitational Force,5,0,5,
+hypatia_nollm,Henderson-Hasselbalch,5,5,0,0.997151
+hypatia_nollm,Ideal Gas Law,5,5,0,0.997853
+hypatia_nollm,Impermanent Loss,5,0,5,
+hypatia_nollm,Kinetic Energy,5,5,0,0.998112
+hypatia_nollm,Liquidation Price,5,5,0,0.996845
+hypatia_nollm,Logistic Growth,5,5,0,0.996849
+hypatia_nollm,Michaelis-Menten,5,5,0,0.997444
+hypatia_nollm,Portfolio Std Dev,5,5,0,0.997081
+hypatia_nollm,Price Impact,5,5,0,0.997594
+hypatia_nollm,Rate Law,5,5,0,0.99717
+hypatia_nollm,Value at Risk,5,5,0,0.995879

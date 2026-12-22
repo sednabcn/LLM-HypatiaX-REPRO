@@ -1,0 +1,313 @@
+{
+  "schema_version": 1,
+  "inputs": {
+    "defi": {
+      "random_40_60": {
+        "files": {
+          "42": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_4060/hypatiax_defi_benchmark_v3c_4060_results.json",
+          "99": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_4060/hypatiax_defi_benchmark_v3c_4060_results_seed99.json",
+          "123": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_4060/hypatiax_defi_benchmark_v3c_4060_results_seed123.json",
+          "777": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_4060/hypatiax_defi_benchmark_v3c_4060_results_seed777.json",
+          "2024": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_4060/hypatiax_defi_benchmark_v3c_4060_results_seed2024.json"
+        },
+        "n_records": 370
+      },
+      "random_80_20": {
+        "files": {
+          "42": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/hypatiax_defi_benchmark_v3c_8020_results.json",
+          "99": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/hypatiax_defi_benchmark_v3c_8020_results_seed99.json",
+          "123": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/hypatiax_defi_benchmark_v3c_8020_results_seed123.json",
+          "777": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/hypatiax_defi_benchmark_v3c_8020_results_seed777.json",
+          "2024": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_random_8020/hypatiax_defi_benchmark_v3c_8020_results_seed2024.json"
+        },
+        "n_records": 370
+      },
+      "pca_40_60": {
+        "files": {
+          "42": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/hypatiax_defi_benchmark_pca_results_seed42.json",
+          "99": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/hypatiax_defi_benchmark_pca_results_seed99.json",
+          "123": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/hypatiax_defi_benchmark_pca_results_seed123.json",
+          "777": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/hypatiax_defi_benchmark_pca_results_seed777.json",
+          "2024": "hypatiax/data/results/comparison_results/noise-noiseless/15_pca/hypatiax_defi_benchmark_pca_results_seed2024.json"
+        },
+        "n_records": 370
+      },
+      "pca_80_20": {
+        "files": {
+          "42": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020/hypatiax_defi_benchmark_pca_8020_results_seed42.json",
+          "99": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020/hypatiax_defi_benchmark_pca_8020_results_seed99.json",
+          "123": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020/hypatiax_defi_benchmark_pca_8020_results_seed123.json",
+          "777": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020/hypatiax_defi_benchmark_pca_8020_results_seed777.json",
+          "2024": "hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_pca_8020/hypatiax_defi_benchmark_pca_8020_results_seed2024.json"
+        },
+        "n_records": 370
+      }
+    },
+    "core15_files": {
+      "123": "hypatiax/data/results/ablation/exp1_ablation_seed123/exp1_ablation_results.json",
+      "2024": "hypatiax/data/results/ablation/exp1_ablation_seed2024/exp1_ablation_results.json",
+      "42": "hypatiax/data/results/ablation/exp1_ablation/exp1_ablation_results.json",
+      "777": "hypatiax/data/results/ablation/exp1_ablation_seed777/exp1_ablation_results.json",
+      "99": "hypatiax/data/results/ablation/exp1_ablation_seed99/exp1_ablation_results.json"
+    },
+    "core15_manifest_all_complete": true,
+    "core15_cross_seed_problems": []
+  },
+  "policy": {
+    "unit_of_analysis": "equation / equation family (seeds nested)",
+    "defi_equation_value": "median over seeds of finite hybrid/NN test_r2",
+    "catastrophic_r2": -10.0,
+    "ci": "bootstrap 95% over units",
+    "test": "Wilcoxon signed-rank, Holm across the listed comparisons"
+  },
+  "defi_comparisons": [
+    {
+      "n_pairs": 72,
+      "mean_diff": -0.14459121219657367,
+      "median_diff": -0.0014852567325551735,
+      "ci95_mean": [
+        -0.2449183671880681,
+        -0.05224119946229667
+      ],
+      "wilcoxon_p": 0.00023206764575648396,
+      "a_better": 16,
+      "b_better": 56,
+      "comparison": "hybrid: random_40_60 - pca_40_60",
+      "holm_p": 0.0013924058745389037
+    },
+    {
+      "n_pairs": 73,
+      "mean_diff": -0.119570360086735,
+      "median_diff": -0.0004578344048570271,
+      "ci95_mean": [
+        -0.2197338396820902,
+        -0.020565133277132937
+      ],
+      "wilcoxon_p": 0.00023266688337491176,
+      "a_better": 15,
+      "b_better": 58,
+      "comparison": "hybrid: random_80_20 - pca_80_20",
+      "holm_p": 0.0013924058745389037
+    },
+    {
+      "n_pairs": 74,
+      "mean_diff": 0.011175486173655127,
+      "median_diff": 0.0,
+      "ci95_mean": [
+        0.003843609363947669,
+        0.020097944314025215
+      ],
+      "wilcoxon_p": 0.0009815397525216685,
+      "a_better": 14,
+      "b_better": 0,
+      "comparison": "random_40_60: hybrid - neural_network",
+      "holm_p": 0.003926159010086674
+    },
+    {
+      "n_pairs": 74,
+      "mean_diff": 0.005329325265070515,
+      "median_diff": 0.0,
+      "ci95_mean": [
+        0.0011912120225027365,
+        0.01084661781982113
+      ],
+      "wilcoxon_p": 0.0014737808438751421,
+      "a_better": 13,
+      "b_better": 0,
+      "comparison": "random_80_20: hybrid - neural_network",
+      "holm_p": 0.004421342531625426
+    },
+    {
+      "n_pairs": 72,
+      "mean_diff": 0.0017771026485531088,
+      "median_diff": 0.0,
+      "ci95_mean": [
+        0.0,
+        0.005092217771823205
+      ],
+      "wilcoxon_p": 0.17971249487899976,
+      "a_better": 2,
+      "b_better": 0,
+      "comparison": "pca_40_60: hybrid - neural_network",
+      "holm_p": 0.3594249897579995
+    },
+    {
+      "n_pairs": 73,
+      "mean_diff": 0.00014249496070971483,
+      "median_diff": 0.0,
+      "ci95_mean": [
+        0.0,
+        0.0003896922196839872
+      ],
+      "wilcoxon_p": 0.17971249487899976,
+      "a_better": 2,
+      "b_better": 0,
+      "comparison": "pca_80_20: hybrid - neural_network",
+      "holm_p": 0.3594249897579995
+    },
+    {
+      "n_pairs": 74,
+      "mean_diff": 0.026416862256024465,
+      "median_diff": 0.000904408557127645,
+      "ci95_mean": [
+        -0.024459985908884645,
+        0.08112518072030309
+      ],
+      "wilcoxon_p": 5.033856560622958e-05,
+      "a_better": 60,
+      "b_better": 14,
+      "comparison": "hybrid: random_80_20 - random_40_60",
+      "holm_p": 0.00040270852484983665
+    },
+    {
+      "n_pairs": 72,
+      "mean_diff": 0.004126239001218816,
+      "median_diff": 2.5948268889131043e-07,
+      "ci95_mean": [
+        -0.06127178188744548,
+        0.050865385713875534
+      ],
+      "wilcoxon_p": 0.00017838835366776955,
+      "a_better": 51,
+      "b_better": 14,
+      "comparison": "hybrid: pca_80_20 - pca_40_60",
+      "holm_p": 0.0012487184756743868
+    }
+  ],
+  "core15_per_arm": {
+    "pysr_only": {
+      "attempted": 75,
+      "success": 75,
+      "failed_or_missing": 0,
+      "success_rate": 1.0,
+      "test_r2_n_finite": 75,
+      "test_r2_median": 0.9969272348400462,
+      "test_r2_mean": 0.9843080189891071,
+      "test_r2_mean_ci95": [
+        0.9705947984630268,
+        0.9929010737430297
+      ],
+      "test_r2_min": 0.5898455784859227,
+      "far_have_outcome": 75,
+      "far_missing_outcome": 0,
+      "far_catastrophic_flag": 7,
+      "far_status_counts": {
+        "catastrophic": 7,
+        "ok": 67,
+        "nonfinite_pred": 1
+      },
+      "far_r2_below_0.95": 12,
+      "far_r2_median": 0.9998338129678238
+    },
+    "hypatia": {
+      "attempted": 75,
+      "success": 57,
+      "failed_or_missing": 18,
+      "success_rate": 0.76,
+      "test_r2_n_finite": 57,
+      "test_r2_median": 0.9970408969696622,
+      "test_r2_mean": 0.9149039383622054,
+      "test_r2_mean_ci95": [
+        0.7596734295503131,
+        0.9958760214820321
+      ],
+      "test_r2_min": -3.270864840326385,
+      "far_have_outcome": 58,
+      "far_missing_outcome": 17,
+      "far_catastrophic_flag": 1,
+      "far_status_counts": {
+        "ok": 57,
+        "catastrophic": 1
+      },
+      "far_r2_below_0.95": 5,
+      "far_r2_median": 0.9999722917153275
+    },
+    "hypatia_nollm": {
+      "attempted": 75,
+      "success": 62,
+      "failed_or_missing": 13,
+      "success_rate": 0.8266666666666667,
+      "test_r2_n_finite": 62,
+      "test_r2_median": 0.9972560907051402,
+      "test_r2_mean": 0.9965423015128873,
+      "test_r2_mean_ci95": [
+        0.9955618624624937,
+        0.9972577014507202
+      ],
+      "test_r2_min": 0.9714023711191218,
+      "far_have_outcome": 63,
+      "far_missing_outcome": 12,
+      "far_catastrophic_flag": 0,
+      "far_status_counts": {
+        "ok": 63
+      },
+      "far_r2_below_0.95": 4,
+      "far_r2_median": 0.9995625228159449
+    }
+  },
+  "core15_comparisons": [
+    {
+      "n_pairs": 12,
+      "mean_diff": -4.780524651684659e-05,
+      "median_diff": 0.0,
+      "ci95_mean": [
+        -0.00017014432825722587,
+        2.5954004039568934e-05
+      ],
+      "wilcoxon_p": 1.0,
+      "a_better": 3,
+      "b_better": 3,
+      "comparison": "hypatia - hypatia_nollm (median test R2 per family, both-success units)",
+      "unit": "equation family",
+      "matched_units": {
+        "both": 52,
+        "a_only": 5,
+        "b_only": 10,
+        "neither": 8
+      },
+      "holm_p": 1.0
+    },
+    {
+      "n_pairs": 13,
+      "mean_diff": 0.005179118992329001,
+      "median_diff": 2.4719940002748686e-06,
+      "ci95_mean": [
+        5.5141634665964016e-05,
+        0.014723760604227927
+      ],
+      "wilcoxon_p": 0.167724609375,
+      "a_better": 8,
+      "b_better": 5,
+      "comparison": "hypatia - pysr_only (median test R2 per family, both-success units)",
+      "unit": "equation family",
+      "matched_units": {
+        "both": 57,
+        "a_only": 0,
+        "b_only": 18,
+        "neither": 0
+      },
+      "holm_p": 0.33544921875
+    },
+    {
+      "n_pairs": 13,
+      "mean_diff": 0.0049206443536524615,
+      "median_diff": 2.4719940002748686e-06,
+      "ci95_mean": [
+        0.00010276195990819624,
+        0.014251656445761807
+      ],
+      "wilcoxon_p": 0.06396484375,
+      "a_better": 8,
+      "b_better": 4,
+      "comparison": "hypatia_nollm - pysr_only (median test R2 per family, both-success units)",
+      "unit": "equation family",
+      "matched_units": {
+        "both": 62,
+        "a_only": 0,
+        "b_only": 13,
+        "neither": 0
+      },
+      "holm_p": 0.19189453125
+    }
+  ]
+}
