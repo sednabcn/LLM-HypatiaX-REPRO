@@ -69,6 +69,12 @@ def test_run_case_records_far_region_metrics_and_flags():
     json.dumps(rec)
 
 
+def test_smoke_runs_do_not_commit_results():
+    wf = (ROOT / ".github/workflows/ci_runner_repro.yml").read_text()
+    seg = wf.split("  failure_run_seeds:")[1].split("\n  random_run_exp1_4060:")[0]
+    assert "task_ids_override == ''" in seg
+
+
 def test_main_runs_resumes_and_summarises(tmp_path, monkeypatch):
     monkeypatch.setattr(mod, "load_benchmark", lambda variant, seed: StubBench)
     args = ["--variant", "pca", "--seed", "99", "--strata", "controls", "--output-dir", str(tmp_path)]
