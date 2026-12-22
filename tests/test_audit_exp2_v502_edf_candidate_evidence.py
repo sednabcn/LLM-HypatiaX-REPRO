@@ -10,7 +10,15 @@ def _protocol(case_id, domain, direction):
         "source": "pysr_search",
         "eligible": True,
         "expression": "sqrt(x0)",
-        "metrics": {"training_validation": {
+        "metrics": {
+            "fold_local_promotion": {
+                "expression": "sqrt(x0)",
+                "promotion_contract": "identity_raw_space_v1",
+                "recurrence_count": 2,
+                "fold_origins": [{"fold": 0}, {"fold": 1}],
+                "far_test_data_used": False,
+            },
+            "training_validation": {
             "mean_normalized_rmse": 0.5,
             "fold_metrics": [{"normalized_rmse": 0.4}, {"normalized_rmse": 0.6}],
             "expression_stability": {
@@ -35,6 +43,38 @@ def _protocol(case_id, domain, direction):
                     "discovery_report": {
                         "selected_candidate_id": "selected",
                         "pareto_candidate_ids": ["selected"],
+                        "status": "provisional",
+                        "provenance": {
+                            "fold_local_candidate_promotion": {
+                                "enabled": True,
+                                "discovered": 3,
+                                "unique_identity_safe_expressions": 1,
+                                "promoted_to_candidate_pool": 1,
+                                "identity_safe_fold_searches": 2,
+                                "ineligible_transform_contract": 1,
+                                "fold_search_audit": [{
+                                    "fold": 0, "expression": "sqrt(x0)",
+                                    "raw_space_eligible": True,
+                                    "eligibility_reason": "identity_raw_space_contract_passed",
+                                }],
+                            },
+                            "fold_local_candidate_outcomes": [{
+                                "candidate_id": "selected",
+                                "recurrence_count": 2,
+                                "candidate_validator_eligible": True,
+                                "training_validation_status": "evaluated",
+                                "mean_normalized_rmse": 0.5,
+                                "pareto_eligible": True,
+                                "selected": True,
+                                "selection_outcome": "selected",
+                                "far_test_data_used": False,
+                            }],
+                            "candidate_quality_gate": {
+                                "max_candidate_mean_normalized_rmse": 1.0,
+                                "passed": True,
+                                "calibration_status": "caller_declared_threshold_not_automatically_calibrated",
+                            },
+                        },
                         "candidates": [selected, llm],
                     },
                     "raw_component_predictions": {
@@ -74,6 +114,14 @@ def test_audit_extracts_saved_candidates_without_claiming_missing_diagnostics(tm
     for case in report["cases"]:
         assert case["candidate_count"] == 2
         assert case["selected_candidate_source"] == "pysr_search"
+        assert case["candidate_summaries"][0]["fold_local_promotion"]["recurrence_count"] == 2
+        assert case["candidate_summaries"][0]["pareto_eligible"] is True
+        assert case["fold_local_candidate_promotion_audit"]["ineligible_transform_contract"] == 1
+        assert case["fold_local_candidate_outcomes"][0]["selection_outcome"] == "selected"
+        assert case["fold_local_candidate_quality_gate"]["calibration_status"] == (
+            "caller_declared_threshold_not_automatically_calibrated"
+        )
+        assert case["discovery_report_status"] == "provisional"
         assert case["selected_training_validation"]["fold_count"] == 2
         assert case["selected_training_validation"]["unique_expression_count"] == 2
         assert case["far_prediction_rows"] == 40
