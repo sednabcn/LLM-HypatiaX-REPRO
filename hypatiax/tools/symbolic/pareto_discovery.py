@@ -138,6 +138,7 @@ def select_pareto_discovery_report(
     minimum_valid_folds: int = 2,
     require_nested_structure_evidence: bool = False,
     soft_constraint_ids: Sequence[str] = (),
+    max_candidate_mean_normalized_rmse: float | None = None,
 ) -> DiscoveryReport:
     """Build a report and Pareto front using only declared gates and train folds.
 
@@ -154,6 +155,13 @@ def select_pareto_discovery_report(
     """
     if minimum_valid_folds < 1:
         raise ValueError("minimum_valid_folds must be >= 1")
+    if max_candidate_mean_normalized_rmse is not None and (
+        isinstance(max_candidate_mean_normalized_rmse, bool)
+        or not isinstance(max_candidate_mean_normalized_rmse, (int, float))
+        or not math.isfinite(float(max_candidate_mean_normalized_rmse))
+        or float(max_candidate_mean_normalized_rmse) < 0.0
+    ):
+        raise ValueError("max_candidate_mean_normalized_rmse must be finite and nonnegative")
     declared_soft_ids = tuple(soft_constraint_ids)
     if len(set(declared_soft_ids)) != len(declared_soft_ids) or any(not isinstance(item, str) or not item.strip() for item in declared_soft_ids):
         raise ValueError("soft_constraint_ids must be unique non-empty strings")
@@ -294,8 +302,19 @@ def select_pareto_discovery_report(
         and outcome.status not in {"pass", "not_applicable"}
         for outcome in selected.constraint_outcomes
     )
+    selected_scores = _finite_fold_scores(selected)
+    selected_mean_nrmse = sum(selected_scores) / len(selected_scores)
+    candidate_quality_provisional = (
+        max_candidate_mean_normalized_rmse is not None
+        and selected_mean_nrmse > float(max_candidate_mean_normalized_rmse)
+    )
+    report_status = (
+        "provisional" if candidate_quality_provisional
+        else "accepted_with_warnings" if has_soft_warning
+        else "accepted"
+    )
     return DiscoveryReport(
-        status="accepted_with_warnings" if has_soft_warning else "accepted",
+        status=report_status,
         candidates=tuple(enriched),
         selected_candidate_id=selected_id,
         pareto_candidate_ids=pareto_ids,
@@ -320,6 +339,13 @@ def select_pareto_discovery_report(
                 "candidate_id",
             ],
             "far_test_data_used_for_selection": False,
+            "candidate_quality_gate": {
+                "max_mean_normalized_rmse": max_candidate_mean_normalized_rmse,
+                "selected_mean_normalized_rmse": selected_mean_nrmse,
+                "passed": not candidate_quality_provisional,
+                "action": "mark_provisional" if candidate_quality_provisional else "none",
+                "calibration_status": "caller_declared_threshold_not_automatically_calibrated",
+            },
             "nested_structure_evidence_required": require_nested_structure_evidence,
             "nested_structure_evidence_role": "candidate_specific_recurrence_gate" if require_nested_structure_evidence else "optional_audit",
             "soft_constraint_ids": list(declared_soft_ids),
