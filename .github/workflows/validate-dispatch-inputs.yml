@@ -1,0 +1,32 @@
+name: Validate runner workflow dispatch inputs
+
+on:
+  push:
+    branches:
+      - fix/workflow-dispatch-input-limit
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    name: Validate ci_runner_repro workflow
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out proposed workflow revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Identify checked-out revision
+        run: |
+          echo "Target revision:"
+          git rev-parse HEAD
+          echo "Workflow under test:"
+          sha256sum .github/workflows/ci_runner_repro.yml
+      - name: Run actionlint
+        uses: docker://rhysd/actionlint:1.7.7
+        with:
+          args: -color .github/workflows/ci_runner_repro.yml
