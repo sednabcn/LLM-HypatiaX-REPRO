@@ -240,6 +240,8 @@ env:
   HYPATIAX_STRICT: "1"
   # exp1_ablation: run the third (no-LLM) arm. Ignored by every other experiment.
   HYPATIAX_NOLLM_ARM: "1"
+  # Tree composition is opt-in for the isolated capacitor diagnostic only.
+  HYPATIAX_ENABLE_FOLD_SUBTREE_COMPOSITION: "${{ github.event.inputs.experiment == 'exp2_v502_capacitor_tree_smoke' && '1' || '0' }}"
   HYPATIAX_HOLDOUT: "1"   # L06: held-out llm/nn/blend R2 (extra NN fit per case)
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   # Informational legacy budget only; GitHub Actions timeout-minutes is the hard job limit.
