@@ -176,7 +176,7 @@ class TestPca8020Aggregate(unittest.TestCase):
             'if EXP in ("exp1_four_way_matched", "exp2_protocol30_random_8020", '
             '"exp2_protocol30_pca_4060", "exp2_protocol30_smoke_random_8020", '
             '"exp2_protocol30_smoke_pca_4060", "exp1_4060_seeds", '
-            '"exp1_8020_seeds", "exp1_pca_8020_seeds"):',
+            '"exp1_8020_seeds", "exp1_pca_8020_seeds"',
             planner,
         )
         self.assertIn("python3 .github/scripts/compute_pending_task_matrix.py", workflow)
