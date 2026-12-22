@@ -394,13 +394,16 @@ def test_capacitor_tree_smoke_planner_rejects_task_override(tmp_path):
     assert not output.exists()
 
 
-def test_capacitor_tree_smoke_is_artifact_only_and_enables_composition():
+def test_capacitor_tree_smoke_is_artifact_only_and_scopes_composition():
     workflow = (ROOT / ".github" / "workflows" / "ci_runner_repro.yml").read_text()
     benchmark = (ROOT / "hypatiax" / "experiments" / "benchmarks" / "run_comparative_suite_benchmark_v2.py").read_text()
     assert "exp2_v502_capacitor_tree_smoke" in workflow
     assert "run_exp2_hybrid_discovery_v502_capacitor_tree_smoke.py" in workflow
     assert "github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke'" in workflow
     assert "needs.plan.outputs.exp_id != 'exp2_v502_capacitor_tree_smoke'" in workflow
-    assert '"compose_fold_subtrees": True' in benchmark
+    assert "from hypatiax.experiments.benchmarks.exp2_tree_composition_config import fold_subtree_composition_enabled" in benchmark
+    assert '"compose_fold_subtrees": fold_subtree_composition_enabled()' in benchmark
+    assert "HYPATIAX_ENABLE_FOLD_SUBTREE_COMPOSITION" in workflow
+    assert "github.event.inputs.experiment == 'exp2_v502_capacitor_tree_smoke'" in workflow
     assert '"minimum_subtree_recurrence": 2' in benchmark
     assert '"max_composed_candidates": 24' in benchmark

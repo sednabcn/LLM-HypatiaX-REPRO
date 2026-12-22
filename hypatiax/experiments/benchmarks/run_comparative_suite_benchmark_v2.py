@@ -78,6 +78,7 @@ import hashlib
 import re
 import sys
 import time
+from hypatiax.experiments.benchmarks.exp2_tree_composition_config import fold_subtree_composition_enabled
 import warnings
 import subprocess
 from dataclasses import dataclass, field
@@ -3989,7 +3990,7 @@ class HybridSystemV50_2Method(BaseMethod):
                     # Compose a bounded candidate grammar from recurrent,
                     # identity-safe raw-space fold subtrees. Composed trees
                     # still pass the normal validator and training-fold gates.
-                    "compose_fold_subtrees": True,
+                    "compose_fold_subtrees": fold_subtree_composition_enabled(),
                     "minimum_subtree_recurrence": 2,
                     "max_composition_subtrees": 16,
                     "max_composed_candidates": 24,
