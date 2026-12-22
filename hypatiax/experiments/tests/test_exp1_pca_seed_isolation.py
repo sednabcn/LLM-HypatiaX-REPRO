@@ -137,7 +137,7 @@ def test_exp1b_pca_force_rerun_bypasses_existing_results_guard():
     )
     exp1b_job = "\n".join(lines[job_start:job_end])
     check = exp1b_job.split("- name: Check if exp1b_pca results already exist", 1)[1].split("- name: Set up Python", 1)[0]
-    assert "FORCE_RERUN: ${{ github.event.inputs.force_rerun || 'false' }}" in check
+    assert "fromJSON(github.event.inputs.advanced_config || '{}').force_rerun" in check
     assert 'if [[ "$FORCE_RERUN" == "true" ]]' in check
     assert "bypassing existing-results guard" in check
     run_step = exp1b_job.split("- name: Run exp1b_pca via run_all.sh", 1)[1].split("- name: Commit and push results", 1)[0]
