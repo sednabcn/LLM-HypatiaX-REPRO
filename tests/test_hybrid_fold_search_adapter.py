@@ -148,6 +148,42 @@ def test_engine_rejects_validation_outside_fit_selected_positive_domain():
 
 
 
+def test_search_configuration_selection_uses_requested_expanding_window_strategy(monkeypatch):
+    captured = {}
+
+    def fake_make_folds(n_samples, **kwargs):
+        captured["n_samples"] = n_samples
+        captured["fold_kwargs"] = kwargs
+        return ("fold-a", "fold-b", "fold-c")
+
+    def fake_select(factories, X, y, folds, **kwargs):
+        captured["folds"] = folds
+        captured["factory_count"] = len(factories)
+        return "selection"
+
+    monkeypatch.setattr(fold_search, "make_training_folds", fake_make_folds)
+    monkeypatch.setattr(
+        fold_search, "select_pysr_search_strategy_on_training_folds", fake_select
+    )
+    selection, parsimony = fold_search.select_hybrid_search_configuration(
+        np.arange(160, dtype=float).reshape(-1, 1),
+        np.arange(160, dtype=float),
+        variable_names=["x0"],
+        equation_name="ordered extrapolation test",
+        domain="general",
+        base_config=FakeConfig(),
+        n_splits=3,
+        validation_fraction=0.2,
+        fold_strategy="expanding_window",
+    )
+
+    assert selection == "selection"
+    assert captured["fold_kwargs"]["strategy"] == "expanding_window"
+    assert captured["folds"] == ("fold-a", "fold-b", "fold-c")
+    assert captured["factory_count"] == 3
+    assert set(parsimony) == {"baseline", "lower_parsimony", "higher_parsimony"}
+
+
 def test_nested_structure_search_fits_a_fresh_engine_inside_each_fold(monkeypatch):
     from hypatiax.tools.symbolic.training_validation import make_training_folds
 

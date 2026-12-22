@@ -64,6 +64,7 @@ class FreshModeWorkflowContract(unittest.TestCase):
         smoke_exclusions = (
             "needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020'",
             "needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060'",
+            "needs.plan.outputs.exp_id != 'exp2_route_smoke'",
         )
 
         for step_name in step_names:
@@ -83,6 +84,40 @@ class FreshModeWorkflowContract(unittest.TestCase):
 
         baseline = self.text.split("Commit and push corrected baseline", 1)[1]
         self.assertIn("github.event.inputs.fresh_mode != 'true'", baseline)
+
+    def test_route_smoke_is_artifact_only_across_both_commit_gates(self):
+        lines = self.text.splitlines()
+        expected_exclusion = "needs.plan.outputs.exp_id != 'exp2_route_smoke'"
+        for step_name in (
+            "Commit and push shard results to repo",
+            "Verify results committed to repo",
+        ):
+            start = next(
+                i for i, line in enumerate(lines)
+                if line.strip() == f"- name: {step_name}"
+            )
+            end = next(
+                (i for i in range(start + 1, len(lines))
+                 if lines[i].startswith("      - name: ")),
+                len(lines),
+            )
+            block = "\\n".join(lines[start:end])
+            self.assertEqual(block.count(expected_exclusion), 1, step_name)
+
+        upload_start = next(
+            i for i, line in enumerate(lines)
+            if line.strip() == "- name: Upload shard results artifact"
+        )
+        upload_end = next(
+            (i for i in range(upload_start + 1, len(lines))
+             if lines[i].startswith("      - name: ")),
+            len(lines),
+        )
+        upload_block = "\\n".join(lines[upload_start:upload_end])
+        self.assertIn("if: ${{ always()", upload_block)
+        self.assertIn("env.OUT_BASE", upload_block)
+        self.assertIn("needs.plan.outputs.result_subdir", upload_block)
+        self.assertIn("hypatiax-route-smoke-{1}-attempt-{2}", self.text)
 
     def test_seed_sharding_and_artifact_upload_are_preserved(self):
         planner = (ROOT / ".github/scripts/compute_pending_task_matrix.py").read_text(encoding="utf-8")

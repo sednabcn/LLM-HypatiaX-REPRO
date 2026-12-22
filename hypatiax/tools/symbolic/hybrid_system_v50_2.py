@@ -178,6 +178,66 @@ def _attach_selected_route_provenance(best_result, candidate_attempts, llm_attem
     best_result["llm_called"] = bool(llm_called)
     return best_result
 
+def _build_llm_proposal_acceptance_audit(candidate_records, *, generation_summary=None, selected_candidate_id=None, pareto_candidate_ids=None):
+    """Report proposal generation, admission, candidate-gate outcome and selection separately.
+
+    CandidateRecord.eligible is the authoritative result of the candidate validation
+    gates. A proposal being generated or admitted is never treated as accepted.
+    """
+    summary = generation_summary if isinstance(generation_summary, Mapping) else {}
+    pareto_ids = set(pareto_candidate_ids or ())
+    proposal_records = []
+    for record in candidate_records or ():
+        source = str(getattr(record, "source", "unknown"))
+        metrics = getattr(record, "metrics", {}) or {}
+        source_provenance = metrics.get("source_provenance", []) if isinstance(metrics, Mapping) else []
+        has_llm_lineage = source == "llm_proposal" or any(
+            isinstance(item, Mapping) and item.get("source") == "llm_proposal"
+            for item in (source_provenance or [])
+        )
+        if not has_llm_lineage:
+            continue
+        candidate_id = str(getattr(record, "candidate_id", "") or "")
+        eligible = getattr(record, "eligible", None)
+        validation_completed = isinstance(eligible, bool)
+        proposal_records.append({
+            "candidate_id": candidate_id or None,
+            "source": source,
+            "admitted": True,
+            "validation_completed": validation_completed,
+            "accepted_by_candidate_gates": eligible if validation_completed else None,
+            "validation_status": (
+                "accepted_by_candidate_gates" if eligible is True
+                else "rejected_by_candidate_gates" if eligible is False
+                else "unknown"
+            ),
+            "rejection_reasons": list(getattr(record, "rejection_reasons", ()) or ()),
+            "in_pareto_front": candidate_id in pareto_ids if candidate_id else False,
+            "selected": bool(candidate_id and candidate_id == selected_candidate_id),
+        })
+    generated = summary.get("llm_hypotheses_observed")
+    admitted = summary.get("llm_hypotheses_admitted")
+    generated = int(generated) if isinstance(generated, (int, np.integer)) else None
+    admitted = int(admitted) if isinstance(admitted, (int, np.integer)) else len(proposal_records)
+    validated = sum(item["validation_completed"] for item in proposal_records)
+    accepted = sum(item["accepted_by_candidate_gates"] is True for item in proposal_records)
+    rejected = sum(item["accepted_by_candidate_gates"] is False for item in proposal_records)
+    complete = validated == admitted
+    return {
+        "schema": "llm_proposal_acceptance_v1",
+        "status": "complete" if complete else ("partial" if proposal_records else "unknown"),
+        "generated_count": generated,
+        "admitted_count": admitted,
+        "validated_count": validated,
+        "accepted_by_candidate_gates_count": accepted,
+        "rejected_by_candidate_gates_count": rejected,
+        "unresolved_count": max(0, admitted - validated),
+        "selected_count": sum(item["selected"] for item in proposal_records),
+        "selection_is_separate_from_validation": True,
+        "proposal_records": proposal_records,
+    }
+
+
 def _build_unexpected_discovery_failure_report(
     exc,
     *,
@@ -211,7 +271,7 @@ def _build_unexpected_discovery_failure_report(
         "llm_attempt_info": list(llm_attempt_info or []),
     }
     return DiscoveryReport(
-        status="no_credible_candidate",
+        status="execution_failed",
         failure_reasons=(f"{exception_type}: {exception_message}",),
         provenance=provenance,
     ).to_dict()
@@ -2306,6 +2366,14 @@ class HybridDiscoverySystem:
                 ],
             )
             self._last_discovery_report = _report.to_dict()
+            if isinstance(self._last_discovery_report, dict):
+                _report_provenance = self._last_discovery_report.setdefault("provenance", {})
+                _report_provenance["llm_proposal_acceptance"] = _build_llm_proposal_acceptance_audit(
+                    _reported_candidates,
+                    generation_summary=result.get("discovery_candidate_generation"),
+                    selected_candidate_id=_report.selected_candidate_id,
+                    pareto_candidate_ids=_report.pareto_candidate_ids,
+                )
             _candidate_selection_telemetry["report_status"] = _report.status
             _candidate_selection_telemetry["provider_unavailable_fallback_used"] = bool(
                 _candidate_selection_telemetry["provider_unavailable_fallback_used"]
@@ -3083,6 +3151,9 @@ class HybridDiscoverySystem:
                             "max_mean_normalized_rmse"
                         ),
                         budget_runtime=self._active_budget_runtime,
+                        fold_strategy=str(
+                            _validation_settings.get("fold_strategy", "repeated_random")
+                        ),
                     )
                     self._training_only_search_selection = _selection.to_dict()
                     if _selection.status != "selected" or not _selection.selected_strategy:

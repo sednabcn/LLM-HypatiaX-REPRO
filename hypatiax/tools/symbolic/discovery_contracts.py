@@ -418,7 +418,7 @@ class CandidateRecord:
 
 
 DISCOVERY_STATUSES = frozenset({
-    "accepted", "provisional", "no_credible_candidate",
+    "accepted", "provisional", "no_credible_candidate", "execution_failed",
     "invalid_problem_specification", "no_candidates_generated",
     "all_candidates_failed_symbolic_validation",
     "all_candidates_failed_physical_gates",
@@ -450,7 +450,7 @@ class DiscoveryReport:
         if self.selected_candidate_id is not None and self.selected_candidate_id not in ids:
             raise ValueError("selected_candidate_id must identify a report candidate")
         if self.selected_candidate_id is not None and self.status in {
-            "no_credible_candidate", "invalid_problem_specification",
+            "no_credible_candidate", "execution_failed", "invalid_problem_specification",
             "no_candidates_generated", "all_candidates_failed_symbolic_validation",
             "all_candidates_failed_physical_gates", "insufficient_validation_evidence",
             "search_budget_exhausted",

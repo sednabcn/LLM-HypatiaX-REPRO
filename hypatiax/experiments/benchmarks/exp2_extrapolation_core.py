@@ -318,6 +318,7 @@ def _runner_eval_formula(
                 "sqrt": np.sqrt, "sin": np.sin, "cos": np.cos,
                 "tan": np.tan,
                 "arcsin": lambda x: np.arcsin(np.clip(x, -1.0, 1.0)),
+                "asin": lambda x: np.arcsin(np.clip(x, -1.0, 1.0)),
                 "arccos": lambda x: np.arccos(np.clip(x, -1.0, 1.0)),
                 "arctan": np.arctan, "arctan2": np.arctan2,
                 "abs": np.abs, "fabs": np.abs, "floor": np.floor,

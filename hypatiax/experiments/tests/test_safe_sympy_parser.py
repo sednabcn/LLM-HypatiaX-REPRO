@@ -57,3 +57,17 @@ def test_private_name_rejected():
 def test_excessive_numeric_exponent_rejected():
     with pytest.raises(ValueError, match="exponent"):
         parse_sympy_expression("x**1001", ["x"])
+
+
+def test_nested_max_min_calls_are_supported_for_pysr_clipping_expressions():
+    x = sp.Symbol("x", real=True)
+    expression = parse_sympy_expression("Max(-1, Min(1, 2*x))", ["x"])
+    assert float(expression.subs(x, 2.0)) == pytest.approx(1.0)
+    assert float(expression.subs(x, -2.0)) == pytest.approx(-1.0)
+
+
+def test_max_min_calls_reject_wrong_arity_and_keywords():
+    with pytest.raises(ValueError, match="at least two"):
+        parse_sympy_expression("Max(x)", ["x"])
+    with pytest.raises(ValueError):
+        parse_sympy_expression("Min(x, y=1)", ["x"])

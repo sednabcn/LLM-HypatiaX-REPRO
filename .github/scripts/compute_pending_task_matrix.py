@@ -34,6 +34,9 @@ EXP_SHARD_TABLE = {
     "exp2_feynman":        1,
     "exp2_feynman_extrap": 3,
     "exp2_route_smoke":   1, # three fixed Feynman equations, one isolated diagnostic worker
+    "exp2_v502_closure": 1, # six fixed directions, one artifact-only diagnostic worker
+    "exp2_v502_bose_smoke": 1, # one fixed Bose-Einstein direction, artifact-only diagnostic worker
+    "exp2_v502_gap_verify": 1, # three fixed gap cases, one artifact-only worker
     "exp2_feynman_pca":    1,  # mirrors exp2_feynman (same FEYNMAN_DOMAINS registry, single shard)
     "exp2":               1,
     "exp3":               1,
@@ -179,6 +182,9 @@ registry = {
     "exp2_feynman":       FEYNMAN_DOMAINS,
     "exp2_feynman_extrap": FEYNMAN_DOMAINS,
     "exp2_route_smoke": ["snell_law", "nernst_equation", "double_slit"],
+    "exp2_v502_closure": ["photon_energy_f", "photon_energy_joint", "rabi_frequency_B", "rabi_frequency_joint", "bose_einstein_f", "snell_law_n2"],
+    "exp2_v502_bose_smoke": ["bose_einstein_f"],
+    "exp2_v502_gap_verify": ["capacitor_energy_joint", "stefan_boltzmann_T", "coulomb_q1"],
     "exp2_feynman_pca":   FEYNMAN_DOMAINS,
     "exp1_pca":          DEFI_TASKS,
     "exp1_4060_seeds":   DEFI_TASKS,
@@ -201,6 +207,22 @@ if EXP == "exp1_ablation_seeds" and OVERRIDE:
     print("ERROR: exp1_ablation_seeds does not allow task_ids_override; all five domains are required for every seed.", file=sys.stderr)
     sys.exit(1)
 all_ids = OVERRIDE if OVERRIDE else registry.get(EXP, [])
+if EXP in ("exp2_v502_closure", "exp2_v502_bose_smoke", "exp2_v502_gap_verify") and OVERRIDE:
+    print(f"ERROR: {EXP} is a fixed diagnostic; task_ids_override is not allowed.", file=sys.stderr)
+    sys.exit(1)
+if EXP == "exp2_v502_closure":
+    required = ["photon_energy_f", "photon_energy_joint", "rabi_frequency_B", "rabi_frequency_joint", "bose_einstein_f", "snell_law_n2"]
+    if all_ids != required:
+        print(f"ERROR: exp2_v502_closure requires the exact fixed six-direction task set; got {all_ids}.", file=sys.stderr)
+        sys.exit(1)
+if EXP == "exp2_v502_bose_smoke" and all_ids != ["bose_einstein_f"]:
+    print(f"ERROR: exp2_v502_bose_smoke requires exactly ['bose_einstein_f']; got {all_ids}.", file=sys.stderr)
+    sys.exit(1)
+if EXP == "exp2_v502_gap_verify":
+    required = ["capacitor_energy_joint", "stefan_boltzmann_T", "coulomb_q1"]
+    if all_ids != required:
+        print(f"ERROR: exp2_v502_gap_verify requires the exact fixed three-case manifest; got {all_ids}.", file=sys.stderr)
+        sys.exit(1)
 if EXP == "exp2_route_smoke":
     required = ["snell_law", "nernst_equation", "double_slit"]
     if all_ids != required:

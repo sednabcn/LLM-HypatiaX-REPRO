@@ -1920,6 +1920,11 @@ class HybridDeFiMethod(BaseMethod):
                 and np.all(np.isfinite(_y_pred_defi))
                 and _finite(r2_val) and r2_val > -1.0
             )
+            _base_r2_defi = float(r2_val) if _y_pred_defi is not None else None
+            _base_rmse_defi = float(rmse_val) if _y_pred_defi is not None else None
+            _y_hybrid = None
+            _r2h = None
+            _rmh = None
             _residual_predictor_defi = None
             if _residual_correction_attempted:
                 if callable(_base_predictor_defi):
@@ -1981,6 +1986,17 @@ class HybridDeFiMethod(BaseMethod):
             elif not _nn_applied_defi and callable(_base_predictor_defi):
                 _final_predictor_defi = _base_predictor_defi
 
+            _nn_delta_summary = None
+            if _nn_applied_defi and _y_pred_defi is not None and _y_hybrid is not None:
+                _delta = np.asarray(_y_hybrid, dtype=float) - np.asarray(_y_pred_defi, dtype=float)
+                _nn_delta_summary = {
+                    "row_count": int(_delta.size),
+                    "max_abs_delta": float(np.max(np.abs(_delta))),
+                    "mean_abs_delta": float(np.mean(np.abs(_delta))),
+                    "nonzero_delta_count": int(np.count_nonzero(_delta)),
+                    "exactly_unchanged": bool(np.array_equal(_y_hybrid, _y_pred_defi)),
+                }
+
             # If a learned correction changed the reported method but no
             # complete inference callable could be retained, do not let the
             # base symbolic formula masquerade as the final method.
@@ -2041,6 +2057,41 @@ class HybridDeFiMethod(BaseMethod):
                         else "unavailable"
                     ),
                     "nn_applied": _nn_applied_defi,
+                    "method_path": (
+                        "llm_plus_nn_residual" if _nn_applied_defi and _llm_code
+                        else "llm_only" if _llm_code
+                        else "nn_fallback" if str(decision).lower().startswith("nn")
+                        else "unclassified_prediction_path"
+                    ),
+                    "telemetry": {
+                        "llm_provider_called": _provenance(result).get("llm_called"),
+                        "llm_proposal_accepted": None,
+                        "llm_proposal_acceptance_reason": (
+                            "acceptance_event_not_exposed_by_enhanced_defi_backend"
+                        ),
+                        "nn_correction_attempted": _residual_correction_attempted,
+                        "nn_correction_applied": _nn_applied_defi,
+                        "pysr_component_present": False,
+                        "pysr_selected": False,
+                    },
+                    "raw_component_predictions": {
+                        "base_prediction": _prediction_component_record(
+                            _y_pred_defi, "defi_base_prediction"
+                        ),
+                        "nn_corrected_prediction": _prediction_component_record(
+                            _y_hybrid if _nn_applied_defi else None,
+                            "defi_nn_corrected_prediction",
+                        ),
+                    },
+                    "nn_correction_audit": {
+                        "base_training_r2": _base_r2_defi,
+                        "base_training_rmse": _base_rmse_defi,
+                        "corrected_training_r2": float(_r2h) if _nn_applied_defi and _r2h is not None else None,
+                        "corrected_training_rmse": float(_rmh) if _nn_applied_defi and _rmh is not None else None,
+                        "delta": _nn_delta_summary,
+                        "fit_scope": "training_rows_only",
+                        "generalization_claim": "not_established_by_training_residual_fit",
+                    },
                     "external_predictor_available": callable(_final_predictor_defi),
                     "external_predictor_route": (
                         "formula_plus_residual_nn" if _nn_applied_defi and callable(_final_predictor_defi)
@@ -3167,7 +3218,33 @@ def _to_native(obj):
         return obj.item()
     return obj
 
-print(json.dumps(_to_native(result) if result else {"success": False, "error": "No result"}))
+# Julia/PySR can leave fd 1 in O_NONBLOCK mode. The parent is using
+# communicate(), so it is draining this pipe, but a final large JSON write
+# can still raise BlockingIOError if the descriptor remains non-blocking.
+# Restore blocking mode where supported, then write the complete frame.
+def _emit_result_json(value):
+    import os as _os
+    import select as _select
+    try:
+        import fcntl as _fcntl
+        _fd = sys.stdout.fileno()
+        _flags = _fcntl.fcntl(_fd, _fcntl.F_GETFL)
+        if _flags & _os.O_NONBLOCK:
+            _fcntl.fcntl(_fd, _fcntl.F_SETFL, _flags & ~_os.O_NONBLOCK)
+    except (ImportError, OSError, AttributeError):
+        _fd = sys.stdout.fileno()
+    _pending = memoryview((json.dumps(value) + "\\n").encode("utf-8"))
+    while _pending:
+        try:
+            _written = _os.write(_fd, _pending)
+            if _written <= 0:
+                raise OSError("subprocess result pipe accepted zero bytes")
+            _pending = _pending[_written:]
+        except BlockingIOError:
+            # If a runtime re-enables O_NONBLOCK, wait until the parent drains.
+            _select.select([], [_fd], [], 30.0)
+
+_emit_result_json(_to_native(result) if result else {"success": False, "error": "No result"})
 """
 
 
@@ -3362,18 +3439,27 @@ def _run_pysr_in_subprocess(
                 # don't let cleanup itself hang the harness.
                 stderr_bytes = b""
             stderr_tail = (
-                stderr_bytes.decode(errors="replace")[-300:] if stderr_bytes else ""
+                stderr_bytes.decode(errors="replace")[-4000:] if stderr_bytes else ""
             )
             return {
                 "success": False,
+                "failure_stage": "pysr_subprocess_timeout",
+                "subprocess_timeout_seconds": int(timeout),
+                "stderr_tail": stderr_tail,
                 "error": (
                     f"PySR subprocess timed out after {timeout}s. "
                     f"stderr: {stderr_tail or '(empty)'}"
                 ),
             }
         if proc.returncode != 0:
-            stderr = stderr_bytes.decode(errors="replace")[-1200:]
-            return {"success": False, "error": f"subprocess exit {proc.returncode}: {stderr}"}
+            stderr = stderr_bytes.decode(errors="replace")[-4000:]
+            return {
+                "success": False,
+                "failure_stage": "pysr_subprocess_exit",
+                "subprocess_returncode": int(proc.returncode),
+                "stderr_tail": stderr,
+                "error": f"subprocess exit {proc.returncode}: {stderr}",
+            }
         stdout = stdout_bytes.decode(errors="replace").strip()
         stderr_out = stderr_bytes.decode(errors="replace").strip()
         # Julia/PySR may emit warnings after the JSON line — scan in reverse
@@ -3388,15 +3474,23 @@ def _run_pysr_in_subprocess(
         # No valid JSON found — surface stderr so the caller can diagnose
         return {
             "success": False,
+            "failure_stage": "pysr_subprocess_invalid_json",
+            "stderr_tail": stderr_out[-4000:],
+            "stdout_tail": stdout[-2000:],
             "error": (
                 f"No valid JSON in subprocess stdout. "
-                f"stderr tail: {stderr_out[-400:] or '(empty)'}"
+                f"stderr tail: {stderr_out[-4000:] or '(empty)'}"
             ),
         }
     except Exception as exc:
         if proc is not None:
             proc.kill()
-        return {"success": False, "error": f"subprocess launch failed: {exc}"}
+        return {
+            "success": False,
+            "failure_stage": "pysr_subprocess_launch",
+            "exception_type": type(exc).__name__,
+            "error": f"subprocess launch failed: {type(exc).__name__}: {exc}",
+        }
     finally:
         # FIX-ISSUE10B-OUTER-TIMEOUT: unregister on every exit path (normal
         # return, inner-timeout return, or exception) so the outer handler
@@ -3721,9 +3815,13 @@ class HybridSystemV50_2Method(BaseMethod):
         try:
             result = self._run_unguarded(description, X, y, var_names, metadata, verbose)
         except Exception as exc:  # noqa: BLE001 - recorded as an explicit failure
+            _adapter_error = f"{type(exc).__name__}: {exc}"[:4000]
             result = self._unavailable(
-                f"{type(exc).__name__}: {exc}"[:300],
-                metadata={"adapter_exception": f"{type(exc).__name__}: {exc}"[:600]},
+                _adapter_error,
+                metadata={
+                    "failure_stage": "hybrid_adapter_exception",
+                    "adapter_exception": _adapter_error,
+                },
             )
         if result is None or getattr(result, "success", False):
             return result
@@ -3731,12 +3829,22 @@ class HybridSystemV50_2Method(BaseMethod):
         if meta.get("discovery_report") is None:
             from hypatiax.tools.symbolic.discovery_contracts import DiscoveryReport
             reason = str(getattr(result, "error", None) or "HybridDiscovery failed")[:400]
+            failure_stage = str(meta.get("failure_stage") or "hybrid_adapter_boundary")
+            execution_failed_stages = {
+                "pysr_subprocess_exit", "pysr_subprocess_timeout",
+                "pysr_subprocess_launch", "pysr_subprocess_invalid_json",
+                "hybrid_adapter_exception",
+            }
+            search_execution = (
+                "failed" if failure_stage in execution_failed_stages
+                else "interrupted_or_unknown"
+            )
             meta["discovery_report"] = DiscoveryReport(
-                status="no_credible_candidate",
+                status="execution_failed" if search_execution == "failed" else "no_credible_candidate",
                 failure_reasons=(reason,),
                 provenance={
-                    "failure_stage": "hybrid_adapter_boundary",
-                    "search_execution": "interrupted_or_unknown",
+                    "failure_stage": failure_stage,
+                    "search_execution": search_execution,
                     "far_test_data_used": False,
                     "report_synthesized_by_adapter": True,
                 },
@@ -3853,6 +3961,10 @@ class HybridSystemV50_2Method(BaseMethod):
                 "n_splits": 3,
                 "validation_fraction": 0.2,
                 "minimum_valid_folds": 3,
+                # Exp2 training rows are sorted by the requested extrapolation
+                # coordinate. Use forward-only validation to test the next
+                # higher-range block without consulting the held-out far region.
+                "fold_strategy": "expanding_window",
                 "fold_iterations": 30,
                 "fold_timeout_seconds": 30,
             },
@@ -4152,6 +4264,13 @@ class HybridSystemV50_2Method(BaseMethod):
         _failure_metadata = _provenance(result) if isinstance(result, dict) else {}
         if isinstance(result, dict):
             _failure_metadata.update({
+                "failure_stage": result.get("failure_stage", "hybrid_discovery_returned_failure"),
+                "subprocess_returncode": result.get("subprocess_returncode"),
+                "subprocess_timeout_seconds": result.get("subprocess_timeout_seconds"),
+                "subprocess_stderr_tail": result.get("stderr_tail"),
+                "subprocess_stdout_tail": result.get("stdout_tail"),
+                "subprocess_exception_type": result.get("exception_type"),
+                "subprocess_error": str(err)[:8000],
                 "discovery_report": extract_discovery_report(result),
                 "discovery_problem_contract": (
                     result.get("benchmark_provenance") or {}
@@ -4163,7 +4282,7 @@ class HybridSystemV50_2Method(BaseMethod):
                 "v50_2_compatibility_result": result.get("v50_2_compatibility_result"),
             })
         return self._unavailable(
-            str(err)[:150],
+            str(err)[:8000],
             metadata=_failure_metadata,
         )
 

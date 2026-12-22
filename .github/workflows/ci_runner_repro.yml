@@ -65,6 +65,9 @@ on:
           - exp2_feynman
           - exp2_feynman_extrap
           - exp2_route_smoke
+          - exp2_v502_closure
+          - exp2_v502_bose_smoke
+          - exp2_v502_gap_verify
           - exp2
           - exp2_five
           - exp3
@@ -258,7 +261,7 @@ env:
   HYPATIA_MAX_RETRIES: "3"
   PYSR_POST_PROC_BUDGET: "300"
   FEYNMAN_NOISELESS_THRESHOLD: "0.999999"  # matches run_noise_sweep_benchmark.py --threshold-noiseless default
-  OUT_BASE:            ${{ github.event.inputs.fresh_mode == 'true' && format('{0}/hypatiax-fresh-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || github.event.inputs.experiment == 'exp2_route_smoke' && format('{0}/hypatiax-route-smoke-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || format('{0}/hypatiax/data/results', github.workspace) }}
+  OUT_BASE:            ${{ github.event.inputs.fresh_mode == 'true' && format('{0}/hypatiax-fresh-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || github.event.inputs.experiment == 'exp2_v502_gap_verify' && format('{0}/hypatiax-gap-verify-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || (github.event.inputs.experiment == 'exp2_route_smoke' || github.event.inputs.experiment == 'exp2_v502_closure' || github.event.inputs.experiment == 'exp2_v502_bose_smoke') && format('{0}/hypatiax-route-smoke-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || format('{0}/hypatiax/data/results', github.workspace) }}
   REPRO_CFG:           "${{ github.workspace }}/config/repro.yaml"
   PYTHON_JULIACALL_HANDLE_SIGNALS: "yes"
   # Clean live-LLM run: read by PureLLMBaseline. Local shell exports do NOT reach CI.
@@ -977,7 +980,7 @@ jobs:
           fi
 
           VALID_IDS="exp1 exp1b exp1b_seeds exp1-provenance portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1c exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_ablation_matrix_pysr_only exp1_ablation_matrix_hypatia_nollm exp1_ablation_matrix_hypatia core15_ablation_matrix exp1_llm_sens exp1_four_way_matched exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_8020_seeds exp1_pca_seeds exp1_pca_8020_seeds exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds \
-            exp2_feynman_pca exp2_feynman exp2_feynman_extrap exp2_route_smoke exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2 exp2_five \
+            exp2_feynman_pca exp2_feynman exp2_feynman_extrap exp2_route_smoke exp2_v502_closure exp2_v502_bose_smoke exp2_v502_gap_verify exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2 exp2_five \
             exp3 exp3b suppA suppB suppB_sc hybrid_all_domains instability extrap"
 
           IDS=$(echo "$EXPERIMENTS" | tr ',' ' ' | tr -s ' ' | sed 's/^ *//;s/ *$//')
@@ -1929,7 +1932,7 @@ jobs:
 
       - name: Restore shared checkpoint (plan)
         id: restore_plan
-        if: ${{ github.event.inputs.resume != 'false' && github.event.inputs.fresh_mode != 'true' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.experiment != 'exp1-provenance' }}
+        if: ${{ github.event.inputs.resume != 'false' && github.event.inputs.fresh_mode != 'true' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.experiment != 'exp1-provenance' && github.event.inputs.experiment != 'exp2_v502_gap_verify' }}
         uses: actions/cache/restore@v4.2.3
         with:
           path: checkpoint_plan.json
@@ -2241,6 +2244,27 @@ jobs:
               DEFAULT_SEEDS="42"
               ;;
 
+            exp2_v502_closure)
+              SCRIPT="scripts/ci/run_exp2_hybrid_discovery_v502_closure.py"
+              NEEDS_JULIA=true
+              RESULT_SUBDIR="comparison_results/feynman-tests/exp2_v502_closure"
+              DEFAULT_SEEDS="42"
+              ;;
+
+            exp2_v502_bose_smoke)
+              SCRIPT="scripts/ci/run_exp2_hybrid_discovery_v502_bose_smoke.py"
+              NEEDS_JULIA=true
+              RESULT_SUBDIR="comparison_results/feynman-tests/exp2_v502_bose_smoke"
+              DEFAULT_SEEDS="42"
+              ;;
+
+            exp2_v502_gap_verify)
+              SCRIPT="scripts/ci/run_exp2_hybrid_discovery_v502_gap_verification.py"
+              NEEDS_JULIA=true
+              RESULT_SUBDIR="comparison_results/feynman-tests/exp2_v502_gap_verify"
+              DEFAULT_SEEDS="42"
+              ;;
+
             exp2)
               SCRIPT="hypatiax/experiments/benchmarks/run_comparative_suite_benchmark_v2.py"
               NEEDS_JULIA=true
@@ -2380,7 +2404,7 @@ jobs:
         run: python3 .github/scripts/compute_pending_task_matrix.py
 
       - name: Save plan checkpoint cache
-        if: ${{ always() && github.event.inputs.fresh_mode != 'true' }}
+        if: ${{ always() && github.event.inputs.fresh_mode != 'true' && github.event.inputs.experiment != 'exp2_v502_gap_verify' }}
         uses: actions/cache/save@v4.2.3
         with:
           path: checkpoint_plan.json
@@ -2720,7 +2744,7 @@ jobs:
 
       - name: Restore shard checkpoint
         id: restore_worker
-        if: ${{ github.event.inputs.resume != 'false' && github.event.inputs.fresh_mode != 'true' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.experiment != 'exp1-provenance' }}
+        if: ${{ github.event.inputs.resume != 'false' && github.event.inputs.fresh_mode != 'true' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.experiment != 'exp1-provenance' && github.event.inputs.experiment != 'exp2_v502_gap_verify' }}
         uses: actions/cache/restore@v4.2.3
         with:
           path: checkpoint_worker_shard${{ matrix.shard }}.json
@@ -2871,7 +2895,7 @@ jobs:
             "${{ github.workspace }}/logs"
 
       - name: Seed shard checkpoint from committed results (cache miss only)
-        if: ${{ github.event.inputs.resume != 'false' && steps.restore_worker.outputs.cache-hit != 'true' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        if: ${{ github.event.inputs.resume != 'false' && steps.restore_worker.outputs.cache-hit != 'true' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' && github.event.inputs.experiment != 'exp2_v502_gap_verify' }}
         env:
           SHARD_IDS_JSON: ${{ matrix.ids }}
           RESULT_SUBDIR:  ${{ needs.plan.outputs.result_subdir }}
@@ -3418,7 +3442,7 @@ jobs:
             export EXPERIMENT_SEED="${SHARD_SEEDS}" EXP1_FIVE_SEED_SUBDIR="${_SEED_OUT}"
             export EXPERIMENT_LABEL="exp1_five_seed${SHARD_SEEDS}"
             bash run_all.sh --step exp1_five 2>&1 | tee /tmp/run_all_step.log
-          elif [[ "${EXP}" == "exp2_route_smoke" ]]; then
+          elif [[ "${EXP}" == "exp2_route_smoke" || "${EXP}" == "exp2_v502_closure" || "${EXP}" == "exp2_v502_bose_smoke" || "${EXP}" == "exp2_v502_gap_verify" ]]; then
             python3 "${SCRIPT_PATH}" \
               --output-root "${RESULTS_DIR}/${RESULT_SUBDIR}" \
               --samples "${FEYNMAN_SAMPLES}" \
@@ -4849,7 +4873,7 @@ jobs:
           echo "  OK suppB_sc output files present."
 
       - name: Save shard checkpoint
-        if: always()
+        if: ${{ always() && github.event.inputs.experiment != 'exp2_v502_gap_verify' }}
         env:
           SHARD_IDS: ${{ matrix.ids }}
         run: |
@@ -5049,14 +5073,14 @@ jobs:
           PYEOF
 
       - name: Persist shard checkpoint to cache
-        if: ${{ always() && github.event.inputs.fresh_mode != 'true' }}
+        if: ${{ always() && github.event.inputs.fresh_mode != 'true' && github.event.inputs.experiment != 'exp2_v502_gap_verify' }}
         uses: actions/cache/save@v4.2.3
         with:
           path: checkpoint_worker_shard${{ matrix.shard }}.json
           key: checkpoint-worker-${{ github.event.inputs.experiment }}-shard${{ matrix.shard }}-${{ github.ref_name }}-${{ github.run_id }}
 
       - name: Copy shard checkpoint into result subdir
-        if: always()
+        if: ${{ always() && github.event.inputs.experiment != 'exp2_v502_gap_verify' }}
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
           SHARD:         ${{ matrix.shard }}
@@ -5196,6 +5220,39 @@ jobs:
           PY
           fi
 
+      - name: Verify artifact-only HybridDiscovery gap manifest
+        if: ${{ success() && needs.plan.outputs.exp_id == 'exp2_v502_gap_verify' }}
+        env:
+          RESULT_ROOT: ${{ env.OUT_BASE }}/${{ needs.plan.outputs.result_subdir }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RESULT_ROOT"])
+          summary_path = root / "gap_verification_summary.json"
+          if not summary_path.is_file():
+              raise SystemExit(f"missing gap verification summary: {summary_path}")
+          payload = json.loads(summary_path.read_text(encoding="utf-8"))
+          expected = [
+              "capacitor_energy_joint",
+              "stefan_boltzmann_T",
+              "coulomb_q1",
+          ]
+          if payload.get("diagnostic_only") is not True or payload.get("official_benchmark") is not False:
+              raise SystemExit("gap verification is not explicitly marked diagnostic/artifact-only")
+          if payload.get("manifest") != expected:
+              raise SystemExit(f"unexpected gap verification manifest: {payload.get('manifest')!r}")
+          cases = payload.get("cases")
+          if not isinstance(cases, list) or [item.get("case_id") for item in cases] != expected:
+              raise SystemExit("gap verification did not preserve every fixed case outcome")
+          if len(cases) != 3:
+              raise SystemExit(f"expected three case outcomes, found {len(cases)}")
+          print("Verified artifact-only HybridDiscovery gap diagnostic: all three fixed outcomes preserved.")
+          PY
+
       - name: Exclude stale seed42 alias from Exp1 artifacts
         if: ${{ needs.plan.outputs.exp_id == 'exp1' && steps.resolve_ids.outputs.has_work == 'true' }}
         env:
@@ -5226,7 +5283,7 @@ jobs:
           retention-days: ${{ github.event.inputs.experiment == 'exp1-provenance' && 90 || 30 }}
 
       - name: Commit and push shard results to repo
-        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && github.event.inputs.four_way_smoke != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_feynman_extrap' && needs.plan.outputs.exp_id != 'exp2_route_smoke' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
+        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && github.event.inputs.four_way_smoke != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_feynman_extrap' && needs.plan.outputs.exp_id != 'exp2_route_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_closure' && needs.plan.outputs.exp_id != 'exp2_v502_bose_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_gap_verify' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
         env:
           EXP:           ${{ needs.plan.outputs.exp_id }}
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
@@ -5461,7 +5518,7 @@ jobs:
           done
 
       - name: Verify results committed to repo
-        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
+        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && needs.plan.outputs.exp_id != 'exp2_route_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_closure' && needs.plan.outputs.exp_id != 'exp2_v502_bose_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_gap_verify' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
         env:
           EXP:           ${{ needs.plan.outputs.exp_id }}
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}

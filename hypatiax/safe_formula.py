@@ -24,7 +24,7 @@ _FUNCTIONS = {
     "abs": np.abs, "exp": np.exp, "log": np.log,
     "log2": np.log2, "log10": np.log10,
     "minimum": np.minimum, "maximum": np.maximum,
-    "clip": np.clip, "arcsin": np.arcsin,
+    "clip": np.clip, "arcsin": np.arcsin, "asin": lambda x: np.arcsin(np.clip(x, -1.0, 1.0)),
     "arccos": lambda x: np.arccos(np.clip(x, -1.0, 1.0)),
     "arctan": np.arctan, "arctan2": np.arctan2,
     "sin": np.sin, "cos": np.cos, "tan": np.tan,

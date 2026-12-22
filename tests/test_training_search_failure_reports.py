@@ -8,6 +8,7 @@ from hypatiax.tools.symbolic.discovery_contracts import (
 )
 from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
     _build_training_search_failure_report,
+    _build_unexpected_discovery_failure_report,
 )
 
 
@@ -87,3 +88,29 @@ def test_both_training_search_early_returns_attach_the_report():
     source = inspect.getsource(module.HybridDiscoverySystem.discover)
     assert source.count("_build_training_search_failure_report(") == 2
     assert source.count('"discovery_report": _failure_report') == 2
+
+
+def test_execution_failed_is_a_distinct_typed_discovery_status():
+    report = DiscoveryReport(
+        status="execution_failed",
+        failure_reasons=("subprocess exit 1",),
+        provenance={
+            "failure_stage": "pysr_subprocess_exit",
+            "search_execution": "failed",
+            "far_test_data_used": False,
+            "report_synthesized_by_adapter": True,
+        },
+    )
+    assert report.status == "execution_failed"
+    assert report.provenance["search_execution"] == "failed"
+    assert report.selected_candidate_id is None
+
+
+def test_unexpected_discover_exception_is_not_misreported_as_no_candidate():
+    report = _build_unexpected_discovery_failure_report(
+        RuntimeError("PySR worker terminated unexpectedly")
+    )
+    assert report["status"] == "execution_failed"
+    assert report["provenance"]["failure_stage"] == "top_level_discover_exception"
+    assert report["provenance"]["search_execution"] == "interrupted_or_unknown"
+    assert report["candidates"] == []

@@ -5,6 +5,7 @@ from hypatiax.tools.symbolic.discovery_contracts import (
 )
 from hypatiax.tools.symbolic.pareto_discovery import (
     select_pareto_discovery_report,
+    _complexity,
 )
 
 
@@ -284,3 +285,15 @@ def test_soft_constraint_objective_is_disabled_without_declared_soft_ids():
     report = select_pareto_discovery_report([candidate], variable_names=["x"])
     assert report.status == "accepted"
     assert "mean_soft_constraint_violation_fraction" not in report.candidates[0].metrics["pareto_selection"]["objectives"]
+
+def test_pareto_complexity_accepts_pysr_clipping_and_declared_constants():
+    clipped = CandidateRecord(
+        expression="Max(-1, Min(1, sin(x)))", source="pysr_search",
+        search_strategy="test_strategy", seed=31,
+    )
+    physical = CandidateRecord(
+        expression="h * x", source="llm_proposal",
+        search_strategy="test_strategy", seed=32,
+    )
+    assert _complexity(clipped, ["x"]) is not None
+    assert _complexity(physical, ["x"]) is not None

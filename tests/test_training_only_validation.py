@@ -3,6 +3,7 @@ import numpy as np
 import pytest
 
 from hypatiax.tools.symbolic.training_validation import (
+    TrainingFold,
     evaluate_candidate_on_training_folds,
     evaluate_symbolic_candidate_on_training_folds,
     expression_stability,
@@ -27,6 +28,74 @@ def test_blocked_folds_hold_out_contiguous_ranges():
         validation = list(fold.validation_indices)
         assert validation == list(range(validation[0], validation[-1] + 1))
         assert len(validation) == 4
+
+
+def test_expanding_window_folds_validate_successive_higher_ranges_without_future_rows():
+    folds = make_training_folds(
+        160,
+        n_splits=3,
+        n_repeats=1,
+        validation_fraction=0.2,
+        strategy="expanding_window",
+    )
+    assert [len(fold.train_indices) for fold in folds] == [64, 96, 128]
+    assert [fold.validation_indices[0] for fold in folds] == [64, 96, 128]
+    for fold in folds:
+        start = fold.validation_indices[0]
+        assert fold.train_indices == tuple(range(start))
+        assert fold.validation_indices == tuple(range(start, start + 32))
+        assert max(fold.train_indices) < min(fold.validation_indices)
+        assert set(fold.train_indices).isdisjoint(fold.validation_indices)
+
+
+def test_expanding_window_folds_are_accepted_by_shared_candidate_evaluator():
+    X = np.arange(160, dtype=float).reshape(-1, 1)
+    y = 2.0 * X[:, 0] + 3.0
+    folds = make_training_folds(
+        160, n_splits=3, n_repeats=1,
+        validation_fraction=0.2, strategy="expanding_window",
+    )
+    observed = []
+
+    def predictor(X_fit, y_fit, X_validation):
+        observed.append((len(X_fit), len(X_validation), float(X_fit[-1, 0])))
+        return 2.0 * X_validation[:, 0] + 3.0
+
+    summary = evaluate_candidate_on_training_folds(
+        "2*x + 3", predictor, X, y, folds, minimum_valid_folds=3,
+    )
+    assert summary.valid_fold_count == 3
+    assert summary.failed_fold_count == 0
+    assert [item.validation_size for item in summary.fold_metrics] == [32, 32, 32]
+    assert [(fit, valid) for fit, valid, _ in observed] == [(64, 32), (96, 32), (128, 32)]
+    assert [last for _, _, last in observed] == [63.0, 95.0, 127.0]
+    assert summary.mean_rmse == pytest.approx(0.0)
+
+
+def test_expanding_window_evaluator_rejects_nonprefix_or_noncontiguous_folds():
+    X = np.arange(20, dtype=float).reshape(-1, 1)
+    y = X[:, 0]
+    malformed = TrainingFold(
+        repeat=0, fold=0,
+        train_indices=tuple(range(5, 10)),
+        validation_indices=tuple(range(10, 14)),
+        strategy="expanding_window",
+    )
+    with pytest.raises(ValueError, match="chronological prefix"):
+        evaluate_candidate_on_training_folds(
+            "x", lambda X_fit, y_fit, X_valid: X_valid[:, 0],
+            X, y, (malformed,), minimum_valid_folds=1,
+        )
+
+
+def test_expanding_window_requires_nonoverlapping_windows_and_one_repeat():
+    with pytest.raises(ValueError, match="n_repeats=1"):
+        make_training_folds(160, n_splits=3, n_repeats=2, strategy="expanding_window")
+    with pytest.raises(ValueError, match="must not overlap"):
+        make_training_folds(
+            20, n_splits=4, n_repeats=1,
+            validation_fraction=0.2, strategy="expanding_window",
+        )
 
 
 def test_fold_metrics_are_aggregated_using_training_target_scale():
