@@ -160,7 +160,7 @@ def test_workflow_exposes_sequential_four_family_checkpoint_inputs():
     assert any(step.get("name") == "Checkout cumulative DeFi checkpoint code" for step in worker["steps"])
     aggregate = workflow["jobs"]["defi_stats_aggregate"]
     aggregate_if = aggregate["if"]
-    assert "fromJSON(github.event.inputs.advanced_config || '{}' ).defi_stats_full_run == 'true'" in aggregate_if
+    assert "fromJSON(github.event.inputs.advanced_config || '{}').defi_stats_full_run == 'true'" in aggregate_if
     assert "fromJSON(inputs.experiments).aggregate_only == true" in aggregate_if
     assert "aggregate_only == true" in aggregate["if"]
     validation = next(step for step in aggregate["steps"] if step.get("name") == "Validate aggregate-only recovery request")
