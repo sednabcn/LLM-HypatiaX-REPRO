@@ -93,138 +93,13 @@ on:
         required: false
         default: ""
 
-      archive_isolated:
-        description: "Opt in to a run-specific _isolated copy of this experiment's result files. Canonical result files stay in their original locations. Default false."
+      advanced_config:
+        description: >-
+          JSON object for advanced runner options. Defaults: {"archive_isolated":"false","n_shards":"1","ablation_seeds_gather_only":"false","search_profile":"baseline","exp1_split_protocol":"random_8020","noise_levels":"0.0,0.05,0.1,0.5,1.0","pysr_generations":"1000","pysr_populations":"30","four_way_smoke":"false","defi_stats_full_run":"true","methods_override":"","resume":"true","dry_run":"false","force_rerun":"false","clean_llm_rerun":"false","fresh_mode":"false","sparse_seed":"fallback","ablation_multi_seed":"false","results_dir":"hypatiax/data/results"}
+          Override individual keys as strings; supported keys are archive_isolated, n_shards, ablation_seeds_gather_only, search_profile, exp1_split_protocol, noise_levels, pysr_generations, pysr_populations, four_way_smoke, defi_stats_full_run, methods_override, resume, dry_run, force_rerun, clean_llm_rerun, fresh_mode, sparse_seed, ablation_multi_seed, results_dir.
         required: false
-        type: boolean
-        default: false
-
-      n_shards:
-        description: "Parallel workers: exp1_ablation uses one all-equations worker for one seed; exp1_ablation_seeds dispatches five seed runs (42,99,123,777,2024), each with one worker running all 15 Core-15 equations. Per-experiment shard rules override this input."
-        required: false
-        default: "1"
-
-      seeds:
-        description: "Comma-separated seed list (e.g. 42,99,123,777,2024) - overrides per-experiment default; exp1-provenance and exp1_ablation_seeds require exactly 42,99,123,777,2024 in that order"
-        required: false
-        default: ""
-
-      ablation_seeds_gather_only:
-        description: "For exp1_ablation_seeds, gather and validate already committed five-seed results without dispatching or rerunning workers."
-        required: false
-        type: boolean
-        default: false
-
-      search_profile:
-        description: "exp1_ablation search profile: baseline, physics_boost, or arrhenius_fold_search_v1 (training-fold PySR configuration selection for Arrhenius; strict physical gate unchanged). All five seeds must use the same value."
-        required: false
-        type: choice
-        options:
-          - baseline
-          - physics_boost
-          - arrhenius_fold_search_v1
-        default: baseline
-
-      exp1_split_protocol:
-        description: "Core-15 split protocol for ablation matrix child."
-        required: false
-        type: choice
-        options:
-          - random_8020
-          - random_4060
-          - pca_8020
-          - pca_4060
-        default: random_8020
-
-      n_samples:
-        description: "Samples per equation (Feynman / suppB noise experiments)"
-        required: false
-        default: "200"
-
-      noise_levels:
-        description: "Comma-separated noise levels for suppB, in PERCENT (sigma = value/100). Default 0.0,0.05,0.1,0.5,1.0 = sigma 0, 0.0005, 0.001, 0.005, 0.01 (the paper levels). One shard per level."
-        required: false
-        default: "0.0,0.05,0.1,0.5,1.0"
-
-      pysr_generations:
-        description: "PySR generations (PYSR_GENERATIONS)"
-        required: false
-        default: "1000"
-
-      pysr_populations:
-        description: "PySR parallel populations (PYSR_POPULATIONS) — repro.yaml uses 30"
-        required: false
-        default: "30"
-
-      task_ids_override:
-        description: "Space-separated task IDs to run (blank = full experiment set). Protocol-30 smoke variants accept 1-5 unique IDs; Core-15 smoke accepts exactly one ID 0-14; official protocols require their full registry."
-        required: false
-        default: ""
-
-      four_way_smoke:
-        description: "Core-15 only: run exactly one equation on one worker, upload artifact only, skip official aggregation and repository commits."
-        required: false
-        type: choice
-        options:
-          - "false"
-          - "true"
-        default: "false"
-
-      defi_stats_full_run:
-        description: "Run the full 74-case DeFi matched benchmark (automatic A-D campaign). Set false only for the single-case smoke check."
-        required: false
-        type: boolean
-        default: true
-
-      defi_stats_config:
-        description: "Optional DeFi tuning: case:iterations:populations:timeout[:family]. Omit [:family] for the automatic A-D campaign; use A, B, C, or D to select one family manually. Append ':all' only for the legacy monolithic all-74 run. For validation use campaign_action=validate with collect:<split>:<seed>:<family>:<true|false>; for a full recovery manifest use campaign_action=recovery_manifest with collect:<split>:all:all:false. Set aggregate_run_id to the campaign ID."
-        required: false
-        default: "Value at Risk at 95%:100:20:300"
-
-      methods_override:
-        description: "Protocol-30 smoke only: optional space-separated method IDs 1-6 (e.g. 6 to rerun HybridDiscoverySystem only). Blank runs all six methods."
-        required: false
-        default: ""
-
-      resume:
-        description: "Resume from checkpoint - skip task IDs already recorded as done (true/false)"
-        required: false
-        default: "true"
-
-
-      dry_run:
-        description: "Dry-run - print commands without executing (true/false)"
-        required: false
-        default: "false"
-
-      force_rerun:
-        description: "Existing experiment-specific rerun controls. For DeFi families A-D: rerun the selected family; preserve predecessors and invalidate this family plus all later checkpoints (true/false)."
-        required: false
-        default: "false"
-
-      clean_llm_rerun:
-        description: "Clean live-LLM rerun (true/false). Use after the PureLLMBaseline hardcoded-answer / prompt-hint bypass fix. Skips the plan/shard checkpoint cache restore, does NOT seed checkpoints from committed results, forces resume off, deletes stale *checkpoint* files for the experiment's results dirs in the runner, sets CLEAR_CHECKPOINT=1 for run_all.sh, and fails the job unless scripts/bypass_audit.py reports 0 bypassed. Combine with 'experiments' to fan out every affected step, e.g. 'exp2_feynman exp2 exp2_five exp2_feynman_pca exp2_feynman_extrap hybrid_all_domains suppB_sc extrap'."
-        required: false
-        default: "false"
-
-      fresh_mode:
-        description: "Artifact-only fresh mode for exp1-provenance only. Uses run/attempt-isolated results, disables checkpoint reuse/resume and skips all result commits."
-        required: false
-        type: choice
-        options:
-          - "false"
-          - "true"
-        default: "false"
-
-      sparse_seed:
-        description: "exp3/exp3b ONLY (ignored by every other experiment): SPARSE_SEED mode. fallback = sparse-basis seed only when no LLM candidate passes the gate (matches the script default). off = pure LLM-seeded H. always = sparse seed added on top of the LLM candidates. fallback keeps the normal exp3/exp3b results folders; off and always write to their own *_sparse_<mode> folders so they never overwrite each other."
-        required: false
-        type: choice
-        options:
-          - fallback
-          - "off"
-          - always
-        default: "fallback"
+        type: string
+        default: '{"archive_isolated":"false","n_shards":"1","ablation_seeds_gather_only":"false","search_profile":"baseline","exp1_split_protocol":"random_8020","noise_levels":"0.0,0.05,0.1,0.5,1.0","pysr_generations":"1000","pysr_populations":"30","four_way_smoke":"false","defi_stats_full_run":"true","methods_override":"","resume":"true","dry_run":"false","force_rerun":"false","clean_llm_rerun":"false","fresh_mode":"false","sparse_seed":"fallback","ablation_multi_seed":"false","results_dir":"hypatiax/data/results"}'
 
 # A unique group per workflow run prevents same-experiment dispatches from being serialized.
 concurrency:
@@ -246,16 +121,16 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   # Informational legacy budget only; GitHub Actions timeout-minutes is the hard job limit.
   JOB_DEADLINE:        "19800"
-  PYSR_GENERATIONS:    "${{ github.event.inputs.pysr_generations || '1000' }}"
-  PCA_PORTFOLIO_SWEEP: "${{ startsWith(github.event.inputs.exp1_split_protocol, 'pca_') }}"
+  PYSR_GENERATIONS:    "${{ fromJSON(github.event.inputs.advanced_config || '{}').pysr_generations || '1000' }}"
+  PCA_PORTFOLIO_SWEEP: "${{ startsWith(fromJSON(github.event.inputs.advanced_config || '{}').exp1_split_protocol, 'pca_') }}"
   PYSR_POPULATION:     "33"
   PYSR_TOURNAMENT_SIZE: "3"
   PYSR_CROSSOVER:      "0.9"
   PYSR_MUTATION:       "0.1"
   PYSR_PARETO_PRESSURE: "0.001"
   PYSR_SEED:           "42"
-  HYPATIAX_SEARCH_PROFILE: "${{ github.event.inputs.search_profile || 'baseline' }}"
-  PYSR_POPULATIONS:    "${{ github.event.inputs.pysr_populations || '30' }}"  # repro.yaml pysr.populations
+  HYPATIAX_SEARCH_PROFILE: "${{ fromJSON(github.event.inputs.advanced_config || '{}').search_profile || 'baseline' }}"
+  PYSR_POPULATIONS:    "${{ fromJSON(github.event.inputs.advanced_config || '{}').pysr_populations || '30' }}"  # repro.yaml pysr.populations
   FEYNMAN_SAMPLES:     "${{ github.event.inputs.n_samples || '200' }}"
   FEYNMAN_TIMEOUT:     "1100"  # repro.yaml timeouts.feynman_pysr_seconds
   METHOD_TIMEOUT:      "900"   # repro.yaml timeouts.method_seconds → --method-timeout (PySR methods 5/6)
@@ -266,7 +141,7 @@ env:
   HYPATIA_MAX_RETRIES: "3"
   PYSR_POST_PROC_BUDGET: "300"
   FEYNMAN_NOISELESS_THRESHOLD: "0.999999"  # matches run_noise_sweep_benchmark.py --threshold-noiseless default
-  OUT_BASE:            ${{ github.event.inputs.fresh_mode == 'true' && format('{0}/hypatiax-fresh-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || github.event.inputs.experiment == 'exp2_v502_capacitor_tree_smoke' && format('{0}/hypatiax-capacitor-tree-smoke-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || github.event.inputs.experiment == 'exp2_v502_gap_verify' && format('{0}/hypatiax-gap-verify-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || (github.event.inputs.experiment == 'exp2_route_smoke' || github.event.inputs.experiment == 'exp2_v502_closure' || github.event.inputs.experiment == 'exp2_v502_bose_smoke') && format('{0}/hypatiax-route-smoke-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || format('{0}/hypatiax/data/results', github.workspace) }}
+  OUT_BASE:            ${{ fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode == 'true' && format('{0}/hypatiax-fresh-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || github.event.inputs.experiment == 'exp2_v502_capacitor_tree_smoke' && format('{0}/hypatiax-capacitor-tree-smoke-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || github.event.inputs.experiment == 'exp2_v502_gap_verify' && format('{0}/hypatiax-gap-verify-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || (github.event.inputs.experiment == 'exp2_route_smoke' || github.event.inputs.experiment == 'exp2_v502_closure' || github.event.inputs.experiment == 'exp2_v502_bose_smoke') && format('{0}/hypatiax-route-smoke-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || format('{0}/hypatiax/data/results', github.workspace) }}
   REPRO_CFG:           "${{ github.workspace }}/config/repro.yaml"
   PYTHON_JULIACALL_HANDLE_SIGNALS: "yes"
   # Clean live-LLM run: read by PureLLMBaseline. Local shell exports do NOT reach CI.
@@ -961,22 +836,22 @@ jobs:
           REPO:               ${{ github.repository }}
           REF:                ${{ github.ref_name }}
           EXPERIMENTS:        ${{ github.event.inputs.experiments }}
-          N_SHARDS:           ${{ github.event.inputs.n_shards }}
+          N_SHARDS:           ${{ fromJSON(github.event.inputs.advanced_config || '{}').n_shards }}
           SEEDS:              ${{ github.event.inputs.seeds }}
           N_SAMPLES:          ${{ github.event.inputs.n_samples }}
-          NOISE_LEVELS:       ${{ github.event.inputs.noise_levels }}
-          PYSR_GENERATIONS:   ${{ github.event.inputs.pysr_generations }}
-          PYSR_POPULATIONS:   ${{ github.event.inputs.pysr_populations }}
+          NOISE_LEVELS:       ${{ fromJSON(github.event.inputs.advanced_config || '{}').noise_levels }}
+          PYSR_GENERATIONS:   ${{ fromJSON(github.event.inputs.advanced_config || '{}').pysr_generations }}
+          PYSR_POPULATIONS:   ${{ fromJSON(github.event.inputs.advanced_config || '{}').pysr_populations }}
           TASK_IDS_OVERRIDE:  ${{ github.event.inputs.task_ids_override }}
-          RESUME:             ${{ github.event.inputs.resume }}
-          DRY_RUN:            ${{ github.event.inputs.dry_run }}
-          FORCE_RERUN:        ${{ github.event.inputs.force_rerun }}
-          CLEAN_RERUN:        ${{ github.event.inputs.clean_llm_rerun }}
-          SPARSE_SEED_IN:     ${{ github.event.inputs.sparse_seed }}
-          PCA_PORTFOLIO_SWEEP_IN: ${{ startsWith(github.event.inputs.exp1_split_protocol, 'pca_') }}
-          FRESH_MODE:         ${{ github.event.inputs.fresh_mode || 'false' }}
-          SEARCH_PROFILE_IN:  ${{ github.event.inputs.search_profile || 'baseline' }}
-          FOUR_WAY_SMOKE:     ${{ github.event.inputs.four_way_smoke || 'false' }}
+          RESUME:             ${{ fromJSON(github.event.inputs.advanced_config || '{}').resume }}
+          DRY_RUN:            ${{ fromJSON(github.event.inputs.advanced_config || '{}').dry_run }}
+          FORCE_RERUN:        ${{ fromJSON(github.event.inputs.advanced_config || '{}').force_rerun }}
+          CLEAN_RERUN:        ${{ fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun }}
+          SPARSE_SEED_IN:     ${{ fromJSON(github.event.inputs.advanced_config || '{}').sparse_seed }}
+          PCA_PORTFOLIO_SWEEP_IN: ${{ startsWith(fromJSON(github.event.inputs.advanced_config || '{}').exp1_split_protocol, 'pca_') }}
+          FRESH_MODE:         ${{ fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode || 'false' }}
+          SEARCH_PROFILE_IN:  ${{ fromJSON(github.event.inputs.advanced_config || '{}').search_profile || 'baseline' }}
+          FOUR_WAY_SMOKE:     ${{ fromJSON(github.event.inputs.advanced_config || '{}').four_way_smoke || 'false' }}
         run: |
           set -euo pipefail
           if [[ "${FOUR_WAY_SMOKE}" == "true" ]]; then
@@ -1060,7 +935,7 @@ jobs:
     # and one all-equations worker per run, then gather them.
     # Also reached by the legacy ablation_multi_seed=true input.
     name: "Dispatch exp1_ablation_seeds (one exp1_ablation run per seed) + gather"
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && ((github.event.inputs.experiment == 'exp1_ablation_seeds' || (github.event.inputs.experiment == 'exp1_ablation' && github.event.inputs.ablation_multi_seed == 'true')) && github.event.inputs.ablation_seeds_gather_only != 'true' && github.event.inputs.experiments == '' && github.event.inputs.aggregate_run_id == '') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && ((github.event.inputs.experiment == 'exp1_ablation_seeds' || (github.event.inputs.experiment == 'exp1_ablation' && fromJSON(github.event.inputs.advanced_config || '{}').ablation_multi_seed == 'true')) && fromJSON(github.event.inputs.advanced_config || '{}').ablation_seeds_gather_only != 'true' && github.event.inputs.experiments == '' && github.event.inputs.aggregate_run_id == '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -1077,14 +952,14 @@ jobs:
           REF:                ${{ github.ref_name }}
           SEEDS_IN:           ${{ github.event.inputs.seeds }}
           N_SAMPLES:          ${{ github.event.inputs.n_samples || '200' }}
-          NOISE_LEVELS:       ${{ github.event.inputs.noise_levels || '0.0,0.05,0.1,0.5,1.0' }}
-          PYSR_GENERATIONS:   ${{ github.event.inputs.pysr_generations || '1000' }}
-          PYSR_POPULATIONS:   ${{ github.event.inputs.pysr_populations || '30' }}
-          DRY_RUN:            ${{ github.event.inputs.dry_run || 'false' }}
-          FORCE_RERUN:        ${{ github.event.inputs.force_rerun || 'false' }}
-          SEARCH_PROFILE:     ${{ github.event.inputs.search_profile || 'baseline' }}
-          SPLIT_METHOD:       ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
-          TEST_SIZE:          ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
+          NOISE_LEVELS:       ${{ fromJSON(github.event.inputs.advanced_config || '{}').noise_levels || '0.0,0.05,0.1,0.5,1.0' }}
+          PYSR_GENERATIONS:   ${{ fromJSON(github.event.inputs.advanced_config || '{}').pysr_generations || '1000' }}
+          PYSR_POPULATIONS:   ${{ fromJSON(github.event.inputs.advanced_config || '{}').pysr_populations || '30' }}
+          DRY_RUN:            ${{ fromJSON(github.event.inputs.advanced_config || '{}').dry_run || 'false' }}
+          FORCE_RERUN:        ${{ fromJSON(github.event.inputs.advanced_config || '{}').force_rerun || 'false' }}
+          SEARCH_PROFILE:     ${{ fromJSON(github.event.inputs.advanced_config || '{}').search_profile || 'baseline' }}
+          SPLIT_METHOD:       ${{ contains(fromJSON(github.event.inputs.advanced_config || '{}').exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
+          TEST_SIZE:          ${{ contains(fromJSON(github.event.inputs.advanced_config || '{}').exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
         run: |
           set -euo pipefail
 
@@ -1246,20 +1121,20 @@ jobs:
           fi
 
       - name: Gather per-seed results under hypatiax/data/results/ablation/
-        if: ${{ github.event.inputs.dry_run != 'true' && (steps.dispatch.outputs.state == 'complete' || steps.dispatch.outputs.state == 'gather_only' || steps.dispatch.outputs.state == 'failed') }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && (steps.dispatch.outputs.state == 'complete' || steps.dispatch.outputs.state == 'gather_only' || steps.dispatch.outputs.state == 'failed') }}
         env:
           SEEDS_CSV: ${{ steps.dispatch.outputs.seeds }}
           RUN_MAP:   ${{ steps.dispatch.outputs.run_map }}
           DISPATCH_STATE: ${{ steps.dispatch.outputs.state }}
           REF:       ${{ github.ref_name }}
-          SEARCH_PROFILE: ${{ github.event.inputs.search_profile || 'baseline' }}
-          SPLIT_METHOD: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
-          TEST_SIZE:    ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
+          SEARCH_PROFILE: ${{ fromJSON(github.event.inputs.advanced_config || '{}').search_profile || 'baseline' }}
+          SPLIT_METHOD: ${{ contains(fromJSON(github.event.inputs.advanced_config || '{}').exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
+          TEST_SIZE:    ${{ contains(fromJSON(github.event.inputs.advanced_config || '{}').exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
         run: |
           set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -1322,7 +1197,7 @@ jobs:
 
   ablation_seeds_gather_only:
     name: "Gather and validate existing exp1_ablation_seeds results (no worker dispatch)"
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (github.event.inputs.experiment == 'exp1_ablation_seeds' && github.event.inputs.ablation_seeds_gather_only == 'true' && github.event.inputs.experiments == '' && github.event.inputs.aggregate_run_id == '') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (github.event.inputs.experiment == 'exp1_ablation_seeds' && fromJSON(github.event.inputs.advanced_config || '{}').ablation_seeds_gather_only == 'true' && github.event.inputs.experiments == '' && github.event.inputs.aggregate_run_id == '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -1337,9 +1212,9 @@ jobs:
           REPO:           ${{ github.repository }}
           REF:            ${{ github.ref_name }}
           SEEDS_IN:       ${{ github.event.inputs.seeds }}
-          SEARCH_PROFILE: ${{ github.event.inputs.search_profile || 'baseline' }}
-          SPLIT_METHOD:   ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
-          TEST_SIZE:      ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
+          SEARCH_PROFILE: ${{ fromJSON(github.event.inputs.advanced_config || '{}').search_profile || 'baseline' }}
+          SPLIT_METHOD:   ${{ contains(fromJSON(github.event.inputs.advanced_config || '{}').exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
+          TEST_SIZE:      ${{ contains(fromJSON(github.event.inputs.advanced_config || '{}').exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
         run: |
           set -euo pipefail
           CANONICAL_SEEDS="42,99,123,777,2024"
@@ -1355,7 +1230,7 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -1924,7 +1799,7 @@ jobs:
           fetch-depth: 1
 
       - name: Validate fresh mode
-        if: ${{ github.event.inputs.fresh_mode == 'true' }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode == 'true' }}
         env:
           EXP: ${{ github.event.inputs.experiment }}
         run: |
@@ -1937,7 +1812,7 @@ jobs:
 
       - name: Restore shared checkpoint (plan)
         id: restore_plan
-        if: ${{ github.event.inputs.resume != 'false' && github.event.inputs.fresh_mode != 'true' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.experiment != 'exp1-provenance' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && github.event.inputs.experiment != 'exp1-provenance' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
         uses: actions/cache/restore@v4.2.3
         with:
           path: checkpoint_plan.json
@@ -1949,9 +1824,9 @@ jobs:
         id: meta
         env:
           N_SAMPLES: ${{ github.event.inputs.n_samples || '200' }}
-          EXP1_SPLIT_METHOD: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
-          EXP1_TEST_SIZE: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
-          EXP1_SPLIT_PROTOCOL: ${{ github.event.inputs.exp1_split_protocol || 'random_8020' }}
+          EXP1_SPLIT_METHOD: ${{ contains(fromJSON(github.event.inputs.advanced_config || '{}').exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random' }}
+          EXP1_TEST_SIZE: ${{ contains(fromJSON(github.event.inputs.advanced_config || '{}').exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
+          EXP1_SPLIT_PROTOCOL: ${{ fromJSON(github.event.inputs.advanced_config || '{}').exp1_split_protocol || 'random_8020' }}
         run: |
           EXP="${{ github.event.inputs.experiment }}"
           SEEDS_IN="${{ github.event.inputs.seeds }}"
@@ -2377,7 +2252,7 @@ jobs:
               echo "ERROR: unknown experiment '$EXP'"; exit 1 ;;
           esac
 
-          if [[ "${{ github.event.inputs.four_way_smoke }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').four_way_smoke }}" == "true" ]]; then
             if [[ "$EXP" != "exp1_four_way_matched" || "${{ github.event.inputs.experiments }}" != "" ]]; then
               echo "::error::four_way_smoke=true is supported only for a single exp1_four_way_matched dispatch."
               exit 1
@@ -2389,7 +2264,7 @@ jobs:
           # exp3/exp3b only: fallback (script default) keeps the normal folders; off/always are
           # isolated. RESULT_SUBDIR drives checkpoint seeding, store, verify, commit and upload.
           if [[ "$EXP" == "exp3" || "$EXP" == "exp3b" ]]; then
-            _SPARSE_MODE="$(echo "${{ github.event.inputs.sparse_seed }}" | tr '[:upper:]' '[:lower:]' | xargs)"
+            _SPARSE_MODE="$(echo "${{ fromJSON(github.event.inputs.advanced_config || '{}').sparse_seed }}" | tr '[:upper:]' '[:lower:]' | xargs)"
             [[ -z "$_SPARSE_MODE" ]] && _SPARSE_MODE="fallback"
             case "$_SPARSE_MODE" in
               fallback) ;;
@@ -2418,18 +2293,18 @@ jobs:
       - name: Compute pending task list and shard split
         id: split
         env:
-          N_SHARDS:       "${{ github.event.inputs.n_shards || '1' }}"
+          N_SHARDS:       "${{ fromJSON(github.event.inputs.advanced_config || '{}').n_shards || '1' }}"
           OVERRIDE:       "${{ github.event.inputs.task_ids_override }}"
-          NOISE_LEVELS:   "${{ github.event.inputs.noise_levels || '0.0,0.05,0.1,0.5,1.0' }}"
+          NOISE_LEVELS:   "${{ fromJSON(github.event.inputs.advanced_config || '{}').noise_levels || '0.0,0.05,0.1,0.5,1.0' }}"
           EFFECTIVE_SEEDS: ${{ steps.meta.outputs.effective_seeds }}
           EXP:            ${{ steps.meta.outputs.exp_id }}
           ORIG_EXP:       ${{ github.event.inputs.experiment }}
-          FOUR_WAY_SMOKE: ${{ github.event.inputs.four_way_smoke || 'false' }}
+          FOUR_WAY_SMOKE: ${{ fromJSON(github.event.inputs.advanced_config || '{}').four_way_smoke || 'false' }}
           FOUR_WAY_SMOKE_CASE: 3
         run: python3 .github/scripts/compute_pending_task_matrix.py
 
       - name: Save plan checkpoint cache
-        if: ${{ always() && github.event.inputs.fresh_mode != 'true' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
+        if: ${{ always() && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
         uses: actions/cache/save@v4.2.3
         with:
           path: checkpoint_plan.json
@@ -2445,7 +2320,7 @@ jobs:
 
     steps:
       - name: Check required Anthropic credential once per experiment run
-        if: ${{ github.event.inputs.dry_run != 'true' && github.event.inputs.experiment != 'portfolio_feature_ranking' && github.event.inputs.experiment != 'portfolio_pca_tail_error' }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && github.event.inputs.experiment != 'portfolio_feature_ranking' && github.event.inputs.experiment != 'portfolio_pca_tail_error' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
@@ -2493,9 +2368,9 @@ jobs:
       PYSR_POST_PROC_BUDGET: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' && '60' || '300' }}
       ABLATION_SUBDIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five') && needs.plan.outputs.result_subdir || '' }}
       EXP1_ABLATION_SEED_IN_DIR: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca' || needs.plan.outputs.exp_id == 'exp1_ablation_seeds' || needs.plan.outputs.exp_id == 'exp1_five' || needs.plan.outputs.exp_id == 'exp1_ablation_matrix_pysr_only' || needs.plan.outputs.exp_id == 'exp1_ablation_matrix_hypatia_nollm' || needs.plan.outputs.exp_id == 'exp1_ablation_matrix_hypatia') && '1' || '0' }}
-      EXP1_SPLIT_METHOD: ${{ needs.plan.outputs.exp_id == 'exp1_ablation_pca' && 'pca' || (contains(github.event.inputs.exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random') }}
-      EXP1_TEST_SIZE: ${{ contains(github.event.inputs.exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
-      EXP1_SPLIT_PROTOCOL: ${{ github.event.inputs.exp1_split_protocol || 'random_8020' }}
+      EXP1_SPLIT_METHOD: ${{ needs.plan.outputs.exp_id == 'exp1_ablation_pca' && 'pca' || (contains(fromJSON(github.event.inputs.advanced_config || '{}').exp1_split_protocol || 'random_8020', 'pca') && 'pca' || 'random') }}
+      EXP1_TEST_SIZE: ${{ contains(fromJSON(github.event.inputs.advanced_config || '{}').exp1_split_protocol || 'random_8020', '4060') && '0.6' || '0.2' }}
+      EXP1_SPLIT_PROTOCOL: ${{ fromJSON(github.event.inputs.advanced_config || '{}').exp1_split_protocol || 'random_8020' }}
       CORE15_ARM: ${{ github.event.inputs.experiment || '' }}
       CORE15_MATRIX_RUN_ID: ${{ github.event.inputs.aggregate_run_id || github.run_id }}
       SHARD_IDS:      ${{ matrix.ids }}
@@ -2504,7 +2379,7 @@ jobs:
       SHARD_RUN_IDS:  ${{ matrix.run_ids }}
       EFFECTIVE_SEEDS: ${{ needs.plan.outputs.effective_seeds }}
       N_SHARDS:       ${{ needs.plan.outputs.n_shards }}
-      NOISE_LEVELS:   "${{ github.event.inputs.noise_levels || '0.0,0.05,0.1,0.5,1.0' }}"
+      NOISE_LEVELS:   "${{ fromJSON(github.event.inputs.advanced_config || '{}').noise_levels || '0.0,0.05,0.1,0.5,1.0' }}"
       LLM_SENS_RUNNER: "llm_sens_adapter:run"
       LLM_SENS_PRIOR_TARGETS: "hypatia:get_llm_prior"
       LLM_SENS_HOOKS: "hypatia_llm_hook:hybrid_llm_condition"
@@ -2540,7 +2415,7 @@ jobs:
           echo "Exported canonical Core-15 dataset bundle path for this matrix worker."
 
       - name: Assert fresh output root is unused
-        if: ${{ github.event.inputs.fresh_mode == 'true' }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode == 'true' }}
         run: |
           set -euo pipefail
           if [[ -e "${OUT_BASE}" ]]; then
@@ -2769,7 +2644,7 @@ jobs:
 
       - name: Restore shard checkpoint
         id: restore_worker
-        if: ${{ github.event.inputs.resume != 'false' && github.event.inputs.fresh_mode != 'true' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.experiment != 'exp1-provenance' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && github.event.inputs.experiment != 'exp1-provenance' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
         uses: actions/cache/restore@v4.2.3
         with:
           path: checkpoint_worker_shard${{ matrix.shard }}.json
@@ -2778,7 +2653,7 @@ jobs:
             checkpoint-worker-${{ github.event.inputs.experiment }}-shard${{ matrix.shard }}-${{ github.ref_name }}-
 
       - name: Restore Exp2 extrapolation shard outputs
-        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' }}
         uses: actions/cache/restore@v4.2.3
         with:
           path: ${{ env.OUT_BASE }}/${{ needs.plan.outputs.result_subdir }}/shard${{ matrix.shard }}
@@ -2787,7 +2662,7 @@ jobs:
             exp2-extrap-output-shard${{ matrix.shard }}-${{ github.ref_name }}-
 
       - name: Import prior Exp2 extrapolation run artifacts
-        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.aggregate_run_id != '' && fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' }}
         uses: actions/download-artifact@v4
         with:
           name: results-exp2_feynman_extrap-shard${{ matrix.shard }}
@@ -2797,7 +2672,7 @@ jobs:
           path: ${{ runner.temp }}/exp2-extrap-resume-${{ github.event.inputs.aggregate_run_id }}/shard${{ matrix.shard }}
 
       - name: Merge imported Exp2 extrapolation checkpoint and outputs
-        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.aggregate_run_id != '' && fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' }}
         env:
           SOURCE_RUN_ID: ${{ github.event.inputs.aggregate_run_id }}
           SHARD: ${{ matrix.shard }}
@@ -2853,7 +2728,7 @@ jobs:
         # were never saved with the shard output, so every resume recomputed all
         # equations. They are now stored in <shard>/_domain_checkpoints/ (artifact
         # and cache) and copied back here before the run.
-        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        if: ${{ github.event.inputs.experiment == 'exp2_feynman_extrap' && fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' }}
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
           SHARD: ${{ matrix.shard }}
@@ -2920,7 +2795,7 @@ jobs:
             "${{ github.workspace }}/logs"
 
       - name: Seed shard checkpoint from committed results (cache miss only)
-        if: ${{ github.event.inputs.resume != 'false' && steps.restore_worker.outputs.cache-hit != 'true' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && steps.restore_worker.outputs.cache-hit != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
         env:
           SHARD_IDS_JSON: ${{ matrix.ids }}
           RESULT_SUBDIR:  ${{ needs.plan.outputs.result_subdir }}
@@ -2940,7 +2815,7 @@ jobs:
           fi
 
       - name: Clean live-LLM rerun - discard stale checkpoints
-        if: ${{ github.event.inputs.clean_llm_rerun == 'true' }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun == 'true' }}
         run: |
           set -euo pipefail
           # Start this shard from an empty checkpoint (no cache restore, no committed seed).
@@ -2976,7 +2851,7 @@ jobs:
           done
 
       - name: Clean live-LLM rerun - bypass audit gate
-        if: ${{ github.event.inputs.clean_llm_rerun == 'true' }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun == 'true' }}
         run: |
           set -euo pipefail
           python3 scripts/bypass_audit.py | tee /tmp/bypass_audit.log
@@ -2987,15 +2862,15 @@ jobs:
           grep -q 'bypassed: 0' /tmp/bypass_audit.log || { echo "::error::bypass_audit output not recognised - refusing to run unverified."; exit 1; }
 
       - name: Warn - affected step run without clean_llm_rerun
-        if: ${{ github.event.inputs.clean_llm_rerun != 'true' && contains(fromJSON('["exp2_feynman","exp2","exp2_five","exp2_feynman_extrap","hybrid_all_domains","suppB_sc","extrap","exp1_five"]'), needs.plan.outputs.exp_id) }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && contains(fromJSON('["exp2_feynman","exp2","exp2_five","exp2_feynman_extrap","hybrid_all_domains","suppB_sc","extrap","exp1_five"]'), needs.plan.outputs.exp_id) }}
         run: |
           echo "::warning::${EXP} depends on PureLLMBaseline. Without clean_llm_rerun=true it may reuse cached/committed checkpoints produced with hardcoded answers."
 
       - name: Resolve this shard's pending IDs
         id: resolve_ids
         env:
-          RESUME: ${{ github.event.inputs.resume || 'true' }}
-          CLEAN_LLM_RERUN: ${{ github.event.inputs.clean_llm_rerun || 'false' }}
+          RESUME: ${{ fromJSON(github.event.inputs.advanced_config || '{}').resume || 'true' }}
+          CLEAN_LLM_RERUN: ${{ fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun || 'false' }}
         run: |
           python3 - <<'PYEOF'
           import json, os
@@ -3109,7 +2984,7 @@ jobs:
           echo "  OK — all suppB_sc CLI flags accepted."
 
       - name: Preflight - experiment script must be valid Python (no NUL bytes / syntax errors)
-        if: ${{ steps.resolve_ids.outputs.has_work == 'true' && github.event.inputs.dry_run != 'true' }}
+        if: ${{ steps.resolve_ids.outputs.has_work == 'true' && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' }}
         env:
           SCRIPT_PATH: ${{ needs.plan.outputs.script_path }}
         run: |
@@ -3171,7 +3046,7 @@ jobs:
       - name: Validate Core-15 seed-worker dispatch and runtime profile
         if: ${{ needs.plan.outputs.exp_id == 'exp1_ablation' || startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
         env:
-          SEARCH_PROFILE: ${{ github.event.inputs.search_profile || 'baseline' }}
+          SEARCH_PROFILE: ${{ fromJSON(github.event.inputs.advanced_config || '{}').search_profile || 'baseline' }}
           N_SHARDS: ${{ needs.plan.outputs.n_shards }}
           SEED: ${{ matrix.seed || '' }}
           CORE15_MATRIX_WORKER: ${{ startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') && 'true' || 'false' }}
@@ -3226,13 +3101,13 @@ jobs:
           SHARD_CKPT:        checkpoint_worker_shard${{ matrix.shard }}.json
           RESULTS_DIR:       ${{ env.OUT_BASE }}
           REPRO_CFG:         ${{ env.REPRO_CFG }}
-          RESUME:            ${{ (github.event.inputs.fresh_mode == 'true' || github.event.inputs.experiment == 'exp1-provenance' || github.event.inputs.experiment == 'exp1_ablation_seeds' || github.event.inputs.clean_llm_rerun == 'true') && 'false' || github.event.inputs.resume || 'true' }}
-          CLEAR_CHECKPOINT:  ${{ github.event.inputs.clean_llm_rerun == 'true' && '1' || '' }}
-          DRY_RUN:           ${{ github.event.inputs.dry_run || 'false' }}
+          RESUME:            ${{ (fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode == 'true' || github.event.inputs.experiment == 'exp1-provenance' || github.event.inputs.experiment == 'exp1_ablation_seeds' || fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun == 'true') && 'false' || fromJSON(github.event.inputs.advanced_config || '{}').resume || 'true' }}
+          CLEAR_CHECKPOINT:  ${{ fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun == 'true' && '1' || '' }}
+          DRY_RUN:           ${{ fromJSON(github.event.inputs.advanced_config || '{}').dry_run || 'false' }}
           SHARD:             ${{ matrix.shard }}
-          SPARSE_SEED_INPUT: ${{ github.event.inputs.sparse_seed || 'fallback' }}
-          FOUR_WAY_SMOKE:   ${{ github.event.inputs.four_way_smoke == 'true' && '1' || '' }}
-          FOUR_WAY_SMOKE_OUTPUT_DIR: ${{ github.event.inputs.four_way_smoke == 'true' && format('{0}/{1}/shard{2}', env.OUT_BASE, needs.plan.outputs.result_subdir, matrix.shard) || '' }}
+          SPARSE_SEED_INPUT: ${{ fromJSON(github.event.inputs.advanced_config || '{}').sparse_seed || 'fallback' }}
+          FOUR_WAY_SMOKE:   ${{ fromJSON(github.event.inputs.advanced_config || '{}').four_way_smoke == 'true' && '1' || '' }}
+          FOUR_WAY_SMOKE_OUTPUT_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').four_way_smoke == 'true' && format('{0}/{1}/shard{2}', env.OUT_BASE, needs.plan.outputs.result_subdir, matrix.shard) || '' }}
         run: |
           set -euo pipefail
 
@@ -3495,7 +3370,7 @@ jobs:
             DOMAIN_FILTER="${_DOMAIN_FILTER}" \
             NUMERICAL_ONLY="true" \
             PROTOCOL30_SMOKE_DIR="$([[ "${EXP}" == exp2_protocol30_smoke_random_8020 || "${EXP}" == exp2_protocol30_smoke_pca_4060 ]] && printf '%s' "${RESULTS_DIR}/${RESULT_SUBDIR}" || true)" \
-            PROTOCOL30_METHODS_OVERRIDE="${{ github.event.inputs.methods_override }}" \
+            PROTOCOL30_METHODS_OVERRIDE="${{ fromJSON(github.event.inputs.advanced_config || '{}').methods_override }}" \
               bash run_all.sh --step "${RUN_STEP}" 2>&1 | tee /tmp/run_all_step.log
           fi
 
@@ -3512,7 +3387,7 @@ jobs:
           fi
 
       - name: Verify exp1_five seed output and provenance
-        if: ${{ needs.plan.outputs.exp_id == 'exp1_five' && steps.resolve_ids.outputs.has_work == 'true' && github.event.inputs.dry_run != 'true' }}
+        if: ${{ needs.plan.outputs.exp_id == 'exp1_five' && steps.resolve_ids.outputs.has_work == 'true' && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' }}
         env:
           SEED: ${{ matrix.seed }}
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
@@ -3556,7 +3431,7 @@ jobs:
           PY
 
       - name: Verify exp1_ablation_seeds output and seed isolation
-        if: ${{ needs.plan.outputs.exp_id == 'exp1_ablation_seeds' && steps.resolve_ids.outputs.has_work == 'true' && github.event.inputs.dry_run != 'true' }}
+        if: ${{ needs.plan.outputs.exp_id == 'exp1_ablation_seeds' && steps.resolve_ids.outputs.has_work == 'true' && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' }}
         env:
           SHARD_IDS: ${{ matrix.ids }}
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
@@ -3587,7 +3462,7 @@ jobs:
           print(f"Verified exp1_ablation_seeds seed={seed}: 15 equations x 3 complete arms at {result}")
           PY
       - name: Verify Exp1 LLM-sensitivity shard output and arm isolation
-        if: ${{ needs.plan.outputs.exp_id == 'exp1_llm_sens' && steps.resolve_ids.outputs.has_work == 'true' && github.event.inputs.dry_run != 'true' }}
+        if: ${{ needs.plan.outputs.exp_id == 'exp1_llm_sens' && steps.resolve_ids.outputs.has_work == 'true' && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' }}
         env:
           SHARD_IDS: ${{ matrix.ids }}
           EFFECTIVE_SEEDS: ${{ needs.plan.outputs.effective_seeds }}
@@ -4434,7 +4309,7 @@ jobs:
           echo "  OK exp1c output files present in canonical path."
 
       - name: Verify exp1_ablation shard output (assigned equations only; arm isolation)
-        if: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca') && steps.resolve_ids.outputs.has_work == 'true' && github.event.inputs.dry_run != 'true' }}
+        if: ${{ (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca') && steps.resolve_ids.outputs.has_work == 'true' && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' }}
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
           SHARD_IDS: ${{ matrix.ids }}
@@ -4474,7 +4349,7 @@ jobs:
           PYV
 
       - name: Verify exp1_five output files exist
-        if: ${{ needs.plan.outputs.exp_id == 'exp1_five' && steps.resolve_ids.outputs.has_work == 'true' && github.event.inputs.dry_run != 'true' }}
+        if: ${{ needs.plan.outputs.exp_id == 'exp1_five' && steps.resolve_ids.outputs.has_work == 'true' && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' }}
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
         run: |
@@ -5098,7 +4973,7 @@ jobs:
           PYEOF
 
       - name: Persist shard checkpoint to cache
-        if: ${{ always() && github.event.inputs.fresh_mode != 'true' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
+        if: ${{ always() && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
         uses: actions/cache/save@v4.2.3
         with:
           path: checkpoint_worker_shard${{ matrix.shard }}.json
@@ -5128,7 +5003,7 @@ jobs:
       - name: Preserve Exp2 per-domain checkpoints with the shard output
         # Runs even after a failed or cancelled run so a resume can skip every
         # equation that already finished.
-        if: ${{ always() && github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        if: ${{ always() && github.event.inputs.experiment == 'exp2_feynman_extrap' && fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' }}
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
           SHARD: ${{ matrix.shard }}
@@ -5145,7 +5020,7 @@ jobs:
           fi
 
       - name: Save Exp2 extrapolation shard outputs
-        if: ${{ always() && github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.resume != 'false' && github.event.inputs.clean_llm_rerun != 'true' && github.event.inputs.fresh_mode != 'true' }}
+        if: ${{ always() && github.event.inputs.experiment == 'exp2_feynman_extrap' && fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' }}
         uses: actions/cache/save@v4.2.3
         with:
           path: ${{ env.OUT_BASE }}/${{ needs.plan.outputs.result_subdir }}/shard${{ matrix.shard }}
@@ -5157,7 +5032,7 @@ jobs:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
           EXP:           ${{ needs.plan.outputs.exp_id }}
           SHARD:         ${{ matrix.shard }}
-          FOUR_WAY_SMOKE: ${{ github.event.inputs.four_way_smoke == 'true' && '1' || '' }}
+          FOUR_WAY_SMOKE: ${{ fromJSON(github.event.inputs.advanced_config || '{}').four_way_smoke == 'true' && '1' || '' }}
         run: |
           # Match the exact directory passed to upload-artifact below. Protocol-30
           # and Core-15 workers upload only their own isolated shard directory;
@@ -5340,7 +5215,7 @@ jobs:
           retention-days: ${{ github.event.inputs.experiment == 'exp1-provenance' && 90 || 30 }}
 
       - name: Commit and push shard results to repo
-        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && github.event.inputs.four_way_smoke != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_feynman_extrap' && needs.plan.outputs.exp_id != 'exp2_route_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_closure' && needs.plan.outputs.exp_id != 'exp2_v502_bose_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_gap_verify' && needs.plan.outputs.exp_id != 'exp2_v502_capacitor_tree_smoke' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
+        if: ${{ success() && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').four_way_smoke != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_feynman_extrap' && needs.plan.outputs.exp_id != 'exp2_route_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_closure' && needs.plan.outputs.exp_id != 'exp2_v502_bose_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_gap_verify' && needs.plan.outputs.exp_id != 'exp2_v502_capacitor_tree_smoke' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
         env:
           EXP:           ${{ needs.plan.outputs.exp_id }}
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
@@ -5350,7 +5225,7 @@ jobs:
 
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -5575,7 +5450,7 @@ jobs:
           done
 
       - name: Verify results committed to repo
-        if: ${{ success() && github.event.inputs.fresh_mode != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && needs.plan.outputs.exp_id != 'exp2_route_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_closure' && needs.plan.outputs.exp_id != 'exp2_v502_bose_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_gap_verify' && needs.plan.outputs.exp_id != 'exp2_v502_capacitor_tree_smoke' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
+        if: ${{ success() && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && needs.plan.outputs.exp_id != 'exp2_route_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_closure' && needs.plan.outputs.exp_id != 'exp2_v502_bose_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_gap_verify' && needs.plan.outputs.exp_id != 'exp2_v502_capacitor_tree_smoke' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
         env:
           EXP:           ${{ needs.plan.outputs.exp_id }}
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
@@ -5623,7 +5498,7 @@ jobs:
   exp1_pca_seeds_aggregate:
     name: "Aggregate - exp1_pca_seeds (validate all five PCA 40/60 seed workers)"
     needs: [plan, worker]
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && github.event.inputs.dry_run != 'true' && github.event.inputs.experiment == 'exp1_pca_seeds' && needs.plan.outputs.exp_id == 'exp1_pca_seeds' && needs.worker.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && github.event.inputs.experiment == 'exp1_pca_seeds' && needs.plan.outputs.exp_id == 'exp1_pca_seeds' && needs.worker.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -5674,7 +5549,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -5713,7 +5588,7 @@ jobs:
 
   exp1_pca_seeds_recovery_aggregate:
     name: "Recovery - exp1_pca_seeds (aggregate archived five-worker run)"
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (github.event.inputs.experiment == 'exp1_pca_seeds' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.dry_run != 'true') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (github.event.inputs.experiment == 'exp1_pca_seeds' && github.event.inputs.aggregate_run_id != '' && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -5810,7 +5685,7 @@ jobs:
   exp1_pca_seed_aggregate:
     name: "Aggregate - exp1_pca (validate five isolated seed workers)"
     needs: [plan, worker]
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && github.event.inputs.dry_run != 'true' && github.event.inputs.experiment == 'exp1_pca' && needs.plan.outputs.exp_id == 'exp1_pca_seeds' && needs.worker.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && github.event.inputs.experiment == 'exp1_pca' && needs.plan.outputs.exp_id == 'exp1_pca_seeds' && needs.worker.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -5861,7 +5736,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -5900,7 +5775,7 @@ jobs:
 
   exp1_pca_8020_recovery_aggregate:
     name: "Recovery - PCA 80/20 (aggregate archived five-seed run)"
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (github.event.inputs.experiment == 'exp1_pca_8020_seeds' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.dry_run != 'true') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (github.event.inputs.experiment == 'exp1_pca_8020_seeds' && github.event.inputs.aggregate_run_id != '' && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -5964,7 +5839,7 @@ jobs:
             --source-commit "${{ steps.source.outputs.commit }}"
 
       - name: Archive exact validated PCA 80/20 raw seed files
-        if: ${{ inputs.archive_isolated == true }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated == true }}
         env:
           ARCHIVE_RUN_ID: ${{ github.event.inputs.aggregate_run_id || github.run_id }}
           RAW_ARCHIVE_DIR: ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/_isolated/run_${{ github.event.inputs.aggregate_run_id || github.run_id }}_${{ github.sha }}
@@ -6048,7 +5923,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -6090,7 +5965,7 @@ jobs:
   exp1_pca_8020_fresh_aggregate:
     name: "Aggregate - fresh PCA 80/20 five-seed worker run"
     needs: [plan, worker]
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && github.event.inputs.experiment == 'exp1_pca_8020_seeds' && github.event.inputs.aggregate_run_id == '' && github.event.inputs.dry_run != 'true' && needs.plan.result == 'success' && needs.worker.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && github.event.inputs.experiment == 'exp1_pca_8020_seeds' && github.event.inputs.aggregate_run_id == '' && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && needs.plan.result == 'success' && needs.worker.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -6128,7 +6003,7 @@ jobs:
             --source-commit "${{ github.sha }}"
 
       - name: Archive exact validated PCA 80/20 raw seed files
-        if: ${{ inputs.archive_isolated == true }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated == true }}
         env:
           ARCHIVE_RUN_ID: ${{ github.event.inputs.aggregate_run_id || github.run_id }}
           RAW_ARCHIVE_DIR: ${{ env.OUT_BASE }}/${{ env.RESULT_SUBDIR }}/_isolated/run_${{ github.event.inputs.aggregate_run_id || github.run_id }}_${{ github.sha }}
@@ -6212,7 +6087,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -6249,7 +6124,7 @@ jobs:
   protocol30_aggregate:
     name: "Aggregate - manuscript Protocol-30 (five shards, registry identity gate)"
     needs: [plan, worker]
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && github.event.inputs.dry_run != 'true' && (needs.plan.outputs.exp_id == 'exp2_protocol30_random_8020' || needs.plan.outputs.exp_id == 'exp2_protocol30_pca_4060') && needs.worker.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && (needs.plan.outputs.exp_id == 'exp2_protocol30_random_8020' || needs.plan.outputs.exp_id == 'exp2_protocol30_pca_4060') && needs.worker.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -6314,7 +6189,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -6337,7 +6212,7 @@ jobs:
   exp1_four_way_matched_aggregate:
     name: "Aggregate - Core-15 four-way (validate five shards + paired summary)"
     needs: [plan, worker]
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && github.event.inputs.dry_run != 'true' && github.event.inputs.four_way_smoke != 'true' && ((github.event.inputs.aggregate_run_id != '' && github.event.inputs.experiment == 'exp1_four_way_matched') || (github.event.inputs.aggregate_run_id == '' && needs.plan.outputs.exp_id == 'exp1_four_way_matched' && needs.worker.result == 'success'))) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').four_way_smoke != 'true' && ((github.event.inputs.aggregate_run_id != '' && github.event.inputs.experiment == 'exp1_four_way_matched') || (github.event.inputs.aggregate_run_id == '' && needs.plan.outputs.exp_id == 'exp1_four_way_matched' && needs.worker.result == 'success'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -6370,7 +6245,7 @@ jobs:
           EXPERIMENT: ${{ github.event.inputs.experiment }}
           EXPERIMENTS: ${{ github.event.inputs.experiments }}
           SOURCE_RUN_ID: ${{ github.event.inputs.aggregate_run_id }}
-          FOUR_WAY_SMOKE: ${{ github.event.inputs.four_way_smoke }}
+          FOUR_WAY_SMOKE: ${{ fromJSON(github.event.inputs.advanced_config || '{}').four_way_smoke }}
         run: |
           set -euo pipefail
           [[ "${EXPERIMENT}" == "exp1_four_way_matched" ]] || { echo "::error::aggregate_run_id is supported only with experiment=exp1_four_way_matched."; exit 1; }
@@ -6413,7 +6288,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -6437,7 +6312,7 @@ jobs:
     name: "Aggregate - exp1_ablation (merge shards + LLM-CONTRIBUTION)"
     needs: [plan, worker]
     # Only after EVERY shard succeeded: a failed shard must stop the aggregate, not be back-filled from committed results.
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && github.event.inputs.dry_run != 'true' && (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca') && needs.worker.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && (needs.plan.outputs.exp_id == 'exp1_ablation' || needs.plan.outputs.exp_id == 'exp1_ablation_pca') && needs.worker.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -6526,7 +6401,7 @@ jobs:
           set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -6554,7 +6429,7 @@ jobs:
 
   exp1_ablation_recovery_aggregate:
     name: "Recovery - exp1_ablation (aggregate archived five-shard run)"
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (github.event.inputs.experiment == 'exp1_ablation' && github.event.inputs.aggregate_run_id != '' && github.event.inputs.dry_run != 'true') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (github.event.inputs.experiment == 'exp1_ablation' && github.event.inputs.aggregate_run_id != '' && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -6685,7 +6560,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -6876,7 +6751,7 @@ jobs:
       - name: Build equation-keyed scientific aggregate in RESULTS_DIR
         if: success()
         env:
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
         run: |
           set -euo pipefail
           # Match run_all.sh: RESULTS_DIR is the canonical persistent result root.
@@ -6897,7 +6772,7 @@ jobs:
         uses: actions/upload-artifact@v4.3.6
         with:
           name: exp1-provenance-scientific-run${{ github.run_id }}
-          path: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}/comparison_results/noise-noiseless/noiseless/defi/exp1-provenance_*
+          path: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}/comparison_results/noise-noiseless/noiseless/defi/exp1-provenance_*
           if-no-files-found: error
           retention-days: 90
 
@@ -6929,9 +6804,9 @@ jobs:
       - name: Check if exp2_feynman_pca results already exist
         id: check_exp2
         env:
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
           EXP: ${{ github.event.inputs.experiment }}
-          FORCE_RERUN: ${{ (github.event.inputs.force_rerun == 'true' || github.event.inputs.clean_llm_rerun == 'true') && 'true' || 'false' }}
+          FORCE_RERUN: ${{ (fromJSON(github.event.inputs.advanced_config || '{}').force_rerun == 'true' || fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun == 'true') && 'true' || 'false' }}
         run: |
           if [[ "$EXP" != "exp2_feynman_pca" ]]; then
             echo "already_done=true" >> "$GITHUB_OUTPUT"
@@ -7033,7 +6908,7 @@ jobs:
           PYEOF
 
       - name: Clean live-LLM rerun - bypass audit gate
-        if: ${{ github.event.inputs.clean_llm_rerun == 'true' && steps.check_exp2.outputs.already_done != 'true' }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun == 'true' && steps.check_exp2.outputs.already_done != 'true' }}
         run: |
           set -euo pipefail
           python3 scripts/bypass_audit.py | tee /tmp/bypass_audit.log
@@ -7046,9 +6921,9 @@ jobs:
       - name: Run exp2_feynman_pca via run_all.sh
         if: steps.check_exp2.outputs.already_done != 'true'
         env:
-          RESULTS_DIR:       ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR:       ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
           FEYNMAN_SAMPLES:   ${{ github.event.inputs.n_samples || '200' }}
-          DRY_RUN:           ${{ github.event.inputs.dry_run || 'false' }}
+          DRY_RUN:           ${{ fromJSON(github.event.inputs.advanced_config || '{}').dry_run || 'false' }}
           JOB_DEADLINE:      "19800"
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY:    ${{ secrets.OPENAI_API_KEY }}
@@ -7063,15 +6938,15 @@ jobs:
       - name: Commit and push results
         if: |
           success() &&
-          github.event.inputs.dry_run != 'true' &&
+          fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' &&
           steps.check_exp2.outputs.already_done != 'true'
         env:
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
         run: |
           set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -7130,7 +7005,7 @@ jobs:
       - name: Check if exp1_pca results already exist
         id: check_exp1
         env:
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
           EXP: ${{ github.event.inputs.experiment }}
         run: |
           if [[ "$EXP" != "exp1_pca" && "$EXP" != "exp1b_pca" ]]; then
@@ -7220,9 +7095,9 @@ jobs:
       - name: Run exp1_pca via run_all.sh
         if: steps.check_exp1.outputs.already_done != 'true'
         env:
-          RESULTS_DIR:       ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR:       ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
           FEYNMAN_SAMPLES:   ${{ github.event.inputs.n_samples || '200' }}
-          DRY_RUN:           ${{ github.event.inputs.dry_run || 'false' }}
+          DRY_RUN:           ${{ fromJSON(github.event.inputs.advanced_config || '{}').dry_run || 'false' }}
           JOB_DEADLINE:      "19800"
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY:    ${{ secrets.OPENAI_API_KEY }}
@@ -7237,15 +7112,15 @@ jobs:
       - name: Commit and push results
         if: |
           success() &&
-          github.event.inputs.dry_run != 'true' &&
+          fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' &&
           steps.check_exp1.outputs.already_done != 'true'
         env:
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
         run: |
           set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -7304,9 +7179,9 @@ jobs:
       - name: Check if exp1b_pca results already exist
         id: check_exp1b
         env:
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
           EXP: ${{ github.event.inputs.experiment }}
-          FORCE_RERUN: ${{ github.event.inputs.force_rerun || 'false' }}
+          FORCE_RERUN: ${{ fromJSON(github.event.inputs.advanced_config || '{}').force_rerun || 'false' }}
         run: |
           if [[ "$EXP" != "exp1b_pca" ]]; then
             echo "already_done=true" >> "$GITHUB_OUTPUT"
@@ -7414,9 +7289,9 @@ jobs:
       - name: Run exp1b_pca via run_all.sh
         if: steps.check_exp1b.outputs.already_done != 'true'
         env:
-          RESULTS_DIR:       ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR:       ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
           FEYNMAN_SAMPLES:   ${{ github.event.inputs.n_samples || '200' }}
-          DRY_RUN:           ${{ github.event.inputs.dry_run || 'false' }}
+          DRY_RUN:           ${{ fromJSON(github.event.inputs.advanced_config || '{}').dry_run || 'false' }}
           JOB_DEADLINE:      "19800"
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY:    ${{ secrets.OPENAI_API_KEY }}
@@ -7431,15 +7306,15 @@ jobs:
       - name: Commit and push results
         if: |
           success() &&
-          github.event.inputs.dry_run != 'true' &&
+          fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' &&
           steps.check_exp1b.outputs.already_done != 'true'
         env:
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
         run: |
           set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -7510,11 +7385,11 @@ jobs:
       - name: Run this seed (341 equations, protocol far-region split)
         env:
           REPO_ROOT: ${{ github.workspace }}
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
           RUNNER_TEMP: ${{ runner.temp }}
           EXP: ${{ github.event.inputs.experiment }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          DRY_RUN: ${{ fromJSON(github.event.inputs.advanced_config || '{}').dry_run || 'false' }}
         run: |
           set -euo pipefail
           if [[ "$DRY_RUN" == "true" ]]; then
@@ -7526,9 +7401,9 @@ jobs:
           bash scripts/ci/run_exp1_named.sh "$EXP" "${{ matrix.seed }}"
       - name: Commit and push this seed's result
         # smoke runs (task_ids_override = strata) are artifact-only: a 4-case file must not look like a full result
-        if: success() && github.event.inputs.dry_run != 'true' && github.event.inputs.task_ids_override == ''
+        if: success() && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && github.event.inputs.task_ids_override == ''
         env:
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
           EXP: ${{ github.event.inputs.experiment }}
           SEED: ${{ matrix.seed }}
         run: |
@@ -7556,7 +7431,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: results-${{ github.event.inputs.experiment }}-seed${{ matrix.seed }}
-          path: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}/comparison_results/noise-noiseless/noiseless/defi_failure_*/*_results_seed${{ matrix.seed }}.json
+          path: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}/comparison_results/noise-noiseless/noiseless/defi_failure_*/*_results_seed${{ matrix.seed }}.json
           if-no-files-found: warn
 
   random_run_exp1_4060:
@@ -7633,13 +7508,13 @@ jobs:
         if: steps.check_random.outputs.already_done != 'true'
         env:
           REPO_ROOT: ${{ github.workspace }}
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
           EXPERIMENTS_DIR: ${{ github.workspace }}/hypatiax/experiments/benchmarks
           RUNNER_TEMP: ${{ runner.temp }}
           SEED: ${{ matrix.seed }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          DRY_RUN: ${{ fromJSON(github.event.inputs.advanced_config || '{}').dry_run || 'false' }}
         run: |
           if [[ "$DRY_RUN" == "true" ]]; then
             echo "[dry-run] Would run all 74 equations for seed $SEED."
@@ -7647,15 +7522,15 @@ jobs:
           fi
           bash scripts/ci/run_exp1_4060_seeds.sh "$SEED"
       - name: Commit and push this seed's result
-        if: success() && github.event.inputs.dry_run != 'true' && steps.check_random.outputs.already_done != 'true'
+        if: success() && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && steps.check_random.outputs.already_done != 'true'
         env:
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
           SEED: ${{ matrix.seed }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -7688,7 +7563,7 @@ jobs:
   aggregate_exp1_4060_seeds:
     name: "Aggregate five exp1_4060_seeds workers"
     needs: [random_run_exp1_4060]
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && github.event.inputs.experiment == 'exp1_4060_seeds' && github.event.inputs.dry_run != 'true' && needs.random_run_exp1_4060.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && github.event.inputs.experiment == 'exp1_4060_seeds' && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && needs.random_run_exp1_4060.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -7704,19 +7579,19 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION || '3.12' }}
       - name: Validate coverage and write aggregate metadata
         env:
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
         run: |
           set -euo pipefail
           python3 scripts/ci/exp1_4060_seed_outputs.py finalize --directory "$RESULTS_DIR/comparison_results/noise-noiseless/noiseless/defi_random_4060"
       - name: Commit aggregate summary and split disclosure
-        if: github.event.inputs.dry_run != 'true'
+        if: fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true'
         env:
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -7806,13 +7681,13 @@ jobs:
         if: steps.check_random.outputs.already_done != 'true'
         env:
           REPO_ROOT: ${{ github.workspace }}
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
           EXPERIMENTS_DIR: ${{ github.workspace }}/hypatiax/experiments/benchmarks
           RUNNER_TEMP: ${{ runner.temp }}
           SEED: ${{ matrix.seed }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          DRY_RUN: ${{ fromJSON(github.event.inputs.advanced_config || '{}').dry_run || 'false' }}
         run: |
           if [[ "$DRY_RUN" == "true" ]]; then
             echo "[dry-run] Would run all 74 equations for seed $SEED."
@@ -7820,15 +7695,15 @@ jobs:
           fi
           bash scripts/ci/run_exp1_8020_seeds.sh "$SEED"
       - name: Commit and push this seed's result
-        if: success() && github.event.inputs.dry_run != 'true' && steps.check_random.outputs.already_done != 'true'
+        if: success() && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && steps.check_random.outputs.already_done != 'true'
         env:
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
           SEED: ${{ matrix.seed }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -7861,7 +7736,7 @@ jobs:
   aggregate_exp1_8020_seeds:
     name: "Aggregate five exp1_8020_seeds workers"
     needs: [random_run_exp1_8020]
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && github.event.inputs.experiment == 'exp1_8020_seeds' && github.event.inputs.dry_run != 'true' && needs.random_run_exp1_8020.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && github.event.inputs.experiment == 'exp1_8020_seeds' && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && needs.random_run_exp1_8020.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -7877,19 +7752,19 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION || '3.12' }}
       - name: Validate coverage and write aggregate metadata
         env:
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
         run: |
           set -euo pipefail
           python3 scripts/ci/exp1_8020_seed_outputs.py finalize --directory "$RESULTS_DIR/comparison_results/noise-noiseless/noiseless/defi_random_8020"
       - name: Commit aggregate summary and split disclosure
-        if: github.event.inputs.dry_run != 'true'
+        if: fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true'
         env:
-          RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          RESULTS_DIR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -8127,7 +8002,7 @@ jobs:
 
       - name: Gate B — protocol_parity_test
         env:
-          OUT_BASE: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          OUT_BASE: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
         run: |
           python3 - <<'PYEOF'
           import re, sys, pathlib
@@ -8281,14 +8156,14 @@ jobs:
 
       - name: Gate C — baseline_lock_test
         env:
-          OUT_BASE: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          OUT_BASE: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
         run: python3 .github/scripts/gate_c_baseline_lock.py
 
       - name: "Diagnostic — real solve-rate report (compute_solve_rate.py)"
         if: always()
         continue-on-error: true
         env:
-          OUT_BASE: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          OUT_BASE: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
         run: |
           set +e
           LEGACY_DIR="${OUT_BASE}/comparison_results/feynman-tests/exp2"
@@ -8323,15 +8198,15 @@ jobs:
       - name: Commit and push corrected baseline
         if: |
           success() &&
-          github.event.inputs.fresh_mode != 'true' &&
-          github.event.inputs.dry_run != 'true'
+          fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' &&
+          fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true'
         env:
-          OUT_BASE: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
+          OUT_BASE: ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}
         run: |
           set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [[ "${{ inputs.archive_isolated }}" == "true" ]]; then
+          if [[ "${{ fromJSON(github.event.inputs.advanced_config || '{}').archive_isolated }}" == "true" ]]; then
             python3 .github/scripts/archive_run_outputs.py \
               --results-root "${RESULTS_DIR:-${OUT_BASE:-hypatiax/data/results}}" \
               --run-id "${{ github.run_id }}" \
@@ -8398,7 +8273,7 @@ jobs:
   # Family A starts here; each successful family aggregate dispatches the next family.
   defi_stats_auto_family_start:
     name: "Start automatic DeFi A-D campaign"
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (inputs.defi_stats_full_run && inputs.aggregate_run_id == '' && !endsWith(inputs.defi_stats_config, ':all') && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (fromJSON(github.event.inputs.advanced_config || '{}').defi_stats_full_run && inputs.aggregate_run_id == '' && !endsWith(inputs.defi_stats_config, ':all') && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -8409,7 +8284,7 @@ jobs:
           REF: ${{ github.ref_name }}
           EXPERIMENT: ${{ inputs.experiment }}
           CONFIG_IN: ${{ inputs.defi_stats_config || 'Value at Risk at 95%:100:20:300' }}
-          FORCE_RERUN: ${{ inputs.force_rerun }}
+          FORCE_RERUN: ${{ fromJSON(github.event.inputs.advanced_config || '{}').force_rerun }}
           SOURCE_RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
@@ -8436,7 +8311,7 @@ jobs:
   defi_stats_worker:
     name: "DeFi matched ablation worker"
     needs: [defi_stats_contract_tests]
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && ((inputs.aggregate_run_id != '' || !inputs.defi_stats_full_run || endsWith(inputs.defi_stats_config, ':all')) && !(startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && ((inputs.aggregate_run_id != '' || !fromJSON(github.event.inputs.advanced_config || '{}').defi_stats_full_run || endsWith(inputs.defi_stats_config, ':all')) && !(startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
@@ -8511,7 +8386,7 @@ jobs:
           CONFIG: "${{ inputs.defi_stats_config }}"
           EXPERIMENT: "${{ inputs.experiment }}"
           SEED: "${{ matrix.seed }}"
-          FORCE_RERUN: "${{ inputs.force_rerun }}"
+          FORCE_RERUN: "${{ fromJSON(github.event.inputs.advanced_config || '{}').force_rerun }}"
         run: |
           set -euo pipefail
           IFS=':' read -r _ _ _ _ FAMILY <<< "${CONFIG}"
@@ -8673,7 +8548,7 @@ jobs:
           CONFIG: "${{ inputs.defi_stats_config }}"
           RUN_ID: "${{ inputs.aggregate_run_id }}"
           SEED: "${{ matrix.seed }}"
-          FORCE_RERUN: "${{ inputs.force_rerun }}"
+          FORCE_RERUN: "${{ fromJSON(github.event.inputs.advanced_config || '{}').force_rerun }}"
         run: |
           set -euo pipefail
           FAMILY="${CONFIG##*:}"
@@ -8706,10 +8581,10 @@ jobs:
       - name: Run DeFi three-arm benchmark
         env:
           EXPERIMENT: "${{ inputs.experiment }}"
-          DEFI_STATS_FULL_RUN: "${{ inputs.defi_stats_full_run }}"
+          DEFI_STATS_FULL_RUN: "${{ fromJSON(github.event.inputs.advanced_config || '{}').defi_stats_full_run }}"
           DEFI_STATS_CONFIG: "${{ inputs.defi_stats_config || 'Value at Risk at 95%:100:20:300' }}"
           DEFI_STATS_RUN_ID: "${{ inputs.aggregate_run_id || '' }}"
-          DEFI_STATS_FORCE_RERUN: "${{ inputs.force_rerun }}"
+          DEFI_STATS_FORCE_RERUN: "${{ fromJSON(github.event.inputs.advanced_config || '{}').force_rerun }}"
           DEFI_STATS_RETRY_C_FAILURES: "${{ inputs.campaign_action == 'retry_c_failures' }}"
           DEFI_STATS_CASE_CHECKPOINT_DIR: "${{ inputs.aggregate_run_id != '' && format('defi_stats_case_checkpoints/{0}/{1}/seed{2}', inputs.aggregate_run_id, (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'expg_stats_4060_seeds') && '4060' || '8020', matrix.seed) || '' }}"
           DEFI_STATS_GIT_CHECKPOINT: "${{ inputs.aggregate_run_id != '' && '1' || '0' }}"
@@ -8808,7 +8683,7 @@ jobs:
   defi_stats_worker_recovery_dispatch:
     name: "Report failed DeFi workers (manual recovery only)"
     needs: [defi_stats_worker]
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts"]'), inputs.campaign_action) && inputs.campaign_action != 'retry_c_failures' && inputs.campaign_action != 'restore_family_c_checkpoint' && (always() && needs.defi_stats_worker.result == 'failure' && inputs.defi_stats_full_run && inputs.aggregate_run_id != '' && inputs.experiments == '' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts"]'), inputs.campaign_action) && inputs.campaign_action != 'retry_c_failures' && inputs.campaign_action != 'restore_family_c_checkpoint' && (always() && needs.defi_stats_worker.result == 'failure' && fromJSON(github.event.inputs.advanced_config || '{}').defi_stats_full_run && inputs.aggregate_run_id != '' && inputs.experiments == '' && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -8860,7 +8735,7 @@ jobs:
   defi_stats_aggregate:
     name: "Validate and analyze five-seed DeFi ablation"
     needs: [defi_stats_worker, defi_stats_worker_recovery_dispatch]
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && inputs.campaign_action != 'retry_c_failures' && inputs.campaign_action != 'restore_family_c_checkpoint' && (always() && (inputs.defi_stats_full_run || (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)) && (inputs.aggregate_run_id != '' || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds') && (needs.defi_stats_worker.result == 'success' || (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)) && (inputs.experiments == '' || startsWith(inputs.experiments, '{'))) }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && inputs.campaign_action != 'retry_c_failures' && inputs.campaign_action != 'restore_family_c_checkpoint' && (always() && (fromJSON(github.event.inputs.advanced_config || '{}').defi_stats_full_run || (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)) && (inputs.aggregate_run_id != '' || endsWith(inputs.defi_stats_config, ':all')) && (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'exp1_hypatiax_stats_8020_seeds' || inputs.experiment == 'expg_stats_4060_seeds' || inputs.experiment == 'expg_stats_8020_seeds') && (needs.defi_stats_worker.result == 'success' || (startsWith(inputs.experiments, '{') && fromJSON(inputs.experiments).aggregate_only == true)) && (inputs.experiments == '' || startsWith(inputs.experiments, '{'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -9078,7 +8953,7 @@ jobs:
           EXPERIMENT: "${{ inputs.experiment }}"
           CONFIG: "${{ inputs.defi_stats_config }}"
           RUN_ID: "${{ inputs.aggregate_run_id }}"
-          FORCE_RERUN: "${{ inputs.force_rerun }}"
+          FORCE_RERUN: "${{ fromJSON(github.event.inputs.advanced_config || '{}').force_rerun }}"
           GH_SHA: "${{ github.sha }}"
         run: |
           set -euo pipefail
@@ -9339,7 +9214,7 @@ jobs:
           EXPERIMENT: ${{ inputs.experiment }}
           RUN_ID: ${{ inputs.aggregate_run_id }}
           CONFIG_IN: ${{ inputs.defi_stats_config }}
-          FORCE_RERUN: ${{ inputs.force_rerun }}
+          FORCE_RERUN: ${{ fromJSON(github.event.inputs.advanced_config || '{}').force_rerun }}
         run: |
           set -euo pipefail
           IFS=':' read -r CASE NITERATIONS POPULATIONS TIMEOUT FAMILY <<< "${CONFIG_IN}"
@@ -9398,7 +9273,7 @@ jobs:
   exp2_feynman_extrap_aggregate:
     name: "Aggregate - exp2_feynman_extrap (validate three isolated domain workers)"
     needs: [plan, worker]
-    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && github.event.inputs.experiment == 'exp2_feynman_extrap' && github.event.inputs.dry_run != 'true' && needs.worker.result == 'success') }}
+    if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && github.event.inputs.experiment == 'exp2_feynman_extrap' && fromJSON(github.event.inputs.advanced_config || '{}').dry_run != 'true' && needs.worker.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
