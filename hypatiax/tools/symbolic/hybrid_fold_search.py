@@ -195,50 +195,53 @@ def extract_identity_safe_fold_promotions(
 ) -> list[dict]:
     """Return unique fold winners provably expressed in raw input/output coordinates.
 
-    Fail closed on every non-identity transform. Promoted expressions are
-    subsequently refit and scored on all training-only folds before selection.
+    Fail closed on every non-identity transform. Audit counts are per fold
+    search, while the returned promotions are unique expressions.
     """
     names = [str(name) for name in variable_names]
     by_expression = {}
     audit_counts = audit if audit is not None else {}
     audit_counts.setdefault("identity_safe_fold_searches", 0)
     audit_counts.setdefault("ineligible_transform_contract", 0)
-    for item in fold_searches or []:
-        def reject():
-            audit_counts["ineligible_transform_contract"] += 1
+
+    def is_identity_safe(item):
         if not isinstance(item, dict):
-            reject()
-            continue
+            return False
         state = item.get("fit_transform_state")
         if not isinstance(state, dict):
-            continue
+            return False
         flags = item.get("outer_x_log_flags")
-        if not isinstance(flags, list) or any(flag is not False for flag in flags):
-            continue
-        if item.get("outer_y_log") is not False:
-            continue
+        if not isinstance(flags, list) or len(flags) != len(names):
+            return False
+        if any(flag is not False for flag in flags) or item.get("outer_y_log") is not False:
+            return False
         scales = state.get("x_scales")
         if not isinstance(scales, list) or len(scales) != len(names):
-            continue
+            return False
         try:
             if not all(float(value) == 1.0 for value in scales):
-                continue
+                return False
             if float(state.get("y_std")) != 1.0:
-                continue
+                return False
         except (TypeError, ValueError, OverflowError):
-            continue
+            return False
         if state.get("gm_pairs") or state.get("ratio_pairs") or state.get("reciprocal_indices"):
-            continue
+            return False
         if state.get("input_feature_count") != len(names):
-            continue
+            return False
         if list(state.get("feature_names") or []) != names:
-            continue
+            return False
         if list(item.get("fit_variable_names") or []) != names:
-            continue
+            return False
         expression = str(item.get("fit_expression") or "").strip()
-        if not expression or expression.startswith("["):
+        return bool(expression and not expression.startswith("["))
+
+    for item in fold_searches or []:
+        if not is_identity_safe(item):
+            audit_counts["ineligible_transform_contract"] += 1
             continue
         audit_counts["identity_safe_fold_searches"] += 1
+        expression = str(item["fit_expression"]).strip()
         entry = by_expression.setdefault(expression, {
             "expression": expression,
             "variable_names": names,
@@ -255,7 +258,6 @@ def extract_identity_safe_fold_promotions(
             "validation_rows": item.get("validation_rows"),
         })
     return list(by_expression.values())
-
 
 
 def select_hybrid_search_configuration(
