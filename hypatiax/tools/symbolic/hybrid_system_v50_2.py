@@ -2220,6 +2220,8 @@ class HybridDiscoverySystem:
                 "discovered": 0,
                 "promoted_to_candidate_pool": 0,
                 "rejected_by_candidate_validator": 0,
+                "skipped_candidate_budget": 0,
+                "identity_safe_fold_searches": 0,
                 "ineligible_transform_contract": 0,
                 "far_test_data_used": False,
             }
@@ -2251,16 +2253,15 @@ class HybridDiscoverySystem:
                     if _nested_promotion_audit["enabled"]:
                         _fold_searches = _nested_result.get("fold_searches") or []
                         _promotions = extract_identity_safe_fold_promotions(
-                            _fold_searches, list(_problem.variable_names)
+                            _fold_searches,
+                            list(_problem.variable_names),
+                            audit=_nested_promotion_audit,
                         )
                         _nested_promotion_audit["discovered"] = len(_fold_searches)
                         _nested_promotion_audit["promoted_to_candidate_pool"] = len(_promotions)
-                        _nested_promotion_audit["ineligible_transform_contract"] = (
-                            len(_fold_searches) - len(_promotions)
-                        )
                         for _promotion in _promotions:
                             if _budget_runtime is not None and _budget_runtime.record_candidates(1) == 0:
-                                _nested_promotion_audit["rejected_by_candidate_validator"] += 1
+                                _nested_promotion_audit["skipped_candidate_budget"] += 1
                                 continue
                             _promotion_expression = _promotion["expression"]
                             _promotion_seed = int(_promotion.get("seed") or seed)
