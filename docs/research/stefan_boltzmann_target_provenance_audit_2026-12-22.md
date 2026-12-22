@@ -12,7 +12,7 @@ The historical Exp2 artifact (run [50634657642](https://github.com/sednabcn/LLM-
 - Differing element: index 10 (zero-based), historical `196316892.17596823`, gap run `196316892.1759683`.
 - Maximum absolute difference: (5.960464477539063\times10^{-8}).
 - Maximum relative difference: approximately (3.04\times10^{-16}), about two float64 representable steps at that magnitude.
-- The recomputed far (R^2) remains `0.9814062380084028) when evaluated against either target vector at the recorded precision.
+- The recomputed far R² remains `0.9814062380084028` when evaluated against either target vector at the recorded precision.
 
 The split contracts also match: 160 training rows, 40 far rows, training maximum `4810.280052411516`, and far ceiling `13722.953087952876`. NumPy, SciPy, pandas, scikit-learn, SymPy, PyTorch, PySR, and Anthropic package versions recorded in both protocol artifacts are identical. The recorded runner platform differs (`Linux-7.0.0-1021-aws` versus `Linux-7.0.0-1024-azure`). The Feynman equation registry file is byte-identical at both source commits, as is the split implementation; its only intervening change is the `asin` parser alias, which does not participate in generating the target vector.
 
