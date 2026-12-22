@@ -1525,12 +1525,13 @@ run exp1_8020_seeds "DeFi all-74 benchmark: seeded random 80/20 split (five isol
 # split, result directory) from .github/config/planner_exp1_map.json; results go under
 # ${RESULTS_DIR}/<result_subdir>. Deferred: invoke with --step <id> (all default seeds) or
 # SEED=<n> --step <id> for one seed.
-for _id in exp1-provenance exp1b_seeds exp1_pca_seeds exp1_pca_8020_seeds \
-           exp1_ablation_matrix_pysr_only exp1_ablation_matrix_hypatia_nollm exp1_ablation_matrix_hypatia; do
-  run "${_id}" "Planner experiment ${_id} (defaults from .github/config/planner_exp1_map.json)" \
-    bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "${_id}" ${SEED:-}
-done
-unset _id
+run exp1-provenance "Planner experiment exp1-provenance (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1-provenance" ${SEED:-}
+run exp1b_seeds "Planner experiment exp1b_seeds (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1b_seeds" ${SEED:-}
+run exp1_pca_seeds "Planner experiment exp1_pca_seeds (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1_pca_seeds" ${SEED:-}
+run exp1_pca_8020_seeds "Planner experiment exp1_pca_8020_seeds (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1_pca_8020_seeds" ${SEED:-}
+run exp1_ablation_matrix_pysr_only "Planner experiment exp1_ablation_matrix_pysr_only (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1_ablation_matrix_pysr_only" ${SEED:-}
+run exp1_ablation_matrix_hypatia_nollm "Planner experiment exp1_ablation_matrix_hypatia_nollm (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1_ablation_matrix_hypatia_nollm" ${SEED:-}
+run exp1_ablation_matrix_hypatia "Planner experiment exp1_ablation_matrix_hypatia (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1_ablation_matrix_hypatia" ${SEED:-}
 run extrap "OOD extrapolation comparative run (Tab 9 OOD columns)" bash -c "
   cd '${REPO_ROOT}'
   mkdir -p '${RESULTS_DIR}/comparison_results/extrapolation'
