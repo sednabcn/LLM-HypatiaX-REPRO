@@ -314,7 +314,7 @@ def test_candidate_fold_quality_threshold_marks_selected_candidate_provisional()
     assert report.candidates[0].metrics["pareto_selection"]["eligible_for_pareto"] is True
     gate = report.provenance["candidate_quality_gate"]
     assert gate["max_mean_normalized_rmse"] == 1.0
-    assert gate["selected_mean_normalized_rmse"] == 1.4
+    assert abs(gate["selected_mean_normalized_rmse"] - 1.4) < 1e-12
     assert gate["passed"] is False
     assert gate["action"] == "mark_provisional"
     assert gate["calibration_status"] == "caller_declared_threshold_not_automatically_calibrated"
