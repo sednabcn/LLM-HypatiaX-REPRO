@@ -14,7 +14,10 @@ from pathlib import Path
 from run_exp2_hybrid_discovery_v502_gap_verification import (
     CASES,
     _audit_case,
+    _find_test,
     _json_safe,
+    _load_json,
+    METHOD_NAME,
     validate_manifest,
 )
 
@@ -62,6 +65,20 @@ def main() -> int:
             },
         }
 
+    protocol_files = sorted((root / case["id"]).glob("protocol_core_extrap_*.json"))
+    runtime_metadata = {}
+    if len(protocol_files) == 1:
+        protocol = _load_json(protocol_files[0])
+        test = _find_test(protocol, case)
+        method_result = (test.get("results") or {}).get(METHOD_NAME) or {}
+        candidate_metadata = method_result.get("metadata")
+        if isinstance(candidate_metadata, dict):
+            runtime_metadata = candidate_metadata
+    promotion_audit = runtime_metadata.get("fold_local_candidate_promotion")
+    promotion_audit = promotion_audit if isinstance(promotion_audit, dict) else {}
+    subtree_audit = promotion_audit.get("subtree_composition")
+    subtree_audit = subtree_audit if isinstance(subtree_audit, dict) else {}
+
     payload = {
         "schema_version": "exp2_hybrid_discovery_v502_capacitor_tree_smoke_v1",
         "diagnostic_only": True,
@@ -77,12 +94,18 @@ def main() -> int:
         "split": {"train_fraction": 0.8, "multiplier": 2.0, "train_rows": 160, "far_rows": 40},
         "method": "HybridDiscoverySystem",
         "candidate_generation": {
-            "nested_structure_evidence_enabled": True,
-            "fold_subtree_composition_enabled": True,
-            "minimum_subtree_recurrence": 2,
-            "maximum_composed_candidates": 24,
-            "maximum_composition_tree_nodes": 24,
-            "far_test_data_used_for_generation_or_selection": False,
+            "nested_structure_evidence_enabled": bool(promotion_audit.get("enabled")),
+            "fold_subtree_composition_enabled": subtree_audit.get("enabled"),
+            "minimum_subtree_recurrence": subtree_audit.get("minimum_subtree_recurrence"),
+            "composed_candidate_count": subtree_audit.get("candidate_count"),
+            "composed_candidates_promoted_to_pool": subtree_audit.get("promoted_to_candidate_pool", 0),
+            "fold_search_count": promotion_audit.get("discovered"),
+            "identity_safe_fold_expression_count": promotion_audit.get("unique_identity_safe_expressions"),
+            "promotion_audit_available": bool(promotion_audit),
+            "far_test_data_used_for_generation_or_selection": (
+                subtree_audit.get("far_test_data_used") is False
+                if subtree_audit else None
+            ),
         },
         "historical_reference_run_id": "50634657642",
         "historical_reference_source_sha": "698fb7c143262af5dc482c1740f10b3912f9ee40",
