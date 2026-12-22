@@ -75,6 +75,10 @@ def _audit_case(archive: zipfile.ZipFile, case_id: str) -> dict[str, Any]:
     candidates = [c for c in report.get("candidates", []) if isinstance(c, dict)]
     selected_id = report.get("selected_candidate_id")
     selected = next((c for c in candidates if c.get("candidate_id") == selected_id), None)
+    provenance = report.get("provenance") or {}
+    pareto_ids = set(report.get("pareto_candidate_ids") or [])
+    promotion_audit = provenance.get("fold_local_candidate_promotion") or {}
+    promotion_outcomes = provenance.get("fold_local_candidate_outcomes") or []
     if selected is None:
         raise ValueError(f"{case_id}: selected candidate is absent from candidate list")
 
@@ -122,9 +126,19 @@ def _audit_case(archive: zipfile.ZipFile, case_id: str) -> dict[str, Any]:
                 "eligible": c.get("eligible"),
                 "expression": c.get("expression"),
                 "training_validation": _fold_summary(c),
+                "training_validation_error": (c.get("metrics") or {}).get("training_validation_error"),
+                "source_provenance": (c.get("metrics") or {}).get("source_provenance", []),
+                "fold_local_promotion": (c.get("metrics") or {}).get("fold_local_promotion"),
+                "pareto_eligible": c.get("candidate_id") in pareto_ids,
+                "selected": c.get("candidate_id") == selected_id,
             } for c in candidates
         ],
-        "pareto_candidate_count": len(report.get("pareto_candidate_ids") or []),
+        "pareto_candidate_count": len(pareto_ids),
+        "fold_local_candidate_promotion_audit": promotion_audit,
+        "fold_local_candidate_outcomes": promotion_outcomes,
+        "fold_local_candidate_quality_gate": provenance.get("fold_local_candidate_quality_gate")
+        or provenance.get("candidate_quality_gate"),
+        "discovery_report_status": report.get("status"),
         "raw_component_prediction_vectors": raw_vectors,
         "input_coordinate_arrays_present": bool(x_data_keys),
         "input_coordinate_array_keys": x_data_keys,
