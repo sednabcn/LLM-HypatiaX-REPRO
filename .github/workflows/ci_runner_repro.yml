@@ -114,9 +114,7 @@ on:
         default: "Value at Risk at 95%:100:20:300"
 
       advanced_config:
-        description: >-
-          JSON object for advanced runner options. Defaults: {"archive_isolated":"false","n_shards":"1","ablation_seeds_gather_only":"false","search_profile":"baseline","exp1_split_protocol":"random_8020","noise_levels":"0.0,0.05,0.1,0.5,1.0","pysr_generations":"1000","pysr_populations":"30","four_way_smoke":"false","defi_stats_full_run":"true","methods_override":"","resume":"true","dry_run":"false","force_rerun":"false","clean_llm_rerun":"false","fresh_mode":"false","sparse_seed":"fallback","ablation_multi_seed":"false","results_dir":"hypatiax/data/results"}
-          Override individual keys as strings; supported keys are archive_isolated, n_shards, ablation_seeds_gather_only, search_profile, exp1_split_protocol, noise_levels, pysr_generations, pysr_populations, four_way_smoke, defi_stats_full_run, methods_override, resume, dry_run, force_rerun, clean_llm_rerun, fresh_mode, sparse_seed, ablation_multi_seed, results_dir.
+        description: "Complete JSON object for advanced options; keep all keys and edit string values. Defaults are prefilled below."
         required: false
         type: string
         default: '{"archive_isolated":"false","n_shards":"1","ablation_seeds_gather_only":"false","search_profile":"baseline","exp1_split_protocol":"random_8020","noise_levels":"0.0,0.05,0.1,0.5,1.0","pysr_generations":"1000","pysr_populations":"30","four_way_smoke":"false","defi_stats_full_run":"true","methods_override":"","resume":"true","dry_run":"false","force_rerun":"false","clean_llm_rerun":"false","fresh_mode":"false","sparse_seed":"fallback","ablation_multi_seed":"false","results_dir":"hypatiax/data/results"}'
