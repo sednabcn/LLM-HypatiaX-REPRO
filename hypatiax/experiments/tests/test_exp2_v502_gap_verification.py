@@ -341,3 +341,66 @@ def test_gap_planner_rejects_task_override_expansion(tmp_path):
     assert result.returncode != 0
     assert "task_ids_override is not allowed" in result.stderr
     assert not (tmp_path / "github_output.txt").exists()
+
+
+def test_capacitor_tree_smoke_planner_is_exactly_one_fixed_case(tmp_path):
+    output = tmp_path / "github_output.txt"
+    env = os.environ.copy()
+    env.update({
+        "EXP": "exp2_v502_capacitor_tree_smoke",
+        "N_SHARDS": "1",
+        "OVERRIDE": "",
+        "EFFECTIVE_SEEDS": "42",
+        "NOISE_LEVELS": "",
+        "GITHUB_OUTPUT": str(output),
+    })
+    result = subprocess.run(
+        [sys.executable, str(PLANNER)],
+        cwd=tmp_path,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    fields = dict(line.split("=", 1) for line in output.read_text().splitlines())
+    assert json.loads(fields["all_pending"]) == ["capacitor_energy_joint"]
+    matrix = json.loads(fields["shard_matrix"])
+    assert len(matrix) == 1
+    assert json.loads(matrix[0]["ids"]) == ["capacitor_energy_joint"]
+
+
+def test_capacitor_tree_smoke_planner_rejects_task_override(tmp_path):
+    output = tmp_path / "github_output.txt"
+    env = os.environ.copy()
+    env.update({
+        "EXP": "exp2_v502_capacitor_tree_smoke",
+        "N_SHARDS": "1",
+        "OVERRIDE": "capacitor_energy_joint extra_case",
+        "EFFECTIVE_SEEDS": "42",
+        "NOISE_LEVELS": "",
+        "GITHUB_OUTPUT": str(output),
+    })
+    result = subprocess.run(
+        [sys.executable, str(PLANNER)],
+        cwd=tmp_path,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "task_ids_override is not allowed" in result.stderr
+    assert not output.exists()
+
+
+def test_capacitor_tree_smoke_is_artifact_only_and_enables_composition():
+    workflow = (ROOT / ".github" / "workflows" / "ci_runner_repro.yml").read_text()
+    benchmark = (ROOT / "hypatiax" / "experiments" / "benchmarks" / "run_comparative_suite_benchmark_v2.py").read_text()
+    assert "exp2_v502_capacitor_tree_smoke" in workflow
+    assert "run_exp2_hybrid_discovery_v502_capacitor_tree_smoke.py" in workflow
+    assert "github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke'" in workflow
+    assert "needs.plan.outputs.exp_id != 'exp2_v502_capacitor_tree_smoke'" in workflow
+    assert '"compose_fold_subtrees": True' in benchmark
+    assert '"minimum_subtree_recurrence": 2' in benchmark
+    assert '"max_composed_candidates": 24' in benchmark

@@ -3986,6 +3986,15 @@ class HybridSystemV50_2Method(BaseMethod):
                     "fold_timeout_seconds": 30,
                     "minimum_recurrence": 2,
                     "minimum_recurrence_fraction": 0.5,
+                    # Compose a bounded candidate grammar from recurrent,
+                    # identity-safe raw-space fold subtrees. Composed trees
+                    # still pass the normal validator and training-fold gates.
+                    "compose_fold_subtrees": True,
+                    "minimum_subtree_recurrence": 2,
+                    "max_composition_subtrees": 16,
+                    "max_composed_candidates": 24,
+                    "max_composition_tree_nodes": 24,
+                    "composition_operators": ["*", "**", "+", "-"],
                 },
             },
         }
