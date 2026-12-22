@@ -1,0 +1,30 @@
+name: Diagnose workflow syntax (actionlint)
+
+on:
+  push:
+    branches:
+      - diagnostic/actionlint-startup-failure-d8c18c29
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    name: Lint failing workflow revision
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out exact failing revision
+        uses: actions/checkout@v4
+        with:
+          ref: d8c18c2950a38bacff6159b1e476c2c13a2ec5f6
+          persist-credentials: false
+      - name: Identify checked-out revision
+        run: |
+          echo "Target revision:"
+          git rev-parse HEAD
+          echo "Workflow under test:"
+          sha256sum .github/workflows/ci_runner_repro.yml
+      - name: Run actionlint against target workflow only
+        uses: docker://rhysd/actionlint:1.7.7
+        with:
+          args: -color .github/workflows/ci_runner_repro.yml
