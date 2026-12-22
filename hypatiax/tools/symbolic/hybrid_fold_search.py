@@ -84,6 +84,8 @@ class HybridFoldPySRSearcher:
         self.x_log_flags: list[bool] = []
         self.y_log = False
         self.fit_variable_names = list(self.variable_names)
+        self.fit_expression: str | None = None
+        self.fit_transform_state: dict[str, Any] | None = None
 
     def fit(self, X: np.ndarray, y: np.ndarray):
         X_fit = np.asarray(X, dtype=float)
@@ -155,6 +157,8 @@ class HybridFoldPySRSearcher:
             raise RuntimeError("fold-local SymbolicEngine search produced no usable model")
         self.expression = expression
         _fit_state = getattr(self.engine, "_last_fold_transform_state", None) or {}
+        self.fit_expression = str((result or {}).get("fit_expression") or "").strip() or None
+        self.fit_transform_state = copy.deepcopy(_fit_state)
         _feature_names = _fit_state.get("feature_names")
         if isinstance(_feature_names, (list, tuple)) and _feature_names:
             self.fit_variable_names = [str(name) for name in _feature_names]
@@ -183,6 +187,64 @@ class HybridFoldPySRSearcher:
         if prediction.shape != (X_validation.shape[0],) or not np.isfinite(prediction).all():
             raise FloatingPointError("fold-local Hybrid/PySR prediction is invalid")
         return prediction
+
+
+
+def extract_identity_safe_fold_promotions(
+    fold_searches: list[dict], variable_names: list[str]
+) -> list[dict]:
+    """Return fold winners provably expressed in raw input/output coordinates.
+
+    Fail closed on every non-identity transform. Promoted expressions are
+    subsequently refit and scored on all training-only folds before selection.
+    """
+    names = [str(name) for name in variable_names]
+    promoted = []
+    for item in fold_searches or []:
+        if not isinstance(item, dict):
+            continue
+        state = item.get("fit_transform_state")
+        if not isinstance(state, dict):
+            continue
+        flags = item.get("outer_x_log_flags")
+        if not isinstance(flags, list) or any(flag is not False for flag in flags):
+            continue
+        if item.get("outer_y_log") is not False:
+            continue
+        scales = state.get("x_scales")
+        if not isinstance(scales, list) or len(scales) != len(names):
+            continue
+        try:
+            if not all(float(value) == 1.0 for value in scales):
+                continue
+            if float(state.get("y_std")) != 1.0:
+                continue
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if state.get("gm_pairs") or state.get("ratio_pairs") or state.get("reciprocal_indices"):
+            continue
+        if state.get("input_feature_count") != len(names):
+            continue
+        if list(state.get("feature_names") or []) != names:
+            continue
+        if list(item.get("fit_variable_names") or []) != names:
+            continue
+        expression = str(item.get("fit_expression") or "").strip()
+        if not expression or expression.startswith("["):
+            continue
+        promoted.append({
+            "expression": expression,
+            "variable_names": names,
+            "repeat": item.get("repeat"),
+            "fold": item.get("fold"),
+            "seed": item.get("seed"),
+            "fit_rows": item.get("fit_rows"),
+            "validation_rows": item.get("validation_rows"),
+            "promotion_contract": "identity_raw_space_v1",
+            "far_test_data_used": False,
+        })
+    return promoted
+
 
 
 def select_hybrid_search_configuration(
@@ -289,6 +351,7 @@ __all__ = [
     "select_hybrid_search_configuration",
     "evaluate_hybrid_candidate_on_training_folds",
     "evaluate_nested_hybrid_structure_search_on_training_folds",
+    "extract_identity_safe_fold_promotions",
 ]
 
 
