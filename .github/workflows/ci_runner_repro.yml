@@ -7483,7 +7483,8 @@ jobs:
           fi
           bash scripts/ci/run_exp1_named.sh "$EXP" "${{ matrix.seed }}"
       - name: Commit and push this seed's result
-        if: success() && github.event.inputs.dry_run != 'true'
+        # smoke runs (task_ids_override = strata) are artifact-only: a 4-case file must not look like a full result
+        if: success() && github.event.inputs.dry_run != 'true' && github.event.inputs.task_ids_override == ''
         env:
           RESULTS_DIR: ${{ github.event.inputs.results_dir || 'hypatiax/data/results' }}
           EXP: ${{ github.event.inputs.experiment }}
