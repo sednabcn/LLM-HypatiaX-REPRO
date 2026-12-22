@@ -2232,6 +2232,9 @@ class HybridDiscoverySystem:
                         evaluate_nested_hybrid_structure_search_on_training_folds,
                         extract_identity_safe_fold_promotions,
                     )
+                    from hypatiax.tools.symbolic.expression_tree_composition import (
+                        compose_fold_subtree_candidates,
+                    )
                     _nested_result = evaluate_nested_hybrid_structure_search_on_training_folds(
                         _raw_X,
                         _raw_y,
@@ -2260,17 +2263,49 @@ class HybridDiscoverySystem:
                         )
                         _nested_promotion_audit["discovered"] = len(_fold_searches)
                         _nested_promotion_audit["unique_identity_safe_expressions"] = len(_promotions)
+                        _composed_promotions = []
+                        if bool(_nested_cfg.get("compose_fold_subtrees", True)):
+                            _composed_promotions = compose_fold_subtree_candidates(
+                                _promotions,
+                                list(_problem.variable_names),
+                                minimum_subtree_recurrence=int(
+                                    _nested_cfg.get("minimum_subtree_recurrence", 2)
+                                ),
+                                max_subtrees=int(_nested_cfg.get("max_composition_subtrees", 16)),
+                                max_candidates=int(_nested_cfg.get("max_composed_candidates", 24)),
+                                max_tree_nodes=int(_nested_cfg.get("max_composition_tree_nodes", 24)),
+                                operators=tuple(
+                                    _nested_cfg.get(
+                                        "composition_operators", ("*", "**", "+", "-")
+                                    )
+                                ),
+                            )
+                        _nested_promotion_audit["subtree_composition"] = {
+                            "enabled": bool(_nested_cfg.get("compose_fold_subtrees", True)),
+                            "candidate_count": len(_composed_promotions),
+                            "minimum_subtree_recurrence": int(
+                                _nested_cfg.get("minimum_subtree_recurrence", 2)
+                            ),
+                            "max_candidates": int(_nested_cfg.get("max_composed_candidates", 24)),
+                            "far_test_data_used": False,
+                        }
+                        _promotions.extend(_composed_promotions)
                         for _promotion in _promotions:
                             if _budget_runtime is not None and _budget_runtime.record_candidates(1) == 0:
                                 _nested_promotion_audit["skipped_candidate_budget"] += 1
                                 continue
                             _promotion_expression = _promotion["expression"]
                             _promotion_seed = int(_promotion.get("seed") or seed)
+                            _promotion_strategy = (
+                                "fold_subtree_composed"
+                                if _promotion.get("promotion_kind") == "fold_subtree_composition"
+                                else "fold_local_promoted"
+                            )
                             _promotion_record = self._candidate_validator.validate(
                                 _problem,
                                 _promotion_expression,
                                 source="pysr_search",
-                                search_strategy="fold_local_promoted",
+                                search_strategy=_promotion_strategy,
                                 seed=_promotion_seed,
                             )
                             _promotion_result = {
@@ -2280,7 +2315,7 @@ class HybridDiscoverySystem:
                                 "fold_local_promotion": dict(_promotion),
                                 "source_provenance": [{
                                     "source": "pysr_search",
-                                    "search_strategy": "fold_local_promoted",
+                                    "search_strategy": _promotion_strategy,
                                     "seed": _promotion_seed,
                                     "fold_origins": list(_promotion.get("fold_origins") or []),
                                 }],
@@ -2295,6 +2330,12 @@ class HybridDiscoverySystem:
                             )
                             _candidate_attempts.append((_promotion_record, _promotion_result))
                             _nested_promotion_audit["promoted_to_candidate_pool"] += 1
+                            if _promotion.get("promotion_kind") == "fold_subtree_composition":
+                                _nested_promotion_audit["subtree_composition"]["promoted_to_candidate_pool"] = (
+                                    _nested_promotion_audit["subtree_composition"].get(
+                                        "promoted_to_candidate_pool", 0
+                                    ) + 1
+                                )
                             if not _promotion_record.eligible:
                                 _nested_promotion_audit["rejected_by_candidate_validator"] += 1
                 except Exception as _nested_exc:
