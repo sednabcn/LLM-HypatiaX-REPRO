@@ -231,8 +231,8 @@ def test_workflow_enforces_fixed_seeds_and_gathers_failed_run_diagnostics():
     assert 'CANONICAL_SEEDS="42,99,123,777,2024"' in workflow
     assert "ablation_multi_seed:" in workflow
     assert "\n  ablation_seeds_gather_only:\n" in workflow
-    assert "github.event.inputs.ablation_seeds_gather_only == 'true'" in workflow
-    assert "github.event.inputs.ablation_seeds_gather_only != 'true'" in workflow
+    assert "fromJSON(github.event.inputs.advanced_config || '{}').ablation_seeds_gather_only == 'true'" in workflow
+    assert "fromJSON(github.event.inputs.advanced_config || '{}').ablation_seeds_gather_only != 'true'" in workflow
     assert '--search-profile "${SEARCH_PROFILE}"' in workflow
     assert "steps.dispatch.outputs.state == 'failed'" in workflow
     assert "DISPATCH_STATE: ${{ steps.dispatch.outputs.state }}" in workflow
