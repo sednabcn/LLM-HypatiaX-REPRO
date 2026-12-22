@@ -87,7 +87,7 @@ s_step_registry() {
   [[ -n "$STEP_ORDER" ]] || { echo "could not parse _STEP_ORDER"; return 1; }
   local declared called
   declared="$(tr ' ' '\n' <<<"$STEP_ORDER" | sed '/^$/d' | sort -u)"
-  called="$(grep -oE '^run [A-Za-z0-9_]+' "$RUN_ALL" | awk '{print $2}' | sort -u)"
+  called="$(grep -oE '^run [A-Za-z0-9_-]+' "$RUN_ALL" | awk '{print $2}' | sort -u)"
   echo "steps in _STEP_ORDER: $(wc -l <<<"$declared")   run-calls: $(wc -l <<<"$called")"
   local a b rc=0
   a="$(comm -23 <(echo "$declared") <(echo "$called"))"

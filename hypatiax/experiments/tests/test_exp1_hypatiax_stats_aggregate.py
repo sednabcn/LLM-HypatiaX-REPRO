@@ -252,7 +252,7 @@ def test_workflow_preflights_family_budget_before_expensive_setup():
     assert "validate_exp1_defi_family_config.py" in steps[preserve]["run"]
     assert "benchmark/defi-stats/${RUN_ID}-${SPLIT}" in steps[preserve_checkpoint]["run"]
     assert "git show" in steps[preserve_checkpoint]["run"]
-    assert "defi_stats_checkpoints/${RUN_ID}/${SPLIT}/seed${SEED}" in steps[preserve_checkpoint]["run"]
+    assert "hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${RUN_ID}/${SPLIT}/seed${SEED}" in steps[preserve_checkpoint]["run"]
     assert "${RUNNER_TEMP}/defi-checkpoints/${RUN_ID}/${SPLIT}" in steps[preflight]["run"]
     assert "validate_exp1_defi_family_config.py" in steps[preflight]["run"]
 

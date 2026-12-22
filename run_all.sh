@@ -290,8 +290,8 @@ ONLY_STEP=""
 FROM_STEP=""
 DRY_RUN=false
 
-_STEP_ORDER="exp1_hypatiax_stats_defi exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds env_check gt_leak_guard exp1 exp1b portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_ablation_matrix_child exp1_llm_sens exp1_ablation_aggregate exp1_four_way_matched exp1_four_way_matched_aggregate exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_8020_seeds extrap hybrid_all_domains instability exp2_regression_tests exp2_feynman exp2_feynman_pca_4060 exp2_feynman_extrap exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2_protocol30_random_8020_aggregate exp2_protocol30_pca_4060_aggregate exp2 exp2_all_domains_pca_4060 exp2_five exp3 exp3b suppA suppB suppB_sc validate qualify audit_paper audit_setup audit_nb01 audit_nb02 audit_nb03 audit_nb04 audit_nb05 audit_nb06_fixc3_disclosure audit_nb06_fixc3_rerun audit_guard audit_print_verify audit_print_findings audit_figures_tables audit_final_gate"
-_DEFERRED_STEPS="exp1_hypatiax_stats_defi instability exp2_all_domains_pca_4060 exp1_four_way_matched_aggregate exp2_protocol30_random_8020_aggregate exp2_protocol30_pca_4060_aggregate"
+_STEP_ORDER="exp1_hypatiax_stats_defi exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds env_check gt_leak_guard exp1 exp1b portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_ablation_matrix_child exp1_llm_sens exp1_ablation_aggregate exp1_four_way_matched exp1_four_way_matched_aggregate exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_8020_seeds exp1-provenance exp1b_seeds exp1_pca_seeds exp1_pca_8020_seeds exp1_ablation_matrix_pysr_only exp1_ablation_matrix_hypatia_nollm exp1_ablation_matrix_hypatia extrap hybrid_all_domains instability exp2_regression_tests exp2_feynman exp2_feynman_pca_4060 exp2_feynman_extrap exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2_protocol30_random_8020_aggregate exp2_protocol30_pca_4060_aggregate exp2 exp2_all_domains_pca_4060 exp2_five exp3 exp3b suppA suppB suppB_sc validate qualify audit_paper audit_setup audit_nb01 audit_nb02 audit_nb03 audit_nb04 audit_nb05 audit_nb06_fixc3_disclosure audit_nb06_fixc3_rerun audit_guard audit_print_verify audit_print_findings audit_figures_tables audit_final_gate"
+_DEFERRED_STEPS="exp1_hypatiax_stats_defi exp1-provenance exp1b_seeds exp1_pca_seeds exp1_pca_8020_seeds exp1_ablation_matrix_pysr_only exp1_ablation_matrix_hypatia_nollm exp1_ablation_matrix_hypatia instability exp2_all_domains_pca_4060 exp1_four_way_matched_aggregate exp2_protocol30_random_8020_aggregate exp2_protocol30_pca_4060_aggregate"
 RUN_DEFERRED="${RUN_DEFERRED:-0}"
 
 while [[ $# -gt 0 ]]; do
@@ -1521,6 +1521,17 @@ PYEOF_FINGERPRINT_1
 run exp1b_pca "FIX-C3 DeFi seed sweep with PCA 40/60 split (five isolated seeds)" bash "${REPO_ROOT}/scripts/ci/run_exp1b_pca.sh"
 run exp1_4060_seeds "DeFi all-74 benchmark: seeded random 40/60 split (five isolated seeds)" bash "${REPO_ROOT}/scripts/ci/run_exp1_4060_seeds.sh"
 run exp1_8020_seeds "DeFi all-74 benchmark: seeded random 80/20 split (five isolated seeds)" bash "${REPO_ROOT}/scripts/ci/run_exp1_8020_seeds.sh"
+# Planner experiments that had no run_all.sh step. Each runs with its own defaults (script, seeds,
+# split, result directory) from .github/config/planner_exp1_map.json; results go under
+# ${RESULTS_DIR}/<result_subdir>. Deferred: invoke with --step <id> (all default seeds) or
+# SEED=<n> --step <id> for one seed.
+run exp1-provenance "Planner experiment exp1-provenance (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1-provenance" ${SEED:-}
+run exp1b_seeds "Planner experiment exp1b_seeds (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1b_seeds" ${SEED:-}
+run exp1_pca_seeds "Planner experiment exp1_pca_seeds (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1_pca_seeds" ${SEED:-}
+run exp1_pca_8020_seeds "Planner experiment exp1_pca_8020_seeds (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1_pca_8020_seeds" ${SEED:-}
+run exp1_ablation_matrix_pysr_only "Planner experiment exp1_ablation_matrix_pysr_only (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1_ablation_matrix_pysr_only" ${SEED:-}
+run exp1_ablation_matrix_hypatia_nollm "Planner experiment exp1_ablation_matrix_hypatia_nollm (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1_ablation_matrix_hypatia_nollm" ${SEED:-}
+run exp1_ablation_matrix_hypatia "Planner experiment exp1_ablation_matrix_hypatia (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1_ablation_matrix_hypatia" ${SEED:-}
 run extrap "OOD extrapolation comparative run (Tab 9 OOD columns)" bash -c "
   cd '${REPO_ROOT}'
   mkdir -p '${RESULTS_DIR}/comparison_results/extrapolation'
@@ -4508,21 +4519,27 @@ run exp1_hypatiax_stats_defi "Matched DeFi PCA three-arm statistical benchmark" 
 '
 
 # Backward-compatible local IDs retain the historical ablation output roots.
-run exp1_hypatiax_stats_4060_seeds "Legacy DeFi matched stats 40/60 ID (compatibility alias)" bash -c '
+run exp1_hypatiax_stats_4060_seeds "DeFi matched stats 40/60: all default seeds, full 74-case run (set DEFI_STATS_SEED for one seed)" bash -c '
   set -euo pipefail
   export DEFI_STATS_SPLIT=4060
-  : "${DEFI_STATS_SEED:?Set DEFI_STATS_SEED to one of 42,99,123,777,2024 for this worker}"
-  export DEFI_STATS_OUTPUT_DIR="${RESULTS_DIR}/ablation/exp1_hypatiax_stats_4060_seeds/seed${DEFI_STATS_SEED}"
-  mkdir -p "${DEFI_STATS_OUTPUT_DIR}"
-  bash "${REPO_ROOT}/run_all.sh" --step exp1_hypatiax_stats_defi
+  export DEFI_STATS_MODE="${DEFI_STATS_MODE:-full}"
+  for _seed in ${DEFI_STATS_SEED:-42 99 123 777 2024}; do
+    export DEFI_STATS_SEED="${_seed}"
+    export DEFI_STATS_OUTPUT_DIR="${RESULTS_DIR}/ablation/exp1_hypatiax_stats_4060_seeds/seed${_seed}"
+    mkdir -p "${DEFI_STATS_OUTPUT_DIR}"
+    bash "${REPO_ROOT}/run_all.sh" --step exp1_hypatiax_stats_defi
+  done
 '
-run exp1_hypatiax_stats_8020_seeds "Legacy DeFi matched stats 80/20 ID (compatibility alias)" bash -c '
+run exp1_hypatiax_stats_8020_seeds "DeFi matched stats 80/20: all default seeds, full 74-case run (set DEFI_STATS_SEED for one seed)" bash -c '
   set -euo pipefail
   export DEFI_STATS_SPLIT=8020
-  : "${DEFI_STATS_SEED:?Set DEFI_STATS_SEED to one of 42,99,123,777,2024 for this worker}"
-  export DEFI_STATS_OUTPUT_DIR="${RESULTS_DIR}/ablation/exp1_hypatiax_stats_8020_seeds/seed${DEFI_STATS_SEED}"
-  mkdir -p "${DEFI_STATS_OUTPUT_DIR}"
-  bash "${REPO_ROOT}/run_all.sh" --step exp1_hypatiax_stats_defi
+  export DEFI_STATS_MODE="${DEFI_STATS_MODE:-full}"
+  for _seed in ${DEFI_STATS_SEED:-42 99 123 777 2024}; do
+    export DEFI_STATS_SEED="${_seed}"
+    export DEFI_STATS_OUTPUT_DIR="${RESULTS_DIR}/ablation/exp1_hypatiax_stats_8020_seeds/seed${_seed}"
+    mkdir -p "${DEFI_STATS_OUTPUT_DIR}"
+    bash "${REPO_ROOT}/run_all.sh" --step exp1_hypatiax_stats_defi
+  done
 '
 
 # Direct local aliases for the new expg stats namespace. CI dispatch uses the

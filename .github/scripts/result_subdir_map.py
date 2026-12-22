@@ -59,6 +59,26 @@ RESULT_SUBDIR_MAP: dict[str, str] = {
 }
 
 
+def _load_exp1_map() -> None:
+    """Fill RESULT_SUBDIR_MAP for every exp1* experiment from the single mapping file
+    .github/config/planner_exp1_map.json (existing entries above are never changed).
+    Run- or campaign-scoped templates are cut at the first '{' segment."""
+    import json
+    from pathlib import Path
+    cfg = Path(__file__).resolve().parents[1] / "config" / "planner_exp1_map.json"
+    if not cfg.exists():
+        return
+    for e in json.loads(cfg.read_text())["experiments"]:
+        base = e["result_subdir"].split("{")[0]
+        if base.endswith("_"):           # template cut mid-name: keep the parent folder
+            base = base.rsplit("/", 1)[0]
+        base = base.rstrip("/")
+        RESULT_SUBDIR_MAP.setdefault(e["experiment_id"], base)
+
+
+_load_exp1_map()
+
+
 def resolve_result_subdir(experiment: str, default: str = "") -> str:
     """Look up the canonical result subdir for an experiment.
 

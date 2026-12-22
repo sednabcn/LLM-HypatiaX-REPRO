@@ -147,7 +147,7 @@ The same convention is used for all five protocol seeds. Each seed worker commit
 campaign/seed Git branch, so a failure in another seed does not discard that
 seed's result. After all five workers are available, the family finalizer also
 copies the validated raw payloads into
-`defi_stats_checkpoints/<campaign>/family_results/` on the campaign branch.
+`hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/<campaign>/family_results/` on the campaign branch.
 The independent collector can recover committed files from the per-seed
 branches when the campaign-level family archive is not yet complete. Those raw
 files are immutable: a different payload at an existing name is
@@ -194,7 +194,7 @@ For each family dispatch:
   produces the normal statistical aggregate on the checkpoint branch.
 
 Checkpoint JSON is committed under
-`defi_stats_checkpoints/<run-id>/<split>/` on
+`hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/<run-id>/<split>/` on
 `benchmark/defi-stats/<run-id>-<split>`. B, C, and D load the preceding
 cumulative JSON from that branch; no artifact is required as the persistence
 mechanism. Per-family worker artifacts remain available for run-local

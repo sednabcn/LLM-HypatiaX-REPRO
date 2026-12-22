@@ -335,7 +335,7 @@ jobs:
           FAMILY: ${{ steps.validate.outputs.family }}
         run: |
           set -euo pipefail
-          RESULTS_ROOT="defi_stats_checkpoints/${CAMPAIGN_ID}/family_results"
+          RESULTS_ROOT="hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${CAMPAIGN_ID}/family_results"
           mkdir -p "${RESULTS_ROOT}"
           if [[ "${SEED}" == "all" ]]; then SEEDS=(42 99 123 777 2024); else SEEDS=("${SEED}"); fi
           if [[ "${FAMILY}" == "all" ]]; then FAMILIES=(A B C D); else FAMILIES=("${FAMILY}"); fi
@@ -389,7 +389,7 @@ jobs:
           for S in "${SEEDS[@]}"; do
             CHECKPOINT_ROOT="defi_stats_case_checkpoints/${CAMPAIGN_ID}/${SPLIT}"
             mkdir -p "${CHECKPOINT_ROOT}"
-            OUTPUT="defi_stats_checkpoints/${CAMPAIGN_ID}/inventory/${SPLIT}/seed-${S}/family-${FAMILY}/legacy_checkpoint_inventory.json"
+            OUTPUT="hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${CAMPAIGN_ID}/inventory/${SPLIT}/seed-${S}/family-${FAMILY}/legacy_checkpoint_inventory.json"
             ARGS=(--campaign-id "${CAMPAIGN_ID}" --split "${SPLIT}" --checkpoint-root "${CHECKPOINT_ROOT}" --output "${OUTPUT}" --seed "${S}")
             if [[ "${FAMILY}" != "all" ]]; then ARGS+=(--family "${FAMILY}"); fi
             python scripts/ci/inventory_exp1_hypatiax_stats_defi_checkpoints.py "${ARGS[@]}"
@@ -404,8 +404,8 @@ jobs:
           REQUIRE_COMPLETE: ${{ steps.validate.outputs.require_complete }}
         run: |
           set -euo pipefail
-          RESULTS_ROOT="defi_stats_checkpoints/${CAMPAIGN_ID}/family_results"
-          OUTPUT_DIR="defi_stats_checkpoints/${CAMPAIGN_ID}/collections/${SPLIT}/seed-${SEED}/family-${FAMILY}"
+          RESULTS_ROOT="hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${CAMPAIGN_ID}/family_results"
+          OUTPUT_DIR="hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${CAMPAIGN_ID}/collections/${SPLIT}/seed-${SEED}/family-${FAMILY}"
           ARGS=(--split "${SPLIT}" --campaign-id "${CAMPAIGN_ID}" --results-root "${RESULTS_ROOT}" --output-dir "${OUTPUT_DIR}")
           if [[ "${SEED}" != "all" ]]; then ARGS+=(--seed "${SEED}"); fi
           if [[ "${FAMILY}" != "all" ]]; then ARGS+=(--family "${FAMILY}"); fi
@@ -423,8 +423,8 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f "defi_stats_checkpoints/${CAMPAIGN_ID}/collections/${SPLIT}/seed-${SEED}/family-${FAMILY}" || true
-          git add -f "defi_stats_checkpoints/${CAMPAIGN_ID}/inventory/${SPLIT}" || true
+          git add -f "hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${CAMPAIGN_ID}/collections/${SPLIT}/seed-${SEED}/family-${FAMILY}" || true
+          git add -f "hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${CAMPAIGN_ID}/inventory/${SPLIT}" || true
           if ! git diff --cached --quiet; then
             git commit -m "Collect DeFi ${SPLIT} results seed=${SEED} family=${FAMILY}"
             git push origin HEAD:"benchmark/defi-stats/${CAMPAIGN_ID}-${SPLIT}"
@@ -435,7 +435,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: "defi-collection-${{ steps.validate.outputs.campaign_id }}-${{ steps.validate.outputs.split }}-seed-${{ steps.validate.outputs.seed }}-family-${{ steps.validate.outputs.family }}"
-          path: "defi_stats_checkpoints/${{ steps.validate.outputs.campaign_id }}/collections/${{ steps.validate.outputs.split }}/seed-${{ steps.validate.outputs.seed }}/family-${{ steps.validate.outputs.family }}"
+          path: "hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${{ steps.validate.outputs.campaign_id }}/collections/${{ steps.validate.outputs.split }}/seed-${{ steps.validate.outputs.seed }}/family-${{ steps.validate.outputs.family }}"
           if-no-files-found: warn
           retention-days: 30
 
@@ -529,7 +529,7 @@ jobs:
               777: (50018012619, "seed-777"),
               2024: (50018012619, "seed-2024"),
           }
-          out = Path("defi_stats_checkpoints") / campaign / "family_results"
+          out = Path("hypatiax/data/results/ablation/exp1_hypatiax_stats_defi") / campaign / "family_results"
           out.mkdir(parents=True, exist_ok=True)
           common_identity = None
           common_files = None
@@ -590,7 +590,7 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f defi_stats_checkpoints/defi74-auto-8020-49876785523/family_results/exp1_hypatiax_stats_8020-seed-*--family-C.json
+          git add -f hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/defi74-auto-8020-49876785523/family_results/exp1_hypatiax_stats_8020-seed-*--family-C.json
           git diff --cached --quiet && { echo "All five original Family-C payloads are already stored."; exit 0; }
           git commit -m "data: restore original Family C worker artifacts"
           git push origin HEAD:benchmark/defi-stats/defi74-auto-8020-49876785523-8020
@@ -649,7 +649,7 @@ jobs:
           from pathlib import Path
 
           campaign = os.environ["CAMPAIGN_ID"]
-          root = Path("defi_stats_checkpoints") / campaign
+          root = Path("hypatiax/data/results/ablation/exp1_hypatiax_stats_defi") / campaign
           stage = Path(os.environ["STAGE"])
           input_root = stage / "input"
           checkpoint_stage = stage / "checkpoints"
@@ -739,7 +739,7 @@ jobs:
           # Publish only after the strict merger and all five independent
           # post-merge checks have succeeded. Immutable family archives remain
           # untouched.
-          destination = Path("defi_stats_checkpoints") / campaign / "8020"
+          destination = Path("hypatiax/data/results/ablation/exp1_hypatiax_stats_defi") / campaign / "8020"
           for seed, source in zip((42, 99, 123, 777, 2024), staged_files):
               target = destination / f"seed{seed}" / source.name
               target.parent.mkdir(parents=True, exist_ok=True)
@@ -747,7 +747,7 @@ jobs:
           shutil.copy2(staged_manifest, destination / staged_manifest.name)
           print("Published five validated cumulative Family-C checkpoints and the 8020 manifest.")
           PY
-          git add -f "defi_stats_checkpoints/${CAMPAIGN_ID}/8020"
+          git add -f "hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${CAMPAIGN_ID}/8020"
           git diff --cached --quiet && { echo "::error::No checkpoint changes were produced; refusing an empty recovery commit."; exit 1; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -810,7 +810,7 @@ jobs:
           SELECTED_FAMILY: ${{ steps.scope.outputs.family }}
         run: |
           set -euo pipefail
-          RESULTS_ROOT="defi_stats_checkpoints/${CAMPAIGN_ID}/family_results"
+          RESULTS_ROOT="hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${CAMPAIGN_ID}/family_results"
           mkdir -p "${RESULTS_ROOT}"
           if [[ "${SELECTED_SEED}" == "all" ]]; then SEEDS=(42 99 123 777 2024); else SEEDS=("${SELECTED_SEED}"); fi
           if [[ "${SELECTED_FAMILY}" == "all" ]]; then FAMILIES=(A B C D); else FAMILIES=("${SELECTED_FAMILY}"); fi
@@ -852,7 +852,7 @@ jobs:
             if [[ "${FAMILY}" != "all" ]]; then ARGS+=(--family "${FAMILY}"); fi
             python scripts/ci/inventory_exp1_hypatiax_stats_defi_checkpoints.py "${ARGS[@]}"
           done
-          ARGS=(--split "${SPLIT}" --campaign-id "${CAMPAIGN_ID}" --results-root "defi_stats_checkpoints/${CAMPAIGN_ID}/family_results" --output-dir "validation/${CAMPAIGN_ID}/family-validation")
+          ARGS=(--split "${SPLIT}" --campaign-id "${CAMPAIGN_ID}" --results-root "hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${CAMPAIGN_ID}/family_results" --output-dir "validation/${CAMPAIGN_ID}/family-validation")
           if [[ "${SEED}" != "all" ]]; then ARGS+=(--seed "${SEED}"); fi
           if [[ "${FAMILY}" != "all" ]]; then ARGS+=(--family "${FAMILY}"); fi
           python scripts/ci/collect_exp1_hypatiax_stats_defi.py "${ARGS[@]}"
@@ -979,7 +979,7 @@ jobs:
             exit 1
           fi
 
-          VALID_IDS="exp1 exp1b exp1b_seeds exp1-provenance portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1c exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_ablation_matrix_pysr_only exp1_ablation_matrix_hypatia_nollm exp1_ablation_matrix_hypatia core15_ablation_matrix exp1_llm_sens exp1_four_way_matched exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_pca_seeds exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds \
+          VALID_IDS="exp1 exp1b exp1b_seeds exp1-provenance portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1c exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_ablation_matrix_pysr_only exp1_ablation_matrix_hypatia_nollm exp1_ablation_matrix_hypatia core15_ablation_matrix exp1_llm_sens exp1_four_way_matched exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_8020_seeds exp1_pca_seeds exp1_pca_8020_seeds exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds \
             exp2_feynman_pca exp2_feynman exp2_feynman_extrap exp2_route_smoke exp2_v502_closure exp2_v502_bose_smoke exp2_v502_gap_verify exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2 exp2_five \
             exp3 exp3b suppA suppB suppB_sc hybrid_all_domains instability extrap"
 
@@ -1954,6 +1954,11 @@ jobs:
           if [[ "$EXP" == "exp1_ablation_pca" ]]; then
             case "${EXP1_SPLIT_PROTOCOL}" in
               pca_8020|pca_4060) EXP1_SPLIT_METHOD="pca" ;;
+              random_8020)
+                # The input default is random_8020, which is never valid for a PCA-only
+                # experiment: use the experiment's own default so a bare dispatch runs.
+                echo "::notice::exp1_ablation_pca: exp1_split_protocol=random_8020 is the input default; using the experiment default pca_4060."
+                EXP1_SPLIT_PROTOCOL="pca_4060"; EXP1_SPLIT_METHOD="pca"; EXP1_TEST_SIZE="0.6" ;;
               *) echo "::error::exp1_ablation_pca requires exp1_split_protocol=pca_8020 or pca_4060 (got ${EXP1_SPLIT_PROTOCOL})."; exit 1 ;;
             esac
           fi
@@ -2078,6 +2083,16 @@ jobs:
               DEFAULT_SEEDS="${SEEDS_IN:-42,99,123,777,2024}"
               ;;
 
+            exp1_hypatiax_stats_4060_seeds|exp1_hypatiax_stats_8020_seeds)
+              # DeFi matched stats benchmark. Dispatched through its dedicated five-seed
+              # matrix (generic planning is skipped), listed here so every planner
+              # experiment has a script, default seeds and a result directory.
+              # Map: .github/config/planner_exp1_map.json
+              SCRIPT="hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py"
+              NEEDS_JULIA=true
+              RESULT_SUBDIR="ablation/exp1_hypatiax_stats_defi"
+              DEFAULT_SEEDS="${SEEDS_IN:-42,99,123,777,2024}"
+              ;;
             exp1_pca)
               # exp1_pca = the 74-task PCA 40/60 DeFi benchmark over the FULL seed set, one
               # worker (runner) per seed, all in parallel. Runs through the same plan/worker
@@ -8345,7 +8360,7 @@ jobs:
           fi
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           CAMPAIGN_BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
-          CHECKPOINT_REL="defi_stats_checkpoints/${RUN_ID}/${SPLIT}/seed${SEED}/exp1_hypatiax_stats_${SPLIT}_seed${SEED}.json"
+          CHECKPOINT_REL="hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${RUN_ID}/${SPLIT}/seed${SEED}/exp1_hypatiax_stats_${SPLIT}_seed${SEED}.json"
           CHECKPOINT_ROOT="${RUNNER_TEMP}/defi-checkpoints/${RUN_ID}/${SPLIT}"
           git fetch origin "refs/heads/${CAMPAIGN_BRANCH}:refs/remotes/origin/${CAMPAIGN_BRANCH}"
           mkdir -p "${CHECKPOINT_ROOT}/seed${SEED}"
@@ -8942,7 +8957,7 @@ jobs:
           fi
           if [[ "${EXPERIMENT}" == "exp1_hypatiax_stats_4060_seeds" || "${EXPERIMENT}" == "expg_stats_4060_seeds" ]]; then SPLIT=4060; else SPLIT=8020; fi
           BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
-          CHECKPOINT_ROOT="defi_stats_checkpoints/${RUN_ID}/${SPLIT}"
+          CHECKPOINT_ROOT="hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${RUN_ID}/${SPLIT}"
           if [[ "${EXPERIMENT}" == expg_stats_* ]]; then FAMILY_ROOT="hypatiax/data/results/comparison_results/stats/${EXPERIMENT}"; else FAMILY_ROOT="hypatiax/data/results/ablation/${EXPERIMENT}"; fi
           # The campaign checkpoint branch contains data, not necessarily the
           # current orchestration scripts. Preserve the finalizer and its
@@ -9028,7 +9043,7 @@ jobs:
           CONFIG: ${{ inputs.defi_stats_config }}
           RUN_ID: ${{ inputs.aggregate_run_id }}
           EXPERIMENT: ${{ inputs.experiment }}
-          CHECKPOINT_ROOT: defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/${{ (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'expg_stats_4060_seeds') && '4060' || '8020' }}
+          CHECKPOINT_ROOT: hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${{ inputs.aggregate_run_id }}/${{ (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'expg_stats_4060_seeds') && '4060' || '8020' }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -9111,7 +9126,7 @@ jobs:
           }
           SPLIT=8020
           BRANCH="benchmark/defi-stats/${RUN_ID}-${SPLIT}"
-          CHECKPOINT_ROOT="defi_stats_checkpoints/${RUN_ID}/${SPLIT}"
+          CHECKPOINT_ROOT="hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${RUN_ID}/${SPLIT}"
           git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
           git checkout -B "${BRANCH}" "refs/remotes/origin/${BRANCH}"
           test -s "${CHECKPOINT_ROOT}/checkpoint_manifest_${SPLIT}.json"
@@ -9139,11 +9154,11 @@ jobs:
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-aggregate"
           path: |
-            defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/*_manifest.json
-            defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/*/campaign_status.json
-            defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/*_multiseed/summary.json
-            defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/*_multiseed/report.md
-            defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/*_multiseed/case_seed_records.csv
+            hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${{ inputs.aggregate_run_id }}/*_manifest.json
+            hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${{ inputs.aggregate_run_id }}/*/campaign_status.json
+            hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${{ inputs.aggregate_run_id }}/*_multiseed/summary.json
+            hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${{ inputs.aggregate_run_id }}/*_multiseed/report.md
+            hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${{ inputs.aggregate_run_id }}/*_multiseed/case_seed_records.csv
           if-no-files-found: error
           retention-days: 90
 
@@ -9175,7 +9190,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: "defi-stats-${{ inputs.experiment }}-${{ inputs.aggregate_run_id }}-family-checkpoint"
-          path: "defi_stats_checkpoints/${{ inputs.aggregate_run_id }}/${{ (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'expg_stats_4060_seeds') && '4060' || '8020' }}"
+          path: "hypatiax/data/results/ablation/exp1_hypatiax_stats_defi/${{ inputs.aggregate_run_id }}/${{ (inputs.experiment == 'exp1_hypatiax_stats_4060_seeds' || inputs.experiment == 'expg_stats_4060_seeds') && '4060' || '8020' }}"
           if-no-files-found: error
           retention-days: 90
       - name: Dispatch next family in automatic A-D campaign
