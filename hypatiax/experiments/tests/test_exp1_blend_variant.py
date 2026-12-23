@@ -95,3 +95,18 @@ def test_main_fails_on_llm_error_after_saving(monkeypatch, tmp_path, error):
     else:
         bv.main(argv)
     assert json.loads(out.read_text())["records"][0]["llm"]["error"] == error
+
+
+@pytest.mark.parametrize("reply", [
+    "def formula(x):\n    return x",
+    "```python\ndef formula(x):\n    return x\n```",
+    "The data look linear.\n\ndef formula(x):\n    return x\n\nThis fits well.",
+])
+def test_extract_formula_drops_prose_and_fences(reply):
+    assert bv.extract_formula(reply) == "def formula(x):\n    return x"
+
+
+def test_reply_without_formula_is_recorded_as_rejected():
+    bench = FakeBench(lambda X_: None)
+    rec = bv.run_case(bench, CASE, 42, llm=lambda b, p: {"python_code": "", "llm_called": True})
+    assert rec["llm"]["rejected"]["far"] == "no_formula_in_reply"

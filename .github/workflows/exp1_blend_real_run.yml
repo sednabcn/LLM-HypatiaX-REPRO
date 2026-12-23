@@ -1,6 +1,7 @@
 name: Exp1 blend variant (live LLM)
 
 # Live run: one LLM call per control case (4 calls per seed).
+# Fails if any case gets no usable formula.
 on:
   workflow_dispatch:
     inputs:
