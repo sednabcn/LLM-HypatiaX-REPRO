@@ -1,0 +1,50 @@
+name: Exp1 blend variant (live LLM)
+
+# Live run: one LLM call per control case (4 calls per seed).
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Experiment seed
+        type: choice
+        options: ["42", "99", "123", "777", "2024"]
+        default: "42"
+  push:
+    branches: [blend-real-run]
+    paths: [".github/workflows/exp1_blend_real_run.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SEED: ${{ inputs.seed || '42' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install pinned environment
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install --no-deps -e .
+      - name: Run blend variant
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [[ -z "$ANTHROPIC_API_KEY" ]]; then
+            echo "::error::ANTHROPIC_API_KEY secret is not set"
+            exit 1
+          fi
+          python -m hypatiax.experiments.benchmarks.exp1_blend_variant \
+            --seed "$SEED" --strata controls --out "blend_seed${SEED}.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blend-seed${{ env.SEED }}
+          path: blend_seed${{ env.SEED }}.json
+          if-no-files-found: warn
