@@ -53,3 +53,19 @@ def test_extract_runtime_audits_fails_closed_when_audit_is_absent():
     promotion, llm = _extract_runtime_audits({"metadata": {}})
     assert promotion == {}
     assert llm == {}
+
+
+
+def test_far_test_use_audit_preserves_false_true_and_unknown():
+    from run_exp2_hybrid_discovery_v502_capacitor_tree_smoke import (
+        _far_test_data_used_for_generation_or_selection,
+    )
+
+    assert _far_test_data_used_for_generation_or_selection(
+        {"far_test_data_used": False}
+    ) is False
+    assert _far_test_data_used_for_generation_or_selection(
+        {"far_test_data_used": True}
+    ) is True
+    assert _far_test_data_used_for_generation_or_selection({}) is None
+    assert _far_test_data_used_for_generation_or_selection(None) is None
