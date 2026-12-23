@@ -348,11 +348,11 @@
    "result_subdir": "comparison_results/noise-noiseless/noiseless/defi_failure_v3c",
    "needs_julia": false,
    "variant": "v3c",
-   "note": "v3c hybrid/NN on the 341-equation literature-failure protocol; protocol train/far-region split; test_r2 = far-region R2",
+   "note": "v3c hybrid/NN on the 341-equation literature-failure protocol; protocol train/far-region split; test_r2 = far-region R2; CI: 115 jobs of 15 cases (seed x chunk), merged per seed by --merge",
    "planner": {
     "ok": true,
     "n_shards": 5,
-    "n_units": 20
+    "n_units": 115
    }
   },
   {
@@ -364,11 +364,11 @@
    "result_subdir": "comparison_results/noise-noiseless/noiseless/defi_failure_pca",
    "needs_julia": false,
    "variant": "pca",
-   "note": "PCA benchmark hybrid/NN (PC1 validation axis from training covariates) on the same protocol and split",
+   "note": "PCA benchmark hybrid/NN (PC1 validation axis from training covariates) on the same protocol and split; CI: 115 jobs of 15 cases (seed x chunk), merged per seed by --merge",
    "planner": {
     "ok": true,
     "n_shards": 5,
-    "n_units": 20
+    "n_units": 115
    }
   }
  ]

@@ -27,7 +27,11 @@ Result files: `exp1_failure_<v3c|pca>_results_seed<N>.json`, one per seed (42, 9
 ## Run
 
 * GitHub Actions: dispatch `ci_runner_repro.yml` with `experiment` = `exp1_failure_seeds` or `exp1_failure_pca_seeds`
-  (job `failure_run_seeds`, five seed workers, each commits its result file). Needs `ANTHROPIC_API_KEY`, no Julia.
+  (three jobs: `failure_plan` builds the matrix, `failure_run_seeds` runs **15 cases of one seed per job**,
+  `failure_aggregate` merges the chunks into the per-seed files and commits once). 341 cases = 23 chunks, so
+  5 seeds x 23 chunks = **115 jobs per experiment**, each well inside the 340-minute job limit, at most 10 in parallel.
+  Missing cases are never hidden: `exp1_failure_<v3c|pca>_merge_report.json` lists them and marks a seed `complete: false`.
+  A smoke run (`task_ids_override` set) keeps results as artifacts only. Needs `ANTHROPIC_API_KEY`, no Julia.
   Roughly 341 LLM calls and 341 NN fits per seed and experiment.
 * Locally: `bash run_all.sh --step exp1_failure_seeds` (all seeds) or `SEED=42 STRATA="controls" bash run_all.sh --step exp1_failure_pca_seeds`.
   Smoke: `python hypatiax/experiments/benchmarks/exp1_failure_benchmark.py --variant v3c --list`.

@@ -149,8 +149,9 @@ SUPPB_SC_IDS = [f"sc_n{n}__{eq}" for n in SUPPB_SC_SAMPLE_COUNTS
 
 ABLATION_DOMAINS = ["chemistry", "defi_risk", "biology", "physics", "defi_amm"]
 DEFI_STATS_FAMILIES = ["A", "B", "C", "D"]
-# Literature-failure protocol strata (hypatiax/protocols/experiment_protocol_literature_failures.py)
-FAILURE_STRATA = ["literature_failures", "controls", "feynman_extrap", "generated_families"]
+# Literature-failure protocol: 341 equations, CI jobs of 15 cases (5 h 40 min limit) -> 23 chunks per seed.
+# Keep in step with exp1_failure_benchmark.n_chunks(341, 15) (tests assert it).
+FAILURE_CHUNKS = 23
 
 registry = {
     "exp1":              DEFI_TASKS,
@@ -170,9 +171,9 @@ registry = {
     # partition gives exactly one seed (four family units) to each of the five shards.
     "exp1_hypatiax_stats_4060_seeds": [f"{f}_seed{s}" for s in SEEDS for f in DEFI_STATS_FAMILIES],
     "exp1_hypatiax_stats_8020_seeds": [f"{f}_seed{s}" for s in SEEDS for f in DEFI_STATS_FAMILIES],
-    # Failure-dataset experiments: strata per seed, seed-major -> one seed (four strata) per shard.
-    "exp1_failure_seeds":     [f"{k}_seed{s}" for s in SEEDS for k in FAILURE_STRATA],
-    "exp1_failure_pca_seeds": [f"{k}_seed{s}" for s in SEEDS for k in FAILURE_STRATA],
+    # Failure-dataset experiments: one unit per (seed, 15-case chunk), seed-major -> one seed per shard.
+    "exp1_failure_seeds":     [f"chunk{c:03d}_seed{s}" for s in SEEDS for c in range(FAILURE_CHUNKS)],
+    "exp1_failure_pca_seeds": [f"chunk{c:03d}_seed{s}" for s in SEEDS for c in range(FAILURE_CHUNKS)],
     "exp1c":             [f"seed{s}" for s in SEEDS],
     "exp1_ablation":     ABLATION_DOMAINS,
     "exp1_ablation_pca": ABLATION_DOMAINS,
