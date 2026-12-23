@@ -22,6 +22,37 @@ from run_exp2_hybrid_discovery_v502_gap_verification import (
 )
 
 
+def _walk_mappings(value):
+    """Yield mappings recursively from the JSON protocol result tree."""
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from _walk_mappings(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _walk_mappings(child)
+
+
+def _extract_runtime_audits(method_result):
+    """Read engine audit data from its nested protocol/provenance location."""
+    promotion_audit = {}
+    for mapping in _walk_mappings(method_result):
+        candidate = mapping.get("fold_local_candidate_promotion")
+        if isinstance(candidate, dict):
+            promotion_audit = candidate
+            break
+
+    llm_audit = method_result.get("benchmark_provenance") if isinstance(method_result, dict) else None
+    if not isinstance(llm_audit, dict) or not {
+        "llm_requested", "llm_attempted", "llm_called"
+    }.issubset(llm_audit):
+        llm_audit = next((
+            mapping for mapping in _walk_mappings(method_result)
+            if {"llm_requested", "llm_attempted", "llm_called"}.issubset(mapping)
+        ), {})
+    return promotion_audit, llm_audit if isinstance(llm_audit, dict) else {}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-root", required=True)
@@ -66,16 +97,12 @@ def main() -> int:
         }
 
     protocol_files = sorted((root / case["id"]).glob("protocol_core_extrap_*.json"))
-    runtime_metadata = {}
+    promotion_audit, llm_audit = {}, {}
     if len(protocol_files) == 1:
         protocol = _load_json(protocol_files[0])
         test = _find_test(protocol, case)
         method_result = (test.get("results") or {}).get(METHOD_NAME) or {}
-        candidate_metadata = method_result.get("metadata")
-        if isinstance(candidate_metadata, dict):
-            runtime_metadata = candidate_metadata
-    promotion_audit = runtime_metadata.get("fold_local_candidate_promotion")
-    promotion_audit = promotion_audit if isinstance(promotion_audit, dict) else {}
+        promotion_audit, llm_audit = _extract_runtime_audits(method_result)
     subtree_audit = promotion_audit.get("subtree_composition")
     subtree_audit = subtree_audit if isinstance(subtree_audit, dict) else {}
 
@@ -106,6 +133,18 @@ def main() -> int:
                 subtree_audit.get("far_test_data_used") is False
                 if subtree_audit else None
             ),
+        },
+        "llm_audit": {
+            "audit_available": all(
+                key in llm_audit for key in ("llm_requested", "llm_attempted", "llm_called")
+            ),
+            "llm_requested": llm_audit.get("llm_requested"),
+            "llm_mode_requested": llm_audit.get("llm_mode_requested"),
+            "llm_mode_active": llm_audit.get("llm_mode_active"),
+            "llm_attempted": llm_audit.get("llm_attempted"),
+            "llm_called": llm_audit.get("llm_called"),
+            "llm_source": llm_audit.get("llm_source"),
+            "llm_attempts": llm_audit.get("llm_attempts", []),
         },
         "historical_reference_run_id": "50634657642",
         "historical_reference_source_sha": "698fb7c143262af5dc482c1740f10b3912f9ee40",
