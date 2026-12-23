@@ -53,14 +53,23 @@ jobs:
       PYSR_POPULATIONS: ${{ inputs.populations || '30' }}
       PYSR_TIMEOUT: ${{ inputs.pysr_timeout || '1100' }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      OUT_PARENT: ${{ runner.temp }}/exp2-v502-capacitor-tree-smoke/run-${{ github.run_id }}-attempt-${{ github.run_attempt }}
-      OUT_DIR: ${{ runner.temp }}/exp2-v502-capacitor-tree-smoke/run-${{ github.run_id }}-attempt-${{ github.run_attempt }}/artifacts
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4.2.2
         with:
           fetch-depth: 1
+
+      - name: Set isolated runner-temporary output paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT_PARENT="${RUNNER_TEMP}/exp2-v502-capacitor-tree-smoke/run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}"
+          OUT_DIR="${OUT_PARENT}/artifacts"
+          {
+            echo "OUT_PARENT=${OUT_PARENT}"
+            echo "OUT_DIR=${OUT_DIR}"
+          } >> "${GITHUB_ENV}"
 
       - name: Validate fixed diagnostic inputs and credential
         shell: bash
@@ -168,6 +177,6 @@ jobs:
         uses: actions/upload-artifact@v4.6.2
         with:
           name: exp2-v502-capacitor-tree-smoke-${{ github.run_id }}-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/exp2-v502-capacitor-tree-smoke/run-${{ github.run_id }}-attempt-${{ github.run_attempt }}/
+          path: ${{ env.OUT_PARENT }}/
           if-no-files-found: warn
           retention-days: 30
