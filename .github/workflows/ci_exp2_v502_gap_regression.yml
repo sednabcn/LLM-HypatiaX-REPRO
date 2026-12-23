@@ -1,0 +1,46 @@
+name: "Exp2 v50.2 gap verification focused regression"
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/ci_exp2_v502_gap_regression.yml"
+      - "hypatiax/experiments/tests/test_exp2_v502_gap_verification.py"
+      - "scripts/ci/run_exp2_hybrid_discovery_v502_gap_verification.py"
+      - "scripts/ci/run_exp2_hybrid_discovery_v502_closure.py"
+      - "hypatiax/core/r2_canonical.py"
+      - "hypatiax/protocols/experiment_protocol_benchmark_v2.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exp2-v502-gap-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  focused-regression:
+    name: "Method failure preserves split contract without fabricated far-R2 delta"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install focused test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pytest pyyaml
+
+      - name: Run focused regression
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python -m pytest -q \
+            hypatiax/experiments/tests/test_exp2_v502_gap_verification.py::test_method_failure_is_preserved_without_a_far_r2_delta
