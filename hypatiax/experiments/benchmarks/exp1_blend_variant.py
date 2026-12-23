@@ -199,6 +199,11 @@ def main(argv=None):
               f"llm={rec['llm']} far_r2={far}", flush=True)
         a.out.write_text(json.dumps(base.json_safe({"seed": a.seed, "records": records}), indent=2))
 
+    # A failed LLM call leaves every blend equal to the NN; do not exit 0 on such a run.
+    failed = [r["equation_id"] for r in records if r["llm"]["error"]]
+    if failed:
+        raise SystemExit(f"LLM call failed for {len(failed)}/{len(records)} cases: {', '.join(failed)}")
+
 
 if __name__ == "__main__":
     main()

@@ -1,4 +1,7 @@
+import json
+
 import numpy as np
+import pytest
 
 from hypatiax.experiments.benchmarks import exp1_blend_variant as bv
 
@@ -75,3 +78,20 @@ def test_splits_are_disjoint_and_edge_is_outermost():
     inner, edge, interp = bv.split_training(X[:80], 42, 0, "high")
     assert len(set(inner) | set(edge) | set(interp)) == len(inner) + len(edge) + len(interp) == 80
     assert X[edge].min() > max(X[inner].max(), X[interp].max())
+
+
+@pytest.mark.parametrize("error", [None, "APIError: down"])
+def test_main_fails_on_llm_error_after_saving(monkeypatch, tmp_path, error):
+    record = {"equation_id": "T", "llm": {"error": error},
+              "arms": {bv.HEADLINE: {"theta": 0.0, "far": 0.0}}}
+    monkeypatch.setattr(bv.base, "load_benchmark", lambda *a: None)
+    monkeypatch.setattr(bv.base, "load_cases", lambda strata: (None, [CASE]))
+    monkeypatch.setattr(bv, "run_case", lambda *a: dict(record))
+    out = tmp_path / "out.json"
+    argv = ["--seed", "42", "--out", str(out)]
+    if error:
+        with pytest.raises(SystemExit, match="1/1 cases: T"):
+            bv.main(argv)
+    else:
+        bv.main(argv)
+    assert json.loads(out.read_text())["records"][0]["llm"]["error"] == error
