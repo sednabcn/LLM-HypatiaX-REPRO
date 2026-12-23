@@ -7289,7 +7289,7 @@ jobs:
 
 
   failure_plan:
-    name: "C5c-5a · Plan {{ github.event.inputs.experiment }} (seed x 15-case chunks)"
+    name: "C5c-5a · Plan ${{ github.event.inputs.experiment }} (seed x 15-case chunks)"
     needs: [credential_preflight]
     if: ${{ !contains(fromJSON('["collect","validate","recovery_manifest","import_family_c_artifacts","restore_family_c_checkpoint"]'), inputs.campaign_action) && (always() && (github.event.inputs.experiment == 'exp1_failure_seeds' || github.event.inputs.experiment == 'exp1_failure_pca_seeds') && needs.credential_preflight.result == 'success') }}
     runs-on: ubuntu-latest
@@ -7297,17 +7297,23 @@ jobs:
       matrix: ${{ steps.p.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-python@v5.3.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION || '3.12' }}
       - id: p
         env:
           EXP: ${{ github.event.inputs.experiment }}
           STRATA: ${{ github.event.inputs.task_ids_override }}
         run: |
+          set -eo pipefail
+          pip install -q numpy
           V=$([[ "$EXP" == exp1_failure_seeds ]] && echo v3c || echo pca)
           M=$(python3 hypatiax/experiments/benchmarks/exp1_failure_benchmark.py --variant "$V" --plan --chunk-size 15 ${STRATA:+--strata $STRATA} | jq -c '{include: .include}')
-          echo "matrix=$M" >> "$GITHUB_OUTPUT"; echo "$M" | jq '.include | length'
+          [[ $(echo "$M" | jq '.include | length') -gt 0 ]] || { echo "::error::empty plan"; exit 1; }
+          echo "matrix=$M" >> "$GITHUB_OUTPUT"
 
   failure_run_seeds:
-    name: "C5c-5b · {{ github.event.inputs.experiment }} seed {{ matrix.seed }} chunk {{ matrix.chunk }}"
+    name: "C5c-5b · ${{ github.event.inputs.experiment }} seed ${{ matrix.seed }} chunk ${{ matrix.chunk }}"
     needs: [failure_plan]
     runs-on: ubuntu-latest
     timeout-minutes: 340
@@ -7347,7 +7353,7 @@ jobs:
           if-no-files-found: warn
 
   failure_aggregate:
-    name: "C5c-5c · Merge {{ github.event.inputs.experiment }} chunks into per-seed results"
+    name: "C5c-5c · Merge ${{ github.event.inputs.experiment }} chunks into per-seed results"
     needs: [failure_run_seeds]
     if: ${{ always() && needs.failure_run_seeds.result != 'skipped' }}
     runs-on: ubuntu-latest
