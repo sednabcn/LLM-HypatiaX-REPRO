@@ -57,7 +57,7 @@ distro==1.9.0
 Django==5.2.20
 django-cors-headers==4.9.0
 docstring_parser==0.17.0
-docutils==0.21.2
+docutils==0.23.1
 dotenv==0.9.9
 dparse==0.6.4
 en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85
@@ -332,7 +332,7 @@ torch==2.13.0+cpu
 tornado==6.6
 tqdm==4.67.1
 traitlets==5.14.3
-transformers==4.57.3
+transformers==5.25.0
 typer==0.20.0
 typer-slim==0.20.0
 types-PyYAML==6.0.12.20250915
