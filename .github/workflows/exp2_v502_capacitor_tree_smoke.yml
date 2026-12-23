@@ -35,7 +35,6 @@ jobs:
     env:
       HYPATIAX_R2_SIGN_FLIP: "0"
       HYPATIAX_STRICT: "1"
-      HYPATIAX_NOLLM_ARM: "1"
       HYPATIAX_ENABLE_FOLD_SUBTREE_COMPOSITION: "1"
       HYPATIAX_DISABLE_HARDCODED: "1"
       HYPATIAX_DISABLE_PROMPT_HINTS: "1"
@@ -88,7 +87,7 @@ jobs:
           }
           echo "Fixed manifest: capacitor_energy_joint; equation II_11_28_capacitor."
           echo "Fixed protocol: seed=42, samples=200, train fraction=0.8, far multiplier=2.0."
-          echo "Tree composition is enabled only for this diagnostic."
+          echo "Tree composition is enabled only for this diagnostic; Exp2 method 6 remains the LLM-guided hybrid arm."
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5.3.0
@@ -168,7 +167,20 @@ jobs:
           assert summary.get("case_count") == 1
           assert summary.get("experiment_worker_invoked") is True
           assert summary.get("repository_result_commit") is False
-          print(json.dumps(summary, sort_keys=True))
+          candidate = payload.get("candidate_generation") or {}
+          assert candidate.get("promotion_audit_available") is True, "fold-local promotion audit missing"
+          assert candidate.get("nested_structure_evidence_enabled") is True, "nested fold search did not run"
+          assert candidate.get("fold_subtree_composition_enabled") is True, "subtree composition was not enabled"
+          assert candidate.get("far_test_data_used_for_generation_or_selection") is False
+          llm = payload.get("llm_audit") or {}
+          assert llm.get("audit_available") is True, "LLM route provenance missing"
+          assert llm.get("llm_requested") is True
+          assert llm.get("llm_mode_requested") == "hybrid"
+          print(json.dumps({
+              "summary": summary,
+              "candidate_generation": candidate,
+              "llm_audit": llm,
+          }, sort_keys=True))
           # Method failure remains diagnostic evidence, not a fabricated CI pass/fail.
           PY
 
