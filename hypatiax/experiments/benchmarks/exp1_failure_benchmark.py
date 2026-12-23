@@ -45,6 +45,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+from collections import Counter
 import math
 import os
 import sys
@@ -200,7 +201,13 @@ def run_case(bench, variant, case, seed, log=print):
         results["hybrid"] = {"success": False, "test_r2": None, "error": f"{type(exc).__name__}: {exc}",
                              "llm_called": state.get("llm_called"), "bypass_kind": state.get("bypass_kind")}
     far = {}
-    for arm in ("neural_network", "hybrid"):
+    hyr = results["hybrid"]
+    # LLM-only arm: far-region R2 of the LLM formula itself (computed inside the hybrid, no extra LLM call).
+    # no-LLM arm: the standalone NN (its quality gate already included).  hybrid = LLM + NN routed.
+    results["llm_only"] = {"test_r2": hyr.get("llm_test_r2"), "train_r2": hyr.get("llm_train_r2"),
+                           "llm_called": hyr.get("llm_called"), "bypass_kind": hyr.get("bypass_kind"),
+                           "has_formula": bool(hyr.get("formula"))}
+    for arm in ("neural_network", "hybrid", "llm_only"):
         v = fin(results[arm].get("test_r2"))
         far[arm] = {"far_r2": v, "far_failure": (v is None) or (v < FAR_FAILURE_R2)}
     return {
@@ -227,7 +234,15 @@ def summarize(records):
     for stratum in sorted({r["stratum"] for r in records}):
         rs = [r for r in records if r["stratum"] == stratum]
         row = {"n": len(rs)}
-        for arm in ("neural_network", "hybrid"):
+        row["llm_called"] = sum(bool(r["results"].get("llm_only", {}).get("llm_called")) for r in rs)
+        row["llm_formula_present"] = sum(bool(r["results"].get("llm_only", {}).get("has_formula")) for r in rs)
+        row["decisions"] = dict(Counter(str(r["results"]["hybrid"].get("decision")) for r in rs))
+        dh = [(r["far_region"]["per_arm"]["hybrid"]["far_r2"], r["far_region"]["per_arm"]["neural_network"]["far_r2"]) for r in rs]
+        dd = [h - n for h, n in dh if h is not None and n is not None]
+        row["hybrid_minus_nn_far_r2"] = {"n_paired": len(dd), "median": float(np.median(dd)) if dd else None,
+                                         "n_llm_helped": sum(d > 0.01 for d in dd), "n_llm_hurt": sum(d < -0.01 for d in dd),
+                                         "n_unchanged": sum(abs(d) <= 0.01 for d in dd)}
+        for arm in ("neural_network", "hybrid", "llm_only"):
             vals = [r["far_region"]["per_arm"][arm]["far_r2"] for r in rs]
             fin_vals = [v for v in vals if v is not None]
             row[arm] = {"n_finite": len(fin_vals), "n_undefined": len(vals) - len(fin_vals),
@@ -353,7 +368,10 @@ def main(argv=None):
         rec = run_case(bench, a.variant, case, a.seed)
         hy = rec["far_region"]["per_arm"]["hybrid"]["far_r2"]
         nn = rec["far_region"]["per_arm"]["neural_network"]["far_r2"]
-        print(f"    far R2: hybrid={hy} nn={nn} route={rec['results']['hybrid'].get('decision')}")
+        lo = rec["far_region"]["per_arm"]["llm_only"]["far_r2"]
+        lm = rec["results"]["llm_only"]
+        print(f"    far R2: hybrid={hy} nn(no-LLM)={nn} llm_only={lo} route={rec['results']['hybrid'].get('decision')} "
+              f"llm_called={lm['llm_called']} bypass={lm['bypass_kind']} formula={lm['has_formula']}")
         records.append(rec)
         ckpt.write_text(json.dumps(records))
     payload = {"schema_version": SCHEMA_VERSION, "experiment": VARIANTS[a.variant]["experiment"],

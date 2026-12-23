@@ -41,3 +41,18 @@ Result files: `exp1_failure_<v3c|pca>_results_seed<N>.json`, one per seed (42, 9
 Pre-registration is in `hypatiax/protocols/experiment_protocol_literature_failures.py::PREREGISTRATION`: cluster means per
 equation/family/law, strata never pooled, headline stratum `feynman_extrap`, controls must stay >= 0.95 or the run is flagged
 as a pipeline fault. No selector, prompt or threshold may be tuned on this benchmark.
+
+## LLM vs no-LLM contribution to far-region R²
+
+Each record now has three far-region arms, all scored on the far region with the canonical R²:
+`neural_network` (the no-LLM arm; its quality gate is included), `llm_only` (the LLM formula alone, taken from the
+hybrid's own evaluation, so no extra LLM call) and `hybrid` (LLM + NN routed). Each case also records
+`llm_called`, `bypass_kind`, `has_formula`, and the log line prints them. `summary_by_stratum` adds
+`hybrid_minus_nn_far_r2` (how many cases the LLM helped or hurt by more than 0.01) and the routing counts.
+
+After a full run: `python scripts/analysis/exp1_failure_llm_contribution.py --input-dir <results dir>` writes
+`reports/exp1_failure_llm_contribution/{summary.json,contrasts.csv}`: paired contrasts hybrid-noLLM, LLM-only-noLLM
+and hybrid-LLM-only per stratum and overall (unit = equation, seeds averaged; bootstrap CI, Wilcoxon, Holm).
+Undefined values are counted, never imputed. In v3c the pure-LLM route is never taken (the degradation estimate is
+`not_calibrated`), so the hybrid-minus-noLLM contrast measures the LLM's effect through the ensemble weight and the
+trust gate; `llm_only` shows what the formula would have achieved by itself.
