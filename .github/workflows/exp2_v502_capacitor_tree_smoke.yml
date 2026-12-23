@@ -124,6 +124,14 @@ jobs:
           echo "Output root: ${OUT_DIR}"
           echo "No checkpoint restore/save, cache, repository result commit, or push is configured."
 
+      - name: Run focused diagnostic provenance tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pytest -q \\
+            tests/test_exp2_v502_capacitor_tree_smoke.py \\
+            tests/test_exp2_tree_composition_config.py
+
       - name: Run fixed capacitor tree-composition diagnostic
         shell: bash
         env:
