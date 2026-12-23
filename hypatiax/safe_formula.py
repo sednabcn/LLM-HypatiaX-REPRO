@@ -21,14 +21,14 @@ _UNARY = {ast.UAdd: operator.pos, ast.USub: operator.neg}
 
 _FUNCTIONS = {
     "sqrt": np.sqrt, "square": np.square, "cube": lambda x: np.asarray(x) ** 3, "power": np.power,
-    "abs": np.abs, "exp": np.exp, "log": np.log,
+    "abs": np.abs, "exp": np.exp, "log": np.log, "log1p": np.log1p,
     "log2": np.log2, "log10": np.log10,
     "minimum": np.minimum, "maximum": np.maximum,
     "clip": np.clip, "arcsin": np.arcsin, "asin": lambda x: np.arcsin(np.clip(x, -1.0, 1.0)),
     "arccos": lambda x: np.arccos(np.clip(x, -1.0, 1.0)),
     "arctan": np.arctan, "arctan2": np.arctan2,
     "sin": np.sin, "cos": np.cos, "tan": np.tan,
-    "sign": np.sign, "tanh": np.tanh,
+    "sign": np.sign, "cbrt": np.cbrt, "tanh": np.tanh,
     "sinh": np.sinh, "cosh": np.cosh,
     "safe_asin": lambda x: np.arcsin(np.clip(x, -1.0, 1.0)),
     "safe_acos": lambda x: np.arccos(np.clip(x, -1.0, 1.0)),
