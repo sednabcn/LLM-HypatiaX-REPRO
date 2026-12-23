@@ -280,6 +280,35 @@ def _forward_fold_audit(metadata: dict) -> dict:
         "selection_status": selection_status,
     }
 
+def _split_contract_evidence(test: dict, baseline: dict) -> tuple[dict, bool | None]:
+    """Evaluate split metadata independently of method success or far-score availability."""
+    split_metadata = {
+        "train_fraction": test.get("extrap_train_frac"),
+        "multiplier": test.get("extrap_multiplier"),
+        "n_train": test.get("extrap_n_train"),
+        "n_far": test.get("extrap_n_test"),
+        "x_train_max": test.get("extrap_x_train_max"),
+        "far_ceiling": test.get("extrap_far_ceiling"),
+    }
+    # Missing fields mean the split contract was not assessable, not that it failed.
+    if any(value is None for value in split_metadata.values()):
+        return split_metadata, None
+    try:
+        matches = (
+            split_metadata["train_fraction"] == baseline["train_fraction"]
+            and split_metadata["multiplier"] == baseline["multiplier"]
+            and split_metadata["n_train"] == baseline["n_train"]
+            and split_metadata["n_far"] == baseline["n_far"]
+            and np.isclose(float(split_metadata["x_train_max"]), float(baseline["x_train_max"]),
+                           rtol=1e-12, atol=1e-15)
+            and np.isclose(float(split_metadata["far_ceiling"]), float(baseline["far_ceiling"]),
+                           rtol=1e-12, atol=1e-15)
+        )
+    except (TypeError, ValueError, OverflowError):
+        matches = False
+    return split_metadata, bool(matches)
+
+
 def _non_comparable_case(
     case: dict,
     *,
@@ -287,9 +316,12 @@ def _non_comparable_case(
     reason: str,
     training_r2: Any = None,
     forward_fold_audit: dict | None = None,
+    target_vector_matches_baseline: bool | None = None,
+    split_contract_matches: bool | None = None,
+    split_metadata: dict | None = None,
     extra: dict | None = None,
 ) -> dict:
-    """Preserve a failed or incomplete measurement without manufacturing a score delta."""
+    """Preserve a failed or incomplete measurement without manufacturing comparison failures."""
     result = {
         "case_id": case["id"],
         "domain": case["domain"],
@@ -302,8 +334,8 @@ def _non_comparable_case(
         "baseline": case["baseline"],
         "forward_fold_audit": forward_fold_audit or {},
         "comparison": {
-            "target_vector_matches_baseline": False,
-            "split_contract_matches": False,
+            "target_vector_matches_baseline": target_vector_matches_baseline,
+            "split_contract_matches": split_contract_matches,
             "forward_fold_contract_verified": bool(
                 (forward_fold_audit or {}).get("forward_fold_contract_verified")
             ),
@@ -312,6 +344,8 @@ def _non_comparable_case(
             "far_r2_improved": None,
         },
     }
+    if split_metadata is not None:
+        result["split_metadata"] = split_metadata
     if extra:
         result.update(extra)
     return result
@@ -336,12 +370,15 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
     forward_fold_audit = _forward_fold_audit(metadata)
     training_r2 = result.get("r2")
     if result.get("success") is not True:
+        split_metadata, split_matches = _split_contract_evidence(test, case["baseline"])
         return _non_comparable_case(
             case,
             case_status="method_failure",
             reason=str(result.get("error") or result.get("failure_reason") or "method returned success=false"),
             training_r2=training_r2,
             forward_fold_audit=forward_fold_audit,
+            split_contract_matches=split_matches,
+            split_metadata=split_metadata,
         )
 
     prediction_audit = (test.get("extrap_prediction_audit") or {}).get(METHOD_NAME)
@@ -455,35 +492,7 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
             },
         )
 
-    split_metadata = {
-        "train_fraction": test.get("extrap_train_frac"),
-        "multiplier": test.get("extrap_multiplier"),
-        "n_train": test.get("extrap_n_train"),
-        "n_far": test.get("extrap_n_test"),
-        "x_train_max": test.get("extrap_x_train_max"),
-        "far_ceiling": test.get("extrap_far_ceiling"),
-    }
-    try:
-        split_matches = (
-            split_metadata["train_fraction"] == 0.8
-            and split_metadata["multiplier"] == 2.0
-            and split_metadata["n_train"] == 160
-            and split_metadata["n_far"] == 40
-            and np.isclose(
-                float(split_metadata["x_train_max"]),
-                float(baseline["x_train_max"]),
-                rtol=1e-12,
-                atol=1e-15,
-            )
-            and np.isclose(
-                float(split_metadata["far_ceiling"]),
-                float(baseline["far_ceiling"]),
-                rtol=1e-12,
-                atol=1e-15,
-            )
-        )
-    except (TypeError, ValueError):
-        split_matches = False
+    split_metadata, split_matches = _split_contract_evidence(test, baseline)
 
     training_audit = metadata.get("symbolic_predictor_audit")
     training_replay_r2 = (
