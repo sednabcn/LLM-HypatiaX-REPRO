@@ -7315,6 +7315,7 @@ jobs:
   failure_run_seeds:
     name: "C5c-5b · ${{ github.event.inputs.experiment }} seed ${{ matrix.seed }} chunk ${{ matrix.chunk }}"
     needs: [failure_plan]
+    if: ${{ always() && needs.failure_plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
