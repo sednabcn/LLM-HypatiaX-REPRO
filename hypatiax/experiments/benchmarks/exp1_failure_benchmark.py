@@ -372,6 +372,9 @@ def main(argv=None):
         lm = rec["results"]["llm_only"]
         print(f"    far R2: hybrid={hy} nn(no-LLM)={nn} llm_only={lo} route={rec['results']['hybrid'].get('decision')} "
               f"llm_called={lm['llm_called']} bypass={lm['bypass_kind']} formula={lm['has_formula']}")
+        gate = rec["results"]["hybrid"].get("trust_gate_diagnostics") or {}
+        print(f"    trust gate: passed={gate.get('passed')} reasons={gate.get('rejection_reasons')} "
+              f"formula_text={rec['results']['hybrid'].get('formula')!r}")
         records.append(rec)
         ckpt.write_text(json.dumps(records))
     payload = {"schema_version": SCHEMA_VERSION, "experiment": VARIANTS[a.variant]["experiment"],
