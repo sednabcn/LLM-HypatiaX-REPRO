@@ -167,3 +167,8 @@ def test_chunks_partition_and_merge_reports_missing(tmp_path, monkeypatch):
     assert rep["all_complete"] is True
     out = json.loads((tmp_path / "out" / mod.result_name("v3c", 42)).read_text())
     assert out["n_cases"] == 4 and out["complete"] is True
+
+
+def test_workflow_file_stays_under_github_size_limit():
+    # GitHub rejects workflow files over ~512,000 bytes ("workflow file issue", zero jobs).
+    assert len((ROOT / ".github/workflows/ci_runner_repro.yml").read_bytes()) < 510_000

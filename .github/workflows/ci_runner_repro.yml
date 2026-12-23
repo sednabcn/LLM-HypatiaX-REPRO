@@ -1044,7 +1044,6 @@ jobs:
           echo "All ${#SEEDS[@]} seed runs dispatched: ${RUN_MAP}"
 
           # One shared wait window for all five seed workflows. Each has one 330-minute
-          # worker with a 270-minute configured compute budget; leave time for setup and polling.
           WAIT_SECS="${WAIT_SECS:-21000}"
           WAIT_DEADLINE=$(( $(date +%s) + WAIT_SECS ))
           FAILED_RUNS=()
@@ -1903,8 +1902,6 @@ jobs:
               ;;
 
             portfolio)
-              # Portfolio Variance seed sweep ONLY (Tab 5 + Fig G inputs): no DeFi benchmark,
-              # no PySR/Julia. One seed per shard (task IDs portfolio_seed<N>, same scheme as
               # exp1b). run_all.sh --step portfolio sees the shard's task ID and runs
               # portfolio_variance_v3c2.py in sweep-only mode, which writes
               # portfolio_variance_defi_seed_sweep_seed<N>.json straight into
@@ -1925,8 +1922,6 @@ jobs:
               ;;
 
             exp1_pca_seeds)
-              # exp1_pca's 74-task DeFi benchmark (PCA-directed 40/60 split), all five seeds.
-              # One seed per shard/runner so the PCA 40/60 run matches the five-seed protocol.
               # NEEDS_JULIA=true because the pca_run_exp1 /
               # pca_run_exp1b jobs install Julia + PySR for this same script.
               SCRIPT="hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py"
@@ -1936,7 +1931,6 @@ jobs:
               ;;
 
             exp1_failure_seeds|exp1_failure_pca_seeds)
-              # Literature-failure dataset (341 equations) with the v3c / PCA hybrid; dedicated
               # per-seed job (failure_run_seeds). Needs no Julia.
               SCRIPT="hypatiax/experiments/benchmarks/exp1_failure_benchmark.py"
               NEEDS_JULIA=false
@@ -1966,8 +1960,6 @@ jobs:
               ;;
 
             exp1_pca_8020_seeds)
-              # PCA-directed 80/20 counterpart of exp1_pca (40/60), all five seeds, one seed per
-              # shard/runner. Runs through the exp1_pca_seeds worker path (exp_id is aliased below)
               # with its own script and its own result directory.
               SCRIPT="hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca_8020.py"
               NEEDS_JULIA=true
@@ -2260,8 +2252,6 @@ jobs:
             echo "::notice::Core-15 one-equation smoke: artifact-only output in ${RESULT_SUBDIR}; no aggregate or repository commit."
           fi
 
-          # exp3/exp3b only: fallback (script default) keeps the normal folders; off/always are
-          # isolated. RESULT_SUBDIR drives checkpoint seeding, store, verify, commit and upload.
           if [[ "$EXP" == "exp3" || "$EXP" == "exp3b" ]]; then
             _SPARSE_MODE="$(echo "${{ fromJSON(github.event.inputs.advanced_config || '{}').sparse_seed }}" | tr '[:upper:]' '[:lower:]' | xargs)"
             [[ -z "$_SPARSE_MODE" ]] && _SPARSE_MODE="fallback"
@@ -3104,7 +3094,6 @@ jobs:
           # receives its own secret reference; never print key length or prefix.
           export ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}"
 
-          # resume=false must mean a clean run: run_all.sh resumes from any committed checkpoint unless CLEAR_CHECKPOINT is non-empty
           if [[ "${RESUME}" == "false" ]]; then
             export CLEAR_CHECKPOINT=1
           fi
@@ -3143,11 +3132,9 @@ jobs:
             export SPARSE_SEED="${SPARSE_SEED_INPUT:-fallback}"
             echo "  [exp3/exp3b] SPARSE_SEED=${SPARSE_SEED}"
           elif [[ "${EXP}" == "exp1_llm_sens" ]]; then
-            # One condition per shard; all explicitly requested seeds run for that condition.
             SHARD_SEEDS="${EFFECTIVE_SEEDS}"
             echo "  [exp1_llm_sens] condition shard ${SHARD_INDEX}; seeds=${SHARD_SEEDS}"
           elif [[ "${EXP}" == "exp1b_seeds" || "${EXP}" == "exp1_pca_seeds" || "${EXP}" == "exp1-provenance" || "${EXP}" == "exp1_ablation_seeds" ]]; then
-            # pending IDs are "<domain>_seed<N>"; exp1's benchmark filters on the bare domain keys.
             TASK_IDS="$(sed -E 's/_seed[0-9]+$//' /tmp/pending_ids.txt | awk '!seen[$0]++' | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
             SHARD_SEEDS="$(sed -nE 's/.*_seed([0-9]+)$/\1/p' /tmp/pending_ids.txt | sort -un | paste -sd, -)"
             if [[ -z "${SHARD_SEEDS}" ]]; then
@@ -3208,7 +3195,6 @@ jobs:
             # so the seed and run-isolated output directory are explicit and auditable.
             # run_all.sh's exp1 step hard-codes seed 42 and the canonical exp1 output path.
             # These one-seed-per-worker experiments call the benchmark directly so the shard
-            # seed and its isolated RESULT_SUBDIR are explicit; non-42 outputs are seed-tagged
             # and every case record carries its seed.
             _EXTRA=()
             [[ "${RESUME}" == "true" ]] && _EXTRA+=(--resume)
@@ -3236,13 +3222,10 @@ jobs:
           elif [[ "${EXP}" == "exp1_pca_seeds" ]]; then
             # exp1_pca's 74-task DeFi benchmark (PCA-directed 40/60 split) re-run for the
             # OTHER seeds (exp1_pca = seed 42), exactly as exp1b_seeds is exp1 for the other
-            # seeds. One seed per shard/runner. run_all.sh has no exp1_pca_seeds step and its
             # exp1_pca step writes one fixed dir, so call the PCA DeFi script directly.
             #
-            # Output goes to a scratch dir first: --force-fresh (required for PCA parity, see
             # Gate B) must never be able to clear sibling seeds' committed results in
             # defi_pca/multi-seeds/. Only final result JSONs are copied across afterwards,
-            # each guaranteed a _seed<N> filename tag (what verify / prune / checkpoint key on).
             # NOTE: RESUME is intentionally ignored here, as for exp1_pca / exp1b_pca.
             _SCRATCH="${RUNNER_TEMP:-/tmp}/exp1b_pca_seed${SHARD_SEEDS}"
             rm -rf "${_SCRATCH}"
@@ -3633,7 +3616,6 @@ jobs:
                       # Keep the common rescue loop below a no-op for exp1b.
                       combined_globs = []
                   elif EXP == "exp1_pca_seeds":
-                      # same one-seed-per-shard rule as exp1b_seeds; PCA output filename families.
                       shard_ids_local = json.loads(os.environ.get("SHARD_IDS") or "[]")
                       seeds_this_shard = sorted({t.rsplit("_seed", 1)[1] for t in shard_ids_local if "_seed" in t})
                       combined_globs = []
@@ -3646,8 +3628,6 @@ jobs:
                               f"*defi_pca_v4_*seed{s}_*.json",
                           ]
                   elif EXP in ("exp1b_seeds", "exp1-provenance"):
-                      # a shard may only ever rescue ITS OWN seed's files: no seed-less and no
-                      # recursive globs (those would drag seed-42 / other seeds' files in here)
                       shard_ids_local = json.loads(os.environ.get("SHARD_IDS") or "[]")
                       seeds_this_shard = sorted({t.rsplit("_seed", 1)[1] for t in shard_ids_local if "_seed" in t})
                       combined_globs = []
@@ -3819,7 +3799,6 @@ jobs:
 
           if [[ "${EXP:-}" == "exp1b_seeds" || "${EXP:-}" == "exp1_pca_seeds" ]]; then
             # run_all.sh's exp1 step may write into exp1's own dir instead of RESULT_SUBDIR.
-            # Pull across ONLY this shard's seed-tagged, untracked files (seed-42 files carry
             # no seed tag and are never matched).
             _EXP1_DIR="${RESULTS_DIR}/comparison_results/noise-noiseless/noiseless/defi"
             if [[ "${EXP:-}" == "exp1_pca_seeds" ]]; then
@@ -4211,8 +4190,6 @@ jobs:
               print("  check the 'Run experiment tasks' log for the script's own error.")
               sys.exit(1)
 
-          # Evidence in the run log that the seed reached the script. Only consulted when the
-          # records themselves carry no 'seed' stamp (the PCA script's stamping is not assumed).
           try:
               log = open("/tmp/run_all_step.log", errors="replace").read()
           except OSError:
@@ -4824,7 +4801,6 @@ jobs:
                       f"noise_sweep_noise{nl_raw}_*.json",  # raw dot variant
                       f"noise_sweep_noise{nl_raw}_*.csv",
                       # FEATURE-NSHARDS-SUFFIX names: noise_sweep_<TS>_nshardsNN.{json,csv}
-                      # (timestamp starts with a digit, so checkpoint files noise_sweep_sig*_checkpoint* are excluded)
                       "noise_sweep_[0-9]*_nshards*.json",
                       "noise_sweep_[0-9]*_nshards*.csv",
                   ]
@@ -5328,8 +5304,6 @@ jobs:
             # Shards may publish additions and modifications only. A file absent from
             # this runner is not an instruction to delete its committed counterpart.
             git add -f --ignore-removal "${TARGET}"
-            # CLEAR_CHECKPOINT moves old checkpoints into stale_*/ or checkpoint_backups/ inside TARGET;
-            # git add -f overrides .gitignore, so unstage them explicitly (never ship stale-run artifacts).
             git reset -q -- "${TARGET%/}"/stale_* "${TARGET%/}"/checkpoint_backups 2>/dev/null || true
 
             echo "--- git status after add ---"
@@ -5365,10 +5339,6 @@ jobs:
 
               # exp1_pca_seeds: result files are keyed by SEED, not by shard (one seed per
               # shard; the "Verify exp1_pca_seeds output" step enforces that, and this path
-              # never uses HYPATIAX_NSHARDS_SUFFIX or a run_all.sh rename). Re-running a seed
-              # therefore legitimately rewrites that seed's own committed file. Accept it only
-              # when EVERY modified file carries a _seed<N> tag and they all name the SAME seed;
-              # an untagged file, or files of two or more seeds, is still an isolation failure.
               if [[ -n "$OVERWRITTEN" && "${EXP}" == "exp1_pca_seeds" ]]; then
                 if ! grep -qvE '_seed[0-9]+([^0-9]|$)' <<<"$OVERWRITTEN" \
                    && [[ "$(grep -oE '_seed[0-9]+' <<<"$OVERWRITTEN" | sort -u | wc -l)" -eq 1 ]]; then
@@ -8484,7 +8454,6 @@ jobs:
           set -euo pipefail
           python3 -m pip install --upgrade pip setuptools wheel
           python3 -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          # run_all.sh invokes python3; install and verify pandas in that exact interpreter.
           python3 -m pip install "pandas==2.2.3"
           python3 -m pip install numpy scipy sympy scikit-learn python-dotenv pyyaml pint==0.25.3 psutil==7.1.3 "anthropic==0.73.0" pytest "pysr==2.0.0a1"
           python3 -c "import pandas; print('Benchmark pandas:', pandas.__version__)"
