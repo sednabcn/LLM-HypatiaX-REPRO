@@ -28,6 +28,7 @@ from hypatiax.experiments.benchmarks import exp1_failure_benchmark as base
 EDGE_FRAC = 0.2
 INTERP_FRAC = 0.2
 LAMBDAS = (0.0, 0.01, 0.1, 1.0)
+MAX_TOKENS = 4000  # 1000 cut replies off before the function
 PENALTIES = {"ridge": 0.0, "lasso": 1.0, "elasticnet": 0.5}
 HEADLINE = "blend_ridge"
 
@@ -100,6 +101,21 @@ def build_prompt(var_names, X_fit, y_fit, far_X, constants=None):
     )
 
 
+def extract_formula(text):
+    """The `def formula` block of a reply, without surrounding prose or fences ("" if none).
+    With several definitions the last one wins."""
+    lines = text.splitlines()
+    starts = [i for i, ln in enumerate(lines) if ln.startswith("def formula")]
+    if not starts:
+        return ""
+    block = [lines[starts[-1]]]
+    for ln in lines[starts[-1] + 1:]:
+        if ln.strip() and not ln[0].isspace():
+            break
+        block.append(ln)
+    return "\n".join(block).strip()
+
+
 def ask_llm(bench, prompt):
     """One live call. No retries."""
     info = {"python_code": None, "llm_called": False, "bypass_kind": "none",
@@ -110,11 +126,12 @@ def ask_llm(bench, prompt):
         client = Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"],
                            timeout=float(os.environ.get("LLM_METHOD_TIMEOUT", "120")), max_retries=0)
         info.update(llm_called=True, bypass_kind="live")
-        resp = create_message(client, model=bench.LLM_MODEL, max_tokens=1000,
+        resp = create_message(client, model=bench.LLM_MODEL, max_tokens=MAX_TOKENS,
                               messages=[{"role": "user", "content": prompt}])
-        code = "\n".join(ln for ln in resp.content[0].text.strip().splitlines()
-                         if not ln.strip().startswith("```")).strip()
-        info.update(python_code=code, formula=code, success="def formula" in code)
+        reply = resp.content[0].text
+        code = extract_formula(reply)
+        info.update(python_code=code, formula=code, success=bool(code), reply=reply,
+                    stop_reason=getattr(resp, "stop_reason", None))
     except Exception as exc:  # recorded, never imputed
         info["error"] = f"{type(exc).__name__}: {exc}"
     return info
@@ -146,6 +163,18 @@ def run_case(bench, case, seed, llm=ask_llm):
         p = None if p is None else np.asarray(p, float).reshape(-1)
         pred[k] = p if p is not None and np.all(np.isfinite(p)) else None
 
+    # Why a formula could not be scored, per region. An unusable reply is not an API error.
+    rejected = {}
+    diagnose = getattr(bench, "_execute_formula_diagnostic", None)
+    for k, (Xk, _) in regions.items():
+        if pred[k] is None:
+            why = {}
+            if "def formula" not in code:
+                why = {"failure_reason": "no_formula_in_reply"}
+            elif diagnose:
+                why = diagnose(code, Xk, constants=constants)
+            rejected[k] = ": ".join(str(why[f]) for f in ("failure_reason", "detail") if why.get(f)) or "unusable"
+
     def r2(k, p):
         return None if p is None else base.fin(bench._r2_checked(regions[k][1], p)[0])
 
@@ -176,7 +205,8 @@ def run_case(bench, case, seed, llm=ask_llm):
 
     return {"equation_id": name, "stratum": meta["stratum"], "seed": seed, "headline": HEADLINE,
             "n_rows": {"inner": len(inner), "edge": len(edge), "interp": len(interp), "far": len(y_far)},
-            "llm": {k: info.get(k) for k in ("llm_called", "bypass_kind", "error")},
+            "llm": {**{k: info.get(k) for k in ("llm_called", "bypass_kind", "error", "stop_reason", "reply")},
+                    "rejected": rejected},
             "formula": code or None, "arms": arms}
 
 
@@ -196,13 +226,15 @@ def main(argv=None):
         records.append(rec)
         far = {k: v.get("far") for k, v in rec["arms"].items()}
         print(f"{rec['equation_id']} seed={a.seed} theta={rec['arms'][HEADLINE]['theta']:.3f} "
-              f"llm={rec['llm']} far_r2={far}", flush=True)
+              f"llm={ {k: v for k, v in rec['llm'].items() if k != 'reply'} } far_r2={far}", flush=True)
+        if rec["llm"].get("rejected"):
+            print(f"  reply: {rec['llm'].get('reply')!r}", flush=True)
         a.out.write_text(json.dumps(base.json_safe({"seed": a.seed, "records": records}), indent=2))
 
-    # A failed LLM call leaves every blend equal to the NN; do not exit 0 on such a run.
-    failed = [r["equation_id"] for r in records if r["llm"]["error"]]
+    # A failed call or unusable formula leaves blends equal to the NN; do not exit 0 on such a run.
+    failed = [r["equation_id"] for r in records if r["llm"]["error"] or r["llm"].get("rejected")]
     if failed:
-        raise SystemExit(f"LLM call failed for {len(failed)}/{len(records)} cases: {', '.join(failed)}")
+        raise SystemExit(f"No usable LLM formula for {len(failed)}/{len(records)} cases: {', '.join(failed)}")
 
 
 if __name__ == "__main__":
