@@ -26,8 +26,8 @@ class StubBench:
     def _hybrid_predict_and_eval(desc, domain, X_tr, y_tr, X_te, y_te, var_names, metadata, **kw):
         assert "ground_truth" in metadata  # audit-only; the benchmark prompt builder never reads it
         kw["llm_attempt_state"].update({"llm_called": False, "bypass_kind": "stub"})
-        return {"train_r2": 0.99, "test_r2": 0.97, "decision": "ensemble", "llm_code": "def formula(x): return x",
-                "y_pred_test": np.zeros(3), "success": True}
+        return {"train_r2": 0.99, "test_r2": 0.97, "decision": "ensemble", "llm_code": "def formula(x): return x", "llm_test_r2": 0.2, "llm_train_r2": 0.99, "llm_called": True,
+                "bypass_kind": "live", "y_pred_test": np.zeros(3), "success": True}
 
 
 def test_cases_cover_four_strata_and_341():
@@ -172,3 +172,34 @@ def test_chunks_partition_and_merge_reports_missing(tmp_path, monkeypatch):
 def test_workflow_file_stays_under_github_size_limit():
     # GitHub rejects workflow files over ~512,000 bytes ("workflow file issue", zero jobs).
     assert len((ROOT / ".github/workflows/ci_runner_repro.yml").read_bytes()) < 510_000
+
+
+def test_llm_only_arm_and_contribution_summary():
+    _, cases = mod.load_cases(["controls"])
+    rec = mod.run_case(StubBench, "v3c", cases[0], 42)
+    assert rec["far_region"]["per_arm"]["llm_only"] == {"far_r2": 0.2, "far_failure": True}
+    assert rec["results"]["llm_only"]["llm_called"] is True and rec["results"]["llm_only"]["has_formula"] is True
+    row = mod.summarize([rec])["controls"]
+    assert row["llm_called"] == 1 and row["hybrid_minus_nn_far_r2"]["n_llm_helped"] == 1   # 0.97 vs 0.5
+    assert row["llm_only"]["n_far_failure"] == 1
+
+
+def test_llm_contribution_script_on_synthetic_seed_files(tmp_path):
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("fc", ROOT / "scripts/analysis/exp1_failure_llm_contribution.py")
+    fc = importlib.util.module_from_spec(sp); sp.loader.exec_module(fc)
+    for seed in (42, 99):
+        recs = []
+        for i in range(6):
+            nn, hy, lo = 0.1 * i, 0.1 * i + 0.3, (None if i == 0 else 0.5)
+            recs.append({"stratum": "controls", "equation_id": f"e{i}",
+                         "far_region": {"per_arm": {"neural_network": {"far_r2": nn}, "hybrid": {"far_r2": hy},
+                                                    "llm_only": {"far_r2": lo}}},
+                         "results": {"hybrid": {"decision": "ensemble"}, "llm_only": {"llm_called": True, "has_formula": lo is not None}}})
+        (tmp_path / f"exp1_failure_v3c_results_seed{seed}.json").write_text(json.dumps({"seed": seed, "records": recs}))
+    res = fc.analyse(tmp_path)
+    c = {(r["stratum"], r["contrast"]): r for r in res["contrasts"]}[("ALL", "hybrid - noLLM_nn")]
+    assert c["n_pairs"] == 6 and abs(c["mean_diff"] - 0.3) < 1e-9 and c["a_better"] == 6
+    lo = {(r["stratum"], r["contrast"]): r for r in res["contrasts"]}[("ALL", "llm_only - noLLM_nn")]
+    assert lo["n_pairs"] == 5 and lo["undefined_a"] == 2          # undefined counted, never imputed
+    assert fc.main(["--input-dir", str(tmp_path), "--out", str(tmp_path / "o")]) == 0
