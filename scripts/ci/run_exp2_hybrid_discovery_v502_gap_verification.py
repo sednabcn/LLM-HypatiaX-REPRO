@@ -79,6 +79,9 @@ CASES = (
             "x_train_max": 4810.280052411516,
             "far_ceiling": 13722.953087952876,
             "far_y_true_sha256": "5725f1df70c4f594ed22057e645ed7b783239b079dc7afe6290b8273d3a9ffca",
+            # Retained baseline values permit a tightly bounded cross-platform
+            # float64 equivalence check when exact bytes differ by a few ULPs.
+            "far_y_true_values": [90920468.83552615,87423450.23095094,49093750.75549591,230018032.52943674,251455247.9747559,30706025.460398402,23008392.782343503,137536001.72930765,349501558.5129969,341316856.5978947,196316892.17596823,295322235.76630074,230515584.02812293,235578627.2700279,140607500.9435327,97775167.18198192,136722398.06840944,435791982.2122894,441517446.23970115,398486213.567945,414087124.0581161,407618659.0767207,102140936.6454926,357520147.0819197,200120282.2448902,439343659.0142666,76221349.62380648,398358931.40438455,344470787.9947404,83972315.00837424,218963800.82986972,540529342.0669959,314158362.2918758,297899619.75765103,452355210.1613432,367850814.8575633,236636111.53338507,396660392.99353254,104877952.71117866,124704061.35567348],
         },
     },
     {
@@ -130,6 +133,50 @@ def _sha256_float64(values: Any) -> str:
     if not np.isfinite(array).all():
         raise ValueError("prediction audit arrays contain non-finite values")
     return hashlib.sha256(array.tobytes()).hexdigest()
+
+def _target_vector_match(y_true: Any, baseline: dict) -> dict:
+    """Distinguish byte identity from tightly bounded float64 equivalence."""
+    actual = np.asarray(y_true, dtype=np.float64).reshape(-1)
+    actual_hash = _sha256_float64(actual)
+    expected_hash = baseline.get("far_y_true_sha256")
+    if actual_hash == expected_hash:
+        return {
+            "matches": True,
+            "status": "exact",
+            "sha256": actual_hash,
+            "max_abs_delta": 0.0,
+            "max_relative_delta": 0.0,
+            "rtol": 5e-16,
+            "atol": 1e-8,
+        }
+    expected_values = baseline.get("far_y_true_values")
+    if not isinstance(expected_values, list):
+        return {
+            "matches": False, "status": "mismatch", "sha256": actual_hash,
+            "max_abs_delta": None, "max_relative_delta": None,
+            "rtol": 5e-16, "atol": 1e-8,
+        }
+    expected = np.asarray(expected_values, dtype=np.float64).reshape(-1)
+    if expected.shape != actual.shape or not np.isfinite(expected).all():
+        return {
+            "matches": False, "status": "mismatch", "sha256": actual_hash,
+            "max_abs_delta": None, "max_relative_delta": None,
+            "rtol": 5e-16, "atol": 1e-8,
+        }
+    delta = np.abs(actual - expected)
+    relative = delta / np.maximum(np.abs(expected), np.finfo(np.float64).tiny)
+    rtol, atol = 5e-16, 1e-8
+    equivalent = bool(np.allclose(actual, expected, rtol=rtol, atol=atol))
+    return {
+        "matches": equivalent,
+        "status": "numerically_equivalent" if equivalent else "mismatch",
+        "sha256": actual_hash,
+        "max_abs_delta": float(np.max(delta)) if delta.size else 0.0,
+        "max_relative_delta": float(np.max(relative)) if relative.size else 0.0,
+        "rtol": rtol,
+        "atol": atol,
+    }
+
 
 def validate_manifest() -> None:
     expected = (
@@ -430,9 +477,10 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
             forward_fold_audit=forward_fold_audit,
         )
 
-    target_hash = _sha256_float64(y_true)
     baseline = case["baseline"]
-    target_match = target_hash == baseline["far_y_true_sha256"]
+    target_audit = _target_vector_match(y_true, baseline)
+    target_hash = target_audit["sha256"]
+    target_match = target_audit["matches"]
     prediction_finite = bool(np.isfinite(y_pred).all())
     prediction_hash = _sha256_float64(y_pred) if prediction_finite else None
 
@@ -452,6 +500,9 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
                 "far_r2_reported": reported_far_r2,
                 "far_rmse_reported": far_rmse,
                 "target_vector_matches_baseline": target_match,
+                "target_vector_match_status": target_audit["status"],
+                "target_vector_max_abs_delta": target_audit["max_abs_delta"],
+                "target_vector_max_relative_delta": target_audit["max_relative_delta"],
             },
         )
 
@@ -593,6 +644,9 @@ def _audit_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         "baseline": baseline,
         "comparison": {
             "target_vector_matches_baseline": target_match,
+            "target_vector_match_status": target_audit["status"],
+            "target_vector_max_abs_delta": target_audit["max_abs_delta"],
+            "target_vector_max_relative_delta": target_audit["max_relative_delta"],
             "split_contract_matches": split_matches,
             "forward_fold_contract_verified": forward_fold_verified,
             "comparable": comparable,
