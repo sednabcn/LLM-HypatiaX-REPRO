@@ -1,0 +1,230 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{microtype,amsmath,booktabs,longtable,graphicx,float,xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlength{\parskip}{4pt}
+\emergencystretch=3em
+\newcommand{\code}[1]{\texttt{\small #1}}
+\let\origund\_
+\renewcommand{\_}{\origund\hspace{0pt}}
+\newcommand{\Rsq}{R^{2}}
+
+\title{The HypatiaX hybrid algorithm in \code{v3c} and \code{pca}:\\ description, advantages, limitations and future work}
+\author{Exp1 documentation, \code{LLM-HypatiaX-REPRO}}
+\date{23 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent This report documents the per-case ``hybrid'' predictor implemented in
+\code{hypatiax\_defi\_benchmark\_v3c.py} (random split) and \code{hypatiax\_defi\_benchmark\_pca.py} /
+\code{\_pca\_8020.py} (PCA-directed split). The hybrid is a router between a formula written by a language model and a
+neural network (NN), with Ridge/Lasso/ElasticNet candidates acting as replacements for a rejected network. The
+description is taken from the source code. The empirical statements come from the raw per-case records of the five-seed
+DeFi runs (74 cases $\times$ 5 seeds per condition), recomputed by \code{scripts/analysis/exp1\_offline\_analysis.py}.
+The main finding is that in these runs the language-model formula rarely determines the prediction: most final
+predictions come from the NN or from its Ridge-family replacement.
+\end{abstract}
+
+\section{Scope and sources}
+\begin{itemize}
+\item Hybrid code: \code{\_hybrid\_predict\_and\_eval}, \code{\_train\_and\_eval\_nn}, \code{\_generate\_llm\_formula}
+      in \code{hypatiax/experiments/benchmarks/hypatiax\_defi\_benchmark\_\{v3c,pca,pca\_8020\}.py}; routing policy in
+      \code{hypatiax/core/routing.py}. \code{v3c\_4060} is the same router with a 40/60 random split.
+\item Evidence: \code{reports/exp1\_offline\_analysis/} (tables, \code{summary.json}, \code{defi\_routes.csv}).
+\item Nothing in this report was re-run; no model was called to write it.
+\end{itemize}
+
+\section{The algorithm}
+Per case, with a training set $(X_{tr},y_{tr})$ and a held-out set $(X_{te},y_{te})$, the hybrid chooses one predictor
+using \emph{training data only}. Held-out targets are used afterwards, to report $\Rsq$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{hybrid_algorithm_v3c_pca.jpg}
+\caption{Routing scheme of the hybrid (v3c and PCA variants). Diamonds are decisions made on training data.}
+\label{fig:scheme}
+\end{figure}
+
+\begin{algorithm}[H]
+\caption{Hybrid prediction for one case}\label{alg:hybrid}
+\begin{algorithmic}[1]
+\State $f \gets$ LLM formula \code{def formula(...)} from (description, variable names, constants); ground truth is never in the prompt
+\State fit the NN component (Section~\ref{sec:nn}) $\Rightarrow$ $\hat y_{NN}$, or a replacement $\hat y_{rep}$ if the NN gate abstains
+\If{$f$ is missing, fails, non-finite, $\Rsq_{tr}(f)<0.5$ or pathological}\ \ \textbf{route} $\gets$ NN \Comment{\code{trust\_gate\_failed}}
+\ElsIf{$f$ contains structural-risk tokens}\ \ \textbf{route} $\gets$ ensemble \Comment{\code{structural\_risk\_precedence}}
+\ElsIf{$\Rsq_{tr}(f)\ge 0.95$ \textbf{and} degradation $\le\tau$}\ \ \textbf{route} $\gets$ LLM only
+\Else\ \ \textbf{route} $\gets$ ensemble \Comment{\code{degradation\_probe\_or\_tau\_unavailable}, fail closed}
+\EndIf
+\If{the NN gate abstained}\ \ $\hat y \gets \hat y_{rep}$ \Comment{LLM weight 0, label \code{nn\_abstention\_fallback}}
+\ElsIf{route = ensemble}\ \ $w(x)=0.3+0.7\,p_{OOD}(x)$, \ $\hat y=w\,f(x)+(1-w)\,\hat y_{NN}(x)$
+\ElsIf{route = LLM only}\ \ $\hat y \gets f(x)$
+\Else\ \ $\hat y \gets \hat y_{NN}$
+\EndIf
+\State report $\Rsq_{te}(\hat y)$ (and, separately, the formula's own held-out $\Rsq$ as an audit value)
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Components}
+\paragraph{Trust gate.} Uses only the formula's behaviour on $X_{tr}$. It does not measure extrapolation.
+
+\paragraph{Ensemble weights.} $p_{OOD}(x)$ is a kernel-density estimate of how unlike the training covariates a query point
+is. The LLM weight grows from $0.3$ (in-distribution) to $1.0$ (far out); the blend is fitted on training residuals. An
+evaluation-only counterfactual with fixed weight $0.3$ flags catastrophic $\Rsq<-10$ and never feeds routing.
+
+\paragraph{Degradation probe.} Intended to allow the pure-LLM route only when the formula's training $\Rsq\ge 0.95$ and an
+estimated degradation is within a threshold $\tau$. In v3c the LLM degradation estimate is hard-coded
+\code{not\_calibrated}, so the router fails closed to the ensemble.
+
+\subsection{The NN component and where Ridge, Lasso and ElasticNet enter}\label{sec:nn}
+The MLP is trained on a ``fit'' subset of the training rows and judged on a \emph{directional validation edge}
+(training rows at the extreme of the primary feature, taken before the outer test). Linear and sparse candidates are
+fitted on the same fit rows and scored on the same edge, giving the NN edge score $s_{NN}$. A candidate replaces the MLP
+if its edge $\Rsq$ exceeds $\max(0,s_{NN})$. If none does and $s_{NN}<0$ (or is non-finite), the model abstains to the
+training mean.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{4.1cm}cp{2.2cm}p{5.6cm}@{}}
+\toprule
+Candidate & v3c & pca, pca\_8020 & Parameters \\
+\midrule
+log-Ridge (positive domain) & yes & yes & $\alpha=1.0$, fitted on $\log X,\log y$ \\
+signed Ridge & yes & yes & $\alpha=1.0$, standardised features \\
+polynomial Ridge & no & yes & $\alpha=10^{-3}$ (fixed in advance) \\
+physics-feature Ridge & no & yes & $\alpha$ chosen on the validation edge \\
+Lasso (linear, quadratic) & no & yes & $\alpha\in\{10^{-4},10^{-3},10^{-2}\}$ \\
+ElasticNet (linear, quadratic) & no & yes & same $\alpha$ grid, $\ell_1$ ratio $\in\{0.25,0.75\}$ \\
+equation-specific closed form & no & yes & 15 hand-written DeFi laws (Section~\ref{sec:lim}) \\
+\bottomrule
+\end{tabular}
+\caption{Replacement candidates for a rejected NN.}
+\end{table}
+
+\paragraph{Can the regularisation be parametrised?} Yes, in the PCA code: the Lasso and ElasticNet strengths and
+$\ell_1$ ratio are selected on the training validation edge only, never on test labels. In v3c, $\alpha=1.0$ is a constant,
+so Ridge strength cannot be tuned without editing the source. Lasso/ElasticNet are fitted on standardised features and a
+standardised target, then mapped back.
+
+\section{What the five-seed runs show}
+All numbers: 74 cases $\times$ 5 seeds per condition; recomputed from raw records.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{5.6cm}rrrr@{}}
+\toprule
+Final decision & random 40/60 & random 80/20 & PCA 40/60 & PCA 80/20 \\
+\midrule
+NN gate replaced the MLP (\code{nn\_abstention\_fallback}) & 248 & 241 & 349 & 357 \\
+ensemble (LLM + NN) & 60 & 69 & 8 & 7 \\
+NN only & 62 & 60 & 8 & 6 \\
+NN unavailable & 0 & 0 & 5 & 0 \\
+\midrule
+total & 370 & 370 & 370 & 370 \\
+\bottomrule
+\end{tabular}
+\caption{Executed route of the hybrid. In 65--97\% of runs the prediction came from the gate's replacement predictor, with LLM weight 0.}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Route reason & random 40/60 & random 80/20 & PCA 40/60 & PCA 80/20 \\
+\midrule
+degradation probe / $\tau$ unavailable & 249 & 253 & 240 & 250 \\
+trust gate failed & 111 & 105 & 120 & 108 \\
+structural-risk precedence & 10 & 12 & 5 & 12 \\
+ensemble and NN fallback failed & 0 & 0 & 5 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Recorded \code{route\_reason} of the hybrid. No run reached the pure-LLM route.}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Condition & hybrid mean $\Rsq$ & NN mean $\Rsq$ & hybrid $-$ NN & 95\% CI & Holm $p$ \\
+\midrule
+random 40/60 & 0.815 & 0.797 & +0.011 & [0.004, 0.020] & 0.004 \\
+random 80/20 & 0.854 & 0.844 & +0.005 & [0.001, 0.011] & 0.004 \\
+PCA 40/60 & 0.961 & 0.959 & +0.002 & [0.000, 0.005] & 0.36 \\
+PCA 80/20 & 0.966 & 0.965 & 0.000 & [0.000, 0.000] & 0.36 \\
+\bottomrule
+\end{tabular}
+\caption{Hybrid versus the standalone NN. Means are averages of per-seed means; the paired difference uses the per-equation median over seeds as the unit.}
+\end{table}
+
+On Core-15 (75 units per arm), the five-seed ablation gives PySR-only 75/75 successes, Hypatia (with LLM) 57/75 and
+Hypatia without LLM 61/75. No paired difference in median test $\Rsq$ between arms is significant after Holm correction
+(smallest Holm-adjusted $p$ is 0.19).
+
+\section{Advantages}
+\begin{itemize}
+\item \textbf{Train-only routing with an audit trail.} Every decision, its reason and the blend weights are recorded, and
+      held-out targets never choose a route; the formula's own held-out $\Rsq$ is stored separately.
+\item \textbf{Fails closed.} A missing, non-finite, poorly fitting or risky formula never reaches the output unguarded; the
+      worst case is the NN or a Ridge-family model.
+\item \textbf{Regularised fallbacks.} The Ridge/Lasso/ElasticNet candidates are cheap, stable and interpretable
+      (sparse coefficients), and give a defined prediction when the MLP is unreliable on the extrapolation edge.
+\item \textbf{Calibrated use of the LLM.} The OOD-dependent weight lets the formula dominate where the data is sparse and
+      the NN is least trustworthy, in principle.
+\item \textbf{No leakage by construction.} Ground truth is audit-only, and scaling and candidate selection are fitted on
+      training rows.
+\end{itemize}
+
+\section{Limitations}\label{sec:lim}
+\begin{enumerate}
+\item \textbf{The LLM rarely decides the output.} The pure-LLM route is never taken (Table 3). When the NN gate replaces the
+      MLP, the LLM weight is 0. Only 2--19\% of runs end in the ensemble. The gain over the standalone NN is small
+      (at most $+0.011$ mean $\Rsq$) and is not significant on PCA splits.
+\item \textbf{Degradation estimate not calibrated (v3c).} It is a placeholder, so the routing rule intended to trust good
+      formulas is inactive. Claims about an ``LLM route'' are not supported by these runs.
+\item \textbf{The trust gate measures training fit, not extrapolation.} A formula can pass with training $\Rsq\ge0.5$ and
+      still fail far outside the range; this is the case the literature-failure dataset targets.
+\item \textbf{Heuristic constants.} The $0.3/0.7$ weights, the $0.5$ and $0.95$ thresholds and the small $\alpha$/$\ell_1$ grids are
+      fixed by hand, not learned or cross-validated, and are tuned on no external benchmark.
+\item \textbf{Equation-specific candidates (PCA code).} Fifteen DeFi laws are hard-coded as closed-form candidates keyed on
+      the case identifier. They are eligible only if they beat a training-only baseline and never see test labels, but they
+      encode domain knowledge of the benchmark: in PCA 40/60 they were selected in 75 of 370 runs (20\%). This inflates the
+      PCA results relative to the random-split results and is not available for new equations.
+\item \textbf{A single validation edge.} Model selection rests on one directional split of the training rows; with few rows
+      the edge score is noisy, and the same edge selects among many candidates (optimistic selection).
+\item \textbf{Splits are not comparable.} Random and PCA splits have different test sets, so the large PCA-over-random gap
+      ($\approx$0.12--0.15 mean $\Rsq$) compares protocols, not methods.
+\item \textbf{Reporting gaps.} The selected replacement model is not recorded in the v3c and PCA 80/20 result files, so the
+      split between Ridge, Lasso, ElasticNet and training mean cannot be reconstructed there. The Core-15 ablation has
+      18/75 (Hypatia) and 14/75 (no-LLM) failed units that must be reported with their denominators.
+\item \textbf{Prompt wording.} The shared prompt addresses a DeFi expert even for non-DeFi cases.
+\end{enumerate}
+
+\section{Future work}
+\begin{enumerate}
+\item \textbf{Calibrate the degradation estimate} on a held-out calibration set, then re-open the LLM route and report
+      how often it is used and whether it helps.
+\item \textbf{Replace fixed weights} by weights learned on training data or by a conformal/stacking rule, and compare with the
+      current $0.3+0.7\,p_{OOD}$ rule.
+\item \textbf{Regularisation by cross-validation.} Use \code{RidgeCV}, \code{LassoCV} and \code{ElasticNetCV} (or nested
+      validation edges) so that $\alpha$ and $\ell_1$ ratio are data-driven in v3c as well; record the selected values.
+\item \textbf{Sparse library regression.} Use Lasso/ElasticNet over a term library that includes LLM-proposed terms, to turn
+      the formula into a refinable, interpretable model rather than a binary accept/reject object.
+\item \textbf{Extrapolation-aware trust gate.} Validate formulas on the far edge of the training range, not only on
+      overall training fit.
+\item \textbf{Ablate the equation-specific candidates} and report PCA results with and without them.
+\item \textbf{Failure-dataset runs.} Run \code{exp1\_failure\_seeds} and \code{exp1\_failure\_pca\_seeds}
+      (341 literature-failure equations, far-region $\Rsq$) to test whether the routing actually prevents far-region failures;
+      pre-registered analysis by equation or family cluster.
+\item \textbf{Log everything needed to audit routing}, in particular \code{selected\_model} and the candidate edge scores in
+      every result file.
+\end{enumerate}
+
+\section{Reproduction}
+\begin{verbatim}
+python scripts/analysis/exp1_offline_analysis.py   # all tables, no model calls
+python reports/exp1_hybrid_algorithm/make_diagram.py   # redraw Figure 1
+\end{verbatim}
+\end{document}
