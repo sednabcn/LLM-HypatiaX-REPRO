@@ -53,7 +53,8 @@ jobs:
       PYSR_POPULATIONS: ${{ inputs.populations || '30' }}
       PYSR_TIMEOUT: ${{ inputs.pysr_timeout || '1100' }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      OUT_DIR: ${{ runner.temp }}/exp2-v502-capacitor-tree-smoke/run-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+      OUT_PARENT: ${{ runner.temp }}/exp2-v502-capacitor-tree-smoke/run-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+      OUT_DIR: ${{ runner.temp }}/exp2-v502-capacitor-tree-smoke/run-${{ github.run_id }}-attempt-${{ github.run_attempt }}/artifacts
 
     steps:
       - name: Checkout
@@ -100,7 +101,8 @@ jobs:
           if [[ -f requirements.txt ]]; then
             python -m pip install -r requirements.txt
           fi
-          python -m pip install numpy scipy scikit-learn pysr juliacall pint anthropic torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy scipy scikit-learn pysr juliacall pint anthropic
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install python-dotenv psutil pyyaml
           python -c "import pysr; pysr.install()"
 
@@ -127,7 +129,7 @@ jobs:
             --pysr-timeout "${PYSR_TIMEOUT}" \
             --method-timeout "${METHOD_TIMEOUT}" \
             --populations "${PYSR_POPULATIONS}" \
-            2>&1 | tee "${OUT_DIR}/diagnostic.log"
+            2>&1 | tee "${OUT_PARENT}/diagnostic.log"
 
       - name: Validate diagnostic artifact contract
         if: always()
@@ -166,6 +168,6 @@ jobs:
         uses: actions/upload-artifact@v4.6.2
         with:
           name: exp2-v502-capacitor-tree-smoke-${{ github.run_id }}-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/exp2-v502-capacitor-tree-smoke/
+          path: ${{ runner.temp }}/exp2-v502-capacitor-tree-smoke/run-${{ github.run_id }}-attempt-${{ github.run_attempt }}/
           if-no-files-found: warn
           retention-days: 30
