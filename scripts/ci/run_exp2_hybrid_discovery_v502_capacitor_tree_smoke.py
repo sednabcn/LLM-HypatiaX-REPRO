@@ -33,6 +33,12 @@ def _walk_mappings(value):
             yield from _walk_mappings(child)
 
 
+def _far_test_data_used_for_generation_or_selection(subtree_audit):
+    """Preserve the engine's explicit far-test-use boolean; unknown stays unknown."""
+    value = subtree_audit.get("far_test_data_used") if isinstance(subtree_audit, dict) else None
+    return value if isinstance(value, bool) else None
+
+
 def _extract_runtime_audits(method_result):
     """Read engine audit data from its nested protocol/provenance location."""
     promotion_audit = {}
@@ -130,8 +136,7 @@ def main() -> int:
             "identity_safe_fold_expression_count": promotion_audit.get("unique_identity_safe_expressions"),
             "promotion_audit_available": bool(promotion_audit),
             "far_test_data_used_for_generation_or_selection": (
-                subtree_audit.get("far_test_data_used") is False
-                if subtree_audit else None
+                _far_test_data_used_for_generation_or_selection(subtree_audit)
             ),
         },
         "llm_audit": {
