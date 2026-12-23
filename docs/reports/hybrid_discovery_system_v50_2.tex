@@ -1,0 +1,91 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\title{\textbf{HybridDiscoverySystem v50.2}\\Method Description, Advantages, Limitations, and Future Work}
+\author{LLM-HypatiaX-REPRO technical report}
+\date{23 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report describes HybridDiscoverySystem v50.2 and its Exp2 training-only search and validation path. The method combines symbolic regression, optional LLM proposal routing, fold-fitted numerical preprocessing, candidate-level quality gates, and provenance-aware reporting. A central design rule is that the far/test region is excluded from search configuration selection, candidate ranking, and acceptance; it is evaluated only after the predictor and transformations have been frozen. The report separates implemented mechanisms from conservative safeguards and open engineering work. It makes no new benchmark-success claim.
+\end{abstract}
+
+\section{Scope and implementation context}
+HybridDiscoverySystem v50.2 is a symbolic-discovery pipeline whose result is more than a formula string. The effective predictor contract includes the expression, ordered feature schema, fitted preprocessing state, target transform, and prediction/replay logic. The implementation can use a PySR search route and optional LLM-generated proposals. Requested LLM mode, actual LLM invocation, proposal admission, candidate-gate acceptance, Pareto membership, and final selection are distinct events and should be interpreted from their provenance records rather than inferred from a configuration flag.
+
+The Exp2 adapter adds training-only internal-fold search configuration selection and candidate quality evaluation. The core implementation is in \texttt{hypatiax/tools/symbolic/hybrid\_system\_v50\_2.py}; the fold adapter and promotion safeguards are in \texttt{hypatiax/tools/symbolic/hybrid\_fold\_search.py}.
+
+\section{Method pipeline}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Input and protocol.} Receive raw feature matrix $X$, target $y$, variable names, equation/domain metadata, configuration, seed, and a separately specified train/far split. The split is part of the experiment protocol, not a choice made by the discovery method.
+\item \textbf{Training-only search selection.} Construct internal folds from the training region. Compare bounded PySR search configurations (including parsimony variants) using fresh fold fits. Every fold fits its own preprocessing state using only that fold's fit rows.
+\item \textbf{Candidate generation.} Run the selected discovery route on the full training region. Candidate source, route attempts, and provenance are tracked. LLM proposals, when enabled and actually invoked, enter as proposals; generation is not equivalent to acceptance.
+\item \textbf{Candidate validation and ranking.} Validate expression and variable schema, evaluate candidates on internal training folds, retain Pareto evidence, and apply quality gates. Candidate quality is not inferred solely from a high full-training replay score.
+\item \textbf{Full-training fit.} Refit the selected candidate on the complete training region, fit its preprocessing state there, and apply training acceptance checks. Candidate-level fold acceptance and final predictor acceptance are separate states; a later fitting or handoff failure can leave the report provisional.
+\item \textbf{Frozen far evaluation.} Freeze the selected predictor and its transforms before evaluating the far region. Apply the frozen pipeline and report far metrics separately. Far targets must not feed back into search, candidate ranking, threshold tuning, or promotion.
+\item \textbf{Audit.} Preserve candidate identity, expression/source information, seeds and fold origins, transformation/schema evidence, split metadata, and explicit unknown states where a comparison was not evaluated.
+\end{enumerate}
+
+\section{Fold-local preprocessing and promotion}
+The fold-search adapter mirrors outer signed-log decisions and SymbolicEngine fold-fitted scaling and feature engineering. Each fold uses a fresh PySR engine. Its validation prediction path applies the transform learned on that fold's fit rows and reverses the target transform when required. This avoids fitting preprocessing on validation rows.
+
+A fold-local expression cannot generally be copied into a full-training search as if it were expressed in raw coordinates. It may refer to scaled inputs, transformed targets, geometric-mean or ratio features, reciprocal features, or a fold-specific variable schema. The current promotion helper therefore fails closed: it only returns fold winners when the complete recorded transform contract is demonstrably identity in raw input/output coordinates. This is a conservative subset, not general transform-aware promotion.
+
+A general solution must bind each candidate's expression, ordered schema, exact fitted transform state, target transform, engineered-feature definitions, and seed/fold lineage. The system must either replay the frozen transform exactly or safely refit the expression under a new full-training transform using training rows only, then run the ordinary validation and quality gates again.
+
+\section{Advantages}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Leakage-aware selection:} search configuration and candidate quality use internal training folds; far/test targets are excluded from selection.
+\item \textbf{Transform-aware evaluation:} fold-specific preprocessing is fitted on fit rows and replayed on validation rows using the corresponding frozen state.
+\item \textbf{Multiple proposal routes:} symbolic search can be supplemented by optional LLM proposals, with separate records for generation, admission, validation, and selection.
+\item \textbf{Quality gates beyond replay:} forward-fold quality and Pareto evidence can prevent a strong in-sample fit from being treated as sufficient evidence.
+\item \textbf{Auditability:} source routes, candidate identities, seed/fold lineage, promotion eligibility, and split evidence can be recorded. Unknown is represented as unknown rather than fabricated as a mismatch.
+\item \textbf{Physics-informed constraints:} equation/domain metadata and operator constraints can narrow search where the relevant assumptions are explicitly supplied.
+\end{itemize}
+
+\section{Limitations and risks}
+\begin{itemize}[leftmargin=*]
+\item Symbolic regression is stochastic and sensitive to scale, noise, operator set, parsimony, search budget, and seed. Reproducibility requires preserving exact configuration and per-seed provenance.
+\item The candidate mean forward-fold NRMSE ceiling of $1.0$ is an operational policy. It is not statistically calibrated across domains, a universal physical limit, or a guarantee of extrapolation.
+\item Identity-only fold-candidate promotion is conservative and may discard useful transformed-space structures until a complete transform-aware candidate contract exists.
+\item An expression string alone is insufficient to reproduce a predictor when preprocessing, engineered features, target transforms, and variable schema affect evaluation.
+\item LLM proposal generation does not imply LLM invocation, candidate-gate acceptance, or final selection; each requires independent evidence.
+\item Passing training and internal-fold gates does not guarantee physical validity or extrapolation. Far evaluation remains necessary, strictly post-selection.
+\item A small number of diagnostic cases cannot establish general superiority or universal physical-discovery capability.
+\end{itemize}
+
+\section{Evidence interpretation}
+The historical diagnostic run \#778 is not an official benchmark success. Its Stefan--Boltzmann case showed near-perfect training and far $R^2$ but remained provisional because mean fold NRMSE exceeded the operational ceiling. The capacitor and Coulomb cases failed training acceptance. Their split metadata was independently consistent with the baseline protocol; a reporting path had incorrectly hard-coded split mismatch on early method failure. The reporting correction is tracked separately in PR \#802 and does not change algorithm scores or acceptance criteria. This report does not imply a new experiment or rerun.
+
+\section{Future work}
+\begin{enumerate}[leftmargin=*]
+\item Define a versioned candidate bundle binding expression, ordered raw feature schema, units/domains, target definition, exact input/target transform state, engineered-feature definitions, and software versions.
+\item Implement transform-aware promotion by exact frozen-transform replay or training-only refit under a fresh full-training transform; re-run all candidate and forward-fold gates after promotion.
+\item Measure structural recurrence across forward folds using canonicalized expressions and explicit variable/units equivalence, reporting stability rather than visual similarity alone.
+\item Calibrate quality thresholds on a broad, pre-registered set of equations and domains, with uncertainty and domain-stratified failure rates.
+\item Strengthen artifacts with immutable candidate IDs, expression hashes, fold row indices, raw split fingerprints, candidate predictions, transform-state hashes, and seed lineage.
+\item Expand scientific checks: dimensional consistency, sign/domain constraints, limiting behavior, noise and sample-size sensitivity, and extrapolation across multiple far-region definitions.
+\item Run matched-budget ablations for symbolic-only versus LLM-assisted proposals, physics constraints, fold policies, and multiple seeds.
+\end{enumerate}
+
+\section{Reproducibility checklist}
+For every run, preserve the exact repository commit, protocol/configuration, split fingerprint, seed, software versions, search budget, candidate provenance, fold definitions, transform states, training acceptance, and frozen far metrics. Distinguish CI/workflow success from experiment completion and scientific success. Artifact collection, validation, and report generation should remain passive and must not launch workers or recompute model results.
+
+\section{Repository references}
+\begin{itemize}[leftmargin=*]
+\item \url{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/hypatiax/tools/symbolic/hybrid_system_v50_2.py}
+\item \url{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/hypatiax/tools/symbolic/hybrid_fold_search.py}
+\item \url{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/docs/research/v50_2_candidate_fold_quality_guard_2026-12-22.md}
+\end{itemize}
+
+\end{document}
