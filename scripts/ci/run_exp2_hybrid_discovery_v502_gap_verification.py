@@ -702,7 +702,7 @@ def main() -> int:
     (root / "gap_verification_summary.json").write_text(
         json.dumps(_json_safe(payload), indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
-    print(json.dumps(payload["summary"], sort_keys=True), flush=True)
+    print(json.dumps(_json_safe(payload["summary"]), sort_keys=True, allow_nan=False), flush=True)
     return 0
 
 if __name__ == "__main__":
