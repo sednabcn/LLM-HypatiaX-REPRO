@@ -417,3 +417,15 @@ def test_capacitor_tree_smoke_is_artifact_only_and_scopes_composition():
     assert "github.event.inputs.experiment == 'exp2_v502_capacitor_tree_smoke'" in workflow
     assert '"minimum_subtree_recurrence": 2' in benchmark
     assert '"max_composed_candidates": 24' in benchmark
+
+
+
+def test_json_safe_converts_numpy_boolean_scalars_for_console_summary():
+    module = _load_gap_module()
+    payload = {
+        "closed": np.bool_(True),
+        "nested": [np.bool_(False), np.int64(3), np.float64(1.25)],
+    }
+    safe = module._json_safe(payload)
+    assert safe == {"closed": True, "nested": [False, 3, 1.25]}
+    assert json.loads(json.dumps(safe, allow_nan=False)) == safe
