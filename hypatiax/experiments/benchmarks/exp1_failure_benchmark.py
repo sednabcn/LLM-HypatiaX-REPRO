@@ -34,6 +34,11 @@ Usage
 python exp1_failure_benchmark.py --variant v3c --seed 42 --output-dir DIR
 python exp1_failure_benchmark.py --variant pca --seed 99 --strata controls feynman_extrap --resume
 python exp1_failure_benchmark.py --variant v3c --list            # print the cases, run nothing
+
+CI chunking (GitHub jobs are limited to 5 h 40 min):
+python exp1_failure_benchmark.py --variant v3c --plan --chunk-size 15     # JSON matrix: seeds x chunks
+python exp1_failure_benchmark.py --variant v3c --seed 42 --chunk-size 15 --chunk-index 3 --output-dir DIR/chunks
+python exp1_failure_benchmark.py --variant v3c --merge --input-dir DIR/chunks --output-dir DIR
 """
 from __future__ import annotations
 
@@ -233,6 +238,59 @@ def summarize(records):
     return out
 
 
+def select_cases(cases, chunk_size=0, chunk_index=0):
+    """Deterministic chunk of the protocol-ordered case list (chunk_size 0 = all)."""
+    if not chunk_size:
+        return list(cases)
+    return list(cases[chunk_index * chunk_size:(chunk_index + 1) * chunk_size])
+
+
+def n_chunks(n_cases, chunk_size):
+    return max(1, -(-n_cases // chunk_size)) if chunk_size else 1
+
+
+def chunk_name(variant, seed, chunk):
+    return f"{VARIANTS[variant]['prefix']}_results_seed{seed}_chunk{chunk:03d}.json"
+
+
+def plan(variant, strata, chunk_size, seeds=SEEDS):
+    """GitHub matrix: one job per (seed, chunk); each job must fit in the 340 min limit."""
+    _, cases = load_cases(strata)
+    k = n_chunks(len(cases), chunk_size)
+    inc = [{"seed": s, "chunk": c, "n_cases": len(select_cases(cases, chunk_size, c))}
+           for s in seeds for c in range(k)]
+    return {"include": inc, "n_cases": len(cases), "chunk_size": chunk_size, "n_chunks": k, "n_jobs": len(inc)}
+
+
+def merge(variant, in_dir, out_dir, strata=None, seeds=SEEDS, chunk_size=0):
+    """Merge chunk files into one result file per seed; reports (never hides) missing cases."""
+    _, cases = load_cases(strata)
+    expected = [c[0] for c in cases]
+    in_dir, out_dir = Path(in_dir), Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    report = {"variant": variant, "experiment": VARIANTS[variant]["experiment"], "n_expected_cases": len(expected),
+              "seeds": {}}
+    for seed in seeds:
+        recs, files = {}, sorted(in_dir.glob(f"{VARIANTS[variant]['prefix']}_results_seed{seed}_chunk*.json"))
+        for f in files:
+            for r in json.loads(f.read_text())["records"]:
+                recs[r["equation_id"]] = r          # a re-run chunk overwrites an earlier copy
+        missing = [e for e in expected if e not in recs]
+        ordered = [recs[e] for e in expected if e in recs]
+        report["seeds"][str(seed)] = {"chunk_files": len(files), "n_cases": len(ordered),
+                                      "complete": not missing, "missing": missing}
+        if not ordered:
+            continue
+        payload = {"schema_version": SCHEMA_VERSION, "experiment": VARIANTS[variant]["experiment"],
+                   "variant": variant, "seed": seed, "n_cases": len(ordered), "complete": not missing,
+                   "missing_equation_ids": missing, "far_failure_threshold": FAR_FAILURE_R2,
+                   "summary_by_stratum": summarize(ordered), "records": ordered}
+        (out_dir / result_name(variant, seed)).write_text(json.dumps(payload))
+    report["all_complete"] = all(v["complete"] for v in report["seeds"].values())
+    (out_dir / f"{VARIANTS[variant]['prefix']}_merge_report.json").write_text(json.dumps(report, indent=1))
+    return report
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--variant", choices=sorted(VARIANTS), required=True)
@@ -244,12 +302,29 @@ def main(argv=None):
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--list", action="store_true", help="print the selected cases and exit")
     ap.add_argument("--limit", type=int, default=0, help="first N cases only (smoke)")
+    ap.add_argument("--chunk-size", type=int, default=int(os.environ.get("CHUNK_SIZE") or 0),
+                    help="cases per job (CI uses 15 so one job fits the 5 h 40 min limit); 0 = all")
+    ap.add_argument("--chunk-index", type=int, default=int(os.environ.get("CHUNK_INDEX") or 0))
+    ap.add_argument("--plan", action="store_true", help="print the (seed, chunk) matrix as JSON and exit")
+    ap.add_argument("--merge", action="store_true", help="merge chunk files in --input-dir into per-seed files")
+    ap.add_argument("--input-dir", default=None)
     a = ap.parse_args(argv)
+
+    if a.plan:
+        print(json.dumps(plan(a.variant, a.strata, a.chunk_size)))
+        return 0
+    if a.merge:
+        rep = merge(a.variant, a.input_dir, a.output_dir, a.strata)
+        print(json.dumps({k: v for k, v in rep.items() if k != "seeds"}), flush=True)
+        for sd, v in rep["seeds"].items():
+            print(f"seed {sd}: {v['n_cases']}/{rep['n_expected_cases']} cases, chunk files={v['chunk_files']}, complete={v['complete']}")
+        return 0
 
     proto, cases = load_cases(a.strata)
     ids = set(a.task_ids.replace(",", " ").split())
     if ids:
         cases = [c for c in cases if c[0] in ids]
+    cases = select_cases(cases, a.chunk_size, a.chunk_index)
     if a.limit:
         cases = cases[: a.limit]
     if a.list:
@@ -261,8 +336,9 @@ def main(argv=None):
     out_dir = Path(a.output_dir or ROOT / "hypatiax/data/results/comparison_results/noise-noiseless/noiseless"
                    / ("defi_failure_v3c" if a.variant == "v3c" else "defi_failure_pca"))
     out_dir.mkdir(parents=True, exist_ok=True)
-    final = out_dir / result_name(a.variant, a.seed)
-    ckpt = out_dir / f"_checkpoint_{VARIANTS[a.variant]['prefix']}_seed{a.seed}.json"
+    final = out_dir / (chunk_name(a.variant, a.seed, a.chunk_index) if a.chunk_size
+                       else result_name(a.variant, a.seed))
+    ckpt = out_dir / f"_checkpoint_{final.stem}.json"
 
     bench = load_benchmark(a.variant, a.seed)
     records = []

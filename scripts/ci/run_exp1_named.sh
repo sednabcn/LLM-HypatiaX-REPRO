@@ -79,12 +79,14 @@ for SEED in "${SEEDS[@]}"; do
       # literature-failure protocol (341 equations, protocol far-region split); STRATA="controls ..." narrows it
       VARIANT="$(field variant)"
       DEST="${RESULTS_DIR}/${SUBDIR}"
+      [[ -n "${CHUNK_SIZE:-}" ]] && DEST="${DEST}/chunks"   # CI: one 15-case chunk per job
       act mkdir -p "${DEST}"
       # shellcheck disable=SC2086
       act env PYSR_SEED="${SEED}" EXPERIMENT_SEED="${SEED}" NN_SEED="${SEED}" HYPATIAX_ENGINE_SEED="${SEED}" \
         RESULTS_DIR="${RESULTS_DIR}" OUT_BASE="${RESULTS_DIR}" NUMERICAL_ONLY=true \
         python3 "${SCRIPT_REL}" --variant "${VARIANT}" --seed "${SEED}" --output-dir "${DEST}" \
-        ${STRATA:+--strata ${STRATA}} ${RESUME:+--resume}
+        ${STRATA:+--strata ${STRATA}} ${RESUME:+--resume} \
+        ${CHUNK_SIZE:+--chunk-size ${CHUNK_SIZE} --chunk-index ${CHUNK_INDEX:-0}}
       ;;
     *)
       echo "run_exp1_named.sh handles only experiments without a dedicated run_all.sh step; use: run_all.sh --step ${EXP}" >&2

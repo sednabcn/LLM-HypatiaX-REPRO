@@ -71,8 +71,21 @@ def test_run_case_records_far_region_metrics_and_flags():
 
 def test_smoke_runs_do_not_commit_results():
     wf = (ROOT / ".github/workflows/ci_runner_repro.yml").read_text()
-    seg = wf.split("  failure_run_seeds:")[1].split("\n  random_run_exp1_4060:")[0]
-    assert "task_ids_override == ''" in seg
+    seg = wf.split("  failure_aggregate:")[1].split("\n  random_run_exp1_4060:")[0]
+    assert '[[ -n "$STRATA" ]]' in seg and "failure_commit_results.sh" in seg
+    assert seg.index('[[ -n "$STRATA" ]]') < seg.index("failure_commit_results.sh")
+    assert "git push" not in wf.split("  failure_run_seeds:")[1].split("  failure_aggregate:")[0]
+
+
+def test_workflow_is_plan_chunk_aggregate_within_wall_clock():
+    import yaml
+    jobs = yaml.safe_load((ROOT / ".github/workflows/ci_runner_repro.yml").read_text())["jobs"]
+    run = jobs["failure_run_seeds"]
+    assert run["needs"] == ["failure_plan"] and run["timeout-minutes"] <= 340
+    assert "fromJSON(needs.failure_plan.outputs.matrix)" in run["strategy"]["matrix"]
+    assert jobs["failure_aggregate"]["needs"] == ["failure_run_seeds"]
+    env = [st for st in run["steps"] if "env" in st and "CHUNK_SIZE" in st["env"]][0]["env"]
+    assert env["CHUNK_SIZE"] == "15" and "STRATA" in env
 
 
 def test_main_runs_resumes_and_summarises(tmp_path, monkeypatch):
@@ -100,9 +113,9 @@ def test_workflow_planner_and_run_all_wiring():
         assert f"- {exp}\n" in wf and exp in wf.split('VALID_IDS="')[1].split('"')[0].split()
         assert f'"{exp}":' in planner
         assert f"\nrun {exp} " in run_all
-    assert "  failure_run_seeds:" in wf
+    assert "  failure_plan:" in wf and "  failure_run_seeds:" in wf and "  failure_aggregate:" in wf
     assert "exp1_failure_benchmark.py" in wf
-    assert "ANTHROPIC_API_KEY" in wf.split("  failure_run_seeds:")[1].split("\n  random_run_exp1_4060:")[0]
+    assert "ANTHROPIC_API_KEY" in wf.split("  failure_run_seeds:")[1].split("\n  failure_aggregate:")[0]
 
 
 def test_each_failure_experiment_is_one_seed_per_shard_in_planner(tmp_path):
@@ -118,12 +131,39 @@ def test_each_failure_experiment_is_one_seed_per_shard_in_planner(tmp_path):
         o = dict(l.split("=", 1) for l in out.read_text().splitlines() if "=" in l)
         assert int(o["n_shards"]) == 5
         matrix = json.loads(o["shard_matrix"])
-        assert all(len(json.loads(m["ids"])) == 4 for m in matrix)      # four strata per seed shard
+        assert all(len(json.loads(m["ids"])) == mod.n_chunks(341, 15) for m in matrix)   # 23 chunks per seed shard
         assert sorted(m["seed"] for m in matrix) == ["123", "2024", "42", "777", "99"]
 
 
 def test_strata_override_reaches_the_runner():
     wf = (ROOT / ".github/workflows/ci_runner_repro.yml").read_text()
-    seg = wf.split("  failure_run_seeds:")[1].split("\n  random_run_exp1_4060:")[0]
-    assert "STRATA: ${{ github.event.inputs.task_ids_override }}" in seg
-    assert "--strata $STRATA" in seg
+    plan = wf.split("  failure_plan:")[1].split("\n  failure_run_seeds:")[0]
+    run = wf.split("  failure_run_seeds:")[1].split("\n  failure_aggregate:")[0]
+    agg = wf.split("  failure_aggregate:")[1].split("\n  random_run_exp1_4060:")[0]
+    for seg in (plan, run, agg):
+        assert "STRATA: ${{ github.event.inputs.task_ids_override }}" in seg
+    assert "--strata $STRATA" in plan and "--strata $STRATA" in agg
+
+
+def test_planner_chunk_count_matches_protocol_and_runner_plan():
+    planner = (ROOT / ".github/scripts/compute_pending_task_matrix.py").read_text()
+    n_cases = len(mod.load_cases()[1])
+    assert f"FAILURE_CHUNKS = {mod.n_chunks(n_cases, 15)}" in planner
+    p = mod.plan("v3c", None, 15)
+    assert p["n_jobs"] == 5 * mod.n_chunks(n_cases, 15) == 115
+    assert all(i["n_cases"] <= 15 for i in p["include"])
+    assert sum(i["n_cases"] for i in p["include"] if i["seed"] == 42) == n_cases   # every case exactly once per seed
+
+
+def test_chunks_partition_and_merge_reports_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(mod, "load_benchmark", lambda variant, seed: StubBench)
+    base = ["--variant", "v3c", "--seed", "42", "--strata", "controls", "--output-dir", str(tmp_path), "--chunk-size", "3"]
+    assert mod.main(base + ["--chunk-index", "0"]) == 0          # 3 of the 4 controls; chunk 1 never runs
+    rep = mod.merge("v3c", tmp_path, tmp_path / "out", ["controls"], seeds=[42])
+    assert rep["seeds"]["42"]["n_cases"] == 3 and rep["all_complete"] is False
+    assert len(rep["seeds"]["42"]["missing"]) == 1
+    assert mod.main(base + ["--chunk-index", "1"]) == 0
+    rep = mod.merge("v3c", tmp_path, tmp_path / "out", ["controls"], seeds=[42])
+    assert rep["all_complete"] is True
+    out = json.loads((tmp_path / "out" / mod.result_name("v3c", 42)).read_text())
+    assert out["n_cases"] == 4 and out["complete"] is True
