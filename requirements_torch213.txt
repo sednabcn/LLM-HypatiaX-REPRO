@@ -302,15 +302,6 @@ spacy==3.8.8
 spacy-legacy==3.0.12
 spacy-loggers==1.0.5
 spacy-lookups-data==1.0.5
-Sphinx==8.2.3
-sphinx_rtd_theme==3.1.0
-sphinxcontrib-applehelp==2.0.0
-sphinxcontrib-devhelp==2.0.0
-sphinxcontrib-htmlhelp==2.1.0
-sphinxcontrib-jquery==4.1
-sphinxcontrib-jsmath==1.0.1
-sphinxcontrib-qthelp==2.0.0
-sphinxcontrib-serializinghtml==2.0.0
 sqlparse==0.6.1
 srsly==2.5.1
 stack-data==0.6.3
