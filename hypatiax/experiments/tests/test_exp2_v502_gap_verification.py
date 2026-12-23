@@ -260,6 +260,12 @@ def test_method_failure_is_preserved_without_a_far_r2_delta(tmp_path, monkeypatc
                     "metadata": {},
                 }
             },
+            "extrap_train_frac": 0.8,
+            "extrap_multiplier": 2.0,
+            "extrap_n_train": 160,
+            "extrap_n_test": 40,
+            "extrap_x_train_max": case["baseline"]["x_train_max"],
+            "extrap_far_ceiling": case["baseline"]["far_ceiling"],
         }]
     }
     (case_dir / "protocol.json").write_text(json.dumps(protocol))
@@ -271,6 +277,10 @@ def test_method_failure_is_preserved_without_a_far_r2_delta(tmp_path, monkeypatc
     outcome = module._audit_case(case, SimpleNamespace(), tmp_path)
     assert outcome["case_status"] == "method_failure"
     assert outcome["comparison"]["comparable"] is False
+    assert outcome["comparison"]["target_vector_matches_baseline"] is None
+    assert outcome["comparison"]["split_contract_matches"] is True
+    assert outcome["split_metadata"]["n_train"] == 160
+    assert outcome["split_metadata"]["n_far"] == 40
     assert outcome["comparison"]["far_r2_delta_vs_baseline"] is None
 
 
