@@ -7354,11 +7354,13 @@ jobs:
           EXP: ${{ github.event.inputs.experiment }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           DRY_RUN: ${{ fromJSON(github.event.inputs.advanced_config || '{}').dry_run || 'false' }}
+          # task_ids_override, if set, narrows the run to those strata (e.g. "controls") for smoke tests
+          STRATA: ${{ github.event.inputs.task_ids_override }}
         run: |
           set -euo pipefail
           if [[ "$DRY_RUN" == "true" ]]; then
             python3 hypatiax/experiments/benchmarks/exp1_failure_benchmark.py \
-              --variant "$([[ "$EXP" == exp1_failure_seeds ]] && echo v3c || echo pca)" --list
+              --variant "$([[ "$EXP" == exp1_failure_seeds ]] && echo v3c || echo pca)" --list ${STRATA:+--strata $STRATA}
             echo "[dry-run] Would run $EXP for seed ${{ matrix.seed }}."
             exit 0
           fi

@@ -120,3 +120,10 @@ def test_each_failure_experiment_is_one_seed_per_shard_in_planner(tmp_path):
         matrix = json.loads(o["shard_matrix"])
         assert all(len(json.loads(m["ids"])) == 4 for m in matrix)      # four strata per seed shard
         assert sorted(m["seed"] for m in matrix) == ["123", "2024", "42", "777", "99"]
+
+
+def test_strata_override_reaches_the_runner():
+    wf = (ROOT / ".github/workflows/ci_runner_repro.yml").read_text()
+    seg = wf.split("  failure_run_seeds:")[1].split("\n  random_run_exp1_4060:")[0]
+    assert "STRATA: ${{ github.event.inputs.task_ids_override }}" in seg
+    assert "--strata $STRATA" in seg
