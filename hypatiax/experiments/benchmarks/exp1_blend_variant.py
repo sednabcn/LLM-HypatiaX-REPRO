@@ -28,6 +28,7 @@ from hypatiax.experiments.benchmarks import exp1_failure_benchmark as base
 EDGE_FRAC = 0.2
 INTERP_FRAC = 0.2
 LAMBDAS = (0.0, 0.01, 0.1, 1.0)
+MAX_TOKENS = 4000  # 1000 cut replies off before the function
 PENALTIES = {"ridge": 0.0, "lasso": 1.0, "elasticnet": 0.5}
 HEADLINE = "blend_ridge"
 
@@ -125,11 +126,12 @@ def ask_llm(bench, prompt):
         client = Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"],
                            timeout=float(os.environ.get("LLM_METHOD_TIMEOUT", "120")), max_retries=0)
         info.update(llm_called=True, bypass_kind="live")
-        resp = create_message(client, model=bench.LLM_MODEL, max_tokens=1000,
+        resp = create_message(client, model=bench.LLM_MODEL, max_tokens=MAX_TOKENS,
                               messages=[{"role": "user", "content": prompt}])
         reply = resp.content[0].text
         code = extract_formula(reply)
-        info.update(python_code=code, formula=code, success=bool(code), reply=reply)
+        info.update(python_code=code, formula=code, success=bool(code), reply=reply,
+                    stop_reason=getattr(resp, "stop_reason", None))
     except Exception as exc:  # recorded, never imputed
         info["error"] = f"{type(exc).__name__}: {exc}"
     return info
@@ -203,7 +205,7 @@ def run_case(bench, case, seed, llm=ask_llm):
 
     return {"equation_id": name, "stratum": meta["stratum"], "seed": seed, "headline": HEADLINE,
             "n_rows": {"inner": len(inner), "edge": len(edge), "interp": len(interp), "far": len(y_far)},
-            "llm": {**{k: info.get(k) for k in ("llm_called", "bypass_kind", "error", "reply")},
+            "llm": {**{k: info.get(k) for k in ("llm_called", "bypass_kind", "error", "stop_reason", "reply")},
                     "rejected": rejected},
             "formula": code or None, "arms": arms}
 
