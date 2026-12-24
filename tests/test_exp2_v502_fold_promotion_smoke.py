@@ -94,11 +94,6 @@ def test_v502_fold_promotion_preserves_transform_contract_through_replay():
 
     # Replay only the selected symbolic expression on deterministic synthetic
     # data. No far/test observations participate in promotion or selection.
-    X_fit = np.array([
-        [1.0, 2.0], [2.0, 2.5], [3.0, 3.0], [4.0, 3.5],
-        [5.0, 4.0], [6.0, 4.5], [7.0, 5.0], [8.0, 5.5],
-    ])
-    y_fit = (X_fit[:, 0] * X_fit[:, 1]) ** 2
     X_replay = np.array([[2.5, 2.2], [5.5, 4.2]])
     expected = (X_replay[:, 0] * X_replay[:, 1]) ** 2
 
