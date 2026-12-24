@@ -7367,19 +7367,14 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION || '3.12' }}
       - run: pip install numpy sympy==1.14.0
-      - if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').prior_run_id }}
-        uses: actions/download-artifact@v4
-        with:
-          pattern: failure-${{ github.event.inputs.experiment }}-*
-          path: failure_chunks
-          merge-multiple: true
-          run-id: ${{ fromJSON(github.event.inputs.advanced_config || '{}').prior_run_id }}
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: failure-${{ github.event.inputs.experiment }}-*
-          path: failure_chunks
-          merge-multiple: true
+      # download-artifact stops at 100 files; gh pages through all of them
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PRIOR: ${{ fromJSON(github.event.inputs.advanced_config || '{}').prior_run_id }}
+        run: |
+          for r in $PRIOR "$GITHUB_RUN_ID"; do
+            gh run download "$r" -R "$GITHUB_REPOSITORY" -p 'failure-${{ github.event.inputs.experiment }}-*' -D "failure_chunks/$r"
+          done
       - name: Merge, report missing cases, commit (not for smoke / dry runs)
         env:
           EXP: ${{ github.event.inputs.experiment }}
