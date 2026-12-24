@@ -1136,6 +1136,7 @@ def evaluate_engine_candidate_on_training_folds(
     minimum_valid_folds: int = 2,
     max_nfev: int = 500,
     budget_runtime: Any | None = None,
+    identity_raw_space: bool = False,
 ) -> CandidateValidationSummary:
     """Evaluate an engine-space candidate with fold-local features and target transforms.
 
@@ -1159,8 +1160,17 @@ def evaluate_engine_candidate_on_training_folds(
     refit = make_symbolic_refit_predictor(
         normalized_expression, used_names, max_nfev=max_nfev
     )
+    if identity_raw_space and used_names != raw_names:
+        raise ValueError(
+            "identity raw-space candidates must use exactly the declared raw feature schema"
+        )
 
     def predict(X_fit, y_fit, X_validation):
+        if identity_raw_space:
+            # Promotion eligibility proves that this expression was fitted in
+            # raw X/Y coordinates. Re-learning signed-log or engineered feature
+            # transforms here would silently change its mathematical meaning.
+            return refit(X_fit, y_fit, X_validation)
         feature_pipeline = FoldCandidateFeaturePipeline(raw_names, used_names).fit(X_fit)
         X_fit_features = feature_pipeline.transform(X_fit)
         X_validation_features = feature_pipeline.transform(X_validation)
