@@ -3052,6 +3052,25 @@ try:
             verbose=False,
         )
         if isinstance(result, dict):
+            # The selected candidate's promotion contract lives in the
+            # discovery report. Carry it explicitly across the subprocess
+            # JSON boundary so the parent reconstructs the same raw-space
+            # predictor used by the worker.
+            from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+                selected_candidate_uses_identity_raw_space,
+            )
+            _selected_discovery_report = getattr(
+                system, "_last_discovery_report", None
+            )
+            if not isinstance(_selected_discovery_report, dict):
+                _selected_discovery_report = result.get("discovery_report")
+            if "identity_raw_space" not in result:
+                result["identity_raw_space"] = (
+                    selected_candidate_uses_identity_raw_space(
+                        _selected_discovery_report,
+                        result.get("selected_candidate_id"),
+                    )
+                )
             _attempts = getattr(system, "_llm_attempt_info", []) or []
             _llm_audit_keys = (
                 "llm_mode", "llm_attempted", "llm_called",
