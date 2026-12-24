@@ -1,42 +1,40 @@
 {
   "schema_version": "exp2_gate_diagnostics_v1",
   "report_count": 98,
-  "candidate_count": 433,
-  "pareto_candidate_count": 153,
-  "selected_candidate_count": 82,
-  "reports_with_multiple_candidate_sources": 70,
-  "reports_with_empty_pareto_set": 16,
+  "candidate_count": 618,
+  "pareto_candidate_count": 288,
+  "selected_candidate_count": 96,
+  "reports_with_multiple_candidate_sources": 96,
+  "reports_with_empty_pareto_set": 2,
   "report_status_counts": {
-    "accepted": 70,
-    "insufficient_validation_evidence": 5,
-    "no_credible_candidate": 11,
-    "provisional": 12
+    "accepted": 72,
+    "no_credible_candidate": 2,
+    "provisional": 24
   },
   "candidate_source_counts": {
-    "llm_proposal": 338,
-    "pysr_search": 95
+    "llm_proposal": 383,
+    "pysr_search": 235
   },
   "pareto_candidate_source_counts": {
-    "llm_proposal": 81,
-    "pysr_search": 72
+    "llm_proposal": 162,
+    "pysr_search": 126
   },
   "selected_candidate_source_counts": {
-    "llm_proposal": 24,
-    "pysr_search": 58
+    "llm_proposal": 18,
+    "pysr_search": 78
   },
   "pareto_eligibility_reason_counts": {
-    "expression_stability_unavailable": 188,
-    "hard_constraint_fail:builtin.symbolic_validity": 37,
-    "insufficient_valid_training_folds": 188,
-    "symbolic validation failed: Could not parse mathematical expression: Only direct calls to approved math functions are allowed": 16,
-    "symbolic validation failed: Could not parse mathematical expression: Undeclared variable: import_log_HA": 1,
-    "symbolic validation failed: Expression is too complex": 20,
+    "expression_stability_unavailable": 50,
+    "hard_constraint_fail:builtin.symbolic_validity": 34,
+    "insufficient_valid_training_folds": 50,
+    "symbolic validation failed: Could not parse mathematical expression: Only direct calls to approved math functions are allowed": 10,
+    "symbolic validation failed: Expression is too complex": 24,
     "symbolic_complexity_unavailable": 66
   },
   "constraint_severity_status_counts": {
-    "hard:fail": 37,
-    "hard:not_applicable": 792,
-    "hard:pass": 396
+    "hard:fail": 34,
+    "hard:not_applicable": 1168,
+    "hard:pass": 584
   },
   "interpretation": {
     "selection_scope": "training_region_only",

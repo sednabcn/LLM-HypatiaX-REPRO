@@ -1,10 +1,14 @@
 {
   "completed": [
+    "feynman_electrochemistry",
     "feynman_magnetism",
-    "feynman_optics"
+    "feynman_optics",
+    "feynman_thermodynamics"
   ],
   "run_id_map": {
+    "feynman_electrochemistry": "exp2_feynman_extrap-2",
     "feynman_magnetism": "exp2_feynman_extrap-5",
-    "feynman_optics": "exp2_feynman_extrap-7"
+    "feynman_optics": "exp2_feynman_extrap-7",
+    "feynman_thermodynamics": "exp2_feynman_extrap-10"
   }
 }

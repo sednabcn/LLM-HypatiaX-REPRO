@@ -1,4 +1,12 @@
 {
-  "completed": [],
-  "run_id_map": {}
+  "completed": [
+    "feynman_electromagnetism",
+    "feynman_probability",
+    "feynman_quantum"
+  ],
+  "run_id_map": {
+    "feynman_electromagnetism": "exp2_feynman_extrap-3",
+    "feynman_probability": "exp2_feynman_extrap-8",
+    "feynman_quantum": "exp2_feynman_extrap-9"
+  }
 }

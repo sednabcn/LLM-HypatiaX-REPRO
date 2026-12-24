@@ -1,10 +1,12 @@
 {
   "completed": [
+    "feynman_biology",
     "feynman_chemistry",
     "feynman_electrostatics",
     "feynman_mechanics"
   ],
   "run_id_map": {
+    "feynman_biology": "exp2_feynman_extrap-0",
     "feynman_chemistry": "exp2_feynman_extrap-1",
     "feynman_electrostatics": "exp2_feynman_extrap-4",
     "feynman_mechanics": "exp2_feynman_extrap-6"
