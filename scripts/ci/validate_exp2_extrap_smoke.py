@@ -51,7 +51,7 @@ def _validate_hybrid_method(result: Any, description: str, expected: str) -> dic
         raise ValueError(f"{description}: method 6 did not identify HybridDiscoverySystem")
     if benchmark.get("engine_implementation") != "v50_2":
         raise ValueError(f"{description}: requested V50.2 but executed {benchmark.get('engine_implementation')!r}")
-    if benchmark.get("engine_variant") not in {"llm_hybrid", "pysr_fallback"}:
+    if benchmark.get("engine_variant") not in {"llm_only", "llm_plus_pysr", "pysr_fallback"}:
         raise ValueError(f"{description}: unexpected V50.2 engine variant {benchmark.get('engine_variant')!r}")
     if _find_nested_value(result, "strategy") == "native_v60":
         raise ValueError(f"{description}: V50.2 result contains native V60 strategy")
