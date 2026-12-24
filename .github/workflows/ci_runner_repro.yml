@@ -7306,7 +7306,7 @@ jobs:
           STRATA: ${{ github.event.inputs.task_ids_override }}
         run: |
           set -eo pipefail
-          pip install -q numpy
+          pip install -q numpy sympy==1.14.0
           V=$([[ "$EXP" == exp1_failure_seeds ]] && echo v3c || echo pca)
           M=$(python3 hypatiax/experiments/benchmarks/exp1_failure_benchmark.py --variant "$V" --plan --chunk-size 15 ${STRATA:+--strata $STRATA} | jq -c '{include: .include}')
           [[ $(echo "$M" | jq '.include | length') -gt 0 ]] || { echo "::error::empty plan"; exit 1; }
@@ -7365,7 +7365,7 @@ jobs:
       - uses: actions/setup-python@v5.3.0
         with:
           python-version: ${{ env.PYTHON_VERSION || '3.12' }}
-      - run: pip install numpy
+      - run: pip install numpy sympy==1.14.0
       - uses: actions/download-artifact@v4
         with:
           pattern: failure-${{ github.event.inputs.experiment }}-*
