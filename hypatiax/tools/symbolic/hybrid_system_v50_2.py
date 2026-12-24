@@ -121,6 +121,7 @@ Public API is backward-compatible: callers that pass use_llm=False (or omit
 it) get pure-PySR behaviour identical to v4.1-PROD.
 """
 
+import copy
 import hashlib
 import json
 import logging
@@ -2311,7 +2312,13 @@ class HybridDiscoverySystem:
                             _promotion_result = {
                                 "expression": _promotion_expression,
                                 "fit_expression": _promotion_expression,
-                                "fit_variable_names": list(_promotion["variable_names"]),
+                                "fit_variable_names": list(
+                                    _promotion.get("fit_variable_names")
+                                    or _promotion["variable_names"]
+                                ),
+                                "fit_transform_state": copy.deepcopy(
+                                    _promotion.get("fit_transform_state")
+                                ),
                                 "fold_local_promotion": dict(_promotion),
                                 "source_provenance": [{
                                     "source": "pysr_search",
