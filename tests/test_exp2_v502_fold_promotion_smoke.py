@@ -68,6 +68,17 @@ def test_v502_fold_promotion_preserves_transform_contract_through_replay():
     assert candidate["fit_transform_state"] is not promotion["fit_transform_state"]
     assert candidate["far_test_data_used"] is False
 
+    # Exercise the exact packaging helper used by HybridDiscoverySystem v50.2
+    # before the promoted candidate is appended to the candidate-attempt pool.
+    promotion_result = build_fold_promotion_candidate_result(
+        candidate, seed=42, search_strategy="fold_subtree_composed"
+    )
+    assert promotion_result["fit_expression"] == candidate["fit_expression"]
+    assert promotion_result["fit_variable_names"] == ["x0", "V"]
+    assert promotion_result["fit_transform_state"] == state
+    assert promotion_result["fit_transform_state"] is not candidate["fit_transform_state"]
+    assert promotion_result["fold_local_promotion"]["far_test_data_used"] is False
+
     # Replay only the selected symbolic expression on deterministic synthetic
     # data. No far/test observations participate in promotion or selection.
     X_fit = np.array([
@@ -79,7 +90,7 @@ def test_v502_fold_promotion_preserves_transform_contract_through_replay():
     expected = (X_replay[:, 0] * X_replay[:, 1]) ** 2
 
     predictor = make_symbolic_refit_predictor(
-        candidate["fit_expression"], candidate["fit_variable_names"]
+        promotion_result["fit_expression"], promotion_result["fit_variable_names"]
     )
     prediction, _fitted_expression = predictor(X_fit, y_fit, X_replay)
     np.testing.assert_allclose(prediction, expected, rtol=1e-12, atol=1e-12)
