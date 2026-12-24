@@ -7381,10 +7381,17 @@ jobs:
           [[ "$DRY_RUN" == "true" ]] && { echo "[dry-run] nothing to merge"; exit 0; }
           V=$([[ "$EXP" == exp1_failure_seeds ]] && echo v3c || echo pca)
           OUT="$RESULTS_DIR/$(python3 .github/scripts/result_subdir_map.py "$EXP")"
+          set -o pipefail
           python3 hypatiax/experiments/benchmarks/exp1_failure_benchmark.py --variant "$V" --merge --input-dir failure_chunks --output-dir "$OUT" ${STRATA:+--strata $STRATA} | tee merge.txt
-          [[ -n "$STRATA" ]] && { echo "smoke run: results kept as artifacts only"; exit 0; }
-          bash scripts/ci/failure_commit_results.sh "$EXP" "$RESULTS_DIR" "${{ github.ref_name }}"
-          grep -q "complete=False" merge.txt && { echo "::warning::some seeds are incomplete: see merge report"; } || true
+          if [[ -n "$STRATA" ]]; then
+            echo "smoke run: results kept as artifacts only"
+          else
+            bash scripts/ci/failure_commit_results.sh "$EXP" "$RESULTS_DIR" "${{ github.ref_name }}"
+          fi
+          if grep -q "complete=False" merge.txt; then
+            echo "::error::some seeds are incomplete: see merge report"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

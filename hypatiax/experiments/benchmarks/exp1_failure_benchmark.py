@@ -286,7 +286,8 @@ def merge(variant, in_dir, out_dir, strata=None, seeds=SEEDS, chunk_size=0):
     report = {"variant": variant, "experiment": VARIANTS[variant]["experiment"], "n_expected_cases": len(expected),
               "seeds": {}}
     for seed in seeds:
-        recs, files = {}, sorted(in_dir.glob(f"{VARIANTS[variant]['prefix']}_results_seed{seed}_chunk*.json"))
+        # recursive: downloaded CI artifacts keep the <result subdir>/chunks/ folders
+        recs, files = {}, sorted(in_dir.rglob(f"{VARIANTS[variant]['prefix']}_results_seed{seed}_chunk*.json"))
         for f in files:
             for r in json.loads(f.read_text())["records"]:
                 recs[r["equation_id"]] = r          # a re-run chunk overwrites an earlier copy
