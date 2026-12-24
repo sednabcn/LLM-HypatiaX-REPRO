@@ -205,12 +205,16 @@ def compose_fold_subtree_candidates(
         tree = ExpressionTree.from_sympy(expression)
         if tree.node_count > max_tree_nodes:
             return
-        rendered = sp.sstr(expression)
+        # A single explicit floating scale is refitted on training rows only.
+        parameterized = sp.Mul(sp.Float("1.0"), expression, evaluate=False)
+        rendered = sp.sstr(parameterized)
         try:
             reparsed = _parse(rendered, names)
         except (TypeError, ValueError):
             return
         tree = ExpressionTree.from_sympy(reparsed)
+        if tree.node_count > max_tree_nodes:
+            return
         fingerprint = tree.fingerprint
         support_sets = [set(item["fold_keys"]) for _, item in components]
         common_support = set.intersection(*support_sets) if support_sets else set()
@@ -237,6 +241,8 @@ def compose_fold_subtree_candidates(
             "fit_transform_state": copy.deepcopy(
                 components[0][1].get("fit_transform_state")
             ),
+            "outer_x_log_flags": [False for _ in names],
+            "outer_y_log": False,
             "seed": common_origins[0].get("seed") if common_origins else None,
             "promotion_contract": "identity_raw_space_v1",
             "promotion_kind": "fold_subtree_composition",

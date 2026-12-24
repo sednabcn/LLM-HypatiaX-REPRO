@@ -1,5 +1,6 @@
 """Tests for bounded fold-local symbolic tree composition."""
 import pytest
+import sympy as sp
 
 from hypatiax.tools.symbolic.expression_tree_composition import (
     ExpressionTree,
@@ -60,10 +61,13 @@ def test_fold_subtree_composition_builds_joint_power_expression_from_recurrent_a
         parse_sympy_expression(item["expression"], ["x0", "V"])
         for item in candidates
     ]
-    assert any(candidate.equals(expected) for candidate in parsed)
-    composed = next(item for item in candidates if parse_sympy_expression(
-        item["expression"], ["x0", "V"]
-    ).equals(expected))
+    assert any(sp.simplify(candidate / expected - 1) == 0 for candidate in parsed)
+    composed = next(
+        item for item in candidates
+        if sp.simplify(
+            parse_sympy_expression(item["expression"], ["x0", "V"]) / expected - 1
+        ) == 0
+    )
     assert composed["promotion_kind"] == "fold_subtree_composition"
     assert composed["recurrence_count"] >= 2
     assert composed["far_test_data_used"] is False

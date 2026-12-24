@@ -2368,6 +2368,12 @@ class HybridDiscoverySystem:
                             minimum_valid_folds=_minimum_folds,
                             max_nfev=int(_validation_settings.get("coefficient_max_nfev", 500)),
                             budget_runtime=getattr(self, "_active_budget_runtime", None),
+                            identity_raw_space=(
+                                isinstance(_attempt_result.get("fold_local_promotion"), dict)
+                                and _attempt_result["fold_local_promotion"].get(
+                                    "promotion_contract"
+                                ) == "identity_raw_space_v1"
+                            ),
                         )
                         _metrics["training_validation"] = _summary.to_dict()
                         if _nested_enabled:
@@ -2600,6 +2606,39 @@ class HybridDiscoverySystem:
                 raise RuntimeError(
                     "selected candidate ID is not bound to a non-empty report/result formula"
                 )
+            _selected_promotion = best_result.get("fold_local_promotion")
+            if (
+                isinstance(_selected_promotion, dict)
+                and _selected_promotion.get("promotion_contract") == "identity_raw_space_v1"
+            ):
+                # Selection is frozen from forward-fold evidence. Fit the
+                # selected structure's floating coefficients on all training
+                # rows only after selection; this cannot change candidate rank.
+                from hypatiax.tools.symbolic.training_validation import (
+                    make_symbolic_refit_predictor,
+                )
+                _fit_names = list(
+                    best_result.get("fit_variable_names") or variable_names
+                )
+                _refit = make_symbolic_refit_predictor(
+                    str(best_result.get("fit_expression") or _selected_raw_expression),
+                    _fit_names,
+                )
+                _, _full_training_fit_expression = _refit(_raw_X, _raw_y, _raw_X)
+                best_result["fit_expression"] = _full_training_fit_expression
+                best_result["raw_candidate_expression"] = _full_training_fit_expression
+                best_result["expression"] = _full_training_fit_expression
+                best_result["full_training_refit_audit"] = {
+                    "status": "completed",
+                    "fit_scope": "all_training_rows_after_candidate_selection",
+                    "selection_reused": False,
+                    "far_test_data_used": False,
+                    "coefficient_policy": "floating_literals_refit_only",
+                }
+                _selected_raw_expression = _full_training_fit_expression
+                self._last_discovery_report.setdefault("provenance", {})[
+                    "selected_candidate_full_training_refit"
+                ] = dict(best_result["full_training_refit_audit"])
             _raw_formula_sha256 = hashlib.sha256(
                 _selected_raw_expression.encode("utf-8")
             ).hexdigest()
@@ -2629,11 +2668,15 @@ class HybridDiscoverySystem:
                         _predict_selected_fit_space_candidate(
                             self.symbolic_engine, best_result, _raw_X,
                             list(variable_names),
-                            x_log_flags=getattr(
-                                self, "_discover_x_log_flags",
-                                [False] * len(variable_names),
+                            x_log_flags=best_result.get(
+                                "outer_x_log_flags",
+                                getattr(self, "_discover_x_log_flags",
+                                        [False] * len(variable_names)),
                             ),
-                            y_log=bool(getattr(self, "_discover_y_log", False)),
+                            y_log=bool(best_result.get(
+                                "outer_y_log",
+                                getattr(self, "_discover_y_log", False),
+                            )),
                         )
                     )
                     from sklearn.metrics import r2_score as _diagnostic_r2_score
