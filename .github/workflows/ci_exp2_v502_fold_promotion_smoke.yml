@@ -41,7 +41,7 @@ jobs:
       - name: Install minimal CPU-only test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pytest numpy scipy sympy scikit-learn psutil python-dotenv
+          python -m pip install pytest numpy scipy sympy scikit-learn psutil python-dotenv pint
 
       - name: Run isolated v50.2 fold-promotion smoke
         run: |
