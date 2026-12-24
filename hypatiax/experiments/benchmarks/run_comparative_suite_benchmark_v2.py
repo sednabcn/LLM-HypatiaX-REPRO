@@ -4199,6 +4199,7 @@ class HybridSystemV50_2Method(BaseMethod):
                         result.get("fit_transform_state"),
                         x_log_flags=result.get("x_log_flags"),
                         y_log=bool(result.get("y_log", False)),
+                        identity_raw_space=bool(result.get("identity_raw_space", False)),
                     )
                     _train_replay = np.asarray(_fit_predictor(X), dtype=float).reshape(-1)
                     _replay_r2, _replay_rmse, _replay_status = _recompute_prediction_metrics(
