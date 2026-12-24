@@ -332,7 +332,7 @@ def build_fold_promotion_candidate_result(
             promotion.get("fit_transform_state")
         ),
         "outer_x_log_flags": list(promotion.get("outer_x_log_flags") or []),
-        "outer_y_log": promotion.get("outer_y_log") is False,
+        "outer_y_log": bool(promotion.get("outer_y_log", False)),
         "fold_local_promotion": dict(promotion),
         "source_provenance": [{
             "source": "pysr_search",
