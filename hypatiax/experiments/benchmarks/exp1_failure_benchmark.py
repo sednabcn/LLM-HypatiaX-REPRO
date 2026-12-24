@@ -47,6 +47,7 @@ import importlib.util
 import json
 from collections import Counter
 import math
+import multiprocessing
 import os
 import sys
 import time
@@ -68,6 +69,7 @@ VARIANTS = {
 SEEDS = (42, 99, 123, 777, 2024)
 FAR_FAILURE_R2 = 0.95
 SCHEMA_VERSION = 1
+CASE_TIMEOUT_S = 600.0  # per case; override with the CASE_TIMEOUT_S environment variable
 
 
 def result_name(variant: str, seed: int) -> str:
@@ -229,11 +231,66 @@ def run_case(bench, variant, case, seed, log=print):
     }
 
 
+def _case_child(conn, args):
+    try:
+        conn.send(("ok", run_case(*args)))
+    except BaseException as exc:
+        conn.send(("error", f"{type(exc).__name__}: {exc}"))
+    finally:
+        sys.stdout.flush()
+        conn.close()
+
+
+def run_case_limited(bench, variant, case, seed, timeout_s):
+    """run_case in a forked child that is killed after timeout_s (0 = no limit).
+
+    A thread or signal cannot interrupt a long C-level computation; killing a process can.
+    A case that times out is returned as a record flagged ``timed_out``."""
+    if not timeout_s or "fork" not in multiprocessing.get_all_start_methods():
+        return run_case(bench, variant, case, seed)
+    ctx = multiprocessing.get_context("fork")
+    recv, send = ctx.Pipe(duplex=False)
+    sys.stdout.flush()
+    child = ctx.Process(target=_case_child, args=(send, (bench, variant, case, seed)))
+    child.start()
+    send.close()
+    try:
+        if not recv.poll(timeout_s):
+            return timeout_record(case, seed, f"timed out after {timeout_s:g} s")
+        try:
+            status, value = recv.recv()
+        except EOFError:
+            child.join(5)
+            raise RuntimeError(f"case process for {case[0]} died (exit code {child.exitcode})")
+        if status == "error":
+            raise RuntimeError(f"case {case[0]} failed: {value}")
+        return value
+    finally:
+        if child.is_alive():
+            child.kill()
+        child.join()
+        recv.close()
+
+
+def timeout_record(case, seed, reason):
+    name, _, _, _, meta = case
+    arms = ("neural_network", "hybrid", "llm_only")
+    return {
+        "equation_id": name, "stratum": meta["stratum"], "family": meta.get("family"),
+        "cluster": meta.get("cluster"), "seed": seed, "timed_out": True,
+        "results": {a: {"success": False, "test_r2": None, "error": reason} for a in arms},
+        "far_region": {"threshold": FAR_FAILURE_R2,
+                       "per_arm": {a: {"far_r2": None, "far_failure": None} for a in arms}},
+    }
+
+
 def summarize(records):
     out = {}
     for stratum in sorted({r["stratum"] for r in records}):
-        rs = [r for r in records if r["stratum"] == stratum]
-        row = {"n": len(rs)}
+        all_rs = [r for r in records if r["stratum"] == stratum]
+        # a timed-out case has no result for any arm, so it is counted apart, not as an arm failure
+        rs = [r for r in all_rs if not r.get("timed_out")]
+        row = {"n": len(all_rs), "n_timed_out": len(all_rs) - len(rs)}
         row["llm_called"] = sum(bool(r["results"].get("llm_only", {}).get("llm_called")) for r in rs)
         row["llm_formula_present"] = sum(bool(r["results"].get("llm_only", {}).get("has_formula")) for r in rs)
         row["decisions"] = dict(Counter(str(r["results"]["hybrid"].get("decision")) for r in rs))
@@ -294,6 +351,7 @@ def merge(variant, in_dir, out_dir, strata=None, seeds=SEEDS, chunk_size=0):
         missing = [e for e in expected if e not in recs]
         ordered = [recs[e] for e in expected if e in recs]
         report["seeds"][str(seed)] = {"chunk_files": len(files), "n_cases": len(ordered),
+                                      "timed_out": [r["equation_id"] for r in ordered if r.get("timed_out")],
                                       "complete": not missing, "missing": missing}
         if not ordered:
             continue
@@ -334,6 +392,8 @@ def main(argv=None):
         print(json.dumps({k: v for k, v in rep.items() if k != "seeds"}), flush=True)
         for sd, v in rep["seeds"].items():
             print(f"seed {sd}: {v['n_cases']}/{rep['n_expected_cases']} cases, chunk files={v['chunk_files']}, complete={v['complete']}")
+            if v["timed_out"]:
+                print(f"::warning::seed {sd} timed-out cases: {', '.join(v['timed_out'])}")
         return 0
 
     proto, cases = load_cases(a.strata)
@@ -366,7 +426,13 @@ def main(argv=None):
         if case[0] in done:
             continue
         print(f"[{i:03d}/{len(cases)}] {case[4]['stratum']}/{case[0]}")
-        rec = run_case(bench, a.variant, case, a.seed)
+        limit = float(os.environ.get("CASE_TIMEOUT_S") or CASE_TIMEOUT_S)
+        rec = run_case_limited(bench, a.variant, case, a.seed, limit)
+        if rec.get("timed_out"):
+            print(f"::warning::{case[0]}: {rec['results']['hybrid']['error']}", flush=True)
+            records.append(rec)
+            ckpt.write_text(json.dumps(records))
+            continue
         hy = rec["far_region"]["per_arm"]["hybrid"]["far_r2"]
         nn = rec["far_region"]["per_arm"]["neural_network"]["far_r2"]
         lo = rec["far_region"]["per_arm"]["llm_only"]["far_r2"]
