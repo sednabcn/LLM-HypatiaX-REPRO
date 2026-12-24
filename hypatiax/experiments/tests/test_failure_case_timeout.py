@@ -18,3 +18,9 @@ def test_hanging_case_is_killed_and_recorded(monkeypatch):
 def test_finished_case_passes_through(monkeypatch):
     monkeypatch.setattr(fb, "run_case", lambda *a: {"equation_id": "A", "blob": "x" * 10**6})
     assert len(fb.run_case_limited(None, "v3c", CASE, 42, 30.0)["blob"]) == 10**6
+
+
+def test_plan_can_select_chunks(monkeypatch):
+    monkeypatch.setattr(fb, "load_cases", lambda strata=None: (None, list(range(40))))
+    jobs = fb.plan("v3c", None, 15, seeds=(42,), only_chunks="1")["include"]
+    assert [(j["seed"], j["chunk"]) for j in jobs] == [(42, 1)]

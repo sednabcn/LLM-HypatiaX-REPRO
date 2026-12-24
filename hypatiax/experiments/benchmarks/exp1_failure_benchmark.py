@@ -325,12 +325,15 @@ def chunk_name(variant, seed, chunk):
     return f"{VARIANTS[variant]['prefix']}_results_seed{seed}_chunk{chunk:03d}.json"
 
 
-def plan(variant, strata, chunk_size, seeds=SEEDS):
+def plan(variant, strata, chunk_size, seeds=SEEDS, only_chunks=""):
     """GitHub matrix: one job per (seed, chunk); each job must fit in the 340 min limit."""
     _, cases = load_cases(strata)
     k = n_chunks(len(cases), chunk_size)
     inc = [{"seed": s, "chunk": c, "n_cases": len(select_cases(cases, chunk_size, c))}
            for s in seeds for c in range(k)]
+    only = {int(x) for x in only_chunks.replace(",", " ").split()}
+    if only:  # rerun selected chunks; the merge takes the rest from an earlier run
+        inc = [j for j in inc if j["chunk"] in only]
     return {"include": inc, "n_cases": len(cases), "chunk_size": chunk_size, "n_chunks": k, "n_jobs": len(inc)}
 
 
@@ -383,9 +386,11 @@ def main(argv=None):
     ap.add_argument("--merge", action="store_true", help="merge chunk files in --input-dir into per-seed files")
     ap.add_argument("--input-dir", default=None)
     a = ap.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)  # show the case in progress in CI logs
 
     if a.plan:
-        print(json.dumps(plan(a.variant, a.strata, a.chunk_size)))
+        print(json.dumps(plan(a.variant, a.strata, a.chunk_size, only_chunks=os.environ.get("ONLY_CHUNKS", ""))))
         return 0
     if a.merge:
         rep = merge(a.variant, a.input_dir, a.output_dir, a.strata)

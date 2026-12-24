@@ -7309,7 +7309,7 @@ jobs:
           set -eo pipefail
           pip install -q numpy sympy==1.14.0
           V=$([[ "$EXP" == exp1_failure_seeds ]] && echo v3c || echo pca)
-          M=$(python3 hypatiax/experiments/benchmarks/exp1_failure_benchmark.py --variant "$V" --plan --chunk-size 15 ${STRATA:+--strata $STRATA} | jq -c --arg only "${ONLY_CHUNKS:-}" '{include: [.include[] | select($only == "" or (.chunk | tostring | IN($only | splits("[, ]+"))))]}')
+          M=$(python3 hypatiax/experiments/benchmarks/exp1_failure_benchmark.py --variant "$V" --plan --chunk-size 15 ${STRATA:+--strata $STRATA} | jq -c '{include: .include}')
           [[ $(echo "$M" | jq '.include | length') -gt 0 ]] || { echo "::error::empty plan"; exit 1; }
           echo "matrix=$M" >> "$GITHUB_OUTPUT"
 
@@ -7344,7 +7344,6 @@ jobs:
           STRATA: ${{ github.event.inputs.task_ids_override }}
           CHUNK_SIZE: "15"
           CHUNK_INDEX: ${{ matrix.chunk }}
-          PYTHONUNBUFFERED: "1"
         run: |
           [[ "$DRY_RUN" == "true" ]] && { echo "[dry-run] $EXP seed ${{ matrix.seed }} chunk $CHUNK_INDEX"; exit 0; }
           bash scripts/ci/run_exp1_named.sh "$EXP" "${{ matrix.seed }}"
@@ -7368,7 +7367,6 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION || '3.12' }}
       - run: pip install numpy sympy==1.14.0
-      # chunks already finished by an earlier run; this run's own chunks (below) overwrite them
       - if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').prior_run_id }}
         uses: actions/download-artifact@v4
         with:
