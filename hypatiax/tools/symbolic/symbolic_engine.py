@@ -2619,7 +2619,23 @@ class SymbolicEngineWithLLM(SymbolicEngine):
                         _generation_counts["pysr_candidate_missing_expression"] = True
                     return "missing_expression"
                 _normal = re.sub(r"\s+", "", _fit_expression).replace("^", "**")
-                _dedup_key = _normal
+                _fit_names = list(fit_names or variable_names)
+                _fit_transform_state = dict(transform_state or {})
+                # Expression text alone is not a complete candidate identity:
+                # the same expression can replay differently under distinct
+                # feature names, scales, or engineered-feature transforms.
+                # Serialize the complete fit contract deterministically so only
+                # candidates with equivalent replay semantics are deduplicated.
+                _dedup_key = json.dumps(
+                    {
+                        "normalized_fit_expression": _normal,
+                        "fit_variable_names": _fit_names,
+                        "fit_transform_state": _fit_transform_state,
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    default=str,
+                )
                 _provenance = {
                     "source": source,
                     "strategy": strategy,
@@ -2644,8 +2660,8 @@ class SymbolicEngineWithLLM(SymbolicEngine):
                     "seed": int(random_state),
                     "generation_attempt": 1,
                     "fit_expression": _fit_expression,
-                    "fit_variable_names": list(fit_names or variable_names),
-                    "fit_transform_state": dict(transform_state or {}),
+                    "fit_variable_names": _fit_names,
+                    "fit_transform_state": _fit_transform_state,
                     "training_fit_metrics": None,
                 }
                 _seen_candidates[_dedup_key] = _record

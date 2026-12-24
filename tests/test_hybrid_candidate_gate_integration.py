@@ -594,3 +594,94 @@ def test_inner_candidate_gate_exception_is_retained_as_ineligible_report_record(
     assert envelope_audit["malformed_item_count"] == 2
     assert envelope_audit["ingestion_failure_count"] == 2
     assert envelope_audit["ingestion_complete"] is False
+
+
+
+def test_hybrid_engine_keeps_same_expression_with_distinct_fit_contracts():
+    import numpy as np
+    from hypatiax.tools.symbolic.symbolic_engine import SymbolicEngineWithLLM
+
+    engine = SymbolicEngineWithLLM.__new__(SymbolicEngineWithLLM)
+    engine.llm_mode = "hybrid"
+    engine.llm_engine = SimpleNamespace(config=SimpleNamespace(enabled=True))
+    engine.model = None
+    engine._discover_hybrid = lambda *args, **kwargs: {
+        "expression": "x**2",
+        "r2_score": 0.99,
+        "variable_names": ["x"],
+        "llm_mode": "hybrid_pysr_better",
+        "llm_hypotheses": ["x**2"],
+        "pysr_candidate": {
+            "expression": "x**2",
+            "fit_expression": "x**2",
+            "fit_variable_names": ["x"],
+            "fit_transform_state": {
+                "input_feature_count": 1,
+                "x_scales": [2.0],
+                "gm_pairs": [],
+                "ratio_pairs": [],
+                "y_std": 3.0,
+                "feature_names": ["x"],
+            },
+        },
+    }
+
+    result = engine.discover(
+        np.array([[1.0], [2.0], [3.0], [4.0]]),
+        np.array([1.0, 4.0, 9.0, 16.0]),
+        variable_names=["x"],
+        equation_name="quadratic response",
+        random_state=17,
+    )
+
+    candidates = result["discovery_candidates"]
+    assert len(candidates) == 2
+    assert candidates[0]["normalized_expression"] == candidates[1]["normalized_expression"]
+    assert candidates[0]["fit_transform_state"]["x_scales"] == [1.0]
+    assert candidates[1]["fit_transform_state"]["x_scales"] == [2.0]
+
+
+def test_hybrid_engine_deduplicates_candidates_with_identical_fit_contracts():
+    import numpy as np
+    from hypatiax.tools.symbolic.symbolic_engine import SymbolicEngineWithLLM
+
+    engine = SymbolicEngineWithLLM.__new__(SymbolicEngineWithLLM)
+    engine.llm_mode = "hybrid"
+    engine.llm_engine = SimpleNamespace(config=SimpleNamespace(enabled=True))
+    engine.model = None
+    identity = {
+        "input_feature_count": 1,
+        "x_scales": [1.0],
+        "gm_pairs": [],
+        "ratio_pairs": [],
+        "y_std": 1.0,
+        "feature_names": ["x"],
+        "transform_source": "llm_outer_fit_space_identity_inner_transform",
+    }
+    engine._discover_hybrid = lambda *args, **kwargs: {
+        "expression": "x**2",
+        "r2_score": 0.99,
+        "variable_names": ["x"],
+        "llm_mode": "hybrid_pysr_better",
+        "llm_hypotheses": ["x**2"],
+        "pysr_candidate": {
+            "expression": "x**2",
+            "fit_expression": "x**2",
+            "fit_variable_names": ["x"],
+            "fit_transform_state": identity,
+        },
+    }
+
+    result = engine.discover(
+        np.array([[1.0], [2.0], [3.0], [4.0]]),
+        np.array([1.0, 4.0, 9.0, 16.0]),
+        variable_names=["x"],
+        equation_name="quadratic response",
+        random_state=17,
+    )
+
+    candidates = result["discovery_candidates"]
+    assert len(candidates) == 1
+    assert {item["source"] for item in candidates[0]["source_provenance"]} == {
+        "llm_proposal", "pysr_search"
+    }
