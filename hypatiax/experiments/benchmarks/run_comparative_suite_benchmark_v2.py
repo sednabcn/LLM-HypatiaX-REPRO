@@ -78,7 +78,6 @@ import hashlib
 import re
 import sys
 import time
-from hypatiax.experiments.benchmarks.exp2_tree_composition_config import fold_subtree_composition_enabled
 import warnings
 import subprocess
 from dataclasses import dataclass, field
@@ -91,6 +90,8 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 _PKG_ROOT = _REPO_ROOT / "hypatiax"
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
+
+from hypatiax.experiments.benchmarks.exp2_tree_composition_config import fold_subtree_composition_enabled
 
 
 def _resolve_hybrid_implementation(cli_value=None) -> str:
