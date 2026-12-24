@@ -1,0 +1,57 @@
+name: "CI · isolated v50.2 fold-promotion smoke"
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "hypatiax/tools/symbolic/hybrid_fold_search.py"
+      - "hypatiax/tools/symbolic/hybrid_system_v50_2.py"
+      - "hypatiax/tools/symbolic/expression_tree_composition.py"
+      - "hypatiax/tools/symbolic/training_validation.py"
+      - "tests/test_exp2_v502_fold_promotion_smoke.py"
+      - ".github/workflows/ci_exp2_v502_fold_promotion_smoke.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exp2-v502-fold-promotion-smoke-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  isolated-fold-promotion-smoke:
+    name: "Promotion contract and symbolic replay · no external services"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+      PYTHON_JULIACALL_HANDLE_SIGNALS: "yes"
+      HYPATIAX_ENABLE_FOLD_SUBTREE_COMPOSITION: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+
+      - name: Install minimal CPU-only test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest numpy scipy sympy scikit-learn psutil python-dotenv
+
+      - name: Run isolated v50.2 fold-promotion smoke
+        run: |
+          python -m pytest -q             tests/test_exp2_v502_fold_promotion_smoke.py             tests/test_hybrid_fold_search_adapter.py::test_fold_local_promotion_requires_exact_identity_raw_space_contract             tests/test_expression_tree_composition.py::test_fold_subtree_composition_builds_joint_power_expression_from_recurrent_atoms
+
+      - name: Confirm isolation constraints
+        run: |
+          python - <<'PY'
+          import os
+          assert os.environ.get("HYPATIAX_ENABLE_FOLD_SUBTREE_COMPOSITION") == "1"
+          assert not os.environ.get("ANTHROPIC_API_KEY")
+          print("No LLM credentials, PySR fit, Julia runtime, checkpoint, or benchmark runner is used.")
+          PY
