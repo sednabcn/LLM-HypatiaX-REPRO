@@ -1,0 +1,43 @@
+name: Exp1 failure seeds re-merge (no LLM calls)
+
+# Rebuilds the per-seed result files from the chunk artifacts of two earlier runs.
+# gh run download pages through all artifacts.
+on:
+  push:
+    branches: [remerge-failure-results]
+    paths: [".github/workflows/exp1_failure_remerge.yml"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OUT: hypatiax/data/results/comparison_results/noise-noiseless/noiseless/defi_failure_v3c
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+      - run: pip install numpy sympy==1.14.0
+      - name: Download chunk artifacts of both runs
+        run: |
+          for run in 51563584987 51606431963; do
+            gh run download "$run" -R "$GITHUB_REPOSITORY" -p 'failure-exp1_failure_seeds-*' -D "chunks/$run"
+          done
+          echo "chunk files: $(find chunks -name '*_chunk*.json' ! -name '_checkpoint*' | wc -l) (expected 115)"
+      - name: Merge and commit only if every seed is complete
+        run: |
+          set -eo pipefail
+          python3 hypatiax/experiments/benchmarks/exp1_failure_benchmark.py --variant v3c --merge \
+            --input-dir chunks --output-dir "$OUT" | tee merge.txt
+          [[ $(grep -c "complete=True" merge.txt) -eq 5 ]] || { echo "::error::incomplete merge"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$OUT"/*.json
+          git commit -m "exp1_failure_seeds: complete re-merge of runs 51563584987 and 51606431963"
+          git push origin HEAD:"$GITHUB_REF_NAME"
