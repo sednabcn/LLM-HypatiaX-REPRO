@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from hypatiax.experiments.benchmarks import hypatiax_defi_benchmark_v4c as v4c
 
@@ -84,3 +85,29 @@ def test_pilot_set_is_fixed_and_excludes_controls():
     first = [c[0] for c in v4c.pilot_cases(cases)]
     assert first == [c[0] for c in v4c.pilot_cases(cases[::-1])]
     assert len(first) == 24 and not any(n.startswith("controls") for n in first)
+
+
+def test_unusable_reply_fails_the_run(tmp_path, monkeypatch):
+    def prose(bench, prompt):
+        return {"python_code": "", "error": None}
+
+    real = v4c.run_case
+    monkeypatch.setattr(v4c.base, "load_cases", lambda *a: (None, [case()]))
+    monkeypatch.setattr(v4c.base, "load_benchmark", lambda *a: Bench())
+    monkeypatch.setattr(v4c, "pilot_cases", lambda cases: cases)
+    monkeypatch.setattr(v4c, "run_limited", lambda b, c, s, t: real(b, c, s, llm=prose))
+    with pytest.raises(SystemExit, match="no formula in reply"):
+        v4c.main(["--out-dir", str(tmp_path)])
+    # Resume keeps the record: no second LLM call, and the run still fails.
+    monkeypatch.setattr(v4c, "run_limited", lambda *a: pytest.fail("called again"))
+    with pytest.raises(SystemExit, match="no formula in reply"):
+        v4c.main(["--out-dir", str(tmp_path), "--resume"])
+
+
+def test_far_only_rejection_does_not_fail_the_run():
+    class FarBreaks(Bench):
+        def _execute_formula(self, code, X, constants=None):
+            return None if X.max() > 2.9 and len(X) == 20 else 3 * X[:, 0] ** 2
+
+    rec = v4c.run_case(FarBreaks(), case(), 42, llm=llm)
+    assert set(rec["llm_rejected"]) == {"far"} and v4c.unusable_reply(rec) is None

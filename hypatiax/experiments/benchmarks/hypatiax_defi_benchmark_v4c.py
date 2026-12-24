@@ -176,6 +176,21 @@ def fit_baselines(X_fit, y_fit, X_edge, y_edge, X_all):
 
 # ---------------------------------------------------------------- one case
 
+def evaluate_formula(bench, code, X, constants):
+    """(predictions, None), or (None, why the formula could not be scored)."""
+    diagnose = getattr(bench, "_execute_formula_diagnostic", None)
+    if diagnose is None:
+        pred, why = bench._execute_formula(code, X, constants=constants), "rejected"
+    else:
+        res = diagnose(code, X, constants=constants)
+        pred = res.get("predictions") if res.get("ok") else None
+        why = ": ".join(str(res[k]) for k in ("failure_reason", "detail") if res.get(k))
+    if pred is None:
+        return None, why or "rejected"
+    pred = np.asarray(pred, float).reshape(-1)
+    return (pred, None) if np.all(np.isfinite(pred)) else (None, "nonfinite_predictions")
+
+
 def run_case(bench, case, seed, llm=blendlib.ask_llm):
     name, X, y, var_names, meta = case
     X_tr, y_tr, X_far, y_far = base.protocol_split(X, y, meta)
@@ -204,12 +219,18 @@ def run_case(bench, case, seed, llm=blendlib.ask_llm):
     constants = meta.get("constants") or {}
     info = llm(bench, blendlib.build_prompt(var_names, X_fit, y_fit, X_far, constants))
     code = info.get("python_code") or ""
-    preds["llm"] = None
+    preds["llm"], rejected = None, {}
     if "def formula" in code:
-        parts = [bench._execute_formula(code, Xk, constants=constants) for Xk in (X_edge, X_far)]
-        if all(p is not None for p in parts):
-            preds["llm"] = np.concatenate([np.asarray(p, float).reshape(-1) for p in parts])
-    llm_edge_ok = preds["llm"] is not None and np.all(np.isfinite(preds["llm"][:n_edge]))
+        parts = {}
+        for region, Xk in (("edge", X_edge), ("far", X_far)):
+            parts[region], why = evaluate_formula(bench, code, Xk, constants)
+            if why:
+                rejected[region] = why
+        if not rejected:
+            preds["llm"] = np.concatenate([parts["edge"], parts["far"]])
+    elif not info.get("error"):
+        rejected["edge"] = "no formula in reply"
+    llm_edge_ok = preds["llm"] is not None
 
     scale = float(np.std(y_fit)) or 1.0
     theta = {}
@@ -251,7 +272,7 @@ def run_case(bench, case, seed, llm=blendlib.ask_llm):
     return {"equation_id": name, "stratum": meta["stratum"], "cluster": meta.get("cluster"), "seed": seed,
             "n_rows": {"fit": len(fit), "edge": n_edge, "far": len(y_far)},
             "selected_baseline": selected, "theta": theta, "router_decision": decision,
-            "far_r2": scores, "errors": errors, "formula": code or None,
+            "far_r2": scores, "errors": errors, "formula": code or None, "llm_rejected": rejected,
             "llm": {k: info.get(k) for k in ("llm_called", "bypass_kind", "error", "stop_reason", "reply")}}
 
 
@@ -341,7 +362,7 @@ def summarize(records):
     return out
 
 
-def markdown(summary, n_errors):
+def markdown(summary, n_errors, n_unusable=0, n_far=0):
     lines = [f"Equations reaching far-region R^2 >= {SUCCESS_R2} (each counted once)", "",
              "| Method | " + " | ".join(summary) + " |", "|---" * (len(summary) + 1) + "|"]
     for arm in ARMS:
@@ -350,7 +371,9 @@ def markdown(summary, n_errors):
     p = summary["all"]["primary"]
     lines += ["", f"Primary, {p['comparison']}: {p['wins']} wins, {p['losses']} losses, "
                   f"exact sign test p = {p['sign_test_p']:.3g}",
-              f"Records with an error: {n_errors}"]
+              f"Records with an error: {n_errors}",
+              f"Replies without a usable formula: {n_unusable}",
+              f"Formulas usable on the edge rows but not in the far region: {n_far}"]
     return "\n".join(lines) + "\n"
 
 
@@ -359,6 +382,11 @@ def markdown(summary, n_errors):
 def has_llm_problem(r):
     """No usable call: an API error, or the case never finished."""
     return bool(r["llm"].get("error") or r["errors"].get("case"))
+
+
+def unusable_reply(r):
+    """The reply gave nothing to score on the edge rows. Far-region rows play no part."""
+    return r.get("llm_rejected", {}).get("edge")
 
 
 def main(argv=None):
@@ -398,18 +426,22 @@ def main(argv=None):
             rec = run_limited(bench, case, seed, limit)
             rec["time_s"] = round(time.perf_counter() - t0, 2)
             records.append(rec)
-            print(f"    far R2: {rec['far_r2']} errors={rec['errors']} llm_error={rec['llm'].get('error')}", flush=True)
+            print(f"    far R2: {rec['far_r2']} errors={rec['errors']} llm_error={rec['llm'].get('error')} rejected={rec.get('llm_rejected')}", flush=True)
             path.write_text(json.dumps(base.json_safe({"set": a.set, "records": records}), indent=1))
 
     summary = summarize(records)
     n_errors = sum(bool(r["errors"] or r["llm"].get("error")) for r in records)
     (a.out_dir / f"v4c_{a.set}_summary.json").write_text(json.dumps(summary, indent=1))
-    text = markdown(summary, n_errors)
+    unusable = {r["equation_id"]: unusable_reply(r) for r in records if unusable_reply(r)}
+    n_far = sum(set(r.get("llm_rejected", {})) == {"far"} for r in records)
+    text = markdown(summary, n_errors, len(unusable), n_far)
     (a.out_dir / f"v4c_{a.set}_summary.md").write_text(text)
     print(text)
     failed = [r["equation_id"] for r in records if has_llm_problem(r)]
     if failed:
         raise SystemExit(f"No LLM result for {len(failed)} records: {', '.join(failed)}")
+    if unusable:
+        raise SystemExit("No usable formula: " + "; ".join(f"{e} ({w})" for e, w in unusable.items()))
     return 0
 
 
