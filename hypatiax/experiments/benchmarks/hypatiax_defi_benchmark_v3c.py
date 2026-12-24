@@ -781,6 +781,7 @@ _EXEC_GLOBALS = {
 
 def _execute_formula_diagnostic(
     llm_code: str, X: np.ndarray, constants: dict = None,
+    relative_constant_check: bool = False,
 ) -> dict:
     """Execute a restricted formula and retain a machine-readable failure class.
 
@@ -850,7 +851,12 @@ def _execute_formula_diagnostic(
         return {"ok": False, "failure_reason": "nonfinite_predictions_after_repair",
                 "execution_mode": execution_mode}
     prediction_std = float(np.std(preds))
-    if prediction_std < 1e-12:
+    # The default floor is absolute and rejects tiny-valued targets; v4c asks for a relative one.
+    if relative_constant_check:
+        constant = prediction_std <= 1e-12 * float(np.max(np.abs(preds)))
+    else:
+        constant = prediction_std < 1e-12
+    if constant:
         return {"ok": False, "failure_reason": "constant_predictions",
                 "execution_mode": execution_mode, "prediction_std": prediction_std}
     return {"ok": True, "predictions": preds, "execution_mode": execution_mode,

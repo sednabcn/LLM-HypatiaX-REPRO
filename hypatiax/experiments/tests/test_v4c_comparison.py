@@ -1,3 +1,7 @@
+import ast
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -111,3 +115,32 @@ def test_far_only_rejection_does_not_fail_the_run():
 
     rec = v4c.run_case(FarBreaks(), case(), 42, llm=llm)
     assert set(rec["llm_rejected"]) == {"far"} and v4c.unusable_reply(rec) is None
+
+
+def test_replay_uses_saved_formulas(tmp_path, monkeypatch):
+    monkeypatch.setattr(v4c.base, "load_cases", lambda *a: (None, [case()]))
+    monkeypatch.setattr(v4c.base, "load_benchmark", lambda *a: Bench())
+    monkeypatch.setattr(v4c, "pilot_cases", lambda cases: cases)
+    old = tmp_path / "old.json"
+    old.write_text(json.dumps({"records": [{"equation_id": "eq", "seed": 42, "errors": {},
+                                            "formula": "def formula(x):\\n    return 3*x**2",
+                                            "llm": {"error": None}}]}))
+    monkeypatch.setattr(v4c.blendlib, "ask_llm", lambda *a: pytest.fail("LLM called"))
+    v4c.main(["--out-dir", str(tmp_path / "new"), "--replay", str(old)])
+    rec = json.loads((tmp_path / "new" / "v4c_pilot_records.json").read_text())["records"][0]
+    assert rec["far_r2"]["llm"] > 0.999
+
+
+def test_constant_check_is_relative():
+    src = Path(v4c.__file__).with_name("hypatiax_defi_benchmark_v3c.py").read_text()
+    fn = next(n for n in ast.parse(src).body if getattr(n, "name", "") == "_execute_formula_diagnostic")
+    ns = {"np": np}
+    exec("from __future__ import annotations\n" + ast.get_source_segment(src, fn), ns)
+    X = np.linspace(1, 3, 10)[:, None]
+
+    def ok(body, **kw):
+        return ns["_execute_formula_diagnostic"](f"def formula(x):\n    return {body}", X, **kw)["ok"]
+
+    assert ok("1e-25*x", relative_constant_check=True) and not ok("1e-25*x")
+    assert not ok("5.0 + 0*x", relative_constant_check=True)
+    assert not ok("0*x", relative_constant_check=True)
