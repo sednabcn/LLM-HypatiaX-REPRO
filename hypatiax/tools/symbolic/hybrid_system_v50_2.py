@@ -893,6 +893,35 @@ def _make_original_space_predictor(
 ENGINE_VERSION = "5.4"
 
 
+def selected_candidate_uses_identity_raw_space(discovery_report, selected_candidate_id=None):
+    """Return the raw-space contract for the report's selected candidate.
+
+    This is used at the isolated-worker boundary, where the selected result
+    fields and discovery report are serialized separately. Bind by candidate
+    ID; never infer the contract from expression text or a non-selected row.
+    """
+    if not isinstance(discovery_report, dict):
+        return False
+    selected_id = selected_candidate_id or discovery_report.get("selected_candidate_id")
+    if not selected_id:
+        return False
+    candidates = discovery_report.get("candidates")
+    if not isinstance(candidates, list):
+        return False
+    for candidate in candidates:
+        if not isinstance(candidate, dict) or candidate.get("candidate_id") != selected_id:
+            continue
+        metrics = candidate.get("metrics")
+        if not isinstance(metrics, dict):
+            return False
+        promotion = metrics.get("fold_local_promotion")
+        return bool(
+            isinstance(promotion, dict)
+            and promotion.get("promotion_contract") == "identity_raw_space_v1"
+        )
+    return False
+
+
 class HybridDiscoverySystem:
     """
     Hybrid discovery system v5.4.

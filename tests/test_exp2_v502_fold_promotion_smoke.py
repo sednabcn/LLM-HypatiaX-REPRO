@@ -17,6 +17,7 @@ from hypatiax.tools.symbolic.expression_tree_composition import (
 )
 from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
     _predict_selected_fit_space_candidate,
+    selected_candidate_uses_identity_raw_space,
 )
 from hypatiax.tools.symbolic.symbolic_engine import SymbolicEngineWithLLM
 
@@ -185,3 +186,43 @@ def test_identity_raw_promotion_replay_ignores_inherited_engine_transforms():
     )
     parent_prediction = parent_predictor(X)
     np.testing.assert_allclose(parent_prediction, expected, rtol=1e-12, atol=1e-12)
+
+
+
+def test_subprocess_handoff_resolves_identity_raw_contract_by_selected_candidate_id():
+    report = {
+        "selected_candidate_id": "candidate-raw",
+        "candidates": [
+            {
+                "candidate_id": "candidate-other",
+                "metrics": {
+                    "fold_local_promotion": {
+                        "promotion_contract": "identity_raw_space_v1"
+                    }
+                },
+            },
+            {
+                "candidate_id": "candidate-raw",
+                "metrics": {
+                    "fold_local_promotion": {
+                        "promotion_contract": "identity_raw_space_v1"
+                    }
+                },
+            },
+        ],
+    }
+    assert selected_candidate_uses_identity_raw_space(report) is True
+    assert selected_candidate_uses_identity_raw_space(
+        report, "candidate-other"
+    ) is True
+    assert selected_candidate_uses_identity_raw_space(
+        report, "missing-candidate"
+    ) is False
+
+    report["candidates"][1]["metrics"]["fold_local_promotion"][
+        "promotion_contract"
+    ] = "frozen_fit_transform_v1"
+    assert selected_candidate_uses_identity_raw_space(report) is False
+    assert selected_candidate_uses_identity_raw_space(
+        {"selected_candidate_id": "x", "candidates": []}
+    ) is False
