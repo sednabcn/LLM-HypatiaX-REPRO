@@ -7,6 +7,7 @@ Far/test observations are neither accepted nor imported here.
 """
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 import json
 from typing import Mapping, Sequence
@@ -157,6 +158,9 @@ def compose_fold_subtree_candidates(
             entry = evidence.setdefault(fingerprint, {
                 "expression": sp.sstr(subtree),
                 "tree": tree.to_dict(),
+                "fit_transform_state": copy.deepcopy(
+                    promotion.get("fit_transform_state")
+                ),
                 "fold_keys": set(),
                 "fold_origins": [],
             })
@@ -227,7 +231,12 @@ def compose_fold_subtree_candidates(
                     break
         proposed[fingerprint] = {
             "expression": rendered,
+            "fit_expression": rendered,
             "variable_names": list(names),
+            "fit_variable_names": list(names),
+            "fit_transform_state": copy.deepcopy(
+                components[0][1].get("fit_transform_state")
+            ),
             "seed": common_origins[0].get("seed") if common_origins else None,
             "promotion_contract": "identity_raw_space_v1",
             "promotion_kind": "fold_subtree_composition",

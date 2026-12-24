@@ -285,7 +285,13 @@ def extract_identity_safe_fold_promotions(
         audit_counts["identity_safe_fold_searches"] += 1
         entry = by_expression.setdefault(expression, {
             "expression": expression,
+            "fit_expression": expression,
             "variable_names": names,
+            "fit_variable_names": list(item.get("fit_variable_names") or names),
+            # The raw-space eligibility check above proves this is an identity
+            # contract. Preserve the exact fitted state nevertheless: downstream
+            # predictor reconstruction requires an explicit frozen mapping.
+            "fit_transform_state": copy.deepcopy(state),
             "seed": item.get("seed"),
             "promotion_contract": "identity_raw_space_v1",
             "far_test_data_used": False,
