@@ -592,6 +592,7 @@ def _predict_selected_fit_space_candidate(
     state = candidate_result.get("fit_transform_state")
 
     values = np.asarray(X_raw, dtype=float)
+    raw_names = list(raw_feature_names)
     if identity_raw_space:
         if fit_names != raw_names or values.ndim != 2 or values.shape[1] != len(raw_names):
             raise ValueError("identity-raw promotion schema does not match declared raw inputs")
@@ -610,7 +611,6 @@ def _predict_selected_fit_space_candidate(
             "transform_fit_scope": "identity_raw_space_v1",
             "far_test_data_used": False,
         }
-    raw_names = list(raw_feature_names)
     if not fit_expression or not fit_names:
         raise ValueError("selected candidate is missing its executable expression/schema")
     if not isinstance(state, Mapping) or not state:
