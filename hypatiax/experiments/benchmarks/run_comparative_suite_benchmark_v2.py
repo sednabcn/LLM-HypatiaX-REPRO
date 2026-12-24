@@ -150,6 +150,7 @@ from hypatiax.experiments.benchmarks.exp2_extrapolation_core import (
     extrapolation_error_status,
     build_extrap_split,
     build_symbolic_fit_predictor,
+    build_symbolic_fit_predictor_from_worker_result,
     extract_discovery_report,
     _runner_eval_formula,
     _far_r2,
@@ -3710,13 +3711,12 @@ class SymbolicEngineMethod(BaseMethod):
                 _fit_expression = result.get("fit_expression")
                 _fit_variable_names = result.get("fit_variable_names")
                 _fit_transform_state = result.get("fit_transform_state")
-                _predict_fn = build_symbolic_fit_predictor(
-                    _fit_expression,
-                    _fit_variable_names,
-                    _fit_transform_state,
+                _predict_fn, _predictor_contract_audit = (
+                    build_symbolic_fit_predictor_from_worker_result(result)
                 )
                 _transform_audit = {
-                    "status": "frozen_fit_transform_replay",
+                    "status": _predictor_contract_audit["status"],
+                    "identity_raw_space": _predictor_contract_audit["identity_raw_space"],
                     "fit_variable_names": list(_fit_variable_names),
                     "fit_transform_state": _fit_transform_state,
                     "fit_expression_sha256": hashlib.sha256(
@@ -4212,13 +4212,8 @@ class HybridSystemV50_2Method(BaseMethod):
             _is_v50_2 = _implementation.get("implementation_mode") == "v50_2"
             if _is_v50_2:
                 try:
-                    _fit_predictor = build_symbolic_fit_predictor(
-                        result.get("fit_expression"),
-                        result.get("fit_variable_names"),
-                        result.get("fit_transform_state"),
-                        x_log_flags=result.get("x_log_flags"),
-                        y_log=bool(result.get("y_log", False)),
-                        identity_raw_space=bool(result.get("identity_raw_space", False)),
+                    _fit_predictor, _predictor_contract_audit = (
+                        build_symbolic_fit_predictor_from_worker_result(result)
                     )
                     _train_replay = np.asarray(_fit_predictor(X), dtype=float).reshape(-1)
                     _replay_r2, _replay_rmse, _replay_status = _recompute_prediction_metrics(
@@ -4261,7 +4256,8 @@ class HybridSystemV50_2Method(BaseMethod):
                     }
                     _method_result.metadata["method_path"] = _route_audit["method_path"]
                     _method_result.metadata["symbolic_predictor_audit"] = {
-                        "status": "frozen_fit_transform_replay",
+                        "status": _predictor_contract_audit["status"],
+                        "identity_raw_space": _predictor_contract_audit["identity_raw_space"],
                         "training_replay_verified": True,
                         "training_rmse_basis": _rmse_basis,
                         "worker_reported_rmse": _reported_rmse,
