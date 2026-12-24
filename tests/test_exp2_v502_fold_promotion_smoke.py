@@ -1,0 +1,87 @@
+"""Isolated, deterministic smoke test for the v50.2 fold-promotion repair.
+
+This exercises promotion extraction, composed-candidate handoff, and
+restricted symbolic replay without PySR, Julia, an LLM API, or benchmark data.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from hypatiax.tools.symbolic.hybrid_fold_search import (
+    extract_identity_safe_fold_promotions,
+)
+from hypatiax.tools.symbolic.expression_tree_composition import (
+    compose_fold_subtree_candidates,
+)
+from hypatiax.tools.symbolic.training_validation import make_symbolic_refit_predictor
+
+
+def test_v502_fold_promotion_preserves_transform_contract_through_replay():
+    state = {
+        "input_feature_count": 2,
+        "x_scales": [1.0, 1.0],
+        "gm_pairs": [],
+        "ratio_pairs": [],
+        "reciprocal_indices": [],
+        "y_std": 1.0,
+        "feature_names": ["x0", "V"],
+    }
+    fold_searches = [
+        {
+            "fit_expression": "x0 * V",
+            "fit_variable_names": ["x0", "V"],
+            "fit_transform_state": state,
+            "outer_x_log_flags": [False, False],
+            "outer_y_log": False,
+            "seed": 42,
+            "repeat": 0,
+            "fold": fold,
+            "fit_rows": 64,
+            "validation_rows": 16,
+        }
+        for fold in range(3)
+    ]
+
+    promotions = extract_identity_safe_fold_promotions(
+        fold_searches, ["x0", "V"]
+    )
+    assert len(promotions) == 1
+    promotion = promotions[0]
+    assert promotion["fit_transform_state"] == state
+    assert promotion["fit_transform_state"] is not state
+    assert promotion["fit_variable_names"] == ["x0", "V"]
+    assert promotion["recurrence_count"] == 3
+    assert promotion["far_test_data_used"] is False
+
+    composed = compose_fold_subtree_candidates(
+        promotions,
+        ["x0", "V"],
+        minimum_subtree_recurrence=2,
+        max_candidates=32,
+    )
+    candidate = next(
+        item for item in composed
+        if item["fit_expression"].replace(" ", "") in {
+            "x0*V**2", "V**2*x0"
+        }
+    )
+    assert candidate["fit_variable_names"] == ["x0", "V"]
+    assert candidate["fit_transform_state"] == state
+    assert candidate["fit_transform_state"] is not promotion["fit_transform_state"]
+    assert candidate["far_test_data_used"] is False
+
+    # Replay only the selected symbolic expression on deterministic synthetic
+    # data. No far/test observations participate in promotion or selection.
+    X_fit = np.array([
+        [1.0, 2.0], [2.0, 2.5], [3.0, 3.0], [4.0, 3.5],
+        [5.0, 4.0], [6.0, 4.5], [7.0, 5.0], [8.0, 5.5],
+    ])
+    y_fit = X_fit[:, 0] * X_fit[:, 1] ** 2
+    X_replay = np.array([[2.5, 2.2], [5.5, 4.2]])
+    expected = X_replay[:, 0] * X_replay[:, 1] ** 2
+
+    predictor = make_symbolic_refit_predictor(
+        candidate["fit_expression"], candidate["fit_variable_names"]
+    )
+    prediction, _fitted_expression = predictor(X_fit, y_fit, X_replay)
+    np.testing.assert_allclose(prediction, expected, rtol=1e-12, atol=1e-12)
