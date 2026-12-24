@@ -182,7 +182,7 @@ def evaluate_formula(bench, code, X, constants):
     if diagnose is None:
         pred, why = bench._execute_formula(code, X, constants=constants), "rejected"
     else:
-        res = diagnose(code, X, constants=constants)
+        res = diagnose(code, X, constants=constants, relative_constant_check=True)
         pred = res.get("predictions") if res.get("ok") else None
         why = ": ".join(str(res[k]) for k in ("failure_reason", "detail") if res.get(k))
     if pred is None:
@@ -292,17 +292,30 @@ def failed_record(case, seed, reason):
             "llm": {"error": None}}
 
 
-def run_limited(bench, case, seed, timeout_s):
+def saved_llm(path):
+    """{(equation, seed): llm stand-in} from an earlier records file, so nothing is called again."""
+    out = {}
+    for r in json.loads(Path(path).read_text())["records"]:
+        if has_llm_problem(r):
+            continue
+        code = r.get("formula") or ""
+        info = dict(r["llm"], python_code=code, formula=code, success=bool(code), llm_source="replay")
+        out[(r["equation_id"], r["seed"])] = lambda bench, prompt, info=info: dict(info)
+    return out
+
+
+def run_limited(bench, case, seed, timeout_s, llm=None):
     """run_case in a forked child, killed after timeout_s. A failure never stops the run."""
+    args = (bench, case, seed) if llm is None else (bench, case, seed, llm)
     if not timeout_s or "fork" not in multiprocessing.get_all_start_methods():
         try:
-            return run_case(bench, case, seed)
+            return run_case(*args)
         except Exception as exc:
             return failed_record(case, seed, f"{type(exc).__name__}: {exc}")
     ctx = multiprocessing.get_context("fork")
     recv, send = ctx.Pipe(duplex=False)
     sys.stdout.flush()
-    child = ctx.Process(target=_child, args=(send, (bench, case, seed)))
+    child = ctx.Process(target=_child, args=(send, args))
     child.start()
     send.close()
     try:
@@ -395,6 +408,7 @@ def main(argv=None):
     ap.add_argument("--seeds", type=int, nargs="+", default=[42])
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--resume", action="store_true", help="keep finished records; no repeat LLM calls")
+    ap.add_argument("--replay", type=Path, help="rescore the formulas in this records file; no LLM calls")
     ap.add_argument("--list", action="store_true", help="print the equations and exit; no LLM calls")
     a = ap.parse_args(argv)
 
@@ -405,6 +419,12 @@ def main(argv=None):
             print(f"{c[4]['stratum']:22s} {c[0]}")
         print(f"{len(cases)} equations, {len(cases) * len(a.seeds)} LLM calls")
         return 0
+
+    saved = saved_llm(a.replay) if a.replay else None
+    if saved is not None:
+        missing = [c[0] for s in a.seeds for c in cases if (c[0], s) not in saved]
+        if missing:
+            raise SystemExit(f"{a.replay} has no saved reply for: {', '.join(missing)}")
 
     a.out_dir.mkdir(parents=True, exist_ok=True)
     path = a.out_dir / f"v4c_{a.set}_records.json"
@@ -423,7 +443,8 @@ def main(argv=None):
                 continue
             print(f"[seed {seed} {i:03d}/{len(cases)}] {case[0]}", flush=True)
             t0 = time.perf_counter()
-            rec = run_limited(bench, case, seed, limit)
+            replay = {} if saved is None else {"llm": saved[(case[0], seed)]}
+            rec = run_limited(bench, case, seed, limit, **replay)
             rec["time_s"] = round(time.perf_counter() - t0, 2)
             records.append(rec)
             print(f"    far R2: {rec['far_r2']} errors={rec['errors']} llm_error={rec['llm'].get('error')} rejected={rec.get('llm_rejected')}", flush=True)
