@@ -11,7 +11,18 @@ from hypatiax.tools.validation.safe_sympy_parser import parse_sympy_expression
 def _fold_promotion(expression, fold):
     return {
         "expression": expression,
+        "fit_expression": expression,
         "variable_names": ["x0", "V"],
+        "fit_variable_names": ["x0", "V"],
+        "fit_transform_state": {
+            "input_feature_count": 2,
+            "x_scales": [1.0, 1.0],
+            "gm_pairs": [],
+            "ratio_pairs": [],
+            "reciprocal_indices": [],
+            "y_std": 1.0,
+            "feature_names": ["x0", "V"],
+        },
         "fold_origins": [{
             "repeat": 0,
             "fold": fold,
@@ -57,6 +68,9 @@ def test_fold_subtree_composition_builds_joint_power_expression_from_recurrent_a
     assert composed["recurrence_count"] >= 2
     assert composed["far_test_data_used"] is False
     assert composed["promotion_contract"] == "identity_raw_space_v1"
+    assert composed["fit_expression"] == composed["expression"]
+    assert composed["fit_variable_names"] == ["x0", "V"]
+    assert composed["fit_transform_state"] == promotions[0]["fit_transform_state"]
     assert composed["expression_tree"]["operator"] in {"multiply", "power"}
 
 
