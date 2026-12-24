@@ -1,0 +1,114 @@
+"""Isolated, deterministic smoke test for the v50.2 fold-promotion repair.
+
+This exercises promotion extraction, composed-candidate handoff, and
+restricted symbolic replay without PySR, Julia, an LLM API, or benchmark data.
+"""
+from __future__ import annotations
+
+import numpy as np
+import sympy as sp
+
+from hypatiax.tools.symbolic.hybrid_fold_search import (
+    build_fold_promotion_candidate_result,
+    extract_identity_safe_fold_promotions,
+)
+from hypatiax.tools.symbolic.expression_tree_composition import (
+    compose_fold_subtree_candidates,
+)
+from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+    _predict_selected_fit_space_candidate,
+)
+from hypatiax.tools.symbolic.symbolic_engine import SymbolicEngineWithLLM
+
+
+def test_v502_fold_promotion_preserves_transform_contract_through_replay():
+    state = {
+        "input_feature_count": 2,
+        "x_scales": [1.0, 1.0],
+        "gm_pairs": [],
+        "ratio_pairs": [],
+        "reciprocal_indices": [],
+        "y_std": 1.0,
+        "feature_names": ["x0", "V"],
+    }
+    fold_searches = [
+        {
+            "fit_expression": "x0 * V",
+            "fit_variable_names": ["x0", "V"],
+            "fit_transform_state": state,
+            "outer_x_log_flags": [False, False],
+            "outer_y_log": False,
+            "seed": 42,
+            "repeat": 0,
+            "fold": fold,
+            "fit_rows": 64,
+            "validation_rows": 16,
+        }
+        for fold in range(3)
+    ]
+
+    promotions = extract_identity_safe_fold_promotions(
+        fold_searches, ["x0", "V"]
+    )
+    assert len(promotions) == 1
+    promotion = promotions[0]
+    assert promotion["fit_transform_state"] == state
+    assert promotion["fit_transform_state"] is not state
+    assert promotion["fit_variable_names"] == ["x0", "V"]
+    assert promotion["recurrence_count"] == 3
+    assert promotion["far_test_data_used"] is False
+
+    composed = compose_fold_subtree_candidates(
+        promotions,
+        ["x0", "V"],
+        minimum_subtree_recurrence=2,
+        max_candidates=32,
+    )
+    x0, V = sp.symbols("x0 V", real=True)
+    expected_structure = (x0 * V) ** 2
+    candidate = next(
+        item
+        for item in composed
+        if sp.simplify(
+            sp.sympify(
+                item["fit_expression"],
+                locals={"x0": x0, "V": V},
+            ) - expected_structure
+        ) == 0
+    )
+    assert candidate["fit_variable_names"] == ["x0", "V"]
+    assert candidate["fit_transform_state"] == state
+    assert candidate["fit_transform_state"] is not promotion["fit_transform_state"]
+    assert candidate["far_test_data_used"] is False
+
+    # Exercise the exact packaging helper used by HybridDiscoverySystem v50.2
+    # before the promoted candidate is appended to the candidate-attempt pool.
+    promotion_result = build_fold_promotion_candidate_result(
+        candidate, seed=42, search_strategy="fold_subtree_composed"
+    )
+    assert promotion_result["fit_expression"] == candidate["fit_expression"]
+    assert promotion_result["fit_variable_names"] == ["x0", "V"]
+    assert promotion_result["fit_transform_state"] == state
+    assert promotion_result["fit_transform_state"] is not candidate["fit_transform_state"]
+    assert promotion_result["fold_local_promotion"]["far_test_data_used"] is False
+
+    # Replay only the selected symbolic expression on deterministic synthetic
+    # data. No far/test observations participate in promotion or selection.
+    X_replay = np.array([[2.5, 2.2], [5.5, 4.2]])
+    expected = (X_replay[:, 0] * X_replay[:, 1]) ** 2
+
+    # Use the production frozen-fit-space replay path. The generic coefficient
+    # refitter does not consume fit_transform_state and therefore cannot test
+    # the handoff repaired in HybridDiscoverySystem v50.2.
+    engine = object.__new__(SymbolicEngineWithLLM)
+    prediction, replay_audit = _predict_selected_fit_space_candidate(
+        engine,
+        promotion_result,
+        X_replay,
+        ["x0", "V"],
+        x_log_flags=[False, False],
+        y_log=False,
+    )
+    assert replay_audit["status"] == "frozen_fit_transform_replay"
+    assert replay_audit["x_scales"] == [1.0, 1.0]
+    np.testing.assert_allclose(prediction, expected, rtol=1e-12, atol=1e-12)

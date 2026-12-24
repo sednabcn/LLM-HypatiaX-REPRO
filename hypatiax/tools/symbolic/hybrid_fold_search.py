@@ -309,6 +309,35 @@ def extract_identity_safe_fold_promotions(
         promotion["recurrence_count"] = len(promotion["fold_origins"])
     return promotions
 
+
+def build_fold_promotion_candidate_result(
+    promotion: dict, *, seed: int, search_strategy: str
+) -> dict:
+    """Package a fold promotion for the v50.2 candidate pool.
+
+    Keep the fitted expression schema and its frozen transform state together;
+    downstream candidate replay must never receive a partial fit contract.
+    """
+    expression = str(promotion["expression"])
+    variable_names = list(
+        promotion.get("fit_variable_names") or promotion["variable_names"]
+    )
+    return {
+        "expression": expression,
+        "fit_expression": str(promotion.get("fit_expression") or expression),
+        "fit_variable_names": variable_names,
+        "fit_transform_state": copy.deepcopy(
+            promotion.get("fit_transform_state")
+        ),
+        "fold_local_promotion": dict(promotion),
+        "source_provenance": [{
+            "source": "pysr_search",
+            "search_strategy": str(search_strategy),
+            "seed": int(seed),
+            "fold_origins": list(promotion.get("fold_origins") or []),
+        }],
+    }
+
 def select_hybrid_search_configuration(
     X_train: np.ndarray,
     y_train: np.ndarray,
@@ -414,6 +443,7 @@ __all__ = [
     "evaluate_hybrid_candidate_on_training_folds",
     "evaluate_nested_hybrid_structure_search_on_training_folds",
     "extract_identity_safe_fold_promotions",
+    "build_fold_promotion_candidate_result",
 ]
 
 
