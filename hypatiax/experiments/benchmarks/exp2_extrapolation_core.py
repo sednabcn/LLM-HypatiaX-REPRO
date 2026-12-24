@@ -375,6 +375,7 @@ def build_symbolic_fit_predictor(
     *,
     x_log_flags: Optional[List[bool]] = None,
     y_log: bool = False,
+    identity_raw_space: bool = False,
 ):
     """Build a frozen raw-input predictor from SymbolicEngine's fit-space artifact.
 
@@ -387,6 +388,21 @@ def build_symbolic_fit_predictor(
     names = list(fit_variable_names or [])
     if not expression or not names or len(set(names)) != len(names):
         raise ValueError("symbolic fit expression/schema is missing or invalid")
+
+    if identity_raw_space:
+        def predict_identity_raw(raw_X: np.ndarray) -> np.ndarray:
+            values = np.asarray(raw_X, dtype=float)
+            if (values.ndim != 2 or values.shape[1] != len(names)
+                    or values.shape[0] == 0 or not np.isfinite(values).all()):
+                raise ValueError("identity-raw symbolic predictor input does not match its schema")
+            prediction = _runner_eval_formula(expression, values, names)
+            if prediction is None:
+                raise ValueError("identity-raw symbolic expression could not be replayed")
+            prediction = np.asarray(prediction, dtype=float).reshape(-1)
+            if prediction.shape != (values.shape[0],) or not np.isfinite(prediction).all():
+                raise FloatingPointError("identity-raw symbolic predictor returned invalid predictions")
+            return prediction
+        return predict_identity_raw
 
     # A candidate produced and validated directly in raw feature space has
     # an identity transform, not a missing/unknown transform. Permit that

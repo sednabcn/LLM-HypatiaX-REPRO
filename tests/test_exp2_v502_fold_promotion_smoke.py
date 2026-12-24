@@ -149,3 +149,39 @@ def test_identity_raw_promotion_uses_raw_fold_coordinates_and_refits_scale():
     prediction, fitted_expression = refit(X, y, X)
     np.testing.assert_allclose(prediction, y, rtol=1e-8, atol=1e-8)
     assert "0.5" in fitted_expression or "0.500" in fitted_expression
+
+
+def test_identity_raw_promotion_replay_ignores_inherited_engine_transforms():
+    from hypatiax.experiments.benchmarks.exp2_extrapolation_core import (
+        build_symbolic_fit_predictor,
+    )
+
+    engine = object.__new__(SymbolicEngineWithLLM)
+    X = np.array([[0.002, 20.0], [0.004, 40.0], [0.008, 80.0]])
+    expected = 0.5 * X[:, 0] * X[:, 1] ** 2
+    candidate = {
+        "fit_expression": "0.5 * x0 * V**2",
+        "fit_variable_names": ["x0", "V"],
+        # This inherited source-engine state is deliberately non-identity.
+        # The explicit identity-raw contract must take precedence over it.
+        "fit_transform_state": {
+            "input_feature_count": 2,
+            "x_scales": [1000.0, 0.01],
+            "y_std": 1e20,
+            "feature_names": ["x0", "V"],
+        },
+    }
+    worker_prediction, worker_audit = _predict_selected_fit_space_candidate(
+        engine, candidate, X, ["x0", "V"], identity_raw_space=True,
+    )
+    np.testing.assert_allclose(worker_prediction, expected, rtol=1e-12, atol=1e-12)
+    assert worker_audit["status"] == "identity_raw_space_replay"
+
+    parent_predictor = build_symbolic_fit_predictor(
+        candidate["fit_expression"],
+        candidate["fit_variable_names"],
+        candidate["fit_transform_state"],
+        identity_raw_space=True,
+    )
+    parent_prediction = parent_predictor(X)
+    np.testing.assert_allclose(parent_prediction, expected, rtol=1e-12, atol=1e-12)

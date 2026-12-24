@@ -576,8 +576,9 @@ def _predict_selected_fit_space_candidate(
     raw_feature_names: list[str],
     x_log_flags: list[bool] | tuple[bool, ...] | None = None,
     y_log: bool = False,
+    identity_raw_space: bool = False,
 ) -> tuple[np.ndarray, dict[str, Any]]:
-    """Replay a selected candidate with its frozen SymbolicEngine fit transforms."""
+    """Replay a selected candidate with its frozen fit contract."""
     # LLM-proposed candidates can be validated directly in the declared raw
     # feature space and therefore legitimately have no SymbolicEngine fit
     # transform envelope. Prefer the validator-preserved raw expression for
@@ -592,6 +593,24 @@ def _predict_selected_fit_space_candidate(
 
     values = np.asarray(X_raw, dtype=float)
     raw_names = list(raw_feature_names)
+    if identity_raw_space:
+        if fit_names != raw_names or values.ndim != 2 or values.shape[1] != len(raw_names):
+            raise ValueError("identity-raw promotion schema does not match declared raw inputs")
+        if not np.isfinite(values).all():
+            raise ValueError("identity-raw promotion inputs are non-finite")
+        prediction = np.asarray(
+            symbolic_engine._predict_from_equation(fit_expression, values, raw_names),
+            dtype=float,
+        ).reshape(-1)
+        if prediction.shape != (values.shape[0],) or not np.isfinite(prediction).all():
+            raise FloatingPointError("identity-raw promotion produced invalid predictions")
+        return prediction, {
+            "status": "identity_raw_space_replay",
+            "fit_expression": fit_expression,
+            "fit_variable_names": fit_names,
+            "transform_fit_scope": "identity_raw_space_v1",
+            "far_test_data_used": False,
+        }
     if not fit_expression or not fit_names:
         raise ValueError("selected candidate is missing its executable expression/schema")
     if not isinstance(state, Mapping) or not state:
@@ -2607,10 +2626,11 @@ class HybridDiscoverySystem:
                     "selected candidate ID is not bound to a non-empty report/result formula"
                 )
             _selected_promotion = best_result.get("fold_local_promotion")
-            if (
+            best_result["identity_raw_space"] = bool(
                 isinstance(_selected_promotion, dict)
                 and _selected_promotion.get("promotion_contract") == "identity_raw_space_v1"
-            ):
+            )
+            if best_result["identity_raw_space"]:
                 # Selection is frozen from forward-fold evidence. Fit the
                 # selected structure's floating coefficients on all training
                 # rows only after selection; this cannot change candidate rank.
@@ -2677,6 +2697,7 @@ class HybridDiscoverySystem:
                                 "outer_y_log",
                                 getattr(self, "_discover_y_log", False),
                             )),
+                            identity_raw_space=bool(best_result.get("identity_raw_space", False)),
                         )
                     )
                     from sklearn.metrics import r2_score as _diagnostic_r2_score
