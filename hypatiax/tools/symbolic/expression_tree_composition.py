@@ -213,6 +213,8 @@ def compose_fold_subtree_candidates(
         except (TypeError, ValueError):
             return
         tree = ExpressionTree.from_sympy(reparsed)
+        if tree.node_count > max_tree_nodes:
+            return
         fingerprint = tree.fingerprint
         support_sets = [set(item["fold_keys"]) for _, item in components]
         common_support = set.intersection(*support_sets) if support_sets else set()
