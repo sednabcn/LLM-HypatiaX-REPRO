@@ -252,6 +252,10 @@ def test_fold_local_promotion_requires_exact_identity_raw_space_contract():
     )
     assert len(promoted) == 1
     assert promoted[0]["expression"] == "x0 * x1"
+    assert promoted[0]["fit_expression"] == "x0 * x1"
+    assert promoted[0]["fit_variable_names"] == ["x0", "x1"]
+    assert promoted[0]["fit_transform_state"] == state
+    assert promoted[0]["fit_transform_state"] is not state
     assert promoted[0]["promotion_contract"] == "identity_raw_space_v1"
     assert promoted[0]["far_test_data_used"] is False
 
