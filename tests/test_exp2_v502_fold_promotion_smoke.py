@@ -18,7 +18,7 @@ from hypatiax.tools.symbolic.expression_tree_composition import (
 from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
     _predict_selected_fit_space_candidate,
 )
-from hypatiax.tools.symbolic.symbolic_engine import SymbolicEngine
+from hypatiax.tools.symbolic.symbolic_engine import SymbolicEngineWithLLM
 
 
 def test_v502_fold_promotion_preserves_transform_contract_through_replay():
@@ -100,7 +100,7 @@ def test_v502_fold_promotion_preserves_transform_contract_through_replay():
     # Use the production frozen-fit-space replay path. The generic coefficient
     # refitter does not consume fit_transform_state and therefore cannot test
     # the handoff repaired in HybridDiscoverySystem v50.2.
-    engine = object.__new__(SymbolicEngine)
+    engine = object.__new__(SymbolicEngineWithLLM)
     prediction, replay_audit = _predict_selected_fit_space_candidate(
         engine,
         promotion_result,
