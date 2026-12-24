@@ -8,6 +8,7 @@ from __future__ import annotations
 import numpy as np
 
 from hypatiax.tools.symbolic.hybrid_fold_search import (
+    build_fold_promotion_candidate_result,
     extract_identity_safe_fold_promotions,
 )
 from hypatiax.tools.symbolic.expression_tree_composition import (
