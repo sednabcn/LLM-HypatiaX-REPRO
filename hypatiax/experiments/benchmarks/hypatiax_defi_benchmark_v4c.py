@@ -1,0 +1,417 @@
+"""v4c: a same-data comparison on the literature-failure protocol.
+
+Rules, fixed in this file before any v4c result:
+
+1. Same data. Each equation's training rows are split once into fit (80%) and
+   edge (the outer 20%). Every method fits on the fit rows and, if it has a
+   choice to make, makes it on the edge rows. The LLM is called once per
+   equation; the llm, router and blend arms share that formula and the NN fit.
+2. Non-LLM baselines: training mean, linear, polynomial, power law and a sparse
+   term search (a small symbolic regression, not PySR).
+3. Each equation counts once. With several seeds, its score is the median.
+4. Pilot first: a fixed, hash-selected set of 24 equations, controls excluded.
+
+Primary comparison: blend_base against baseline_selected, that is, what the LLM
+adds to the best non-LLM baseline as chosen on the edge rows. Success is
+far-region R^2 >= 0.95. Far-region y is used for scoring only.
+
+v3c results already exist for every protocol equation, so the pilot set is not
+unseen by the project; it was not chosen using any result.
+
+    python -m hypatiax.experiments.benchmarks.hypatiax_defi_benchmark_v4c \
+        --set pilot --seeds 42 --out-dir v4c_pilot
+
+New method. It does not change v3c.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import itertools
+import json
+import math
+import multiprocessing
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+from hypatiax.experiments.benchmarks import exp1_blend_variant as blendlib
+from hypatiax.experiments.benchmarks import exp1_failure_benchmark as base
+
+EDGE_FRAC = 0.2
+SUCCESS_R2 = base.FAR_FAILURE_R2
+PILOT_PER_STRATUM = 8
+PILOT_STRATA = ("literature_failures", "feynman_extrap", "generated_families")
+PILOT_SALT = "v4c-pilot-1"
+EXCLUDED = ("feynman-iii.8.54",)  # hung in every seed of the v3c run
+BASELINES = ("mean", "linear", "poly", "power", "sparse")
+ARMS = BASELINES + ("baseline_selected", "nn", "llm", "router", "blend_nn", "blend_base")
+PRIMARY = ("blend_base", "baseline_selected")
+RIDGE = 1e-8
+MAX_TERMS = 3
+
+
+def pilot_cases(cases, per_stratum=PILOT_PER_STRATUM):
+    """Deterministic pick by hash of the equation name; uses no data and no results."""
+    out = []
+    for stratum in PILOT_STRATA:
+        pool = [c for c in cases if c[4]["stratum"] == stratum and c[0] not in EXCLUDED]
+        pool.sort(key=lambda c: hashlib.sha256(f"{PILOT_SALT}:{c[0]}".encode()).hexdigest())
+        out += pool[:per_stratum]
+    return out
+
+
+def split_fit_edge(X_tr, var_idx, direction):
+    order = np.argsort(X_tr[:, var_idx], kind="stable")
+    if direction == "low":
+        order = order[::-1]
+    n_edge = max(5, int(round(EDGE_FRAC * len(order))))
+    return np.sort(order[:-n_edge]), order[-n_edge:]
+
+
+# ---------------------------------------------------------------- baselines
+
+def _lstsq(A, y):
+    """Ridge-stabilised least squares with column scaling."""
+    scale = np.linalg.norm(A, axis=0)
+    scale[scale == 0] = 1.0
+    B = A / scale
+    w = np.linalg.solve(B.T @ B + RIDGE * np.eye(B.shape[1]), B.T @ y)
+    return w / scale
+
+
+def _monomials(X, degree):
+    cols = [np.ones(len(X))]
+    for d in range(1, degree + 1):
+        for idx in itertools.combinations_with_replacement(range(X.shape[1]), d):
+            cols.append(np.prod(X[:, idx], axis=1))
+    return np.column_stack(cols)
+
+
+def _library(X):
+    """Candidate terms for the sparse search."""
+    with np.errstate(all="ignore"):
+        cols = [X[:, i] for i in range(X.shape[1])]
+        cols += [X[:, i] ** 2 for i in range(X.shape[1])]
+        cols += [1.0 / X[:, i] for i in range(X.shape[1])]
+        cols += [np.sqrt(np.abs(X[:, i])) for i in range(X.shape[1])]
+        cols += [np.log(np.abs(X[:, i])) for i in range(X.shape[1])]
+        cols += [np.exp(np.clip(X[:, i], -30, 30)) for i in range(X.shape[1])]
+        cols += [np.sin(X[:, i]) for i in range(X.shape[1])]
+        cols += [np.cos(X[:, i]) for i in range(X.shape[1])]
+        for i, j in itertools.combinations(range(X.shape[1]), 2):
+            cols += [X[:, i] * X[:, j], X[:, i] / X[:, j], X[:, j] / X[:, i]]
+    return np.column_stack(cols)
+
+
+def _mse(y, p):
+    if p is None or not np.all(np.isfinite(p)):
+        return np.inf
+    with np.errstate(all="ignore"):
+        return float(np.mean((y - p) ** 2))
+
+
+def fit_baselines(X_fit, y_fit, X_edge, y_edge, X_all):
+    """{name: predictions on X_all, or None}. Choices are made on the edge rows only."""
+    out = {"mean": np.full(len(X_all), float(np.mean(y_fit)))}
+    n_fit = len(y_fit)
+    X_sel = np.vstack([X_fit, X_edge])
+
+    A = _monomials(X_fit, 1)
+    out["linear"] = _monomials(X_all, 1) @ _lstsq(A, y_fit)
+
+    best = (np.inf, None)
+    for degree in (1, 2, 3, 4):
+        A = _monomials(X_fit, degree)
+        if A.shape[1] > n_fit // 2:
+            break
+        w = _lstsq(A, y_fit)
+        err = _mse(y_edge, _monomials(X_edge, degree) @ w)
+        if err < best[0]:
+            best = (err, _monomials(X_all, degree) @ w)
+    out["poly"] = best[1]
+
+    # y = c * prod |x_i|^p_i, for targets and inputs of one sign
+    out["power"] = None
+    one_sign = np.all(y_fit > 0) or np.all(y_fit < 0)
+    if one_sign and np.all(X_sel != 0):
+        def design(X):
+            with np.errstate(all="ignore"):
+                return np.column_stack([np.ones(len(X)), np.log(np.abs(X))])
+        w = _lstsq(design(X_fit), np.log(np.abs(y_fit)))
+        with np.errstate(all="ignore"):
+            out["power"] = np.sign(y_fit[0]) * np.exp(design(X_all) @ w)
+
+    # forward selection of up to MAX_TERMS library terms
+    L_fit, L_edge, L_all = _library(X_fit), _library(X_edge), _library(X_all)
+    usable = [j for j in range(L_fit.shape[1])
+              if np.all(np.isfinite(L_fit[:, j])) and np.all(np.isfinite(L_edge[:, j]))]
+    chosen, best = [], (np.inf, None)
+    for _ in range(MAX_TERMS):
+        trials = []
+        for j in usable:
+            if j in chosen:
+                continue
+            cols = chosen + [j]
+            A = np.column_stack([np.ones(n_fit), L_fit[:, cols]])
+            with np.errstate(all="ignore"):
+                w = _lstsq(A, y_fit)
+                err = _mse(y_fit, A @ w)  # terms are added by fit error
+            if np.isfinite(err):
+                trials.append((err, j, w))
+        if not trials:
+            break
+        _, j, w = min(trials, key=lambda t: (t[0], t[1]))
+        chosen.append(j)
+        with np.errstate(all="ignore"):
+            err = _mse(y_edge, np.column_stack([np.ones(len(y_edge)), L_edge[:, chosen]]) @ w)
+            if err < best[0]:  # the number of terms is chosen on the edge rows
+                best = (err, np.column_stack([np.ones(len(X_all)), L_all[:, chosen]]) @ w)
+    out["sparse"] = best[1]
+    return out
+
+
+# ---------------------------------------------------------------- one case
+
+def run_case(bench, case, seed, llm=blendlib.ask_llm):
+    name, X, y, var_names, meta = case
+    X_tr, y_tr, X_far, y_far = base.protocol_split(X, y, meta)
+    sd = base.split_details("v3c", X_tr, X_far, var_names, meta)
+    fit, edge = split_fit_edge(X_tr, sd["split_var_idx"], sd["split_type"])
+    X_fit, y_fit, X_edge, y_edge = X_tr[fit], y_tr[fit], X_tr[edge], y_tr[edge]
+    X_all, y_all = np.vstack([X_edge, X_far]), np.concatenate([y_edge, y_far])
+    n_edge = len(edge)
+    errors = {}
+
+    preds = fit_baselines(X_fit, y_fit, X_edge, y_edge, X_all)
+    preds = {k: None if p is None or not np.all(np.isfinite(p[:n_edge])) else p for k, p in preds.items()}
+    selected = min((k for k in BASELINES if preds[k] is not None),
+                   key=lambda k: (_mse(y_edge, preds[k][:n_edge]), BASELINES.index(k)))
+    preds["baseline_selected"] = preds[selected]
+
+    nn_res = None
+    try:
+        nn_res = bench._train_and_eval_nn(X_fit, y_fit, X_all, y_all, split_metadata=sd)
+        if nn_res.get("y_pred_test") is None:
+            raise RuntimeError(f"no predictions: {nn_res.get('failure_reason')}")
+        preds["nn"] = np.asarray(nn_res["y_pred_test"], float).reshape(-1)
+    except Exception as exc:  # recorded; the other arms still run
+        preds["nn"], errors["nn"] = None, f"{type(exc).__name__}: {exc}"
+
+    constants = meta.get("constants") or {}
+    info = llm(bench, blendlib.build_prompt(var_names, X_fit, y_fit, X_far, constants))
+    code = info.get("python_code") or ""
+    preds["llm"] = None
+    if "def formula" in code:
+        parts = [bench._execute_formula(code, Xk, constants=constants) for Xk in (X_edge, X_far)]
+        if all(p is not None for p in parts):
+            preds["llm"] = np.concatenate([np.asarray(p, float).reshape(-1) for p in parts])
+    llm_edge_ok = preds["llm"] is not None and np.all(np.isfinite(preds["llm"][:n_edge]))
+
+    scale = float(np.std(y_fit)) or 1.0
+    theta = {}
+    for arm, other in (("blend_nn", "nn"), ("blend_base", "baseline_selected")):
+        ref = preds[other]
+        if ref is None:
+            preds[arm], theta[arm] = None, None
+            continue
+        t, _ = blendlib.choose_theta(y_edge, preds["llm"][:n_edge] if llm_edge_ok else None,
+                                     ref[:n_edge], 0.0, scale, seed)
+        theta[arm] = t
+        preds[arm] = blendlib.blend(preds["llm"], ref, t)
+
+    def far_r2(p):
+        if p is None:
+            return None
+        q = p[n_edge:]
+        return base.fin(bench._r2_checked(y_far, q)[0]) if np.all(np.isfinite(q)) else None
+
+    scores = {arm: far_r2(preds.get(arm)) for arm in ARMS if arm != "router"}
+
+    scores["router"], decision = None, None
+    if nn_res is not None and preds["nn"] is not None:
+        original = bench._generate_llm_formula
+        bench._generate_llm_formula = lambda *a, **k: dict(info)
+        try:
+            sliced = dict(nn_res, y_pred_test=preds["nn"][n_edge:],
+                          test_r2=bench._r2_checked(y_far, preds["nn"][n_edge:])[0])
+            res = bench._hybrid_predict_and_eval(
+                name, meta["stratum"], X_fit, y_fit, X_far, y_far, var_names,
+                dict(meta, extrapolation_test=True, extrapolation_intractable=False),
+                llm_attempt_state={}, nn_result=sliced, split_metadata=sd)
+            scores["router"], decision = base.fin(res.get("test_r2")), res.get("decision")
+        except Exception as exc:
+            errors["router"] = f"{type(exc).__name__}: {exc}"
+        finally:
+            bench._generate_llm_formula = original
+
+    return {"equation_id": name, "stratum": meta["stratum"], "cluster": meta.get("cluster"), "seed": seed,
+            "n_rows": {"fit": len(fit), "edge": n_edge, "far": len(y_far)},
+            "selected_baseline": selected, "theta": theta, "router_decision": decision,
+            "far_r2": scores, "errors": errors, "formula": code or None,
+            "llm": {k: info.get(k) for k in ("llm_called", "bypass_kind", "error", "stop_reason", "reply")}}
+
+
+def _child(conn, args):
+    try:
+        conn.send(run_case(*args))
+    except BaseException as exc:
+        conn.send(failed_record(args[1], args[2], f"{type(exc).__name__}: {exc}"))
+    finally:
+        sys.stdout.flush()
+        conn.close()
+
+
+def failed_record(case, seed, reason):
+    return {"equation_id": case[0], "stratum": case[4]["stratum"], "cluster": case[4].get("cluster"),
+            "seed": seed, "far_r2": {a: None for a in ARMS}, "errors": {"case": reason},
+            "llm": {"error": None}}
+
+
+def run_limited(bench, case, seed, timeout_s):
+    """run_case in a forked child, killed after timeout_s. A failure never stops the run."""
+    if not timeout_s or "fork" not in multiprocessing.get_all_start_methods():
+        try:
+            return run_case(bench, case, seed)
+        except Exception as exc:
+            return failed_record(case, seed, f"{type(exc).__name__}: {exc}")
+    ctx = multiprocessing.get_context("fork")
+    recv, send = ctx.Pipe(duplex=False)
+    sys.stdout.flush()
+    child = ctx.Process(target=_child, args=(send, (bench, case, seed)))
+    child.start()
+    send.close()
+    try:
+        if not recv.poll(timeout_s):
+            return failed_record(case, seed, f"timed out after {timeout_s:g} s")
+        try:
+            return recv.recv()
+        except EOFError:
+            return failed_record(case, seed, "case process died")
+    finally:
+        if child.is_alive():
+            child.kill()
+        child.join()
+        recv.close()
+
+
+# ---------------------------------------------------------------- summary
+
+def sign_test(wins, losses):
+    """Two-sided exact sign test on the discordant equations."""
+    n = wins + losses
+    if n == 0:
+        return 1.0
+    return min(1.0, 2.0 * sum(math.comb(n, i) for i in range(min(wins, losses) + 1)) / 2 ** n)
+
+
+def summarize(records):
+    """One score per equation (median over seeds; undefined ranks worst), then counts."""
+    by_eq = {}
+    for r in records:
+        by_eq.setdefault(r["equation_id"], []).append(r)
+    scores, strata = {}, {}
+    for eq, rs in by_eq.items():
+        strata[eq] = rs[0]["stratum"]
+        scores[eq] = {}
+        for arm in ARMS:
+            v = [r["far_r2"].get(arm) for r in rs]
+            m = float(np.median([-np.inf if x is None else x for x in v]))
+            scores[eq][arm] = m if math.isfinite(m) else None
+
+    def ok(eq, arm):
+        return scores[eq][arm] is not None and scores[eq][arm] >= SUCCESS_R2
+
+    def table(eqs):
+        a, b = PRIMARY
+        wins = sum(ok(e, a) and not ok(e, b) for e in eqs)
+        losses = sum(ok(e, b) and not ok(e, a) for e in eqs)
+        return {"n_equations": len(eqs),
+                "successes": {arm: sum(ok(e, arm) for e in eqs) for arm in ARMS},
+                "undefined": {arm: sum(scores[e][arm] is None for e in eqs) for arm in ARMS},
+                "primary": {"comparison": f"{a} vs {b}", "wins": wins, "losses": losses,
+                            "sign_test_p": sign_test(wins, losses)}}
+
+    out = {"all": table(sorted(scores))}
+    for s in sorted(set(strata.values())):
+        out[s] = table(sorted(e for e in scores if strata[e] == s))
+    return out
+
+
+def markdown(summary, n_errors):
+    lines = [f"Equations reaching far-region R^2 >= {SUCCESS_R2} (each counted once)", "",
+             "| Method | " + " | ".join(summary) + " |", "|---" * (len(summary) + 1) + "|"]
+    for arm in ARMS:
+        lines.append(f"| {arm} | " + " | ".join(
+            f"{t['successes'][arm]}/{t['n_equations']}" for t in summary.values()) + " |")
+    p = summary["all"]["primary"]
+    lines += ["", f"Primary, {p['comparison']}: {p['wins']} wins, {p['losses']} losses, "
+                  f"exact sign test p = {p['sign_test_p']:.3g}",
+              f"Records with an error: {n_errors}"]
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------- main
+
+def has_llm_problem(r):
+    """No usable call: an API error, or the case never finished."""
+    return bool(r["llm"].get("error") or r["errors"].get("case"))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--set", choices=("pilot", "full"), default="pilot")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[42])
+    ap.add_argument("--out-dir", type=Path, required=True)
+    ap.add_argument("--resume", action="store_true", help="keep finished records; no repeat LLM calls")
+    ap.add_argument("--list", action="store_true", help="print the equations and exit; no LLM calls")
+    a = ap.parse_args(argv)
+
+    _, cases = base.load_cases()
+    cases = pilot_cases(cases) if a.set == "pilot" else [c for c in cases if c[0] not in EXCLUDED]
+    if a.list:
+        for c in cases:
+            print(f"{c[4]['stratum']:22s} {c[0]}")
+        print(f"{len(cases)} equations, {len(cases) * len(a.seeds)} LLM calls")
+        return 0
+
+    a.out_dir.mkdir(parents=True, exist_ok=True)
+    path = a.out_dir / f"v4c_{a.set}_records.json"
+    records = []
+    if a.resume and path.exists():
+        records = [r for r in json.loads(path.read_text())["records"] if not has_llm_problem(r)]
+    elif path.exists():
+        raise SystemExit(f"{path} exists; use --resume or another --out-dir")
+    done = {(r["equation_id"], r["seed"]) for r in records}
+    limit = float(os.environ.get("CASE_TIMEOUT_S") or base.CASE_TIMEOUT_S)
+
+    for seed in a.seeds:
+        bench = base.load_benchmark("v3c", seed)
+        for i, case in enumerate(cases, 1):
+            if (case[0], seed) in done:
+                continue
+            print(f"[seed {seed} {i:03d}/{len(cases)}] {case[0]}", flush=True)
+            t0 = time.perf_counter()
+            rec = run_limited(bench, case, seed, limit)
+            rec["time_s"] = round(time.perf_counter() - t0, 2)
+            records.append(rec)
+            print(f"    far R2: {rec['far_r2']} errors={rec['errors']} llm_error={rec['llm'].get('error')}", flush=True)
+            path.write_text(json.dumps(base.json_safe({"set": a.set, "records": records}), indent=1))
+
+    summary = summarize(records)
+    n_errors = sum(bool(r["errors"] or r["llm"].get("error")) for r in records)
+    (a.out_dir / f"v4c_{a.set}_summary.json").write_text(json.dumps(summary, indent=1))
+    text = markdown(summary, n_errors)
+    (a.out_dir / f"v4c_{a.set}_summary.md").write_text(text)
+    print(text)
+    failed = [r["equation_id"] for r in records if has_llm_problem(r)]
+    if failed:
+        raise SystemExit(f"No LLM result for {len(failed)} records: {', '.join(failed)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

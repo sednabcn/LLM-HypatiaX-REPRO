@@ -1,0 +1,86 @@
+import numpy as np
+
+from hypatiax.experiments.benchmarks import hypatiax_defi_benchmark_v4c as v4c
+
+
+class Bench:
+    """Stand-in for the v3c module."""
+
+    def __init__(self, nn_fails=False):
+        self.nn_fails = nn_fails
+        self._generate_llm_formula = None
+
+    def _train_and_eval_nn(self, X, y, Xt, yt, split_metadata=None):
+        if self.nn_fails:
+            raise TimeoutError("nn")
+        return {"y_pred_test": np.full(len(yt), y.mean())}
+
+    def _execute_formula(self, code, X, constants=None):
+        return 3 * X[:, 0] ** 2
+
+    def _r2_checked(self, y, p):
+        return 1 - np.sum((y - p) ** 2) / np.sum((y - y.mean()) ** 2), None
+
+    def _hybrid_predict_and_eval(self, *a, **k):
+        return {"test_r2": 0.5, "decision": "nn"}
+
+
+def case(far_y=None):
+    x = np.linspace(1, 3, 70)
+    y = 3 * x ** 2
+    if far_y is not None:
+        y = np.concatenate([y[:50], far_y])
+    return ("eq", x[:, None], y, ["x"], {"stratum": "s", "split_index": 50})
+
+
+def llm(bench, prompt):
+    return {"python_code": "def formula(x):\n    return 3*x**2", "error": None}
+
+
+def test_same_data_and_shared_formula():
+    rec = v4c.run_case(Bench(), case(), 42, llm=llm)
+    assert rec["n_rows"] == {"fit": 40, "edge": 10, "far": 20}
+    assert rec["far_r2"]["llm"] > 0.999
+    assert rec["far_r2"]["power"] > 0.999
+
+
+def test_far_labels_change_no_choice():
+    a = v4c.run_case(Bench(), case(), 42, llm=llm)
+    b = v4c.run_case(Bench(), case(far_y=np.arange(20.0)), 42, llm=llm)
+    assert (a["selected_baseline"], a["theta"]) == (b["selected_baseline"], b["theta"])
+
+
+def test_prompt_has_no_edge_or_far_labels():
+    seen = []
+
+    def spy(bench, prompt):
+        seen.append(prompt)
+        return llm(bench, prompt)
+
+    v4c.run_case(Bench(), case(far_y=np.full(20, 98765.0)), 42, llm=spy)
+    assert seen[0].count("->") == 41  # header + 40 fit rows
+    assert "98765" not in seen[0]
+
+
+def test_nn_failure_keeps_other_arms():
+    rec = v4c.run_case(Bench(nn_fails=True), case(), 42, llm=llm)
+    assert rec["far_r2"]["nn"] is None and "nn" in rec["errors"]
+    assert rec["far_r2"]["llm"] > 0.999
+
+
+def test_each_equation_counted_once():
+    def rec(seed, v):
+        return {"equation_id": "eq", "stratum": "s", "seed": seed,
+                "far_r2": {a: v if a == "blend_base" else None for a in v4c.ARMS}}
+
+    s = v4c.summarize([rec(1, 1.0), rec(2, 1.0), rec(3, None)])["all"]
+    assert s["n_equations"] == 1 and s["successes"]["blend_base"] == 1
+    assert s["primary"]["wins"] == 1
+
+
+def test_pilot_set_is_fixed_and_excludes_controls():
+    cases = [(f"{st}-{i}", None, None, None, {"stratum": st})
+             for st in v4c.PILOT_STRATA + ("controls",) for i in range(20)]
+    first = [c[0] for c in v4c.pilot_cases(cases)]
+    assert first == [c[0] for c in v4c.pilot_cases(cases[::-1])]
+    assert len(first) == 24 and not any(n.startswith("controls") for n in first)
