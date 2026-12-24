@@ -1,0 +1,122 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,float,hyperref}
+\title{HypatiaX Exp1 failure benchmark (v3c):\\far-region results and exploratory blend runs}
+\author{Draft for author review --- prepared with Claude}
+\date{24 December 2026}
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\maketitle
+
+\section{Summary}
+On this benchmark the results do not show that adding the LLM meaningfully improves far-region prediction.
+The hybrid reached $R^2\ge0.95$ in 87 of 1700 runs and the NN arm in 71.
+The 16 extra successes come from 4 distinct equations.
+The LLM in this benchmark was not shown any data rows, so this is not a test of what an LLM given data could do.
+
+\section{Setup}
+The benchmark has 341 equations in four groups, run with seeds 42, 99, 123, 777 and 2024.
+Models are fitted on the protocol's training region (noisy) and scored by $R^2$ on its far region (clean).
+Seeds vary method randomness only; the data for each equation is fixed, so the five runs of an equation are not independent samples.
+Three arms are reported: a neural network (\emph{NN}), the LLM formula alone (\emph{LLM}) and a router choosing between them (\emph{hybrid}).
+The LLM prompt is built from the description, domain, variable names, constants and formula guidance.
+When the NN fails its own quality check, a fallback prediction is scored as the NN arm (1159 of 1700 runs).
+
+One equation, ``Synthetic physics-style target feynman-iii.8.54'', exceeded the 600\,s case limit in all five seeds. Its cause is unknown.
+It is excluded below, leaving 1700 runs (340 equations).
+
+\section{Results}
+\begin{table}[H]\centering\small
+\caption{Runs with far-region $R^2\ge0.95$}
+\begin{tabular}{lrrrr}\toprule
+Group & Runs & NN & LLM & Hybrid \\ \midrule
+\texttt{feynman\_extrap} & 565 & 60 & 41 & 76 \\
+\texttt{controls} & 20 & 10 & 0 & 10 \\
+\texttt{generated\_families} & 1000 & 1 & 0 & 1 \\
+\texttt{literature\_failures} & 115 & 0 & 0 & 0 \\
+All & 1700 & 71 & 41 & 87 \\
+\bottomrule\end{tabular}
+\end{table}
+\begin{table}[H]\centering\small
+\caption{Median far-region $R^2$ over scored runs (number scored)}
+\begin{tabular}{lrrr}\toprule
+Group & NN & LLM & Hybrid \\ \midrule
+\texttt{feynman\_extrap} & $-0.057$ (565) & $-0.426$ (320) & $-0.041$ (565) \\
+\texttt{controls} & $-0.292$ (20) & $-4.008$ (20) & $-0.292$ (20) \\
+\texttt{generated\_families} & $-6.144$ (1000) & $-161.011$ (977) & $-6.144$ (1000) \\
+\texttt{literature\_failures} & $-4.516$ (115) & $-498.452$ (95) & $-4.516$ (115) \\
+All & $-2.029$ (1700) & $-75.639$ (1412) & $-2.029$ (1700) \\
+\bottomrule\end{tabular}
+\end{table}
+\begin{table}[H]\centering\small
+\caption{Successes by seed (340 equations each)}
+\begin{tabular}{rrrr}\toprule
+Seed & NN & LLM & Hybrid \\ \midrule
+42 & 15 & 8 & 18 \\
+99 & 14 & 8 & 17 \\
+123 & 14 & 9 & 18 \\
+777 & 14 & 8 & 17 \\
+2024 & 14 & 8 & 17 \\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item Distinct equations solved in at least one seed: NN 15, LLM 9, hybrid 19.
+\item Hybrid minus NN exceeded $+0.01$ in 16 runs and fell below $-0.01$ in 0.
+\item Router decisions: \texttt{nn\_abstention\_fallback} 1155, \texttt{nn} 524, \texttt{ensemble} 16, \texttt{nn\_fallback} 5.
+\item The LLM formula succeeded while the hybrid did not in 15 runs.
+\item The LLM arm had no scorable formula in 288 runs; its medians cover scored runs only.
+\end{itemize}
+
+\section{Exploratory blend variant (four controls only)}
+The blend adds a weighted correction from an LLM formula to the NN prediction; the weight is fitted on the outer edge of the training region.
+Unlike the benchmark above, its prompt includes training data and its NN is fitted on fewer rows (32 of 50), so the two sets of numbers are not comparable.
+It was designed after a controls smoke run, and its reply handling and token limit were changed after early live runs.
+Against its own NN, the ridge blend was better by more than 0.01 in 4 of 20 runs and worse by more than 0.01 in 3.
+It failed severely once (K2, seed 777) despite a small weight.
+\begin{table}[H]\centering\small
+\caption{Far-region $R^2$, ridge blend}
+\begin{tabular}{rlrrrrr}\toprule
+Seed & Case & NN & LLM & Blend & $\theta$ & Router \\ \midrule
+42 & K1 & $0.997$ & $-1.034$ & $0.993$ & 0.09 & $0.997$ \\
+42 & K2 & $-3.067$ & $1.000$ & $1.000$ & 1.00 & $-3.067$ \\
+42 & K3 & $-1.586$ & $-1.569$ & $-1.581$ & 0.30 & $-1.586$ \\
+42 & K4 & $0.979$ & $-19.879$ & $0.979$ & 0.00 & $0.979$ \\
+99 & K1 & $0.988$ & $0.049$ & $0.988$ & 0.00 & $0.988$ \\
+99 & K2 & $-3.015$ & $-1.281$ & $-1.281$ & 1.00 & $-3.015$ \\
+99 & K3 & $-1.584$ & $-1.447$ & $-1.584$ & 0.00 & $-1.584$ \\
+99 & K4 & $0.980$ & $-1.953$ & $0.980$ & 0.00 & $0.980$ \\
+123 & K1 & $-12.014$ & $-31.469$ & $-17.846$ & 0.85 & $-12.014$ \\
+123 & K2 & $-3.093$ & $1.000$ & $1.000$ & 1.00 & $-3.093$ \\
+123 & K3 & $-1.583$ & $-1.535$ & $-1.583$ & 0.00 & $-1.583$ \\
+123 & K4 & $0.986$ & $0.997$ & $0.994$ & 0.23 & $0.986$ \\
+777 & K1 & $0.991$ & $-0.425$ & $0.954$ & 0.24 & $0.991$ \\
+777 & K2 & $-3.050$ & $-2.4\times10^{27}$ & $-1.2\times10^{25}$ & 0.07 & $-3.050$ \\
+777 & K3 & $-1.586$ & $-1.298$ & $-1.586$ & 0.00 & $-1.586$ \\
+777 & K4 & $0.985$ & $-3.044$ & $0.985$ & 0.00 & $0.985$ \\
+2024 & K1 & $0.997$ & $0.965$ & $0.999$ & 0.14 & $0.997$ \\
+2024 & K2 & $-3.010$ & $0.998$ & $0.998$ & 1.00 & $-3.010$ \\
+2024 & K3 & $-1.588$ & $-1.515$ & $-1.588$ & 0.00 & $-1.588$ \\
+2024 & K4 & $0.983$ & $0.593$ & $0.983$ & 0.00 & $0.983$ \\
+\bottomrule\end{tabular}
+\end{table}
+
+\section{Limitations}
+\begin{itemize}
+\item The NN baseline is weak, so improvements over it say little. Stronger non-LLM baselines are missing.
+\item The LLM arm and the blend do not receive the same information.
+\item The blend has been run on four synthetic controls only.
+\item The full results combine two runs: 110 chunks from commit \texttt{88eceee} and chunk 7 from commit \texttt{3afb312}.
+\end{itemize}
+
+\section{Suggested next experiment}
+Fix the rules before looking at results: give every LLM-based method the same data; add polynomial and LLM-free symbolic-regression baselines;
+count each equation once; and pilot on equations not yet inspected.
+
+\section{Provenance}
+Full results: GitHub Actions runs 51563584987 and 51606431963, re-merged in pull request \#830 (commit \texttt{5b45c2b}).
+Blend: runs 51444720677, 51452528841, 51452533676, 51452538520 and 51452543546; values were taken from the job logs
+and are stored in \texttt{blend\_controls\_from\_logs.json}. Every table is generated by \texttt{make\_report.py}.
+\end{document}
