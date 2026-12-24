@@ -2232,6 +2232,7 @@ class HybridDiscoverySystem:
                     from hypatiax.tools.symbolic.hybrid_fold_search import (
                         evaluate_nested_hybrid_structure_search_on_training_folds,
                         extract_identity_safe_fold_promotions,
+                        build_fold_promotion_candidate_result,
                     )
                     from hypatiax.tools.symbolic.expression_tree_composition import (
                         compose_fold_subtree_candidates,
@@ -2309,24 +2310,11 @@ class HybridDiscoverySystem:
                                 search_strategy=_promotion_strategy,
                                 seed=_promotion_seed,
                             )
-                            _promotion_result = {
-                                "expression": _promotion_expression,
-                                "fit_expression": _promotion_expression,
-                                "fit_variable_names": list(
-                                    _promotion.get("fit_variable_names")
-                                    or _promotion["variable_names"]
-                                ),
-                                "fit_transform_state": copy.deepcopy(
-                                    _promotion.get("fit_transform_state")
-                                ),
-                                "fold_local_promotion": dict(_promotion),
-                                "source_provenance": [{
-                                    "source": "pysr_search",
-                                    "search_strategy": _promotion_strategy,
-                                    "seed": _promotion_seed,
-                                    "fold_origins": list(_promotion.get("fold_origins") or []),
-                                }],
-                            }
+                            _promotion_result = build_fold_promotion_candidate_result(
+                                _promotion,
+                                seed=_promotion_seed,
+                                search_strategy=_promotion_strategy,
+                            )
                             _promotion_record = dataclass_replace(
                                 _promotion_record,
                                 metrics={
