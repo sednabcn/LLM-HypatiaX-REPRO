@@ -292,6 +292,8 @@ def extract_identity_safe_fold_promotions(
             # contract. Preserve the exact fitted state nevertheless: downstream
             # predictor reconstruction requires an explicit frozen mapping.
             "fit_transform_state": copy.deepcopy(state),
+            "outer_x_log_flags": list(item.get("outer_x_log_flags") or []),
+            "outer_y_log": False,
             "seed": item.get("seed"),
             "promotion_contract": "identity_raw_space_v1",
             "far_test_data_used": False,
@@ -329,6 +331,8 @@ def build_fold_promotion_candidate_result(
         "fit_transform_state": copy.deepcopy(
             promotion.get("fit_transform_state")
         ),
+        "outer_x_log_flags": list(promotion.get("outer_x_log_flags") or []),
+        "outer_y_log": promotion.get("outer_y_log") is False,
         "fold_local_promotion": dict(promotion),
         "source_provenance": [{
             "source": "pysr_search",
@@ -414,6 +418,7 @@ def evaluate_hybrid_candidate_on_training_folds(
     minimum_valid_folds: int = 2,
     max_nfev: int = 500,
     budget_runtime: Any | None = None,
+    identity_raw_space: bool = False,
 ):
     """Evaluate an engine-space candidate with all transforms learned per fold.
 
@@ -433,6 +438,7 @@ def evaluate_hybrid_candidate_on_training_folds(
         minimum_valid_folds=minimum_valid_folds,
         max_nfev=max_nfev,
         budget_runtime=budget_runtime,
+        identity_raw_space=identity_raw_space,
     )
 
 
