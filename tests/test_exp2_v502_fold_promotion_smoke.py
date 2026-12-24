@@ -55,6 +55,8 @@ def test_v502_fold_promotion_preserves_transform_contract_through_replay():
     assert promotion["fit_transform_state"] == state
     assert promotion["fit_transform_state"] is not state
     assert promotion["fit_variable_names"] == ["x0", "V"]
+    assert promotion["outer_x_log_flags"] == [False, False]
+    assert promotion["outer_y_log"] is False
     assert promotion["recurrence_count"] == 3
     assert promotion["far_test_data_used"] is False
 
@@ -73,7 +75,7 @@ def test_v502_fold_promotion_preserves_transform_contract_through_replay():
             sp.sympify(
                 item["fit_expression"],
                 locals={"x0": x0, "V": V},
-            ) - expected_structure
+            ) / expected_structure - 1
         ) == 0
     )
     assert candidate["fit_variable_names"] == ["x0", "V"]
@@ -90,6 +92,8 @@ def test_v502_fold_promotion_preserves_transform_contract_through_replay():
     assert promotion_result["fit_variable_names"] == ["x0", "V"]
     assert promotion_result["fit_transform_state"] == state
     assert promotion_result["fit_transform_state"] is not candidate["fit_transform_state"]
+    assert promotion_result["outer_x_log_flags"] == [False, False]
+    assert promotion_result["outer_y_log"] is False
     assert promotion_result["fold_local_promotion"]["far_test_data_used"] is False
 
     # Replay only the selected symbolic expression on deterministic synthetic
@@ -112,3 +116,36 @@ def test_v502_fold_promotion_preserves_transform_contract_through_replay():
     assert replay_audit["status"] == "frozen_fit_transform_replay"
     assert replay_audit["x_scales"] == [1.0, 1.0]
     np.testing.assert_allclose(prediction, expected, rtol=1e-12, atol=1e-12)
+
+
+def test_identity_raw_promotion_uses_raw_fold_coordinates_and_refits_scale():
+    from hypatiax.tools.symbolic.training_validation import (
+        evaluate_engine_candidate_on_training_folds,
+        make_training_folds,
+        make_symbolic_refit_predictor,
+    )
+
+    X = np.column_stack((
+        np.linspace(0.001, 0.01, 120),
+        np.linspace(10.0, 1000.0, 120),
+    ))
+    y = 0.5 * X[:, 0] * X[:, 1] ** 2
+    folds = make_training_folds(
+        len(y), n_splits=3, n_repeats=1,
+        validation_fraction=0.2, seed=42,
+        strategy="expanding_window",
+    )
+    expression = "1.0 * x0 * V**2"
+    summary = evaluate_engine_candidate_on_training_folds(
+        expression, ["x0", "V"], ["x0", "V"], X, y, folds,
+        minimum_valid_folds=3, identity_raw_space=True,
+    )
+    assert summary.valid_fold_count == 3
+    assert summary.mean_normalized_rmse < 1e-8
+
+    # Final coefficient fitting occurs only after the candidate has been
+    # selected; it uses all training rows and never sees far-region rows.
+    refit = make_symbolic_refit_predictor(expression, ["x0", "V"])
+    prediction, fitted_expression = refit(X, y, X)
+    np.testing.assert_allclose(prediction, y, rtol=1e-8, atol=1e-8)
+    assert "0.5" in fitted_expression or "0.500" in fitted_expression
