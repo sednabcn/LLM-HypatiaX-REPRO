@@ -983,3 +983,29 @@ def compute_extrap_r2_far(
             )
 
     return extrap_r2_far, extrap_rmse_far, extrap_error_pct
+
+
+def build_symbolic_fit_predictor_from_worker_result(result: Dict[str, Any]):
+    """Reconstruct the exact predictor contract serialized by an Exp2 worker.
+
+    Identity-raw promotions must bypass inherited fit transforms and outer
+    log flags. Ordinary candidates continue to use their frozen transforms.
+    """
+    if not isinstance(result, dict):
+        raise ValueError("symbolic worker result must be a mapping")
+    identity_raw_space = bool(result.get("identity_raw_space", False))
+    predictor = build_symbolic_fit_predictor(
+        result.get("fit_expression"),
+        result.get("fit_variable_names"),
+        result.get("fit_transform_state"),
+        x_log_flags=result.get("x_log_flags"),
+        y_log=bool(result.get("y_log", False)),
+        identity_raw_space=identity_raw_space,
+    )
+    return predictor, {
+        "status": (
+            "identity_raw_space_replay"
+            if identity_raw_space else "frozen_fit_transform_replay"
+        ),
+        "identity_raw_space": identity_raw_space,
+    }

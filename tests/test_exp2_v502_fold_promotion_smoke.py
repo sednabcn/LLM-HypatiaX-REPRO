@@ -226,3 +226,36 @@ def test_subprocess_handoff_resolves_identity_raw_contract_by_selected_candidate
     assert selected_candidate_uses_identity_raw_space(
         {"selected_candidate_id": "x", "candidates": []}
     ) is False
+
+
+def test_parent_worker_predictor_handoff_honors_identity_raw_contract():
+    from hypatiax.experiments.benchmarks.exp2_extrapolation_core import (
+        build_symbolic_fit_predictor_from_worker_result,
+    )
+
+    X = np.array([[0.002, 20.0], [0.004, 40.0], [0.008, 80.0]])
+    expected = 0.5 * X[:, 0] * X[:, 1] ** 2
+    worker_result = {
+        "fit_expression": "0.5 * x0 * V**2",
+        "fit_variable_names": ["x0", "V"],
+        # Deliberately conflicting inherited transforms: identity-raw must win.
+        "fit_transform_state": {
+            "input_feature_count": 2,
+            "x_scales": [1000.0, 0.01],
+            "y_std": 1e20,
+            "feature_names": ["x0", "V"],
+        },
+        "x_log_flags": [True, True],
+        "y_log": True,
+        "identity_raw_space": True,
+    }
+    predictor, audit = build_symbolic_fit_predictor_from_worker_result(worker_result)
+    np.testing.assert_allclose(predictor(X), expected, rtol=1e-12, atol=1e-12)
+    assert audit == {
+        "status": "identity_raw_space_replay",
+        "identity_raw_space": True,
+    }
+
+    worker_result["identity_raw_space"] = False
+    _, ordinary_audit = build_symbolic_fit_predictor_from_worker_result(worker_result)
+    assert ordinary_audit["status"] == "frozen_fit_transform_replay"
