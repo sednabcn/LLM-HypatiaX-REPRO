@@ -407,6 +407,11 @@ def unusable_reply(r):
     return r.get("llm_rejected", {}).get("edge")
 
 
+def constant_reply(r):
+    """A formula that ran but is constant: a miss for the llm arm, not a broken run."""
+    return str(unusable_reply(r) or "").startswith("constant_predictions")
+
+
 def timed_out(r):
     return str(r["errors"].get("case", "")).startswith("timed out")
 
@@ -540,9 +545,13 @@ def main(argv=None):
     summary = summarize(records)
     n_errors = sum(bool(r["errors"] or r["llm"].get("error")) for r in records)
     (a.out_dir / f"v4c_{a.set}_summary.json").write_text(json.dumps(summary, indent=1))
-    unusable = {r["equation_id"]: unusable_reply(r) for r in records if unusable_reply(r)}
+    constant = sorted({r["equation_id"] for r in records if constant_reply(r)})
+    unusable = {r["equation_id"]: unusable_reply(r) for r in records
+                if unusable_reply(r) and not constant_reply(r)}
     n_far = sum(set(r.get("llm_rejected", {})) == {"far"} for r in records)
     text = markdown(summary, n_errors, sum(bool(unusable_reply(r)) for r in records), n_far)
+    if constant:
+        text += f"Constant formulas, counted as a miss for the llm arm: {', '.join(constant)}\n"
     gave_up = [r["equation_id"] for r in records if r.get("gave_up")]
     if gave_up:
         text += f"Timed out and counted as a failure for every method: {', '.join(gave_up)}\n"
