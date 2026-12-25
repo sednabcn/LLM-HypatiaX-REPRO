@@ -3961,14 +3961,19 @@ class HybridSystemV50_2Method(BaseMethod):
         # final retries fit inside the outer per-method deadline.
         _per_attempt_to = min(_budget_per_attempt, _PYSR_TIMEOUT)
 
+        from hypatiax.experiments.benchmarks.exp2_llm_mode import (
+            resolve_exp2_hybrid_llm_settings,
+        )
+        _exp2_use_llm, _exp2_llm_mode = resolve_exp2_hybrid_llm_settings()
+
         _tc_kwargs = {
             "max_iterations": _n_iter_adaptive,
             "pysr_timeout":   _per_attempt_to,
             "max_retries":    _MAX_RETRIES_V50_2,
-            # Exp2's HybridDiscovery arm is the actual LLM-guided hybrid,
-            # distinct from method 5's pure-PySR SymbolicEngine baseline.
-            "use_llm": True,
-            "llm_mode": "hybrid",
+            # Preserve the hybrid default, but permit an explicit, auditable
+            # PySR-only diagnostic. HYPATIAX_NOLLM_ARM is an Exp1 selector.
+            "use_llm": _exp2_use_llm,
+            "llm_mode": _exp2_llm_mode,
             "llm_n_candidates": 3,
             "llm_temperature": 0.25,
             # Match config/repro.yaml's declared PySR operator search space.

@@ -3276,6 +3276,12 @@ jobs:
             export EXPERIMENT_LABEL="exp1_five_seed${SHARD_SEEDS}"
             bash run_all.sh --step exp1_five 2>&1 | tee /tmp/run_all_step.log
           elif [[ "${EXP}" == "exp2_route_smoke" || "${EXP}" == "exp2_v502_closure" || "${EXP}" == "exp2_v502_bose_smoke" || "${EXP}" == "exp2_v502_gap_verify" || "${EXP}" == "exp2_v502_coulomb_diagnostic" || "${EXP}" == "exp2_v502_capacitor_tree_smoke" ]]; then
+            LLM_MODE_ARGS=()
+            if [[ "${EXP}" == "exp2_route_smoke" ]]; then
+              # This diagnostic specifically verifies that Exp2 method 6 can
+              # run with the LLM provider disabled, independent of the Exp1 flag.
+              LLM_MODE_ARGS=(--llm-mode none)
+            fi
             python3 "${SCRIPT_PATH}" \
               --output-root "${RESULTS_DIR}/${RESULT_SUBDIR}" \
               --samples "${FEYNMAN_SAMPLES}" \
@@ -3283,6 +3289,7 @@ jobs:
               --pysr-timeout "${FEYNMAN_TIMEOUT}" \
               --method-timeout "${METHOD_TIMEOUT}" \
               --populations "${PYSR_POPULATIONS}" \
+              "${LLM_MODE_ARGS[@]}" \
               2>&1 | tee /tmp/run_all_step.log
           else
             if [[ "${EXP}" == "exp2_feynman_extrap" ]]; then

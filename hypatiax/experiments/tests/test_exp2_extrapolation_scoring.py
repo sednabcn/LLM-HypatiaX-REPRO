@@ -464,8 +464,18 @@ def test_exp2_hybrid_discovery_uses_llm_hybrid_and_repro_search_config():
         root / "hypatiax/experiments/benchmarks/run_comparative_suite_benchmark_v2.py"
     ).read_text(encoding="utf-8")
 
-    assert '"use_llm": True' in source
-    assert '"llm_mode": "hybrid"' in source
+    from hypatiax.experiments.benchmarks.exp2_llm_mode import (
+        resolve_exp2_hybrid_llm_settings,
+    )
+
+    # The default remains hybrid, while the explicit environment contract can
+    # disable the provider for controlled no-LLM arms.
+    assert resolve_exp2_hybrid_llm_settings({}) == (True, "hybrid")
+    assert resolve_exp2_hybrid_llm_settings(
+        {"HYPATIAX_EXP2_HYBRID_USE_LLM": "0"}
+    ) == (False, "none")
+    assert '"use_llm": _exp2_use_llm' in source
+    assert '"llm_mode": _exp2_llm_mode' in source
     assert '"llm_temperature": 0.25' in source
     assert '"use_transcendental_compositions": True' in source
     assert 'kwargs.get("use_transcendental_compositions", True)' in source
