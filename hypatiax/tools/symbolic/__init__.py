@@ -18,6 +18,8 @@ __all__ = [
     "ConstraintOutcome",
     "CandidateRecord",
     "DiscoveryReport",
+    "FittedSymbolicModel",
+    "fitted_symbolic_model_from_dict",
     "CandidateValidator",
     "FoldFeaturePreprocessor",
     "FoldFeaturePlan",
@@ -128,6 +130,8 @@ def __getattr__(name: str):
         module = import_module(".v60_multi_basis_evidence", __name__)
     elif name == "select_native_multi_basis_candidates_from_verified_evidence":
         module = import_module(".v60_multi_basis_objective_selection", __name__)
+    elif name in {"FittedSymbolicModel", "fitted_symbolic_model_from_dict"}:
+        module = import_module(".fitted_model_contract", __name__)
     elif name in {
         "DiscoveryProblem",
         "discovery_problem_from_dict",
