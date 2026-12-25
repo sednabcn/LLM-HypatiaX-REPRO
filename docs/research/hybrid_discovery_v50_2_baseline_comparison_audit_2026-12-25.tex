@@ -1,0 +1,75 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{xurl}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\title{HybridDiscoverySystem v50.2\\Historical Baseline Comparison Audit}
+\author{Artifact-only analysis}
+\date{25 December 2026}
+\begin{document}
+\maketitle
+\section*{Executive finding}
+A complete historical 98-equation Feynman Exp2 run was located and compared with a later 98-equation run. Both share the same named equation cohort, six methods, 200 samples per equation, noiseless protocol, seed 42, and 80/20 split (160 training / 40 far-region rows). Saved far-target vectors match exactly for 92 of 98 equation records; six differ and are excluded from strict paired scoring.
+
+For \texttt{HybridDiscoverySystem v50\_2 (tools)}, successful equation records increased from \textbf{44/98 (44.9\%)} to \textbf{76/98 (77.6\%)}. On the 92 target-aligned cases, only 31 have usable v50.2 far NRMSE in both runs. Within those 31, the later run improved 10, worsened 15, and tied 6 (absolute difference $\leq 10^{-12}$). This indicates increased coverage, not uniform score improvement.
+
+The source revisions differ, so the deltas cannot be attributed to a single code change. This is not evidence of causal improvement or scientific superiority.
+
+\section{Runs and provenance}
+\begin{itemize}[leftmargin=*]
+\item Historical: \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/50367383115}{run 50367383115}, commit \texttt{94c0537c2a0a4f6603261c30e537d151e87b3580}.
+\item Later: \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/51568118145}{run 51568118145}, commit \texttt{59c6d7031213f123a83df427d215e5a1be0f2a7e}.
+\end{itemize}
+Both aggregate artifacts report 98 equations, six methods, and 588 method-equation rows. Both protocol manifests report extrapolation mode, 200 samples, zero noise, noise seed 42, and threshold 0.999999. Benchmark rows report 160 training and 40 far-region samples for all 98 records. Split-count and range-bound fields match across the 98 named records; exact far-target vectors match for 92.
+
+\section{Success coverage}
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Method & Historical & Later \\
+\midrule
+EnhancedHybridSystemDeFi (core) & 98/98 & 98/98 \\
+HybridDiscoverySystem v50\_2 (tools) & 44/98 & 76/98 \\
+HybridSystemLLMNN all-domains (core) & 98/98 & 98/98 \\
+ImprovedNN (core) & 98/98 & 98/98 \\
+PureLLM Baseline (core) & 98/98 & 98/98 \\
+SymbolicEngineWithLLM (tools) & 57/98 & 98/98 \\
+\bottomrule
+\end{tabular}
+\end{center}
+A successful row means a usable scored result exists in the saved benchmark record; it does not establish scientific correctness or physical equation recovery.
+
+\section{Strict paired v50.2 score comparison}
+The strict paired subset requires an exact match of the saved far-target vector and a successful v50.2 result with available far NRMSE in both runs. This leaves 31 of 98 records.
+\begin{itemize}[leftmargin=*]
+\item Lower far NRMSE in later run: 10 cases.
+\item Higher far NRMSE in later run: 15 cases.
+\item Effectively tied (absolute difference $\leq 10^{-12}$): 6 cases.
+\item Median far NRMSE: historical $4.8557\times10^{-8}$; later $1.9282\times10^{-6}$.
+\item Mean far NRMSE: historical $1.9904\times10^{-3}$; later $1.8468\times10^{-3}$.
+\end{itemize}
+The mean is tail-sensitive, while the median shifts upward. These summaries should not be interpreted in isolation because the paired subset is small and conditioned on successful outcomes.
+
+\section{Non-aligned target records}
+The six records with different saved far-target vectors are: Allometric scaling law [M] and [joint]; Arrhenius rate constant [T] and [joint]; Henderson--Hasselbalch [HA] and [joint]. They are excluded from strict paired score counts. Matching sample counts and range bounds do not make different target vectors paired outcomes.
+
+\section{Limitations}
+\begin{enumerate}[leftmargin=*]
+\item The source commits differ; causal attribution to a particular change is not possible.
+\item Six of 98 far-target arrays differ and are excluded from paired scoring.
+\item Only 31 cases support a paired v50.2 score comparison; this is a success-conditioned subset.
+\item This is a single-seed (42) comparison, not a multi-seed robustness study.
+\item Numerical extrapolation does not prove recovery of the intended physical law or symbolic structure.
+\item The later manifest flags fully identical output pairs among several core methods; their agreement is not independent corroboration.
+\end{enumerate}
+
+\section{Decision}
+Do not claim uniform v50.2 improvement or causal attribution. Do not spend experiment budget on another full 98-equation run solely to repeat this comparison. Preserve both artifacts as a historical, partially paired diagnostic. For future algorithm changes, freeze source and data-generation provenance; require exact equation, seed, split, and target-array identity; report coverage separately from score changes; and retain per-equation regressions.
+
+\section{Artifact references}
+Historical aggregate: run 50367383115, artifact 17277684020. Later aggregate: run 51568118145, artifact 17779888795. Each contains benchmark rows, summary metadata, and per-domain protocol files.
+\end{document}
