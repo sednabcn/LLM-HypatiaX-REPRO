@@ -9,10 +9,10 @@
    "sparse": 44,
    "baseline_selected": 62,
    "nn": 12,
-   "llm": 31,
+   "llm": 32,
    "router": 19,
-   "blend_nn": 40,
-   "blend_base": 74
+   "blend_nn": 39,
+   "blend_base": 71
   },
   "undefined": {
    "mean": 0,
@@ -22,16 +22,16 @@
    "sparse": 0,
    "baseline_selected": 0,
    "nn": 0,
-   "llm": 4,
+   "llm": 1,
    "router": 0,
    "blend_nn": 0,
    "blend_base": 0
   },
   "primary": {
    "comparison": "blend_base vs baseline_selected",
-   "wins": 15,
+   "wins": 12,
    "losses": 3,
-   "sign_test_p": 0.007537841796875
+   "sign_test_p": 0.03515625
   }
  },
  "controls": {
@@ -44,7 +44,7 @@
    "sparse": 3,
    "baseline_selected": 4,
    "nn": 2,
-   "llm": 0,
+   "llm": 1,
    "router": 2,
    "blend_nn": 2,
    "blend_base": 4
@@ -79,10 +79,10 @@
    "sparse": 34,
    "baseline_selected": 35,
    "nn": 10,
-   "llm": 27,
-   "router": 16,
-   "blend_nn": 34,
-   "blend_base": 46
+   "llm": 24,
+   "router": 14,
+   "blend_nn": 28,
+   "blend_base": 43
   },
   "undefined": {
    "mean": 0,
@@ -92,16 +92,16 @@
    "sparse": 0,
    "baseline_selected": 0,
    "nn": 0,
-   "llm": 2,
+   "llm": 1,
    "router": 0,
    "blend_nn": 0,
    "blend_base": 0
   },
   "primary": {
    "comparison": "blend_base vs baseline_selected",
-   "wins": 13,
+   "wins": 10,
    "losses": 2,
-   "sign_test_p": 0.00738525390625
+   "sign_test_p": 0.03857421875
   }
  },
  "generated_families": {
@@ -114,9 +114,9 @@
    "sparse": 7,
    "baseline_selected": 21,
    "nn": 0,
-   "llm": 4,
-   "router": 1,
-   "blend_nn": 3,
+   "llm": 6,
+   "router": 2,
+   "blend_nn": 8,
    "blend_base": 21
   },
   "undefined": {
@@ -127,7 +127,7 @@
    "sparse": 0,
    "baseline_selected": 0,
    "nn": 0,
-   "llm": 1,
+   "llm": 0,
    "router": 0,
    "blend_nn": 0,
    "blend_base": 0
@@ -149,8 +149,8 @@
    "sparse": 0,
    "baseline_selected": 2,
    "nn": 0,
-   "llm": 0,
-   "router": 0,
+   "llm": 1,
+   "router": 1,
    "blend_nn": 1,
    "blend_base": 3
   },
@@ -162,7 +162,7 @@
    "sparse": 0,
    "baseline_selected": 0,
    "nn": 0,
-   "llm": 1,
+   "llm": 0,
    "router": 0,
    "blend_nn": 0,
    "blend_base": 0

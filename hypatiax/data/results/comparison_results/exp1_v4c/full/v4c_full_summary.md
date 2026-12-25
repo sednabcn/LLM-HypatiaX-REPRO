@@ -9,12 +9,13 @@ Equations reaching far-region R^2 >= 0.95 (each counted once)
 | sparse | 44/340 | 3/4 | 34/113 | 7/200 | 0/23 |
 | baseline_selected | 62/340 | 4/4 | 35/113 | 21/200 | 2/23 |
 | nn | 12/340 | 2/4 | 10/113 | 0/200 | 0/23 |
-| llm | 31/340 | 0/4 | 27/113 | 4/200 | 0/23 |
-| router | 19/340 | 2/4 | 16/113 | 1/200 | 0/23 |
-| blend_nn | 40/340 | 2/4 | 34/113 | 3/200 | 1/23 |
-| blend_base | 74/340 | 4/4 | 46/113 | 21/200 | 3/23 |
+| llm | 32/340 | 1/4 | 24/113 | 6/200 | 1/23 |
+| router | 19/340 | 2/4 | 14/113 | 2/200 | 1/23 |
+| blend_nn | 39/340 | 2/4 | 28/113 | 8/200 | 1/23 |
+| blend_base | 71/340 | 4/4 | 43/113 | 21/200 | 3/23 |
 
-Primary, blend_base vs baseline_selected: 15 wins, 3 losses, exact sign test p = 0.00754
+Primary, blend_base vs baseline_selected: 12 wins, 3 losses, exact sign test p = 0.0352
 Records with an error: 0
-Replies without a usable formula: 4
+Replies without a usable formula: 1
 Formulas usable on the edge rows but not in the far region: 0
+Constant formulas, counted as a miss for the llm arm: Synthetic physics-style target feynman-ii.11.28
