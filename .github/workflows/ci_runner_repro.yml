@@ -2302,7 +2302,7 @@ jobs:
         run: python3 .github/scripts/compute_pending_task_matrix.py
 
       - name: Save plan checkpoint cache
-        if: ${{ always() && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
+        if: ${{ always() && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_coulomb_diagnostic' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
         uses: actions/cache/save@v4.2.3
         with:
           path: checkpoint_plan.json
@@ -2634,7 +2634,7 @@ jobs:
 
       - name: Restore shard checkpoint
         id: restore_worker
-        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && github.event.inputs.experiment != 'exp1-provenance' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && github.event.inputs.experiment != 'exp1-provenance' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_coulomb_diagnostic' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
         uses: actions/cache/restore@v4.2.3
         with:
           path: checkpoint_worker_shard${{ matrix.shard }}.json
@@ -2777,7 +2777,7 @@ jobs:
             "${{ github.workspace }}/logs"
 
       - name: Seed shard checkpoint from committed results (cache miss only)
-        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && steps.restore_worker.outputs.cache-hit != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && steps.restore_worker.outputs.cache-hit != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_coulomb_diagnostic' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
         env:
           SHARD_IDS_JSON: ${{ matrix.ids }}
           RESULT_SUBDIR:  ${{ needs.plan.outputs.result_subdir }}
@@ -4738,7 +4738,7 @@ jobs:
           echo "  OK suppB_sc output files present."
 
       - name: Save shard checkpoint
-        if: ${{ always() && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
+        if: ${{ always() && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_coulomb_diagnostic' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
         env:
           SHARD_IDS: ${{ matrix.ids }}
         run: |
@@ -4937,14 +4937,14 @@ jobs:
           PYEOF
 
       - name: Persist shard checkpoint to cache
-        if: ${{ always() && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
+        if: ${{ always() && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_coulomb_diagnostic' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
         uses: actions/cache/save@v4.2.3
         with:
           path: checkpoint_worker_shard${{ matrix.shard }}.json
           key: checkpoint-worker-${{ github.event.inputs.experiment }}-shard${{ matrix.shard }}-${{ github.ref_name }}-${{ github.run_id }}
 
       - name: Copy shard checkpoint into result subdir
-        if: ${{ always() && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
+        if: ${{ always() && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_coulomb_diagnostic' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
         env:
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
           SHARD:         ${{ matrix.shard }}
@@ -5208,7 +5208,7 @@ jobs:
           retention-days: ${{ github.event.inputs.experiment == 'exp1-provenance' && 90 || 30 }}
 
       - name: Commit and push shard results to repo
-        if: ${{ success() && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').four_way_smoke != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_feynman_extrap' && needs.plan.outputs.exp_id != 'exp2_route_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_closure' && needs.plan.outputs.exp_id != 'exp2_v502_bose_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_gap_verify' && needs.plan.outputs.exp_id != 'exp2_v502_capacitor_tree_smoke' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
+        if: ${{ success() && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').four_way_smoke != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_feynman_extrap' && needs.plan.outputs.exp_id != 'exp2_route_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_closure' && needs.plan.outputs.exp_id != 'exp2_v502_bose_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_gap_verify' && needs.plan.outputs.exp_id != 'exp2_v502_coulomb_diagnostic' && needs.plan.outputs.exp_id != 'exp2_v502_capacitor_tree_smoke' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
         env:
           EXP:           ${{ needs.plan.outputs.exp_id }}
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
@@ -5431,7 +5431,7 @@ jobs:
           done
 
       - name: Verify results committed to repo
-        if: ${{ success() && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && needs.plan.outputs.exp_id != 'exp2_route_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_closure' && needs.plan.outputs.exp_id != 'exp2_v502_bose_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_gap_verify' && needs.plan.outputs.exp_id != 'exp2_v502_capacitor_tree_smoke' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
+        if: ${{ success() && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && (needs.plan.outputs.exp_id != 'exp1_pca_seeds' || github.event.inputs.experiment != 'exp1_pca') && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_random_8020' && needs.plan.outputs.exp_id != 'exp2_protocol30_smoke_pca_4060' && needs.plan.outputs.exp_id != 'exp2_route_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_closure' && needs.plan.outputs.exp_id != 'exp2_v502_bose_smoke' && needs.plan.outputs.exp_id != 'exp2_v502_gap_verify' && needs.plan.outputs.exp_id != 'exp2_v502_coulomb_diagnostic' && needs.plan.outputs.exp_id != 'exp2_v502_capacitor_tree_smoke' && !startsWith(needs.plan.outputs.exp_id, 'exp1_ablation_matrix_') }}
         env:
           EXP:           ${{ needs.plan.outputs.exp_id }}
           RESULT_SUBDIR: ${{ needs.plan.outputs.result_subdir }}
