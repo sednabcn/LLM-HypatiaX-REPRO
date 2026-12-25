@@ -1039,11 +1039,17 @@ def build_symbolic_fit_predictor_from_worker_result(result: Dict[str, Any]):
         }
 
     # Backward-compatible path for artifacts created before contract v1.
+    # Older in-memory callers may supply the same deeply immutable mappings
+    # used by the fitted-model contract; normalize the outer transform mapping
+    # at this execution boundary before calling the legacy dict-based builder.
     identity_raw_space = bool(result.get("identity_raw_space", False))
+    legacy_transform_state = result.get("fit_transform_state")
+    if hasattr(legacy_transform_state, "items") and not isinstance(legacy_transform_state, dict):
+        legacy_transform_state = dict(legacy_transform_state)
     predictor = build_symbolic_fit_predictor(
         result.get("fit_expression"),
         result.get("fit_variable_names"),
-        result.get("fit_transform_state"),
+        legacy_transform_state,
         x_log_flags=result.get("x_log_flags"),
         y_log=bool(result.get("y_log", False)),
         identity_raw_space=identity_raw_space,
