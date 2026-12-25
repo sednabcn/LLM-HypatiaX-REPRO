@@ -986,13 +986,53 @@ def compute_extrap_r2_far(
 
 
 def build_symbolic_fit_predictor_from_worker_result(result: Dict[str, Any]):
-    """Reconstruct the exact predictor contract serialized by an Exp2 worker.
+    """Reconstruct a worker predictor, preferring the versioned model contract.
 
-    Identity-raw promotions must bypass inherited fit transforms and outer
-    log flags. Ordinary candidates continue to use their frozen transforms.
+    The legacy scalar envelope remains supported for older saved artifacts.
+    New contracts are strictly deserialized and their declared prediction
+    spaces are checked before the existing frozen-transform evaluator runs.
     """
     if not isinstance(result, dict):
         raise ValueError("symbolic worker result must be a mapping")
+
+    fitted_spec = result.get("fitted_symbolic_model")
+    if fitted_spec is not None:
+        from hypatiax.tools.symbolic.fitted_model_contract import (
+            fitted_symbolic_model_from_dict,
+        )
+
+        model = fitted_symbolic_model_from_dict(fitted_spec)
+        input_transform = dict(model.input_transform)
+        output_transform = dict(model.output_transform)
+        identity_raw_space = bool(input_transform.get("identity_raw_space", False))
+        if model.expression_space != (
+            "raw_input" if identity_raw_space or not input_transform.get("fit_transform_state")
+            else "transformed_input"
+        ):
+            raise ValueError("fitted model expression_space conflicts with its input transform")
+        if model.output_space != "raw_output":
+            raise ValueError("worker does not support non-raw fitted model outputs")
+        if model.input_variable_names != tuple(result.get("variable_names") or model.input_variable_names):
+            raise ValueError("fitted model raw input schema conflicts with worker result")
+        predictor = build_symbolic_fit_predictor(
+            model.expression,
+            list(model.expression_variable_names),
+            dict(input_transform.get("fit_transform_state") or {}),
+            x_log_flags=list(input_transform.get("x_log_flags") or []),
+            y_log=bool(output_transform.get("y_log", False)),
+            identity_raw_space=identity_raw_space,
+        )
+        return predictor, {
+            "status": (
+                "identity_raw_space_replay"
+                if identity_raw_space else "frozen_fit_transform_replay"
+            ),
+            "identity_raw_space": identity_raw_space,
+            "model_id": model.model_id,
+            "contract_version": model.schema_version,
+        }
+
+    # Backward-compatible path for artifacts created before contract v1.
     identity_raw_space = bool(result.get("identity_raw_space", False))
     predictor = build_symbolic_fit_predictor(
         result.get("fit_expression"),
@@ -1008,4 +1048,5 @@ def build_symbolic_fit_predictor_from_worker_result(result: Dict[str, Any]):
             if identity_raw_space else "frozen_fit_transform_replay"
         ),
         "identity_raw_space": identity_raw_space,
+        "contract_version": "legacy",
     }
