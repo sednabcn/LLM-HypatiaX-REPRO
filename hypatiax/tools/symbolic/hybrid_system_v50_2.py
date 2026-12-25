@@ -2159,7 +2159,7 @@ class HybridDiscoverySystem:
                 input_transform={
                     "identity_raw_space": _contract_identity_raw,
                     "x_log_flags": _contract_x_log_flags,
-                    "fit_transform_state": _contract_transform_state,
+                    "fit_transform_state": _contract_input_transform_state,
                 },
                 output_transform=_contract_output_transform,
                 expression_space=(
