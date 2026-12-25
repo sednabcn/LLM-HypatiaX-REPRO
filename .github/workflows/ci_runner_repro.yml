@@ -1045,7 +1045,6 @@ jobs:
           echo "run_map=${RUN_MAP}" >> "${GITHUB_OUTPUT}"
           echo "All ${#SEEDS[@]} seed runs dispatched: ${RUN_MAP}"
 
-          # One shared wait window for all five seed workflows. Each has one 330-minute
           WAIT_SECS="${WAIT_SECS:-21000}"
           WAIT_DEADLINE=$(( $(date +%s) + WAIT_SECS ))
           FAILED_RUNS=()
@@ -1144,7 +1143,6 @@ jobs:
           else
             echo "Isolated output copies disabled (archive_isolated=false). Canonical result files are unchanged."
           fi
-          # The seed runs committed their results to ${REF} after this job checked out.
           git fetch --depth=1 origin "${REF}"
           git reset --hard FETCH_HEAD
           _TRAIN_PCT="$(python3 -c 'import sys; print(int(round((1-float(sys.argv[1]))*100)))' "${TEST_SIZE}")"
@@ -1349,8 +1347,6 @@ jobs:
           STARTED_IDS=()
           PENDING_KEYS=()
           WINDOW_SIZE=3
-          # The master job is capped at six hours by GitHub Actions. Keep a
-          # fifteen-minute shutdown margin for manifest upload and job handoff.
           DEADLINE=$(( $(date +%s) + 20700 ))
           RESUME_CAMPAIGN_ID=""
           RESUME_CHILDREN=""
@@ -1417,10 +1413,6 @@ jobs:
             exit 1
           fi
 
-          # Queue only missing combinations for a fresh campaign. Resume requests
-          # are required to supply all 12 successful children and remain read-only.
-          # Queue only missing combinations. Existing successful children
-          # remain in RUN_IDS and are included in the same strict validation.
           for SPLIT in "${SPLITS[@]}"; do
             for ARM in "${ARMS[@]}"; do
               KEY="${SPLIT}/${ARM}"
@@ -1478,7 +1470,6 @@ jobs:
           NEXT_INDEX=0
           TOTAL_CHILDREN="${#PENDING_KEYS[@]}"
           while [[ ${NEXT_INDEX} -lt ${TOTAL_CHILDREN} || ${#ACTIVE[@]} -gt 0 ]]; do
-            # Fill available slots first, never exceeding the concurrency cap.
             while [[ ${NEXT_INDEX} -lt ${TOTAL_CHILDREN} && ${#ACTIVE[@]} -lt ${WINDOW_SIZE} ]]; do
               dispatch_child "${PENDING_KEYS[${NEXT_INDEX}]}"
               NEXT_INDEX=$((NEXT_INDEX+1))
@@ -1630,9 +1621,6 @@ jobs:
             DEST="${ROOT}/${SPLIT}/${ARM}"
             mkdir -p "${DEST}"
             for SHARD in 0 1 2 3 4; do
-              # Each seed artifact contains shared root-level files (for example
-              # fixc3_baseline.json). Extract each ZIP in isolation to avoid
-              # collisions, then merge only its unique seed checkpoint directory.
               SHARD_DEST="${DOWNLOAD_ROOT}/${SPLIT}/${ARM}/shard${SHARD}"
               mkdir -p "${SHARD_DEST}"
               gh run download "${RUN_ID}" --repo "${REPO}" \
@@ -1752,15 +1740,11 @@ jobs:
           EXP: ${{ github.event.inputs.experiment }}
         run: |
           set -euo pipefail
-          # exp1_pca intentionally uses the generic planner/matrix. Dedicated fan-out
-          # protocols are excluded here so they cannot also launch a generic shard.
           if [[ "$EXP" == "core15_ablation_matrix" ]]; then
             echo "is_pca=false"   >> "$GITHUB_OUTPUT"
             echo "skip_plan=true" >> "$GITHUB_OUTPUT"
             echo "::notice::Core-15 master orchestration runs in this workflow; generic planning is disabled."
           elif [[ "$EXP" == "exp1_4060_seeds" || "$EXP" == "exp1_8020_seeds" || "$EXP" == "exp1_failure_seeds" || "$EXP" == "exp1_failure_pca_seeds" || "$EXP" == "exp1_v4_failure" || "$EXP" == "exp1_hypatiax_stats_4060_seeds" || "$EXP" == "exp1_hypatiax_stats_8020_seeds" || "$EXP" == "expg_stats_4060_seeds" || "$EXP" == "expg_stats_8020_seeds" ]]; then
-            # Dedicated five-seed matrix owns this run; disable generic planning without
-            # activating the unrelated PCA runner jobs.
             echo "is_pca=false"   >> "$GITHUB_OUTPUT"
             echo "skip_plan=true" >> "$GITHUB_OUTPUT"
             echo "::notice::${EXP} uses its dedicated five-seed matrix; generic planning is disabled."
@@ -1835,8 +1819,6 @@ jobs:
             case "${EXP1_SPLIT_PROTOCOL}" in
               pca_8020|pca_4060) EXP1_SPLIT_METHOD="pca" ;;
               random_8020)
-                # The input default is random_8020, which is never valid for a PCA-only
-                # experiment: use the experiment's own default so a bare dispatch runs.
                 echo "::notice::exp1_ablation_pca: exp1_split_protocol=random_8020 is the input default; using the experiment default pca_4060."
                 EXP1_SPLIT_PROTOCOL="pca_4060"; EXP1_SPLIT_METHOD="pca"; EXP1_TEST_SIZE="0.6" ;;
               *) echo "::error::exp1_ablation_pca requires exp1_split_protocol=pca_8020 or pca_4060 (got ${EXP1_SPLIT_PROTOCOL})."; exit 1 ;;
@@ -1860,8 +1842,6 @@ jobs:
               ;;
 
             exp1-provenance)
-              # Independent five-seed DeFi experiment; one seed per worker, all 74 cases.
-              # Run-ID isolation prevents checkpoint/result reuse across dispatches.
               SCRIPT="hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py"
               NEEDS_JULIA=false
               RESULT_SUBDIR="comparison_results/noise-noiseless/noiseless/defi/exp1-provenance/run-${{ github.run_id }}-attempt-${{ github.run_attempt }}"
@@ -1904,10 +1884,6 @@ jobs:
               ;;
 
             portfolio)
-              # exp1b). run_all.sh --step portfolio sees the shard's task ID and runs
-              # portfolio_variance_v3c2.py in sweep-only mode, which writes
-              # portfolio_variance_defi_seed_sweep_seed<N>.json straight into
-              # portfolio_variance_audit/ -- the dir generate_tables.py reads.
               SCRIPT="hypatiax/experiments/benchmarks/portfolio_variance_v3c2.py"
               NEEDS_JULIA=false
               RESULT_SUBDIR="portfolio_variance_audit"
@@ -1915,8 +1891,6 @@ jobs:
               ;;
 
             exp1b_seeds)
-              # exp1's 74-task DeFi benchmark re-run for the OTHER seeds (exp1 = seed 42),
-              # exactly as exp3b is exp3 for the other seeds. One seed per shard/runner.
               SCRIPT="hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py"
               NEEDS_JULIA=false
               RESULT_SUBDIR="comparison_results/noise-noiseless/noiseless/defi/multi-seeds"
@@ -1924,8 +1898,6 @@ jobs:
               ;;
 
             exp1_pca_seeds)
-              # NEEDS_JULIA=true because the pca_run_exp1 /
-              # pca_run_exp1b jobs install Julia + PySR for this same script.
               SCRIPT="hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py"
               NEEDS_JULIA=true
               RESULT_SUBDIR="comparison_results/noise-noiseless/noiseless/defi_pca/multi-seeds"
@@ -1933,7 +1905,6 @@ jobs:
               ;;
 
             exp1_failure_seeds|exp1_failure_pca_seeds)
-              # per-seed job (failure_run_seeds). Needs no Julia.
               SCRIPT="hypatiax/experiments/benchmarks/exp1_failure_benchmark.py"
               NEEDS_JULIA=false
               if [[ "$EXP" == "exp1_failure_seeds" ]]; then
@@ -1945,7 +1916,6 @@ jobs:
               ;;
 
             exp1_4060_seeds)
-              # Random 40/60 DeFi control: helper executes all five seeds sequentially.
               SCRIPT="hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c_4060.py"
               NEEDS_JULIA=false
               RESULT_SUBDIR="comparison_results/noise-noiseless/noiseless/defi_random_4060"
@@ -1953,8 +1923,6 @@ jobs:
               ;;
 
             exp1_8020_seeds)
-              # Random 80/20 DeFi counterpart of exp1_4060_seeds (v3c's native split): the
-              # dedicated five-seed matrix job owns this run; this entry only documents it.
               SCRIPT="hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v3c.py"
               NEEDS_JULIA=false
               RESULT_SUBDIR="comparison_results/noise-noiseless/noiseless/defi_random_8020"
@@ -1962,7 +1930,6 @@ jobs:
               ;;
 
             exp1_pca_8020_seeds)
-              # with its own script and its own result directory.
               SCRIPT="hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca_8020.py"
               NEEDS_JULIA=true
               RESULT_SUBDIR="comparison_results/noise-noiseless/noiseless/defi_pca_8020"
@@ -1970,21 +1937,12 @@ jobs:
               ;;
 
             exp1_hypatiax_stats_4060_seeds|exp1_hypatiax_stats_8020_seeds)
-              # DeFi matched stats benchmark. Dispatched through its dedicated five-seed
-              # matrix (generic planning is skipped), listed here so every planner
-              # experiment has a script, default seeds and a result directory.
-              # Map: .github/config/planner_exp1_map.json
               SCRIPT="hypatiax/experiments/benchmarks/exp1_hypatiax_stats_defi.py"
               NEEDS_JULIA=true
               RESULT_SUBDIR="ablation/exp1_hypatiax_stats_defi"
               DEFAULT_SEEDS="${SEEDS_IN:-42,99,123,777,2024}"
               ;;
             exp1_pca)
-              # exp1_pca = the 74-task PCA 40/60 DeFi benchmark over the FULL seed set, one
-              # worker (runner) per seed, all in parallel. Runs through the same plan/worker
-              # path as exp1_pca_seeds (exp_id is aliased below), but writes seed-tagged
-              # results into the canonical defi_pca/ dir so run_all.sh summary/qualify/audit
-              # keep reading them from there. Override the seed list with the 'seeds' input.
               SCRIPT="hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_pca.py"
               NEEDS_JULIA=true
               RESULT_SUBDIR="comparison_results/noise-noiseless/noiseless/defi_pca"
