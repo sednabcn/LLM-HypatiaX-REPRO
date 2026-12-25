@@ -282,7 +282,6 @@ def test_versioned_fitted_model_contract_drives_worker_prediction_replay():
                 "gm_pairs": [],
                 "ratio_pairs": [],
                 "reciprocal_indices": [],
-                "y_std": 1.0,
                 "feature_names": ["x0", "V"],
             },
         },
