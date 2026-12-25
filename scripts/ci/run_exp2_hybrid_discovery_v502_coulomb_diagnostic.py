@@ -72,13 +72,32 @@ def _coulomb_structure_audit(expression: str) -> dict:
         }
 
     nodes = tuple(sp.preorder_traversal(parsed))
-    charge_product = any(
-        isinstance(node, sp.Mul)
-        and sp.Symbol("q1", real=True) in node.free_symbols
-        and sp.Symbol("q2", real=True) in node.free_symbols
-        for node in nodes
+    q1_symbols = {symbol for symbol in parsed.free_symbols if symbol.name == "q1"}
+    q2_symbols = {symbol for symbol in parsed.free_symbols if symbol.name == "q2"}
+    charge_product = False
+    for node in nodes:
+        if not isinstance(node, sp.Mul):
+            continue
+        # Require distinct multiplicative factors: one depends on q1 but not
+        # q2, and another on q2 but not q1. Merely co-occurring inside a
+        # function or exponent (e.g. cos(q1**q2)) is not a charge product.
+        q1_factor = any(
+            bool(factor.free_symbols & q1_symbols)
+            and not bool(factor.free_symbols & q2_symbols)
+            for factor in node.args
+        )
+        q2_factor = any(
+            bool(factor.free_symbols & q2_symbols)
+            and not bool(factor.free_symbols & q1_symbols)
+            for factor in node.args
+        )
+        if q1_factor and q2_factor:
+            charge_product = True
+            break
+    radius = next(
+        (symbol for symbol in parsed.free_symbols if symbol.name == "r"),
+        sp.Symbol("r", real=True),
     )
-    radius = sp.Symbol("r", real=True)
     inverse_square = any(
         isinstance(node, sp.Pow)
         and (
