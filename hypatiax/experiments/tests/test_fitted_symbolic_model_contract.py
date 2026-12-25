@@ -1,6 +1,5 @@
 """Offline tests for the fitted symbolic model worker contract."""
 
-import copy
 import json
 
 import pytest
