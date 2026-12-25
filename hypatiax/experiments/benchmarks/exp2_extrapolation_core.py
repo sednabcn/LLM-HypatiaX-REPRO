@@ -1002,8 +1002,11 @@ def build_symbolic_fit_predictor_from_worker_result(result: Dict[str, Any]):
         )
 
         model = fitted_symbolic_model_from_dict(fitted_spec)
-        input_transform = dict(model.input_transform)
-        output_transform = dict(model.output_transform)
+        # The contract is deeply immutable in memory; convert its nested
+        # mappings back to plain JSON containers at the execution boundary.
+        model_payload = model.to_dict()
+        input_transform = model_payload["input_transform"]
+        output_transform = model_payload["output_transform"]
         identity_raw_space = bool(input_transform.get("identity_raw_space", False))
         if model.expression_space != (
             "raw_input" if identity_raw_space or not input_transform.get("fit_transform_state")
@@ -1051,5 +1054,4 @@ def build_symbolic_fit_predictor_from_worker_result(result: Dict[str, Any]):
             if identity_raw_space else "frozen_fit_transform_replay"
         ),
         "identity_raw_space": identity_raw_space,
-        "contract_version": "legacy",
     }
