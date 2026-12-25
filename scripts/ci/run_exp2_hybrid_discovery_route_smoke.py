@@ -174,6 +174,22 @@ def summarize_protocol(protocol_path: Path, case: dict) -> dict:
     }
 
 
+
+def validate_no_llm_contract(directions: list[dict]) -> None:
+    """Fail closed unless every observed direction proves that LLM was disabled."""
+    violations = [
+        direction for direction in directions
+        if direction.get("llm_provider_called") is not False
+        or direction.get("llm_mode_active") != "none"
+    ]
+    if violations:
+        raise ValueError(
+            "no-LLM contract violated: every direction must report "
+            "llm_provider_called=false and llm_mode_active='none'; "
+            f"observed={violations}"
+        )
+
+
 def run_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
     case_dir = root / case["id"]
     case_dir.mkdir(parents=True, exist_ok=False)
@@ -234,17 +250,7 @@ def run_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
         )
     summary = summarize_protocol(protocol_files[0], case)
     if args.llm_mode == "none":
-        violations = [
-            direction for direction in summary["directions"]
-            if direction.get("llm_provider_called") is not False
-            or direction.get("llm_mode_active") != "none"
-        ]
-        if violations:
-            raise RuntimeError(
-                "no-LLM contract violated: every direction must report "
-                "llm_provider_called=false and llm_mode_active='none'; "
-                f"observed={violations}"
-            )
+        validate_no_llm_contract(summary["directions"])
     summary["llm_mode"] = args.llm_mode
     summary["output_dir"] = str(case_dir.relative_to(root))
     summary["benchmark_files"] = sorted(p.name for p in flat_dir.glob("*.json"))
