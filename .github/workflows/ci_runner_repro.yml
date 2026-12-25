@@ -69,6 +69,7 @@ on:
           - exp2_v502_closure
           - exp2_v502_bose_smoke
           - exp2_v502_gap_verify
+          - exp2_v502_coulomb_diagnostic
           - exp2_v502_capacitor_tree_smoke
           - exp2
           - exp2_five
@@ -154,7 +155,7 @@ env:
   HYPATIA_MAX_RETRIES: "3"
   PYSR_POST_PROC_BUDGET: "300"
   FEYNMAN_NOISELESS_THRESHOLD: "0.999999"  # matches run_noise_sweep_benchmark.py --threshold-noiseless default
-  OUT_BASE:            ${{ fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode == 'true' && format('{0}/hypatiax-fresh-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || github.event.inputs.experiment == 'exp2_v502_capacitor_tree_smoke' && format('{0}/hypatiax-capacitor-tree-smoke-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || github.event.inputs.experiment == 'exp2_v502_gap_verify' && format('{0}/hypatiax-gap-verify-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || (github.event.inputs.experiment == 'exp2_route_smoke' || github.event.inputs.experiment == 'exp2_v502_closure' || github.event.inputs.experiment == 'exp2_v502_bose_smoke') && format('{0}/hypatiax-route-smoke-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || format('{0}/hypatiax/data/results', github.workspace) }}
+  OUT_BASE:            ${{ fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode == 'true' && format('{0}/hypatiax-fresh-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || github.event.inputs.experiment == 'exp2_v502_capacitor_tree_smoke' && format('{0}/hypatiax-capacitor-tree-smoke-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || github.event.inputs.experiment == 'exp2_v502_gap_verify' && format('{0}/hypatiax-gap-verify-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || github.event.inputs.experiment == 'exp2_v502_coulomb_diagnostic' && format('{0}/hypatiax-coulomb-diagnostic-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || (github.event.inputs.experiment == 'exp2_route_smoke' || github.event.inputs.experiment == 'exp2_v502_closure' || github.event.inputs.experiment == 'exp2_v502_bose_smoke') && format('{0}/hypatiax-route-smoke-{1}-attempt-{2}', github.workspace, github.run_id, github.run_attempt) || format('{0}/hypatiax/data/results', github.workspace) }}
   REPRO_CFG:           "${{ github.workspace }}/config/repro.yaml"
   PYTHON_JULIACALL_HANDLE_SIGNALS: "yes"
   HYPATIAX_DISABLE_HARDCODED: "1"
@@ -863,7 +864,7 @@ jobs:
           fi
 
           VALID_IDS="exp1 exp1b exp1b_seeds exp1-provenance portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1c exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_ablation_matrix_pysr_only exp1_ablation_matrix_hypatia_nollm exp1_ablation_matrix_hypatia core15_ablation_matrix exp1_llm_sens exp1_four_way_matched exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_8020_seeds exp1_pca_seeds exp1_pca_8020_seeds exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds exp1_failure_seeds exp1_failure_pca_seeds exp1_v4_failure \
-            exp2_feynman_pca exp2_feynman exp2_feynman_extrap exp2_route_smoke exp2_v502_closure exp2_v502_bose_smoke exp2_v502_gap_verify exp2_v502_capacitor_tree_smoke exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2 exp2_five \
+            exp2_feynman_pca exp2_feynman exp2_feynman_extrap exp2_route_smoke exp2_v502_closure exp2_v502_bose_smoke exp2_v502_gap_verify exp2_v502_coulomb_diagnostic exp2_v502_capacitor_tree_smoke exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2 exp2_five \
             exp3 exp3b suppA suppB suppB_sc hybrid_all_domains instability extrap"
 
           IDS=$(echo "$EXPERIMENTS" | tr ',' ' ' | tr -s ' ' | sed 's/^ *//;s/ *$//')
@@ -1811,7 +1812,7 @@ jobs:
 
       - name: Restore shared checkpoint (plan)
         id: restore_plan
-        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && github.event.inputs.experiment != 'exp1-provenance' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
+        if: ${{ fromJSON(github.event.inputs.advanced_config || '{}').resume != 'false' && fromJSON(github.event.inputs.advanced_config || '{}').fresh_mode != 'true' && fromJSON(github.event.inputs.advanced_config || '{}').clean_llm_rerun != 'true' && github.event.inputs.experiment != 'exp1-provenance' && github.event.inputs.experiment != 'exp2_v502_gap_verify' && github.event.inputs.experiment != 'exp2_v502_coulomb_diagnostic' && github.event.inputs.experiment != 'exp2_v502_capacitor_tree_smoke' }}
         uses: actions/cache/restore@v4.2.3
         with:
           path: checkpoint_plan.json
@@ -2147,6 +2148,13 @@ jobs:
               SCRIPT="scripts/ci/run_exp2_hybrid_discovery_v502_gap_verification.py"
               NEEDS_JULIA=true
               RESULT_SUBDIR="comparison_results/feynman-tests/exp2_v502_gap_verify"
+              DEFAULT_SEEDS="42"
+              ;;
+
+            exp2_v502_coulomb_diagnostic)
+              SCRIPT="scripts/ci/run_exp2_hybrid_discovery_v502_coulomb_diagnostic.py"
+              NEEDS_JULIA=true
+              RESULT_SUBDIR="comparison_results/feynman-tests/exp2_v502_coulomb_diagnostic"
               DEFAULT_SEEDS="42"
               ;;
 
@@ -3309,7 +3317,7 @@ jobs:
             export EXPERIMENT_SEED="${SHARD_SEEDS}" EXP1_FIVE_SEED_SUBDIR="${_SEED_OUT}"
             export EXPERIMENT_LABEL="exp1_five_seed${SHARD_SEEDS}"
             bash run_all.sh --step exp1_five 2>&1 | tee /tmp/run_all_step.log
-          elif [[ "${EXP}" == "exp2_route_smoke" || "${EXP}" == "exp2_v502_closure" || "${EXP}" == "exp2_v502_bose_smoke" || "${EXP}" == "exp2_v502_gap_verify" || "${EXP}" == "exp2_v502_capacitor_tree_smoke" ]]; then
+          elif [[ "${EXP}" == "exp2_route_smoke" || "${EXP}" == "exp2_v502_closure" || "${EXP}" == "exp2_v502_bose_smoke" || "${EXP}" == "exp2_v502_gap_verify" || "${EXP}" == "exp2_v502_coulomb_diagnostic" || "${EXP}" == "exp2_v502_capacitor_tree_smoke" ]]; then
             python3 "${SCRIPT_PATH}" \
               --output-root "${RESULTS_DIR}/${RESULT_SUBDIR}" \
               --samples "${FEYNMAN_SAMPLES}" \
@@ -5073,6 +5081,37 @@ jobs:
           print(f"Validated artifact-only smoke manifest: {count} equations; result={result_file}")
           PY
           fi
+
+      - name: Verify artifact-only Coulomb search diagnostic
+        if: ${{ success() && needs.plan.outputs.exp_id == 'exp2_v502_coulomb_diagnostic' }}
+        env:
+          RESULT_ROOT: ${{ env.OUT_BASE }}/${{ needs.plan.outputs.result_subdir }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RESULT_ROOT"])
+          path = root / "coulomb_search_diagnostic.json"
+          if not path.is_file():
+              raise SystemExit(f"missing Coulomb diagnostic summary: {path}")
+          payload = json.loads(path.read_text(encoding="utf-8"))
+          outcome = payload.get("outcome", {})
+          trace = outcome.get("candidate_trace", {})
+          if payload.get("diagnostic_only") is not True or payload.get("official_benchmark") is not False:
+              raise SystemExit("Coulomb diagnostic must be marked diagnostic-only")
+          if payload.get("selection_scope") != "training_region_only" or payload.get("far_region_metrics_included") is not False:
+              raise SystemExit("Coulomb diagnostic selection/data scope is invalid")
+          if payload.get("seed") != 42 or payload.get("samples") != 200:
+              raise SystemExit("Coulomb diagnostic seed/sample contract changed")
+          if outcome.get("case_id") != "coulomb_q1" or not trace:
+              raise SystemExit("Coulomb diagnostic omitted the registered case or candidate trace")
+          if trace.get("far_test_data_used_for_selection") is not False:
+              raise SystemExit("candidate selection did not explicitly exclude far/test data")
+          print("Validated artifact-only Coulomb candidate/fold search trace")
+          PY
 
       - name: Verify artifact-only HybridDiscovery gap manifest
         if: ${{ success() && needs.plan.outputs.exp_id == 'exp2_v502_gap_verify' }}
