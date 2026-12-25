@@ -977,6 +977,13 @@ class SymbolicEngine:
                 "sin": np.sin,
                 "cos": np.cos,
                 "tan": np.tan,
+                # PySR can emit bare inverse-trigonometric operators (for
+                # example asin(n1 * sin(theta1) / n2) for Snell's law).
+                # Keep these explicit and clipped consistently with the
+                # safe_asin/safe_acos operators below.
+                "asin": lambda x: np.arcsin(np.clip(x, -1.0, 1.0)),
+                "acos": lambda x: np.arccos(np.clip(x, -1.0, 1.0)),
+                "atan": np.arctan,
                 "abs": np.abs,
                 "sign": np.sign,
                 "pi": np.pi,
