@@ -429,3 +429,53 @@ def test_json_safe_converts_numpy_boolean_scalars_for_console_summary():
     safe = module._json_safe(payload)
     assert safe == {"closed": True, "nested": [False, 3, 1.25]}
     assert json.loads(json.dumps(safe, allow_nan=False)) == safe
+
+
+
+@pytest.mark.parametrize(
+    "status",
+    ["frozen_fit_transform_replay", "identity_raw_space_replay"],
+)
+def test_training_replay_evidence_accepts_supported_predictor_contracts(status):
+    module = _load_gap_module()
+    evidence = module._training_replay_evidence(
+        {
+            "symbolic_predictor_audit": {
+                "status": status,
+                "training_replay_verified": True,
+                "training_replay_r2": 1.0,
+            }
+        },
+        1.0,
+    )
+    assert evidence["training_replay_verified"] is True
+    assert evidence["training_r2_report_matches_replay"] is True
+    assert evidence["training_replay_r2"] == pytest.approx(1.0)
+
+
+def test_training_replay_evidence_rejects_unclassified_or_unverified_contract():
+    module = _load_gap_module()
+    evidence = module._training_replay_evidence(
+        {
+            "symbolic_predictor_audit": {
+                "status": "route_unclassified",
+                "training_replay_verified": True,
+                "training_replay_r2": 1.0,
+            }
+        },
+        1.0,
+    )
+    assert evidence["training_replay_verified"] is False
+
+    evidence = module._training_replay_evidence(
+        {
+            "symbolic_predictor_audit": {
+                "status": "identity_raw_space_replay",
+                "training_replay_verified": False,
+                "training_replay_r2": 1.0,
+            }
+        },
+        1.0,
+    )
+    assert evidence["training_replay_verified"] is False
+
