@@ -1014,10 +1014,13 @@ def build_symbolic_fit_predictor_from_worker_result(result: Dict[str, Any]):
             raise ValueError("worker does not support non-raw fitted model outputs")
         if model.input_variable_names != tuple(result.get("variable_names") or model.input_variable_names):
             raise ValueError("fitted model raw input schema conflicts with worker result")
+        _fit_input_state = dict(input_transform.get("fit_transform_state") or {})
+        if not identity_raw_space and _fit_input_state:
+            _fit_input_state["y_std"] = output_transform.get("y_std")
         predictor = build_symbolic_fit_predictor(
             model.expression,
             list(model.expression_variable_names),
-            dict(input_transform.get("fit_transform_state") or {}),
+            _fit_input_state,
             x_log_flags=list(input_transform.get("x_log_flags") or []),
             y_log=bool(output_transform.get("y_log", False)),
             identity_raw_space=identity_raw_space,
