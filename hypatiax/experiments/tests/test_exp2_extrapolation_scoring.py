@@ -841,8 +841,10 @@ def test_base_symbolic_engine_replays_selected_candidate_equations():
     # safe expression evaluator used by SymbolicEngineWithLLM during replay.
     engine = SymbolicEngine.__new__(SymbolicEngine)
     X = np.array([[2.0, 3.0], [4.0, 5.0]])
-    got = engine._predict_from_equation("a * b + k_B", X, ["a", "b"])
-    np.testing.assert_allclose(got, X[:, 0] * X[:, 1] + 1.380649e-23)
+    got = engine._predict_from_equation("a * b", X, ["a", "b"])
+    np.testing.assert_allclose(got, X[:, 0] * X[:, 1])
+    constant = engine._predict_from_equation("k_B", X[:, :1], ["a"])
+    np.testing.assert_array_equal(constant, np.full(2, 1.380649e-23))
 
 
 
