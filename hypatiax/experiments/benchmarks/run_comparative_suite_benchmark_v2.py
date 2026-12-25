@@ -547,6 +547,8 @@ def _selected_candidate_route_evidence(discovery_report: dict):
     ]
     if len(matches) != 1:
         return None, None
+    if matches[0].get("eligible") is not True:
+        return None, None
     selected_source = matches[0].get("source")
     if selected_source not in {"pysr_search", "llm_proposal"}:
         return None, None
