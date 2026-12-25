@@ -957,6 +957,70 @@ class SymbolicEngine:
         self.domain = domain
         self.model = None
 
+    def _predict_from_equation(
+        self, equation: str, X: np.ndarray, variable_names: list[str]
+    ) -> np.ndarray:
+        """Evaluate equation on data."""
+
+        # Build namespace: functions and physical constants first, then the data
+        # variables, so a dataset variable always wins over a same-named constant
+        # (I.24.6 has a spring constant `k`; the injected Boltzmann `k` used to
+        # overwrite it and silently dropped the 0.5*k*x**2 term).
+        namespace = {}
+
+        # Add numpy functions and physical constants
+        namespace.update(
+            {
+                "exp": np.exp,
+                "log": np.log,
+                "sqrt": np.sqrt,
+                "sin": np.sin,
+                "cos": np.cos,
+                "tan": np.tan,
+                "abs": np.abs,
+                "sign": np.sign,
+                "pi": np.pi,
+                "e": np.e,
+                # FIX (2026-07-27): this engine injects safe_asin/safe_acos/
+                # asin_of_sin/acos_of_cos/atan_of_tan into PySR's operator
+                # set elsewhere in this file (see extra_sympy near line 974),
+                # but this internal evaluation namespace never defined them,
+                # so any discovered formula using them raised a NameError
+                # here (caught above and re-raised as ValueError). Definitions
+                # match the clipped/composition semantics used everywhere
+                # else in this codebase, so results are consistent with the
+                # production scoring scripts.
+                "safe_asin": lambda x: np.arcsin(np.clip(x, -1.0, 1.0)),
+                "safe_acos": lambda x: np.arccos(np.clip(x, -1.0, 1.0)),
+                "asin_of_sin": lambda x: np.arcsin(np.clip(np.sin(x), -1.0, 1.0)),
+                "acos_of_cos": lambda x: np.arccos(np.clip(np.cos(x), -1.0, 1.0)),
+                "atan_of_tan": lambda x: np.arctan(np.tan(x)),
+                # Physical constants (prefixed to avoid shadowing variables/np.e)
+                "h_planck": 6.62607015e-34,
+                "h":        6.62607015e-34,   # Planck constant
+                "c":        2.99792458e8,      # speed of light
+                "k_B":      1.380649e-23,      # Boltzmann constant
+                "k":        1.380649e-23,
+                "N_A":      6.02214076e23,     # Avogadro constant
+                "g_n":      9.80665,           # standard gravity
+                "m_e":      9.1093837015e-31,  # electron mass
+                "q_e":      1.602176634e-19,   # elementary charge (NOT np.e)
+                "hbar":     1.0545718176e-34,  # reduced Planck constant
+                "epsilon0": 8.8541878128e-12,  # vacuum permittivity
+                "mu0":      1.25663706212e-6,  # vacuum permeability
+            }
+        )
+        for i, name in enumerate(variable_names):
+            namespace[name] = X[:, i]
+
+        try:
+            result = evaluate_expression(equation, namespace)
+            return np.array(result)
+        except Exception as e:
+            raise ValueError(f"Failed to evaluate equation: {e}")
+
+
+
     @staticmethod
     def validate_variable_names(
         variable_names: list[str], auto_fix: bool = True, verbose: bool = False
