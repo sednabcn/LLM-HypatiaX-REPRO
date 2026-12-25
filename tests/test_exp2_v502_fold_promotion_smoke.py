@@ -312,7 +312,7 @@ def test_versioned_fitted_model_contract_drives_worker_prediction_replay():
         legacy_result
     )
     np.testing.assert_allclose(legacy_predictor(X), expected, rtol=1e-12, atol=1e-12)
-    assert legacy_audit["contract_version"] == "legacy"
+    assert "contract_version" not in legacy_audit
 
 
 def test_versioned_fitted_model_contract_rejects_inconsistent_prediction_space():
