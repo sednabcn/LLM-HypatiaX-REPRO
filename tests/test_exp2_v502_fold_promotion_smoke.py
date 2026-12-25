@@ -5,6 +5,8 @@ restricted symbolic replay without PySR, Julia, an LLM API, or benchmark data.
 """
 from __future__ import annotations
 
+from types import MappingProxyType
+
 import numpy as np
 import sympy as sp
 
@@ -304,7 +306,10 @@ def test_versioned_fitted_model_contract_drives_worker_prediction_replay():
     legacy_result = {
         "fit_expression": "(x0 * V)**2",
         "fit_variable_names": ["x0", "V"],
-        "fit_transform_state": model.input_transform["fit_transform_state"],
+        "fit_transform_state": MappingProxyType({
+            **model.input_transform["fit_transform_state"],
+            "y_std": model.output_transform["y_std"],
+        }),
         "x_log_flags": [False, False],
         "y_log": False,
     }
