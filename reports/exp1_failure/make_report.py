@@ -3,6 +3,7 @@
 """
 import collections
 import json
+import math
 import statistics
 from pathlib import Path
 
@@ -88,14 +89,71 @@ for s, v in blend.items():
 d = [c["far_r2"]["blend_ridge"] - c["far_r2"]["nn"] for v in blend.values() for c in v["cases"].values()]
 bh, bu = sum(x > 0.01 for x in d), sum(x < -0.01 for x in d)
 
+# ---- v4c same-data pilot: every number below comes from the committed records
+V4C = Path("hypatiax/data/results/comparison_results/exp1_v4c/pilot")
+v4 = {s: {r["equation_id"]: r for r in json.loads((V4C / f"seed{s}" / "v4c_pilot_records.json").read_text())["records"]}
+      for s in SEEDS}
+eqs = sorted(v4[SEEDS[0]])
+assert all(sorted(v4[s]) == eqs for s in SEEDS)
+
+
+def vok(v):
+    return v is not None and v >= 0.95
+
+
+def vmed(e, a):
+    return statistics.median([-float("inf") if v4[s][e]["far_r2"].get(a) is None else v4[s][e]["far_r2"][a]
+                              for s in SEEDS])
+
+
+METHODS = (("blend_base", "Blend (primary)"), ("llm", "LLM alone"), ("baseline_selected", "Selected baseline"),
+           ("poly", "Polynomial"), ("sparse", "Sparse terms"), ("blend_nn", "NN blend"), ("router", "Router"),
+           ("nn", "NN"), ("linear", "Linear"), ("power", "Power law"), ("mean", "Training mean"))
+v4rows = []
+for a, label in METHODS:
+    per = [sum(vok(v4[s][e]["far_r2"].get(a)) for e in eqs) for s in SEEDS]
+    v4rows.append([label, sum(vok(vmed(e, a)) for e in eqs), f"{min(per)}--{max(per)}"])
+
+
+def paired(ref):
+    w = sum(vok(vmed(e, "blend_base")) and not vok(vmed(e, ref)) for e in eqs)
+    lost = sum(vok(vmed(e, ref)) and not vok(vmed(e, "blend_base")) for e in eqs)
+    n = w + lost
+    p = min(1.0, 2 * sum(math.comb(n, i) for i in range(min(w, lost) + 1)) / 2**n) if n else 1.0
+    return f"wins {w}, losses {lost} (exact sign test $p={p:.3g}$)"
+
+
+n_replies = len(SEEDS) * len(eqs)
+n_bad = sum(bool(v4[s][e].get("llm_rejected", {}).get("edge")) for s in SEEDS for e in eqs)
+
+v4tex = rf"""
+\section{{v4c: same-data pilot ({len(eqs)} equations, {len(SEEDS)} seeds)}}
+Every method is fitted on the same 80\% of the training region and makes its choices on the outer 20\%.
+The LLM sees the fitting rows, the far-region inputs (not their targets), variable names and protocol constants.
+The primary comparison is the blend against the baseline selected on the outer rows.
+The equations were picked by a hash of their names, 8 from each of three groups.
+Each equation counts once, scored by its median over seeds.
+""" + table("lrr", "Method & Equations & Range over single seeds", v4rows,
+            r"v4c: equations with far-region $R^2\ge0.95$") + rf"""
+\begin{{itemize}}
+\item Blend against the selected baseline: {paired("baseline_selected")}.
+\item Blend against polynomial, picked as the best single baseline after seeing results: {paired("poly")}.
+\item {n_bad} of {n_replies} replies gave no usable formula (constant zero) and count as LLM failures.
+\end{{itemize}}
+The pilot shows no statistically reliable gain from adding the LLM. It is too small to rule out a small one.
+These equations had been run under v3c, so they are not new to the project.
+A first seed-42 run showed that the formula check rejected very small-valued predictions;
+the check was made scale-free before the five-seed run reported here.
+"""
+
 tex = r"""\documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{booktabs,float,hyperref}
-\title{HypatiaX Exp1 failure benchmark (v3c):\\far-region results and exploratory blend runs}
+\title{HypatiaX Exp1 failure benchmark (v3c):\\far-region results, blend runs and the v4c pilot}
 \author{Draft for author review --- prepared with Claude}
-\date{24 December 2026}
+\date{25 December 2026}
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \maketitle
@@ -105,6 +163,7 @@ On this benchmark the results do not show that adding the LLM meaningfully impro
 """ + rf"""The hybrid reached $R^2\ge0.95$ in {sum(ok(r,'hybrid') for r in live)} of {len(live)} runs and the NN arm in {sum(ok(r,'neural_network') for r in live)}.
 The {len(gain)} extra successes come from {len({r['equation_id'] for r in gain})} distinct equations.
 The LLM in this benchmark was not shown any data rows, so this is not a test of what an LLM given data could do.
+A later pilot that does give the LLM data (v4c) also shows no statistically reliable gain.
 
 \section{{Setup}}
 The benchmark has 341 equations in four groups, run with seeds 42, 99, 123, 777 and 2024.
@@ -136,22 +195,24 @@ It was designed after a controls smoke run, and its reply handling and token lim
 Against its own NN, the ridge blend was better by more than 0.01 in {bh} of {len(d)} runs and worse by more than 0.01 in {bu}.
 It failed severely once (K2, seed 777) despite a small weight.
 """ + table("rlrrrrr", r"Seed & Case & NN & LLM & Blend & $\theta$ & Router", brow, "Far-region $R^2$, ridge blend") + r"""
+""" + v4tex + r"""
 \section{Limitations}
 \begin{itemize}
-\item The NN baseline is weak, so improvements over it say little. Stronger non-LLM baselines are missing.
+\item The v3c NN baseline is weak, so improvements over it say little; v3c has no stronger non-LLM baselines.
+\item Why v3c replies could not be scored was not recorded; its formula check may have rejected some very small-valued formulas.
 \item The LLM arm and the blend do not receive the same information.
 \item The blend has been run on four synthetic controls only.
 \item The full results combine two runs: 110 chunks from commit \texttt{88eceee} and chunk 7 from commit \texttt{3afb312}.
 \end{itemize}
 
 \section{Suggested next experiment}
-Fix the rules before looking at results: give every LLM-based method the same data; add polynomial and LLM-free symbolic-regression baselines;
-count each equation once; and pilot on equations not yet inspected.
+Run v4c on the full set of equations, one seed first, with the rules unchanged.
 
 \section{Provenance}
 Full results: GitHub Actions runs 51563584987 and 51606431963, re-merged in pull request \#830 (commit \texttt{5b45c2b}).
 Blend: runs 51444720677, 51452528841, 51452533676, 51452538520 and 51452543546; values were taken from the job logs
-and are stored in \texttt{blend\_controls\_from\_logs.json}. Every table is generated by \texttt{make\_report.py}.
+and are stored in \texttt{blend\_controls\_from\_logs.json}.
+v4c: run 51779515537, records committed in \texttt{1262d7bc}. Every table is generated by \texttt{make\_report.py}.
 \end{document}
 """
 (HERE / "report.tex").write_text(tex)

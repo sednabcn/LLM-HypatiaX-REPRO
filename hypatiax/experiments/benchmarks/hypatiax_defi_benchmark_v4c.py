@@ -466,7 +466,7 @@ def main(argv=None):
     (a.out_dir / f"v4c_{a.set}_summary.json").write_text(json.dumps(summary, indent=1))
     unusable = {r["equation_id"]: unusable_reply(r) for r in records if unusable_reply(r)}
     n_far = sum(set(r.get("llm_rejected", {})) == {"far"} for r in records)
-    text = markdown(summary, n_errors, len(unusable), n_far)
+    text = markdown(summary, n_errors, sum(bool(unusable_reply(r)) for r in records), n_far)
     (a.out_dir / f"v4c_{a.set}_summary.md").write_text(text)
     print(text)
     failed = [r["equation_id"] for r in records if has_llm_problem(r)]
