@@ -2164,7 +2164,7 @@ class HybridDiscoverySystem:
                 output_transform=_contract_output_transform,
                 expression_space=(
                     "raw_input"
-                    if _contract_identity_raw or not _contract_transform_state
+                    if _contract_identity_raw or not _contract_input_transform_state
                     else "transformed_input"
                 ),
                 output_space="raw_output",
