@@ -5,6 +5,8 @@ restricted symbolic replay without PySR, Julia, an LLM API, or benchmark data.
 """
 from __future__ import annotations
 
+from types import MappingProxyType
+
 import numpy as np
 import sympy as sp
 
@@ -259,3 +261,81 @@ def test_parent_worker_predictor_handoff_honors_identity_raw_contract():
     worker_result["identity_raw_space"] = False
     _, ordinary_audit = build_symbolic_fit_predictor_from_worker_result(worker_result)
     assert ordinary_audit["status"] == "frozen_fit_transform_replay"
+
+
+def test_versioned_fitted_model_contract_drives_worker_prediction_replay():
+    from hypatiax.experiments.benchmarks.exp2_extrapolation_core import (
+        build_symbolic_fit_predictor_from_worker_result,
+    )
+    from hypatiax.tools.symbolic.fitted_model_contract import FittedSymbolicModel
+
+    X = np.array([[2.5, 2.2], [5.5, 4.2]])
+    expected = (X[:, 0] * X[:, 1]) ** 2
+    model = FittedSymbolicModel(
+        expression="(x0 * V)**2",
+        input_variable_names=("x0", "V"),
+        expression_variable_names=("x0", "V"),
+        input_transform={
+            "identity_raw_space": False,
+            "x_log_flags": [False, False],
+            "fit_transform_state": {
+                "input_feature_count": 2,
+                "x_scales": [1.0, 1.0],
+                "gm_pairs": [],
+                "ratio_pairs": [],
+                "reciprocal_indices": [],
+                "feature_names": ["x0", "V"],
+            },
+        },
+        output_transform={"y_std": 1.0, "y_log": False},
+        expression_space="transformed_input",
+        output_space="raw_output",
+        candidate_id="candidate-parity",
+        engine={"name": "test"},
+    )
+    worker_result = {
+        "fitted_symbolic_model": model.to_dict(),
+        "variable_names": ["x0", "V"],
+    }
+    predictor, audit = build_symbolic_fit_predictor_from_worker_result(worker_result)
+    np.testing.assert_allclose(predictor(X), expected, rtol=1e-12, atol=1e-12)
+    assert audit["model_id"] == model.model_id
+    assert audit["contract_version"] == "1.0"
+
+    # Old artifacts still reconstruct through the compatibility envelope.
+    legacy_result = {
+        "fit_expression": "(x0 * V)**2",
+        "fit_variable_names": ["x0", "V"],
+        "fit_transform_state": MappingProxyType({
+            **model.input_transform["fit_transform_state"],
+            "y_std": model.output_transform["y_std"],
+        }),
+        "x_log_flags": [False, False],
+        "y_log": False,
+    }
+    legacy_predictor, legacy_audit = build_symbolic_fit_predictor_from_worker_result(
+        legacy_result
+    )
+    np.testing.assert_allclose(legacy_predictor(X), expected, rtol=1e-12, atol=1e-12)
+    assert "contract_version" not in legacy_audit
+
+
+def test_versioned_fitted_model_contract_rejects_inconsistent_prediction_space():
+    from hypatiax.experiments.benchmarks.exp2_extrapolation_core import (
+        build_symbolic_fit_predictor_from_worker_result,
+    )
+    from hypatiax.tools.symbolic.fitted_model_contract import FittedSymbolicModel
+
+    model = FittedSymbolicModel(
+        expression="x0 * V",
+        input_variable_names=("x0", "V"),
+        expression_variable_names=("x0", "V"),
+        input_transform={"identity_raw_space": True, "x_log_flags": [False, False],
+                         "fit_transform_state": {}},
+        expression_space="transformed_input",
+        output_space="raw_output",
+    )
+    with np.testing.assert_raises_regex(ValueError, "expression_space"):
+        build_symbolic_fit_predictor_from_worker_result(
+            {"fitted_symbolic_model": model.to_dict(), "variable_names": ["x0", "V"]}
+        )

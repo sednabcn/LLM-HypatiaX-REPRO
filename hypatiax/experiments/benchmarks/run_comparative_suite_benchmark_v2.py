@@ -3717,6 +3717,8 @@ class SymbolicEngineMethod(BaseMethod):
                 _transform_audit = {
                     "status": _predictor_contract_audit["status"],
                     "identity_raw_space": _predictor_contract_audit["identity_raw_space"],
+                    "model_id": _predictor_contract_audit.get("model_id"),
+                    "contract_version": _predictor_contract_audit.get("contract_version", "legacy"),
                     "fit_variable_names": list(_fit_variable_names),
                     "fit_transform_state": _fit_transform_state,
                     "fit_expression_sha256": hashlib.sha256(
