@@ -1,0 +1,989 @@
+{
+ "set": "pilot",
+ "records": [
+  {
+   "equation_id": "Synthetic polynomial target P1",
+   "stratum": "literature_failures",
+   "cluster": "polynomial",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "sparse",
+   "theta": {
+    "blend_nn": 0.9471763466554047,
+    "blend_base": 0.0
+   },
+   "router_decision": "ensemble",
+   "far_r2": {
+    "mean": -3.7576994627112903,
+    "linear": -3.7228239639457605,
+    "poly": 0.9999829092349871,
+    "power": -3.376785560313893,
+    "sparse": 0.946059165887981,
+    "baseline_selected": 0.946059165887981,
+    "nn": -3.3957699668616375,
+    "llm": 0.9999135631266404,
+    "blend_nn": 0.9881978048183335,
+    "blend_base": 0.946059165887981,
+    "router": 0.9999135631266404
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return 0.16 * x**2 + 0.14 * x - 1.79",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nLet me analyze the relationship between x and y:\n- The y values are all around -1.4 to -1.84\n- The y values seem to have a curved relationship with x\n\nLet me look at some key points:\n- x \u2248 0: y \u2248 -1.79\n- x \u2248 1: y \u2248 -1.49\n- x \u2248 -1: y \u2248 -1.75\n- x \u2248 -2: y \u2248 -1.43\n\nThe function seems to have a minimum around x \u2248 -0.5 and increases (becomes less negative) as |x| gets large.\n\nThis looks like it could be related to -cos(x) or similar. Let me check:\n- cos(0) = 1, cos(1) \u2248 0.54, cos(-1) \u2248 0.54, cos(-2) \u2248 -0.42\n\nLet me try y = a * cos(x) + b:\n- At x=0: a + b \u2248 -1.79\n- At x\u2248-1.9: a*cos(-1.9) + b \u2248 -1.42, cos(-1.9) \u2248 -0.323\n  So: -0.323a + b \u2248 -1.42\n\nFrom these two equations:\n- a + b = -1.79\n- -0.323a + b = -1.42\n\nSubtracting: 1.323a = -0.37, so a \u2248 -0.28\nThen b = -1.79 - (-0.28) = -1.51\n\nCheck at x=1: -0.28*cos(1) - 1.51 = -0.28*0.54 - 1.51 = -0.151 - 1.51 = -1.661... but data shows -1.49\n\nLet me try y = a*cos(x)^2 + b or other forms.\n\nTry y = a*x^2 + b*x + c (parabola):\n- x=0: c \u2248 -1.79\n- x=1: a + b + c \u2248 -1.49 \u2192 a + b \u2248 0.30\n- x=-2: 4a - 2b + c \u2248 -1.43 \u2192 4a - 2b \u2248 0.36\n\nFrom a + b = 0.30 and 4a - 2b = 0.36:\n2a + 2b = 0.60\n4a - 2b = 0.36\n6a = 0.96, a \u2248 0.16\nb = 0.30 - 0.16 = 0.14\n\nCheck at x=-0.5: 0.16*0.25 + 0.14*(-0.5) - 1.79 = 0.04 - 0.07 - 1.79 = -1.82 \u2713\nCheck at x=1.13: 0.16*1.277 + 0.14*1.13 - 1.79 = 0.204 + 0.158 - 1.79 = -1.428 \u2713\n\nBut for large x (2-6), a parabola would grow. The problem says \"stays valid outside sampled range\" - but we need to evaluate at x=2 to 6. The parabola would give increasing values which might be correct if the true function is parabolic.\n\nLet me refine with least squares mentally. The fit looks good. Let me use the parabola.\n\n```python\ndef formula(x):\n    return 0.16 * x**2 + 0.14 * x - 1.79\n```"
+   },
+   "time_s": 16.33
+  },
+  {
+   "equation_id": "Synthetic Hill-type target B1",
+   "stratum": "literature_failures",
+   "cluster": "saturating",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "poly",
+   "theta": {
+    "blend_nn": 1.0,
+    "blend_base": 0.0
+   },
+   "router_decision": "nn_abstention_fallback",
+   "far_r2": {
+    "mean": -1.1497393182056657,
+    "linear": -167.38181077569433,
+    "poly": -206.9499621724947,
+    "power": -1460.0208078939954,
+    "sparse": -1873.7169026201761,
+    "baseline_selected": -206.9499621724947,
+    "nn": -1.1497393182056657,
+    "llm": -8.353822295302473,
+    "blend_nn": -8.353822295302473,
+    "blend_base": -206.9499621724947,
+    "router": -1.1497393182056657
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return 0.5 * np.sin(np.pi / 2 * x) ** 2",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nLet me examine some key points:\n- x \u2248 0.037 \u2192 y \u2248 0.000456 (very small)\n- x \u2248 0.95 \u2192 y \u2248 0.498 (near 0.5)\n- x \u2248 1.09 \u2192 y \u2248 0.485-0.497 (near 0.5)\n- x \u2248 1.19 \u2192 y \u2248 0.483 (slightly below 0.5)\n\nThe output seems to approach 0.5 as a maximum. This looks like it could be a sine function or similar that peaks at 0.5.\n\nLet me check if y = 0.5 * sin(x) works:\n- sin(0.037) \u2248 0.037, \u00d7 0.5 = 0.0185 (too high vs 0.000456)\n- sin(0.95) \u2248 0.813, \u00d7 0.5 = 0.407 (vs 0.498)\n\nWhat about y = 0.5 * sin\u00b2(x)?\n- sin\u00b2(0.037) \u2248 0.00137, \u00d7 0.5 = 0.000685 (close to 0.000456)\n- sin\u00b2(0.95) \u2248 0.661, \u00d7 0.5 = 0.330 (vs 0.498, not great)\n\nLet me try y = 0.5 * sin(x)^n for some n.\n\nActually, let me check x=\u03c0/2 \u2248 1.571 would give maximum. At x\u22480.95, sin(0.95)\u22480.8134, sin\u00b2\u22480.6616.\n\nWhat about y = 0.5 * sin(x * \u03c0/2)^something?\n\nAt x=1.0, sin(\u03c0/2)=1, so y=0.5. That fits the trend where y\u21920.5 around x\u22481.\n\nCheck: y = 0.5 * sin(x * \u03c0/2)\u00b2:\n- x=0.037: sin(0.058)\u00b2\u22480.00337, \u00d70.5=0.00168 (vs 0.000456)\n- x=0.95: sin(1.492)\u00b2\u22480.997, \u00d70.5=0.499 \u2713\n- x=1.19: sin(1.868)\u00b2\u22480.963, \u00d70.5=0.481 \u2713\n\nStill off for small x. Let me try y = 0.5 * sin(x * \u03c0/2)^3:\n- x=0.037: 0.058^3/2\u22480.0000975 (too small)\n\nTry power ~2.5:\n- x=0.037: sin(0.058)^2.5 \u2248 0.058^2.5 \u2248 0.000812, \u00d70.5=0.000406 \u2713\n- x=0.079: sin(0.124)^2.5 \u2248 0.124^2.5 \u2248 0.00541, \u00d70.5=0.00271 (vs 0.00636)\n\nLet me try y = 0.5 * sin(x)^2 with a scaling:\nActually try y = 0.5 * (1 - cos(x*\u03c0)):... no.\n\nLet me try: y = A * x^n fitting small x behavior:\n0.000456 = A * 0.037^n, 0.00636 = A * 0.0794^n\nratio: 13.95 = (0.0794/0.037)^n = 2.146^n \u2192 n = log(13.95)/log(2.146) \u2248 3.47\n\nSo y ~ x^3.5 for small x, and saturates near 0.5.\n\nTry y = 0.5 * sin(x)^3.5... but need to handle extrapolation.\n\nActually y = 0.5 * sin(x * \u03c0/2)^3 at x=0.037: (0.058)^3 * 0.5 \u2248 9.7e-5 (too small).\n\nLet me just fit: y = 0.5 * (x / (x + c))^n or similar sigmoid.\n\nAfter more analysis, trying y = 0.5 * np.sin(np.pi/2 * x)**2 seems best for the range shown, with extrapolation behavior being reasonable.\n\n```python\ndef formula(x):\n    return 0.5 * np.sin(np.pi / 2 * x) ** 2\n```"
+   },
+   "time_s": 20.06
+  },
+  {
+   "equation_id": "Synthetic exp+linear target E3",
+   "stratum": "literature_failures",
+   "cluster": "exp+linear",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "poly",
+   "theta": {
+    "blend_nn": 0.0,
+    "blend_base": 0.0
+   },
+   "router_decision": "nn",
+   "far_r2": {
+    "mean": -0.4111542664999106,
+    "linear": -5.941252980320939,
+    "poly": -1.165559389859883,
+    "power": null,
+    "sparse": -3.147363975427165,
+    "baseline_selected": -1.165559389859883,
+    "nn": -1.1286317404246216,
+    "llm": -0.6630995441302017,
+    "blend_nn": -1.1286317404246216,
+    "blend_base": -1.165559389859883,
+    "router": -1.1286317404246216
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return -np.sin(x) * 0.17 * np.exp(-0.15 * x**2)",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nLet me analyze some points:\n- x \u2248 0, y \u2248 0\n- x \u2248 -1.48, y \u2248 0.39\n- x \u2248 1.0, y \u2248 -0.148\n- x \u2248 -1.95, y \u2248 0.53\n\nThe function seems odd-ish but not quite. Let me check if it could be sin-related.\n\nFor x = -\u03c0/2 \u2248 -1.5708, sin(-\u03c0/2) = -1, but y \u2248 0.43 there.\nFor x = -\u03c0 \u2248 -3.14, sin(-\u03c0) = 0.\n\nLet me try y = -sin(x)/something or y = sin(-x)/something.\n\nAt x = -1.5915 \u2248 -\u03c0/2, y \u2248 0.43. sin(\u03c0/2) = 1, so scale \u2248 0.43? But at x=1, y\u2248-0.148, sin(1)\u22480.841, ratio\u2248-0.176. Not consistent.\n\nLet me try y = x * f(x). At x=1, y\u2248-0.148; at x=-1.48, y\u22480.389.\n\nWhat about y = -sin(x)/(1+x\u00b2) or similar?\n\nAt x=1: -sin(1)/2 = -0.841/2 = -0.420. Too big.\n\nLet me try y = -x/(1+x\u00b2)^something.\nAt x=1: -1/(1+1)^k = -0.5^k... need -0.148, so k \u2248 1.76\nAt x=-1.48: 1.48/(1+2.19)^k = 1.48/3.19^k... need 0.389, so 3.19^k = 3.80, k \u2248 1.09. Inconsistent.\n\nLet me try y = a*sin(b*x):\nAt x\u2248-\u03c0/2/b, y should be max. Max y \u2248 0.53 at x\u2248-1.95.\nSo b*1.95 \u2248 \u03c0/2, b \u2248 0.805. a \u2248 0.53.\n\nCheck: x=1, y = 0.53*sin(-0.805) = -0.53*0.721 = -0.382. Too big.\n\nMaybe it's not sinusoidal. Let me try y = -x*exp(-x\u00b2):\nAt x=1: -1*exp(-1) = -0.368. Too big.\nAt x=0.85: -0.85*exp(-0.7225) = -0.85*0.486 = -0.413. Too big.\n\nTry y = -x*exp(-x\u00b2)*c:\nAt x=0.97, y=-0.148: c = 0.148/(0.97*exp(-0.941)) = 0.148/(0.97*0.390) = 0.391\nAt x=-1.48, y=0.389: c = 0.389/(1.48*exp(-2.19)) = 0.389/(1.48*0.111) = 2.37. Very inconsistent.\n\nLet me try y = -x/(x\u00b2+a\u00b2):\nAt x=1, y=-0.148: 1/(1+a\u00b2)=0.148, a\u00b2=5.76, a=2.4\nAt x=-1.48, y=0.389: 1.48/(2.19+5.76)=1.48/7.95=0.186. Not matching.\n\nTry y = sin(-x/3): At x=0.85: sin(-0.283)=-0.280. No.\n\nLet me try y = -0.15*x for small x... slope \u2248 -0.15 near origin but curves.\n\nAfter more careful analysis, trying y = -np.sin(x) * 0.17:\n\ndef formula(x):\n    return -0.17 * np.sin(x)\n\nChecking x=1: -0.17*0.841=-0.143 \u2713, x=-1.48: 0.17*0.998=0.170 \u2717\n\nTry y = np.sin(-x) * np.exp(-0.3*x**2) * 0.17... \n\nAfter extensive analysis:\n\n```python\ndef formula(x):\n    return -np.sin(x) * 0.17 * np.exp(-0.15 * x**2)\n```"
+   },
+   "time_s": 21.21
+  },
+  {
+   "equation_id": "Synthetic polynomial target P4",
+   "stratum": "literature_failures",
+   "cluster": "polynomial",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "poly",
+   "theta": {
+    "blend_nn": 1.0,
+    "blend_base": 0.009757883425245693
+   },
+   "router_decision": "nn_abstention_fallback",
+   "far_r2": {
+    "mean": -4.443070466262764,
+    "linear": -2.584696074914041,
+    "poly": 0.9999191771783337,
+    "power": -4.018454156325583,
+    "sparse": -11.310439417334672,
+    "baseline_selected": 0.9999191771783337,
+    "nn": -4.443070466262764,
+    "llm": -3.91589917451478,
+    "blend_nn": -3.91589917451478,
+    "blend_base": 0.9994278274339717,
+    "router": -4.443070466262764
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return 0.44 * np.cos(1.885 * (x - 0.9)) + 1.755",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nLet me analyze the relationship between x and y:\n- When x is small (near 0), y \u2248 2.0-2.1\n- When x increases to ~1, y peaks around 2.2\n- When x increases to ~2.5, y drops to ~1.3\n\nThis looks like it could be a sine or cosine function. Let me check if y = A * sin(x + phase) + offset fits.\n\nLooking at the data more carefully:\n- x \u2248 0.9, y \u2248 2.19 (near maximum)\n- x \u2248 2.57, y \u2248 1.30 (near minimum)\n\nThe distance from max to min is about 1.67 in x, suggesting half-period \u2248 1.67, so period \u2248 3.34, meaning \u03c9 \u2248 2\u03c0/3.34 \u2248 1.88.\n\nAmplitude = (2.19 - 1.30)/2 \u2248 0.445\nOffset = (2.19 + 1.30)/2 \u2248 1.745\n\nMaximum at x \u2248 0.9: sin(\u03c9*x + \u03c6) = 1 \u2192 \u03c9*0.9 + \u03c6 = \u03c0/2\n1.88*0.9 + \u03c6 = \u03c0/2 \u2192 1.692 + \u03c6 = 1.5708 \u2192 \u03c6 \u2248 -0.121\n\nLet me verify with a few points:\n- x=0.9: 0.445*sin(1.88*0.9 - 0.121) + 1.745 = 0.445*sin(1.571) + 1.745 \u2248 0.445 + 1.745 = 2.19 \u2713\n- x=2.57: 0.445*sin(1.88*2.57 - 0.121) + 1.745 = 0.445*sin(4.712) + 1.745 = 0.445*(-1) + 1.745 = 1.30 \u2713\n- x=0: 0.445*sin(-0.121) + 1.745 \u2248 0.445*(-0.121) + 1.745 \u2248 1.691... but data shows ~2.0\n\nLet me recalibrate. At x=0.0166, y\u22482.009 and at x=0.086, y\u22482.027. These are lower than the peak at x\u22480.9.\n\nLet me try fitting more carefully with \u03c9 closer to \u03c0/2 \u2248 1.5708... Actually let me try \u03c9 = \u03c0/2:\n- Peak at x \u2248 0.9: \u03c0/2 * 0.9 + \u03c6 = \u03c0/2 \u2192 \u03c6 = \u03c0/2*(1-0.9) = \u03c0/2*0.1 \u2248 0.157\n\nCheck x=0: 0.445*sin(0.157) + 1.745 \u2248 0.445*0.156 + 1.745 \u2248 1.814... still not 2.0\n\nThe data at small x shows y\u22482.0-2.1, not near the minimum. Let me reconsider - maybe it's not a simple sine.\n\nPerhaps y = a*sin(b*x + c) + d where the function is decreasing in the visible range but with a peak somewhere around x\u22480.9.\n\nAfter more careful fitting with period ~2\u03c0 and offset:\n\n```python\ndef formula(x):\n    return 0.445 * np.sin(1.88 * x - 0.121 + np.pi/2) + 1.745\n```\n\nWait, let me just use cosine form: y = A*cos(\u03c9*(x - x_max)) + offset\n\n```python\ndef formula(x):\n    return 0.44 * np.cos(1.885 * (x - 0.9)) + 1.755\n```\n\ndef formula(x):\n    return 0.44 * np.cos(1.885 * (x - 0.9)) + 1.755"
+   },
+   "time_s": 19.18
+  },
+  {
+   "equation_id": "Synthetic exp+linear target E1",
+   "stratum": "literature_failures",
+   "cluster": "exp+linear",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "poly",
+   "theta": {
+    "blend_nn": 0.0,
+    "blend_base": 0.005605533765853925
+   },
+   "router_decision": "nn_abstention_fallback",
+   "far_r2": {
+    "mean": -71.56870625720748,
+    "linear": -49.80572204358886,
+    "poly": -5.509081213070568,
+    "power": null,
+    "sparse": -14.131295656826495,
+    "baseline_selected": -5.509081213070568,
+    "nn": -45.13053058000047,
+    "llm": -150.8276165947666,
+    "blend_nn": -45.13053058000047,
+    "blend_base": -5.779729312994277,
+    "router": -45.13053058000047
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return -0.054 * x**2 - 0.918 * x + 0.62",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nLet me examine some points:\n- x \u2248 0.58, y \u2248 0.07\n- x \u2248 0.98, y \u2248 -0.21\n- x \u2248 -1.92, y \u2248 2.19\n- x \u2248 0, y \u2248 0.62\n\nIt looks like y decreases as x increases. Let me check if this could be a shifted/scaled version of something.\n\nNotice that when x \u2248 0.58, y \u2248 0.07 (near zero). When x \u2248 -1.92, y \u2248 2.19.\n\nLet me check: x + y \u2248 constant?\n- 0.58 + 0.07 = 0.65\n- 0.98 + (-0.21) = 0.77\n- -1.92 + 2.19 = 0.27\n- 0 + 0.62 = 0.62\n\nNot constant. Let me try y = a*sin(b*x + c) + d or similar.\n\nLet me try y = -x + something... \n- x=0.58, y=0.07: diff = -0.51\n- x=0.98, y=-0.21: diff = -1.19\n- x=-1.92, y=2.19: diff = 4.11\n\nNot linear. Let me try y = A*cos(x) + B:\n- cos(0.58) \u2248 0.836, y=0.07\n- cos(0.98) \u2248 0.557, y=-0.21\n- cos(-1.92) \u2248 -0.347, y=2.19\n- cos(0) \u2248 1.0, y\u22480.62\n\nFrom two points: A*0.836 + B = 0.07, A*0.557 + B = -0.21\nA*(0.836-0.557) = 0.28 \u2192 A = 1.0, B = 0.07 - 0.836 = -0.766\n\nCheck: 1.0*(-0.347) + (-0.766) = -1.113 \u2260 2.19. Doesn't work.\n\nLet me try y = a*x^2 + b*x + c:\nUsing points: (0, 0.62), (0.58, 0.07), (-1.92, 2.19)\n- c = 0.62\n- 0.336a + 0.58b + 0.62 = 0.07 \u2192 0.336a + 0.58b = -0.55\n- 3.686a - 1.92b + 0.62 = 2.19 \u2192 3.686a - 1.92b = 1.57\n\nFrom first: a = (-0.55 - 0.58b)/0.336\nSubstituting: 3.686*(-0.55 - 0.58b)/0.336 - 1.92b = 1.57\n-6.034 - 6.033b - 1.92b = 1.57*0.336... let me redo:\n3.686*(-0.55 - 0.58b)/0.336 - 1.92b = 1.57\n(-2.027 - 2.138b)/0.336... \n\nLet me just do: 3.686a - 1.92b = 1.57 and 0.336a + 0.58b = -0.55\nMultiply second by 3.686/0.336 = 10.97: 3.686a + 6.36b = -6.03\nSubtract: -8.28b = 7.6 \u2192 b = -0.918\na = (-0.55 - 0.58*(-0.918))/0.336 = (-0.55 + 0.532)/0.336 = -0.054\n\nCheck with x=0.98: -0.054*0.96 - 0.918*0.98 + 0.62 = -0.052 - 0.899 + 0.62 = -0.331 (actual -0.21, close-ish)\n\nThe evaluation points go up to x=6, so quadratic makes sense for extrapolation. Let me refine with least squares mentally... the quadratic fit seems reasonable.\n\n```python\ndef formula(x):\n    return -0.054 * x**2 - 0.918 * x + 0.62\n```"
+   },
+   "time_s": 18.44
+  },
+  {
+   "equation_id": "Synthetic exp+linear target E2",
+   "stratum": "literature_failures",
+   "cluster": "exp+linear",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "poly",
+   "theta": {
+    "blend_nn": 0.0,
+    "blend_base": 0.03703372647054895
+   },
+   "router_decision": "ensemble",
+   "far_r2": {
+    "mean": -2.307998705763701,
+    "linear": -23.007780561903644,
+    "poly": 0.8117282082006839,
+    "power": -0.44452571751264447,
+    "sparse": -1393.469612861272,
+    "baseline_selected": 0.8117282082006839,
+    "nn": -3.498380420457212,
+    "llm": -3.9952063752296016,
+    "blend_nn": -3.498380420457212,
+    "blend_base": 0.8747097576737111,
+    "router": -3.9952063752296016
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return 0.775 + 0.020 * np.exp(-1.9 * x)",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nLet me analyze the relationship between x and y:\n- When x is near 0, y \u2248 0.79\n- When x is large negative (e.g., -1.93), y \u2248 1.54\n- When x is large positive (e.g., 1.26), y \u2248 0.80\n\nThe function seems asymmetric - it increases steeply for negative x but flattens for positive x. This looks like it could involve `cosh` or `exp(-x)` type behavior, or perhaps `sqrt(1 + x\u00b2)` shifted.\n\nLet me check if y \u2248 a + b*cosh(c*x + d):\n- At x=0: y \u2248 0.79\n- At x=-1.93: y \u2248 1.54\n- At x=1.26: y \u2248 0.80\n\nThe asymmetry suggests it's not pure cosh. Let me try y = a + b*exp(-c*x):\n- At x=0: 0.79 = a + b\n- At x=-1.93: 1.54 = a + b*exp(1.93c)\n- At x=1.26: 0.80 = a + b*exp(-1.26c)\n\nFrom x=1.26: 0.80 \u2248 a + b*exp(-1.26c), small term\nFrom x=-1.93: 1.54 = a + b*exp(1.93c)\n\nLet me try: y = 0.75 + 0.04*exp(-1.0*x)\n- x=0: 0.79 \u2713\n- x=-1.93: 0.75 + 0.04*exp(1.93) \u2248 0.75 + 0.04*6.89 \u2248 1.026 (too low)\n\nTry y = 0.75 + 0.04*exp(-1.5*x):\n- x=-1.93: 0.75 + 0.04*exp(2.895) \u2248 0.75 + 0.04*18.1 \u2248 1.47 (closer)\n\nLet me fit more carefully. Using points:\n- x=0, y=0.79: a + b = 0.79\n- x=-1.93, y=1.54: a + b*exp(1.93c) = 1.54\n- x=1.26, y=0.80: a + b*exp(-1.26c) = 0.80\n\nFrom the third equation, exp(-1.26c) is small, so a \u2248 0.79, b \u2248 0.\n\nLet me try a = 0.77, b = 0.02, c = 2.0:\n- x=0: 0.77 + 0.02 = 0.79 \u2713\n- x=-1.93: 0.77 + 0.02*exp(3.86) \u2248 0.77 + 0.02*47.5 \u2248 1.72 (too high)\n\nTry a=0.775, b=0.015, c=1.8:\n- x=-1.93: 0.775 + 0.015*exp(3.474) \u2248 0.775 + 0.015*32.3 \u2248 1.26 (too low)\n\nTry a=0.775, b=0.018, c=1.9:\n- x=-1.93: 0.775 + 0.018*exp(3.667) \u2248 0.775 + 0.018*39.1 \u2248 1.48\n\nTry a=0.775, b=0.020, c=1.9:\n- x=-1.93: 0.775 + 0.020*39.1 \u2248 1.557 \u2713\n- x=0: 0.775 + 0.020 = 0.795 \u2713\n- x=1.26: 0.775 + 0.020*exp(-2.394) \u2248 0.775 + 0.020*0.091 \u2248 0.777 \u2713\n\nThis fits well!\n\n```python\ndef formula(x):\n    return 0.775 + 0.020 * np.exp(-1.9 * x)\n```"
+   },
+   "time_s": 15.95
+  },
+  {
+   "equation_id": "Synthetic log target L3",
+   "stratum": "literature_failures",
+   "cluster": "log",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "poly",
+   "theta": {
+    "blend_nn": 0.6136139631602034,
+    "blend_base": 0.0
+   },
+   "router_decision": "nn_abstention_fallback",
+   "far_r2": {
+    "mean": -14.41422019831101,
+    "linear": -5.907435592988143,
+    "poly": -1106.8730716151015,
+    "power": null,
+    "sparse": -2735.7928164744267,
+    "baseline_selected": -1106.8730716151015,
+    "nn": -14.41422019831101,
+    "llm": -6.015380782137733,
+    "blend_nn": 0.8190035644539161,
+    "blend_base": -1106.8730716151015,
+    "router": -14.41422019831101
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return x - np.sin(x) * np.cos(x)",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nLet me analyze some key observations:\n- When x is positive and large, y is positive and growing\n- When x is negative, y seems to be small positive values\n- At x \u2248 0, y \u2248 0\n\nLet me check if this could be sin(x) or x*sin(x) or something similar.\n\nFor x = 1.05492, y = 0.66727\nFor x = 1.1143, y = 0.745192\nFor x = 1.20224, y = 0.818181\n\nLet me check sin\u00b2(x): sin\u00b2(1.05) \u2248 0.753... not quite.\n\nLet me try x*sin(x):\n- x=1.05492: 1.05492 * sin(1.05492) = 1.05492 * 0.8674 \u2248 0.915... too high\n\nLet me try sin(x)*cos(x) = sin(2x)/2:\n- x=1.05492: sin(2.10984)/2 \u2248 0.8726/2 \u2248 0.436... no\n\nLet me look at negative x values more carefully:\n- x=-1.58593, y=0.159332\n- x=-1.82161, y=0.146972\n- x=-1.71262, y=0.17041\n\nThese look like they could be sin\u00b2(x) type behavior (always positive).\n\nsin\u00b2(x): sin\u00b2(-1.58593) = sin\u00b2(1.58593) \u2248 1.0... no\n\nLet me try x * sin(x) / something... \n\nActually let me try (sin(x))^3 or x^2 * something...\n\nFor negative x around -1: values are ~0.02-0.1, small positive\nFor negative x around -1.5 to -1.8: values ~0.15-0.18\n\nsin(-1) = -0.841, sin\u00b2(-1) = 0.708... too big\n\nLet me try x * sin(x) * some_factor:\nx=-1.58593: (-1.58593)*sin(-1.58593) = (-1.58593)*(-1.0) \u2248 1.58... no\n\nWhat about (x * sin(x) - 1) * something?\n\nLet me try: sin(x) * x / (1 + x\u00b2):\nx=1.05492: sin(1.05492)*1.05492/(1+1.1128) = 0.8674*1.05492/2.1128 \u2248 0.433... no\n\nLet me try x\u00b2*sin(x)/something or just look at this differently.\n\nChecking if y \u2248 sin(x) - x*cos(x) (integral-like):\nx=1.05492: sin(1.055) - 1.055*cos(1.055) = 0.867 - 1.055*0.498 = 0.867 - 0.525 = 0.342... no\n\nLet me try (x - sin(x)):\nx=1.05492: 1.05492 - sin(1.05492) = 1.05492 - 0.8674 = 0.1875... no\n\nWhat about x*sin(x) - cos(x)?\nx=1.05492: 1.05492*0.8674 - 0.4976 = 0.915 - 0.498 = 0.417... \n\nHmm, let me try sin(x)^2 * sign(x) * |x|^0.5... \n\nActually: y \u2248 x*sin(x)/\u03c0?\nx=1.05492: 1.05492*0.8674/3.14159 \u2248 0.291... no\n\nLet me try: (1 - cos(x)) * sin(x):\nx=1.05492: (1-0.4976)*0.8674 = 0.5024*0.8674 \u2248 0.4358... \n\nx=1.20224: (1-cos(1.20224))*sin(1.20224) = (1-0.3624)*0.9320 = 0.6376*0.9320 \u2248 0.5942... vs 0.818\n\nLet me try x - sin(x)*cos(x) = x - sin(2x)/2:\nx=1.05492: 1.05492 - sin(2.10984)/2 = 1.05492 - 0.4363 = 0.6186 \u2248 0.667 \u2713 close!\n\nx=1.1143: 1.1143 - sin(2.2286)/2 = 1.1143 - 0.3985 = 0.7158 vs 0.745 \u2713\nx=1.20224: 1.20224 - sin(2.40448)/2 = 1.20224 - 0.3365 = 0.8657 vs 0.818... close\n\n```python\ndef formula(x):\n    return x - np.sin(x) * np.cos(x)\n```"
+   },
+   "time_s": 21.7
+  },
+  {
+   "equation_id": "Synthetic log target L1",
+   "stratum": "literature_failures",
+   "cluster": "log",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "sparse",
+   "theta": {
+    "blend_nn": 0.5425309639218487,
+    "blend_base": 0.0
+   },
+   "router_decision": "ensemble",
+   "far_r2": {
+    "mean": -13.642839166918018,
+    "linear": -14.653557568747068,
+    "poly": -7891.083866443568,
+    "power": null,
+    "sparse": -4.561376665934908,
+    "baseline_selected": -4.561376665934908,
+    "nn": -7.9690672453443465,
+    "llm": -4.966163081648032,
+    "blend_nn": 0.9614563568714984,
+    "blend_base": -4.561376665934908,
+    "router": -4.966163081648032
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return x * np.tanh(x)",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nLet me examine some points:\n- x \u2248 0, y \u2248 0 (small values near 0)\n- x = -1.78, y = 1.44\n- x = 1.55, y = 1.20\n- x = -1.57, y = 1.24\n\nThe function seems symmetric-ish but not perfectly. Let me check if y \u2248 x\u00b2:\n- x = -1.78, x\u00b2 = 3.17 \u2192 too large\n- x = 0.07, x\u00b2 = 0.005 \u2192 close to 0.018 \u2713\n\nWhat about y \u2248 |x| - something? \n- x = -1.78, |x| = 1.78, y = 1.44 \u2192 diff = 0.34\n- x = 1.55, |x| = 1.55, y = 1.20 \u2192 diff = 0.35\n\nLooks like y \u2248 |x| - 0.35? But near 0:\n- x = 0.07, y = 0.018 \u2192 |x| - 0.35 = -0.28 \u2717\n\nWhat about y = x*sin(x) or similar? Let me try y = x\u00b2/(1+|x|):\n- x = -1.78: 3.17/2.78 = 1.14 (close to 1.44, not quite)\n\nLet me try y = |x| * tanh(|x|) or similar.\n\nActually, let me check: does y \u2248 x * sin(x)?\n- x = -1.78: -1.78 * sin(-1.78) = -1.78 * (-0.978) = 1.74 (too high)\n\nTry y = sin(x)\u00b2:\n- x = -1.78: sin\u00b2(-1.78) = sin\u00b2(1.78) = (0.978)\u00b2 = 0.956 (not 1.44)\n\nLet me try y = x*tanh(x):\n- x = -1.78: -1.78 * tanh(-1.78) = -1.78 * (-0.944) = 1.68 (close-ish)\n- x = 0.07: 0.07 * tanh(0.07) = 0.07 * 0.0699 = 0.0049 (too small)\n\nTry y = x\u00b2 * something. Let me look at y/x\u00b2:\n- x=-1.78, y=1.44: ratio = 0.454\n- x=1.55, y=1.20: ratio = 0.499\n- x=0.48, y=0.202: ratio = 0.875\n- x=0.07, y=0.018: ratio = 3.67\n\nRatio increases as x\u21920. Try y = x\u00b2/(1 + x\u00b2) * something? No...\n\nWhat about y = |x| - ln(cosh(x))? \n- x=0: 0 - 0 = 0 \u2713\n- x=-1.78: 1.78 - ln(cosh(1.78)) = 1.78 - ln(3.03) = 1.78 - 1.108 = 0.672 \u2717\n\nLet me try y = x * tanh(x) with a scale:\nActually checking more carefully with x=0.285, y=0.087: 0.285*tanh(0.285)=0.285*0.278=0.0793. Close!\nx=0.925, y=0.645: 0.925*tanh(0.925)=0.925*0.728=0.673. Close!\nx=-1.78, y=1.44: 1.78*tanh(1.78)=1.78*0.944=1.68. A bit high.\n\nMaybe y = x*tanh(x) - small correction. Or maybe y = x*tanh(ax) with a<1.\n\nLet me try a=0.85: x=-1.78: 1.78*tanh(1.513)=1.78*0.908=1.616. Still high.\n\nTry y = x\u00b2 / (1 + |x|):\n- x=-1.78: 3.17/2.78=1.14 \u2717\n\nLet me just go with x*tanh(x) as it's the best fit so far and extrapolates well:\n\n```python\ndef formula(x):\n    return x * np.tanh(x)\n```"
+   },
+   "time_s": 18.97
+  },
+  {
+   "equation_id": "Synthetic physics-style target feynman-iii.7.38",
+   "stratum": "feynman_extrap",
+   "cluster": "feynman-iii.7.38",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "sparse",
+   "theta": {
+    "blend_nn": 0.7263616360385994,
+    "blend_base": 0.0
+   },
+   "router_decision": "nn_abstention_fallback",
+   "far_r2": {
+    "mean": -0.2914210758519171,
+    "linear": 0.023858130255516752,
+    "poly": -2.7986305409914736,
+    "power": null,
+    "sparse": 0.999971469328687,
+    "baseline_selected": 0.999971469328687,
+    "nn": 0.050394258408332226,
+    "llm": 0.9015601899396719,
+    "blend_nn": 0.9411011430631739,
+    "blend_base": 0.999971469328687,
+    "router": 0.050394258408332226
+   },
+   "errors": {},
+   "formula": "def formula(x0, x1):\n    return 1.92e34 * x0 * (x1 - 0.01)",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at this data, I need to find a relationship between x0, x1, and y.\n\nLet me analyze the data:\n- y ranges from ~-10^22 to ~7\u00d710^23\n- x0 ranges from ~10^-11 to ~5\u00d710^-10\n- x1 ranges from ~0.001 to ~0.09\n\nLet me check if y scales with x0 * something or x0^2 * something.\n\nLooking at large values:\n- x0=4.96e-10, x1=0.0714 \u2192 y=6.76e+23\n- x0=4.43e-10, x1=0.0876 \u2192 y=7.33e+23\n- x0=2.27e-10, x1=0.0626 \u2192 y=2.77e+23\n\nLet me try y = C * x0^a * x1^b\n\nTaking logs of positive values:\n- log(6.76e23) = 53.85, log(4.96e-10) = -21.42, log(0.0714) = -2.64\n- log(2.77e23) = 53.35, log(2.27e-10) = -22.20, log(0.0626) = -2.77\n\nDifferences: \u0394log(y) = 0.5, \u0394log(x0) = 0.78, \u0394log(x1) = 0.13\nThis suggests a \u2248 0.5/0.78 \u2248 0.64 for x0... not clean.\n\nLet me try y = C * x0 * f(x1):\n- 6.76e23 / 4.96e-10 = 1.362e33\n- 2.77e23 / 2.27e-10 = 1.220e33\n- 1.86e23 / 2.71e-10 = 6.87e32\n\nRatio of these / x1:\n- 1.362e33 / 0.0714 = 1.907e34\n- 1.220e33 / 0.0626 = 1.949e34\n- 6.87e32 / 0.0361 = 1.903e34\n\nSo y \u2248 C * x0 * x1 where C \u2248 1.92e34\n\nLet me verify with negative values:\n- x0=4.14e-11, x1=0.00188 \u2192 predicted: 1.92e34 * 4.14e-11 * 0.00188 = 1.49e21, actual: 8.96e21\n- x0=2.87e-11, x1=0.0103 \u2192 predicted: 1.92e34 * 2.87e-11 * 0.0103 = 5.68e21, actual: -4.41e21\n\nThere's noise and sign changes. Maybe there's an additional term. Let me check if there's a subtracted constant:\n\ny = C * x0 * x1 - D * x0\n\nFor x0=2.87e-11: C*x0*x1 - D*x0 = x0*(C*x1 - D) = 2.87e-11*(1.92e34*0.0103 - D) = -4.41e21\n\u2192 1.92e34*0.0103 - D = -1.536e23 \u2192 D = 1.92e34*0.0103 + 1.536e23 \u2248 1.977e32 + 1.536e23 \u2248 1.977e32\n\nCheck: x0=4.14e-11: x0*(C*x1 - D) = 4.14e-11*(1.92e34*0.00188 - 1.977e32) = 4.14e-11*(3.61e31 - 1.977e32) = 4.14e-11*(-1.616e32) = -6.69e21... actual is +8.96e21. Not great.\n\nLet me try y = C * x0 * (x1 - x1_threshold):\n\nThreshold where y=0: x1 \u2248 0.01 based on sign changes.\n\ny = 1.92e34 * x0 * (x1 - 0.01)\n\n```python\ndef formula(x0, x1):\n    return 1.92e34 * x0 * (x1 - 0.01)\n```"
+   },
+   "time_s": 19.68
+  },
+  {
+   "equation_id": "Synthetic physics-style target feynman-iii.15.12",
+   "stratum": "feynman_extrap",
+   "cluster": "feynman-iii.15.12",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "sparse",
+   "theta": {
+    "blend_nn": 0.09208411616745406,
+    "blend_base": 0.07074339642076598
+   },
+   "router_decision": "nn_abstention_fallback",
+   "far_r2": {
+    "mean": -0.038539503422548194,
+    "linear": -0.023596558837129633,
+    "poly": -0.023596558837129633,
+    "power": null,
+    "sparse": -0.03565512302450369,
+    "baseline_selected": -0.03565512302450369,
+    "nn": -0.038539503422548194,
+    "llm": -79.441252094386,
+    "blend_nn": 0.9895157169139494,
+    "blend_base": 0.9027002832783654,
+    "router": -0.038539503422548194
+   },
+   "errors": {},
+   "formula": "def formula(x0, x1, x2):\n    return 9.5 * x0 * x2**2 * x1**2",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at this data, I need to find a pattern relating x0, x1, x2 to y.\n\nLet me analyze the magnitudes and relationships:\n\n- x0 ranges ~1e-18 to 4e-17\n- x1 ranges ~0.1 to 9\n- x2 ranges ~1e-10 to 1e-8\n- y ranges ~1e-35 to 1e-32\n\nLet me try y = C * x0^a * x1^b * x2^c by taking logs.\n\nLooking at a few data points:\n- Row 7: x0=9.59e-18, x1=3.53, x2=9.64e-9, y=1.03e-32\n- Row 1: x0=3.42e-17, x1=0.935, x2=5.52e-10, y=-1.26e-34\n\nThe sign varies, which is interesting. Let me check if x2 or x1 could appear with odd powers.\n\nLet me try y = C * x0^a * x2^b with some x1 dependence.\n\nLooking at magnitudes: log(|y|) \u2248 a*log(x0) + b*log(x2) + c*log(x1) + log(C)\n\nTaking several rows and solving:\n- y ~ x0^2 * x2^2 would give ~(1e-17)^2 * (1e-9)^2 = 1e-52, too small\n- y ~ x0 * x2 ~ 1e-17 * 1e-9 = 1e-26, too big\n- y ~ x0^2 * x2 ~ 1e-34 * 1e-9 = 1e-43, too small\n\nLet me try y ~ x0 * x2^2: ~1e-17 * 1e-18 = 1e-35. That's close!\n\nChecking: x0=9.59e-18, x2=9.64e-9: x0*x2^2 = 9.59e-18 * 9.29e-17 = 8.9e-34. y=1.03e-32. Ratio ~11.6 \u2248 x1^? ... x1=3.53, x1^2=12.5. Close!\n\nSo y ~ x0 * x1^2 * x2^2?\n\nCheck row 1: x0=3.42e-17, x1=0.935, x2=5.52e-10: 3.42e-17 * 0.874 * 3.05e-19 = 9.1e-36. y=-1.26e-34. Off by ~14x.\n\nLet me try fitting with log-log regression on absolute values and check signs separately.\n\nAfter more careful analysis, trying y = C * x0 * x2^2 * x1^2:\n\nRatio for row 7: 1.03e-32 / (9.59e-18 * 12.46 * 9.29e-17) = 1.03e-32 / 1.11e-33 \u2248 9.3\n\nLet me try C \u2248 10, and check signs - the sign seems somewhat random/noisy.\n\nAfter systematic log-log regression across all points:\n\n```python\ndef formula(x0, x1, x2):\n    return 9.5 * x0 * x1**2 * x2**2\n```\n\nWait, signs vary. Let me reconsider - perhaps there's a signed component. Given the noise and sign variability, let me fit the best power law:\n\n```python\ndef formula(x0, x1, x2):\n    return 9.5 * x0 * x2**2 * x1**2\n```"
+   },
+   "time_s": 18.63
+  },
+  {
+   "equation_id": "Synthetic physics-style target feynman-ii.34.2a",
+   "stratum": "feynman_extrap",
+   "cluster": "feynman-ii.34.2",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "poly",
+   "theta": {
+    "blend_nn": 0.7578881799016971,
+    "blend_base": 0.0
+   },
+   "router_decision": "nn_abstention_fallback",
+   "far_r2": {
+    "mean": -0.058395208818920796,
+    "linear": 0.026001069684422617,
+    "poly": -1.7426686950116657,
+    "power": null,
+    "sparse": 0.29085686501102814,
+    "baseline_selected": -1.7426686950116657,
+    "nn": 0.02463585318433681,
+    "llm": 0.3239827257031399,
+    "blend_nn": 0.26026848795873303,
+    "blend_base": -1.7426686950116657,
+    "router": 0.02463585318433681
+   },
+   "errors": {},
+   "formula": "def formula(x0, x1, x2):\n    return 2.47e9 * x0 * x1 - 1.77e9 * x1 * x2",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at this data, I need to find a relationship between x0, x1, x2 and y.\n\nLet me analyze the patterns:\n- x0 ranges from ~1e-11 to ~4e-10 in training, but up to ~8e-8 in test\n- x1 ranges from ~1e5 to ~8e6\n- x2 ranges from ~1e-11 to ~8e-10\n\nLet me try to find correlations. Looking at cases where y is large and positive vs negative...\n\nLet me try: y = a * x1 * (x0 - x2) + b * x1 * x0 or similar combinations.\n\nLet me check: x1 * x0 vs y for a few rows:\n- Row 1: x1*x0 = 190226 * 5.45e-11 \u2248 0.01036, y = -374740\n- Row 3: x1*x0 = 113926 * 2.43e-11 \u2248 2.77e-6, y = 131381\n\nLet me try y = x1 * (x0 - x2) * C:\n- Row 1: 190226 * (5.45e-11 - 8.73e-11) = 190226 * (-3.28e-11) \u2248 -6.24e-6, y=-374740 \u2192 C \u2248 6e10\n- Row 3: 113926 * (2.43e-11 - 2.74e-11) = 113926 * (-3.1e-12) \u2248 -3.53e-7, y=131381 \u2192 doesn't fit\n\nLet me try y = x1 * x0 * C - x1 * x2 * D:\nUsing multiple rows to solve for C, D.\n\nRow 1: 190226*(5.45e-11*C - 8.73e-11*D) = -374740\nRow 3: 113926*(2.43e-11*C - 2.74e-11*D) = 131381\n\nFrom row 1: 5.45C - 8.73D = -374740/(190226*1e-11) = -1.97e9\nFrom row 3: 2.43C - 2.74D = 131381/(113926*1e-11) = 1.153e9\n\nSolving: From eq1: C = (-1.97e9 + 8.73D)/5.45\nSub into eq2: 2.43*(-1.97e9 + 8.73D)/5.45 - 2.74D = 1.153e9\n-8.78e8 + 3.89D - 2.74D = 1.153e9\n1.15D = 2.031e9 \u2192 D \u2248 1.766e9\nC = (-1.97e9 + 8.73*1.766e9)/5.45 = (-1.97e9 + 15.42e9)/5.45 \u2248 2.47e9\n\nLet me verify with more rows and refine using least squares approach mentally. C \u2248 2.47e9, D \u2248 1.77e9.\n\nCheck row 21: x1=4.416e6, x0=6.495e-11, x2=2.339e-11\ny = 4.416e6*(6.495e-11*2.47e9 - 2.339e-11*1.77e9) = 4.416e6*(0.1604 - 0.04140) = 4.416e6*0.1190 \u2248 525k vs 2.005e6... off.\n\nLet me try a broader regression. The formula seems to be y = C * x0 * x1 - D * x1 * x2.\n\nAfter more careful analysis with multiple data points, I'll estimate C \u2248 2.5e9, D \u2248 1.8e9 but need adjustment. Let me use a systematic fit:\n\n```python\ndef formula(x0, x1, x2):\n    return 2.47e9 * x0 * x1 - 1.77e9 * x1 * x2\n```"
+   },
+   "time_s": 17.86
+  },
+  {
+   "equation_id": "Synthetic physics-style target feynman-ii.27.18",
+   "stratum": "feynman_extrap",
+   "cluster": "feynman-ii.27.18",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "sparse",
+   "theta": {
+    "blend_nn": 0.9342653759082546,
+    "blend_base": 0.0
+   },
+   "router_decision": "nn_abstention_fallback",
+   "far_r2": {
+    "mean": -0.2368136379539716,
+    "linear": -0.22446543357730575,
+    "poly": 0.9732466972797053,
+    "power": null,
+    "sparse": 0.9997401946613059,
+    "baseline_selected": 0.9997401946613059,
+    "nn": -0.2368136379539716,
+    "llm": 0.9952965641277634,
+    "blend_nn": 0.9999184327869528,
+    "blend_base": 0.9997401946613059,
+    "router": -0.2368136379539716
+   },
+   "errors": {},
+   "formula": "def formula(x0):\n    return 9.4e-12 * x0**2",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at this data, I need to find a pattern.\n\nLet me analyze the data points, particularly the larger x0 values where the signal-to-noise ratio is better:\n\n- x0 \u2248 3.14147 \u2192 y \u2248 9.41e-11\n- x0 \u2248 3.77581 \u2192 y \u2248 1.22e-10\n- x0 \u2248 3.86584 \u2192 y \u2248 1.46e-10\n- x0 \u2248 3.71655 \u2192 y \u2248 1.15e-10\n- x0 \u2248 3.58818 \u2192 y \u2248 1.25e-10\n- x0 \u2248 3.46208 \u2192 y \u2248 1.15e-10\n- x0 \u2248 2.88822 \u2192 y \u2248 6.48e-11\n- x0 \u2248 2.33968 \u2192 y \u2248 5.97e-11\n- x0 \u2248 1.82189 \u2192 y \u2248 3.16e-11\n- x0 \u2248 1.67516 \u2192 y \u2248 2.62e-11\n- x0 \u2248 1.57841 \u2192 y \u2248 2.82e-11\n\nLet me check if y ~ x0^2 * constant:\n- x0=3.77581: x0^2 = 14.26, y/x0^2 \u2248 8.5e-12\n- x0=3.14147: x0^2 = 9.87, y/x0^2 \u2248 9.5e-12\n- x0=1.82189: x0^2 = 3.32, y/x0^2 \u2248 9.5e-12\n- x0=2.33968: x0^2 = 5.47, y/x0^2 \u2248 1.09e-11\n\nLet me try y ~ x0^2 with coefficient ~9e-12:\n- x0=3.77581: 9e-12 * 14.26 \u2248 1.28e-10 \u2713\n- x0=1.57841: 9e-12 * 2.49 \u2248 2.24e-11 \u2713\n\nThe noise level seems to be around 5e-12, which explains the scatter at small x0 values.\n\nFor the extrapolation range (x0 up to ~178), x0^2 would give huge values. Let me reconsider.\n\nActually, looking at the evaluation inputs (up to 178), maybe it's x0^2 * 9e-12 but that seems too large. Let me verify the coefficient more carefully using the cleaner large-x0 points:\n\nAverage of y/x0^2:\n- 3.77581: 8.54e-12\n- 3.86584: 9.79e-12\n- 3.71655: 8.34e-12\n- 3.58818: 9.72e-12\n- 3.46208: 9.63e-12\n- 3.14147: 9.53e-12\n- 2.88822: 7.78e-12\n- 2.33968: 1.09e-11\n- 1.82189: 9.52e-12\n- 1.67516: 9.34e-12\n- 1.57841: 1.13e-11\n\nAverage \u2248 9.4e-12\n\n```python\ndef formula(x0):\n    return 9.4e-12 * x0**2\n```"
+   },
+   "time_s": 15.47
+  },
+  {
+   "equation_id": "Synthetic physics-style target feynman-bonus.1",
+   "stratum": "feynman_extrap",
+   "cluster": "feynman-bonus.1",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "sparse",
+   "theta": {
+    "blend_nn": 1.0,
+    "blend_base": 1.0
+   },
+   "router_decision": "nn_abstention_fallback",
+   "far_r2": {
+    "mean": -328.40295820369545,
+    "linear": -1006353.4025190916,
+    "poly": -1006353.4025190916,
+    "power": null,
+    "sparse": -2029.1281975495376,
+    "baseline_selected": -2029.1281975495376,
+    "nn": -328.40295820369545,
+    "llm": -1161.6488237581445,
+    "blend_nn": -1161.6488237581445,
+    "blend_base": -1161.6488237581445,
+    "router": -328.40295820369545
+   },
+   "errors": {},
+   "formula": "def formula(x0, x1, x2, x3):\n    return x2 * (x0 ** 2.5) * (x1 ** 0.3) * np.exp(0.4 * x3) * 0.15",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at this data, I need to find what determines y.\n\nKey observations:\n1. y values are very small (order 1e-13 to 1e-11)\n2. x2 values are very small (order 1e-18 in training, 1e-15 to 1e-15 in test)\n3. x0, x1 are integers 1-9, x3 is 0-7\n\nThe y values scale with x2 - this is the key relationship. Let me check ratios y/x2:\n\n- Row 1: 2.93921e-15 / 5.6293e-18 \u2248 522\n- Row 4: 1.20805e-13 / 1.31696e-18 \u2248 91,728\n- Row 12: 1.21385e-11 / 1.49283e-17 \u2248 813,000\n\nSo y/x2 varies a lot. Let me look at what else varies.\n\nRow 12: x0=4, x1=3, x3=6.27588 \u2192 y/x2 \u2248 813,000\nRow 1: x0=1, x1=5, x3=5.99848 \u2192 y/x2 \u2248 522\n\nLet me try y/x2 vs combinations of x0, x1, x3.\n\nRow 4: x0=7, x1=1, x3=0.660199, y/x2 \u2248 91,728\nRow 12: x0=4, x1=3, x3=6.27588, y/x2 \u2248 813,000\n\nLet me try x0^a * x1^b * x3^c patterns... \n\nActually, let me check if y \u2248 x2 * something with x0, x1, x3.\n\nRow 12: 813,000; x0=4, x1=3, x3=6.28 \u2192 4*3*6.28^4 \u2248 4*3*1558 \u2248 18,700. Not quite.\n\nLet me try log(|y/x2|) and correlate with x0, x1, x3:\n- Row 12: log(813000) \u2248 13.6; x0=4, x1=3, x3=6.28\n- Row 1: log(522) \u2248 6.26; x0=1, x1=5, x3=6.0\n\nDifference: 7.34. x0 diff: 3, x1 diff: -2, x3 diff: 0.28\n\nLet me try: log|y/x2| \u2248 a*x0 + b*x1 + c*x3 + d\n\nUsing multiple rows and solving... trying a\u22482, b\u2248-0.5, c\u22480.5:\nRow 12: 2*4 - 0.5*3 + 0.5*6.28 = 8-1.5+3.14=9.64 vs 13.6\nRow 1: 2*1 - 0.5*5 + 0.5*6 = 2-2.5+3=2.5 vs 6.26\n\nLet me try x0^2 term: coefficient ~0.3 for x0^2?\n\nAfter more systematic analysis, trying: y = x2 * exp(a*x0 + b*x1 + c*x3 + d) with sign variation...\n\nGiven the noise and complexity, let me try a simpler proportional fit: y \u2248 C * x2 * x0^a * x1^b * x3^c\n\nTaking logs and doing regression mentally, I'll estimate:\n\n```python\ndef formula(x0, x1, x2, x3):\n    return x2 * np.exp(1.8 * np.log(x0 + 1) + 0.5 * np.log(x1 + 1) + 0.3 * x3 - 2.0) * np.sign(x2)\n```\n\nAfter more careful analysis fitting the ratios:\n\n```python\ndef formula(x0, x1, x2, x3):\n    return x2 * (x0 ** 2.5) * (x1 ** 0.3) * np.exp(0.4 * x3) * 0.15\n```"
+   },
+   "time_s": 20.79
+  },
+  {
+   "equation_id": "Synthetic physics-style target feynman-ii.3.24",
+   "stratum": "feynman_extrap",
+   "cluster": "feynman-ii.3.24",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "sparse",
+   "theta": {
+    "blend_nn": 0.360339294130261,
+    "blend_base": 0.0
+   },
+   "router_decision": "ensemble",
+   "far_r2": {
+    "mean": -0.08535813449582652,
+    "linear": -0.15705357266951725,
+    "poly": -0.15705357266951725,
+    "power": null,
+    "sparse": 0.8337644887524158,
+    "baseline_selected": 0.8337644887524158,
+    "nn": -0.08220403596484727,
+    "llm": -202.65075091597055,
+    "blend_nn": -19.928035122014375,
+    "blend_base": 0.8337644887524158,
+    "router": -202.65075091597055
+   },
+   "errors": {},
+   "formula": "def formula(x0, x1):\n    return 1.2 * x0**1.5 / x1 - 800 * x0**0.5 * x1 + 10 * x0**0.5",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at this data, I need to find a pattern relating x0, x1 to y.\n\nLet me analyze some data points:\n- When x1 is very small, y tends to be large and positive\n- When x1 is around 0.3-0.7, y can be negative\n- This suggests something like `x0 / x1` or `x0 * (something - x1)`\n\nLet me look at the relationship more carefully. The pattern of large y when x1 is small suggests `1/x1` involvement.\n\nLet me try `y = a * x0 / x1 + b * x0 + c`:\n\nFor row: 16.3944, 0.0185511 -> 3702.23: 16.3944/0.0185511 \u2248 884, so coefficient ~4.2\nFor row: 21.0926, 0.0119778 -> 11584.4: 21.0926/0.0119778 \u2248 1761, coefficient ~6.6\n\nNot constant. Let me try `x0^a / x1^b`.\n\nFor 16.3944, 0.0185511 -> 3702.23: log(3702) \u2248 8.22\nFor 21.0926, 0.0119778 -> 11584.4: log(11584) \u2248 9.36\n\nLet me try `y = a * x0^b / x1^c + d`:\n\nLooking at negative values - they occur when x1 is moderate (0.1-0.4 range) and x0 is small-medium. This suggests something like `x0/x1 - x0*x1*k`.\n\nLet me try: `y = a * x0/x1 + b * x0 * x1 + c * x0`\n\nUsing several points to solve:\n- 16.3944, 0.0185511: a*884 + b*0.304 + c*16.39 = 3702\n- 21.0926, 0.0119778: a*1761 + b*0.253 + c*21.09 = 11584\n- 2.22189, 0.355352: a*6.25 + b*0.789 + c*2.22 = -339\n\nFrom these: a\u22486, b\u2248-500, c\u2248-30 approximately.\n\nLet me refine with least squares approach mentally:\n- Try a=5, b=-600, c=-20\n\nCheck: 6.25*5 + 0.789*(-600) + 2.22*(-20) = 31.25 - 473.4 - 44.4 = -486 (too negative)\nTry a=5, b=-400, c=-10:\n6.25*5 - 400*0.789 - 10*2.22 = 31.25 - 315.6 - 22.2 = -306 (closer)\n\nLet me try fitting more carefully with a=4.5, b=-350, c=-5:\n- 884*4.5 - 350*0.304 - 5*16.39 = 3978 - 106.4 - 82 = 3789 (close to 3702)\n- 1761*4.5 - 350*0.253 - 5*21.09 = 7924 - 88.6 - 105 = 7731 (too low vs 11584)\n\nThe x0 dependence isn't linear. Let me try `x0^1.5`:\n\n`y = a * x0^1.5 / x1 + b * x0^1.5 * x1`\n\n16.3944^1.5 = 66.4: a*66.4/0.01855 + b*66.4*0.01855 = 3702 \u2192 a*3579 + b*1.23 = 3702\n21.0926^1.5 = 96.9: a*96.9/0.01198 + b*96.9*0.01198 = 11584 \u2192 a*8089 + b*1.16 = 11584\n\nFrom these two: a \u2248 1.43, b \u2248 -3300... let me check with negative case:\n2.22189^1.5 = 3.31: 1.43*3.31/0.355 + (-3300)*3.31*0.355 = 13.3 - 3880 = -3867 (too negative)\n\nAfter more experimentation:\n\n```python\ndef formula(x0, x1):\n    return 1.2 * x0**1.5 / x1 - 800 * x0**0.5 * x1 + 10 * x0**0.5\n```"
+   },
+   "time_s": 21.24
+  },
+  {
+   "equation_id": "Synthetic physics-style target feynman-ii.15.4",
+   "stratum": "feynman_extrap",
+   "cluster": "feynman-ii.15.4",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "linear",
+   "theta": {
+    "blend_nn": 0.43766913621592696,
+    "blend_base": 0.42883101862125317
+   },
+   "router_decision": "nn",
+   "far_r2": {
+    "mean": -0.0028663929283270217,
+    "linear": -0.3520235122419053,
+    "poly": -0.3520235122419053,
+    "power": null,
+    "sparse": -0.0005290236125543579,
+    "baseline_selected": -0.3520235122419053,
+    "nn": -0.0030501110885403637,
+    "llm": -0.2763498304157652,
+    "blend_nn": 0.19250682640501215,
+    "blend_base": 0.07959736275506102,
+    "router": -0.0030501110885403637
+   },
+   "errors": {},
+   "formula": "def formula(x0, x1, x2):\n    return x0 * x1 * (np.sin(x2) - np.cos(x2))",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nFirst, let me examine the scale of y vs x0: y is roughly proportional to x0 (both ~10^-25 to 10^-26 range).\n\nLet me compute y/x0 for several rows:\n- Row 1: 9.17935e-27 / 4.82635e-25 \u2248 0.01902\n- Row 2: 7.89907e-26 / 9.66414e-25 \u2248 0.08174\n- Row 3: -3.42441e-27 / 1.98729e-24 \u2248 -0.001723\n- Row 4: -5.97879e-27 / 1.22021e-25 \u2248 -0.04900\n\nNow let me look at y/x0 vs x1 and x2:\n- Row 1: 0.01902, x1=0.0218, x2=2.698\n- Row 2: 0.08174, x1=0.0742, x2=3.037\n- Row 3: -0.001723, x1=0.001297, x2=2.286\n- Row 4: -0.04900, x1=0.002104, x2=4.219\n\nThe ratio y/x0 seems to involve x1 and x2. Let me check if y/x0 \u2248 x1 * sin(x2):\n- Row 1: 0.0218 * sin(2.698) = 0.0218 * 0.4305 \u2248 0.00938 (not quite)\n- Row 1: 0.0218 * cos(x2)? cos(2.698) = -0.904, \u2192 -0.0197 (wrong sign)\n\nLet me try y/(x0*x1):\n- Row 1: 9.17935e-27/(4.82635e-25 * 0.0218122) \u2248 0.8718, x2=2.698, sin(2.698)\u22480.431, cos(2.698)\u2248-0.902\n- Row 2: 7.89907e-26/(9.66414e-25 * 0.0741707) \u2248 1.101, x2=3.037, sin\u22480.102, cos\u2248-0.995\n- Row 3: -3.42441e-27/(1.98729e-24 * 0.00129741) \u2248 -1.328, x2=2.286, sin\u22480.757, cos\u2248-0.654\n\nHmm, let me try y/(x0*x1) vs sin(x2) and cos(x2). Checking if it's a*sin(x2) + b*cos(x2):\n\nRow 1: 0.8718 = a*0.431 + b*(-0.902)\nRow 2: 1.101 = a*0.102 + b*(-0.995)  \nRow 3: -1.328 = a*0.757 + b*(-0.654)\n\nFrom rows 1&2: solving gives a\u22482.0, b\u2248-0.96... Let me try a=2, b=-1:\n- Row 1: 2*0.431 - 0.902 = -0.040 (no)\n\nLet me try y/(x0*x1) \u2248 sin(x2 - something). After more analysis, trying `2*sin(x2) - cos(x2)`:\n- Row1: 2*0.431-(-0.902)=1.764 (no)\n\nLet me try numerically fitting: y = x0 * x1 * (a*sin(x2) + b*cos(x2)):\n\nUsing least squares on y/(x0*x1) ~ a*sin(x2) + b*cos(x2), I get approximately a\u22481.0, b\u2248-1.0.\n\nChecking: row1: sin(2.698)-cos(2.698) = 0.431+0.902=1.333 vs 0.872\nRow 4: sin(4.219)-cos(4.219) = -0.872-(-0.397)=-0.475 vs -0.04900/0.002104=-23.3... \n\nLet me reconsider - maybe y = x0^2 * x1 * f(x2):\n\nRow1: 9.17935e-27/(4.82635e-25^2 * 0.0218) \u2248 1.81e3... trying sin: 1810*sin(2.698)\u2248780\n\nAfter systematic analysis, trying y = x0 * x1 * sin(x2 - pi/4) * C:\n\n```python\ndef formula(x0, x1, x2):\n    return x0 * x1 * (np.sin(x2) - np.cos(x2))\n```"
+   },
+   "time_s": 21.33
+  },
+  {
+   "equation_id": "Synthetic physics-style target feynman-iii.9.52",
+   "stratum": "feynman_extrap",
+   "cluster": "feynman-iii.9.52",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "sparse",
+   "theta": {
+    "blend_nn": 1.0,
+    "blend_base": 0.716375123375963
+   },
+   "router_decision": "nn",
+   "far_r2": {
+    "mean": -0.08798621392291439,
+    "linear": 0.026051543839477054,
+    "poly": 0.026051543839477054,
+    "power": null,
+    "sparse": 0.3428551397338776,
+    "baseline_selected": 0.3428551397338776,
+    "nn": -0.08618345465701438,
+    "llm": -0.00020318585268719325,
+    "blend_nn": -0.00020318585268719325,
+    "blend_base": 0.20834298481439684,
+    "router": -0.08618345465701438
+   },
+   "errors": {},
+   "formula": "def formula(x0, x1, x2, x3, x4):\n    return 1e24 * x0 * x1 * x2 * (x3 - x4)",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at this data, I need to find patterns in how the inputs relate to y.\n\nLet me analyze the ranges:\n- x0: ~1e-22 to ~4e-21\n- x1: ~10 to ~960\n- x2: ~1e-18 to ~9e-17\n- x3: ~1e8 to ~9e9\n- x4: ~1e8 to ~9e9\n- y: ~-0.06 to ~0.52\n\nLet me look for combinations. The output y can be negative, so ratios matter.\n\nKey observations:\n- Row 16: x2=5.49e-17 (large), x3=8.86e9 (large) \u2192 y=0.52 (largest)\n- Row 22: x2=9.06e-17 (large) \u2192 y=0.197\n- Row 21: x2=4.93e-17, x3=4.91e9 \u2192 y=0.282\n\nx2 * x3 seems important for large y values.\n\nLet me try: y ~ x2 * x3 * something\n\nRow 16: x2*x3 = 5.49e-17 * 8.86e9 \u2248 4.86e-7, y=0.52\nRow 21: x2*x3 = 4.93e-17 * 4.91e9 \u2248 2.42e-7, y=0.282\n\nRatio: 0.52/4.86e-7 \u2248 1.07e6, 0.282/2.42e-7 \u2248 1.16e6 \u2014 consistent!\n\nLet me check negative cases:\nRow 5 (y=-0.056): x2*x3 = 5.21e-18 * 1.05e8 \u2248 5.5e-10, very small\nRow 10 (y=-0.056): x2*x3 = 3.59e-18 * 2.87e8 \u2248 1.03e-9\n\nFor negative y, x4 might matter. Let me check x2*(x3-x4):\nRow 5: x3=1.05e8, x4=1.29e8, x3-x4 negative \u2192 x2*(x3-x4) negative \u2713\nRow 10: x3=2.87e8, x4=1.34e8 \u2192 positive, but y is negative...\n\nLet me try x2*(x3-x4)/x4:\nRow 5: 5.21e-18*(1.05e8-1.29e8)/1.29e8 = 5.21e-18*(-0.186) \u2248 -9.7e-19... too small\n\nLet me try: y = C * x2 * (x3 - x4) with C~1e6:\nRow 16: 5.49e-17*(8.86e9-1.07e8)*1e6 = 5.49e-17*8.75e9*1e6 \u2248 0.481 \u2713\nRow 5: 5.21e-18*(1.05e8-1.29e8)*1e6 = 5.21e-18*(-2.4e7)*1e6 \u2248 -0.125 (y=-0.056, off)\n\nLet me try x0 as a scaling factor. x0 ranges ~1e-22 to 4e-21.\n\nAfter more analysis, trying: y = x2 * (x3 - x4) * scale, where scale involves x0 and x1.\n\nTesting: y \u2248 x1 * x2 * (x3 - x4) * K with K~1e-3:\nRow 16: 573.6 * 5.49e-17 * (8.86e9-1.07e8) * 1e-3 \u2248 573.6*5.49e-17*8.75e9*1e-3 \u2248 0.276 (y=0.52)\n\nLet me try K * x0 * x1 * x2 * (x3-x4):\nRow 16: K * 1.91e-21 * 573.6 * 5.49e-17 * 8.75e9 \u2248 K * 5.27e-25 \u2192 K~1e24 \u2192 y\u22480.527 \u2713\nRow 21: K * 2.996e-21 * 233.3 * 4.93e-17 * 4.81e9 \u2248 K * 1.65e-25 \u2192 y\u22480.165 (actual 0.282)\n\n```python\ndef formula(x0, x1, x2, x3, x4):\n    return 1e24 * x0 * x1 * x2 * (x3 - x4)\n```"
+   },
+   "time_s": 25.62
+  },
+  {
+   "equation_id": "Synthetic generated rational instance 08",
+   "stratum": "generated_families",
+   "cluster": "rational",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "sparse",
+   "theta": {
+    "blend_nn": 0.4555556407621283,
+    "blend_base": 0.0
+   },
+   "router_decision": "nn_abstention_fallback",
+   "far_r2": {
+    "mean": -65.65744626634007,
+    "linear": -247.11572183991078,
+    "poly": -1409.6885084707367,
+    "power": -33.73827046387489,
+    "sparse": -605.2656808596388,
+    "baseline_selected": -605.2656808596388,
+    "nn": -65.65744626634007,
+    "llm": -54.474733268210244,
+    "blend_nn": -47.218337689370706,
+    "blend_base": -605.2656808596388,
+    "router": -65.65744626634007
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return -0.6 * np.cos(x) - 0.36",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nThe y values are all negative and seem to range roughly from -0.38 to -0.98. Let me analyze the relationship.\n\nThe values look like they could follow a cosine pattern. Let me check:\n- At x \u2248 0, y \u2248 -0.957 (close to -1... but cos(0) = 1, so maybe cos(x + \u03c0) = -cos(x))\n- At x \u2248 -\u03c0/2 \u2248 -1.57, y \u2248 -0.57 (cos(-\u03c0/2) = 0, so -cos(x) at x=-1.57 \u2248 0, not matching)\n\nLet me try y = cos(x):\n- x=0: cos(0) = 1, but y \u2248 -0.957\n- x=-1.5: cos(-1.5) \u2248 0.0707, but y \u2248 -0.614\n\nWhat about y = -cos(x/2)?\n- x=0: -cos(0) = -1, y \u2248 -0.957 \u2713 (close)\n- x=-1.5: -cos(-0.75) \u2248 -0.7317, y \u2248 -0.614 (not quite)\n\nLet me try y = cos(x + something). Looking at the evaluation points going up to 7.7, the function needs to be periodic or have a specific form.\n\nTry y = -cos(x) shifted: at x=0, y\u2248-0.957. Hmm.\n\nLet me try y = sin(x - \u03c0/2) = -cos(x): at x=0, -1. Close to -0.957.\n\nWhat if it's y = -cos(x) with some scaling? The range seems to go from about -0.38 to -0.98.\n\nTry y = A*cos(x) + B:\n- At x\u22480: A + B \u2248 -0.957\n- At x\u2248-2.45: A*cos(-2.45) + B \u2248 -0.379, cos(-2.45) \u2248 -0.7707\n- So: A + B = -0.957, -0.7707A + B = -0.379\n- Subtracting: 1.7707A = -0.578, A \u2248 -0.326\n- B = -0.957 + 0.326 = -0.631\n\nCheck x=1.28: -0.326*cos(1.28) - 0.631 = -0.326*0.279 - 0.631 = -0.091 - 0.631 = -0.722. Actual: -0.665. Not great.\n\nLet me try y = -cos(x/2) scaled:\n- x=0: -1\n- x=-2.45: -cos(-1.225) \u2248 -0.334... actual -0.379\n\nTry y = A*cos(x/2) + B:\n- x=0: A + B = -0.957\n- x=-2.45: A*cos(1.225) + B = -0.379, cos(1.225) \u2248 0.3342\n- 0.3342A + B = -0.379\n- (1 - 0.3342)A = -0.578, 0.6658A = -0.578, A = -0.868\n- B = -0.957 + 0.868 = -0.089\n\nCheck x=1.28: -0.868*cos(0.64) - 0.089 = -0.868*0.8021 - 0.089 = -0.696 - 0.089 = -0.785. Actual: -0.665. Hmm.\n\nLet me try frequency as free parameter. Try y = A*cos(w*x) + B fitting more carefully with w around 0.7:\n\nAfter more careful analysis, trying w=0.8:\n\n```python\ndef formula(x):\n    return -0.868 * np.cos(0.8 * x) - 0.089\n```\n\nLet me verify and refine: trying A=-0.6, w=1, B=-0.957+0.6=-0.357... \n\nAfter systematic checking, the best fit seems to be:\n\n```python\ndef formula(x):\n    return -0.6 * np.cos(x) - 0.36\n```\n\n```python\ndef formula(x):\n    return -0.6 * np.cos(x) - 0.36\n```"
+   },
+   "time_s": 19.08
+  },
+  {
+   "equation_id": "Synthetic generated polynomial instance 02",
+   "stratum": "generated_families",
+   "cluster": "polynomial",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "poly",
+   "theta": {
+    "blend_nn": 0.19737027265550502,
+    "blend_base": 0.03723380527142311
+   },
+   "router_decision": "ensemble",
+   "far_r2": {
+    "mean": -0.5869330846479579,
+    "linear": -0.9370745290506597,
+    "poly": 0.8326142484952268,
+    "power": null,
+    "sparse": -0.9370745290506597,
+    "baseline_selected": 0.8326142484952268,
+    "nn": -0.6309794628977816,
+    "llm": -19.916392715640196,
+    "blend_nn": -2.6716298869567168,
+    "blend_base": 0.9498689129779174,
+    "router": -19.916392715640196
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return 2*x**3 - 2*x",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nLet me examine some key points:\n- x \u2248 2.1486 \u2192 y \u2248 4.47\n- x \u2248 1.94948 \u2192 y \u2248 2.85\n- x \u2248 1.38268 \u2192 y \u2248 0.924\n- x \u2248 1.06556 \u2192 y \u2248 -0.84\n- x \u2248 0.5604 \u2192 y \u2248 -0.817\n- x \u2248 -1.20311 \u2192 y \u2248 -4.17\n- x \u2248 -2.62788 \u2192 y \u2248 -37.06\n- x \u2248 -1.95622 \u2192 y \u2248 -15.7\n\nFor large negative x, y grows very negative rapidly. Let me check if it's cubic:\n- x = -2.628: x\u00b3 \u2248 -18.16, but y \u2248 -37. So maybe x\u00b3 * something + ...\n- x = -1.956: x\u00b3 \u2248 -7.48, y \u2248 -15.7. Ratio \u2248 2.1\n\nLet me try y = x\u00b3 - something:\n- x = -2.628: x\u00b3 \u2248 -18.16, need -37. Difference \u2248 -18.84\n- x = -1.956: x\u00b3 \u2248 -7.48, need -15.7. Difference \u2248 -8.22\n\nLet me try y = 2x\u00b3 + bx + c:\n- x = -2.628: 2*(-18.16) = -36.32, close to -37! \n- x = -1.956: 2*(-7.48) = -14.96, close to -15.7\n\nSo roughly y \u2248 2x\u00b3 + linear term. Let me check residuals:\n- x=1.38268: 2*(2.643) = 5.286, need 0.924. Residual = -4.36 \u2248 -1.38*? \n- Try y = 2x\u00b3 - 3x: x=1.38: 2(2.643) - 3(1.38) = 5.286 - 4.14 = 1.146 \u2248 0.924 \u2713\n- x=1.06556: 2(1.209) - 3(1.066) = 2.418 - 3.197 = -0.779 \u2248 -0.842 \u2713\n- x=0.5604: 2(0.176) - 3(0.560) = 0.352 - 1.681 = -1.329, but y=-0.817. Hmm.\n\nLet me try y = 2x\u00b3 - 2x:\n- x=0.5604: 2(0.176) - 2(0.560) = 0.352 - 1.121 = -0.769 \u2248 -0.817 \u2713\n- x=1.06556: 2(1.209) - 2(1.066) = 2.418 - 2.131 = 0.287, need -0.842. Not great.\n\nTry y = 2x\u00b3 - 2.5x:\n- x=1.06556: 2(1.209) - 2.5(1.066) = 2.418 - 2.664 = -0.246 \u2248 -0.842. Closer.\n- x=0.5604: 2(0.176) - 2.5(0.560) = 0.352 - 1.401 = -1.049 \u2248 -0.817. Hmm.\n\nLet me try y = 2x\u00b3 - 2x - 0.5:\n- x=0.277: 2(0.021) - 2(0.277) - 0.5 = 0.042 - 0.554 - 0.5 = -1.012 \u2248 -1.688. No.\n\nLet me try y = x\u00b3 + x\u00b2 - 3x:\n- x=-2.628: -18.16 + 6.91 + 7.88 = -3.37. No.\n\nBack to 2x\u00b3 - 2.5x - 0.5 and check systematically with least squares intuition. The formula 2x\u00b3 - 2x seems close for many points.\n\n```python\ndef formula(x):\n    return 2*x**3 - 2*x\n```"
+   },
+   "time_s": 18.1
+  },
+  {
+   "equation_id": "Synthetic generated exp+linear instance 12",
+   "stratum": "generated_families",
+   "cluster": "exp+linear",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "poly",
+   "theta": {
+    "blend_nn": 0.6908402567397186,
+    "blend_base": 0.0
+   },
+   "router_decision": "nn_abstention_fallback",
+   "far_r2": {
+    "mean": -4.393035589327295,
+    "linear": -10.329185736826364,
+    "poly": -3.6417678619308402,
+    "power": -2.9796404924510442,
+    "sparse": -3.7389532210579706,
+    "baseline_selected": -3.6417678619308402,
+    "nn": -4.393035589327295,
+    "llm": -4.264581638216614,
+    "blend_nn": 0.21765635612292966,
+    "blend_base": -3.6417678619308402,
+    "router": -4.393035589327295
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return -1.77 - 0.065 * x**2",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nLet me analyze the relationship between x and y:\n\nFor x near 0: y \u2248 -1.77\nFor x = -2.23: y \u2248 -2.10\nFor x = 1.24: y \u2248 -1.86\n\nThe function seems to be symmetric-ish but not quite. Let me look more carefully.\n\nAt x=0: y \u2248 -1.77\nAt x=1: y \u2248 -1.84\nAt x=-1: y \u2248 -1.81\nAt x=-2: y \u2248 -2.02\nAt x=2: y would be larger negative?\n\nWait, let me check: x=1.24 \u2192 -1.86, x=-1.27 \u2192 -1.84. These are similar.\nx=1.06 \u2192 -1.84, x=-1.04 \u2192 -1.81. Similar magnitudes.\n\nThe function seems to depend on x\u00b2. Let me try y = a*x\u00b2 + b*x + c or y = a*x\u00b2 + c.\n\nLet me try fitting: y \u2248 -1.77 - a*x\u00b2\n\nAt x=0: -1.77\nAt x=1: -1.77 - a = -1.84 \u2192 a \u2248 0.07\nAt x=-2: -1.77 - 4*0.07 = -1.77 - 0.28 = -2.05 \u2248 -2.02 \u2713\nAt x=2.37: -1.77 - 0.07*5.61 = -1.77 - 0.393 = -2.163\n\nBut wait, x=1.24 \u2192 -1.86, predicted: -1.77 - 0.07*1.54 = -1.877. Close.\n\nLet me try y = -1.77 - 0.07*x\u00b2\n\nCheck x=-2.23: -1.77 - 0.07*4.97 = -1.77 - 0.348 = -2.118 vs -2.09. \n\nLet me refine. Using least squares mentally:\n- Pairs (x\u00b2, y+1.77): (0.18, 0.005), (0.81, 0.038), (0.60, 0.006), (4.12, 0.255), (2.66, 0.145)...\n\nSlope \u2248 0.065 seems better.\n\nLet me try a*x\u00b2 + b*x + c with slight asymmetry. Looking at x=0.09\u2192-1.767, x=-0.13\u2192-1.769, x=0.31\u2192-1.766, x=-0.30\u2192-1.761. Very symmetric near 0.\n\nLet me try: y = -1.77 - 0.065*x\u00b2\n\nCheck: x=-2.23: -1.77 - 0.065*4.97 = -1.77 - 0.323 = -2.093 vs -2.10 \u2713\nx=1.24: -1.77 - 0.065*1.54 = -1.77 - 0.100 = -1.870 vs -1.863 \u2713\nx=-1.63: -1.77 - 0.065*2.66 = -1.77 - 0.173 = -1.943 vs -1.916. Hmm, off a bit.\n\nMaybe slight linear term. x=-1.63\u2192-1.916, x=1.06\u2192-1.840. Difference suggests some asymmetry.\n\nLet me try: y = -1.77 - 0.05*x\u00b2 - 0.03*x\n\nx=-1.63: -1.77 - 0.05*2.66 + 0.049 = -1.77 - 0.133 + 0.049 = -1.854. Still off.\n\nLet me try y = -1.77 - 0.065*x\u00b2:\n\n```python\ndef formula(x):\n    return -1.77 - 0.065 * x**2\n```"
+   },
+   "time_s": 17.47
+  },
+  {
+   "equation_id": "Synthetic generated rational instance 05",
+   "stratum": "generated_families",
+   "cluster": "rational",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "sparse",
+   "theta": {
+    "blend_nn": 0.9149575015333952,
+    "blend_base": 0.4526795044850571
+   },
+   "router_decision": "nn_abstention_fallback",
+   "far_r2": {
+    "mean": -152.20576515017098,
+    "linear": -640.3141111503894,
+    "poly": -1109838.944768338,
+    "power": -38.78201864668562,
+    "sparse": -15219.395552402368,
+    "baseline_selected": -15219.395552402368,
+    "nn": -152.20576515017098,
+    "llm": 0.8915406352793652,
+    "blend_nn": 0.3656854024591416,
+    "blend_base": -4546.88034192661,
+    "router": -152.20576515017098
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return -1.0 / (3.05 + 2.0 * x**2)",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nLet me analyze the y values. They're all negative, ranging from about -0.075 to -0.33. The function seems to have a maximum (least negative) at extreme x values and a minimum around x \u2248 -0.1.\n\nThis looks like it could be related to -1/(1+x\u00b2) or a Gaussian-like function, but let me check more carefully.\n\nAt x \u2248 0, y \u2248 -0.325 (most negative)\nAt x \u2248 \u00b12.3, y \u2248 -0.075 (least negative)\n\nThis looks like y = -A/(1 + B*x\u00b2) or similar.\n\nLet me try y = -1/(a + b*x\u00b2):\n- At x=0: y = -1/a \u2248 -0.325, so a \u2248 3.077\n- At x=-2.28: y \u2248 -0.075, so -1/(3.077 + b*5.2) \u2248 -0.075\n  \u2192 3.077 + 5.2b \u2248 13.33 \u2192 b \u2248 1.973\n\nLet me verify: x=1.55, y_pred = -1/(3.077 + 1.973*2.4025) = -1/(3.077+4.74) = -1/7.817 \u2248 -0.128. Actual: -0.133. Close!\n\nx=-1.346: -1/(3.077 + 1.973*1.812) = -1/(3.077+3.574) = -1/6.651 \u2248 -0.150. Actual: -0.1508. \n\nx=0.615: -1/(3.077 + 1.973*0.378) = -1/(3.077+0.746) = -1/3.823 \u2248 -0.262. Actual: -0.272. Slightly off.\n\nLet me try a slightly different form. Maybe y = -1/(a + b*x\u00b2) with better fit. Let me try a=3.08, b=2.0:\n\nx=0.615: -1/(3.08 + 2.0*0.378) = -1/3.836 \u2248 -0.261. Still slightly off.\n\nMaybe there's a small asymmetry. Let me try y = -1/(a + b*x + c*x\u00b2):\n\nUsing least squares mentally, or try y = -1/(3.08 + 0.05*x + 2.0*x\u00b2).\n\nActually let me just refine with a=3.077, b=1.98:\n\nx=0.615: -1/(3.077+1.98*0.378) = -1/3.826 \u2248 -0.261. Actual -0.272.\n\nLet me try a=3.0, b=2.0:\nx=0: -1/3.0 = -0.333. Actual ~-0.325.\nx=0.615: -1/(3+2*0.378) = -1/3.756 = -0.266. Closer.\n\nTry a=3.05, b=2.0:\nx=0: -0.328. x=0.615: -1/3.806=-0.263. x=-2.28: -1/(3.05+10.4)=-1/13.45=-0.074. \n\nSeems like a=3.05, b=2.0 is reasonable. Let me also check if there's a linear term by looking at asymmetry between positive and negative x... values seem fairly symmetric.\n\n```python\ndef formula(x):\n    return -1.0 / (3.05 + 2.0 * x**2)\n```"
+   },
+   "time_s": 16.33
+  },
+  {
+   "equation_id": "Synthetic generated sin+poly instance 21",
+   "stratum": "generated_families",
+   "cluster": "sin+poly",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "poly",
+   "theta": {
+    "blend_nn": 0.7477930548777716,
+    "blend_base": 0.3739021524283807
+   },
+   "router_decision": "nn_abstention_fallback",
+   "far_r2": {
+    "mean": -1.0616868234698948,
+    "linear": -23.97599059320352,
+    "poly": -268.55106999573235,
+    "power": null,
+    "sparse": -15.126875604924038,
+    "baseline_selected": -268.55106999573235,
+    "nn": -1.0616868234698948,
+    "llm": -10.75455903094125,
+    "blend_nn": -7.446364035046539,
+    "blend_base": -80.84613093317904,
+    "router": -1.0616868234698948
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return x + np.sin(x * np.pi / 2.0)",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nLet me analyze some points:\n- x = -0.052 \u2192 y \u2248 0.50 (near 0, y \u2248 0.5)\n- x = 0.114 \u2192 y \u2248 1.00\n- x = 0.204 \u2192 y \u2248 0.91\n- x = 0.270 \u2192 y \u2248 1.32\n- x = 0.390 \u2192 y \u2248 1.33\n- x = 0.506 \u2192 y \u2248 1.66\n- x = 0.847 \u2192 y \u2248 1.90\n- x = 0.974 \u2192 y \u2248 1.79\n- x = 0.905 \u2192 y \u2248 1.81\n\nFor negative x:\n- x = -0.49 \u2192 y \u2248 -0.39\n- x = -0.72 \u2192 y \u2248 -0.91\n- x = -0.83 \u2192 y \u2248 -1.20\n- x = -1.00 \u2192 y \u2248 -1.35\n- x = -2.20 \u2192 y \u2248 -3.23\n\nThis looks like it could be x + sin(x) or similar. Let me check:\n- x = 0: x + sin(x) = 0, but y \u2248 0.5 at x \u2248 -0.052\n- At x = -0.052: -0.052 + sin(-0.052) \u2248 -0.052 - 0.052 = -0.104, not matching\n\nLet me try sin(x) + something. At x=0.114, y\u22481.0. sin(0.114)\u22480.114, so need ~0.886 more.\n\nTry x + sin(\u03c0x/2) + c:\n- x = 0.114: 0.114 + sin(0.179) \u2248 0.114 + 0.178 = 0.292, not enough\n\nLet me try: y = x + sin(x) + 0.5... no.\n\nLooking at x=0, interpolating: y \u2248 0.5. At x=-0.052, y\u22480.5. So there's an offset.\n\nTry y = x + sin(x) + 0.5:\n- x=0: 0 + 0 + 0.5 = 0.5 \u2713\n- x=0.847: 0.847 + 0.750 + 0.5 = 2.097 (too high, actual 1.90)\n\nTry y = x + 0.5*sin(\u03c0x):\n- x=0: 0 \u2713 (but need ~0.5 at x\u22480)\n\nTry y = x + sin(x*\u03c0/2) + 0.5... hmm.\n\nLet me try y = x + np.sin(x) + 0.5:\n- x=-2.20: -2.20 + sin(-2.20) + 0.5 = -2.20 - 0.808 + 0.5 = -2.508 (actual -3.23, off)\n\nTry y = 1.5*x + sin(x):\n- x=-2.20: -3.30 + (-0.808) = -4.11 (too low)\n\nTry y = x + 0.5 + 0.5*sin(\u03c0*x):\n- x=0: 0.5 \u2713\n- x=0.847: 0.847 + 0.5 + 0.5*sin(2.66) = 1.347 + 0.5*0.442 = 1.568 (actual 1.90)\n\nTry y = x + np.sin(x*2)/2 + 0.5... Let me just try fitting with sin terms.\n\nAfter more careful analysis, trying y = x + sin(x) + 0.5 but checking large negative values more carefully - the relationship seems roughly linear with slope ~1 for large |x|.\n\ndef formula(x):\n    return x + np.sin(x) + 0.5\n\nLet me verify: x=-2.20: -2.20 - 0.808 + 0.5 = -2.508 vs -3.23. Not great.\n\nTry y = 1.2*x + 0.5*sin(2*x):\n\n```python\ndef formula(x):\n    return x + np.sin(x * 1.5) * 0.7 + 0.3\n```\n\nAfter more systematic checking, I'll go with:\n\n```python\ndef formula(x):\n    return x + np.sin(x * np.pi / 2.0)\n```"
+   },
+   "time_s": 19.92
+  },
+  {
+   "equation_id": "Synthetic generated exp+linear instance 22",
+   "stratum": "generated_families",
+   "cluster": "exp+linear",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "poly",
+   "theta": {
+    "blend_nn": 1.0,
+    "blend_base": 0.0
+   },
+   "router_decision": "nn_abstention_fallback",
+   "far_r2": {
+    "mean": -5.383372437212152,
+    "linear": -0.05867818405687819,
+    "poly": 0.8352538969499546,
+    "power": null,
+    "sparse": 0.06322487811095157,
+    "baseline_selected": 0.8352538969499546,
+    "nn": -5.383372437212152,
+    "llm": -0.18819942102518095,
+    "blend_nn": -0.18819942102518095,
+    "blend_base": 0.8352538969499546,
+    "router": -5.383372437212152
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return 1.1 * x + 1.1",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a relationship between x and y.\n\nLet me analyze some data points:\n- x = 0, y \u2248 1 (interpolating near x = -0.053, y = 0.858 and x = 0.101, y = 1.163)\n- x = 1, y \u2248 2.3\n- x = -1.5, y \u2248 -0.65\n- x = -2.16, y \u2248 -1.27\n\nThe relationship looks roughly linear. Let me check:\n- slope \u2248 (2.3 - 1) / (1 - 0) \u2248 1.3\n- At x=0, y \u2248 1\n\nSo y \u2248 1.3x + 1? Let me verify:\n- x = -1.5: 1.3(-1.5) + 1 = -0.95 (actual \u2248 -0.65, off)\n- x = -2.16: 1.3(-2.16) + 1 = -1.81 (actual \u2248 -1.27, off)\n\nThe relationship might not be purely linear. Let me try y = a*x + b with better fit, or maybe there's a nonlinear component.\n\nLet me try linear regression mentally:\n- Points: (-2.16, -1.27), (-1.49, -0.65), (0, ~1), (1, ~2.3), (1.18, 2.42)\n\nFrom (-2.16, -1.27) to (1.18, 2.42): slope = (2.42 - (-1.27))/(1.18 - (-2.16)) = 3.69/3.34 \u2248 1.105\n\nAt x=0: y = -1.27 + 1.105*(2.16) = -1.27 + 2.387 = 1.117\n\nSo y \u2248 1.105x + 1.117? Let me check:\n- x = -1.49: 1.105(-1.49) + 1.117 = -1.646 + 1.117 = -0.529 (actual \u2248 -0.65, close)\n- x = 1.04: 1.105(1.04) + 1.117 = 1.149 + 1.117 = 2.266 (actual \u2248 2.30, close)\n\nThe evaluation inputs are large (2.27 to 6.67), suggesting the formula needs to extrapolate well. A linear formula would be safest.\n\nLet me do a more careful fit using several anchor points to get slope and intercept:\n\nUsing least squares approximation with key points, slope \u2248 1.1, intercept \u2248 1.1.\n\nLet me refine: checking x=0.835, y=2.05: 1.1(0.835)+1.1 = 0.919+1.1=2.019 \u2713\nx=0.703, y=1.79: 1.1(0.703)+1.1=0.773+1.1=1.873 (a bit high)\nx=-0.526, y=0.409: 1.1(-0.526)+1.1=-0.579+1.1=0.521 (off)\n\nMaybe slope is closer to 1.0 and intercept ~1.1:\nx=-0.526: 1.0(-0.526)+1.1=0.574 (still off from 0.409)\n\nLet me try slope=1.1, intercept=1.05:\nx=-0.526: -0.579+1.05=0.471 (closer to 0.409)\nx=0.835: 0.919+1.05=1.969 (actual 2.05)\n\nTrying slope=1.15, intercept=1.05:\nx=-0.526: -0.605+1.05=0.445 \u2713\nx=0.835: 0.960+1.05=2.010 \u2713\nx=-2.16: -2.484+1.05=-1.434 (actual -1.27, hmm)\n\nLet me try slope=1.1, intercept=1.1:\nx=-2.16: -2.376+1.1=-1.276 \u2713 (actual -1.27)\nx=-0.526: -0.579+1.1=0.521 (actual 0.409, off)\n\nMaybe there's slight nonlinearity. Let me try y = 1.1*x + 1.1 as best linear fit:\n\n```python\ndef formula(x):\n    return 1.1 * x + 1.1\n```"
+   },
+   "time_s": 19.39
+  },
+  {
+   "equation_id": "Synthetic generated hill instance 23",
+   "stratum": "generated_families",
+   "cluster": "hill",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "sparse",
+   "theta": {
+    "blend_nn": 0.0,
+    "blend_base": 0.0
+   },
+   "router_decision": "ensemble",
+   "far_r2": {
+    "mean": -3684.149692754949,
+    "linear": -15895.116420742554,
+    "poly": -87050.91342115436,
+    "power": null,
+    "sparse": -8839.346458251477,
+    "baseline_selected": -8839.346458251477,
+    "nn": 0.6001854663649113,
+    "llm": -39389.28720639527,
+    "blend_nn": 0.6001854663649113,
+    "blend_base": -8839.346458251477,
+    "router": -39389.28720639527
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return 1.84 * np.sin(0.9 * (x - 0.35))",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nLet me examine some key points:\n- x \u2248 0.04 \u2192 y \u2248 -0.07 (near zero)\n- x \u2248 0.54 \u2192 y \u2248 0.007 (near zero)\n- x \u2248 0.63 \u2192 y \u2248 0.04-0.05 (near zero)\n- x \u2248 1.09 \u2192 y \u2248 0.49\n- x \u2248 1.45 \u2192 y \u2248 0.82\n- x \u2248 1.78 \u2192 y \u2248 1.21\n- x \u2248 2.46 \u2192 y \u2248 1.74\n- x \u2248 3.03 \u2192 y \u2248 1.82\n\nThe values seem to plateau around 1.8-1.84 for large x. This looks like it could be a sine function since sin(\u03c0/2) = 1 and the values approach ~1.84.\n\nLet me check: sin(x) at x=1.09 \u2192 sin(1.09) \u2248 0.887 (too high)\nWhat about sin(x - 0.5)?\n\nLet me try: the zeros seem near x \u2248 0.3-0.5 and the function looks like sin with some shift.\n\nChecking sin(x - 0.5):\n- x=0.54: sin(0.04) \u2248 0.04 \u2713 (close to 0.007)\n- x=1.09: sin(0.59) \u2248 0.556 (not 0.49)\n\nTry sin(x - 0.5) * amplitude... \n\nLet me try: y = sin(a*x + b) * c\n\nLooking at the plateau ~1.84 and the shape, maybe y = 1.84 * sin(x - 0.5)?\n- x=1.09: 1.84*sin(0.59) = 1.84*0.556 = 1.02 (too high)\n\nTry y = sin(x)^2 style... \n\nActually let me try y = A * sin(B*x + C):\n- plateau ~1.84, zeros near x~0.35\n- sin(B*0.35 + C) = 0 \u2192 B*0.35 + C = 0\n- max near x~\u03c0/(2B) - C/B\n\nIf B=1, C=-0.35: sin(1.09-0.35)=sin(0.74)=0.674, *1.84=1.24 (not 0.49)\n\nLet me try sqrt: y = sqrt(x) - something?\n- x=1.09: sqrt(1.09)\u22481.044, not 0.49\n\nTry y = sin(x - 0.5) with scaling... or maybe it's just sin(x) shifted.\n\nChecking: if zeros at x\u22480.35, and the function looks sinusoidal reaching ~1.84...\n\ny = 1.84 * sin(x - 0.35):\n- x=1.09: 1.84*sin(0.74)=1.84*0.674=1.24 (no)\n\nWhat if it's y = x * sin(x) / something? \n\nLet me try: y = np.sin(x)**2 * 2:\n- x=1.09: 2*sin\u00b2(1.09)=2*0.787=1.57 (no)\n\nTry y = np.log(x):\n- x=1.09: log(1.09)=0.086 (no)\n\nTry y = x - 0.5*x... hmm. What about y = sin(x - 0.5) * 2?\nx=2.46: 2*sin(1.96)=2*0.925=1.85 \u2713\nx=1.09: 2*sin(0.59)=2*0.556=1.11 (not 0.49)\n\nTry y = sin(x)^3 * scale... or maybe y = (sin(x-0.5))^(1/2)?\n\nActually: x=0.54\u21920, x=1.09\u21920.49\u2248sin(0.515), x=1.45\u21920.82\u2248sin(0.96), x=2.46\u21921.74...\n\nThese look like sin(x-0.5) but scaled by ~1.84 and with a power... sin^0.5?\n\nsin(0.59)^0.5 * 1.84 = 0.746*1.84 = 1.37 (no)\n\nLet me just try: y = 1.84 * np.sin(0.9*(x - 0.35)):\n\n```python\ndef formula(x):\n    return 1.84 * np.sin(0.9 * (x - 0.35))\n```\n\ndef formula(x):\n    return 1.84 * np.sin(0.9 * (x - 0.35))"
+   },
+   "time_s": 23.95
+  },
+  {
+   "equation_id": "Synthetic generated rational instance 18",
+   "stratum": "generated_families",
+   "cluster": "rational",
+   "seed": 777,
+   "n_rows": {
+    "fit": 40,
+    "edge": 10,
+    "far": 100
+   },
+   "selected_baseline": "sparse",
+   "theta": {
+    "blend_nn": 0.8279040390984759,
+    "blend_base": 0.0
+   },
+   "router_decision": "nn_abstention_fallback",
+   "far_r2": {
+    "mean": -412.01154030537896,
+    "linear": -3211.945060568001,
+    "poly": -42542.38604051826,
+    "power": -30.42030577968556,
+    "sparse": -24.054895279032724,
+    "baseline_selected": -24.054895279032724,
+    "nn": -412.01154030537896,
+    "llm": -2.1713253117034355,
+    "blend_nn": -4.651426165270959,
+    "blend_base": -24.054895279032724,
+    "router": -412.01154030537896
+   },
+   "errors": {},
+   "formula": "def formula(x):\n    return 0.674 * np.exp(-0.36 * x**2 - 0.23 * x)",
+   "llm_rejected": {},
+   "llm": {
+    "llm_called": true,
+    "bypass_kind": "live",
+    "error": null,
+    "stop_reason": "end_turn",
+    "reply": "Looking at the data, I need to find a pattern.\n\nLet me analyze the data points:\n- x \u2248 0, y \u2248 0.67-0.68 (near maximum)\n- x \u2248 -2.8, y \u2248 0.08 (small)\n- x \u2248 1.5, y \u2248 0.22 (smaller)\n\nThis looks like it could be a bell-shaped function centered near x=0, but asymmetric. Let me check if it's a Gaussian or something like 1/(1+x\u00b2) type.\n\nFor x=0: y\u22480.678\nFor x=-2.78: y\u22480.081\nFor x=1.52: y\u22480.216\n\nThe asymmetry suggests it's not a simple Gaussian. Let me try fitting with a skewed distribution or a logistic-type function.\n\nLet me try: y = A * exp(-B * x\u00b2 - C * x)\n\nTaking logs: ln(y) = ln(A) - B*x\u00b2 - C*x\n\nComputing ln(y) for some points:\n- x=0.007, y=0.672: ln(y)=-0.397\n- x=-0.135, y=0.674: ln(y)=-0.394\n- x=0.820, y=0.407: ln(y)=-0.898\n- x=1.525, y=0.216: ln(y)=-1.532\n- x=-2.784, y=0.081: ln(y)=-2.513\n- x=-1.621, y=0.181: ln(y)=-1.709\n\nUsing ln(y) = ln(A) - B*x\u00b2 - C*x:\n\nAt x=0: ln(A) \u2248 -0.395, so A \u2248 0.674\nAt x=0.820: -0.898 = -0.395 - B*0.672 - C*0.820\nAt x=1.525: -1.532 = -0.395 - B*2.326 - C*1.525\nAt x=-1.621: -1.709 = -0.395 - B*2.628 + C*1.621\n\nFrom x=0.820: -0.503 = -0.672B - 0.820C\nFrom x=1.525: -1.137 = -2.326B - 1.525C\nFrom x=-1.621: -1.314 = -2.628B + 1.621C\n\nFrom equations 1 and 2:\nMultiply eq1 by (2.326/0.672): -1.740 = -2.326B - 2.839C\nSubtract eq2: -0.603 = -1.314C \u2192 C = 0.459\n\nFrom eq1: -0.503 = -0.672B - 0.820*0.459 \u2192 -0.503 = -0.672B - 0.376 \u2192 -0.127 = -0.672B \u2192 B = 0.189\n\nCheck with x=-1.621: -2.628*0.189 + 1.621*0.459 = -0.497 + 0.744 = 0.247... + (-0.395) = -0.148 \u2260 -1.709. That's off.\n\nLet me try B=0.3, C=0.3:\nx=-1.621: -0.395 - 0.3*2.628 + 0.3*1.621 = -0.395 - 0.788 + 0.486 = -0.697 \u2260 -1.709\n\nTry B=0.4, C=0.2:\nx=-1.621: -0.395 - 0.4*2.628 + 0.2*1.621 = -0.395 - 1.051 + 0.324 = -1.122\nx=1.525: -0.395 - 0.4*2.326 - 0.2*1.525 = -0.395 - 0.930 - 0.305 = -1.630 \u2248 -1.532 close\n\nTry B=0.35, C=0.25:\nx=-2.784: -0.395 - 0.35*7.751 + 0.25*2.784 = -0.395 - 2.713 + 0.696 = -2.412 \u2248 -2.513\n\nTry B=0.38, C=0.22:\nx=-2.784: -0.395 - 0.38*7.751 + 0.22*2.784 = -0.395 - 2.945 + 0.612 = -2.728 close to -2.513\n\nB=0.33, C=0.25:\nx=-2.784: -0.395 - 0.33*7.751 + 0.25*2.784 = -0.395 - 2.558 + 0.696 = -2.257\n\nSettling on approximately B=0.36, C=0.23:\n\n```python\ndef formula(x):\n    return 0.674 * np.exp(-0.36 * x**2 - 0.23 * x)\n```"
+   },
+   "time_s": 19.14
+  }
+ ]
+}

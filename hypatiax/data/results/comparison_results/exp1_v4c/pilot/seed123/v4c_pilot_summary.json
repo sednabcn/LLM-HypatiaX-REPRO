@@ -1,0 +1,142 @@
+{
+ "all": {
+  "n_equations": 24,
+  "successes": {
+   "mean": 0,
+   "linear": 0,
+   "poly": 3,
+   "power": 0,
+   "sparse": 2,
+   "baseline_selected": 3,
+   "nn": 0,
+   "llm": 3,
+   "router": 1,
+   "blend_nn": 5,
+   "blend_base": 7
+  },
+  "undefined": {
+   "mean": 0,
+   "linear": 0,
+   "poly": 0,
+   "power": 16,
+   "sparse": 0,
+   "baseline_selected": 0,
+   "nn": 0,
+   "llm": 0,
+   "router": 0,
+   "blend_nn": 0,
+   "blend_base": 0
+  },
+  "primary": {
+   "comparison": "blend_base vs baseline_selected",
+   "wins": 4,
+   "losses": 0,
+   "sign_test_p": 0.125
+  }
+ },
+ "feynman_extrap": {
+  "n_equations": 8,
+  "successes": {
+   "mean": 0,
+   "linear": 0,
+   "poly": 1,
+   "power": 0,
+   "sparse": 2,
+   "baseline_selected": 2,
+   "nn": 0,
+   "llm": 3,
+   "router": 1,
+   "blend_nn": 4,
+   "blend_base": 4
+  },
+  "undefined": {
+   "mean": 0,
+   "linear": 0,
+   "poly": 0,
+   "power": 8,
+   "sparse": 0,
+   "baseline_selected": 0,
+   "nn": 0,
+   "llm": 0,
+   "router": 0,
+   "blend_nn": 0,
+   "blend_base": 0
+  },
+  "primary": {
+   "comparison": "blend_base vs baseline_selected",
+   "wins": 2,
+   "losses": 0,
+   "sign_test_p": 0.5
+  }
+ },
+ "generated_families": {
+  "n_equations": 8,
+  "successes": {
+   "mean": 0,
+   "linear": 0,
+   "poly": 0,
+   "power": 0,
+   "sparse": 0,
+   "baseline_selected": 0,
+   "nn": 0,
+   "llm": 0,
+   "router": 0,
+   "blend_nn": 1,
+   "blend_base": 1
+  },
+  "undefined": {
+   "mean": 0,
+   "linear": 0,
+   "poly": 0,
+   "power": 4,
+   "sparse": 0,
+   "baseline_selected": 0,
+   "nn": 0,
+   "llm": 0,
+   "router": 0,
+   "blend_nn": 0,
+   "blend_base": 0
+  },
+  "primary": {
+   "comparison": "blend_base vs baseline_selected",
+   "wins": 1,
+   "losses": 0,
+   "sign_test_p": 1.0
+  }
+ },
+ "literature_failures": {
+  "n_equations": 8,
+  "successes": {
+   "mean": 0,
+   "linear": 0,
+   "poly": 2,
+   "power": 0,
+   "sparse": 0,
+   "baseline_selected": 1,
+   "nn": 0,
+   "llm": 0,
+   "router": 0,
+   "blend_nn": 0,
+   "blend_base": 2
+  },
+  "undefined": {
+   "mean": 0,
+   "linear": 0,
+   "poly": 0,
+   "power": 4,
+   "sparse": 0,
+   "baseline_selected": 0,
+   "nn": 0,
+   "llm": 0,
+   "router": 0,
+   "blend_nn": 0,
+   "blend_base": 0
+  },
+  "primary": {
+   "comparison": "blend_base vs baseline_selected",
+   "wins": 1,
+   "losses": 0,
+   "sign_test_p": 1.0
+  }
+ }
+}
