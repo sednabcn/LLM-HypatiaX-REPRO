@@ -847,6 +847,24 @@ def test_base_symbolic_engine_replays_selected_candidate_equations():
     np.testing.assert_array_equal(constant, np.full(2, 1.380649e-23))
 
 
+def test_base_symbolic_engine_replays_bare_inverse_trig_candidate():
+    import numpy as np
+    from hypatiax.tools.symbolic.symbolic_engine import SymbolicEngine
+
+    engine = SymbolicEngine.__new__(SymbolicEngine)
+    theta1 = np.array([0.1, 0.3, 0.5, 0.7], dtype=float)
+    n1 = np.full(theta1.shape, 1.0)
+    n2 = np.full(theta1.shape, 1.5)
+    X = np.column_stack([n1, theta1, n2])
+
+    # Exact bare-asin spelling emitted by the PySR Snell candidate.
+    got = engine._predict_from_equation(
+        "asin(n1*sin(theta1/1)/n2)", X, ["n1", "theta1", "n2"]
+    )
+    expected = np.arcsin((n1 / n2) * np.sin(theta1))
+    np.testing.assert_allclose(got, expected, rtol=1e-13, atol=1e-15)
+
+
 
 def test_dataset_variable_shadows_injected_physical_constant():
     import numpy as np
