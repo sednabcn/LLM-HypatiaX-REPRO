@@ -370,6 +370,22 @@
     "n_shards": 5,
     "n_units": 115
    }
+  },
+  {
+   "experiment_id": "exp1_v4_failure",
+   "script": "hypatiax/experiments/benchmarks/hypatiax_defi_benchmark_v4c.py",
+   "run_all_step": "exp1_v4_failure",
+   "default_seeds": "42,99,123,777,2024",
+   "split_protocol": "far_region_protocol",
+   "result_subdir": "comparison_results/exp1_v4c",
+   "needs_julia": false,
+   "variant": "v4c",
+   "note": "v4c same-data comparison; V4C_SET=pilot (24 equations, default) or full; one LLM call per equation per seed; results in <result_subdir>/<set>/seed<N>, merged by --merge",
+   "planner": {
+    "ok": true,
+    "n_shards": 5,
+    "n_units": 5
+   }
   }
  ]
 }

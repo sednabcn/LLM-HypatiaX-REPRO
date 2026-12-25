@@ -144,3 +144,16 @@ def test_constant_check_is_relative():
     assert ok("1e-25*x", relative_constant_check=True) and not ok("1e-25*x")
     assert not ok("5.0 + 0*x", relative_constant_check=True)
     assert not ok("0*x", relative_constant_check=True)
+
+
+def test_merge_needs_every_seed(tmp_path, monkeypatch):
+    monkeypatch.setattr(v4c.base, "load_cases", lambda *a: (None, [case()]))
+    monkeypatch.setattr(v4c, "pilot_cases", lambda cases: cases)
+    monkeypatch.setattr(v4c.base, "load_benchmark", lambda *a: pytest.fail("merge must not run cases"))
+    rec = v4c.run_case(Bench(), case(), 42, llm=llm)
+    (tmp_path / "seed42").mkdir()
+    (tmp_path / "seed42" / "v4c_pilot_records.json").write_text(json.dumps(v4c.base.json_safe({"records": [rec]})))
+    args = ["--merge", str(tmp_path), "--out-dir", str(tmp_path)]
+    assert v4c.main(args + ["--seeds", "42"]) == 0
+    with pytest.raises(SystemExit, match="Incomplete"):
+        v4c.main(args + ["--seeds", "42", "99"])

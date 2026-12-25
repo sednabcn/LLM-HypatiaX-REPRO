@@ -1,0 +1,107 @@
+name: exp1_v4_failure (called by ci_runner_repro)
+
+on:
+  workflow_call:
+    inputs:
+      seeds:
+        type: string
+        required: false
+        default: ""
+      config:
+        type: string
+        required: false
+        default: "{}"
+
+jobs:
+  v4c_run_seeds:
+    name: "exp1_v4_failure seed ${{ matrix.seed }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        seed: ${{ fromJSON(format('[{0}]', inputs.seeds || '42,99,123,777,2024')) }}
+    env:
+      SEED: ${{ matrix.seed }}
+      V4C_SET: ${{ fromJSON(inputs.config || '{}').v4c_set || 'pilot' }}
+      DRY_RUN: ${{ fromJSON(inputs.config || '{}').dry_run || 'false' }}
+      PRIOR: ${{ fromJSON(inputs.config || '{}').prior_run_id }}
+      RESULTS_DIR: ${{ fromJSON(inputs.config || '{}').results_dir || 'hypatiax/data/results' }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install pinned environment
+        if: env.DRY_RUN != 'true'
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install --no-deps -e .
+      - name: Run one seed
+        timeout-minutes: 320
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$DRY_RUN" == "true" ]] && { echo "[dry-run] exp1_v4_failure $V4C_SET seed $SEED"; exit 0; }
+          DIR="$RESULTS_DIR/comparison_results/exp1_v4c/$V4C_SET/seed$SEED"
+          rm -rf "$DIR"   # committed results from an earlier run are never reused
+          if [[ -n "$PRIOR" ]]; then
+            gh run download "$PRIOR" -R "$GITHUB_REPOSITORY" -n "v4c-$V4C_SET-seed$SEED" -D "$DIR"
+            export RESUME=1
+          fi
+          bash scripts/ci/run_exp1_named.sh exp1_v4_failure "$SEED"
+      - uses: actions/upload-artifact@v4
+        if: always() && env.DRY_RUN != 'true'
+        with:
+          name: v4c-${{ env.V4C_SET }}-seed${{ matrix.seed }}
+          path: ${{ env.RESULTS_DIR }}/comparison_results/exp1_v4c/${{ env.V4C_SET }}/seed${{ matrix.seed }}/
+          if-no-files-found: warn
+
+  v4c_aggregate:
+    name: "Merge exp1_v4_failure seeds"
+    needs: [v4c_run_seeds]
+    if: ${{ always() && needs.v4c_run_seeds.result != 'skipped' && fromJSON(inputs.config || '{}').dry_run != 'true' }}
+    runs-on: ubuntu-latest
+    env:
+      SEEDS: ${{ inputs.seeds || '42,99,123,777,2024' }}
+      V4C_SET: ${{ fromJSON(inputs.config || '{}').v4c_set || 'pilot' }}
+      RESULTS_DIR: ${{ fromJSON(inputs.config || '{}').results_dir || 'hypatiax/data/results' }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+      - uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          python -m pip install -r requirements.txt
+          python -m pip install --no-deps -e .
+      - name: Merge seeds and commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          OUT="$RESULTS_DIR/comparison_results/exp1_v4c/$V4C_SET"
+          rm -rf "$OUT"
+          for s in ${SEEDS//,/ }; do
+            gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n "v4c-$V4C_SET-seed$s" -D "$OUT/seed$s" || true
+          done
+          rc=0
+          python -m hypatiax.experiments.benchmarks.hypatiax_defi_benchmark_v4c \
+            --set "$V4C_SET" --seeds ${SEEDS//,/ } --merge "$OUT" --out-dir "$OUT" || rc=$?
+          if [[ -f "$OUT/v4c_${V4C_SET}_summary.md" ]]; then
+            cat "$OUT/v4c_${V4C_SET}_summary.md" >> "$GITHUB_STEP_SUMMARY"
+            bash scripts/ci/failure_commit_results.sh exp1_v4_failure "$RESULTS_DIR" "${{ github.ref_name }}"
+          fi
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: merged-exp1_v4_failure
+          path: ${{ env.RESULTS_DIR }}/comparison_results/exp1_v4c/
+          if-no-files-found: warn
