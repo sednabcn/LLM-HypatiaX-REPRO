@@ -9,6 +9,8 @@ from scripts.ci.run_exp2_hybrid_discovery_route_smoke import (
     METHOD_NAME,
     validate_case_manifest,
     summarize_protocol,
+    validate_no_llm_contract,
+    validate_route_evidence,
 )
 
 
@@ -116,3 +118,49 @@ def test_route_smoke_cli_imports_from_outside_repository(tmp_path: Path):
         check=True,
     )
     assert "--output-root" in completed.stdout
+
+
+def test_no_llm_route_smoke_requires_explicit_pysr_only_attribution():
+    direction = {
+        "llm_provider_called": False,
+        "llm_mode_active": "none",
+        "method_path": "pysr_only",
+        "selected_candidate_source": "pysr_search",
+    }
+    validate_no_llm_contract([direction])
+    validate_route_evidence([direction], llm_mode="none")
+
+
+def test_no_llm_route_smoke_rejects_unclassified_or_non_pysr_routes():
+    import pytest
+
+    unclassified = {
+        "llm_provider_called": False,
+        "llm_mode_active": "none",
+        "method_path": "unclassified_prediction_path",
+        "selected_candidate_source": None,
+    }
+    with pytest.raises(ValueError, match="route evidence"):
+        validate_route_evidence([unclassified], llm_mode="none")
+
+    wrong_source = {
+        "llm_provider_called": False,
+        "llm_mode_active": "none",
+        "method_path": "pysr_only",
+        "selected_candidate_source": "llm_proposal",
+    }
+    with pytest.raises(ValueError, match="route evidence"):
+        validate_route_evidence([wrong_source], llm_mode="none")
+
+    with pytest.raises(ValueError, match="no protocol directions"):
+        validate_route_evidence([], llm_mode="none")
+
+
+def test_no_llm_route_smoke_process_exit_is_gated_by_summary_failures():
+    repo_root = Path(__file__).resolve().parents[3]
+    source = (
+        repo_root / "scripts/ci/run_exp2_hybrid_discovery_route_smoke.py"
+    ).read_text(encoding="utf-8")
+    assert 'summary["unclassified_direction_count"]' in source
+    assert 'summary["case_harness_error_count"]' in source
+    assert "no-LLM route smoke failed closed" in source
