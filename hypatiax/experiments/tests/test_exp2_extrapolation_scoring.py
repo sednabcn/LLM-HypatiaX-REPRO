@@ -830,6 +830,22 @@ def test_handoff_diagnostic_is_one_unwrapped_line(capsys):
     _emit_handoff_diagnostic("X", ValueError("e"), None)  # never raises
 
 
+
+def test_base_symbolic_engine_replays_selected_candidate_equations():
+    import numpy as np
+    import pytest
+    pytest.importorskip("sympy")
+    from hypatiax.tools.symbolic.symbolic_engine import SymbolicEngine
+
+    # The no-LLM path constructs the base class, so it must expose the same
+    # safe expression evaluator used by SymbolicEngineWithLLM during replay.
+    engine = SymbolicEngine.__new__(SymbolicEngine)
+    X = np.array([[2.0, 3.0], [4.0, 5.0]])
+    got = engine._predict_from_equation("a * b + k_B", X, ["a", "b"])
+    np.testing.assert_allclose(got, X[:, 0] * X[:, 1] + 1.380649e-23)
+
+
+
 def test_dataset_variable_shadows_injected_physical_constant():
     import numpy as np
     import pytest
