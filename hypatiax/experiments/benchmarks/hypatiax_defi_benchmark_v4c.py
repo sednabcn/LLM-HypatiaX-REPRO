@@ -409,6 +409,7 @@ def main(argv=None):
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--resume", action="store_true", help="keep finished records; no repeat LLM calls")
     ap.add_argument("--replay", type=Path, help="rescore the formulas in this records file; no LLM calls")
+    ap.add_argument("--merge", type=Path, help="summarise the seed*/ records under this folder; no runs")
     ap.add_argument("--list", action="store_true", help="print the equations and exit; no LLM calls")
     a = ap.parse_args(argv)
 
@@ -433,10 +434,20 @@ def main(argv=None):
         records = [r for r in json.loads(path.read_text())["records"] if not has_llm_problem(r)]
     elif path.exists():
         raise SystemExit(f"{path} exists; use --resume or another --out-dir")
+    if a.merge:
+        wanted = {(c[0], s) for c in cases for s in a.seeds}
+        found = {(r["equation_id"], r["seed"]): r
+                 for f in sorted(a.merge.glob(f"seed*/v4c_{a.set}_records.json"))
+                 for r in json.loads(f.read_text())["records"] if not has_llm_problem(r)}
+        records = [found[k] for k in sorted(found) if k in wanted]
+        if len(records) != len(wanted):
+            raise SystemExit(f"Incomplete: {len(wanted) - len(records)}/{len(wanted)} results missing under {a.merge}")
     done = {(r["equation_id"], r["seed"]) for r in records}
     limit = float(os.environ.get("CASE_TIMEOUT_S") or base.CASE_TIMEOUT_S)
 
     for seed in a.seeds:
+        if all((c[0], seed) in done for c in cases):
+            continue
         bench = base.load_benchmark("v3c", seed)
         for i, case in enumerate(cases, 1):
             if (case[0], seed) in done:

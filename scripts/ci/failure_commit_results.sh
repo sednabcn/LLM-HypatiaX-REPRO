@@ -6,7 +6,11 @@ EXP="$1"; RESULTS_DIR="$2"; BRANCH="$3"
 DIR="${RESULTS_DIR}/$(python3 .github/scripts/result_subdir_map.py "$EXP")"
 git config user.name "github-actions[bot]"
 git config user.email "github-actions[bot]@users.noreply.github.com"
-git add -f "${DIR}"/*_results_seed*[0-9].json "${DIR}"/*_merge_report.json
+if [[ "${EXP}" == "exp1_v4_failure" ]]; then
+  git add -f "${DIR}/${V4C_SET:?}"
+else
+  git add -f "${DIR}"/*_results_seed*[0-9].json "${DIR}"/*_merge_report.json
+fi
 git commit -m "ci: ${EXP} merged results (per-seed files + merge report) [skip ci]"
 for i in 1 2 3 4 5; do
   git rebase --abort 2>/dev/null || true

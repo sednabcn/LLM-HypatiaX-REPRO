@@ -59,6 +59,7 @@ on:
           - exp1_pca_8020_seeds
           - exp1_failure_seeds
           - exp1_failure_pca_seeds
+          - exp1_v4_failure
           - exp1_hypatiax_stats_4060_seeds
           - exp1_hypatiax_stats_8020_seeds
           - exp2_feynman_pca
@@ -861,7 +862,7 @@ jobs:
             exit 1
           fi
 
-          VALID_IDS="exp1 exp1b exp1b_seeds exp1-provenance portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1c exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_ablation_matrix_pysr_only exp1_ablation_matrix_hypatia_nollm exp1_ablation_matrix_hypatia core15_ablation_matrix exp1_llm_sens exp1_four_way_matched exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_8020_seeds exp1_pca_seeds exp1_pca_8020_seeds exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds exp1_failure_seeds exp1_failure_pca_seeds \
+          VALID_IDS="exp1 exp1b exp1b_seeds exp1-provenance portfolio portfolio_random_holdout portfolio_bootstrap_pca portfolio_feature_ranking portfolio_pca_tail_error exp1c exp1_ablation exp1_ablation_pca exp1_ablation_seeds exp1_ablation_matrix_pysr_only exp1_ablation_matrix_hypatia_nollm exp1_ablation_matrix_hypatia core15_ablation_matrix exp1_llm_sens exp1_four_way_matched exp1_five expg_five expg_stats_4060_seeds expg_stats_8020_seeds exp1_pca exp1b_pca exp1_4060_seeds exp1_8020_seeds exp1_pca_seeds exp1_pca_8020_seeds exp1_hypatiax_stats_4060_seeds exp1_hypatiax_stats_8020_seeds exp1_failure_seeds exp1_failure_pca_seeds exp1_v4_failure \
             exp2_feynman_pca exp2_feynman exp2_feynman_extrap exp2_route_smoke exp2_v502_closure exp2_v502_bose_smoke exp2_v502_gap_verify exp2_v502_capacitor_tree_smoke exp2_protocol30_random_8020 exp2_protocol30_pca_4060 exp2 exp2_five \
             exp3 exp3b suppA suppB suppB_sc hybrid_all_domains instability extrap"
 
@@ -1756,7 +1757,7 @@ jobs:
             echo "is_pca=false"   >> "$GITHUB_OUTPUT"
             echo "skip_plan=true" >> "$GITHUB_OUTPUT"
             echo "::notice::Core-15 master orchestration runs in this workflow; generic planning is disabled."
-          elif [[ "$EXP" == "exp1_4060_seeds" || "$EXP" == "exp1_8020_seeds" || "$EXP" == "exp1_failure_seeds" || "$EXP" == "exp1_failure_pca_seeds" || "$EXP" == "exp1_hypatiax_stats_4060_seeds" || "$EXP" == "exp1_hypatiax_stats_8020_seeds" || "$EXP" == "expg_stats_4060_seeds" || "$EXP" == "expg_stats_8020_seeds" ]]; then
+          elif [[ "$EXP" == "exp1_4060_seeds" || "$EXP" == "exp1_8020_seeds" || "$EXP" == "exp1_failure_seeds" || "$EXP" == "exp1_failure_pca_seeds" || "$EXP" == "exp1_v4_failure" || "$EXP" == "exp1_hypatiax_stats_4060_seeds" || "$EXP" == "exp1_hypatiax_stats_8020_seeds" || "$EXP" == "expg_stats_4060_seeds" || "$EXP" == "expg_stats_8020_seeds" ]]; then
             # Dedicated five-seed matrix owns this run; disable generic planning without
             # activating the unrelated PCA runner jobs.
             echo "is_pca=false"   >> "$GITHUB_OUTPUT"
@@ -5323,13 +5324,7 @@ jobs:
             fi
 
             if ! git diff --cached --quiet; then
-              # Only this shard's own output dir is subject to the guard (a stray staged
-              # file elsewhere is not a shard-isolation problem), and per-shard run logs
-              # are legitimately rewritten on every rerun.
-              # A shard re-writing ITS OWN suffixed files (..._shard<SHARD>.json/.csv/.log,
-              # ..._shard<SHARD>_rescued_...) is a legitimate rerun, not an isolation
-              # failure.  The guard is for files that do NOT carry this shard's suffix
-              # (unsuffixed shared files, or another shard's files).
+              # Guard only files without this shard's suffix; its own reruns are legitimate.
               OVERWRITTEN=$(git diff --cached --name-status -- "${TARGET}" \
                 | grep '^M' \
                 | awk '{print $2}' \
@@ -7403,6 +7398,15 @@ jobs:
           path: |
             ${{ fromJSON(github.event.inputs.advanced_config || '{}').results_dir || 'hypatiax/data/results' }}/comparison_results/noise-noiseless/noiseless/defi_failure_*/*.json
           if-no-files-found: warn
+
+  v4c:
+    needs: credential_preflight
+    if: ${{ always() && inputs.campaign_action == 'run' && inputs.experiment == 'exp1_v4_failure' && needs.credential_preflight.result == 'success' }}
+    uses: ./.github/workflows/exp1_v4_failure.yml
+    with:
+      seeds: ${{ inputs.seeds }}
+      config: ${{ inputs.advanced_config }}
+    secrets: inherit
 
   random_run_exp1_4060:
     name: "C5c-3 · Run exp1_4060_seeds (seed ${{ matrix.seed }}, all 74 equations)"

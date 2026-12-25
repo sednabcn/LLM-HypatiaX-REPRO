@@ -42,6 +42,7 @@ ARM="$(field arm)"
 IFS=',' read -r -a SEEDS <<< "${ONE_SEED:-${SEEDS_DEFAULT}}"
 echo "[${EXP}] script=${SCRIPT_REL} seeds=${SEEDS[*]} results=${RESULTS_DIR}/${SUBDIR}"
 
+RC=0
 for SEED in "${SEEDS[@]}"; do
   case "${EXP}" in
     exp1-provenance|exp1b_seeds)
@@ -88,8 +89,22 @@ for SEED in "${SEEDS[@]}"; do
         ${STRATA:+--strata ${STRATA}} ${RESUME:+--resume} \
         ${CHUNK_SIZE:+--chunk-size ${CHUNK_SIZE} --chunk-index ${CHUNK_INDEX:-0}}
       ;;
+    exp1_v4_failure)
+      # One LLM call per equation per seed. A failed seed does not stop the others.
+      V4C_SET="${V4C_SET:-pilot}"
+      OUT="${RESULTS_DIR}/${SUBDIR}/${V4C_SET}"
+      act python3 -m hypatiax.experiments.benchmarks.hypatiax_defi_benchmark_v4c \
+        --set "${V4C_SET}" --seeds "${SEED}" --out-dir "${OUT}/seed${SEED}" ${RESUME:+--resume} || RC=1
+      ;;
     *)
       echo "run_exp1_named.sh handles only experiments without a dedicated run_all.sh step; use: run_all.sh --step ${EXP}" >&2
       exit 2 ;;
   esac
 done
+
+if [[ "${EXP}" == "exp1_v4_failure" && -z "${ONE_SEED}" ]]; then
+  OUT="${RESULTS_DIR}/${SUBDIR}/${V4C_SET}"
+  act python3 -m hypatiax.experiments.benchmarks.hypatiax_defi_benchmark_v4c \
+    --set "${V4C_SET}" --seeds "${SEEDS[@]}" --merge "${OUT}" --out-dir "${OUT}" || RC=1
+fi
+exit "${RC}"
