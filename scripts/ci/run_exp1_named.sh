@@ -93,8 +93,11 @@ for SEED in "${SEEDS[@]}"; do
       # One LLM call per equation per seed. A failed seed does not stop the others.
       V4C_SET="${V4C_SET:-pilot}"
       OUT="${RESULTS_DIR}/${SUBDIR}/${V4C_SET}"
+      # shellcheck disable=SC2086
       act python3 -m hypatiax.experiments.benchmarks.hypatiax_defi_benchmark_v4c \
-        --set "${V4C_SET}" --seeds "${SEED}" --out-dir "${OUT}/seed${SEED}" ${RESUME:+--resume} || RC=1
+        --set "${V4C_SET}" --seeds "${SEED}" --out-dir "${OUT}/seed${SEED}" ${RESUME:+--resume} \
+        ${SHARD:+--shard ${SHARD}} ${PRIOR_DIR:+--prior "${PRIOR_DIR}"} \
+        ${BUDGET_S:+--budget-s ${BUDGET_S}} ${RETRY_TIMEOUT_S:+--retry-timeout-s ${RETRY_TIMEOUT_S}} || RC=1
       ;;
     *)
       echo "run_exp1_named.sh handles only experiments without a dedicated run_all.sh step; use: run_all.sh --step ${EXP}" >&2
