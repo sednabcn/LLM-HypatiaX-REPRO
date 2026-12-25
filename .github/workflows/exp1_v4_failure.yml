@@ -74,7 +74,14 @@ jobs:
           if [[ -n "$PRIOR" ]]; then
             # every part of that run for this seed, whatever its shard count was
             export PRIOR_DIR="$RUNNER_TEMP/prior"
-            gh run download "$PRIOR" -R "$GITHUB_REPOSITORY" -p "v4c-$V4C_SET-seed$SEED*" -D "$PRIOR_DIR"
+            # a seed the prior run never ran starts fresh; a failed listing or download still stops the job,
+            # so saved replies are not silently paid for again
+            names=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$PRIOR/artifacts?per_page=100" --jq '.artifacts[].name')
+            if grep -q "^v4c-$V4C_SET-seed$SEED-" <<< "$names"; then
+              gh run download "$PRIOR" -R "$GITHUB_REPOSITORY" -p "v4c-$V4C_SET-seed$SEED-*" -D "$PRIOR_DIR"
+            else
+              echo "::notice::run $PRIOR has no results for seed $SEED; starting it fresh"
+            fi
           fi
           bash scripts/ci/run_exp1_named.sh exp1_v4_failure "$SEED"
       - uses: actions/upload-artifact@v4
@@ -89,6 +96,7 @@ jobs:
     needs: [v4c_run_seeds]
     if: ${{ always() && needs.v4c_run_seeds.result != 'skipped' && fromJSON(inputs.config || '{}').dry_run != 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       SEEDS: ${{ inputs.seeds || '42,99,123,777,2024' }}
       V4C_SET: ${{ fromJSON(inputs.config || '{}').v4c_set || 'pilot' }}
