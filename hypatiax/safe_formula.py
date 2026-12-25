@@ -18,12 +18,22 @@ _BINOPS = {
     ast.Mod: operator.mod,
 }
 _UNARY = {ast.UAdd: operator.pos, ast.USub: operator.neg}
+_COMPARE = {
+    ast.Lt: operator.lt,
+    ast.LtE: operator.le,
+    ast.Gt: operator.gt,
+    ast.GtE: operator.ge,
+    ast.Eq: operator.eq,
+    ast.NotEq: operator.ne,
+}
 
 _FUNCTIONS = {
     "sqrt": np.sqrt, "square": np.square, "cube": lambda x: np.asarray(x) ** 3, "power": np.power,
     "abs": np.abs, "exp": np.exp, "log": np.log, "log1p": np.log1p,
     "log2": np.log2, "log10": np.log10,
     "minimum": np.minimum, "maximum": np.maximum,
+    # Three-argument form only: one-argument np.where returns indices.
+    "where": lambda condition, x, y: np.where(condition, x, y),
     "clip": np.clip, "arcsin": np.arcsin, "asin": lambda x: np.arcsin(np.clip(x, -1.0, 1.0)),
     "arccos": lambda x: np.arccos(np.clip(x, -1.0, 1.0)),
     "arctan": np.arctan, "arctan2": np.arctan2,
@@ -77,6 +87,11 @@ def _expression(node, env):
 
     if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY:
         return _UNARY[type(node.op)](_expression(node.operand, env))
+
+    if isinstance(node, ast.Compare) and len(node.ops) == 1 and type(node.ops[0]) in _COMPARE:
+        left = _expression(node.left, env)
+        right = _expression(node.comparators[0], env)
+        return _COMPARE[type(node.ops[0])](left, right)
 
     if isinstance(node, ast.Attribute):
         if isinstance(node.value, ast.Name) and node.value.id == "np":

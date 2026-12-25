@@ -108,6 +108,25 @@ def test_unusable_reply_fails_the_run(tmp_path, monkeypatch):
         v4c.main(["--out-dir", str(tmp_path), "--resume"])
 
 
+def test_constant_reply_is_a_miss_and_does_not_fail_the_run(tmp_path, monkeypatch):
+    class Constant(Bench):
+        def _execute_formula(self, code, X, constants=None):
+            return None
+
+        def _execute_formula_diagnostic(self, code, X, **kwargs):
+            return {"ok": False, "failure_reason": "constant_predictions"}
+
+    real = v4c.run_case
+    monkeypatch.setattr(v4c.base, "load_cases", lambda *a: (None, [case()]))
+    monkeypatch.setattr(v4c.base, "load_benchmark", lambda *a: Constant())
+    monkeypatch.setattr(v4c, "pilot_cases", lambda cases: cases)
+    monkeypatch.setattr(v4c, "run_limited", lambda b, c, s, t: real(b, c, s, llm=llm))
+    assert v4c.main(["--out-dir", str(tmp_path)]) == 0
+    rec = json.loads((tmp_path / "v4c_pilot_records.json").read_text())["records"][0]
+    assert rec["far_r2"]["llm"] is None
+    assert "counted as a miss for the llm arm: eq" in (tmp_path / "v4c_pilot_summary.md").read_text()
+
+
 def test_far_only_rejection_does_not_fail_the_run():
     class FarBreaks(Bench):
         def _execute_formula(self, code, X, constants=None):

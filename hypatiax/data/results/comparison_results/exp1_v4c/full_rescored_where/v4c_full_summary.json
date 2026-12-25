@@ -1,0 +1,177 @@
+{
+ "all": {
+  "n_equations": 340,
+  "successes": {
+   "mean": 0,
+   "linear": 16,
+   "poly": 45,
+   "power": 1,
+   "sparse": 44,
+   "baseline_selected": 62,
+   "nn": 12,
+   "llm": 31,
+   "router": 19,
+   "blend_nn": 40,
+   "blend_base": 74
+  },
+  "undefined": {
+   "mean": 0,
+   "linear": 0,
+   "poly": 0,
+   "power": 240,
+   "sparse": 0,
+   "baseline_selected": 0,
+   "nn": 0,
+   "llm": 2,
+   "router": 0,
+   "blend_nn": 0,
+   "blend_base": 0
+  },
+  "primary": {
+   "comparison": "blend_base vs baseline_selected",
+   "wins": 15,
+   "losses": 3,
+   "sign_test_p": 0.007537841796875
+  }
+ },
+ "controls": {
+  "n_equations": 4,
+  "successes": {
+   "mean": 0,
+   "linear": 2,
+   "poly": 4,
+   "power": 0,
+   "sparse": 3,
+   "baseline_selected": 4,
+   "nn": 2,
+   "llm": 0,
+   "router": 2,
+   "blend_nn": 2,
+   "blend_base": 4
+  },
+  "undefined": {
+   "mean": 0,
+   "linear": 0,
+   "poly": 0,
+   "power": 2,
+   "sparse": 0,
+   "baseline_selected": 0,
+   "nn": 0,
+   "llm": 0,
+   "router": 0,
+   "blend_nn": 0,
+   "blend_base": 0
+  },
+  "primary": {
+   "comparison": "blend_base vs baseline_selected",
+   "wins": 0,
+   "losses": 0,
+   "sign_test_p": 1.0
+  }
+ },
+ "feynman_extrap": {
+  "n_equations": 113,
+  "successes": {
+   "mean": 0,
+   "linear": 14,
+   "poly": 14,
+   "power": 1,
+   "sparse": 34,
+   "baseline_selected": 35,
+   "nn": 10,
+   "llm": 27,
+   "router": 16,
+   "blend_nn": 34,
+   "blend_base": 46
+  },
+  "undefined": {
+   "mean": 0,
+   "linear": 0,
+   "poly": 0,
+   "power": 102,
+   "sparse": 0,
+   "baseline_selected": 0,
+   "nn": 0,
+   "llm": 2,
+   "router": 0,
+   "blend_nn": 0,
+   "blend_base": 0
+  },
+  "primary": {
+   "comparison": "blend_base vs baseline_selected",
+   "wins": 13,
+   "losses": 2,
+   "sign_test_p": 0.00738525390625
+  }
+ },
+ "generated_families": {
+  "n_equations": 200,
+  "successes": {
+   "mean": 0,
+   "linear": 0,
+   "poly": 24,
+   "power": 0,
+   "sparse": 7,
+   "baseline_selected": 21,
+   "nn": 0,
+   "llm": 4,
+   "router": 1,
+   "blend_nn": 3,
+   "blend_base": 21
+  },
+  "undefined": {
+   "mean": 0,
+   "linear": 0,
+   "poly": 0,
+   "power": 122,
+   "sparse": 0,
+   "baseline_selected": 0,
+   "nn": 0,
+   "llm": 0,
+   "router": 0,
+   "blend_nn": 0,
+   "blend_base": 0
+  },
+  "primary": {
+   "comparison": "blend_base vs baseline_selected",
+   "wins": 1,
+   "losses": 1,
+   "sign_test_p": 1.0
+  }
+ },
+ "literature_failures": {
+  "n_equations": 23,
+  "successes": {
+   "mean": 0,
+   "linear": 0,
+   "poly": 3,
+   "power": 0,
+   "sparse": 0,
+   "baseline_selected": 2,
+   "nn": 0,
+   "llm": 0,
+   "router": 0,
+   "blend_nn": 1,
+   "blend_base": 3
+  },
+  "undefined": {
+   "mean": 0,
+   "linear": 0,
+   "poly": 0,
+   "power": 14,
+   "sparse": 0,
+   "baseline_selected": 0,
+   "nn": 0,
+   "llm": 0,
+   "router": 0,
+   "blend_nn": 0,
+   "blend_base": 0
+  },
+  "primary": {
+   "comparison": "blend_base vs baseline_selected",
+   "wins": 1,
+   "losses": 0,
+   "sign_test_p": 1.0
+  }
+ }
+}
