@@ -190,6 +190,30 @@ def validate_no_llm_contract(directions: list[dict]) -> None:
         )
 
 
+
+def validate_route_evidence(directions: list[dict], *, llm_mode: str) -> None:
+    """Fail closed when route attribution is absent or contradicts the run mode."""
+    if not directions:
+        raise ValueError("route evidence unavailable: no protocol directions were recorded")
+    violations = []
+    for direction in directions:
+        classified = direction.get("method_path") not in (
+            None, "unclassified_prediction_path"
+        )
+        source = direction.get("selected_candidate_source")
+        valid_source = source in {"pysr_search", "llm_proposal"}
+        if llm_mode == "none":
+            valid_source = source == "pysr_search"
+            classified = classified and direction.get("method_path") == "pysr_only"
+        if not classified or not valid_source:
+            violations.append(direction)
+    if violations:
+        raise ValueError(
+            "route evidence incomplete or inconsistent with the requested mode; "
+            f"llm_mode={llm_mode!r}, observed={violations}"
+        )
+
+
 def run_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
     case_dir = root / case["id"]
     case_dir.mkdir(parents=True, exist_ok=False)
@@ -251,6 +275,7 @@ def run_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
     summary = summarize_protocol(protocol_files[0], case)
     if args.llm_mode == "none":
         validate_no_llm_contract(summary["directions"])
+        validate_route_evidence(summary["directions"], llm_mode=args.llm_mode)
     summary["llm_mode"] = args.llm_mode
     summary["output_dir"] = str(case_dir.relative_to(root))
     summary["benchmark_files"] = sorted(p.name for p in flat_dir.glob("*.json"))
@@ -330,6 +355,17 @@ def main() -> int:
         json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
     print(json.dumps(payload["summary"], sort_keys=True), flush=True)
+    if args.llm_mode == "none":
+        summary = payload["summary"]
+        if (
+            summary["case_harness_error_count"]
+            or summary["method_failure_direction_count"]
+            or summary["unclassified_direction_count"]
+        ):
+            raise SystemExit(
+                "no-LLM route smoke failed closed: "
+                + json.dumps(summary, sort_keys=True)
+            )
     return 0
 
 
