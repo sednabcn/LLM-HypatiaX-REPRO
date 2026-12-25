@@ -1061,8 +1061,8 @@ def test_selected_candidate_route_evidence_uses_report_selected_candidate_id():
         "status": "accepted",
         "selected_candidate_id": "winner",
         "candidates": [
-            {"candidate_id": "other", "source": "llm_proposal"},
-            {"candidate_id": "winner", "source": "pysr_search"},
+            {"candidate_id": "other", "source": "llm_proposal", "eligible": True},
+            {"candidate_id": "winner", "source": "pysr_search", "eligible": True},
         ],
     }
     source, pysr_search_used = _selected_candidate_route_evidence(report)
@@ -1087,7 +1087,7 @@ def test_selected_candidate_route_evidence_fails_closed_on_ambiguous_or_unknown_
         "selected_candidate_id": "winner",
         "candidates": [
             {"candidate_id": "winner", "source": "pysr_search"},
-            {"candidate_id": "winner", "source": "llm_proposal"},
+            {"candidate_id": "winner", "source": "llm_proposal", "eligible": True},
         ],
     }
     assert _selected_candidate_route_evidence(duplicate) == (None, None)
@@ -1095,7 +1095,7 @@ def test_selected_candidate_route_evidence_fails_closed_on_ambiguous_or_unknown_
     unknown_source = {
         "status": "accepted",
         "selected_candidate_id": "winner",
-        "candidates": [{"candidate_id": "winner", "source": "domain_template"}],
+        "candidates": [{"candidate_id": "winner", "source": "domain_template", "eligible": True}],
     }
     assert _selected_candidate_route_evidence(unknown_source) == (None, None)
 
