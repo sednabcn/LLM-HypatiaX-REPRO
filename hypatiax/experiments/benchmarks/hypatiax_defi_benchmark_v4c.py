@@ -54,11 +54,16 @@ RIDGE = 1e-8
 MAX_TERMS = 3
 
 
+def excluded(name):
+    """Case names may carry a description before the equation id."""
+    return any(name == e or name.endswith(" " + e) for e in EXCLUDED)
+
+
 def pilot_cases(cases, per_stratum=PILOT_PER_STRATUM):
     """Deterministic pick by hash of the equation name; uses no data and no results."""
     out = []
     for stratum in PILOT_STRATA:
-        pool = [c for c in cases if c[4]["stratum"] == stratum and c[0] not in EXCLUDED]
+        pool = [c for c in cases if c[4]["stratum"] == stratum and not excluded(c[0])]
         pool.sort(key=lambda c: hashlib.sha256(f"{PILOT_SALT}:{c[0]}".encode()).hexdigest())
         out += pool[:per_stratum]
     return out
@@ -402,6 +407,39 @@ def unusable_reply(r):
     return r.get("llm_rejected", {}).get("edge")
 
 
+def timed_out(r):
+    return str(r["errors"].get("case", "")).startswith("timed out")
+
+
+def usable_record(r):
+    """Final for a merge: scored, or given up after the longest time limit."""
+    return bool(r.get("gave_up")) or not has_llm_problem(r)
+
+
+def read_records(root, set_name, wanted):
+    """{(equation, seed): record} from every records file under root; a scored record wins."""
+    found = {}
+    for f in sorted(Path(root).rglob(f"v4c_{set_name}_records.json")):
+        for r in json.loads(f.read_text())["records"]:
+            k = (r["equation_id"], r["seed"])
+            if k in wanted and usable_record(r) and (k not in found or found[k].get("gave_up")):
+                found[k] = r
+    return found
+
+
+def write_records(path, set_name, records):
+    tmp = path.with_suffix(".tmp")  # a job killed mid-write must not leave half a file
+    tmp.write_text(json.dumps(base.json_safe({"set": set_name, "records": records}), indent=1))
+    tmp.replace(path)
+
+
+def shard_spec(text):
+    i, n = (int(x) for x in text.split("/"))
+    if not 0 <= i < n:
+        raise argparse.ArgumentTypeError("shard must be I/N with 0 <= I < N")
+    return i, n
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--set", choices=("pilot", "full"), default="pilot")
@@ -409,12 +447,20 @@ def main(argv=None):
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--resume", action="store_true", help="keep finished records; no repeat LLM calls")
     ap.add_argument("--replay", type=Path, help="rescore the formulas in this records file; no LLM calls")
-    ap.add_argument("--merge", type=Path, help="summarise the seed*/ records under this folder; no runs")
+    ap.add_argument("--merge", type=Path, help="summarise the records files under this folder; no runs")
+    ap.add_argument("--shard", type=shard_spec, help="I/N: run only every Nth equation, starting at I")
+    ap.add_argument("--prior", type=Path, help="reuse scored records found under this folder")
+    ap.add_argument("--budget-s", type=float, default=0, help="never start a case that could end after this")
+    ap.add_argument("--retry-timeout-s", type=float, default=0,
+                    help="retry a timed-out case once with this limit; if it times out again, count it as failed")
     ap.add_argument("--list", action="store_true", help="print the equations and exit; no LLM calls")
     a = ap.parse_args(argv)
 
+    started = time.monotonic()
     _, cases = base.load_cases()
-    cases = pilot_cases(cases) if a.set == "pilot" else [c for c in cases if c[0] not in EXCLUDED]
+    cases = pilot_cases(cases) if a.set == "pilot" else [c for c in cases if not excluded(c[0])]
+    if a.shard:
+        cases = cases[a.shard[0]::a.shard[1]]
     if a.list:
         for c in cases:
             print(f"{c[4]['stratum']:22s} {c[0]}")
@@ -434,32 +480,62 @@ def main(argv=None):
         records = [r for r in json.loads(path.read_text())["records"] if not has_llm_problem(r)]
     elif path.exists():
         raise SystemExit(f"{path} exists; use --resume or another --out-dir")
+    wanted = {(c[0], s) for c in cases for s in a.seeds}
+    if a.prior:
+        have = {(r["equation_id"], r["seed"]) for r in records}
+        records += [r for k, r in read_records(a.prior, a.set, wanted).items()
+                    if k not in have and not r.get("gave_up")]
+        write_records(path, a.set, records)  # kept even if this job is cut off
     if a.merge:
-        wanted = {(c[0], s) for c in cases for s in a.seeds}
-        found = {(r["equation_id"], r["seed"]): r
-                 for f in sorted(a.merge.glob(f"seed*/v4c_{a.set}_records.json"))
-                 for r in json.loads(f.read_text())["records"] if not has_llm_problem(r)}
-        records = [found[k] for k in sorted(found) if k in wanted]
+        found = read_records(a.merge, a.set, wanted)
+        records = [found[k] for k in sorted(found)]
         if len(records) != len(wanted):
             raise SystemExit(f"Incomplete: {len(wanted) - len(records)}/{len(wanted)} results missing under {a.merge}")
+        for seed in a.seeds:
+            seed_dir = a.out_dir / f"seed{seed}"
+            seed_dir.mkdir(exist_ok=True)
+            write_records(seed_dir / f"v4c_{a.set}_records.json", a.set, [r for r in records if r["seed"] == seed])
     done = {(r["equation_id"], r["seed"]) for r in records}
     limit = float(os.environ.get("CASE_TIMEOUT_S") or base.CASE_TIMEOUT_S)
+    unstarted, benches = [], {}
+
+    def fits(seconds):
+        return not a.budget_s or time.monotonic() - started + seconds <= a.budget_s
+
+    def attempt(seed, case, seconds):
+        if seed not in benches:
+            benches[seed] = base.load_benchmark("v3c", seed)
+        t0 = time.perf_counter()
+        replay = {} if saved is None else {"llm": saved[(case[0], seed)]}
+        rec = run_limited(benches[seed], case, seed, seconds, **replay)
+        rec["time_s"] = round(time.perf_counter() - t0, 2)
+        print(f"    far R2: {rec['far_r2']} errors={rec['errors']} llm_error={rec['llm'].get('error')} rejected={rec.get('llm_rejected')}", flush=True)
+        return rec
 
     for seed in a.seeds:
-        if all((c[0], seed) in done for c in cases):
-            continue
-        bench = base.load_benchmark("v3c", seed)
         for i, case in enumerate(cases, 1):
             if (case[0], seed) in done:
                 continue
+            if not fits(limit):
+                unstarted.append(case[0])
+                continue
             print(f"[seed {seed} {i:03d}/{len(cases)}] {case[0]}", flush=True)
-            t0 = time.perf_counter()
-            replay = {} if saved is None else {"llm": saved[(case[0], seed)]}
-            rec = run_limited(bench, case, seed, limit, **replay)
-            rec["time_s"] = round(time.perf_counter() - t0, 2)
-            records.append(rec)
-            print(f"    far R2: {rec['far_r2']} errors={rec['errors']} llm_error={rec['llm'].get('error')} rejected={rec.get('llm_rejected')}", flush=True)
-            path.write_text(json.dumps(base.json_safe({"set": a.set, "records": records}), indent=1))
+            records.append(attempt(seed, case, limit))
+            write_records(path, a.set, records)
+
+    # timed-out cases go last, so one slow equation cannot hold up the others
+    by_name = {c[0]: c for c in cases}
+    for k, r in enumerate(records):
+        if a.merge or not a.retry_timeout_s or not timed_out(r) or r.get("gave_up"):
+            continue
+        if limit < a.retry_timeout_s:
+            if not fits(a.retry_timeout_s):
+                continue
+            print(f"[retry, limit {a.retry_timeout_s:g} s] {r['equation_id']}", flush=True)
+            records[k] = attempt(r["seed"], by_name[r["equation_id"]], a.retry_timeout_s)
+        if timed_out(records[k]):
+            records[k]["gave_up"] = True
+        write_records(path, a.set, records)
 
     summary = summarize(records)
     n_errors = sum(bool(r["errors"] or r["llm"].get("error")) for r in records)
@@ -467,9 +543,14 @@ def main(argv=None):
     unusable = {r["equation_id"]: unusable_reply(r) for r in records if unusable_reply(r)}
     n_far = sum(set(r.get("llm_rejected", {})) == {"far"} for r in records)
     text = markdown(summary, n_errors, sum(bool(unusable_reply(r)) for r in records), n_far)
+    gave_up = [r["equation_id"] for r in records if r.get("gave_up")]
+    if gave_up:
+        text += f"Timed out and counted as a failure for every method: {', '.join(gave_up)}\n"
     (a.out_dir / f"v4c_{a.set}_summary.md").write_text(text)
     print(text)
-    failed = [r["equation_id"] for r in records if has_llm_problem(r)]
+    failed = [r["equation_id"] for r in records if not usable_record(r)]
+    if unstarted:
+        raise SystemExit(f"Out of time budget: {len(unstarted)} cases not started; rerun with prior_run_id")
     if failed:
         raise SystemExit(f"No LLM result for {len(failed)} records: {', '.join(failed)}")
     if unusable:

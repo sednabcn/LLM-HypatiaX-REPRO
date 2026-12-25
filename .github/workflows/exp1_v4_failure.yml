@@ -13,17 +13,38 @@ on:
         default: "{}"
 
 jobs:
+  v4c_plan:
+    name: "Plan exp1_v4_failure workers"
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - id: plan
+        env:
+          SEEDS: ${{ inputs.seeds || '42,99,123,777,2024' }}
+          V4C_SET: ${{ fromJSON(inputs.config || '{}').v4c_set || 'pilot' }}
+          SHARDS: ${{ fromJSON(inputs.config || '{}').v4c_shards }}
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/v4c_plan.py --set "$V4C_SET" --seeds "$SEEDS" ${SHARDS:+--shards "$SHARDS"} >> "$GITHUB_OUTPUT"
+
   v4c_run_seeds:
-    name: "exp1_v4_failure seed ${{ matrix.seed }}"
+    name: "exp1_v4_failure seed ${{ matrix.seed }} part ${{ matrix.shard }}"
+    needs: [v4c_plan]
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
       fail-fast: false
       max-parallel: 5
-      matrix:
-        seed: ${{ fromJSON(format('[{0}]', inputs.seeds || '42,99,123,777,2024')) }}
+      matrix: ${{ fromJSON(needs.v4c_plan.outputs.matrix) }}
     env:
       SEED: ${{ matrix.seed }}
+      SHARD: ${{ matrix.shard }}/${{ matrix.shards }}
+      # seconds: stop starting cases early enough to end inside the step limit below
+      BUDGET_S: "18000"
+      CASE_TIMEOUT_S: ${{ fromJSON(inputs.config || '{}').case_timeout_s }}
+      RETRY_TIMEOUT_S: ${{ fromJSON(inputs.config || '{}').retry_timeout_s || '3600' }}
       V4C_SET: ${{ fromJSON(inputs.config || '{}').v4c_set || 'pilot' }}
       DRY_RUN: ${{ fromJSON(inputs.config || '{}').dry_run || 'false' }}
       PRIOR: ${{ fromJSON(inputs.config || '{}').prior_run_id }}
@@ -51,14 +72,15 @@ jobs:
           DIR="$RESULTS_DIR/comparison_results/exp1_v4c/$V4C_SET/seed$SEED"
           rm -rf "$DIR"   # committed results from an earlier run are never reused
           if [[ -n "$PRIOR" ]]; then
-            gh run download "$PRIOR" -R "$GITHUB_REPOSITORY" -n "v4c-$V4C_SET-seed$SEED" -D "$DIR"
-            export RESUME=1
+            # every part of that run for this seed, whatever its shard count was
+            export PRIOR_DIR="$RUNNER_TEMP/prior"
+            gh run download "$PRIOR" -R "$GITHUB_REPOSITORY" -p "v4c-$V4C_SET-seed$SEED*" -D "$PRIOR_DIR"
           fi
           bash scripts/ci/run_exp1_named.sh exp1_v4_failure "$SEED"
       - uses: actions/upload-artifact@v4
         if: always() && env.DRY_RUN != 'true'
         with:
-          name: v4c-${{ env.V4C_SET }}-seed${{ matrix.seed }}
+          name: v4c-${{ env.V4C_SET }}-seed${{ matrix.seed }}-shard${{ matrix.shard }}
           path: ${{ env.RESULTS_DIR }}/comparison_results/exp1_v4c/${{ env.V4C_SET }}/seed${{ matrix.seed }}/
           if-no-files-found: warn
 
@@ -89,12 +111,11 @@ jobs:
           set -euo pipefail
           OUT="$RESULTS_DIR/comparison_results/exp1_v4c/$V4C_SET"
           rm -rf "$OUT"
-          for s in ${SEEDS//,/ }; do
-            gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n "v4c-$V4C_SET-seed$s" -D "$OUT/seed$s" || true
-          done
+          PARTS="$RUNNER_TEMP/parts"; mkdir -p "$PARTS"
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -p "v4c-$V4C_SET-seed*" -D "$PARTS" || true
           rc=0
           python -m hypatiax.experiments.benchmarks.hypatiax_defi_benchmark_v4c \
-            --set "$V4C_SET" --seeds ${SEEDS//,/ } --merge "$OUT" --out-dir "$OUT" || rc=$?
+            --set "$V4C_SET" --seeds ${SEEDS//,/ } --merge "$PARTS" --out-dir "$OUT" || rc=$?
           if [[ -f "$OUT/v4c_${V4C_SET}_summary.md" ]]; then
             cat "$OUT/v4c_${V4C_SET}_summary.md" >> "$GITHUB_STEP_SUMMARY"
             bash scripts/ci/failure_commit_results.sh exp1_v4_failure "$RESULTS_DIR" "${{ github.ref_name }}"
