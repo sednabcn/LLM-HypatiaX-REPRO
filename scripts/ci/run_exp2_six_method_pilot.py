@@ -77,6 +77,14 @@ def main() -> int:
     results = tests[0].get("results")
     if not isinstance(results, dict):
         raise RuntimeError("pilot protocol has no method results mapping")
+    expected_methods = {
+        "1": "PureLLM Baseline (core)",
+        "2": "ImprovedNN (core)",
+        "3": "EnhancedHybridSystemDeFi (core)",
+        "4": "HybridSystemLLMNN all-domains (core)",
+        "5": "SymbolicEngineWithLLM (tools)",
+        "6": "HybridDiscoverySystem v50_2 (tools)",
+    }
     summary = {
         "schema_version": "exp2_six_method_pilot_v1",
         "diagnostic_only": True,
@@ -87,15 +95,15 @@ def main() -> int:
         "samples": args.samples,
         "git_sha": os.environ.get("GITHUB_SHA"),
         "method_records": {
-            str(i): {
-                "present": any(str(k).startswith(f"Method {i}") for k in results),
-                "success": next(
-                    (v.get("success") for k, v in results.items()
-                     if str(k).startswith(f"Method {i}") and isinstance(v, dict)),
-                    None,
+            index: {
+                "present": name in results,
+                "success": results[name].get("success") if isinstance(results.get(name), dict) else None,
+                "error": (
+                    results[name].get("error") or results[name].get("failure_reason")
+                    if isinstance(results.get(name), dict) else None
                 ),
             }
-            for i in range(1, 7)
+            for index, name in expected_methods.items()
         },
         "protocol_file": protocol_files[0].name,
     }
