@@ -2114,6 +2114,69 @@ class HybridDiscoverySystem:
                 getattr(self, "_llm_attempt_info", None),
                 getattr(self, "llm_mode", None),
             )
+            # Publish the selected fitted predictor as a versioned, JSON-safe
+            # artifact. Legacy scalar fields remain during the migration so
+            # older workers and saved artifacts continue to function.
+            from hypatiax.tools.symbolic.fitted_model_contract import FittedSymbolicModel
+
+            _contract_expression = str(
+                best_result.get("fit_expression")
+                or best_result.get("expression")
+                or ""
+            ).strip()
+            _contract_expression_names = list(
+                best_result.get("fit_variable_names")
+                or best_result.get("variable_names")
+                or variable_names
+            )
+            _contract_transform_state = best_result.get("fit_transform_state") or {}
+            _contract_identity_raw = bool(best_result.get("identity_raw_space", False))
+            _contract_x_log_flags = list(
+                best_result.get(
+                    "outer_x_log_flags",
+                    getattr(self, "_discover_x_log_flags", [False] * len(variable_names)),
+                ) or []
+            )
+            _contract_y_log = bool(
+                best_result.get(
+                    "outer_y_log", getattr(self, "_discover_y_log", False)
+                )
+            )
+            _contract_output_transform = (
+                {}
+                if _contract_identity_raw or not _contract_transform_state
+                else {
+                    "y_std": _contract_transform_state.get("y_std"),
+                    "y_log": _contract_y_log,
+                }
+            )
+            _fitted_model = FittedSymbolicModel(
+                expression=_contract_expression,
+                input_variable_names=tuple(variable_names),
+                expression_variable_names=tuple(_contract_expression_names),
+                input_transform={
+                    "identity_raw_space": _contract_identity_raw,
+                    "x_log_flags": _contract_x_log_flags,
+                    "fit_transform_state": _contract_transform_state,
+                },
+                output_transform=_contract_output_transform,
+                expression_space=(
+                    "raw_input"
+                    if _contract_identity_raw or not _contract_transform_state
+                    else "transformed_input"
+                ),
+                output_space="raw_output",
+                candidate_id=str(_selected_candidate_id) if _selected_candidate_id is not None else None,
+                engine={
+                    "name": "HybridDiscoverySystem",
+                    "selected_candidate_source": str(
+                        best_result.get("candidate_source")
+                        or best_result.get("discovery_engine")
+                        or "unknown"
+                    ),
+                },
+            )
+            best_result["fitted_symbolic_model"] = _fitted_model.to_dict()
             best_result["selected_candidate_id"] = _selected_candidate_id
             best_result["selected_predictor_identity"] = hashlib.sha256(
                 str(best_result.get("expression") or "").encode("utf-8")
