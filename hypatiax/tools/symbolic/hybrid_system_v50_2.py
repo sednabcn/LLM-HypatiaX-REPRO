@@ -2142,11 +2142,13 @@ class HybridDiscoverySystem:
                     "outer_y_log", getattr(self, "_discover_y_log", False)
                 )
             )
+            _contract_input_transform_state = dict(_contract_transform_state)
+            _contract_y_std = _contract_input_transform_state.pop("y_std", None)
             _contract_output_transform = (
                 {}
                 if _contract_identity_raw or not _contract_transform_state
                 else {
-                    "y_std": _contract_transform_state.get("y_std"),
+                    "y_std": _contract_y_std,
                     "y_log": _contract_y_log,
                 }
             )
