@@ -526,6 +526,47 @@ def _classify_hybrid_discovery_route(provenance: dict) -> dict:
     }
 
 
+
+def _selected_candidate_route_evidence(discovery_report: dict):
+    """Recover route evidence from the accepted report's selected candidate.
+
+    The selected candidate ID is authoritative. We do not infer its source from
+    formula text, scores, or the mere presence of candidates. Ambiguous reports
+    and unknown source labels remain unavailable.
+    """
+    report = discovery_report if isinstance(discovery_report, dict) else {}
+    if report.get("status") not in {"accepted", "accepted_with_warnings"}:
+        return None, None
+    selected_id = report.get("selected_candidate_id")
+    candidates = report.get("candidates")
+    if not isinstance(selected_id, str) or not selected_id or not isinstance(candidates, list):
+        return None, None
+    matches = [
+        item for item in candidates
+        if isinstance(item, dict) and item.get("candidate_id") == selected_id
+    ]
+    if len(matches) != 1:
+        return None, None
+    if matches[0].get("eligible") is not True:
+        return None, None
+    selected_source = matches[0].get("source")
+    if selected_source not in {"pysr_search", "llm_proposal"}:
+        return None, None
+
+    sources = [
+        item.get("source") for item in candidates
+        if isinstance(item, dict)
+    ]
+    known_sources = {"pysr_search", "llm_proposal"}
+    if "pysr_search" in sources:
+        pysr_search_used = True
+    elif sources and all(source in known_sources for source in sources):
+        pysr_search_used = False
+    else:
+        pysr_search_used = None
+    return selected_source, pysr_search_used
+
+
 def _provenance(d) -> dict:
     """Preserve live-LLM provenance, including the requested/accepted temperature.
 
@@ -3084,6 +3125,9 @@ try:
                 for attempt in _attempts if isinstance(attempt, dict)
             ]
             _discovery = result.get("discovery", {}) or result
+            _report_candidate_source, _report_pysr_search_used = (
+                _selected_candidate_route_evidence(_selected_discovery_report)
+            )
             _training_selection_audit = getattr(
                 system, "_training_only_search_selection", None
             )
@@ -3124,11 +3168,16 @@ try:
                     or _discovery.get("candidate_source")
                     or result.get("selected_candidate_source")
                     or result.get("candidate_source")
+                    or _report_candidate_source
                 ),
                 "pysr_search_used": (
                     _discovery.get("pysr_search_used")
-                    if "pysr_search_used" in _discovery
-                    else result.get("pysr_search_used")
+                    if _discovery.get("pysr_search_used") is not None
+                    else (
+                        result.get("pysr_search_used")
+                        if result.get("pysr_search_used") is not None
+                        else _report_pysr_search_used
+                    )
                 ),
                 "pysr_refinement_used": (
                     _discovery.get("pysr_time") is not None

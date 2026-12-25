@@ -1049,3 +1049,71 @@ def test_runner_formula_evaluator_accepts_bare_asin_alias():
     X = np.array([[0.2], [0.5], [-0.4]], dtype=float)
     predicted = _runner_eval_formula("asin(x)", X, ["x"])
     np.testing.assert_allclose(predicted, np.arcsin(X[:, 0]))
+
+
+def test_selected_candidate_route_evidence_uses_report_selected_candidate_id():
+    from hypatiax.experiments.benchmarks.run_comparative_suite_benchmark_v2 import (
+        _selected_candidate_route_evidence,
+        _classify_hybrid_discovery_route,
+    )
+
+    report = {
+        "status": "accepted",
+        "selected_candidate_id": "winner",
+        "candidates": [
+            {"candidate_id": "other", "source": "llm_proposal", "eligible": True},
+            {"candidate_id": "winner", "source": "pysr_search", "eligible": True},
+        ],
+    }
+    source, pysr_search_used = _selected_candidate_route_evidence(report)
+    assert source == "pysr_search"
+    assert pysr_search_used is True
+    route = _classify_hybrid_discovery_route({
+        "selected_route": "pysr_only_or_llm_unavailable",
+        "llm_mode_active": "none",
+        "pysr_search_used": pysr_search_used,
+    })
+    assert route["method_path"] == "pysr_only"
+    assert route["pysr_selected"] is True
+
+
+def test_selected_candidate_route_evidence_fails_closed_on_ambiguous_or_unknown_reports():
+    from hypatiax.experiments.benchmarks.run_comparative_suite_benchmark_v2 import (
+        _selected_candidate_route_evidence,
+    )
+
+    duplicate = {
+        "status": "accepted",
+        "selected_candidate_id": "winner",
+        "candidates": [
+            {"candidate_id": "winner", "source": "pysr_search"},
+            {"candidate_id": "winner", "source": "llm_proposal", "eligible": True},
+        ],
+    }
+    assert _selected_candidate_route_evidence(duplicate) == (None, None)
+
+    unknown_source = {
+        "status": "accepted",
+        "selected_candidate_id": "winner",
+        "candidates": [{"candidate_id": "winner", "source": "domain_template", "eligible": True}],
+    }
+    assert _selected_candidate_route_evidence(unknown_source) == (None, None)
+
+    provisional = {
+        "status": "provisional",
+        "selected_candidate_id": "winner",
+        "candidates": [{"candidate_id": "winner", "source": "pysr_search"}],
+    }
+    assert _selected_candidate_route_evidence(provisional) == (None, None)
+
+
+def test_exp2_adapter_uses_selected_discovery_report_as_route_evidence():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3]
+    source = (
+        root / "hypatiax/experiments/benchmarks/run_comparative_suite_benchmark_v2.py"
+    ).read_text(encoding="utf-8")
+    assert "_selected_candidate_route_evidence(_selected_discovery_report)" in source
+    assert "or _report_candidate_source" in source
+    assert "else _report_pysr_search_used" in source
