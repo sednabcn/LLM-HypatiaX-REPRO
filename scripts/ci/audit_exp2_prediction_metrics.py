@@ -26,7 +26,7 @@ def _load(path: Path) -> dict:
     return payload
 
 
-def audit_record(record: dict) -> dict:
+def audit_record(record: dict, *, rtol: float = 1e-7, atol: float = 1e-12) -> dict:
     if not isinstance(record, dict):
         raise ValueError("each record must be an object")
     for key in ("case_id", "method", "y_true", "y_pred"):
@@ -56,8 +56,15 @@ def audit_record(record: dict) -> dict:
             reported = float(record[source])
             if not np.isfinite(reported):
                 raise ValueError(f"{source} is non-finite")
+            delta = abs(reported - computed)
             result[source] = reported
-            result[source + "_abs_delta"] = abs(reported - computed)
+            result[source + "_abs_delta"] = delta
+            if not np.isclose(reported, computed, rtol=rtol, atol=atol):
+                metric = source.removeprefix("reported_")
+                raise ValueError(
+                    f"{metric} mismatch; reported={reported!r}, "
+                    f"recomputed={computed!r}"
+                )
     return result
 
 
@@ -74,21 +81,11 @@ def main() -> int:
     results = []
     seen = set()
     for record in payload["records"]:
-        result = audit_record(record)
+        result = audit_record(record, rtol=args.rtol, atol=args.atol)
         key = (result["case_id"], result["method"])
         if key in seen:
             raise ValueError(f"duplicate case/method record: {key}")
         seen.add(key)
-        for metric in ("r2", "rmse"):
-            reported_key = "reported_" + metric
-            if reported_key in result and not np.isclose(
-                result[reported_key], result["recomputed_" + metric],
-                rtol=args.rtol, atol=args.atol,
-            ):
-                raise ValueError(
-                    f"{key}: {metric} mismatch; reported={result[reported_key]!r}, "
-                    f"recomputed={result['recomputed_' + metric]!r}"
-                )
         results.append(result)
     output = {
         "schema_version": "exp2_metric_audit_result_v1",
