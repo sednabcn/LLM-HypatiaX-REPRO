@@ -78,10 +78,18 @@ def _coulomb_structure_audit(expression: str) -> dict:
         and sp.Symbol("q2", real=True) in node.free_symbols
         for node in nodes
     )
+    radius = sp.Symbol("r", real=True)
     inverse_square = any(
         isinstance(node, sp.Pow)
-        and node.base == sp.Symbol("r", real=True)
-        and node.exp == -2
+        and (
+            (node.base == radius and node.exp == -2)
+            or (
+                isinstance(node.base, sp.Pow)
+                and node.base.base == radius
+                and node.base.exp == 2
+                and node.exp == -1
+            )
+        )
         for node in nodes
     )
     matched = int(charge_product) + int(inverse_square)
