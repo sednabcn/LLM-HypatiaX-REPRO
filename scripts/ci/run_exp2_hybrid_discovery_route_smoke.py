@@ -147,6 +147,8 @@ def summarize_protocol(protocol_path: Path, case: dict) -> dict:
             "selected_route": _nested_value(metadata, "selected_route"),
             "selected_candidate_source": _nested_value(metadata, "selected_candidate_source"),
             "llm_provider_called": telemetry.get("llm_provider_called"),
+            "llm_attempted": _nested_value(metadata, "llm_attempted"),
+            "llm_mode_active": _nested_value(metadata, "llm_mode_active"),
             "llm_proposal_accepted": telemetry.get("llm_proposal_accepted"),
             "pysr_selected": telemetry.get("pysr_selected"),
             "pysr_search_used": telemetry.get("pysr_search_used"),
@@ -218,7 +220,11 @@ def run_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
     env["PYSR_POPULATIONS"] = str(args.populations)
     env["HYPATIAX_DISABLE_HARDCODED"] = "1"
     env["HYPATIAX_DISABLE_PROMPT_HINTS"] = "1"
-    print(f"[route-smoke] {case['id']}: {' '.join(cmd)}", flush=True)
+    env["HYPATIAX_EXP2_HYBRID_USE_LLM"] = "0" if args.llm_mode == "none" else "1"
+    print(
+        f"[route-smoke] {case['id']} (llm_mode={args.llm_mode}): {' '.join(cmd)}",
+        flush=True,
+    )
     subprocess.run(cmd, cwd=Path.cwd(), env=env, check=True)
 
     protocol_files = sorted(case_dir.glob("protocol_core_extrap_*.json"))
@@ -227,6 +233,19 @@ def run_case(case: dict, args: argparse.Namespace, root: Path) -> dict:
             f"{case['id']}: expected exactly one protocol JSON, found {len(protocol_files)}"
         )
     summary = summarize_protocol(protocol_files[0], case)
+    if args.llm_mode == "none":
+        violations = [
+            direction for direction in summary["directions"]
+            if direction.get("llm_provider_called") is not False
+            or direction.get("llm_mode_active") != "none"
+        ]
+        if violations:
+            raise RuntimeError(
+                "no-LLM contract violated: every direction must report "
+                "llm_provider_called=false and llm_mode_active='none'; "
+                f"observed={violations}"
+            )
+    summary["llm_mode"] = args.llm_mode
     summary["output_dir"] = str(case_dir.relative_to(root))
     summary["benchmark_files"] = sorted(p.name for p in flat_dir.glob("*.json"))
     return summary
@@ -241,6 +260,10 @@ def main() -> int:
     parser.add_argument("--pysr-timeout", type=int, default=1100)
     parser.add_argument("--method-timeout", type=int, default=900)
     parser.add_argument("--populations", type=int, default=30)
+    parser.add_argument(
+        "--llm-mode", choices=("hybrid", "none"), default="hybrid",
+        help="Use the registered hybrid path or explicitly disable all LLM calls.",
+    )
     args = parser.parse_args()
 
     if args.samples < 4 or args.seed != 42:
@@ -281,6 +304,7 @@ def main() -> int:
         "git_sha": os.environ.get("GITHUB_SHA"),
         "workflow": os.environ.get("GITHUB_WORKFLOW"),
         "method": METHOD_NAME,
+        "llm_mode": args.llm_mode,
         "cases": results,
         "summary": {
             "case_count": len(results),
