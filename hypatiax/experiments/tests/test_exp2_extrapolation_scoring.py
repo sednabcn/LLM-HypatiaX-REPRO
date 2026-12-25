@@ -1107,6 +1107,14 @@ def test_selected_candidate_route_evidence_fails_closed_on_ambiguous_or_unknown_
     assert _selected_candidate_route_evidence(provisional) == (None, None)
 
 
+def test_exp2_subprocess_worker_imports_route_evidence_resolver():
+    from hypatiax.experiments.benchmarks.run_comparative_suite_benchmark_v2 import (
+        _SUBPROCESS_WORKER,
+    )
+
+    assert "selected_candidate_route_evidence as _selected_candidate_route_evidence" in _SUBPROCESS_WORKER
+
+
 def test_exp2_adapter_uses_selected_discovery_report_as_route_evidence():
     from pathlib import Path
 

@@ -528,43 +528,11 @@ def _classify_hybrid_discovery_route(provenance: dict) -> dict:
 
 
 def _selected_candidate_route_evidence(discovery_report: dict):
-    """Recover route evidence from the accepted report's selected candidate.
-
-    The selected candidate ID is authoritative. We do not infer its source from
-    formula text, scores, or the mere presence of candidates. Ambiguous reports
-    and unknown source labels remain unavailable.
-    """
-    report = discovery_report if isinstance(discovery_report, dict) else {}
-    if report.get("status") not in {"accepted", "accepted_with_warnings"}:
-        return None, None
-    selected_id = report.get("selected_candidate_id")
-    candidates = report.get("candidates")
-    if not isinstance(selected_id, str) or not selected_id or not isinstance(candidates, list):
-        return None, None
-    matches = [
-        item for item in candidates
-        if isinstance(item, dict) and item.get("candidate_id") == selected_id
-    ]
-    if len(matches) != 1:
-        return None, None
-    if matches[0].get("eligible") is not True:
-        return None, None
-    selected_source = matches[0].get("source")
-    if selected_source not in {"pysr_search", "llm_proposal"}:
-        return None, None
-
-    sources = [
-        item.get("source") for item in candidates
-        if isinstance(item, dict)
-    ]
-    known_sources = {"pysr_search", "llm_proposal"}
-    if "pysr_search" in sources:
-        pysr_search_used = True
-    elif sources and all(source in known_sources for source in sources):
-        pysr_search_used = False
-    else:
-        pysr_search_used = None
-    return selected_source, pysr_search_used
+    """Load the shared route-evidence resolver in the current process."""
+    from hypatiax.experiments.benchmarks.exp2_route_evidence import (
+        selected_candidate_route_evidence,
+    )
+    return selected_candidate_route_evidence(discovery_report)
 
 
 def _provenance(d) -> dict:
@@ -2833,6 +2801,12 @@ import pickle, base64, hashlib
 payload = pickle.loads(base64.b64decode(sys.stdin.buffer.read()))
 
 sys.path.insert(0, payload["pkg_root_parent"])
+
+# The worker is an isolated interpreter: explicitly import helpers that are
+# otherwise defined only in the parent benchmark module.
+from hypatiax.experiments.benchmarks.exp2_route_evidence import (
+    selected_candidate_route_evidence as _selected_candidate_route_evidence,
+)
 
 method   = payload["method"]   # "symbolic_engine" | "hybrid_v50_2"
 kwargs   = payload["kwargs"]
