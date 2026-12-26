@@ -17,7 +17,7 @@
 \section{Decision and goal}
 The new paper starts from the scientific evidence instead of filling the empty sections of the current manuscript. It is built around one question:
 \begin{quote}
-\emph{When does adding an LLM improve far-region prediction over a non-LLM baseline given identical data?}
+\emph{When does adding an LLM improve far-region prediction over a non-LLM baseline when both receive the same training data and the same unlabeled prediction queries?}
 \end{quote}
 \textbf{What the evidence supports today:} no established benefit, plus one hypothesis to be pre-specified and tested. A positive claim needs new runs on equations not yet seen.
 
@@ -118,10 +118,10 @@ Median over seeds & 70 & 62 & 24 & 10--2 & 0.039\\
 \item The validator and the handling of constant replies changed after a first seed-42 run.
 \item One model and one prompt; synthetic equations; $p$ is not adjusted for other comparisons.
 \item The LLM formula alone succeeds less often than the selected baseline (24 against 62).
-\item \textbf{Information is not identical.} The LLM sees far-region inputs (never targets); the baselines do not use them. The research question says ``identical data'', so the new study must remove this difference.
+\item \textbf{Query information is asymmetric.} The v4c LLM prompt includes examples of unlabeled far-region inputs; the baseline selector does not use those query points. This is a real information asymmetry, but simply deleting the points from the LLM prompt changes the LLM's operating condition and is not automatically the fairest evaluation of the full query-aware HybridDiscoverySystem.
 \end{itemize}
 
-\section{The failure dataset}
+\section{Information parity: revised interpretation of the 26 December experiment}\nThe parity-rule experiment's precommitted decision selected Rule A because the tested Rule B filters did not improve baseline success counts. The offline replay found baseline changes of $-54$, $-47$, and $-29$ successes at $K=3,10,100$, respectively. This is a valid result about those specific filters on the inspected v4c equations. It is not evidence that every query-aware non-LLM baseline is unable to use unlabeled far inputs.\n\nRule A removes the far-input paragraph from the LLM prompt. It therefore defines a blind-proposal ablation, not necessarily the operating condition of the full query-aware HybridDiscoverySystem. The parity script's offline arm reuses stored v4c LLM formulas generated with far inputs present; it does not measure newly generated LLM proposals under Rule A. The paid live arm was not run. Accordingly, the experiment does not quantify the effect of removing far inputs from the LLM.\n\nFor the new paper, make query-aware parity the primary estimand: provide every arm with identical training observations and identical unlabeled prediction query points, with far targets withheld from all model selection and fitting. Pre-specify a legitimate baseline procedure that may use the query locations but not their labels. Retain Rule A as a secondary ablation of LLM access to query locations. Report the tested Rule B filters as narrow exploratory methods, not as an exhaustive test of query-aware baselines.\n\n\\section{The failure dataset}
 Two objects share the name and should be kept apart in the paper.
 \begin{itemize}
 \item \textbf{Literature table:} 62 sourced rows of published LLM, neural-network and PySR far-region or out-of-distribution failures (\path{reports/exp2_extrap_eval/literature_failure_dataset/}). It records what papers reported. Many sources are preprints of unknown peer-review status, and some rows were read only from search snippets, so check a row before citing it.
@@ -161,7 +161,7 @@ Out of 74 tasks, the reported hybrid had 67 near-perfect results on every seed. 
 \begin{enumerate}
 \item \textbf{Cases:} equations not used by any earlier run. The existing 340 cannot confirm the signal.
 \item \textbf{Arms:} selected baseline, LLM formula alone, and blend. A stronger non-LLM symbolic-regression arm is recommended.
-\item \textbf{Information parity:} every arm gets the same rows. Either withhold far inputs from the LLM or let the baselines use them.
+\item \textbf{Primary information parity:} all arms receive the same training rows and the same unlabeled far-region query inputs; no arm receives far-region targets. Non-LLM baselines must be allowed a pre-specified, training-only way to use query locations, without inspecting far labels. Compare the full query-aware HybridDiscoverySystem against matched query-aware non-LLM baselines.\n\item \textbf{Secondary blind-proposal ablation:} repeat the LLM-enabled arm with far query inputs removed from the LLM prompt while keeping all other inputs and budgets fixed. This estimates the incremental value of exposing query locations to the LLM; it is not a substitute for the primary full-system comparison.
 \item \textbf{Seeds and score:} seeds 42, 99, 123, 777, 2024; median per equation; success at far $R^2\ge0.95$.
 \item \textbf{Failures:} unusable replies, timeouts and non-finite predictions count as misses and are reported.
 \item \textbf{Unit and test:} the family. Primary test: two-sided exact sign test on discordant families, blend against baseline, $\alpha=0.05$.
@@ -219,7 +219,7 @@ High training $R^2$ does not guarantee far-region accuracy. & Forward validation
 \section{Open decisions and next steps}
 \begin{enumerate}
 \item Choose the source of unseen equations and families.
-\item Decide the information-parity rule.
+\item Freeze the primary query-aware parity protocol and the secondary blind-LLM ablation separately; do not treat the earlier Rule A decision as resolving the primary full-system comparison.
 \item Approve a budget for paid calls, or publish the negative-and-hypothesis version without them.
 \item Freeze the pre-registration, then pilot, then run.
 \item Trace every number in the paper to a saved file and get an independent read.
