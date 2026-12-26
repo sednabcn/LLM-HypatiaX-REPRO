@@ -26,10 +26,9 @@ All four remain **provisional**. Formula/source checks are complete for Newton c
 | ID | Family and evaluator-side relationship | Assumptions to encode | Repository review | Status |
 |---|---|---|---|---|
 | PHY-01 | Newton cooling: (T(t)=T_s+(T_0-T_s)e^{-kt}) | Lumped body; constant ambient temperature and positive cooling coefficient; no phase change or time-varying convection | No direct named task found. Shares exponential operator structure with Arrhenius and other exponential tasks; distinct physical law, but disclose this operator-family overlap. Do not pair with radioactive decay as an independent family. | provisional |
-| PHY-07 | Linear thermal expansion: (\Delta L=\alpha L\Delta T) | Homogeneous isotropic solid; free expansion; approximately constant coefficient \alpha; modest temperature interval | No direct thermal-expansion task hit in the indexed task/catalogue search. It is in the thermal domain like Newton cooling, but is a distinct constitutive relation (length change versus temperature change), not an exponential relaxation law. Check archived artifacts and linear-model task overlap before acceptance. | provisional |
-
 | PHY-05 | Archimedes buoyancy: (F_B=\rho_f g V_{disp}) | Hydrostatic fluid; displaced volume defined; fluid density and gravitational acceleration constant; distinguish fully submerged from floating-body equilibrium | No direct Archimedes/buoyancy task hit found. Newtonian gravity exists elsewhere, but this is a distinct hydrostatic pressure/displacement law. | provisional |
 | PHY-06 | Centripetal acceleration: (a_c=v^2/r) | Uniform circular motion; (v) is speed and (r) radius of curvature; do not substitute centripetal force as the target | No direct centripetal/circular-motion task hit found. It is conceptually related to Newton's second law and gravitational orbital examples, but the target is the kinematic acceleration relation. | provisional |
+| PHY-07 | Linear thermal expansion: (\Delta L=\alpha L\Delta T) | Homogeneous isotropic solid; free expansion; approximately constant coefficient \alpha; modest temperature interval | No direct thermal-expansion task hit in the indexed task/catalogue search. It is in the thermal domain like Newton cooling, but is a distinct constitutive relation (length change versus temperature change), not an exponential relaxation law. Check archived artifacts and linear-model task overlap before acceptance. | provisional |
 
 ### Removed from the first slate and subsequent review
 
@@ -52,7 +51,7 @@ The pendulum source is retained as the reason for exclusion: OpenStax University
 
 ## Synthetic family generator slate
 
-The following are newly authored evaluator-side candidates, not imported benchmark tasks. They must never enter model prompts. Freeze generator implementation and parameter schedule before generating two instances per family.
+The following are newly authored evaluator-side candidates, not imported benchmark tasks. They must never enter model prompts. The repository's prior symbolic-recovery report includes polynomial, rational, exponential/logarithmic, and trigonometric function classes. Novelty here therefore means new composed ground-truth forms, not unseen operators. Freeze generator implementation and parameter schedule before generating two instances per family.
 
 | ID | Family | Proposed deterministic form | Pairwise concern |
 |---|---|---|---|
