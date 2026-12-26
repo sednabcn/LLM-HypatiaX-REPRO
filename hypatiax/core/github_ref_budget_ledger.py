@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import base64
 import json
-import math
 import time
 import urllib.error
 import urllib.parse
@@ -38,6 +37,8 @@ class GitHubRefBudgetLedger:
         self.token = token
         self.scope_key = scope_key
         self.api_url = api_url.rstrip("/")
+        if not isinstance(retries, int) or retries < 1:
+            raise ValueError("retries must be a positive integer")
         self.retries = retries
         self._request_override = request
         self.path = ".pilot-budget-" + urllib.parse.quote(scope_key, safe="") + ".jsonl"
@@ -121,7 +122,10 @@ class GitHubRefBudgetLedger:
             raise ValueError("reservation_id is required")
         for _ in range(self.retries):
             head, events = self._read_head_and_events()
-            if any(e.get("reservation_id") == reservation_id for e in events):
+            prior = next((e for e in events if e.get("reservation_id") == reservation_id), None)
+            if prior is not None:
+                if prior["reserved_nano_usd"] != amount:
+                    raise LedgerError("reservation_id was reused with a different amount")
                 return sum(e["reserved_nano_usd"] for e in events) / 100_000_000
             current = sum(e["reserved_nano_usd"] for e in events)
             if current + amount > cap:

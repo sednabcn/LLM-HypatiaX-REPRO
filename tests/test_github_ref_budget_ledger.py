@@ -93,3 +93,12 @@ def test_concurrent_reservations_cannot_oversubscribe_cap():
     for thread in threads: thread.join()
     assert results.count("blocked") == 1
     assert fake and stores[0].total_reserved_usd() == pytest.approx(0.70)
+
+
+
+def test_reused_reservation_id_with_different_amount_is_rejected():
+    from hypatiax.core.github_ref_budget_ledger import LedgerError
+    store = ledger(FakeGitHub())
+    store.reserve(0.25, 1.0, "stable-id")
+    with pytest.raises(LedgerError, match="different amount"):
+        store.reserve(0.30, 1.0, "stable-id")
