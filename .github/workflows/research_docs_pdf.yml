@@ -1,0 +1,70 @@
+name: Build query-aware research PDFs
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "docs/research/*.tex"
+      - ".github/workflows/research_docs_pdf.yml"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  build-research-pdfs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LaTeX and PDF validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            poppler-utils
+      - name: Compile revised research documents
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/research-pdf-build"
+          while IFS='|' read -r tex pdf; do
+            base="${tex%.tex}"
+            out="${RUNNER_TEMP}/research-pdf-build/${base}"
+            mkdir -p "$out"
+            for pass in 1 2; do
+              pdflatex -interaction=nonstopmode -halt-on-error \
+                -file-line-error -output-directory="$out" \
+                "docs/research/$tex" > "$out/pass-${pass}.log"
+            done
+            test -s "$out/$base.pdf"
+            pdfinfo "$out/$base.pdf" > "$out/pdfinfo.txt"
+            pdftotext "$out/$base.pdf" "$out/$base.txt"
+            test -s "$out/$base.txt"
+            grep -qi "query-aware" "$out/$base.txt"
+            cp "$out/$base.pdf" "docs/research/$pdf"
+            echo "Built and validated docs/research/$pdf"
+          done <<'EOF'
+          extrapolation_llm_paper_goals_2026-12-26.tex|extrapolation_llm_paper_goals_2026-12-26.pdf
+          parity_rule_experiment_2026-12-26.tex|parity_rule_experiment_2026-12-26.pdf
+          GOAL_NEW_PAPER_EXTRAPOLATION_EVIDENCE.tex|GOAL_NEW_PAPER_EXTRAPOLATION_EVIDENCE.pdf
+          EOF
+      - name: Open a PR with the regenerated PDFs
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ github.token }}
+          branch: docs/generated-query-aware-research-pdfs
+          delete-branch: true
+          commit-message: "docs: regenerate query-aware research PDFs"
+          title: "Regenerate query-aware extrapolation research PDFs"
+          body: |
+            Automatically generated from the merged TeX sources by the research PDF build workflow.
+            Each PDF was compiled with pdflatex and checked with pdfinfo and pdftotext.
+            No experiment or benchmark was run.
+          add-paths: |
+            docs/research/extrapolation_llm_paper_goals_2026-12-26.pdf
+            docs/research/parity_rule_experiment_2026-12-26.pdf
+            docs/research/GOAL_NEW_PAPER_EXTRAPOLATION_EVIDENCE.pdf
