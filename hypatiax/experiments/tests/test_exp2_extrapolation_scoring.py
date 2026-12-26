@@ -491,7 +491,15 @@ def test_exp2_hybrid_discovery_uses_llm_hybrid_and_repro_search_config():
     assert '"nested_structure_evidence": {' in source
     assert '"promote_fold_candidates": True' in source
     assert '"require_for_selection": False' in source
-    assert '_fold_validation_reserve = 360' in source
+    assert "resolve_exp2_hybrid_timeout_budget" in source
+    from hypatiax.experiments.benchmarks.exp2_timeout_budget import (
+        resolve_exp2_hybrid_timeout_budget,
+    )
+    timeout_budget = resolve_exp2_hybrid_timeout_budget(
+        method_timeout_seconds=1020, pysr_timeout_seconds=180
+    )
+    assert timeout_budget["fold_validation_reserve_seconds"] == 360
+    assert timeout_budget["per_attempt_timeout_seconds"] == 180
     assert '"physics_fallback_enabled": system.enable_physics_fallback' in source
 
 
@@ -639,8 +647,16 @@ def test_exp2_v50_2_search_selection_uses_three_paired_training_only_folds():
     assert '"fold_strategy": "expanding_window"' in method
     assert '"fold_iterations": 30' in method
     assert '"fold_timeout_seconds": 30' in method
-    assert "_reserved_overhead = 300" in method
-    assert "_fold_validation_reserve = 360" in method
+    assert "resolve_exp2_hybrid_timeout_budget" in method
+    from hypatiax.experiments.benchmarks.exp2_timeout_budget import (
+        resolve_exp2_hybrid_timeout_budget,
+    )
+    budget = resolve_exp2_hybrid_timeout_budget(
+        method_timeout_seconds=1020, pysr_timeout_seconds=180
+    )
+    assert budget["reserved_overhead_seconds"] == 300
+    assert budget["fold_validation_reserve_seconds"] == 360
+    assert budget["per_attempt_timeout_seconds"] == 180
     assert '"binary_operators": _exp2_binary_operators(X)' in method
     assert '_meta["training_acceptance_threshold"] = 0.97' in method
 
