@@ -1,0 +1,215 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 2777 >>
+stream
+BT
+/F1 9 Tf
+50 790 Td
+12 TL
+(TRAINING-VALIDATION SELECTION AUDIT) Tj
+T*
+(HybridDiscoverySystem v50.2) Tj
+T*
+(LLM-HypatiaX-REPRO | 26 December 2026) Tj
+T*
+() Tj
+T*
+(EXECUTIVE FINDINGS) Tj
+T*
+(- Photon diagnostic run 51999547113 completed; six methods produced) Tj
+T*
+(  far predictions and all six prediction audits were verified.) Tj
+T*
+(- v50.2 training R2 = 0.998276; far-region R2 = 0.593188.) Tj
+T*
+(- Selected expression was trigonometric and PySR-refined, not E = h f.) Tj
+T*
+(- Final symbolic structure may be discovered using all 64 training rows,) Tj
+T*
+(  then assessed by fold-wise coefficient/transform refitting.) Tj
+T*
+(- This is not independent validation of how the structure was discovered.) Tj
+T*
+(- Nested fresh-search-per-fold code exists but is not mandatory for selection.) Tj
+T*
+() Tj
+T*
+(DIAGNOSTIC SCOPE) Tj
+T*
+(Equation I.34.27 \(Photon energy\), feynman_quantum, seed 42, 80 noiseless) Tj
+T*
+(samples; 64 training rows and 16 far-target rows; feature multiplier 2.0.) Tj
+T*
+(Equation identity/description were supplied: conditional far-range prediction,) Tj
+T*
+(not blind equation identification. One equation, one seed, one split.) Tj
+T*
+() Tj
+T*
+(FAR-TARGET RESULTS) Tj
+T*
+(PureLLM Baseline                         R2 1.000000) Tj
+T*
+(ImprovedNN                               R2 0.932528) Tj
+T*
+(EnhancedHybridSystemDeFi                 R2 1.000000) Tj
+T*
+(HybridSystemLLMNN all-domains             R2 1.000000) Tj
+T*
+(SymbolicEngineWithLLM                    R2 0.999999999999757) Tj
+T*
+(HybridDiscoverySystem v50.2              R2 0.593188) Tj
+T*
+(These are not six independent algorithmic successes; some methods delegate) Tj
+T*
+(or select component-only routes.) Tj
+T*
+() Tj
+T*
+(CODE-PATH FINDINGS) Tj
+T*
+(1. Configuration search:) Tj
+T*
+(   select_hybrid_search_configuration creates baseline/lower/higher parsimony) Tj
+T*
+(   strategies. Fresh PySR searches on common training folds rank configurations) Tj
+T*
+(   by mean normalized RMSE, worst-fold error, dispersion and expression length.) Tj
+T*
+(2. Final candidate:) Tj
+T*
+(   Full-training discovery can produce a structure using all 64 training rows.) Tj
+T*
+(   Later fold evaluation refits coefficients/transforms for that fixed structure.) Tj
+T*
+(   Validation rows may already have influenced the symbolic structure.) Tj
+T*
+(3. Nested search:) Tj
+T*
+(   evaluate_nested_hybrid_structure_search_on_training_folds performs fresh) Tj
+T*
+(   symbolic discovery within each fitting fold. It is enabled but not required) Tj
+T*
+(   for selection in the workflow configuration.) Tj
+T*
+(4. Threshold:) Tj
+T*
+(   A mean normalized RMSE ceiling of 1.0 is an operational eligibility limit,) Tj
+T*
+(   not a scientific guarantee of far-region generalization.) Tj
+T*
+() Tj
+T*
+(INTERPRETATION) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 2341 >>
+stream
+BT
+/F1 9 Tf
+50 790 Td
+12 TL
+(The implementation supports a plausible validation-design weakness. It does) Tj
+T*
+(not prove that this alone caused the Photon far-region error. Other factors) Tj
+T*
+(include search budget, operator set, stochasticity, objective/normalization,) Tj
+T*
+(equation priors and sample realization. One diagnostic cannot establish broad) Tj
+T*
+(method superiority or inferiority.) Tj
+T*
+() Tj
+T*
+(RECOMMENDED CORRECTIONS) Tj
+T*
+(1. Require procedure-level nested fresh-search evidence for promotion.) Tj
+T*
+(2. Report fixed-expression coefficient-refit and nested fresh-search scores) Tj
+T*
+(   separately; do not call the former independent structure validation.) Tj
+T*
+(3. Predeclare fold coverage, worst-fold error and structural recurrence gates.) Tj
+T*
+(4. Record fold indices/hashes, expressions, seeds, settings, metrics and lineage.) Tj
+T*
+(5. Freeze selection before outer evaluation; never tune on far-target rows.) Tj
+T*
+(6. Confirm only after freezing code, on preregistered unseen equation families.) Tj
+T*
+() Tj
+T*
+(REGRESSION TESTS) Tj
+T*
+(- Assert fitting/search code receives fitting indices only.) Tj
+T*
+(- Verify validation rows never enter fit or symbolic search.) Tj
+T*
+(- Verify require_for_selection blocks promotion if nested evidence is missing.) Tj
+T*
+(- Preserve timeout, missing-fold and non-finite cases as explicit failures.) Tj
+T*
+(- Distinguish fixed_candidate_refit from nested_fresh_search in artifacts.) Tj
+T*
+() Tj
+T*
+(CONCLUSION) Tj
+T*
+(The one-case diagnostic shows a real train-to-far-region gap. The code audit) Tj
+T*
+(identifies a plausible selection-validation weakness: fixed-structure fold) Tj
+T*
+(refitting can be mistaken for validation of a structure discovered on all) Tj
+T*
+(training rows, while nested discovery is optional. Strengthen the training-only) Tj
+T*
+(selection contract; preserve this diagnostic; confirm on new equation families.) Tj
+T*
+(No experiment was rerun and no source code was changed for this report.) Tj
+T*
+() Tj
+T*
+(SOURCES) Tj
+T*
+(Run: https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/51999547113) Tj
+T*
+(Commit: 36b170258aa46a3aed4db4f253a17eab966bced2) Tj
+T*
+(hybrid_fold_search.py; pysr_strategy_selection.py; hybrid_system_v50_2.py) Tj
+T*
+(training_validation.py; run_comparative_suite_benchmark_v2.py; pareto_discovery.py) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000003020 00000 n 
+0000003146 00000 n 
+0000005539 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+5665
+%%EOF
