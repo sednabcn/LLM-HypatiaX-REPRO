@@ -154,7 +154,7 @@ Advance to confirmatory design work only if:
 \item leakage and provenance audits pass for every block;
 \item the no-LLM and PySR controls pass the predeclared easy-control checks;
 \item the artifact contains complete predictions, aligned targets, hashes, route telemetry and spend records for the fixed denominator;
-\item H has at least two more successful equation instances than N (a pilot signal threshold, not a significance threshold), and the direction is not driven solely by the familiar-law stratum.
+\item H has at least two more successful equation instances than N (a pilot signal threshold, not a significance threshold), and at least one of the net additional successes occurs in the novel-synthetic stratum.
 \end{enumerate}
 Meeting this gate does not establish an LLM benefit. It only justifies designing and powering a confirmatory study. Failure to meet it means report the pilot as negative or inconclusive and do not scale the same design without diagnosing the failure.
 
@@ -163,7 +163,7 @@ Stop the pilot without expanding it if any of the following occurs:
 \begin{itemize}
 \item any far-target label or target-derived statistic enters model selection, prompts, fitting, or tuning;
 \item a mismatch in data hashes, split membership, or arm information is detected;
-\item more than one of the four easy-control families fails its scientific control gate;
+\item the pre-run positive-control smoke suite fails for any arm;
 \item the aggregate LLM spend reaches the frozen hard cap, or provider usage cannot be reconciled with the ledger;
 \item missing artifacts prevent independent reconstruction of predictions and metrics.
 \end{itemize}
@@ -200,7 +200,7 @@ Before any paid or compute-intensive run, commit and independently review:
 \item inner-fold fresh-search tests and leakage assertions;
 \item success thresholds, fixed denominator, control gates and analysis script;
 \item aggregate spend cap, token estimate, timeout policy and retry policy;
-\item artifact schema and independent metric-recomputation test.
+\item a non-scored positive-control smoke suite with known-form fixtures, run locally without provider calls, and an independent metric-recomputation test.
 \end{enumerate}
 If any item is unresolved, do not dispatch the pilot.
 
