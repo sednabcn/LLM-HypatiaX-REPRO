@@ -662,7 +662,7 @@ adapter, not a claim of statistically established overall superiority.
 \caption{Aggregate extrapolation performance on the HypatiaX DeFi Benchmark (74 tasks),
 seed 42, \textbf{recomputed directly from}
 \texttt{hypatiax\_defi\_benchmark\_v3\_results\_seed42.json} (md5
-\texttt{cbf503d0b3985b4c1bccf7ed18e0316b}; canonical \texttt{hypatiax/data}; recomputed 2026-09-29).
+\texttt{cbf503d0b3985b4c1bccf7ed18e0316b}; run \texttt{45199365116}).
 Median and Mean $\Rsq$ are computed on values clipped to $[-10,1]$ over
 non-\texttt{NaN} results only (the rule actually implemented; \S\ref{sec:setup_metrics}),
 so the Mean is taken over 56 (Pure~LLM), 74 (Neural~MLP), 74 (HypatiaX, uncorrected)
@@ -685,14 +685,25 @@ figure in the benchmark supplement's six-method noiseless comparison
 \toprule
 Method & Median $\Rsq$ & Mean $\Rsq$ & $>0.99$ (\%) & $>0.9$ (\%) & Catastrophic \\
 \midrule
- &  &  &  &  & \\
+% BEGIN exp1-defi:main_results
+Pure LLM & 1.0000 & $-0.3048$ & 59.5 & 60.8 & 5 \\
+Neural MLP & $-0.6908$ & $-1.4155$ & 0.0 & 9.5 & 2 \\
+HypatiaX (uncorrected) & 1.0000 & 0.8781 & 90.5 & 90.5 & 0 \\
+HypatiaX (corrected) & 1.0000 & $-0.3203$ & 59.5 & 60.8 & 5 \\
+% END exp1-defi:main_results
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Bimodal LLM behaviour.}
+% BEGIN exp1-defi:p_bimodal
+On seed 42 the pure LLM exceeds $\Rsq=0.99$ on 44 of 74 tasks, returns no numeric $\Rsq$ on 18, falls below $-10$ on 5, and lies in between on 7. Its outcomes are mostly either near-exact or unusable.
+% END exp1-defi:p_bimodal
 
 \paragraph{Neural network extrapolation collapse.}
+% BEGIN exp1-defi:p_nn
+The neural MLP exceeds $\Rsq=0.99$ on 0 of 74 tasks and $0.9$ on 7; its median clipped $\Rsq$ under extrapolation is $-0.6908$.
+% END exp1-defi:p_nn
 
 \paragraph{HypatiaX's reported catastrophic-failure elimination does not survive
 correction.}
@@ -727,31 +738,64 @@ itself reports \texttt{success=True}. See \S\ref{sec:hybrid-attribution-bug}.}
 \toprule
 Difficulty & $n$ & Pure LLM (\%) & HypatiaX (\%) & HypatiaX, corrected (\%) & Gain (pp), corrected \\
 \midrule
- &  &  &  &  & \\
+% BEGIN exp1-defi:difficulty
+Easy & 24 & 87.5 & 100.0 & 87.5 & $0.0$ \\
+Medium & 29 & 55.2 & 93.1 & 55.2 & $0.0$ \\
+Hard & 21 & 33.3 & 76.2 & 33.3 & $0.0$ \\
+\midrule
+Overall & 74 & 59.5 & 90.5 & 59.5 & $0.0$ \\
+% END exp1-defi:difficulty
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Easy tasks.}
+% BEGIN exp1-defi:p_easy
+Of 24 easy tasks, the pure LLM is near-perfect on 21. The hybrid system reports 24, of which 21 are confirmed by the method its decision names.
+% END exp1-defi:p_easy
 
 \paragraph{Medium tasks.}
+% BEGIN exp1-defi:p_medium
+Of 29 medium tasks, the pure LLM is near-perfect on 16. The hybrid system reports 27, of which 16 are confirmed by the method its decision names.
+% END exp1-defi:p_medium
 
 \paragraph{Hard tasks.}
+% BEGIN exp1-defi:p_hard
+Of 21 hard tasks, the pure LLM is near-perfect on 7. The hybrid system reports 16, of which 7 are confirmed by the method its decision names.
+% END exp1-defi:p_hard
 
 \subsection{The Hybrid Decision-Attribution Bug: Quantification}
 \label{sec:hybrid-attribution-bug}
 
 \paragraph{The bug.}
+% BEGIN exp1-defi:p_bug
+The hybrid record stores its own $\Rsq$ and success flag, and these can report a near-perfect result that the method named in its \texttt{decision} field did not achieve.
+% END exp1-defi:p_bug
 
 \paragraph{Methodology.}
+% BEGIN exp1-defi:p_method
+For each task we replace the hybrid $\Rsq$ by the $\Rsq$ of the method named by the decision (\texttt{llm}, \texttt{nn} or \texttt{nn\_fallback}). A missing value stays missing and counts as a miss.
+% END exp1-defi:p_method
 
 \paragraph{Magnitude (seed 42, all 74 tasks).}
+% BEGIN exp1-defi:p_magnitude
+Of 67 near-perfect results reported by the hybrid system, 23 are not confirmed, which leaves 44 of 74.
+% END exp1-defi:p_magnitude
 
 \paragraph{Composition of the 23.}
+% BEGIN exp1-defi:p_composition
+The 23 unconfirmed results have decisions \texttt{llm} (23). In 11 of them the named method has no numeric $\Rsq$ at all.
+% END exp1-defi:p_composition
 
 \paragraph{Cross-seed consistency.}
+% BEGIN exp1-defi:p_seeds
+Near-perfect counts out of 74 (reported, corrected, pure LLM) are seed 42: 67, 44, 44; seed 99: 67, 46, 46; seed 123: 67, 46, 46; seed 777: 67, 47, 47; seed 2024: 67, 48, 48. The corrected hybrid count equals the pure LLM count on every seed.
+% END exp1-defi:p_seeds
 
 \paragraph{A specific task.}
+% BEGIN exp1-defi:p_example
+For \emph{Loan-to-Value}, the hybrid system reports $\Rsq=1.0000$ with decision \texttt{llm}, but that method reaches only $\Rsq=-1.41\times10^{5}$.
+% END exp1-defi:p_example
 
 \begin{table}[h]
 \centering
@@ -763,15 +807,27 @@ difficulty tier, computed from \texttt{hypatiax\_defi\_benchmark\_v3\_results\_s
 \toprule
 Difficulty & $n$ & Reported ($\Rsq>0.99$) & Uncorroborated & Corrected successes \\
 \midrule
- &  &  &  & \\
+% BEGIN exp1-defi:bug_breakdown
+Easy & 24 & 24 & 3 & 21 \\
+Medium & 29 & 27 & 11 & 16 \\
+Hard & 21 & 16 & 9 & 7 \\
+\midrule
+Overall & 74 & 67 & 23 & 44 \\
+% END exp1-defi:bug_breakdown
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Uncorroborated-success task list (seed 42, 23 tasks, all
+% BEGIN exp1-defi:p_list
+Loan-to-Value; LP share percentage; Slashing penalty; Liquidation Price Long; Liquidation Price Short; Effective Leverage; Capital efficiency; Price slippage percentage; Utilization rate of DeFi; Impermanent loss percentage; Collateral ratio; Staking reward for fixed lock-up; Concentrated liquidity position width; Spot price from AMM reserve; Component ES; Liquidation price for leveraged long; Liquidation price for leveraged short; Maximum safe leverage; Required collateral; Portfolio Expected Shortfall for correlated; Call option intrinsic; Simple options moneyness; Uniswap V3 virtual.
+% END exp1-defi:p_list
 \texttt{decision = "llm"}).}
 
 \paragraph{What this does and does not affect.}
+% BEGIN exp1-defi:p_affects
+The correction changes the hybrid accuracy figures for this benchmark. It does not change the timings, and it says nothing about experiments that do not use this decision field.
+% END exp1-defi:p_affects
 
 \subsection{Runtime Analysis}
 \label{subsec:runtime-analysis}
@@ -780,15 +836,13 @@ Difficulty & $n$ & Reported ($\Rsq>0.99$) & Uncorroborated & Corrected successes
 \begin{table}[htbp]
 \centering
 \caption{Wall-clock time per task (seconds), mean / median, regenerated
-directly from the five 74-task per-seed v3 result files and the five 74-task
-per-seed PCA result files in the repository by \texttt{scripts/generate\_tables.py},
-with no manual number editing. Each row is one seed; each shaded row pools all $370$
-task runs of its block (first block \texttt{v3}, second block \texttt{PCA}).
+from the five per-seed v3 and five per-seed PCA result files (74 tasks each)
+by \texttt{scripts/paper/make\_exp1\_defi\_tex.py}. Each row is one seed; each bold row pools all $370$
+task runs of its protocol.
 ``LLM-routed'' counts tasks whose hybrid \texttt{decision} field is
 \texttt{llm}; one further task per seed has decision \texttt{nn\_fallback} and
 is not counted. ``Speedup'' compares the neural MLP arm to the hybrid arm;
-every row shows the hybrid system slower, never faster. Seed~42's file was last modified
-on 2026-09-27 and those of seeds 99, 123, 777 and 2024 on 2026-09-29. }
+every row shows the hybrid system slower, never faster.}
 \label{tab:timing_full}
 \small
 \begin{tabular}{lrrrrrl}
@@ -796,12 +850,28 @@ on 2026-09-27 and those of seeds 99, 123, 777 and 2024 on 2026-09-29. }
 Run & $n$ & Pure LLM (s) & Neural MLP (s) & Hybrid, all (s) & LLM-routed & Speedup, all (mean) \\
     &     & mean/median  & mean/median    & mean/median      & count      &  \\
 \midrule
- &  &  &  &  &  & \\
+% BEGIN exp1-defi:timing
+v3 seed42 & 74 & 8.63 / 7.58 & 0.36 / 0.35 & 1.70 / 1.32 & 68/74 & 4.77$\times$ slower \\
+v3 seed99 & 74 & 11.63 / 10.48 & 0.31 / 0.35 & 2.18 / 1.38 & 69/74 & 6.98$\times$ slower \\
+v3 seed123 & 74 & 11.20 / 10.22 & 0.21 / 0.24 & 2.14 / 1.36 & 68/74 & 10.03$\times$ slower \\
+v3 seed777 & 74 & 12.00 / 10.50 & 0.18 / 0.20 & 2.05 / 1.38 & 69/74 & 11.23$\times$ slower \\
+v3 seed2024 & 74 & 11.26 / 10.15 & 0.31 / 0.35 & 2.03 / 1.37 & 69/74 & 6.57$\times$ slower \\
+\textbf{v3 all seeds} & \textbf{370} & \textbf{10.94 / 9.62} & \textbf{0.27 / 0.35} & \textbf{2.02 / 1.37} & \textbf{343/370} & \textbf{7.35$\times$ slower} \\
+PCA seed42 & 74 & 10.59 / 9.24 & 0.24 / 0.28 & 1.39 / 1.03 & 68/74 & 5.67$\times$ slower \\
+PCA seed99 & 74 & 10.98 / 9.51 & 0.21 / 0.24 & 1.33 / 1.14 & 68/74 & 6.22$\times$ slower \\
+PCA seed123 & 74 & 10.86 / 9.49 & 0.28 / 0.32 & 1.27 / 1.07 & 69/74 & 4.53$\times$ slower \\
+PCA seed777 & 74 & 11.11 / 9.79 & 0.21 / 0.24 & 1.46 / 1.12 & 68/74 & 6.85$\times$ slower \\
+PCA seed2024 & 74 & 10.51 / 9.26 & 0.31 / 0.35 & 1.39 / 1.08 & 68/74 & 4.51$\times$ slower \\
+\textbf{PCA all seeds} & \textbf{370} & \textbf{10.81 / 9.46} & \textbf{0.25 / 0.27} & \textbf{1.37 / 1.09} & \textbf{341/370} & \textbf{5.43$\times$ slower} \\
+% END exp1-defi:timing
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Data provenance and completeness.}
+% BEGIN exp1-defi:p_provenance
+The timing tables use ten files of 74 records each, five per protocol, in \path{artifacts/exp1b-45199365116/results-exp1b-shard0/}; the generating script checks each file against a pinned checksum.
+% END exp1-defi:p_provenance
 
 \label{sec:timing_data_defect}
 
@@ -819,16 +889,35 @@ the neural baseline in every case.}
 \toprule
 Run ($n$ LLM-routed / total) & Neural MLP (s) & Hybrid, LLM-routed (s) & Speedup (mean / median) \\
 \midrule
- &  &  & \\
+% BEGIN exp1-defi:timing_llm
+v3 seed42 (68/74) & 0.36 / 0.35 & 1.37 / 1.30 & 3.84$\times$ / 3.67$\times$ slower \\
+v3 seed99 (69/74) & 0.31 / 0.35 & 1.80 / 1.38 & 5.77$\times$ / 3.89$\times$ slower \\
+v3 seed123 (68/74) & 0.21 / 0.24 & 1.78 / 1.34 & 8.34$\times$ / 5.58$\times$ slower \\
+v3 seed777 (69/74) & 0.18 / 0.20 & 1.72 / 1.37 & 9.39$\times$ / 6.76$\times$ slower \\
+v3 seed2024 (69/74) & 0.31 / 0.35 & 1.82 / 1.35 & 5.89$\times$ / 3.86$\times$ slower \\
+\textbf{v3 all seeds (343/370)} & \textbf{0.27 / 0.35} & \textbf{1.70 / 1.34} & \textbf{6.18$\times$ / 3.86$\times$ slower} \\
+PCA seed42 (68/74) & 0.24 / 0.28 & 1.11 / 1.02 & 4.53$\times$ / 3.68$\times$ slower \\
+PCA seed99 (68/74) & 0.21 / 0.24 & 1.18 / 1.12 & 5.52$\times$ / 4.64$\times$ slower \\
+PCA seed123 (69/74) & 0.28 / 0.32 & 1.09 / 1.05 & 3.91$\times$ / 3.31$\times$ slower \\
+PCA seed777 (68/74) & 0.21 / 0.24 & 1.14 / 1.11 & 5.34$\times$ / 4.60$\times$ slower \\
+PCA seed2024 (68/74) & 0.31 / 0.35 & 1.14 / 1.05 & 3.70$\times$ / 3.00$\times$ slower \\
+\textbf{PCA all seeds (341/370)} & \textbf{0.25 / 0.27} & \textbf{1.13 / 1.08} & \textbf{4.49$\times$ / 4.00$\times$ slower} \\
+% END exp1-defi:timing_llm
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Summary of the runtime result.}
+% BEGIN exp1-defi:p_summary
+In all ten runs the hybrid system is slower than the neural MLP, by a factor of 4.51 to 11.23 on mean time.
+% END exp1-defi:p_summary
 
 \label{sec:correction}
 
 \paragraph{Interpretation for deployment.}
+% BEGIN exp1-defi:p_deploy
+On these records the hybrid system offers no speed advantage over the neural MLP, and its corrected seed-42 accuracy does not exceed that of the pure LLM.
+% END exp1-defi:p_deploy
 
 \subsection{Portfolio Variance: Seed-Sweep Robustness Analysis}
 \label{subsec:portfolio-variance-seedsweep-robustness-}
@@ -875,43 +964,6 @@ underperforms PySR-only at far extrapolation ($\approx -15$ vs.\ $\approx
 \subsection{Ablation: PySR-only vs.\ HypatiaX (Core-15)}
 \label{subsec:ablation-pysronly-vs-hypatiax-core15}
 \label{sec:ablation_core15}
-
-\begin{figure}[htbp]
-\centering
-\fbox{\rule{0pt}{4cm}\rule{0.8\linewidth}{0pt}}
-\caption{Mean far-extrapolation ($5\times$) $\Rsq$ by formula domain and
-difficulty tier (Easy/Med/Hard), Core-15 benchmark, generated from the values in
-Table~\ref{tab:llm_ablation}. Dashes: no equation exists for that
-domain--difficulty combination. Grey hatched cells (\textit{nan}): HypatiaX never completed the
-evaluation (Biology and Chemistry, Med). HypatiaX is not uniformly better than PySR-only: it
-improves on Chemistry (Easy: $0.90$ vs.\ $-12.55$) but returns $-\infty$ --- a genuine evaluation
-crash, not merely a poor fit --- on Physics (Hard; Gravitational Force), where PySR-only scores
-$1.00$, and a mean of $\approx-2.6\times10^{4}$ on DeFi AMM (Hard; Constant Product
-$-4.46\times10^{4}$, Impermanent Loss $-8259$) against $-30.96$ for PySR-only. A cell mean is
-\textit{nan} or $-\infty$ if any equation in it is.}
-\label{fig:r2_heatmap_clipped}
-\end{figure}
-
-\paragraph{Core-15 difficulty tiers.}
-
-\begin{table*}[htbp]
-\centering
-\caption{LLM Ablation: PySR Alone (P) vs.\ HypatiaX (H) on Core~15 ---
-\textbf{from \texttt{\_merged.json}}. Extrap columns show $R^2$ at near ($1.2\times$),
-medium (canonical), and far ($5\times$) out-of-distribution ranges.
-\textit{nan}: evaluation never completed. $-\infty$: evaluation crashed.}
-\label{tab:llm_ablation}
-\small
-\begin{tabular}{llcccccccc}
-\toprule
-\textbf{Equation} & \textbf{Domain} & \multicolumn{2}{c}{\textbf{Train $R^2$}} & \multicolumn{2}{c}{\textbf{Near $R^2$}} & \multicolumn{2}{c}{\textbf{Med $R^2$}} & \multicolumn{2}{c}{\textbf{Far $R^2$}} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
- & & P & H & P & H & P & H & P & H \\
-\midrule
- &  &  &  &  &  &  &  &  & \\
-\bottomrule
-\end{tabular}
-\end{table*}
 
 
 \subsubsection{Three-arm Core-15 LLM-contribution ablation (seed 2024)}

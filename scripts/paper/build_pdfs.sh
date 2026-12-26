@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 python3 scripts/paper/make_v4c_tex.py
+python3 scripts/paper/make_exp1_defi_tex.py
 out=$(mktemp -d)
 cd paper
 # the supplements read the main paper's labels, so it is built first
