@@ -402,6 +402,11 @@ def has_llm_problem(r):
     return bool(r["llm"].get("error") or r["errors"].get("case"))
 
 
+def out_of_credit(r):
+    """The API refused the call for lack of credit, so every later call would be refused too."""
+    return "credit balance is too low" in str(r["llm"].get("error") or "")
+
+
 def unusable_reply(r):
     """The reply gave nothing to score on the edge rows. Far-region rows play no part."""
     return r.get("llm_rejected", {}).get("edge")
@@ -503,6 +508,7 @@ def main(argv=None):
     done = {(r["equation_id"], r["seed"]) for r in records}
     limit = float(os.environ.get("CASE_TIMEOUT_S") or base.CASE_TIMEOUT_S)
     unstarted, benches = [], {}
+    broke = False  # the API has refused a call for lack of credit
 
     def fits(seconds):
         return not a.budget_s or time.monotonic() - started + seconds <= a.budget_s
@@ -521,17 +527,18 @@ def main(argv=None):
         for i, case in enumerate(cases, 1):
             if (case[0], seed) in done:
                 continue
-            if not fits(limit):
+            if broke or not fits(limit):
                 unstarted.append(case[0])
                 continue
             print(f"[seed {seed} {i:03d}/{len(cases)}] {case[0]}", flush=True)
             records.append(attempt(seed, case, limit))
             write_records(path, a.set, records)
+            broke = out_of_credit(records[-1])
 
     # timed-out cases go last, so one slow equation cannot hold up the others
     by_name = {c[0]: c for c in cases}
     for k, r in enumerate(records):
-        if a.merge or not a.retry_timeout_s or not timed_out(r) or r.get("gave_up"):
+        if broke or a.merge or not a.retry_timeout_s or not timed_out(r) or r.get("gave_up"):
             continue
         if limit < a.retry_timeout_s:
             if not fits(a.retry_timeout_s):
@@ -558,6 +565,9 @@ def main(argv=None):
     (a.out_dir / f"v4c_{a.set}_summary.md").write_text(text)
     print(text)
     failed = [r["equation_id"] for r in records if not usable_record(r)]
+    if broke:
+        raise SystemExit(f"API credit exhausted: stopped with {len(unstarted)} cases not started; "
+                         "add credit and rerun with prior_run_id")
     if unstarted:
         raise SystemExit(f"Out of time budget: {len(unstarted)} cases not started; rerun with prior_run_id")
     if failed:
