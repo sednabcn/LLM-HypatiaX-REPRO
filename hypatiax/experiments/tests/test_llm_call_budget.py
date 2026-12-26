@@ -88,3 +88,46 @@ def test_invalid_budget_is_rejected(monkeypatch, tmp_path, value):
             _Client(response=SimpleNamespace(usage=None)),
             model="claude-sonnet-4-6", messages=[], max_tokens=10,
         )
+
+
+
+def test_github_ref_backend_reserves_before_provider_call(monkeypatch):
+    class Ledger:
+        def __init__(self):
+            self.calls = []
+        def reserve(self, amount, cap, request_id):
+            self.calls.append((amount, cap, request_id))
+            return amount
+    ledger = Ledger()
+    monkeypatch.setenv("LLM_BUDGET_USD", "1")
+    monkeypatch.setenv("LLM_BUDGET_BACKEND", "github_git_ref")
+    monkeypatch.setattr(llm_call, "_remote_ledger", lambda: ledger)
+    client = _Client(response=SimpleNamespace(usage=None))
+
+    llm_call.create_message(
+        client, model="claude-sonnet-4-6",
+        messages=[{"role": "user", "content": "short"}], max_tokens=100,
+    )
+
+    assert len(ledger.calls) == 1
+    assert client.messages.calls == 1
+    assert llm_call.last_call_info()["budget_backend"] == "github_git_ref"
+
+
+def test_github_ref_backend_fails_closed_when_aggregate_cap_reached(monkeypatch):
+    class Ledger:
+        def reserve(self, amount, cap, request_id):
+            raise llm_call.AggregateBudgetExceeded("aggregate cap reached")
+    monkeypatch.setenv("LLM_BUDGET_USD", "1")
+    monkeypatch.setenv("LLM_BUDGET_BACKEND", "github_git_ref")
+    monkeypatch.setattr(llm_call, "_remote_ledger", lambda: Ledger())
+    client = _Client(response=SimpleNamespace(usage=None))
+
+    with pytest.raises(llm_call.BudgetExceeded, match="provider request not sent"):
+        llm_call.create_message(
+            client, model="claude-sonnet-4-6",
+            messages=[{"role": "user", "content": "short"}], max_tokens=100,
+        )
+
+    assert client.messages.calls == 0
+    assert llm_call.last_call_info()["request_attempted"] is False
