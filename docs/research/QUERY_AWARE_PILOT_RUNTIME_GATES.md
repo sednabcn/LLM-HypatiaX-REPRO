@@ -57,7 +57,7 @@ over query labels in arm callbacks or prompt builders.
 ## Tests
 
 ```bash
-python -m pytest -q hypatiax/experiments/tests/test_github_ref_budget_ledger.py hypatiax/experiments/tests/test_pilot_runtime_sealing.py hypatiax/experiments/tests/test_llm_call_budget.py hypatiax/experiments/tests/test_llm_budget_limit.py
+python -m pytest -q tests/test_github_ref_budget_ledger.py tests/test_pilot_runtime_sealing.py hypatiax/experiments/tests/test_llm_call_budget.py hypatiax/experiments/tests/test_llm_budget_limit.py
 ```
 
 No experiment dispatch, PySR search, provider request, or paid computation is
