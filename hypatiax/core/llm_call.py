@@ -31,7 +31,7 @@ class BudgetExceeded(RuntimeError):
 
 def _usd(model, input_tokens, output_tokens):
     """Conservative USD estimate per million tokens for supported model families."""
-    inp, out = (3, 15) if str(model).startswith("claude-sonnet-4") else (10, 50)
+    inp, out = (4.5, 15) if str(model).startswith("claude-sonnet-4") else (10, 50)
     return (float(input_tokens) * inp + float(output_tokens) * out) / 1_000_000
 
 
