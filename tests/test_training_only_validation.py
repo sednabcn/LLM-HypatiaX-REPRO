@@ -48,6 +48,29 @@ def test_expanding_window_folds_validate_successive_higher_ranges_without_future
         assert set(fold.train_indices).isdisjoint(fold.validation_indices)
 
 
+def test_exp2_64_row_expanding_windows_are_three_disjoint_forward_folds():
+    # The far-holdout experiment supplies 64 rows to the v50.2 discovery
+    # worker. A 0.2 fraction rounds to 13 rows and makes the three generated
+    # windows overlap by one row; 0.18 gives 12-row windows at starts 26, 39,
+    # and 52, preserving all three forward-only folds without overlap.
+    folds = make_training_folds(
+        64,
+        n_splits=3,
+        n_repeats=1,
+        validation_fraction=0.18,
+        strategy="expanding_window",
+    )
+    assert [len(fold.train_indices) for fold in folds] == [26, 39, 52]
+    assert [len(fold.validation_indices) for fold in folds] == [12, 12, 12]
+    assert [fold.validation_indices[0] for fold in folds] == [26, 39, 52]
+    for fold in folds:
+        assert fold.train_indices == tuple(range(fold.validation_indices[0]))
+        assert max(fold.train_indices) < min(fold.validation_indices)
+        assert set(fold.train_indices).isdisjoint(fold.validation_indices)
+    for previous, current in zip(folds, folds[1:]):
+        assert set(previous.validation_indices).isdisjoint(current.validation_indices)
+
+
 def test_expanding_window_folds_are_accepted_by_shared_candidate_evaluator():
     X = np.arange(160, dtype=float).reshape(-1, 1)
     y = 2.0 * X[:, 0] + 3.0
