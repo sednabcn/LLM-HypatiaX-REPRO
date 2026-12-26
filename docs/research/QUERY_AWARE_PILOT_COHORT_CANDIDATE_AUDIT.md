@@ -1,45 +1,63 @@
 # Query-aware pilot: cohort candidate and novelty audit
 
-**Status:** candidate-screening draft; not a frozen cohort  
-**Protocol:** `query_aware_far_extrapolation_pilot`  
-**Scope:** source/provenance review and targeted repository-overlap screening only. No arrays generated, no model calls, no PySR searches, no provider spend.
+**Status:** revised candidate-screening draft; cohort is not frozen.  
+**Audit base:** `master` at merge commit `ff2b1e69db81ff5657b63f794c7f5d1ce852dc0e` (PR #889).  
+**Scope:** repository-wide indexed keyword/formula search plus direct inspection of the Core-15 registry, Feynman/Exp2 registry, ALL-30 catalogue references, and existing semantic-adjudication report. This is a stronger screen, not a formal proof of novelty or statistical independence.  
+**Execution:** no arrays generated, no model/provider calls, no PySR searches, no experiment dispatch, no paid compute.
 
 ## Decision
 
-This document specifies a candidate slate, not an accepted cohort. Direct repository overlaps were found for Planck/blackbody radiation, Stefan–Boltzmann, and Hooke's law; those tempting candidates are excluded. Four other familiar-law candidates had no direct exact-name task hit in the targeted searches, but this is not proof of novelty. All eight families remain pending independent review.
+The first candidate slate contained two important family-level overlaps that exact-name searches missed:
+
+1. **Kepler's third law is excluded.** The repository already contains Newton's law of gravitation (Feynman I.12.1) and extensive gravity benchmark/results history. Kepler's two-body law is a direct consequence of Newtonian gravitation under the two-body assumptions; it is too closely related to count as an independent familiar-law family in this pilot.
+2. **Newton cooling and radioactive decay must not both count as independent families.** Both instantiate the same one-dimensional exponential relaxation/decay structure, (y(t)=y_0 e^{-kt}) (up to an offset and physical interpretation). The repository also contains multiple exponential/Arrhenius tasks. Keep at most one of the two; retain Newton cooling provisionally and remove radioactive decay from the cohort slate.
+
+The revised familiar-law slate is therefore:
+
+- PHY-01 Newton's law of cooling — retained provisionally.
+- PHY-03 small-angle pendulum period — retained provisionally.
+- PHY-05 Archimedes' buoyancy principle — replacement candidate.
+- PHY-06 centripetal acceleration — replacement candidate.
+
+All four remain **pending independent source and semantic review**. The two replacements had no direct task-level hits in the indexed repository searches described below, but absence of a search hit is not certification. The synthetic four also remain provisional pending a canonical-form and generator review.
 
 ## Familiar physical-law candidates
 
-| ID | Family and evaluator-side relationship | Assumptions to encode | Initial repository screen | Status |
+| ID | Family and evaluator-side relationship | Assumptions to encode | Repository review | Status |
 |---|---|---|---|---|
-| PHY-01 | Newton cooling: (T(t)=T_s+(T_0-T_s)e^{-kt}) | Lumped body, constant ambient temperature and positive cooling coefficient; no phase change/time-varying convection | Exact-name search for Newton cooling/cooling law returned no direct task hit. Check semantic overlap with other exponential-decay tasks. | pending |
-| PHY-02 | Kepler two-body third law: (P^2=4\pi^2a^3/[G(M+m)]) | Bound Newtonian two-body orbit; (a) is relative-orbit semimajor axis | Exact-name search returned no direct task hit. General gravity/Kepler references exist; no task-level match identified. | pending |
-| PHY-03 | Small-angle pendulum: (P=2\pi\sqrt{L/g}) | Point bob, massless inextensible string, negligible damping, small amplitude | Exact-name search returned no direct task hit. Require semantic comparison with harmonic-oscillator tasks. | pending |
-| PHY-04 | Radioactive decay: (N(t)=N_0e^{-\lambda t}) | Single nuclide, constant decay probability, no production/feeding | Exact-name search returned no direct task hit. Check overlap with capacitor discharge, cooling, and other exponential families. | pending |
+| PHY-01 | Newton cooling: (T(t)=T_s+(T_0-T_s)e^{-kt}) | Lumped body; constant ambient temperature and positive cooling coefficient; no phase change or time-varying convection | No direct named task found. Shares exponential operator structure with Arrhenius and other exponential tasks; distinct physical law, but disclose this operator-family overlap. Do not pair with radioactive decay as an independent family. | provisional |
+| PHY-03 | Small-angle pendulum: (P=2\pi\sqrt{L/g}) | Point bob, massless inextensible string, negligible damping, small amplitude | No direct pendulum task hit found. However, its small-angle dynamics reduce to simple harmonic motion, structurally related to the repository's Hooke-law task. Treat as a near-neighbor and require reviewer sign-off before counting as independent. | provisional |
+| PHY-05 | Archimedes buoyancy: (F_B=\rho_f g V_{disp}) | Hydrostatic fluid; displaced volume defined; fluid density and gravitational acceleration constant; distinguish fully submerged from floating-body equilibrium | No direct Archimedes/buoyancy task hit found. Newtonian gravity exists elsewhere, but this is a distinct hydrostatic pressure/displacement law. | provisional |
+| PHY-06 | Centripetal acceleration: (a_c=v^2/r) | Uniform circular motion; (v) is speed and (r) radius of curvature; do not substitute centripetal force as the target | No direct centripetal/circular-motion task hit found. It is conceptually related to Newton's second law and gravitational orbital examples, but the target is the kinematic acceleration relation. | provisional |
 
-These four families are a candidate slate, not four independent demonstrations of LLM prior knowledge. The intended test is conditional far-range prediction with equation identity withheld.
+### Removed from the first slate
 
-### Source leads (pin edition/page before acceptance)
+| Original candidate | Decision | Reason |
+|---|---|---|
+| Kepler two-body third law | Exclude | Derived from Newtonian gravitation; repository already has Newton gravity (Feynman I.12.1) and related gravity runs. Not an independent family for this small pilot. |
+| Radioactive decay | Exclude from this cohort | Shares the same single-exponential decay structure as Newton cooling. Keeping both would overweight one mathematical family. It could replace cooling in a later protocol, but not appear as a second independent family here. |
 
-- Newton cooling: https://www.sciencedirect.com/topics/mathematics/newtons-law
-- Kepler/Newton central-force derivation: https://stem.elearning.unipd.it/pluginfile.php/342104/mod_resource/content/2/%28Pure%20and%20applied%20mathematics%20a%20series%20of%20monographs%20and%20textbooks%2060%29%20Morris%20W.%20Hirsch%2C%20Stephen%20Smale%20-%20Differential%20equations%2C%20dynamical%20systems%2C%20and%20linear%20algebra-Academic%20Press%20%281974%29%28O%29%28617s%29_MCet_.pdf
-- Small-angle pendulum: https://link.springer.com/chapter/10.1007/978-3-030-15195-9_10
-- Radioactive decay: https://qualifications.pearson.com/content/dam/pdf/International-Advanced-Level/Physics/2018/Exam-materials/wph15-01-que-20240116.pdf
+### Source leads for the revised candidates
 
-These are source leads, not completed source adjudications. A reviewer must verify assumptions, units, notation, and exact equation-to-task mapping.
+These textbook sources were checked for the stated relationships: OpenStax §4.7 gives Newton cooling as an exponential approach to ambient temperature; OpenStax §15.4 derives the small-angle pendulum period and states the small-angle condition; OpenStax §14.4 states Archimedes' displaced-fluid-weight principle; OpenStax §4.4 gives centripetal acceleration. This verifies the candidate formulae, not repository novelty or family independence. A second reviewer must still check the assumptions, units, and overlap decisions.
+
+- Newton cooling: OpenStax Precalculus 2e, §4.7 — https://openstax.org/books/precalculus-2e/pages/4-7-exponential-and-logarithmic-models
+- Small-angle pendulum: OpenStax University Physics Vol. 1, §15.4 — https://openstax.org/books/university-physics-volume-1/pages/15-4-pendulums
+- Archimedes' principle: OpenStax University Physics Vol. 1, §14.4 — https://openstax.org/books/university-physics-volume-1/pages/14-4-archimedes-principle-and-buoyancy
+- Centripetal acceleration: OpenStax University Physics Vol. 1, §4.4 — https://openstax.org/books/university-physics-volume-1/pages/4-4-uniform-and-nonuniform-circular-motion
 
 ## Synthetic family generator slate
 
-The following are newly authored candidate generators, not imported benchmark tasks. They are evaluator-side specifications and must never enter model prompts. Freeze the generator implementation and parameter schedule before generating the two instances per family.
+The following are newly authored evaluator-side candidates, not imported benchmark tasks. They must never enter model prompts. Freeze generator implementation and parameter schedule before generating two instances per family.
 
-| ID | Family | Proposed deterministic form |
-|---|---|---|
-| SYN-01 | Exponential-polynomial composition | (y=a e^{-b x}+c x^2+d) |
-| SYN-02 | Log-rational composition | (y=a\log(1+b x)+c/(1+d x)) |
-| SYN-03 | Damped oscillatory composition | (y=a e^{-b x}\sin(c x)+d x) |
-| SYN-04 | Saturating-rational plus polynomial | (y=a x/(b+x)+c x^2+d) |
+| ID | Family | Proposed deterministic form | Pairwise concern |
+|---|---|---|---|
+| SYN-01 | Exponential-polynomial composition | (y=a e^{-b x}+c x^2+d) | Shares an exponential operator with SYN-03 and existing exponential tasks; whole-form distinction must be checked. |
+| SYN-02 | Log-rational composition | (y=a\log(1+b x)+c/(1+d x)) | Uses common log/rational primitives; check against existing rational/log tasks. |
+| SYN-03 | Damped oscillatory composition | (y=a e^{-b x}\sin(c x)+d x) | Shares an exponential factor with SYN-01 but adds oscillatory modulation and linear drift. |
+| SYN-04 | Saturating-rational plus polynomial | (y=a x/(b+x)+c x^2+d) | Shares rational and polynomial primitives with existing tasks; whole-form equivalence review required. |
 
-“Novel” here means newly constructed and held out from this repository's prior task catalogue, not mathematically unprecedented. Their common algebraic building blocks require canonical-expression and semantic-equivalence checks.
+“Novel” means newly constructed and held out from the repository's prior task catalogue, not mathematically unprecedented. Similar operator vocabulary is not enough to merge families; exact canonical forms and their construction provenance must be reviewed. Conversely, a shared generator template or parameter substitution may mean two apparent formulas are one family.
 
 ### Generation requirements (not yet executed)
 
@@ -52,15 +70,42 @@ The following are newly authored candidate generators, not imported benchmark ta
 
 ## Repository overlap screen
 
-Targeted repository searches found these direct prior uses, which are excluded:
+### Confirmed exclusions and close relationships
 
-- Planck/blackbody radiation: `hypatiax/protocols/experiment_protocol_benchmark_v2.py`, task `I_41_16_simplified`.
-- Stefan–Boltzmann: task `FEY_THERMO_SB`, including prior far-holdout diagnostics.
-- Hooke's law: `hypatiax/protocols/experiment_protocol_all_30.py` and historical experiment logs/results.
+- **Planck/blackbody radiation:** `hypatiax/protocols/experiment_protocol_benchmark_v2.py`, including Photon/Planck tasks and prior diagnostics.
+- **Stefan–Boltzmann:** task `FEY_THERMO_SB`, including prior far-holdout diagnostics.
+- **Hooke's law:** `hypatiax/protocols/experiment_protocol_all_30.py` and historical experiment logs/results.
+- **Newtonian gravitation:** Feynman task `I.12.1`, with Newton/gravity aliases and saved benchmark results. This is why Kepler's third law was removed as a close derived family.
+- **Hagen–Poiseuille flow:** ALL-30 task `M.12` and historical results; not a replacement candidate.
+- **Thin-lens equation:** ALL-30 task `M.13` and historical results; not a replacement candidate.
+- **Snell's law:** ALL-30 task `M.14` and historical results; not a replacement candidate.
+- **Arrhenius and other exponential structures:** Core-15 includes Arrhenius; ALL-30 and DeFi catalogues include further exponential tasks. These are operator/family-neighborhood overlaps for Newton cooling and the synthetic exponential candidates, not automatically identical governing laws.
 
-No direct task-level search hit was returned for PHY-01 through PHY-04. Search indexing is not exhaustive and can miss aliases, formula-only records, archived outputs, and algebraically equivalent expressions.
+### Search scope and results
 
-Before acceptance, inspect Core-15, historical v4c/Exp1 and 74-equation catalogues, Protocol-30, ALL-30, Nguyen-12, Feynman/Exp2 registries, and archived JSON/CSV/JSONL/log artifacts. Record exact commit, paths searched, canonical form, search scope, reviewer, and rationale. Exclude and replace any equivalent family before generating data.
+The review used the repository's GitHub code-search index with exact names, common aliases, and formula/mechanism terms, plus direct inspection of:
+
+- Core-15 definitions in `hypatiax/experiments/benchmarks/exp1_ablation.py`.
+- Feynman/Exp2 registry in `hypatiax/protocols/experiment_protocol_benchmark_v2.py`, including the explicit Newton-gravity task.
+- ALL-30 catalogue source and its task index, including the identified Hooke, Poiseuille, thin-lens, and Snell tasks.
+- DeFi 74-case catalogue in `hypatiax/experiments/benchmarks/defi_stats_catalogue.py`.
+- Existing `docs/SURFACEBENCH_SEMANTIC_ADJUDICATION.md`, which documents a prior formula-level comparison against Core-15 and the historical 74-case cohort, but does not adjudicate these proposed families.
+- Indexed historical reports/results/logs for relevant terms and aliases.
+
+No direct task-level hits were returned for the revised PHY-01, PHY-03, PHY-05, or PHY-06 candidates. The indexed search is not exhaustive: it can miss archived files, unindexed artifacts, alternate notation, formula-only records, and mathematical equivalence not expressed in words. Therefore this result is a **screen**, not a novelty certificate.
+
+### Required final audit before cohort acceptance
+
+For every retained familiar and synthetic family, record:
+
+- exact base commit and all paths/artifact classes searched;
+- canonical formula and allowed algebraic rearrangements;
+- aliases, units, assumptions, and domain restrictions;
+- exact matches, derived-law relationships, shared mechanisms, and why each is or is not a family-level overlap;
+- pinned source edition/section/page and reviewer;
+- explicit accept/reject/replace decision.
+
+Search repository history and archived JSON/CSV/JSONL/log artifacts beyond the indexed results. Independently review the four revised familiar candidates and all four synthetic forms. If a candidate is equivalent to an existing benchmark or another candidate, replace it before generating data.
 
 ## Cohort controls
 
@@ -74,8 +119,8 @@ Before acceptance, inspect Core-15, historical v4c/Exp1 and 74-equation catalogu
 
 ## Completion state
 
-**Completed:** candidate slate, initial targeted repository searches, direct-overlap exclusions, source leads, proposed synthetic forms, and pre-generation controls.
+**Completed:** initial candidate slate; direct exclusions; deeper indexed search across Core-15, Feynman/Exp2, ALL-30, DeFi-74, historical reports/results; inspection of Core-15 and Feynman registry definitions; identification of Kepler/Newton-gravity and cooling/radioactive-decay family overlap; revised four-family familiar-law slate; preliminary source leads.
 
-**Not completed:** full repository semantic scan, independent source review, generator implementation/freeze, parameter schedule, dataset generation, array hashing, manifest population, and family acceptance.
+**Not completed:** exhaustive repository-history/artifact scan; independent second reviewer; source edition/page pinning; final family acceptance; synthetic canonical-equivalence review; generator implementation/freeze; parameter schedule; dataset generation; array hashing; manifest population; runtime manifest validation.
 
-No experiment was run. No model was called. No PySR search or paid compute occurred. The manifest must remain draft; this document alone does not authorize dispatch.
+The cohort must remain **draft and unfrozen**. This audit does not authorize experiment dispatch. No experiment was run, no model/provider was called, no PySR search occurred, and no paid compute was used.
