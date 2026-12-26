@@ -1,0 +1,125 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\pagestyle{fancy}\fancyhf{}\lhead{HypatiaX v50.2 audit}\rhead{26 December 2026}\cfoot{\thepage}
+\title{\textbf{Training--Validation Selection Audit of}\\HybridDiscoverySystem v50.2}
+\author{Technical research report\\LLM-HypatiaX-REPRO}
+\date{26 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This report investigates the candidate-selection path implicated by the completed Photon energy far-target diagnostic (GitHub Actions run 51999547113). All six methods completed and all six far-region prediction audits were verified. HybridDiscoverySystem v50.2 achieved strong fit on the 64-row training region ($R^2=0.998276$) but materially weaker performance on the 16-row far-target region ($R^2=0.593188$, normalized RMSE $=0.172364$). Inspection of the implementation identifies a distinction between (i) configuration selection using fresh fold-level symbolic searches and (ii) evaluation of a final candidate whose structure was discovered using the complete training region. The latter fold evaluation refits parameters/transforms for a fixed structure; it is not an independent validation of how that structure was discovered. A nested, fresh-search mechanism exists but is configured as non-mandatory for selection. This is a code-path audit and a plausible methodological explanation, not proof that this mechanism alone caused the observed extrapolation error.
+\end{abstract}
+
+\section{Executive findings}
+\begin{enumerate}[leftmargin=*]
+\item The Photon diagnostic completed after the expanding-window fold-overlap correction. Six of six methods produced far-region predictions; six of six prediction audits were verified.
+\item v50.2 showed a pronounced train/far gap: training $R^2=0.998276$ versus far-region $R^2=0.593188$.
+\item The final v50.2 candidate was a trigonometric PySR-refined expression, not the simple linear Planck relation $E=hf$.
+\item The implementation contains a potential validation-design weakness: the final symbolic structure can be discovered using all 64 training rows, then assessed by fold-wise coefficient/transform refitting. Such folds are not independent of structure discovery.
+\item A nested fresh-symbolic-search-per-fold mechanism is present, but the workflow configuration does not require its evidence for final candidate selection.
+\item No far-target observations were used in this code inspection or in the recommendations below. No experiment was rerun and no source code was changed for this report.
+\end{enumerate}
+
+\section{Diagnostic run and evidential scope}
+The analyzed run is \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/51999547113}{GitHub Actions run 51999547113}, associated with commit \texttt{36b170258aa46a3aed4db4f253a17eab966bced2}. The protocol used equation I.34.27 (Photon energy), domain \texttt{feynman\_quantum}, seed 42, 80 noiseless samples, 64 training rows and 16 far-target rows, with a far-feature multiplier of 2.0. The equation identity and description were supplied to the methods. Therefore, this is a conditional far-range prediction diagnostic, not blind equation identification.
+
+\begin{table}[h]
+\centering
+\caption{Far-target metrics reported by the audited diagnostic.}
+\begin{tabular}{lrr}
+\toprule
+Method & Far $R^2$ & Far normalized RMSE\\
+\midrule
+PureLLM Baseline & 1.000000 & --\\
+ImprovedNN & 0.932528 & 0.070196\\
+EnhancedHybridSystemDeFi & 1.000000 & --\\
+HybridSystemLLMNN all-domains & 1.000000 & --\\
+SymbolicEngineWithLLM & 0.999999999999757 & --\\
+HybridDiscoverySystem v50.2 & 0.593188 & 0.172364\\
+\bottomrule
+\end{tabular}
+\end{table}
+The table is not a ranking of independent algorithms. Several methods delegated to another method or selected a single component route; in particular, perfect results should not be interpreted as four independent discoveries. The methods were also given the canonical equation identity/description. The run is one equation, one seed and one split, and is diagnostic rather than confirmatory evidence.
+
+The v50.2 selected expression was
+\[
+1.5562044042863131\!\times\!10^{-19}
+\left[
+\bigl(\cos(-0.7569491 f)+1.1371406\bigr)
+\tan\bigl(\cos(-0.73550016 f)+1.2170191\bigr)
+\right],
+\]
+up to the exact parenthesization/sign conventions serialized in the artifact. It fit the training region well but did not preserve the expected linear far-range relation. The expression is reported to characterize the selected artifact, not to assert a unique causal explanation.
+
+\section{Code-path audit}
+The audit was performed against repository commit \texttt{36b170258aa46a3aed4db4f253a17eab966bced2}. Relevant implementation locations are linked below.
+
+\subsection{Configuration selection uses fresh fold searches}
+\texttt{select\_hybrid\_search\_configuration} constructs three parsimony configurations: baseline, lower parsimony and higher parsimony. It creates the configured training folds and passes factories for fresh \texttt{HybridFoldPySRSearcher} instances to \texttt{select\_pysr\_search\_strategy\_on\_training\_folds}. The strategy selector ranks configurations by mean normalized RMSE, worst-fold normalized RMSE, dispersion, median expression length and strategy name. This is a training-only comparison of search configurations; it is not itself selection of the final equation.
+
+Source: \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/36b170258aa46a3aed4db4f253a17eab966bced2/hypatiax/tools/symbolic/hybrid_fold_search.py\#L345-L402}{\texttt{hybrid\_fold\_search.py}}, and \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/36b170258aa46a3aed4db4f253a17eab966bced2/hypatiax/tools/symbolic/pysr\_strategy\_selection.py\#L64-L190}{\texttt{pysr\_strategy\_selection.py}}.
+
+\subsection{Fixed-candidate fold evaluation is not nested structure validation}
+The workflow subsequently performs final discovery using the full training region. A candidate structure obtained from that search can then be evaluated across internal folds by refitting coefficients and fold-specific transforms. This procedure can answer whether the fixed expression can be refit on each fitting prefix and predict its corresponding validation window. It cannot provide an unbiased estimate of whether the symbolic discovery procedure would have selected that same expression without seeing those validation rows.
+
+The distinction is important: if the symbolic structure was discovered using all 64 training observations, later scoring that fixed structure on subsets of those same 64 observations is structurally non-independent. Even when coefficient fitting and transforms are fold-local, the structure itself has already been exposed to the full training region.
+
+Source: \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/36b170258aa46a3aed4db4f253a17eab966bced2/hypatiax/tools/symbolic/hybrid\_system\_v50\_2.py\#L2360-L2545}{\texttt{hybrid\_system\_v50\_2.py}} and \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/36b170258aa46a3aed4db4f253a17eab966bced2/hypatiax/tools/symbolic/training\_validation.py\#L1128-L1211}{\texttt{training\_validation.py}}.
+
+\subsection{Nested fresh symbolic search exists but is optional}
+The repository also implements \texttt{evaluate\_nested\_hybrid\_structure\_search\_on\_training\_folds}. Its stated design is to discover a fresh symbolic structure independently inside every training fold. It explicitly labels the resulting evidence as procedure-level validation, not a candidate-specific score, and records that full-training discovery remains required.
+
+However, the far-holdout workflow configures nested structure evidence as enabled but not required for selection. Consequently, its presence in the artifact does not guarantee that a candidate must demonstrate recurrence or acceptable procedure-level validation before it can be selected.
+
+Source: \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/36b170258aa46a3aed4db4f253a17eab966bced2/hypatiax/tools/symbolic/hybrid\_fold\_search.py\#L440-L555}{nested structure search} and \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/36b170258aa46a3aed4db4f253a17eab966bced2/hypatiax/experiments/benchmarks/run\_comparative\_suite\_benchmark\_v2.py\#L3990-L4045}{workflow configuration}.
+
+\subsection{Candidate ranking thresholds are operational}
+The Pareto candidate selector uses training-fold normalized error and other criteria such as worst-fold error, complexity and stability. The configured mean normalized RMSE ceiling of 1.0 is a permissive eligibility threshold; it should not be described as a scientific guarantee of extrapolation. A candidate can pass this internal threshold while still failing on a distant feature region.
+
+Source: \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/36b170258aa46a3aed4db4f253a17eab966bced2/hypatiax/tools/symbolic/pareto\_discovery.py}{\texttt{pareto\_discovery.py}}.
+
+\section{Interpretation and limitations}
+The code inspection supports a methodological concern: the reported fixed-candidate fold metrics may overstate the generalization evidence for a symbolic structure discovered on the complete training region. The fact that nested search is optional makes this concern actionable.
+
+It does not establish that this is the sole cause of the Photon result. Other possible contributors include the finite search budget, operator set, PySR stochasticity, objective/normalization choices, target scale, equation-family priors and the one-seed sample realization. The single diagnostic cannot establish a general method-level performance claim. Nor does this report infer that all trigonometric expressions are unsuitable; it concerns this selected expression and this evaluated range.
+
+\section{Recommended corrective protocol}
+The following changes are recommended before treating internal validation as evidence for symbolic discovery generalization:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Require procedure-level nested evidence.} For each outer training-only fold, run fresh symbolic discovery using only that fold's fitting rows. Evaluate its predictions on that fold's validation window.
+\item \textbf{Separate evidence types.} Report (a) fixed-expression coefficient-refit scores and (b) fresh-search procedure-level scores as distinct metrics. Never label (a) as independent validation of the expression structure.
+\item \textbf{Gate candidate promotion.} Require predeclared minimum valid-fold coverage, bounded worst-fold normalized error, and a predeclared structural recurrence or stability criterion. If the gate fails, mark the candidate unvalidated rather than silently falling back to in-sample fit.
+\item \textbf{Record provenance.} Store fold-specific discovered expressions, fit/validation row indices or hashes, metrics, search settings, seeds, timeouts and candidate lineage. Verify that every fold search only receives its fitting rows.
+\item \textbf{Freeze selection before outer evaluation.} Do not use far-target rows, labels, scores or plots to tune operators, thresholds, prompts, parsimony, or candidate ranking. Keep the existing Photon artifact immutable.
+\item \textbf{Confirm on unseen families.} After code and tests are frozen, evaluate on a preregistered set of unseen equation families and seeds, with fixed denominators and failures counted as failures.
+\end{enumerate}
+
+\section{Suggested regression tests}
+\begin{itemize}[leftmargin=*]
+\item Assert that every nested fold search receives only its declared fitting indices and that validation rows are never passed to \texttt{fit} or symbolic search.
+\item Construct a fixture where a full-data search discovers a validation-specific structure; verify that the nested procedure-level metric differs and that fixed-candidate metrics are clearly labeled.
+\item Verify that \texttt{require\_for\_selection=true} blocks candidate promotion when nested evidence is absent, incomplete or below the preregistered gate.
+\item Verify that missing fold searches, non-finite metrics and timeouts remain explicit failures and cannot improve the fixed-denominator score.
+\item Verify artifact schema distinguishes \texttt{fixed\_candidate\_refit} from \texttt{nested\_fresh\_search} and records \texttt{far\_test\_data\_used=false}.
+\end{itemize}
+
+\section{Conclusion}
+The completed Photon diagnostic exposes a real train-to-far-region performance gap for v50.2 in one conditional, one-seed case. The repository audit identifies a plausible selection-validation weakness: fixed-structure fold refitting can be mistaken for validation of a structure discovered on the complete training region, while genuinely nested symbolic search is not mandatory for promotion. The appropriate response is to strengthen and test the training-only selection contract, preserve the existing diagnostic unchanged, and seek confirmatory evidence on new equation families. No claim of broad inferiority, and no causal claim that this issue alone produced the observed error, is warranted at this stage.
+
+\section*{Reproducibility references}
+\begin{itemize}[leftmargin=*]
+\item Diagnostic run: \url{https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/51999547113}
+\item Audited source commit: \url{https://github.com/sednabcn/LLM-HypatiaX-REPRO/commit/36b170258aa46a3aed4db4f253a17eab966bced2}
+\item Research-plan context: \url{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/master/docs/research/GOAL_NEW_PAPER_EXTRAPOLATION_EVIDENCE.tex}
+\end{itemize}
+\end{document}
