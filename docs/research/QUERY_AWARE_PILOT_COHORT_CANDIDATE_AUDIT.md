@@ -39,7 +39,7 @@ All four remain **pending independent source and semantic review**. The two repl
 
 ### Source leads for the revised candidates
 
-These are source leads, not completed independent source adjudications. Before acceptance, pin the exact edition/section/page and independently check the equation, assumptions, variables, and units.
+These textbook sources were checked for the stated relationships: OpenStax §4.7 gives Newton cooling as an exponential approach to ambient temperature; OpenStax §15.4 derives the small-angle pendulum period and states the small-angle condition; OpenStax §14.4 states Archimedes' displaced-fluid-weight principle; OpenStax §4.4 gives centripetal acceleration. This verifies the candidate formulae, not repository novelty or family independence. A second reviewer must still check the assumptions, units, and overlap decisions.
 
 - Newton cooling: https://www.sciencedirect.com/topics/mathematics/newtons-law
 - Small-angle pendulum: https://link.springer.com/chapter/10.1007/978-3-030-15195-9_10
