@@ -115,8 +115,8 @@ def main() -> int:
             "far-holdout split must contain exactly 64 training and 16 far-target rows; "
             f"got train={case.get('extrap_n_train')}, far={case.get('extrap_n_test')}"
         )
-    if "[extrap:feature_0]" not in str(case.get("description", "")):
-        raise RuntimeError("expected the single feature_0 extrapolation direction")
+    if not str(case.get("description", "")).endswith("[extrap:f]"):
+        raise RuntimeError("expected the single photon-frequency extrapolation direction [extrap:f]")
     results = case.get("results")
     if not isinstance(results, dict) or set(results) != set(EXPECTED_METHODS):
         raise RuntimeError("protocol does not contain exactly the six registered methods")
