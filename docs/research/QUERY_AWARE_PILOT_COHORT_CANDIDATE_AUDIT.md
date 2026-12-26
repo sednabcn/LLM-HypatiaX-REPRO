@@ -1,7 +1,7 @@
 # Query-aware pilot: cohort candidate and novelty audit
 
 **Status:** revised candidate-screening draft; cohort is not frozen.  
-**Audit base:** `master` at merge commit `ff2b1e69db81ff5657b63f794c7f5d1ce852dc0e` (PR #889).  
+**Audit base:** `master` at merge commit `bf0a0b17cc622fd4e3dbbe7dba75785cca144f4a` (PR #890).  
 **Scope:** repository-wide indexed keyword/formula search plus direct inspection of the Core-15 registry, Feynman/Exp2 registry, ALL-30 catalogue references, and existing semantic-adjudication report. This is a stronger screen, not a formal proof of novelty or statistical independence.  
 **Execution:** no arrays generated, no model/provider calls, no PySR searches, no experiment dispatch, no paid compute.
 
@@ -15,47 +15,50 @@ The first candidate slate contained two important family-level overlaps that exa
 The revised familiar-law slate is therefore:
 
 - PHY-01 Newton's law of cooling — retained provisionally.
-- PHY-03 small-angle pendulum period — retained provisionally.
-- PHY-05 Archimedes' buoyancy principle — replacement candidate.
-- PHY-06 centripetal acceleration — replacement candidate.
+- PHY-05 Archimedes' buoyancy principle — retained provisionally.
+- PHY-06 centripetal acceleration — retained provisionally.
+- PHY-07 linear thermal expansion — replacement candidate for the pendulum.
 
-All four remain **pending independent source and semantic review**. The two replacements had no direct task-level hits in the indexed repository searches described below, but absence of a search hit is not certification. The synthetic four also remain provisional pending a canonical-form and generator review.
+All four remain **provisional**. Formula/source checks are complete for Newton cooling, Archimedes buoyancy, centripetal acceleration, and linear thermal expansion. Repository novelty remains a screening conclusion, not a certificate. The pendulum is excluded from the independent-family slate because its small-angle dynamics are exactly simple harmonic motion, creating a strong family-level overlap with the repository's Hooke-law task. The synthetic four remain provisional pending canonical-form and generator review.
 
 ## Familiar physical-law candidates
 
 | ID | Family and evaluator-side relationship | Assumptions to encode | Repository review | Status |
 |---|---|---|---|---|
 | PHY-01 | Newton cooling: (T(t)=T_s+(T_0-T_s)e^{-kt}) | Lumped body; constant ambient temperature and positive cooling coefficient; no phase change or time-varying convection | No direct named task found. Shares exponential operator structure with Arrhenius and other exponential tasks; distinct physical law, but disclose this operator-family overlap. Do not pair with radioactive decay as an independent family. | provisional |
-| PHY-03 | Small-angle pendulum: (P=2\pi\sqrt{L/g}) | Point bob, massless inextensible string, negligible damping, small amplitude | No direct pendulum task hit found. However, its small-angle dynamics reduce to simple harmonic motion, structurally related to the repository's Hooke-law task. Treat as a near-neighbor and require reviewer sign-off before counting as independent. | provisional |
 | PHY-05 | Archimedes buoyancy: (F_B=\rho_f g V_{disp}) | Hydrostatic fluid; displaced volume defined; fluid density and gravitational acceleration constant; distinguish fully submerged from floating-body equilibrium | No direct Archimedes/buoyancy task hit found. Newtonian gravity exists elsewhere, but this is a distinct hydrostatic pressure/displacement law. | provisional |
 | PHY-06 | Centripetal acceleration: (a_c=v^2/r) | Uniform circular motion; (v) is speed and (r) radius of curvature; do not substitute centripetal force as the target | No direct centripetal/circular-motion task hit found. It is conceptually related to Newton's second law and gravitational orbital examples, but the target is the kinematic acceleration relation. | provisional |
+| PHY-07 | Linear thermal expansion: (\Delta L=\alpha L\Delta T) | Homogeneous isotropic solid; free expansion; approximately constant coefficient \alpha; modest temperature interval | No direct thermal-expansion task hit in the indexed task/catalogue search. It is in the thermal domain like Newton cooling, but is a distinct constitutive relation (length change versus temperature change), not an exponential relaxation law. Check archived artifacts and linear-model task overlap before acceptance. | provisional |
 
-### Removed from the first slate
+### Removed from the first slate and subsequent review
 
 | Original candidate | Decision | Reason |
 |---|---|---|
 | Kepler two-body third law | Exclude | Derived from Newtonian gravitation; repository already has Newton gravity (Feynman I.12.1) and related gravity runs. Not an independent family for this small pilot. |
 | Radioactive decay | Exclude from this cohort | Shares the same single-exponential decay structure as Newton cooling. Keeping both would overweight one mathematical family. It could replace cooling in a later protocol, but not appear as a second independent family here. |
+| Small-angle pendulum period | Exclude from the independent-family slate | OpenStax derives the small-angle pendulum equation as simple harmonic motion, with the same linear restoring-acceleration structure as a spring/Hooke oscillator. The repository already contains Hooke's law. It may be retained as a related diagnostic, but not counted as an independent family alongside Hooke-like tasks. |
 
 ### Source leads for the revised candidates
 
-These textbook sources were checked for the stated relationships: OpenStax §4.7 gives Newton cooling as an exponential approach to ambient temperature; OpenStax §15.4 derives the small-angle pendulum period and states the small-angle condition; OpenStax §14.4 states Archimedes' displaced-fluid-weight principle; OpenStax §4.4 gives centripetal acceleration. This verifies the candidate formulae, not repository novelty or family independence. A second reviewer must still check the assumptions, units, and overlap decisions.
+The following textbook sources were checked for the stated relationships and assumptions. This verifies the formulae, not repository novelty or family independence.
 
-- Newton cooling: OpenStax Precalculus 2e, §4.7 — https://openstax.org/books/precalculus-2e/pages/4-7-exponential-and-logarithmic-models
-- Small-angle pendulum: OpenStax University Physics Vol. 1, §15.4 — https://openstax.org/books/university-physics-volume-1/pages/15-4-pendulums
-- Archimedes' principle: OpenStax University Physics Vol. 1, §14.4 — https://openstax.org/books/university-physics-volume-1/pages/14-4-archimedes-principle-and-buoyancy
-- Centripetal acceleration: OpenStax University Physics Vol. 1, §4.4 — https://openstax.org/books/university-physics-volume-1/pages/4-4-uniform-and-nonuniform-circular-motion
+- Newton cooling: OpenStax Precalculus 2e, §4.7 — https://openstax.org/books/precalculus-2e/pages/4-7-exponential-and-logarithmic-models. Use \(k>0\) and \(T(t)=T_s+(T_0-T_s)e^{-kt}\); the model assumes a fixed ambient temperature and is an approximation for a body exchanging heat with a much larger environment.
+- Archimedes' principle: OpenStax University Physics Vol. 1, §14.4 — https://openstax.org/books/university-physics-volume-1/pages/14-4-archimedes-principle-and-buoyancy. \(F_B\) equals the weight of displaced fluid; for uniform fluid density and constant \(g\), this becomes \(\rho_f g V_{disp}\).
+- Centripetal acceleration: OpenStax University Physics Vol. 1, §4.4 — https://openstax.org/books/university-physics-volume-1/pages/4-4-uniform-and-nonuniform-circular-motion. \(a_c=v^2/r\), where \(v\) is speed and \(r\) is radius of curvature.
+- Linear thermal expansion: OpenStax University Physics Vol. 2, §1.3 — https://openstax.org/books/university-physics-volume-2/pages/1-3-thermal-expansion. \(\Delta L=\alpha L\Delta T\) is a small-interval approximation with nearly constant material coefficient \(\alpha\).
+
+The pendulum source is retained as the reason for exclusion: OpenStax University Physics Vol. 1, §15.4 — https://openstax.org/books/university-physics-volume-1/pages/15-4-pendulums. It explicitly reduces the small-angle pendulum to simple harmonic motion. A second reviewer must still check repository novelty, units, and family-independence decisions.
 
 ## Synthetic family generator slate
 
-The following are newly authored evaluator-side candidates, not imported benchmark tasks. They must never enter model prompts. Freeze generator implementation and parameter schedule before generating two instances per family.
+The following are newly authored evaluator-side candidates, not imported benchmark tasks. They must never enter model prompts. The repository's prior symbolic-recovery report includes polynomial, rational, exponential/logarithmic, and trigonometric function classes. Novelty here therefore means new composed ground-truth forms, not unseen operators. Freeze generator implementation and parameter schedule before generating two instances per family.
 
 | ID | Family | Proposed deterministic form | Pairwise concern |
 |---|---|---|---|
-| SYN-01 | Exponential-polynomial composition | (y=a e^{-b x}+c x^2+d) | Shares an exponential operator with SYN-03 and existing exponential tasks; whole-form distinction must be checked. |
-| SYN-02 | Log-rational composition | (y=a\log(1+b x)+c/(1+d x)) | Uses common log/rational primitives; check against existing rational/log tasks. |
-| SYN-03 | Damped oscillatory composition | (y=a e^{-b x}\sin(c x)+d x) | Shares an exponential factor with SYN-01 but adds oscillatory modulation and linear drift. |
-| SYN-04 | Saturating-rational plus polynomial | (y=a x/(b+x)+c x^2+d) | Shares rational and polynomial primitives with existing tasks; whole-form equivalence review required. |
+| SYN-01 | Exponential-polynomial composition | (y=a e^{-b x}+c x^2+d) | Shares the exponential-envelope motif with SYN-03 and polynomial terms with SYN-04. Treat SYN-01/SYN-03 as a related motif cluster in inference. |
+| SYN-02 | Log-rational composition | (y=a\log(1+b x)+c/(1+d x)) | Shares rational-denominator vocabulary with SYN-04; related motif cluster, not independent operator coverage. Check exact form against archived tasks. |
+| SYN-03 | Damped oscillatory composition | (y=a e^{-b x}\sin(c x)+d x) | Shares the exponential-envelope motif with SYN-01 and trigonometric operators already present in prior symbolic-recovery work. |
+| SYN-04 | Saturating-rational plus polynomial | (y=a x/(b+x)+c x^2+d) | Shares rational-denominator vocabulary with SYN-02 and polynomial terms with SYN-01. |
 
 “Novel” means newly constructed and held out from the repository's prior task catalogue, not mathematically unprecedented. Similar operator vocabulary is not enough to merge families; exact canonical forms and their construction provenance must be reviewed. Conversely, a shared generator template or parameter substitution may mean two apparent formulas are one family.
 
@@ -80,6 +83,8 @@ The following are newly authored evaluator-side candidates, not imported benchma
 - **Thin-lens equation:** ALL-30 task `M.13` and historical results; not a replacement candidate.
 - **Snell's law:** ALL-30 task `M.14` and historical results; not a replacement candidate.
 - **Arrhenius and other exponential structures:** Core-15 includes Arrhenius; ALL-30 and DeFi catalogues include further exponential tasks. These are operator/family-neighborhood overlaps for Newton cooling and the synthetic exponential candidates, not automatically identical governing laws.
+- **Hooke/spring oscillation:** the small-angle pendulum is excluded as an independent family because its linearized equation is simple harmonic motion, the same mathematical structure as a Hooke oscillator.
+- **Thermal expansion:** no direct task-level hit was found in indexed searches for thermal expansion, linear expansion, or coefficient of linear expansion; generic linear regression code is not itself a task-level duplicate.
 
 ### Search scope and results
 
@@ -92,7 +97,7 @@ The review used the repository's GitHub code-search index with exact names, comm
 - Existing `docs/SURFACEBENCH_SEMANTIC_ADJUDICATION.md`, which documents a prior formula-level comparison against Core-15 and the historical 74-case cohort, but does not adjudicate these proposed families.
 - Indexed historical reports/results/logs for relevant terms and aliases.
 
-No direct task-level hits were returned for the revised PHY-01, PHY-03, PHY-05, or PHY-06 candidates. The indexed search is not exhaustive: it can miss archived files, unindexed artifacts, alternate notation, formula-only records, and mathematical equivalence not expressed in words. Therefore this result is a **screen**, not a novelty certificate.
+No direct task-level hits were returned for PHY-01, PHY-05, PHY-06, or PHY-07 in the indexed searches. PHY-03 is deliberately excluded due to its simple-harmonic-oscillator relationship to Hooke's law. The indexed search is not exhaustive: it can miss archived files, unindexed artifacts, alternate notation, formula-only records, and mathematical equivalence not expressed in words. Therefore this result is a **screen**, not a novelty certificate.
 
 ### Required final audit before cohort acceptance
 
@@ -119,8 +124,8 @@ Search repository history and archived JSON/CSV/JSONL/log artifacts beyond the i
 
 ## Completion state
 
-**Completed:** initial candidate slate; direct exclusions; deeper indexed search across Core-15, Feynman/Exp2, ALL-30, DeFi-74, historical reports/results; inspection of Core-15 and Feynman registry definitions; identification of Kepler/Newton-gravity and cooling/radioactive-decay family overlap; revised four-family familiar-law slate; preliminary source leads.
+**Completed:** initial candidate slate; direct exclusions; indexed search across Core-15, Feynman/Exp2, ALL-30, DeFi-74, and historical reports/results; inspection of Core-15 and Feynman registry definitions; exclusion of Kepler/Newton-gravity and radioactive-decay/Newton-cooling family overlaps; exclusion of pendulum/Hooke simple-harmonic overlap; textbook formula/assumption checks for the four retained familiar candidates; provisional replacement with linear thermal expansion; identification of synthetic motif clusters.
 
-**Not completed:** exhaustive repository-history/artifact scan; independent second reviewer; source edition/page pinning; final family acceptance; synthetic canonical-equivalence review; generator implementation/freeze; parameter schedule; dataset generation; array hashing; manifest population; runtime manifest validation.
+**Not completed:** exhaustive repository-history/artifact scan; independent human second reviewer; final family acceptance; synthetic exact-form/canonical-equivalence review; generator implementation/freeze; parameter schedule; dataset generation; array hashing; manifest population; runtime manifest validation.
 
-The cohort must remain **draft and unfrozen**. This audit does not authorize experiment dispatch. No experiment was run, no model/provider was called, no PySR search occurred, and no paid compute was used.
+The cohort must remain **draft and unfrozen**. Current familiar slate: Newton cooling, Archimedes buoyancy, centripetal acceleration, and linear thermal expansion. The pendulum is excluded pending any future decision to include a simple-harmonic-oscillator family; do not count it independently from Hooke's law. The synthetic slate is provisionally four composed forms, with two related motif pairs (SYN-01/SYN-03 and SYN-02/SYN-04) that must be respected in family-level inference. This audit does not authorize experiment dispatch. No experiment was run, no model/provider was called, no PySR search occurred, and no paid compute was used.
