@@ -1,0 +1,86 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{leftmargin=*}
+\setlength{\emergencystretch}{3em}
+\title{What Exp1 means for the extrapolation investigation}
+\author{RR}
+\date{26 December 2026}
+\begin{document}
+\maketitle
+
+\section*{Conclusion}
+Exp1 gives no paper-grade evidence that the LLM improves extrapolation, and it cannot say whether forward validation helps HybridDiscovery v50.2. The two studies use different systems and benchmarks.
+
+Forward validation has been run once on three Exp2 cases. Two scored higher than before and one was unchanged, but the design cannot attribute the change to forward validation.
+
+\section*{What Exp1 shows}
+The full v4c comparison leans towards the LLM blend but fails the paper's evidence rule at family level, so it is excluded. Success means far-region $R^2$ of at least 0.95, taking the median over five seeds for each of 340 equations.
+
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+Measure (v4c, blend against selected baseline) & Result\\
+\midrule
+Equations solved, blend / baseline & 70 / 62\\
+Discordant equations, wins / losses & 10 / 2 ($p=0.039$)\\
+Discordant families, wins / losses & 9 / 2 ($p=0.065$)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The earlier v3c benchmark is weaker evidence. The hybrid succeeded in 87 of 1,700 runs against 71 for the neural network, with the extra 16 coming from four equations. Its controls passed only 10 of 20, which the pre-registration treats as a pipeline fault.
+
+\section*{Where the v50.2 investigation stands}
+Run 50928977239 measured all three cases with verified expanding-window folds (seed 42, 160 training and 40 far rows). Capacitor energy remains a severe failure.
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+Case & Earlier far $R^2$ & Far $R^2$ with forward validation & New training replay $R^2$\\
+\midrule
+Capacitor energy & 0.324 & 0.323 & 0.998\\
+Stefan--Boltzmann & 0.904 & 0.981 & 0.995\\
+Coulomb & 0.984 & 0.999 & 0.997\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The earlier values come from a different code revision, with parser, search and failure-handling changes in between. There was no same-source run without forward validation, so the gains cannot be credited to it.
+
+The 21 December investigation note predates this run and still calls the effect unmeasured. A further gap-verification run, 51763199122, succeeded on 25 December; its results have not been reviewed for this report.
+
+\section*{What Exp1 does and does not imply}
+\begin{itemize}
+\item It supports a caution: neither a high training $R^2$ nor a green workflow shows good extrapolation.
+\item It does not show that the LLM improves v50.2, which is a different system.
+\item It does not refute forward validation, which Exp1 did not test.
+\item It argues for checking controls first and counting distinct equations and families, not repeated runs.
+\end{itemize}
+
+\section*{Proposed pilot}
+A small paired pilot would isolate the effect of forward validation before any 98-equation run. It has not been started and needs your approval if it makes paid calls.
+\begin{enumerate}
+\item Review run 51763199122 first, in case it already answers part of this.
+\item Freeze one commit and choose the cases in advance, including capacitor energy.
+\item Run each case with forward validation on and off, on identical data and splits, over several seeds.
+\item Confirm from the outputs which route ran and whether the LLM was called.
+\item Recompute far-region $R^2$ from saved predictions, and report every case.
+\end{enumerate}
+
+\section*{Sources}
+Exp2 figures are as recorded in the repository documents; the run artifacts were not reopened.
+\begin{itemize}
+\item v50.2 evidence assessment, 22 December
+\item Gap-verification protocol, 21 December
+\item Extrapolation investigation note, 21 December
+\item Execution and scientific readiness, 25 December
+\item Exp1 failure benchmark report
+\item Exp1 pre-registration
+\item v4c paper section and generated numbers
+\end{itemize}
+\end{document}
