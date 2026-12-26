@@ -9,10 +9,10 @@
    "sparse": 44,
    "baseline_selected": 62,
    "nn": 12,
-   "llm": 32,
-   "router": 19,
-   "blend_nn": 39,
-   "blend_base": 71
+   "llm": 24,
+   "router": 16,
+   "blend_nn": 33,
+   "blend_base": 70
   },
   "undefined": {
    "mean": 0,
@@ -29,9 +29,9 @@
   },
   "primary": {
    "comparison": "blend_base vs baseline_selected",
-   "wins": 12,
-   "losses": 3,
-   "sign_test_p": 0.03515625
+   "wins": 10,
+   "losses": 2,
+   "sign_test_p": 0.03857421875
   }
  },
  "controls": {
@@ -79,10 +79,10 @@
    "sparse": 34,
    "baseline_selected": 35,
    "nn": 10,
-   "llm": 24,
+   "llm": 19,
    "router": 14,
-   "blend_nn": 28,
-   "blend_base": 43
+   "blend_nn": 27,
+   "blend_base": 42
   },
   "undefined": {
    "mean": 0,
@@ -99,9 +99,9 @@
   },
   "primary": {
    "comparison": "blend_base vs baseline_selected",
-   "wins": 10,
-   "losses": 2,
-   "sign_test_p": 0.03857421875
+   "wins": 8,
+   "losses": 1,
+   "sign_test_p": 0.0390625
   }
  },
  "generated_families": {
@@ -114,9 +114,9 @@
    "sparse": 7,
    "baseline_selected": 21,
    "nn": 0,
-   "llm": 6,
-   "router": 2,
-   "blend_nn": 8,
+   "llm": 4,
+   "router": 0,
+   "blend_nn": 4,
    "blend_base": 21
   },
   "undefined": {
@@ -149,9 +149,9 @@
    "sparse": 0,
    "baseline_selected": 2,
    "nn": 0,
-   "llm": 1,
-   "router": 1,
-   "blend_nn": 1,
+   "llm": 0,
+   "router": 0,
+   "blend_nn": 0,
    "blend_base": 3
   },
   "undefined": {
