@@ -11,7 +11,7 @@
 
 ## New bounded pilot
 
-`scripts/ci/run_exp2_six_method_pilot.py` runs one pre-registered equation (Photon energy, `I.34.27`) once with methods 1-6, seed 42, 40 samples, five PySR populations, and 180-second PySR/method timeouts. It refuses a non-empty output directory and writes a diagnostic summary. It is not the 98-equation cohort and must not be used to make scientific generalization claims.
+`scripts/ci/run_exp2_six_method_pilot.py` runs one pre-registered equation (Photon energy, `I.34.27`) once with methods 1-6, seed 42, 40 samples, five PySR populations, and 180-second PySR timeout and a 1,020-second method deadline. It refuses a non-empty output directory and writes a diagnostic summary. It is not the 98-equation cohort and must not be used to make scientific generalization claims.
 
 Run only after the branch has passed CI and a human reviews the resource profile:
 
@@ -72,3 +72,10 @@ After the run, `scripts/ci/audit_exp2_protocol_metrics.py` checks dataset hashes
 The audit is for the exact rows scored by the methods. It does not convert an in-sample score into a held-out/generalization score. Method-specific scope metadata is retained in the audit result; the ImprovedNN headline score is explicitly labelled `full_data_in_sample`. Any missing or ambiguous prediction vector fails closed.
 
 The current pilot artifact predates this persistence change and cannot be retroactively audited from its hashes alone. A fresh bounded pilot run on a commit containing this revision is required to produce the target vector and audit result. This is not authorization to dispatch the 98-equation cohort.
+
+
+### Pilot timeout-budget correction (2026-12-26)
+
+The first post-audit pilot (Actions run 51950869074) used a 180-second method deadline. The v50.2 adapter reserves 300 seconds for setup/provider/cleanup overhead and 360 seconds for training-only fold validation; its two-attempt allocation therefore hit the 60-second minimum, yielding an 80-second subprocess deadline. The observed PySR timeout was a budget-configuration mismatch, not a candidate-quality conclusion.
+
+The pilot workflow now keeps the requested PySR ceiling at 180 seconds and raises the enclosing method deadline to 1,020 seconds. Under the current fixed reserves this allocates 180 seconds per attempt and a 920-second subprocess deadline, still below the method deadline. A pure timeout-budget helper and regression tests make the arithmetic explicit. This is a configuration/code correction only; it does not rerun the pilot or authorize the 98-equation cohort.
