@@ -54,3 +54,21 @@ The audit recomputes R² and RMSE from same-length finite vectors, rejects zero-
 ## Scope and safety
 
 This branch does not change master, seed/checkpoint branches, or official benchmark definitions. It does not launch PySR, LLM, neural, or full-cohort jobs during CI. The pilot is an explicit command and should be run once on an isolated output root after review.
+
+
+## Aligned-vector persistence (this revision)
+
+The bounded pilot now sets `HYPATIAX_INCLUDE_METRIC_AUDIT_VECTORS=1`. The benchmark runner then writes a `metric_audit_dataset` into each protocol case containing:
+
+- exact `X` feature rows and `y_true` target rows as passed to the methods;
+- canonical row IDs and feature names;
+- SHA-256 digests over little-endian float64 bytes;
+- row count and explicit protocol input ordering.
+
+The target is captured from the benchmark runner's actual `y` array after any configured noise/split transformation. It is never reconstructed from a candidate formula or prediction. The export is opt-in, so ordinary benchmark artifacts do not gain large raw arrays by default.
+
+After the run, `scripts/ci/audit_exp2_protocol_metrics.py` checks dataset hashes, row IDs, all six method outcomes, prediction-vector hashes, unambiguous available prediction vectors, row alignment, and independently recomputes R²/RMSE. It compares RMSE with zero absolute tolerance so tiny physical-unit errors are not hidden by a generic (10^{-12}) absolute tolerance. The pilot exits nonzero if the audit fails, and the audit JSON is included in the uploaded workflow artifact.
+
+The audit is for the exact rows scored by the methods. It does not convert an in-sample score into a held-out/generalization score. Method-specific scope metadata is retained in the audit result; the ImprovedNN headline score is explicitly labelled `full_data_in_sample`. Any missing or ambiguous prediction vector fails closed.
+
+The current pilot artifact predates this persistence change and cannot be retroactively audited from its hashes alone. A fresh bounded pilot run on a commit containing this revision is required to produce the target vector and audit result. This is not authorization to dispatch the 98-equation cohort.
