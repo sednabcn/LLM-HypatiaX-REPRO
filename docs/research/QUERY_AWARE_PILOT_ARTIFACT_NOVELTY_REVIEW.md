@@ -116,3 +116,56 @@ These observations do **not** prove that the full functions are mathematically e
 **Still open:** exhaustive content scan of all 659 candidate result artifacts; complete deleted-file and historical-branch scan; symbolic canonicalization of synthetic formulas against all stored formulae; independent human review; final acceptance of all eight families; generator and parameter freeze; data generation; manifest validation.
 
 **Final status: HOLD — cohort draft and unfrozen.** This review does not authorize experiment dispatch, model/provider calls, PySR searches, or paid compute.
+
+
+## 7. Follow-up scan against the post-PR-892 master snapshot
+
+**Snapshot:** `master` at `e7e85acea62f7a3cd8ec357bd5cc0e46950e22ad` (the recursive tree endpoint resolved this exact commit). This follow-up supersedes the older snapshot identifier in the original desk-review header for the checks described in this section only.
+
+### Current-tree inventory
+
+The recursive tree contains **3,038 tracked blobs**. A path-and-extension inventory found:
+
+- **2,106** text/data files under result/artifact/data locations (JSON, JSONL, CSV, text, logs, and Markdown), totaling approximately **779.1 MB** of tracked content.
+- **1,218** paths matching protocol/catalogue/ablation/benchmark/result naming patterns. This set overlaps the result-data inventory and is not an additional count.
+- **264** paths matching archive/history/checkpoint/run-log patterns. This set also overlaps the other inventories.
+
+These counts describe tracked paths and file sizes, not files whose contents were all read. The inventory is substantially larger than a practical one-pass contents review through individual file fetches. In particular, this follow-up did **not** download or content-scan all 2,106 result/data files or the full 659-file narrower set identified in the earlier review.
+
+### Additional direct current-master inspection
+
+The following files were fetched directly from `master` at the snapshot above and searched by line, including formula/operator and physical-neighbor terms:
+
+- `hypatiax/protocols/experiment_protocol_all_30.py`
+- `hypatiax/protocols/experiment_protocol_benchmark_v2.py`
+- `hypatiax/experiments/benchmarks/exp1_ablation.py`
+- `hypatiax/experiments/benchmarks/defi_stats_catalogue.py`
+- `hypatiax/data/results/comparison_results/feynman-tests/exp2/benchmark_results.json`
+- `hypatiax/data/results/comparison_results/feynman-tests/exp2_extrap/benchmark_results_extrap.json`
+- `hypatiax/data/results/ablation/exp1_ablation/exp1_ablation_results.json`
+
+The two Feynman result files are large canonical artifacts (about 69.6 kB and 3.24 MB respectively); the Exp1 ablation result file is about 267 kB. The scan confirms the already-known Planck and Stefan–Boltzmann entries and the existing Arrhenius/kinetic-energy examples. It found no direct named Newton-cooling, Archimedes/buoyancy, centripetal-acceleration, or linear-thermal-expansion task in these seven fetched files. This remains a bounded direct-file result, not a repository-wide negative proof.
+
+### Refined near-neighbor decisions
+
+1. **PHY-01 Newton cooling — retain provisionally, with an explicit exponential-neighbor flag.** ALL-30 has an Arrhenius task at approximately lines 774–786, Exp2's registry has Arrhenius around lines 826–837, and Exp1 includes a reciprocal-temperature Arrhenius search contract around lines 1044–1048. These are not the Newton-cooling law: Arrhenius uses an exponential of reciprocal absolute temperature, while Newton cooling is an exponential relaxation in time toward an ambient asymptote. The shared exponential operator is a motif-level dependency, not a duplicate target.
+
+2. **PHY-05 Archimedes buoyancy — retain provisionally but upgrade its near-neighbor warning.** ALL-30 contains a Bernoulli/energy equation at approximately lines 442–484:
+   `P + 0.5*rho*v**2 + rho*g*h`.
+   This explicitly uses fluid density and a hydrostatic `rho*g*h` term. It is not the Archimedes target `F_B = rho_f*g*V_disp`, but it is a closer fluid-statics/pressure neighbor than the earlier summary emphasized. The pilot must define the output strictly as buoyant force on a displaced volume, not pressure, pressure head, or a floating-equilibrium condition. Reviewer adjudication should decide whether this physical-mechanism proximity is acceptable for the intended family-independence claim.
+
+3. **PHY-06 centripetal acceleration — retain provisionally.** ALL-30 and Exp2 contain kinetic-energy expressions involving `v**2`; Exp2 also contains Newtonian gravitational force. Those are related contexts but do not implement `a_c=v**2/r`. The target must remain acceleration magnitude, with inward direction stated separately; do not silently switch to centripetal force `m*v**2/r` or orbital prediction.
+
+4. **PHY-07 linear thermal expansion — retain provisionally.** The inspected registries/results contain thermal-conduction and Arrhenius tasks, but no direct length-change relationship. The token `alpha` occurs in Exp2 for dielectric polarizability; this is not evidence of a prior thermal-expansion coefficient. Novelty review should compare the actual dimensional formula and target, not variable-name hits.
+
+5. **Pendulum — continue to exclude from the independent-family count.** The ALL-30 catalogue explicitly contains Hooke's law, and the small-angle pendulum reduction remains a shared simple-harmonic-oscillator structure. It can be a related diagnostic, not an independent familiar-law family.
+
+### What this follow-up does not establish
+
+- It does not content-scan all 2,106 tracked result/data files, all 659 earlier candidate files, or the 264 history/archive paths.
+- It does not scan deleted files, all prior branches, unreachable commits, or external workflow artifacts.
+- It does not run SymPy or another canonicalizer across every stored formula.
+- It does not adjudicate synthetic-family equivalence. SYN-01 through SYN-04 remain composition-level candidates with shared motifs, not four certified independent families.
+- It does not replace the missing independent human reviewer.
+
+**Updated decision: HOLD.** The four familiar-law candidates remain provisional. Archimedes buoyancy now carries a stronger Bernoulli/hydrostatic-neighbor caveat. No cohort freeze, data generation, provider call, PySR search, experiment dispatch, or paid compute was performed.
