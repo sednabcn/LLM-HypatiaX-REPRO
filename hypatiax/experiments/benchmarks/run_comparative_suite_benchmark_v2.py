@@ -5136,6 +5136,16 @@ class ProtocolBenchmarkSuite:
             record["extrap_n_test"]      = metadata.get("extrap_n_test")
             record["extrap_x_train_max"] = metadata.get("extrap_x_train_max")
             record["extrap_far_ceiling"] = metadata.get("extrap_far_ceiling")
+        if os.environ.get("HYPATIAX_INCLUDE_METRIC_AUDIT_VECTORS") == "1":
+            # Opt-in for bounded audit pilots: persist the exact feature/target
+            # rows seen by every method, in their original order. The target
+            # vector is never reconstructed from a formula or prediction.
+            from hypatiax.experiments.benchmarks.exp2_metric_audit import (
+                build_metric_audit_dataset,
+            )
+            record["metric_audit_dataset"] = build_metric_audit_dataset(
+                X, y, var_names
+            )
         self.results.append(record)
         return record
 
