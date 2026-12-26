@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from types import MappingProxyType
 from dataclasses import dataclass
 
 import numpy as np
@@ -61,9 +62,12 @@ def run_matched_arms(*, train_x, train_y, query_x, query_y, arms,
             raise ValueError(f"arm {name} returned invalid or non-finite query predictions")
         predictions[name] = pred.copy()
 
-    digest = _canonical_prediction_digest(predictions)
-    if not freeze_predictions(predictions, digest):
+    for value in predictions.values():
+        value.setflags(write=False)
+    frozen_predictions = MappingProxyType(predictions)
+    digest = _canonical_prediction_digest(frozen_predictions)
+    if not freeze_predictions(frozen_predictions, digest):
         raise RuntimeError("prediction bundle was not durably frozen; query targets remain sealed")
     # The only target-bearing call occurs after the immutable prediction digest
     # has been acknowledged by the persistence layer.
-    return score_predictions(predictions, sealed_y.copy()), digest
+    return score_predictions(frozen_predictions, sealed_y.copy()), digest

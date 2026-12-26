@@ -16,7 +16,7 @@ Set the following variables for every pilot worker:
 
 Provision the ledger branch once before execution (an empty orphan branch is
 sufficient). Keep it separate from `master`. Every provider request first
-commits a worst-case reservation to `ledgers/<scope>.jsonl` on that branch.
+commits a worst-case reservation to `.pilot-budget-<scope>.jsonl` on that branch.
 Git's non-fast-forward ref update is the compare-and-swap: concurrent writers
 that race on the same parent must refetch and retry. The provider request is
 not dispatched unless the reservation commit succeeds. Ledger/API errors fail

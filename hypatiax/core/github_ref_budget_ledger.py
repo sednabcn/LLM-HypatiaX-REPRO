@@ -40,7 +40,7 @@ class GitHubRefBudgetLedger:
         self.api_url = api_url.rstrip("/")
         self.retries = retries
         self._request_override = request
-        self.path = "ledgers/" + urllib.parse.quote(scope_key, safe="") + ".jsonl"
+        self.path = ".pilot-budget-" + urllib.parse.quote(scope_key, safe="") + ".jsonl"
 
     @staticmethod
     def _units(amount: float) -> int:
