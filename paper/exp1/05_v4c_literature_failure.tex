@@ -1,0 +1,50 @@
+\subsection{Same-data comparison on the literature-failure protocol (exp1\_v4c)}
+\label{subsec:v4c}
+
+This experiment asks what an LLM-proposed formula adds to a simple
+non-LLM baseline when both see the same data. Each equation's training
+rows are split once into a fit part (80\%) and an edge part (the outer
+20\%). Every method is fitted on the fit rows and makes any choice it
+has on the edge rows; far-region targets are used for scoring only.
+The baselines are the training mean, linear, polynomial, power-law and
+sparse-term fits, and the \emph{selected baseline} is the one chosen on
+the edge rows. The LLM (\texttt{claude-sonnet-4-6}) is called once per
+equation and seed. It sees the fit rows and far-region inputs, never
+far-region targets; the baselines do not use the far-region inputs. The
+blend is $\hat y = b + \theta(\ell - b)$, with $b$ the selected
+baseline, $\ell$ the LLM formula and $\theta\in[0,1]$ fitted on the
+edge rows. The primary comparison, the success threshold
+($\Rsq\geq0.95$ in the far region) and the rule for combining seeds
+(median score per equation) were fixed in the benchmark code before any
+result of this experiment.
+
+On \VfourN{} equations the blend succeeds on \VfourBlend{} and the
+selected baseline on \VfourBase{}, a difference of \VfourDiff{}
+equations (\VfourDiffPct{} percentage points). There are \VfourWins{}
+wins and \VfourLosses{} losses (exact sign test $p=\VfourP$, \VfourVerdict{}
+0.05). The blend is ahead in \VfourSeedsAhead{} of 5 seeds, and
+\VfourSeedsSig{} of 5 single-seed tests are below 0.05. The
+\VfourDiscordant{} discordant equations come from \VfourClusters{}
+equation families. When each family is counted once, there are
+\VfourFamWins{} wins and \VfourFamLosses{} losses ($p=\VfourFamP$,
+\VfourFamVerdict{} 0.05). This family-level test was added after the
+results were seen. The LLM formula on its own succeeds on
+\VfourLLM{} equations, fewer than the selected baseline.
+
+\input{exp1/05_v4c_tables.tex}
+
+\paragraph{How to read this result.}
+The evidence is exploratory. The blend was designed after an earlier
+pipeline had been run on equations from the same protocol, so these
+equations were not unseen by the project. The equations are synthetic,
+one LLM model and one prompt were evaluated, and the $p$-value is not
+adjusted for the other comparisons reported in this paper.
+
+\paragraph{Changes made after results were seen.}
+After a first seed-42 run, the formula validator was changed to accept
+\texttt{np.where}, and constant replies were reclassified from run
+failures to misses of the LLM formula. Seed 42 was then run again with
+new replies, and those replies are the ones reported here. The first
+five-seed attempts stopped when the API balance ran out; they were
+resumed by reusing saved replies and calling only the missing equations.
+\VfourUnusable{} of \VfourRecords{} replies had no usable formula.
