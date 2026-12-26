@@ -83,6 +83,20 @@ jobs:
           python -m pip install "pysr==2.0.0a1" numpy scipy sympy "anthropic==0.73.0" scikit-learn pyyaml python-dotenv matplotlib seaborn pmlb pint psutil "julia==0.6.2"
           python -c "import pysr; pysr.install()"
 
+      - name: Initialize shared LLM spend budget
+        shell: bash
+        run: |
+          set -euo pipefail
+          budget="${LLM_BUDGET_PER_JOB_USD:-3}"
+          python -c 'import math,sys; v=float(sys.argv[1]); assert math.isfinite(v) and v > 0, "budget must be finite and positive"' "$budget"
+          ledger="${RUNNER_TEMP}/exp2-llm-spend-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.txt"
+          : > "$ledger"
+          echo "LLM_BUDGET_USD=$budget" >> "$GITHUB_ENV"
+          echo "LLM_BUDGET_FILE=$ledger" >> "$GITHUB_ENV"
+          echo "Exp2 shared LLM budget: $budget USD"
+        env:
+          LLM_BUDGET_PER_JOB_USD: ${{ vars.LLM_BUDGET_PER_JOB_USD || '3' }}
+
       - name: Run one-equation six-method pilot
         id: pilot
         run: |
@@ -96,6 +110,21 @@ jobs:
             --pysr-timeout 180 \
             --method-timeout 1020 \
             --populations 5
+
+      - name: Report LLM spend ledger
+        if: always()
+        run: |
+          set -euo pipefail
+          ledger="${RUNNER_TEMP}/exp2-llm-spend-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.txt"
+          if [[ -f "$ledger" ]]; then
+            python - "$ledger" <<'PY'
+          import sys
+          values = [float(line) for line in open(sys.argv[1], encoding="utf-8") if line.strip()]
+          print(f"LLM estimated spend: ${sum(values):.6f} USD across {len(values)} completed/uncertain requests")
+          PY
+          else
+            echo "No LLM spend ledger was created."
+          fi
 
       - name: Enforce six successful method outcomes
         if: steps.pilot.outcome == 'success'
