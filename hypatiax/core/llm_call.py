@@ -207,7 +207,7 @@ def create_message(client, **kwargs):
                     resp = client.messages.create(**kwargs)
                 except Exception as exc:
                     handle.seek(0, os.SEEK_END)
-                    handle.write(f"{worst:.8f}\\n")
+                    handle.write(f"{worst:.8f}\n")
                     handle.flush()
                     _state.info = {
                         **_state.info, "response_received": False,
@@ -230,7 +230,7 @@ def create_message(client, **kwargs):
                     used_out = getattr(usage, "output_tokens", 0) or 0
                     charged = _usd(kwargs.get("model"), used_in, used_out)
                 handle.seek(0, os.SEEK_END)
-                handle.write(f"{charged:.8f}\\n")
+                handle.write(f"{charged:.8f}\n")
                 handle.flush()
                 job_total = _read_spent(handle)
                 _state.info = {
