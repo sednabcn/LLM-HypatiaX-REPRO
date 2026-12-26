@@ -1,0 +1,17 @@
+\section{Literature-failure comparison (exp1\_v4c): detail}
+\label{sec:v4c_supp}
+
+The design and the main tables are in the main paper. The blend with the
+selected baseline succeeds on \VfourBlend{} of \VfourN{} equations and
+the selected baseline on \VfourBase{}, with each equation counted once on
+its median score over five seeds. The tables below list where the two
+differ and which replies could not be scored.
+
+\input{exp1/06_v4c_supplement_tables.tex}
+
+\paragraph{Reproduction.}
+The records are in
+\texttt{hypatiax/data/results/comparison\_results/exp1\_v4c/full/}.
+The workflow \texttt{exp1\_v4\_failure} runs the workers, merges them,
+regenerates these tables with
+\texttt{scripts/paper/make\_v4c\_tex.py} and rebuilds the PDFs.
