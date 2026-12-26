@@ -26,7 +26,7 @@ All four remain **pending independent source and semantic review**. The two repl
 | ID | Family and evaluator-side relationship | Assumptions to encode | Repository review | Status |
 |---|---|---|---|---|
 | PHY-01 | Newton cooling: (T(t)=T_s+(T_0-T_s)e^{-kt}) | Lumped body; constant ambient temperature and positive cooling coefficient; no phase change or time-varying convection | No direct named task found. Shares exponential operator structure with Arrhenius and other exponential tasks; distinct physical law, but disclose this operator-family overlap. Do not pair with radioactive decay as an independent family. | provisional |
-| PHY-03 | Small-angle pendulum: (P=2\pi\sqrt{L/g}) | Point bob, massless inextensible string, negligible damping, small amplitude | No direct pendulum task hit found. Search included pendulum, small-angle period, harmonic oscillator, spring oscillation. Harmonic-oscillator semantic review remains open. | provisional |
+| PHY-03 | Small-angle pendulum: (P=2\\pi\\sqrt{L/g}) | Point bob, massless inextensible string, negligible damping, small amplitude | No direct pendulum task hit found. However, its small-angle dynamics reduce to simple harmonic motion, structurally related to the repository's Hooke-law task. Treat as a near-neighbor and require reviewer sign-off before counting as independent. | provisional |
 | PHY-05 | Archimedes buoyancy: (F_B=\rho_f g V_{disp}) | Hydrostatic fluid; displaced volume defined; fluid density and gravitational acceleration constant; distinguish fully submerged from floating-body equilibrium | No direct Archimedes/buoyancy task hit found. Newtonian gravity exists elsewhere, but this is a distinct hydrostatic pressure/displacement law. | provisional |
 | PHY-06 | Centripetal acceleration: (a_c=v^2/r) | Uniform circular motion; (v) is speed and (r) radius of curvature; do not substitute centripetal force as the target | No direct centripetal/circular-motion task hit found. It is conceptually related to Newton's second law and gravitational orbital examples, but the target is the kinematic acceleration relation. | provisional |
 
@@ -41,8 +41,8 @@ All four remain **pending independent source and semantic review**. The two repl
 
 These textbook sources were checked for the stated relationships: OpenStax §4.7 gives Newton cooling as an exponential approach to ambient temperature; OpenStax §15.4 derives the small-angle pendulum period and states the small-angle condition; OpenStax §14.4 states Archimedes' displaced-fluid-weight principle; OpenStax §4.4 gives centripetal acceleration. This verifies the candidate formulae, not repository novelty or family independence. A second reviewer must still check the assumptions, units, and overlap decisions.
 
-- Newton cooling: https://www.sciencedirect.com/topics/mathematics/newtons-law
-- Small-angle pendulum: https://link.springer.com/chapter/10.1007/978-3-030-15195-9_10
+- Newton cooling: OpenStax Precalculus 2e, §4.7 — https://openstax.org/books/precalculus-2e/pages/4-7-exponential-and-logarithmic-models
+- Small-angle pendulum: OpenStax University Physics Vol. 1, §15.4 — https://openstax.org/books/university-physics-volume-1/pages/15-4-pendulums
 - Archimedes' principle: OpenStax University Physics Vol. 1, §14.4 — https://openstax.org/books/university-physics-volume-1/pages/14-4-archimedes-principle-and-buoyancy
 - Centripetal acceleration: OpenStax University Physics Vol. 1, §4.4 — https://openstax.org/books/university-physics-volume-1/pages/4-4-uniform-and-nonuniform-circular-motion
 
