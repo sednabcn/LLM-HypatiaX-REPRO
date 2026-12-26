@@ -1,0 +1,65 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,array,enumitem,url}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\title{Which information-parity rule? An experiment on the v4c equations}
+\author{RR (draft for author review, prepared with Claude)}
+\date{26 December 2026}
+\begin{document}
+\maketitle
+
+\section{Decision}
+\textbf{Rank 1: rule A, remove far-region inputs from the LLM. Rank 2: rule B, give them to the baselines.} Every tested form of rule B left the baselines no better off, so it does not equalise the information. No paid calls were needed to decide.
+
+\section{Question and rules}
+In v4c the LLM saw unlabeled far-region inputs and the baselines did not use them. Rule A removes them from the prompt. Rule B lets the baselines use them: here, a candidate formula is dropped if any far prediction is non-finite or further than $K\times$ the training range from the training mean, with $K=10$ primary and 3 and 100 as checks.
+
+The decision rule was committed in the code before the run: rule B is viable only if far inputs raise baseline successes by at least 4 equations at every $K$; otherwise choose A. It uses each side's own success count, not the blend-minus-baseline difference. v4c results were already known, and these equations stay out of the confirmatory set.
+
+\section{Setup}
+340 equations, five seeds, saved v4c LLM replies, baselines refitted. Success is median far $R^2\ge0.95$ over seeds. The refit reproduced the published v4c success or failure for the baseline, LLM formula and blend in every record (no mismatches).
+
+\section{Results}
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Baseline rule & Baseline solves & Blend solves & Family wins--losses\\
+\midrule
+No far inputs (v4c as run) & 62 & 70 & 9--2\\
+B, $K=3$ & 8 & 28 & 19--1\\
+B, $K=10$ (primary) & 15 & 36 & 19--1\\
+B, $K=100$ & 33 & 51 & 18--1\\
+B, non-finite filter only (added after the result) & 62 & not run & not run\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Why the bounded form of B fails}
+The far region is very far in output terms. For 30 equations (29 Feynman-style) that the plain baseline solved and the $K=100$ guard lost on seed 42, the true far values differ from the training mean by more than 100 times the training range. A correct formula therefore looks implausible and is dropped.
+
+\textbf{Do not read the B rows as an LLM gain.} The blend's margin grows there because the baseline was weakened. A confirmatory study using such a guard would report a large, artificial LLM benefit.
+
+\section{What this does and does not show}
+\begin{itemize}
+\item It shows that two simple ways of giving baselines the far inputs add nothing on these equations.
+\item It does not rule out every possible use of unlabeled far inputs. The argument for A does not rest on that: A makes the rows identical by construction and adds no design choice.
+\item It does not show how much the LLM formula loses without the far inputs. So v4c's 9--2 cannot be carried over to rule A.
+\end{itemize}
+
+\section{Optional live arm (paid, not run)}
+It calls the LLM with and without far inputs in the same run (680 calls for seed 42; roughly USD 10, estimated from reply length). It would measure the cost of removal and would not change the ranking.
+\begin{quote}\small\ttfamily
+python -m hypatiax.experiments.benchmarks.\\
+\hspace*{1em}exp1\_v4c\_parity live --seeds 42 --out parity\_live
+\end{quote}
+
+\section{Reproduce}
+\begin{itemize}\small
+\item Code and rule: \path{hypatiax/experiments/benchmarks/exp1_v4c_parity.py}
+\item Records and summary: \path{hypatiax/data/results/comparison_results/exp1_v4c/parity_rule/}
+\item Command: the same module with \texttt{offline --out DIR}
+\end{itemize}
+The non-finite filter check was run separately by calling the module's \texttt{select} with an infinite $K$.
+\end{document}
