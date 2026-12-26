@@ -100,6 +100,7 @@ def test_github_ref_backend_reserves_before_provider_call(monkeypatch):
             return amount
     ledger = Ledger()
     monkeypatch.setenv("LLM_BUDGET_USD", "1")
+    monkeypatch.setenv("LLM_BUDGET_AGGREGATE_USD", "2")
     monkeypatch.setenv("LLM_BUDGET_BACKEND", "github_git_ref")
     monkeypatch.setattr(llm_call, "_remote_ledger", lambda: ledger)
     client = _Client(response=SimpleNamespace(usage=None))

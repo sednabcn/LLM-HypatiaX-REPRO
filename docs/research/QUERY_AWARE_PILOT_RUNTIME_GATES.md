@@ -12,7 +12,7 @@ Set the following variables for every pilot worker:
 - `LLM_BUDGET_GITHUB_BRANCH=pilot-budget-ledger`
 - `LLM_BUDGET_GITHUB_TOKEN` to a short-lived GitHub token with Contents: write
 - `LLM_BUDGET_SCOPE_KEY` to the frozen pilot ID
-- `LLM_BUDGET_USD` to the pilot-wide aggregate cap
+- `LLM_BUDGET_USD` to the per-job cap\n- `LLM_BUDGET_AGGREGATE_USD` to the pilot-wide aggregate cap
 
 Provision the ledger branch once before execution (an empty orphan branch is
 sufficient). Keep it separate from `master`. Every provider request first

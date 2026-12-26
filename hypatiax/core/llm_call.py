@@ -154,50 +154,111 @@ def create_message(client, **kwargs):
     output_estimate = int(kwargs.get("max_tokens") or 0)
     worst = _usd(kwargs.get("model"), input_estimate, output_estimate)
     if remote_backend:
-        # Reserve the conservative maximum before dispatch. The reservation is
-        # append-only, so uncertain transport failures cannot free shared budget.
+        # Enforce the per-job file cap and pilot-wide GitHub-ref cap. The local
+        # lock serializes this job's workers; the Git ref CAS serializes all runs.
+        aggregate_raw = os.environ.get("LLM_BUDGET_AGGREGATE_USD", "").strip()
         try:
-            total_reserved = _remote_ledger().reserve(
-                worst, budget, uuid.uuid4().hex
-            )
-        except AggregateBudgetExceeded as exc:
-            _state.info = {
-                **_state.info, "request_attempted": False,
-                "provider_request_count": 0, "budget_blocked": True,
-                "budget_limit_usd": budget,
-                "budget_preflight_estimate_usd": round(worst, 8),
-            }
-            raise BudgetExceeded(str(exc) + "; provider request not sent") from exc
-        _state.info = {
-            **_state.info, "budget_reserved_usd": round(worst, 8),
-            "budget_spent_usd": round(total_reserved, 8),
-            "budget_limit_usd": budget,
-            "budget_backend": "github_git_ref",
-        }
-        try:
-            resp = client.messages.create(**kwargs)
-        except Exception as exc:
-            _state.info = {
-                **_state.info, "response_received": False,
-                "budget_charged_usd": round(worst, 8),
-                "provider_error": f"{type(exc).__name__}: {exc}"[:500],
-            }
-            raise
-        usage = getattr(resp, "usage", None)
-        _state.info = {
-            **_state.info, "temperature_sent": True, "response_received": True,
-            "input_tokens": getattr(usage, "input_tokens", None),
-            "output_tokens": getattr(usage, "output_tokens", None),
-            "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", None),
-            "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", None),
-            "budget_charged_usd": round(worst, 8),
-            "budget_note": "aggregate ledger retains conservative reservation; no refund",
-        }
-        print(
-            f"    [llm-budget] reserved=${worst:.4f}; pilot total=${total_reserved:.4f}/${budget:.2f}",
-            flush=True,
-        )
-        return resp
+            aggregate_cap = float(aggregate_raw)
+        except ValueError as exc:
+            raise ValueError("LLM_BUDGET_AGGREGATE_USD must be a positive USD amount") from exc
+        if not math.isfinite(aggregate_cap) or aggregate_cap <= 0:
+            raise ValueError("LLM_BUDGET_AGGREGATE_USD must be a positive finite USD amount")
+
+        path = _ledger()
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        with open(path, "a+", encoding="utf-8") as handle:
+            try:
+                import fcntl
+            except ImportError:  # pragma: no cover - non-POSIX local development
+                fcntl = None
+            lock = _LOCAL_BUDGET_LOCK if fcntl is None else None
+            if lock is not None:
+                lock.acquire()
+            try:
+                if fcntl is not None:
+                    fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+                current_job = _read_spent(handle)
+                if current_job + worst > budget:
+                    _state.info = {
+                        **_state.info, "request_attempted": False,
+                        "provider_request_count": 0, "budget_blocked": True,
+                        "budget_spent_usd": round(current_job, 8),
+                        "budget_limit_usd": budget,
+                        "budget_preflight_estimate_usd": round(worst, 8),
+                    }
+                    raise BudgetExceeded(
+                        f"per-job budget limit reached: spent ${current_job:.4f} "
+                        f"of ${budget:.2f}; provider request not sent"
+                    )
+                try:
+                    total_reserved = _remote_ledger().reserve(
+                        worst, aggregate_cap, uuid.uuid4().hex
+                    )
+                except AggregateBudgetExceeded as exc:
+                    _state.info = {
+                        **_state.info, "request_attempted": False,
+                        "provider_request_count": 0, "budget_blocked": True,
+                        "budget_limit_usd": aggregate_cap,
+                        "budget_preflight_estimate_usd": round(worst, 8),
+                    }
+                    raise BudgetExceeded(str(exc) + "; provider request not sent") from exc
+                # Any failure after this point may have reached the provider.
+                try:
+                    resp = client.messages.create(**kwargs)
+                except Exception as exc:
+                    handle.seek(0, os.SEEK_END)
+                    handle.write(f"{worst:.8f}\\n")
+                    handle.flush()
+                    _state.info = {
+                        **_state.info, "response_received": False,
+                        "budget_charged_usd": round(worst, 8),
+                        "budget_reserved_usd": round(worst, 8),
+                        "budget_spent_usd": round(total_reserved, 8),
+                        "budget_backend": "github_git_ref",
+                        "provider_error": f"{type(exc).__name__}: {exc}"[:500],
+                    }
+                    raise
+                usage = getattr(resp, "usage", None)
+                if usage is None:
+                    charged = worst
+                else:
+                    used_in = sum(
+                        getattr(usage, key, 0) or 0
+                        for key in ("input_tokens", "cache_read_input_tokens",
+                                    "cache_creation_input_tokens")
+                    )
+                    used_out = getattr(usage, "output_tokens", 0) or 0
+                    charged = _usd(kwargs.get("model"), used_in, used_out)
+                handle.seek(0, os.SEEK_END)
+                handle.write(f"{charged:.8f}\\n")
+                handle.flush()
+                job_total = _read_spent(handle)
+                _state.info = {
+                    **_state.info, "temperature_sent": True, "response_received": True,
+                    "input_tokens": getattr(usage, "input_tokens", None),
+                    "output_tokens": getattr(usage, "output_tokens", None),
+                    "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", None),
+                    "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", None),
+                    "budget_charged_usd": round(charged, 8),
+                    "budget_reserved_usd": round(worst, 8),
+                    "budget_spent_usd": round(job_total, 8),
+                    "budget_limit_usd": budget,
+                    "budget_aggregate_reserved_usd": round(total_reserved, 8),
+                    "budget_aggregate_limit_usd": aggregate_cap,
+                    "budget_backend": "github_git_ref",
+                    "budget_note": "aggregate ledger retains conservative reservation; no refund",
+                }
+                print(
+                    f"    [llm-budget] job=${job_total:.4f}/${budget:.2f}; "
+                    f"pilot reserved=${total_reserved:.4f}/${aggregate_cap:.2f}",
+                    flush=True,
+                )
+                return resp
+            finally:
+                if fcntl is not None:
+                    fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+                if lock is not None:
+                    lock.release()
 
     path = _ledger()
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
