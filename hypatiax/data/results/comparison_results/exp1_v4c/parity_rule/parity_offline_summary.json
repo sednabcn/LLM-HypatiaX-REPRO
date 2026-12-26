@@ -1,0 +1,61 @@
+{
+ "mode": "offline",
+ "seeds": [
+  42,
+  99,
+  123,
+  777,
+  2024
+ ],
+ "n_equations": 340,
+ "baseline_gain_by_k": {
+  "3": -54,
+  "10": -47,
+  "100": -29
+ },
+ "llm_change_without_far": null,
+ "decision": "A",
+ "comparisons": {
+  "rule_B_k3": {
+   "a": 28,
+   "b": 8,
+   "wins": 21,
+   "losses": 1,
+   "p": 1.0967254638671875e-05,
+   "family_wins": 19,
+   "family_losses": 1,
+   "family_p": 4.00543212890625e-05
+  },
+  "rule_B_k10": {
+   "a": 36,
+   "b": 15,
+   "wins": 22,
+   "losses": 1,
+   "p": 5.7220458984375e-06,
+   "family_wins": 19,
+   "family_losses": 1,
+   "family_p": 4.00543212890625e-05
+  },
+  "rule_B_k100": {
+   "a": 51,
+   "b": 33,
+   "wins": 19,
+   "losses": 1,
+   "p": 4.00543212890625e-05,
+   "family_wins": 18,
+   "family_losses": 1,
+   "family_p": 7.62939453125e-05
+  },
+  "v4c_as_run": {
+   "a": 70,
+   "b": 62,
+   "wins": 10,
+   "losses": 2,
+   "p": 0.03857421875,
+   "family_wins": 9,
+   "family_losses": 2,
+   "family_p": 0.0654296875
+  }
+ },
+ "reproduction_mismatches": []
+}
