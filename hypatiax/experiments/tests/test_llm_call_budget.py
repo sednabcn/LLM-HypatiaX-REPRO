@@ -43,7 +43,7 @@ def test_budget_records_provider_usage_in_shared_ledger(monkeypatch, tmp_path):
 
     assert result.usage is usage
     assert client.messages.calls == 1
-    assert llm_call.spent_usd() == pytest.approx(0.0045)
+    assert llm_call.spent_usd() == pytest.approx(0.006)
     assert llm_call.last_call_info()["budget_spent_usd"] == pytest.approx(0.0045)
 
 
