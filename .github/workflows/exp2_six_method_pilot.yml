@@ -80,7 +80,7 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install "pandas==2.2.3"
-          python -m pip install "pysr==2.0.0a1" numpy scipy sympy anthropic scikit-learn pyyaml python-dotenv matplotlib seaborn pmlb pint psutil "julia==0.6.2"
+          python -m pip install "pysr==2.0.0a1" numpy scipy sympy "anthropic==0.73.0" scikit-learn pyyaml python-dotenv matplotlib seaborn pmlb pint psutil "julia==0.6.2"
           python -c "import pysr; pysr.install()"
 
       - name: Run one-equation six-method pilot

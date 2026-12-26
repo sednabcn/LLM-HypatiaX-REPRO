@@ -377,8 +377,32 @@ def _deduplicate_candidate_attempts(candidate_attempts):
     strategy + seed. Repeated proposals with that identity are one scientific
     candidate, not separate Pareto rows. Keep the first proposal as the
     deterministic predictor representative and retain every producer lineage.
-    Conflicting gate evidence fails closed.
+    Conflicting gate evidence fails closed. Non-mapping result payloads
+    are retained as explicitly ineligible audit records and never reach
+    lineage extraction or candidate scoring.
     """
+    normalized_attempts = []
+    for record, result in candidate_attempts:
+        if not isinstance(result, Mapping):
+            reason = "candidate_result_missing_or_not_mapping"
+            metrics = dict(record.metrics or {})
+            metrics["candidate_result_validation"] = {
+                "status": "failed_closed",
+                "reason": reason,
+                "observed_type": type(result).__name__,
+            }
+            record = dataclass_replace(
+                record,
+                metrics=metrics,
+                eligible=False,
+                rejection_reasons=tuple(
+                    dict.fromkeys((*record.rejection_reasons, reason))
+                ),
+            )
+            result = {}
+        normalized_attempts.append((record, result))
+    candidate_attempts = normalized_attempts
+
     grouped = {}
     duplicate_count = 0
 
