@@ -4037,7 +4037,7 @@ class HybridSystemV50_2Method(BaseMethod):
                     "promote_fold_candidates": True,
                     # Promotion candidates still pass the normal candidate
                     # validator, fold evaluator, and Pareto/quality gates.
-                    "require_for_selection": False,
+                    "require_for_selection": True,
                     "fold_iterations": 30,
                     "fold_timeout_seconds": 30,
                     "minimum_recurrence": 2,
