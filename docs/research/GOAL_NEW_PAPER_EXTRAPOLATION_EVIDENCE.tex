@@ -23,7 +23,7 @@
 \maketitle
 
 \begin{abstract}
-This report defines the scientific scope, evidence boundary, and proposed confirmatory design for a new paper on far-region extrapolation. Its central question is whether enabling an LLM component improves prediction beyond a matched non-LLM pipeline when the equation families, data, code, split, compute budget, and evaluation rules are held fixed. The existing evidence does not establish a general LLM benefit. The strongest matched Core-15 campaign found no statistically robust incremental far-extrapolation effect; an exploratory v4c failure-dataset comparison produced a promising case-level signal that weakened when the independent unit was changed from cases to equation families. The existing Exp2 evidence is also insufficient for a confirmatory claim: the 98-equation run has comparability limitations, and the one-equation Photon far-holdout diagnostic stopped before the v50.2 search began because of a validation-fold configuration error. That fold error has since been fixed and merged, but the diagnostic has not yet been rerun.
+This report defines the scientific scope, evidence boundary, and proposed confirmatory design for a new paper on far-region extrapolation. Its central question is whether enabling an LLM component improves prediction beyond a matched non-LLM pipeline when the equation families, data, code, split, compute budget, and evaluation rules are held fixed. The existing evidence does not establish a general LLM benefit. The strongest matched Core-15 campaign found no statistically robust incremental far-extrapolation effect; an exploratory v4c failure-dataset comparison produced a promising case-level signal that weakened when the independent unit was changed from cases to equation families. The existing Exp2 evidence is also insufficient for a confirmatory claim: the 98-equation run has comparability limitations, and the one-equation Photon far-holdout diagnostic has now completed after a validation-fold configuration fix. The rerun shows that v50.2 can execute its training-only search, but its far-region generalisation is substantially weaker than its training fit on this single conditional-prediction case. This remains a diagnostic, not a confirmatory or blind equation-identification result.
 
 The proposed paper should therefore be designed around a negative-or-inconclusive baseline result and a pre-specified hypothesis, not around an anticipated positive result. It should use unseen equation families, family-clustered inference, a single failure definition, matched arms and budgets, explicit failure denominators, and a strict separation between training/validation selection and untouched far-region evaluation. The v4c data are exploratory and must not be reused as confirmatory test data. The paper should include failures and unavailable predictions as outcomes, not silently discard them.
 \end{abstract}
@@ -143,11 +143,31 @@ HybridDiscoverySystem v50.2 & unavailable\\
 \end{tabular}
 \end{center}
 
-The six-method experiment is incomplete. Method 6 returned \texttt{NO\_CREDIBLE\_CANDIDATE} before search execution because the expanding-window validation windows overlapped for the 64-row training set. The failure report states \texttt{search\_execution=not\_started} and \texttt{far\_test\_data\_used=false}; therefore this is a fold-configuration failure, not evidence that the method searched and failed to discover the equation. The other five predictions are a one-equation, one-seed diagnostic and should not be generalised.
+The initial six-method run (\texttt{51983546624}) was incomplete. Method 6 returned \texttt{NO\_CREDIBLE\_CANDIDATE} before search execution because the expanding-window validation windows overlapped for the 64-row training set. The failure report states \texttt{search\_execution=not\_started} and \texttt{far\_test\_data\_used=false}; therefore this was a fold-configuration failure, not evidence that the method searched and failed to discover the equation. The five predictions from that initial run are retained as partial diagnostic evidence and should not be generalised. The subsequent corrected run is reported below.
 
-The fold geometry was corrected in PR \#872: the validation fraction was changed from 0.20 to 0.18, giving three disjoint 12-row forward validation windows at starts 26, 39, and 52. The regression test checks ordering, disjointness, and the training-prefix property. PR \#872 is merged at commit \texttt{e581fbeff5a4601e83915d04786daff291021ed2}, and its post-merge runner-smoke and R2 policy checks passed. The corrected far-holdout experiment has \emph{not} yet been rerun. The previous run's estimated LLM spend was \$0.032163 against a \$3.00 cap.
+The fold geometry was corrected in PR \#872: the validation fraction was changed from 0.20 to 0.18, giving three disjoint 12-row forward validation windows at starts 26, 39, and 52. The regression test checks ordering, disjointness, and the training-prefix property. PR \#872 is merged at commit \texttt{e581fbeff5a4601e83915d04786daff291021ed2}, and its post-merge runner-smoke and R2 policy checks passed. The corrected far-holdout experiment was rerun successfully as workflow run \texttt{51999547113}, on commit \texttt{36b170258aa46a3aed4db4f253a17eab966bced2}. All six methods completed, all six far-region predictions were available, and all six far-prediction audits verified. The training metric audit reported \texttt{all\_metrics\_match=true}. The rerun used the same one-equation, one-seed, 80-sample diagnostic design (64 training rows and 16 far-target rows, multiplier 2.0), with equation identity and description supplied to the methods. It therefore remains conditional far-range prediction, not blind equation identification.
 
-The current Exp2 status is therefore: one incomplete far-holdout diagnostic, one completed in-sample pilot, and a broader 98-equation run whose comparability remains unresolved. None supports a general causal conclusion about LLM benefit.
+\begin{center}
+\small
+\begin{tabular}{lr}
+\toprule
+Method & Far-region $R^2$\\
+\midrule
+PureLLM Baseline & 1.000000\\
+ImprovedNN & 0.932528\\
+EnhancedHybridSystemDeFi & 1.000000\\
+HybridSystemLLMNN all-domains & 1.000000\\
+SymbolicEngineWithLLM & 0.999999999999757\\
+HybridDiscoverySystem v50.2 & 0.593188\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For v50.2, training $R^2$ was 0.998276 (training RMSE $6.4614\times10^{-21}$), while far-region $R^2$ was 0.593188 (far RMSE $2.6823\times10^{-20}$; normalized RMSE 0.172364). The selected candidate was a trigonometric PySR-refined expression, not the simple linear Planck relation. Its telemetry records an LLM proposal followed by PySR selection/refinement; this is not an LLM-only result. The run's estimated LLM spend was \$0.0376185 against the \$3.00 cap, with five provider requests completed or uncertain.
+
+The other methods' perfect scores are not six independent algorithmic discoveries: EnhancedHybridSystemDeFi delegated to the PureLLM predictor, HybridSystemLLMNN selected an LLM-only route, and SymbolicEngineWithLLM and v50.2 selected PySR after LLM proposals. The equation identity was supplied. Accordingly, this rerun establishes successful execution and exposes a training-to-far generalisation gap for v50.2 on one case; it does not establish broad method superiority or inferiority. Preserve both the initial fold-configuration failure and this completed rerun as separate immutable records.
+
+The current Exp2 status is therefore: one initial incomplete far-holdout run caused by a fold-configuration error; one completed corrected far-holdout diagnostic with six audited predictions and a v50.2 far-generalisation weakness on this case; one completed in-sample pilot; and a broader 98-equation run whose comparability remains unresolved. None supports a general causal conclusion about LLM benefit.
 
 \section{Proposed confirmatory study}
 
@@ -303,7 +323,7 @@ The following issues are blockers, not discussion points to defer until after th
   \item \textbf{v3c controls:} explain why only 10 of 20 controls passed. Until resolved, exclude the affected results.
   \item \textbf{v4c independence:} keep the inspected v4c cases out of the confirmatory test set. A same-data rerun is not independent confirmation.
   \item \textbf{Exp2 comparability:} establish same-commit paired execution, identical splits and fingerprints, and method provenance before using the 98-equation benchmark as a comparative result.
-  \item \textbf{v50.2 far-holdout:} after the merged fold fix, run the already-defined diagnostic only if authorised; retain the old failed run and the new run as separate immutable records.
+  \item \textbf{v50.2 far-holdout:} retain both the initial fold-configuration failure and the corrected diagnostic run as separate immutable records; investigate the training/validation selection behaviour behind v50.2's far-region error without tuning against the far-target rows.
 \end{enumerate}
 
 \section{Proposed paper structure}
@@ -379,7 +399,7 @@ The next sequence should be:
   \item write the results whether positive, null, heterogeneous, or negative.
 \end{enumerate}
 
-The Photon far-holdout rerun is a separate one-equation diagnostic. It may validate that the corrected v50.2 pipeline can execute its training-only search, but it cannot replace the unseen-family confirmatory study and cannot establish a general LLM effect.
+The Photon far-holdout rerun is a separate one-equation diagnostic. It confirms that the corrected v50.2 pipeline executes its training-only search, while revealing a substantial far-region generalisation gap on this case. The far-target rows must remain untouched during any follow-up diagnosis. This diagnostic cannot replace the unseen-family confirmatory study and cannot establish a general LLM effect.
 
 \section*{Repository source map}
 \begin{itemize}
