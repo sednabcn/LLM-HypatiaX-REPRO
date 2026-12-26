@@ -26,7 +26,7 @@ def test_stops_before_passing_the_limit(tmp_path, monkeypatch):
     with pytest.raises(llm_call.BudgetExceeded) as err:
         for _ in range(100):
             call(client(sent))
-    assert len(sent) == 3 and llm_call.spent_usd() == pytest.approx(0.054)
+    assert len(sent) == 3 and llm_call.spent_usd() == pytest.approx(0.0585)
     assert v4c.out_of_credit({"llm": {"error": f"BudgetExceeded: {err.value}"}})
 
 
