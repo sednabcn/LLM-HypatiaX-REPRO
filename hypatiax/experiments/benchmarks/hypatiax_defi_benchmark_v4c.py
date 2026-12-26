@@ -404,7 +404,8 @@ def has_llm_problem(r):
 
 def out_of_credit(r):
     """The API refused the call for lack of credit, so every later call would be refused too."""
-    return "credit balance is too low" in str(r["llm"].get("error") or "")
+    error = str(r["llm"].get("error") or "")
+    return "credit balance is too low" in error or "budget limit reached" in error
 
 
 def unusable_reply(r):
@@ -567,7 +568,7 @@ def main(argv=None):
     failed = [r["equation_id"] for r in records if not usable_record(r)]
     if broke:
         raise SystemExit(f"API credit exhausted: stopped with {len(unstarted)} cases not started; "
-                         "add credit and rerun with prior_run_id")
+                         "add credit (or raise LLM_BUDGET_USD) and rerun with prior_run_id")
     if unstarted:
         raise SystemExit(f"Out of time budget: {len(unstarted)} cases not started; rerun with prior_run_id")
     if failed:
