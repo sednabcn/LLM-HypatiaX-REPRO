@@ -1,6 +1,6 @@
 """Atomic cross-run LLM budget reservations stored on a GitHub branch.
 
-Each request reserves its conservative worst-case estimate before provider
+Each request reserves its configured preflight estimate before provider
 dispatch. Reservations are append-only and never refunded: uncertain transport
 failures therefore cannot release budget that may already have been billed.
 Concurrent writers use Git's non-fast-forward ref update as compare-and-swap.

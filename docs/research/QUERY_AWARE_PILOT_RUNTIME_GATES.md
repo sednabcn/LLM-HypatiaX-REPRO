@@ -17,7 +17,7 @@ Set the following variables for every pilot worker:
 
 Provision the ledger branch once before execution (an empty orphan branch is
 sufficient). Keep it separate from `master`. Every provider request first
-commits a worst-case reservation to `.pilot-budget-<scope>.jsonl` on that branch.
+commits a reservation based on the configured preflight estimate to `.pilot-budget-<scope>.jsonl` on that branch.
 Git's non-fast-forward ref update is the compare-and-swap: concurrent writers
 that race on the same parent must refetch and retry. The provider request is
 not dispatched unless the reservation commit succeeds. Ledger/API errors fail
@@ -32,9 +32,11 @@ branch. Configure repository Actions permissions so the token is available
 only to the trusted workflow; do not expose it to untrusted pull-request code.
 
 The GitHub ref is the serialization point. This is not an external billing
-meter: input tokenization and output usage remain estimated, and provider
-charges may differ. The reservation cap bounds the sum of conservative
-reservations, not invoice-exact spend.
+meter. The input estimate is `ceil(message_characters / 2)`; the output
+estimate assumes the full configured `max_tokens`. Character-based token
+estimation is a heuristic, not a guaranteed upper bound. The cap bounds the sum
+of recorded reservations, not invoice-exact provider spend. Review model-specific
+tokenization/pricing and retain a safety margin before any paid pilot.
 
 ## Runtime query-target sealing
 

@@ -132,3 +132,23 @@ def test_github_ref_backend_fails_closed_when_aggregate_cap_reached(monkeypatch)
 
     assert client.messages.calls == 0
     assert llm_call.last_call_info()["request_attempted"] is False
+
+
+
+def test_github_ref_backend_enforces_per_job_cap_before_aggregate_reservation(monkeypatch, tmp_path):
+    class Ledger:
+        def reserve(self, *args):
+            raise AssertionError("aggregate reservation must not be attempted")
+    monkeypatch.setenv("LLM_BUDGET_USD", "0.000001")
+    monkeypatch.setenv("LLM_BUDGET_AGGREGATE_USD", "2")
+    monkeypatch.setenv("LLM_BUDGET_BACKEND", "github_git_ref")
+    monkeypatch.setenv("LLM_BUDGET_FILE", str(tmp_path / "job-spend.txt"))
+    monkeypatch.setattr(llm_call, "_remote_ledger", lambda: Ledger())
+    client = _Client(response=SimpleNamespace(usage=None))
+
+    with pytest.raises(llm_call.BudgetExceeded, match="per-job budget limit"):
+        llm_call.create_message(
+            client, model="claude-sonnet-4-6",
+            messages=[{"role": "user", "content": "short"}], max_tokens=100,
+        )
+    assert client.messages.calls == 0
