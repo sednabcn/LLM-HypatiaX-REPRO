@@ -4015,7 +4015,7 @@ class HybridSystemV50_2Method(BaseMethod):
             # the configured LLM-guided HybridDiscovery arm.
             "training_only_search_validation": {
                 "n_splits": 3,
-                "validation_fraction": 0.2,
+                "validation_fraction": 0.18,
                 "minimum_valid_folds": 3,
                 # Exp2 training rows are sorted by the requested extrapolation
                 # coordinate. Use forward-only validation to test the next
