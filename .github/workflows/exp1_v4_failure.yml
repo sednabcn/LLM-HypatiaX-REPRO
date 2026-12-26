@@ -71,6 +71,8 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GH_TOKEN: ${{ github.token }}
+          # USD limit for each job (one seed, one part)
+          LLM_BUDGET_USD: ${{ vars.LLM_BUDGET_PER_JOB_USD || '3' }}
         run: |
           set -euo pipefail
           [[ "$DRY_RUN" == "true" ]] && { echo "[dry-run] exp1_v4_failure $V4C_SET seed $SEED"; exit 0; }
