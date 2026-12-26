@@ -356,6 +356,38 @@ def test_duplicate_candidate_attempts_coalesce_and_preserve_producer_lineage():
     assert representative is first_result
 
 
+def test_duplicate_candidate_attempt_with_missing_result_fails_closed():
+    from hypatiax.tools.symbolic.discovery_contracts import CandidateRecord
+    from hypatiax.tools.symbolic.hybrid_system_v50_2 import (
+        _deduplicate_candidate_attempts,
+    )
+
+    candidate = CandidateRecord(
+        expression="2*x",
+        normalized_expression="2*x",
+        source="pysr_search",
+        search_strategy="adaptive",
+        seed=42,
+        eligible=True,
+    )
+
+    unique, duplicate_count = _deduplicate_candidate_attempts([
+        (candidate, None),
+    ])
+
+    assert duplicate_count == 0
+    assert len(unique) == 1
+    record, result = unique[0]
+    assert record.eligible is False
+    assert "candidate_result_missing_or_not_mapping" in record.rejection_reasons
+    assert record.metrics["candidate_result_validation"] == {
+        "status": "failed_closed",
+        "reason": "candidate_result_missing_or_not_mapping",
+        "observed_type": "NoneType",
+    }
+    assert result == {}
+
+
 def test_duplicate_candidate_attempts_fail_closed_on_conflicting_gate_evidence():
     from hypatiax.tools.symbolic.discovery_contracts import (
         CandidateRecord,
