@@ -3970,19 +3970,24 @@ class HybridSystemV50_2Method(BaseMethod):
         # serialisation and cleanup inside the method/subprocess deadlines.
         # Three full searches could consume the entire outer budget before
         # the worker has a chance to return its best result.
-        _MAX_RETRIES_V50_2 = 2
-        _reserved_overhead = 300
-        # Reserve bounded time for 3 search strategies × 3 training folds
-        # (270s), plus 3 independent fold-local structure searches (90s)
-        # used to seed the final candidate pool. All use training rows only.
-        _fold_validation_reserve = 360
-        _t_available = max(120, _METHOD_TIMEOUT_SECS - _reserved_overhead)
-        _budget_per_attempt = max(
-            60, (_t_available - _fold_validation_reserve) // _MAX_RETRIES_V50_2
+        from hypatiax.experiments.benchmarks.exp2_timeout_budget import (
+            resolve_exp2_hybrid_timeout_budget,
         )
-        # Respect the caller's PySR timeout while ensuring fold selection plus
-        # final retries fit inside the outer per-method deadline.
-        _per_attempt_to = min(_budget_per_attempt, _PYSR_TIMEOUT)
+        _timeout_budget = resolve_exp2_hybrid_timeout_budget(
+            method_timeout_seconds=_METHOD_TIMEOUT_SECS,
+            pysr_timeout_seconds=_PYSR_TIMEOUT,
+        )
+        _MAX_RETRIES_V50_2 = _timeout_budget["max_retries"]
+        _per_attempt_to = _timeout_budget["per_attempt_timeout_seconds"]
+        print(
+            "[EXP2-TIMEOUT-BUDGET] "
+            f"method={_timeout_budget['method_timeout_seconds']}s "
+            f"pysr_requested={_timeout_budget['pysr_timeout_seconds']}s "
+            f"per_attempt={_per_attempt_to}s "
+            f"subprocess={_timeout_budget['subprocess_timeout_seconds']}s "
+            f"fold_reserve={_timeout_budget['fold_validation_reserve_seconds']}s",
+            flush=True,
+        )
 
         from hypatiax.experiments.benchmarks.exp2_llm_mode import (
             resolve_exp2_hybrid_llm_settings,
@@ -4174,10 +4179,7 @@ class HybridSystemV50_2Method(BaseMethod):
         # gracefully killed) before the parent thread is force-killed.
         # Old value (_PYSR_TIMEOUT + 500 = 1100s) EXCEEDED the 900s method
         # budget, leaving orphaned subprocesses and guaranteeing a timeout.
-        _subprocess_timeout = min(
-            max(60, _METHOD_TIMEOUT_SECS - 100),
-            (2 * _per_attempt_to) + 280 + _fold_validation_reserve,
-        )
+        _subprocess_timeout = _timeout_budget["subprocess_timeout_seconds"]
         # FIX-ISSUE10B-OUTER-TIMEOUT: see matching comment in
         # SymbolicEngineMethod.run — same handoff pattern.
         self._proc_box = _ProcBox()

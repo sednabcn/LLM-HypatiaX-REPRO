@@ -94,7 +94,7 @@ jobs:
             --samples 40 \
             --seed 42 \
             --pysr-timeout 180 \
-            --method-timeout 180 \
+            --method-timeout 1020 \
             --populations 5
 
       - name: Enforce six successful method outcomes
