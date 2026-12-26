@@ -6,11 +6,13 @@ there is no retry at an implicit provider default that would violate arm parity.
 """
 from __future__ import annotations
 
+import math
 import os
 import tempfile
 import threading
 
 _state = threading.local()
+_LOCAL_BUDGET_LOCK = threading.Lock()
 
 
 def configured_temperature() -> float:
@@ -28,32 +30,73 @@ class BudgetExceeded(RuntimeError):
 
 
 def _usd(model, input_tokens, output_tokens):
-    # USD per million tokens; unlisted models are priced high on purpose
-    inp, out = (3, 15) if str(model).startswith("claude-sonnet-4") else (10, 50)
-    return (input_tokens * inp + output_tokens * out) / 1e6
+    """Conservative USD estimate per million tokens for supported model families.
+
+    Sonnet input is charged at 1.5x the standard input rate to cover cache-write
+    pricing conservatively; cache reads are therefore intentionally overcharged.
+    """
+    inp, out = (4.5, 15) if str(model).startswith("claude-sonnet-4") else (10, 50)
+    return (float(input_tokens) * inp + float(output_tokens) * out) / 1_000_000
 
 
 def _ledger():
-    """A file, so the total survives the forked process used for each case."""
+    """Shared file path inherited by the pilot's worker subprocesses."""
     return os.environ.get("LLM_BUDGET_FILE") or os.path.join(
-        os.environ.get("RUNNER_TEMP") or tempfile.gettempdir(), "llm_spend.txt")
+        os.environ.get("RUNNER_TEMP") or tempfile.gettempdir(), "llm_spend.txt"
+    )
+
+
+def _read_spent(handle) -> float:
+    handle.seek(0)
+    total = 0.0
+    for line in handle:
+        if line.strip():
+            try:
+                value = float(line.strip())
+            except ValueError as exc:
+                raise RuntimeError("LLM spend ledger is corrupt; refusing further provider calls") from exc
+            if not math.isfinite(value) or value < 0:
+                raise RuntimeError("LLM spend ledger contains an invalid amount")
+            total += value
+    return total
 
 
 def spent_usd() -> float:
+    """Return the current shared ledger total."""
+    path = _ledger()
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "a+", encoding="utf-8") as handle:
+        try:
+            import fcntl
+        except ImportError:  # pragma: no cover - non-POSIX local development
+            with _LOCAL_BUDGET_LOCK:
+                return _read_spent(handle)
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        try:
+            return _read_spent(handle)
+        finally:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+
+def _budget_limit() -> float:
+    raw = os.environ.get("LLM_BUDGET_USD", "0").strip()
     try:
-        with open(_ledger()) as f:
-            return sum(float(line) for line in f if line.strip())
-    except FileNotFoundError:
-        return 0.0
-
-
-def _record(usd):
-    with open(_ledger(), "a") as f:
-        f.write(f"{usd:.8f}\n")
+        value = float(raw or 0)
+    except ValueError as exc:
+        raise ValueError("LLM_BUDGET_USD must be a non-negative USD amount") from exc
+    if not math.isfinite(value) or value < 0:
+        raise ValueError("LLM_BUDGET_USD must be a finite non-negative USD amount")
+    return value
 
 
 def create_message(client, **kwargs):
-    """Make exactly one SDK request; SDK retries are disabled by client construction."""
+    """Make one SDK request, enforcing a shared conservative per-run spend cap.
+
+    The ledger lock is held through the provider request so concurrent worker
+    processes cannot all pass the same remaining-budget check. If a request
+    errors after it may have reached the provider, its worst-case estimate is
+    charged to the ledger conservatively.
+    """
     req = configured_temperature()
     kwargs = {**kwargs, "temperature": req}
     _state.info = {
@@ -63,36 +106,103 @@ def create_message(client, **kwargs):
         "input_tokens": None, "output_tokens": None,
         "cache_read_input_tokens": None, "cache_creation_input_tokens": None,
     }
-    budget = float(os.environ.get("LLM_BUDGET_USD") or 0)  # 0 or unset: no limit
-    worst = 0.0
-    if budget:
-        # worst case for this call: about 2 characters per input token, full max_tokens out
-        worst = _usd(kwargs.get("model"), len(str(kwargs.get("messages"))) / 2,
-                     kwargs.get("max_tokens", 0))
-        if spent_usd() + worst > budget:
-            _state.info = {**_state.info, "request_attempted": False, "provider_request_count": 0}
-            raise BudgetExceeded(
-                f"budget limit reached: spent ${spent_usd():.4f} of ${budget:.2f}; request not sent")
-    try:
-        resp = client.messages.create(**kwargs)
-    except Exception as exc:
-        _state.info = {**_state.info, "response_received": False,
-                       "provider_error": f"{type(exc).__name__}: {exc}"[:500]}
-        raise
-    usage = getattr(resp, "usage", None)
-    _state.info = {
-        **_state.info, "temperature_sent": True, "response_received": True,
-        "input_tokens": getattr(usage, "input_tokens", None),
-        "output_tokens": getattr(usage, "output_tokens", None),
-        "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", None),
-        "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", None),
-    }
-    if budget:
-        used_in = sum(getattr(usage, k, 0) or 0 for k in
-                      ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
-        used_out = getattr(usage, "output_tokens", 0) or 0
-        usd = _usd(kwargs.get("model"), used_in, used_out) if usage else worst
-        _record(usd)
-        print(f"    [spend] call ${usd:.4f} ({used_in} in, {used_out} out), "
-              f"job total ${spent_usd():.4f} of ${budget:.2f}", flush=True)
-    return resp
+    budget = _budget_limit()
+    if not budget:
+        try:
+            resp = client.messages.create(**kwargs)
+        except Exception as exc:
+            _state.info = {**_state.info, "response_received": False,
+                           "provider_error": f"{type(exc).__name__}: {exc}"[:500]}
+            raise
+        usage = getattr(resp, "usage", None)
+        _state.info = {
+            **_state.info, "temperature_sent": True, "response_received": True,
+            "input_tokens": getattr(usage, "input_tokens", None),
+            "output_tokens": getattr(usage, "output_tokens", None),
+            "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", None),
+            "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", None),
+        }
+        return resp
+
+    # Intentionally round input upward and assume max_tokens are all generated.
+    # This is a preflight estimate, not provider-authoritative tokenization.
+    input_estimate = math.ceil(len(str(kwargs.get("messages", ""))) / 2)
+    output_estimate = int(kwargs.get("max_tokens") or 0)
+    worst = _usd(kwargs.get("model"), input_estimate, output_estimate)
+    path = _ledger()
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "a+", encoding="utf-8") as handle:
+        try:
+            import fcntl
+        except ImportError:  # pragma: no cover - non-POSIX local development
+            fcntl = None
+        lock = _LOCAL_BUDGET_LOCK if fcntl is None else None
+        if lock is not None:
+            lock.acquire()
+        try:
+            if fcntl is not None:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            current = _read_spent(handle)
+            if current + worst > budget:
+                _state.info = {
+                    **_state.info, "request_attempted": False,
+                    "provider_request_count": 0, "budget_blocked": True,
+                    "budget_spent_usd": round(current, 8),
+                    "budget_limit_usd": budget,
+                    "budget_preflight_estimate_usd": round(worst, 8),
+                }
+                raise BudgetExceeded(
+                    f"budget limit reached: spent ${current:.4f} of ${budget:.2f}; "
+                    f"estimated request ${worst:.4f}; provider request not sent"
+                )
+            try:
+                resp = client.messages.create(**kwargs)
+            except Exception as exc:
+                # The provider may have received/billed the request despite a
+                # transport error; reserve the full estimate to avoid overspend.
+                handle.seek(0, os.SEEK_END)
+                handle.write(f"{worst:.8f}\n")
+                handle.flush()
+                _state.info = {
+                    **_state.info, "response_received": False,
+                    "budget_charged_usd": round(worst, 8),
+                    "provider_error": f"{type(exc).__name__}: {exc}"[:500],
+                }
+                raise
+            usage = getattr(resp, "usage", None)
+            _state.info = {
+                **_state.info, "temperature_sent": True, "response_received": True,
+                "input_tokens": getattr(usage, "input_tokens", None),
+                "output_tokens": getattr(usage, "output_tokens", None),
+                "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", None),
+                "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", None),
+            }
+            if usage is None:
+                charged = worst
+            else:
+                # Charge all input classes at the conservative 1.5x Sonnet input rate.
+                used_in = sum(
+                    getattr(usage, key, 0) or 0
+                    for key in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+                )
+                used_out = getattr(usage, "output_tokens", 0) or 0
+                charged = _usd(kwargs.get("model"), used_in, used_out)
+            handle.seek(0, os.SEEK_END)
+            handle.write(f"{charged:.8f}\n")
+            handle.flush()
+            total = _read_spent(handle)
+            _state.info = {
+                **_state.info, "budget_charged_usd": round(charged, 8),
+                "budget_spent_usd": round(total, 8), "budget_limit_usd": budget,
+                "budget_preflight_estimate_usd": round(worst, 8),
+            }
+            print(
+                f"    [llm-budget] call=${charged:.4f}; run total=${total:.4f}/${budget:.2f}",
+                flush=True,
+            )
+            return resp
+        finally:
+            if fcntl is not None:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+            if lock is not None:
+                lock.release()
