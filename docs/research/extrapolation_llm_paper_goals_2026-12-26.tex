@@ -1,0 +1,238 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,array,enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\setlist{leftmargin=*}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\title{When does adding an LLM improve far-region prediction?\\\large Goals and evidence plan for a new paper}
+\author{RR (draft for author review, prepared with Claude)}
+\date{26 December 2026}
+\begin{document}
+\maketitle
+
+\section{Decision and goal}
+The new paper starts from the scientific evidence instead of filling the empty sections of the current manuscript. It is built around one question:
+\begin{quote}
+\emph{When does adding an LLM improve far-region prediction over a non-LLM baseline given identical data?}
+\end{quote}
+\textbf{What the evidence supports today:} no established benefit, plus one hypothesis to be pre-specified and tested. A positive claim needs new runs on equations not yet seen.
+
+Goals, in order:
+\begin{enumerate}
+\item Report what the existing paired comparisons establish, with every failure in the denominator.
+\item State the v4c signal as a hypothesis, not a finding.
+\item Test it with a confirmatory study whose rules are fixed before any run.
+\item Explain where LLM help appears and where it does not, without pooling unlike systems.
+\end{enumerate}
+This document records a plan. No experiment was run to write it.
+
+\section{Evidence inventory}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}YYY@{}}
+\toprule
+Evidence & What it supports & Role in the new paper\\
+\midrule
+Core-15, three arms, 300 matched datasets & No established LLM benefit: the paired intervals include zero & Main result\\
+Failure benchmark v4c: 10 wins, 2 losses ($p=0.039$); by family 9--2 ($p=0.065$) & A promising signal, not a finding & Exploratory; the hypothesis to test\\
+Failure benchmark v3c: controls passed 10 of 20 runs & Nothing until the fault is explained & Leave out\\
+DeFi: corrected hybrid matches pure LLM on all five seeds & The hybrid adds nothing over the LLM there; no extrapolation claim from this comparison & Supplement at most\\
+Exp2, one seed, 98 equations & Not yet enough: unpaired code versions; some methods give identical outputs & Wait for new runs\\
+v50.2 forward validation, three cases & No causal conclusion & Leave out\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Main result: Core-15 LLM toggle}
+Workflow run 49381716759 compared PySR-only, Hypatia without LLM proposals and Hypatia with LLM proposals on 15 equations, four split protocols and five seeds. All 300 split--seed--equation datasets have identical fingerprints across the three arms. Data had 5\% noise; the LLM was \texttt{claude-sonnet-4-6}.
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Outcome (300 records per arm) & PySR-only & No LLM & With LLM\\
+\midrule
+Evaluation success & 300 & 229 & 248\\
+Scientific gate passed & 283 & 240 & 254\\
+Finite far-region $R^2$ & 276 & 237 & 246\\
+Median far $R^2$, finite records & 0.99939 & 0.99896 & 0.99985\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Split & Seed pairs & Median paired $\Delta R^2$ & 95\% interval & Holm $p$\\
+\midrule
+Random 80/20 & 61 & 0.00000055 & [0, 0.000054] & 0.54\\
+Random 40/60 & 57 & 0 & [0, 0.000160] & 0.67\\
+PCA 80/20 & 58 & 0.000032 & [0, 0.000155] & 0.21\\
+PCA 40/60 & 47 & 0.000022 & [0, 0.000226] & 0.14\\
+\bottomrule
+\end{tabular}
+\end{center}
+Intervals are equation-cluster bootstrap percentiles over 13 clusters; Holm adjustment covers 12 contrasts.
+
+\textbf{How to write it.} The LLM arm completes more often, which is a descriptive difference. The predictive difference is not established. The paired analysis uses only pairs with finite values, so it must be read beside the success counts. Median $R^2$ near 1 also leaves little room to improve: these equations may be too easy to show a benefit. That is a reading of the numbers, not a tested claim.
+
+\section{The hypothesis: the v4c blend}
+\subsection{Design}
+Each equation's training rows are split into a fit part (80\%) and an edge part (the outer 20\%). The baselines are the training mean, linear, polynomial, power-law and sparse-term fits; the selected baseline is chosen on the edge rows. The LLM is called once per equation and seed. The blend is $\hat y=b+\theta(\ell-b)$, with baseline $b$, LLM formula $\ell$ and $\theta\in[0,1]$ fitted on the edge rows. Far-region targets are used for scoring only. Success is far $R^2\ge0.95$ on the median over five seeds.
+
+\subsection{Results}
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Method & All (340) & Controls (4) & Feynman (113) & Generated (200) & Literature (23)\\
+\midrule
+Selected baseline & 62 & 4 & 35 & 21 & 2\\
+Neural network & 12 & 2 & 10 & 0 & 0\\
+LLM formula alone & 24 & 1 & 19 & 4 & 0\\
+Blend with baseline & 70 & 4 & 42 & 21 & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Seed & Blend & Baseline & LLM & Wins--losses & $p$\\
+\midrule
+42 & 71 & 62 & 32 & 12--3 & 0.035\\
+99 & 70 & 62 & 28 & 11--3 & 0.057\\
+123 & 69 & 62 & 29 & 10--3 & 0.092\\
+777 & 73 & 62 & 30 & 11--0 & 0.001\\
+2024 & 72 & 62 & 25 & 14--4 & 0.031\\
+Median over seeds & 70 & 62 & 24 & 10--2 & 0.039\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Why it is not yet a finding}
+\begin{itemize}
+\item By family the result is 9--2, $p=0.065$. That test was added after the results were seen.
+\item The blend was designed after an earlier pipeline had run on equations from the same protocol.
+\item The validator and the handling of constant replies changed after a first seed-42 run.
+\item One model and one prompt; synthetic equations; $p$ is not adjusted for other comparisons.
+\item The LLM formula alone succeeds less often than the selected baseline (24 against 62).
+\item \textbf{Information is not identical.} The LLM sees far-region inputs (never targets); the baselines do not use them. The research question says ``identical data'', so the new study must remove this difference.
+\end{itemize}
+
+\section{The failure dataset}
+Two objects share the name and should be kept apart in the paper.
+\begin{itemize}
+\item \textbf{Literature table:} 62 sourced rows of published LLM, neural-network and PySR far-region or out-of-distribution failures (\path{reports/exp2_extrap_eval/literature_failure_dataset/}). It records what papers reported. Many sources are preprints of unknown peer-review status, and some rows were read only from search snippets, so check a row before citing it.
+\item \textbf{Benchmark protocol:} 341 equations in four strata, never pooled (\path{hypatiax/protocols/experiment_protocol_literature_failures.py}).
+\end{itemize}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lrrY@{}}
+\toprule
+Stratum & Equations & Families & Basis\\
+\midrule
+Literature failures & 23 & 7 & Reported failures, and the failing method was PySR\\
+Controls & 4 & 4 & Easy targets; below 0.95 flags a pipeline fault\\
+Feynman extrapolation & 114 & 108 & Not previously measured\\
+Generated families & 200 & 8 & Correlated within a family\\
+\bottomrule
+\end{tabularx}
+\end{center}
+One equation exceeded the case time limit, leaving 340 scored. The dataset motivates the study; it does not show that LLMs fail on these targets.
+
+\subsection{Why v3c is left out}
+On v3c the hybrid succeeded in 87 of 1,700 runs and the neural network in 71; the extra successes come from four equations. Controls passed in 10 of 20 runs for both, and in none for the LLM formula. The v3c LLM prompt contained no data rows, and the neural baseline was weak. These are limits of the design; the control failure has not been diagnosed here.
+
+\section{Secondary and excluded evidence}
+\subsection{DeFi routing correction (supplement at most)}
+Out of 74 tasks, the reported hybrid had 67 near-perfect results on every seed. Replacing each score with that of the method named in its routing decision gives 44, 46, 46, 47 and 48 for seeds 42, 99, 123, 777 and 2024, equal to pure LLM each time. This shows a reporting fault and no hybrid gain over the LLM. It is not a far-region comparison.
+
+\subsection{Exp2 and v50.2 (not used yet)}
+\begin{itemize}
+\item Between two seed-42 runs on different commits, v50.2 scored successes rose from 44 to 76 of 98. On the 31 strictly paired cases, 10 improved, 15 worsened and 6 tied.
+\item Forward validation has no same-source control, so its effect is unmeasured.
+\item A previous no-LLM diagnostic still recorded an LLM call. An environment switch is therefore not proof that the LLM was off.
+\item A one-equation Photon energy holdout is in progress; its first run had a fold-configuration failure in the sixth method, with a fix proposed in pull request 872. It is not evidence for this paper.
+\end{itemize}
+
+\section{Confirmatory study}
+\subsection{Rules to fix before running}
+\begin{enumerate}
+\item \textbf{Cases:} equations not used by any earlier run. The existing 340 cannot confirm the signal.
+\item \textbf{Arms:} selected baseline, LLM formula alone, and blend. A stronger non-LLM symbolic-regression arm is recommended.
+\item \textbf{Information parity:} every arm gets the same rows. Either withhold far inputs from the LLM or let the baselines use them.
+\item \textbf{Seeds and score:} seeds 42, 99, 123, 777, 2024; median per equation; success at far $R^2\ge0.95$.
+\item \textbf{Failures:} unusable replies, timeouts and non-finite predictions count as misses and are reported.
+\item \textbf{Unit and test:} the family. Primary test: two-sided exact sign test on discordant families, blend against baseline, $\alpha=0.05$.
+\item \textbf{Controls:} any arm below 0.95 on a control blocks interpretation until explained.
+\item \textbf{Stopping:} the number of families is fixed in advance; no adding cases after looking.
+\item \textbf{Reporting:} publish the result whatever it is.
+\end{enumerate}
+The protocol file already holds a pre-registration with a different primary test (one-sided Wilcoxon on family means, full system against no-LLM). The new study needs its own frozen document that says which applies.
+
+\subsection{Pairing and proof}
+Both arms use the same commit, data and splits. Outputs must record dataset hashes, the route taken, whether the LLM was called, the model name, the prompt hash and the predictions, so that far $R^2$ can be recomputed.
+
+\subsection{How many families}
+Power of the two-sided exact sign test by number of \emph{discordant} families and true win rate:
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Discordant families & Wins needed & 0.7 & 0.8 & 0.9\\
+\midrule
+11 & 10 & 0.11 & 0.32 & 0.70\\
+15 & 12 & 0.30 & 0.65 & 0.94\\
+20 & 15 & 0.42 & 0.80 & 0.99\\
+25 & 18 & 0.51 & 0.89 & 1.00\\
+30 & 21 & 0.59 & 0.94 & 1.00\\
+\bottomrule
+\end{tabular}
+\end{center}
+If the true win rate is near 80\%, about 20 discordant families are needed. This is far more than 20 families in total: v4c had 11 discordant families among roughly 127 in the protocol. At that rate, 20 would take about 230 unseen families. This is a rough estimate that assumes the same family definition and a similar mix of equations. A pilot should check the discordance rate, and pilot equations must not enter the confirmatory set.
+
+\section{A second result without paid calls (proposed, not run)}
+From saved records, measure how well training fit predicts far-region performance across equations. If it predicts poorly and this holds across equations and families, it could be a second solid result. Fix the measure (for example, rank correlation between edge-row error and far-region success) before looking, and report it by stratum.
+
+\section{Paper outline}
+\begin{enumerate}
+\item Question and why interpolation accuracy does not answer it.
+\item Protocol: splits, information available to each arm, success threshold, failure accounting.
+\item Core-15 result: no established benefit.
+\item Exploratory v4c analysis and the hypothesis it suggests.
+\item Confirmatory study (only once run).
+\item Training fit against far-region performance (only if it holds).
+\item Limitations and reproducibility.
+\end{enumerate}
+
+\subsection{Claims}
+\begin{tabularx}{\textwidth}{@{}YY@{}}
+\toprule
+Can say now & Cannot say\\
+\midrule
+No LLM benefit is established on Core-15. & The LLM has no effect.\\
+v4c suggests a benefit worth testing. & The blend improves extrapolation.\\
+High training $R^2$ does not guarantee far-region accuracy. & Forward validation helps v50.2.\\
+\bottomrule
+\end{tabularx}
+
+\section{Open decisions and next steps}
+\begin{enumerate}
+\item Choose the source of unseen equations and families.
+\item Decide the information-parity rule.
+\item Approve a budget for paid calls, or publish the negative-and-hypothesis version without them.
+\item Freeze the pre-registration, then pilot, then run.
+\item Trace every number in the paper to a saved file and get an independent read.
+\end{enumerate}
+
+\section{Repository sources}
+\begin{itemize}\small
+\item \path{paper/exp1/04_core15_five_seed_results.tex}
+\item \path{paper/exp1/05_v4c_literature_failure.tex}, \path{05_v4c_tables.tex}, \path{v4c_decision.txt}
+\item \path{reports/exp1_failure/report.tex} (branch \path{report-exp1-failure})
+\item \path{paper/jmlr_paper_main_skeleton.tex} (DeFi correction)
+\item \path{docs/research/hybrid_discovery_v50_2_baseline_comparison_audit_2026-12-25.md}
+\item \path{docs/research/hybrid_discovery_v50_2_execution_and_scientific_readiness_2026-12-25.md}
+\end{itemize}
+Figures are taken from these files; run artifacts were not reopened.
+\end{document}
