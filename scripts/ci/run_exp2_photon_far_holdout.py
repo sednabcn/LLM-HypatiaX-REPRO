@@ -177,6 +177,10 @@ def main() -> int:
         "all_six_fits_successful": all(item["fit_success"] for item in method_status.values()),
         "far_predictions_verified": far_summary["prediction_audit_verified_count"],
         "far_predictions_unavailable": far_summary["prediction_audit_unavailable_count"],
+        "context_disclosure": (
+            "The canonical equation name/description is supplied to methods; this is "
+            "conditional far-range prediction, not blind equation identification."
+        ),
         "interpretation": (
             "Far-target R2/RMSE are the generalization outcomes. Null far scores or "
             "unavailable prediction audits remain explicit method outcomes; they are not passes."
