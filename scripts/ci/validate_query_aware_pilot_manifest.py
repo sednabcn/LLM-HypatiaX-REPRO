@@ -114,8 +114,15 @@ def validate_manifest(data: dict) -> list[str]:
     h_config.pop("llm_proposals_enabled", None)
     require(n_config == h_config,
             "H and N configurations must be identical except llm_proposals_enabled")
-    require(arms["P"]["config"].get("system") == "pysr_only",
+
+    p_config = arms["P"]["config"]
+    require(p_config.get("system") == "pysr_only",
             "P must identify the standalone pysr_only baseline")
+    require(p_config.get("search_budget") == h_config.get("search_budget"),
+            "P and HypatiaX arms must use the same declared PySR search budget")
+    for key in ("timeout_policy", "retry_policy"):
+        require(p_config.get(key) == h_config.get(key),
+                f"P and HypatiaX arms must share {key}")
 
     info = data.get("information_contract")
     require(isinstance(info, dict), "information_contract is required")

@@ -6,13 +6,14 @@
 
 - A standard-library manifest validator for the pilot's fixed design: eight families, four per stratum, two instances per family, and three fixed seeds.
 - An explicit H/N configuration parity check: the two HypatiaX arms must be identical except for \`llm_proposals_enabled\`.
-- Required array hashes, row counts, training-only selection, fresh structure search in each inner fold, withheld equation identity, and sealed query-target assertions.
+- A P/H/N resource-contract check requiring the same declared PySR search budget, timeout policy, and retry policy.
+- Required array hashes, row counts, sealed query-target declarations, training-only selection, fresh structure search in each inner fold, and withheld equation identity.
 - A strict budget declaration requiring a shared atomic aggregate ledger, an aggregate cap no smaller than any per-job cap, and provider calls explicitly unauthorized during preflight.
 - An optional offline prompt-size/cost estimator. It reads local \`.txt\` prompt fixtures only, uses a documented characters/2 token heuristic and user-supplied prices, and never contacts a provider. Its output is an estimate, not an invoice or tokenization guarantee.
 
 ## Validate a draft manifest
 
-Create a manifest from the schema/template after the cohort and arrays have been independently prepared. Then run:
+Create a JSON manifest following the fields and constraints enforced in \`validate_query_aware_pilot_manifest.py\`. Then run:
 
 \`\`\`bash
 python scripts/ci/validate_query_aware_pilot_manifest.py path/to/pilot_manifest.json
@@ -43,7 +44,7 @@ The equation manifest remains unpopulated by design. Family selection and novelt
 ## Tests
 
 \`\`\`bash
-python -m unittest tests.test_query_aware_pilot_manifest -v
+python -m unittest discover -s tests -p 'test_query_aware_pilot_manifest.py' -v
 \`\`\`
 
 These are deterministic local contract tests. They do not establish experiment readiness or scientific validity.

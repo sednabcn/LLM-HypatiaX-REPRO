@@ -54,7 +54,7 @@ def valid_manifest():
         "seeds": [42, 99, 123],
         "families": families,
         "arms": {
-            "P": {"config": {"system": "pysr_only", "search_budget": {"pysr_seconds": 180}}},
+            "P": {"config": {"system": "pysr_only", "search_budget": {"pysr_seconds": 180, "method_seconds": 1020}, "timeout_policy": "same", "retry_policy": "same"}},
             "N": {"config": common},
             "H": {"config": h},
         },
@@ -93,6 +93,12 @@ class TestPilotManifest(unittest.TestCase):
     def test_rejects_h_n_configuration_drift(self):
         manifest = valid_manifest()
         manifest["arms"]["H"]["config"]["search_budget"]["pysr_seconds"] = 60
+        with self.assertRaises(pilot_manifest.ManifestError):
+            pilot_manifest.validate_manifest(manifest)
+
+    def test_rejects_p_budget_mismatch(self):
+        manifest = valid_manifest()
+        manifest["arms"]["P"]["config"]["search_budget"]["pysr_seconds"] = 60
         with self.assertRaises(pilot_manifest.ManifestError):
             pilot_manifest.validate_manifest(manifest)
 
