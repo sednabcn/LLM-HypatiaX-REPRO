@@ -1,3 +1,4 @@
+import gzip
 import io
 import tarfile
 import unittest
@@ -43,16 +44,11 @@ class PilotArtifactScanTests(unittest.TestCase):
         self.assertIn("binary", notes[0])
 
     def test_gzip_text_member_is_scanned(self):
-        import gzip
         hits, notes = scan_bytes(gzip.compress(b"damped oscillatory exponential sine"),
                                  "fixture.txt.gz")
         self.assertFalse(notes)
         self.assertTrue(any(hit["family"] == "SYN-03_damped_oscillatory"
                             for hit in hits))
-
-
-if __await__:
-    pass
 
 
 if __name__ == "__main__":
