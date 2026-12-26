@@ -31,22 +31,58 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/research-pdf-build"
+
+          report_failure() {
+            local tex="$1"
+            local stage="$2"
+            local log="$3"
+            echo "::error file=docs/research/${tex}::${stage} failed"
+            if [[ -n "${log}" && -f "${log}" ]]; then
+              echo "----- ${stage} log (last 120 lines): ${log} -----"
+              tail -n 120 "${log}"
+              echo "----- end log -----"
+            fi
+            exit 1
+          }
+
           while IFS='|' read -r tex pdf; do
+            [[ -n "${tex}" && -n "${pdf}" ]] || continue
             base="${tex%.tex}"
             out="${RUNNER_TEMP}/research-pdf-build/${base}"
-            mkdir -p "$out"
+            mkdir -p "${out}"
+            echo "::group::Build docs/research/${tex}"
+
             for pass in 1 2; do
-              pdflatex -interaction=nonstopmode -halt-on-error \
-                -file-line-error -output-directory="$out" \
-                "docs/research/$tex" > "$out/pass-${pass}.log"
+              log="${out}/pass-${pass}.log"
+              if ! pdflatex -interaction=nonstopmode -halt-on-error \
+                -file-line-error -output-directory="${out}" \
+                "docs/research/${tex}" > "${log}" 2>&1; then
+                report_failure "${tex}" "pdflatex pass ${pass}" "${log}"
+              fi
             done
-            test -s "$out/$base.pdf"
-            pdfinfo "$out/$base.pdf" > "$out/pdfinfo.txt"
-            pdftotext "$out/$base.pdf" "$out/$base.txt"
-            test -s "$out/$base.txt"
-            grep -qi "query-aware" "$out/$base.txt"
-            cp "$out/$base.pdf" "docs/research/$pdf"
-            echo "Built and validated docs/research/$pdf"
+
+            if [[ ! -s "${out}/${base}.pdf" ]]; then
+              report_failure "${tex}" "PDF output missing or empty" "${out}/pass-2.log"
+            fi
+            if ! pdfinfo "${out}/${base}.pdf" > "${out}/pdfinfo.txt" 2>&1; then
+              report_failure "${tex}" "pdfinfo validation" "${out}/pdfinfo.txt"
+            fi
+            if ! pdftotext "${out}/${base}.pdf" "${out}/${base}.txt" 2> "${out}/pdftotext.log"; then
+              report_failure "${tex}" "pdftotext validation" "${out}/pdftotext.log"
+            fi
+            if [[ ! -s "${out}/${base}.txt" ]]; then
+              report_failure "${tex}" "Extracted PDF text is empty" "${out}/pdfinfo.txt"
+            fi
+            if ! grep -qi "query-aware" "${out}/${base}.txt"; then
+              echo "::error file=docs/research/${tex}::PDF text does not contain required phrase 'query-aware'"
+              echo "Extracted text preview:"
+              head -n 40 "${out}/${base}.txt"
+              exit 1
+            fi
+
+            cp "${out}/${base}.pdf" "docs/research/${pdf}"
+            echo "Built and validated docs/research/${pdf}"
+            echo "::endgroup::"
           done <<'EOF'
           extrapolation_llm_paper_goals_2026-12-26.tex|extrapolation_llm_paper_goals_2026-12-26.pdf
           parity_rule_experiment_2026-12-26.tex|parity_rule_experiment_2026-12-26.pdf
