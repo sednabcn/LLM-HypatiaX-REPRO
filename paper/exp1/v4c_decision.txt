@@ -1,0 +1,4 @@
+exp1_v4c: EXCLUDED from the manuscript
+Rule: blend ahead, and exact sign test p < 0.05 per equation and per equation family.
+Per equation: 10 wins, 2 losses, p = 0.0386
+Per family: 9 wins, 2 losses, p = 0.0654

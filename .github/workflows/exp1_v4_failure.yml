@@ -194,3 +194,19 @@ jobs:
           name: v4c-manuscript
           path: paper/*.pdf
           if-no-files-found: warn
+
+  v4c_resume:
+    name: "Rerun exp1_v4_failure for missing results"
+    needs: [v4c_run_seeds, v4c_aggregate]
+    # only when results are missing: a completed run is never repeated, whatever its p-value
+    if: ${{ !cancelled() && needs.v4c_run_seeds.result == 'failure' && needs.v4c_aggregate.result == 'failure' && needs.v4c_aggregate.outputs.committed != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Start a rerun that reuses the saved replies
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
+          CONFIG: ${{ inputs.config || '{}' }}
+          SEEDS: ${{ inputs.seeds }}
+        run: python3 scripts/ci/v4c_resume.py

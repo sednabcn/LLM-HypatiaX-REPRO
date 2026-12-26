@@ -79,6 +79,9 @@ def build(records):
     diff = ok["blend_base"] - ok["baseline_selected"]
     verdict = "below" if p["sign_test_p"] < ALPHA else "not below"
 
+    # Inclusion rule: the blend must be ahead, and both tests must be below ALPHA.
+    include = p["wins"] > p["losses"] and p["sign_test_p"] < ALPHA and fam_p < ALPHA
+
     macros = {
         "VfourBlend": ok["blend_base"], "VfourBase": ok["baseline_selected"], "VfourLLM": ok["llm"],
         "VfourRouter": ok["router"], "VfourNN": ok["nn"], "VfourDiff": diff,
@@ -91,6 +94,11 @@ def build(records):
         "VfourFamVerdict": "below" if fam_p < ALPHA else "not below",
     }
     numbers = HEADER + "".join(rf"\newcommand{{\{k}}}{{{v}}}" + "\n" for k, v in macros.items())
+    numbers += "\\newif\\ifvfourevidence\n" + ("\\vfourevidencetrue\n" if include else "\\vfourevidencefalse\n")
+    decision = (f"exp1_v4c: {'INCLUDED in' if include else 'EXCLUDED from'} the manuscript\n"
+                f"Rule: blend ahead, and exact sign test p < {ALPHA} per equation and per equation family.\n"
+                f"Per equation: {p['wins']} wins, {p['losses']} losses, p = {p['sign_test_p']:.4f}\n"
+                f"Per family: {fam_wins} wins, {fam_losses} losses, p = {fam_p:.4f}\n")
 
     strata = [s for s in STRATA if s in pooled]
     arm_rows = [" & ".join([ARMS[arm], f"{ok[arm]}"] + [str(pooled[s]["successes"][arm]) for s in strata])
@@ -128,7 +136,7 @@ def build(records):
         "tab:v4c_discordant", "p{6.2cm}lrr", "Equation & Stratum & Baseline & Blend", disc_rows) + table(
         r"\texttt{exp1\_v4c}: replies without a usable formula (counted as misses for the LLM formula).",
         "tab:v4c_unusable", r"rp{5cm}p{7cm}", "Seed & Equation & Reason", bad_rows)
-    return {"v4c_numbers.tex": numbers, "05_v4c_tables.tex": main, "06_v4c_supplement_tables.tex": supp}
+    return {"v4c_decision.txt": decision, "v4c_numbers.tex": numbers, "05_v4c_tables.tex": main, "06_v4c_supplement_tables.tex": supp}
 
 
 def main(argv=None):
