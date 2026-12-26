@@ -1,13 +1,15 @@
 name: Build query-aware research PDFs
 
 on:
-  pull_request:
+  push:
+    branches: [master]
     paths:
       - "docs/research/*.tex"
       - ".github/workflows/research_docs_pdf.yml"
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   build-research-pdfs:
@@ -15,8 +17,6 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref }}
       - name: Install LaTeX and PDF validation tools
         run: |
           sudo apt-get update
@@ -52,18 +52,19 @@ jobs:
           parity_rule_experiment_2026-12-26.tex|parity_rule_experiment_2026-12-26.pdf
           GOAL_NEW_PAPER_EXTRAPOLATION_EVIDENCE.tex|GOAL_NEW_PAPER_EXTRAPOLATION_EVIDENCE.pdf
           EOF
-      - name: Commit regenerated PDFs to the pull request branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ github.head_ref }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/research/*.pdf
-          if git diff --cached --quiet; then
-            echo "PDFs already match the current TeX sources."
-            exit 0
-          fi
-          git commit -m "docs: regenerate query-aware research PDFs"
-          git push origin "HEAD:${BRANCH}"
+      - name: Open a PR with the regenerated PDFs
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ github.token }}
+          branch: docs/generated-query-aware-research-pdfs
+          delete-branch: true
+          commit-message: "docs: regenerate query-aware research PDFs"
+          title: "Regenerate query-aware extrapolation research PDFs"
+          body: |
+            Automatically generated from the merged TeX sources by the research PDF build workflow.
+            Each PDF was compiled with pdflatex and checked with pdfinfo and pdftotext.
+            No experiment or benchmark was run.
+          add-paths: |
+            docs/research/extrapolation_llm_paper_goals_2026-12-26.pdf
+            docs/research/parity_rule_experiment_2026-12-26.pdf
+            docs/research/GOAL_NEW_PAPER_EXTRAPOLATION_EVIDENCE.pdf
