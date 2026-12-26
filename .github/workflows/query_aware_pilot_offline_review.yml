@@ -1,0 +1,38 @@
+name: Query-aware pilot offline novelty review
+
+on:
+  push:
+    branches:
+      - research/pilot-artifact-scan-and-synthetic-canonicalization
+
+permissions:
+  contents: read
+
+jobs:
+  offline-novelty-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install symbolic review dependency
+        run: python -m pip install "sympy==1.14.0"
+      - name: Run scanner and symbolic identity screen
+        run: |
+          mkdir -p artifacts
+          python scripts/ci/scan_pilot_novelty_artifacts.py --root . --output artifacts/query_aware_pilot_artifact_scan.json
+          python scripts/ci/canonicalize_pilot_synthetic_families.py --output artifacts/query_aware_synthetic_symbolic_screen.json
+      - name: Run focused tests
+        run: |
+          python -m pytest -q tests/test_pilot_novelty_artifact_scan.py tests/test_pilot_synthetic_canonicalization.py
+      - name: Upload offline review reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: query-aware-pilot-offline-novelty-review
+          path: artifacts/query_aware_*.json
+          if-no-files-found: error
+          retention-days: 30
