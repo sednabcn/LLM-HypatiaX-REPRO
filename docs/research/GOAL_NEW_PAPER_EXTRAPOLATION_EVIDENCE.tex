@@ -1,0 +1,395 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\setlist{nosep,leftmargin=*}
+\newcommand{\Rtwo}{R^2}
+\newcommand{\LLM}{\mathrm{LLM}}
+\newcommand{\OOD}{\mathrm{OOD}}
+\newcommand{\Hypatia}{\textsc{HypatiaX}}
+\title{A Research Plan for Evidence-Based Far-Region Extrapolation\\
+\large When Does an LLM Add Predictive Value Beyond a Non-LLM Baseline?}
+\author{Research planning report}
+\date{26 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report defines the scientific scope, evidence boundary, and proposed confirmatory design for a new paper on far-region extrapolation. Its central question is whether enabling an LLM component improves prediction beyond a matched non-LLM pipeline when the equation families, data, code, split, compute budget, and evaluation rules are held fixed. The existing evidence does not establish a general LLM benefit. The strongest matched Core-15 campaign found no statistically robust incremental far-extrapolation effect; an exploratory v4c failure-dataset comparison produced a promising case-level signal that weakened when the independent unit was changed from cases to equation families. The existing Exp2 evidence is also insufficient for a confirmatory claim: the 98-equation run has comparability limitations, and the one-equation Photon far-holdout diagnostic stopped before the v50.2 search began because of a validation-fold configuration error. That fold error has since been fixed and merged, but the diagnostic has not yet been rerun.
+
+The proposed paper should therefore be designed around a negative-or-inconclusive baseline result and a pre-specified hypothesis, not around an anticipated positive result. It should use unseen equation families, family-clustered inference, a single failure definition, matched arms and budgets, explicit failure denominators, and a strict separation between training/validation selection and untouched far-region evaluation. The v4c data are exploratory and must not be reused as confirmatory test data. The paper should include failures and unavailable predictions as outcomes, not silently discard them.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Purpose and scope}
+
+The paper should answer one narrow scientific question:
+
+\begin{quote}
+\emph{When, if ever, does adding an LLM improve far-region prediction over a non-LLM baseline when both receive the same training information and are evaluated on the same unseen equation families?}
+\end{quote}
+
+This is not a paper about the full HypatiaX software architecture, a broad comparison of every available model, or the completion of the unfinished JMLR manuscript. It is an evidence-led study of extrapolation under distribution shift. The unit of scientific generalisation is the equation or equation family, not the individual seed, generated sample, or repeated run.
+
+The paper should distinguish four questions that are often conflated:
+
+\begin{enumerate}
+  \item \textbf{Predictive effect:} does enabling LLM proposals improve predictions in the untouched far region?
+  \item \textbf{Reliability effect:} does it change the probability of obtaining a finite, scientifically admissible prediction rather than a failure or unavailable result?
+  \item \textbf{Mechanism:} does the LLM contribute a genuinely novel and useful candidate, or does the final result come from the shared symbolic search, a fallback, or a selection rule?
+  \item \textbf{Generalisability:} does any observed effect transfer to equation families not used to develop, inspect, or tune the method?
+\end{enumerate}
+
+The primary paper should focus on the first two. Mechanism analyses are secondary and must not be used to rescue a null primary result. Generalisation must be assessed on held-out families, not inferred from additional seeds on already inspected equations.
+
+\section{Relationship to the existing Exp1 report}
+
+The existing Exp1 interpretation is retained in
+\texttt{docs/reports/exp1\_ablation\_five\_seed\_deep\_investigation.tex}.
+It is a source document for the historical five-seed ablation and its failure analysis. The newer Core-15 matched campaign is documented separately in
+\texttt{paper/exp1/04\_core15\_five\_seed\_results.tex} and
+\texttt{docs/reports/CORE15\_CAMPAIGN\_49381716759\_SCIENTIFIC\_RESULTS.md}.
+These collections must not be silently merged: they differ in task population, protocol, provenance, and estimand.
+
+The new paper should cite the existing report as background and then use the run-pinned evidence inventory in this document to decide what belongs in the main analysis, supplement, or exclusion log. It should not copy the historical paper's strongest claims without rechecking their data lineage and denominators.
+
+\section{Evidence inventory and present interpretation}
+
+\subsection{Core-15: strongest current matched evidence}
+
+The Core-15 campaign (workflow run \texttt{49381716759}) compares three arms:
+\texttt{pysr\_only}, \texttt{hypatia\_nollm}, and \texttt{hypatia}. It covers 15 equations, four split protocols (random 80/20, random 40/60, PCA 80/20, PCA 40/60), and five seeds (42, 99, 123, 777, 2024). It contains 60 worker files and 900 arm--equation--seed records. An independent audit found identical dataset fingerprints across all three arms for all 300 split--seed--equation groups. This makes paired analysis admissible for this campaign.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Core-15 aggregate outcomes; fixed denominator 300 per arm unless noted.}
+\begin{tabular}{lrrr}
+\toprule
+Outcome & PySR-only & Hypatia no-LLM & Hypatia + LLM\\
+\midrule
+Evaluation success & 300/300 & 229/300 & 248/300\\
+Scientific gate pass & 283/300 & 240/300 & 254/300\\
+Finite far-region $\Rtwo$ & 276/300 & 237/300 & 246/300\\
+Median far $\Rtwo$ (finite only) & 0.99939 & 0.99896 & 0.99985\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The LLM-enabled versus no-LLM paired far-$\Rtwo$ differences were very small. All four split-specific equation-cluster bootstrap 95\% intervals included zero. None of the four split-specific LLM-toggle contrasts remained significant after Holm correction across the 12 pairwise arm contrasts. The adjusted $p$-values for the LLM/no-LLM contrasts were 0.5371, 0.6680, 0.2148, and 0.1406. The observed evaluation-success difference (248/300 versus 229/300) is descriptive; its equation-cluster bootstrap interval for the mean difference was $[-5.0,21.7]$ percentage points.
+
+This is the strongest current evidence for the incremental LLM-toggle question because the arms share identical datasets and the analysis preserves equation clusters. It does \emph{not} establish a predictive benefit from enabling LLM proposals. It also does not establish that Hypatia is generally superior to PySR, and it is not a standalone neural-network comparison. Finite-only medians must always be accompanied by the fixed denominators and far-region status counts: unavailable predictions are not successful predictions.
+
+The campaign used 300 live LLM provider requests in the LLM arm and zero provider calls in the no-LLM and PySR-only arms. The requested model alias and prompt hash are recorded, but the provider did not expose an immutable backend build identifier. Runtime comparisons are descriptive because execution paths, timeouts, retries, and budgets differ.
+
+\subsection{Historical five-seed Exp1 failure analysis}
+
+The existing deep investigation documents cases where high in-range test scores coexist with severe far-region failure. Examples include Arrhenius and Impermanent Loss, where catastrophic far-region outcomes recur across seeds, and individual failures for Ideal Gas Law, Kinetic Energy, and Gravitational Force. It also shows that LLM activation often does not change the selected expression or metric: in the historical 75-case matched collection, the final expression was identical in 34 cases and test $\Rtwo$ was identical to numerical tolerance in 37 cases.
+
+These observations motivate failure-aware evaluation and candidate-acceptance diagnostics. They do not, by themselves, establish a new treatment effect. They are historical evidence from a different collection and should not be pooled with the Core-15 900-record campaign. The historical report explicitly treats the analysis as descriptive rather than confirmatory and warns that seeds are repeated measurements within equation families.
+
+\subsection{v4c failure-dataset comparison: exploratory signal only}
+
+The generated v4c summary currently records a same-data comparison with 340 case records, 11 equation-family clusters, and 12 discordant case-level comparisons. The recorded case-level comparison is 10 wins and 2 losses, with an exact sign-test $p=0.0386$. When the comparison is reduced to the family level, it is 9 wins and 2 losses, with $p=0.0654$. The generated summary also records 70 versus 62 successful outcomes (an 8-case difference, or 2.4 percentage points), five seeds ahead, three seed-level significant results, and ten unusable records.
+
+The case-level result is a hypothesis-generating signal, not a confirmatory finding. The family-level result does not cross the conventional 0.05 threshold, and 11 families are too few to provide a stable estimate of generalisation. The 340 rows must not be treated as 340 independent scientific units. The paper should report the family-level analysis as primary for this dataset and retain the case-level sign test only as a clearly labelled exploratory description.
+
+Most importantly, the v4c cases have already been inspected during development and interpretation. A further run on the same cases, even with more seeds, cannot independently confirm the observed signal. The v4c data must be excluded from the confirmatory test set. They may be included in an exploratory section or supplement, with the selection and inspection history disclosed.
+
+The generated file \texttt{paper/exp1/v4c\_numbers.tex} currently sets \texttt{\textbackslash vfourevidencefalse}. The new paper should not turn that conditional evidence back on in the original paper or silently promote the result to a main confirmatory claim.
+
+\subsection{v3c failure dataset: exclude pending fault resolution}
+
+The supplied evidence notes that the v3c controls passed only 10 of 20 cases. Until the reason is identified and the affected protocol is repaired and independently validated, this dataset cannot support a method comparison. It should be listed in the exclusion and remediation log, not used as a negative or positive scientific result. A failed control may indicate a benchmark or pipeline fault rather than a property of the methods.
+
+\subsection{DeFi matched ablation and component reconstruction}
+
+The DeFi matched LLM-proposal ablation has separate five-seed aggregates for random 40/60 and random 80/20. Its primary contrast is enabling LLM proposals within the symbolic discovery pipeline; it is not an LLM-only versus NN-only experiment. The family-cluster confidence intervals include zero and the family-level tests are not significant. Completion differences are modest and must be reported separately from predictive quality.
+
+A separate random 40/60 component reconstruction concerns the actual LLM--NN hybrid route. Its selected-route subsets are not unbiased samples of all cases, and its results cannot be transferred to Core-15, PCA splits, or the DeFi symbolic ablation. The current evidence does not isolate the causal contribution of NN regularisation, individual gates, or LLM--NN complementarity. These are distinct estimands and should not be combined into one headline result.
+
+\subsection{Exp2: current evidence is preliminary and non-confirmatory}
+
+The one-seed, 98-equation Exp2 benchmark is not currently suitable as a confirmatory comparison. The available notes identify unpaired code versions and methods that sometimes return identical outputs. Before using any part of it in the paper, the authors must establish same-commit execution, matched input/split fingerprints, method identity, and whether the apparently identical outputs arise from delegation, fallback, or genuinely equivalent predictions. Until those checks are closed, do not use it to claim a ranking or causal method effect.
+
+A separate six-method in-sample Photon-energy pilot (workflow run \texttt{51955522289}) completed all six fits and independently audited its aligned metric vectors. It is an in-sample diagnostic, not far-target evidence. Its high scores cannot be presented as evidence of extrapolation or blind equation discovery.
+
+The one-equation Photon far-target holdout (run \texttt{51983546624}) used seed 42, 80 noiseless samples, 64 training rows, and 16 far-target rows beyond the training feature range. The extrapolation multiplier was 2.0. The equation identity and description were supplied through the canonical protocol, so the task is conditional far-range prediction, not blind equation identification.
+
+Five methods produced audited far-region predictions:
+\begin{center}
+\small
+\begin{tabular}{lr}
+\toprule
+Method & Far-region $\Rtwo$\\
+\midrule
+PureLLM Baseline & 1.000000\\
+ImprovedNN & 0.932528\\
+EnhancedHybridSystemDeFi & 1.000000\\
+HybridSystemLLMNN all-domains & 1.000000\\
+SymbolicEngineWithLLM & 0.999999999999757\\
+HybridDiscoverySystem v50.2 & unavailable\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The six-method experiment is incomplete. Method 6 returned \texttt{NO\_CREDIBLE\_CANDIDATE} before search execution because the expanding-window validation windows overlapped for the 64-row training set. The failure report states \texttt{search\_execution=not\_started} and \texttt{far\_test\_data\_used=false}; therefore this is a fold-configuration failure, not evidence that the method searched and failed to discover the equation. The other five predictions are a one-equation, one-seed diagnostic and should not be generalised.
+
+The fold geometry was corrected in PR \#872: the validation fraction was changed from 0.20 to 0.18, giving three disjoint 12-row forward validation windows at starts 26, 39, and 52. The regression test checks ordering, disjointness, and the training-prefix property. PR \#872 is merged at commit \texttt{e581fbeff5a4601e83915d04786daff291021ed2}, and its post-merge runner-smoke and R2 policy checks passed. The corrected far-holdout experiment has \emph{not} yet been rerun. The previous run's estimated LLM spend was \$0.032163 against a \$3.00 cap.
+
+The current Exp2 status is therefore: one incomplete far-holdout diagnostic, one completed in-sample pilot, and a broader 98-equation run whose comparability remains unresolved. None supports a general causal conclusion about LLM benefit.
+
+\section{Proposed confirmatory study}
+
+\subsection{Target estimand and arms}
+
+The primary estimand is the paired difference in far-region success probability between an LLM-enabled discovery pipeline and the same pipeline with LLM proposals disabled, conditional on identical training data, split, code revision, search budget, and candidate-selection rules.
+
+Use three core arms:
+
+\begin{enumerate}
+  \item \textbf{P: PySR-only baseline.} The fixed symbolic-regression reference.
+  \item \textbf{N: Hypatia no-LLM.} The same Hypatia discovery and selection pipeline with LLM proposal generation disabled.
+  \item \textbf{H: Hypatia + LLM.} The same pipeline with LLM proposal generation enabled.
+\end{enumerate}
+
+The primary causal contrast is H versus N. P is a reference for the value of the overall Hypatia pipeline, not a substitute for the LLM-toggle control. If the paper wishes to make a claim about a standalone neural network, it must add a separately specified NN-only arm with architecture, training, tuning, and compute budget fixed in advance. The existing Core-15 and DeFi symbolic ablation do not provide that arm.
+
+All arms must receive the same training rows, feature representation, allowed metadata, and outer split. The LLM must not receive far-region target values, validation labels outside the declared training/validation partition, or ground-truth equation strings. Whether far-region feature coordinates are visible to any method must be decided before the study; the recommended strict design keeps far-region inputs unavailable to candidate selection and exposes them only to the final prediction/evaluation interface. Any alternative transductive design must be applied identically to all arms and declared explicitly.
+
+\subsection{Equation-family sampling and holdout}
+
+The confirmatory test set must contain equation families not used to develop the v4c hypothesis, tune prompts, adjust gates, choose thresholds, or inspect candidate-level failures. Split at the family level before any model execution:
+
+\begin{itemize}
+  \item \textbf{Development families:} used for implementation and debugging only.
+  \item \textbf{Calibration/validation families:} used to set any allowed hyperparameters and verify the analysis pipeline.
+  \item \textbf{Locked confirmatory families:} untouched until the code, prompts, arms, thresholds, budgets, exclusions, and analysis script are frozen.
+\end{itemize}
+
+A family must not appear in more than one partition. Multiple variants or parameterisations of the same underlying law belong to one cluster unless the protocol justifies independence. Seeds are repeated stochastic replicates within an equation; they do not increase the number of independent families.
+
+The v4c result has 11 family clusters and 12 discordant cases. The exploratory notes suggest aiming for approximately 20 informative families in which the arms disagree if the true family-level win probability is around 0.8. This is a planning heuristic, not a formal power calculation. Before registration, run an explicit family-clustered power simulation under plausible win rates, tie rates, missingness/failure rates, and multiplicity correction. The sample size must be selected from that simulation and locked before results are seen.
+
+\subsection{Dataset strata and provenance}
+
+Keep strata separate; do not pool unlike data-generating processes into a single headline statistic. Candidate strata include:
+
+\begin{itemize}
+  \item literature-reported extrapolation failures;
+  \item neutral-name synthetic equation families;
+  \item generated function families, with family as the cluster;
+  \item physics-law equations with named-domain context, analysed separately because equation-name recall may be possible;
+  \item controls, used as pipeline checks rather than as evidence of comparative superiority.
+\end{itemize}
+
+The repository's \texttt{LiteratureFailureProtocol} currently documents 23 literature-failure targets, four easy controls, approximately 110 SRSD-Feynman extrapolation laws, and 200 generated instances from eight families; a separate systems-biology ODE protocol contains trajectory data. The launcher also uses a 341-case label for the broader failure-dataset run. These counts describe different protocol scopes and must be reconciled from the actual frozen case manifest before publication. Do not call 341 independent equation families: the protocol explicitly clusters generated instances and Feynman variants. Preserve per-case provenance, specification status, and cluster identity.
+
+The existing protocol defines failure as far-region $\Rtwo<0.95$, reports raw and clipped values, keeps strata separate, and requires controls to meet the pre-specified threshold. These are useful starting points, but the final confirmatory protocol must reconcile all historical success/failure thresholds and freeze one primary rule before execution.
+
+\subsection{Primary outcome and failure accounting}
+
+Recommended primary binary outcome for each equation--arm evaluation:
+
+\[
+S_{e,a} =
+\begin{cases}
+1, & \text{if the far prediction is finite, passes the scientific gate, and } \Rtwo_{\mathrm{far}}\geq 0.95,\\
+0, & \text{otherwise.}
+\end{cases}
+\]
+
+This definition deliberately treats catastrophic, non-finite, gate-rejected, and unavailable predictions as failures in the primary fixed denominator. The threshold of 0.95 is already used by the literature-failure protocol, but it must be audited against all historical v4c/v3c definitions before registration. If a different threshold is selected, justify it using development data only and apply it to every arm and stratum.
+
+The primary effect is the family-clustered paired difference in success rate for H minus N. Report the family-level paired differences and a confidence interval. The inferential test and sidedness must be specified before the locked run. Secondary outcomes should include:
+
+\begin{itemize}
+  \item far-region $\Rtwo$ with raw values retained, including large negative values;
+  \item far-region RMSE and MAE in original target units;
+  \item scientific-gate pass rate and formula-validity rate;
+  \item availability, non-finite, catastrophic, timeout, parse, and abstention rates;
+  \item candidate novelty, acceptance, and selection attribution;
+  \item LLM request count, tokens, estimated cost, and compute consumption.
+\end{itemize}
+
+Continuous metrics among finite predictions are conditional summaries and must always be accompanied by the fixed-denominator failure counts. Do not convert unavailable values to zero in continuous metric tables; instead show them as unavailable and include them as failures in the primary binary outcome. Do not let a high conditional median conceal a poor coverage rate.
+
+\subsection{Controls and pipeline integrity}
+
+Controls are a validity gate. If a method fails a control that should be easy under the registered protocol, investigate the pipeline before interpreting the hard cases. A failed control is not automatically a scientific failure of the method. The control set, thresholds, and fault policy must be frozen before execution.
+
+The following invariants should be machine-checked and archived:
+
+\begin{enumerate}
+  \item identical data, feature, target, and split hashes across arms for each equation and seed;
+  \item no far-target labels used for candidate generation, selection, routing, threshold tuning, or prompt construction;
+  \item LLM calls occur only in the LLM-enabled arm, with request and response provenance;
+  \item the same outer train/far split is used across all arms;
+  \item equal wall-clock, search, candidate-evaluation, retry, and provider-call budgets, or a pre-specified budget policy with all deviations recorded;
+  \item every attempted case has a terminal status and a fixed-denominator outcome, including failures and unavailable results;
+  \item independent recomputation of reported metrics from persisted aligned target/prediction vectors;
+  \item immutable source commit, environment lock, prompt hash, model alias, provider metadata, and analysis-script hash.
+\end{enumerate}
+
+A successful CI run establishes that the software checks pass; it does not establish that the scientific hypothesis is supported. A workflow completion flag is not equivalent to a successful prediction, and a successful prediction is not equivalent to scientific validity.
+
+\subsection{Statistical analysis}
+
+The equation family is the primary independent cluster. Seeds are nested repeated measures. The main analysis should:
+
+\begin{itemize}
+  \item compute within-family paired effects between H and N;
+  \item estimate the family-average effect with a family-cluster bootstrap or a pre-specified paired cluster-level test;
+  \item report the number of families, discordant families, ties, and failed/unavailable family-arm outcomes;
+  \item report confidence intervals and exact $p$-values, not only a significance label;
+  \item correct the registered family of secondary comparisons using Holm or another pre-specified method;
+  \item include sensitivity analyses for failures-as-worst, survivors-only, and alternative pre-registered thresholds, clearly separating the primary analysis from sensitivities.
+\end{itemize}
+
+Do not treat 340 case rows, 75 seed-equation rows, or many generated instances from eight families as independent samples. If a family contributes multiple equations or parameterisations, the clustering rule must reflect that dependence. Report both the number of raw records and the number of independent clusters.
+
+\section{The failure dataset as a scientific contribution}
+
+The failure dataset should not be an appendix of inconvenient cases. It can support a substantive contribution if its construction and use are rigorous:
+
+\begin{enumerate}
+  \item publish the provenance of each reported failure, including the original source, target equation, reported split/range, noise, and what is exactly reproduced versus reconstructed;
+  \item distinguish exact specifications from forms whose ranges/noise were chosen by this project;
+  \item use neutral case names so that equation names do not reveal the answer to an LLM;
+  \item retain controls and publish their failure outcomes;
+  \item define family clusters before analysis and never count repeated variants as independent families;
+  \item retain all attempted cases, exclusions, failures, and unavailable outcomes in a manifest;
+  \item keep the test families locked after any exploratory inspection.
+\end{enumerate}
+
+The literature-failure protocol itself distinguishes exact source specifications from forms described in a paper whose ranges or noise were selected locally. This distinction must be visible in tables and sensitivity analyses. It also notes that named Feynman laws may permit LLM recall; those cases should be reported separately from neutral-name synthetic families and literature failures.
+
+\section{Mechanism analysis: what would explain an LLM effect?}
+
+A positive aggregate effect would not, by itself, show how the LLM helped. For each LLM proposal, preserve:
+
+\begin{itemize}
+  \item raw proposal and canonicalised expression;
+  \item syntax/parse status and variable coverage;
+  \item dimensional or domain-consistency status where applicable;
+  \item novelty relative to the non-LLM candidate set;
+  \item whether the proposal entered search, survived validation, and was selected;
+  \item training/validation evidence used to accept or reject it;
+  \item final prediction attribution: LLM-only, symbolic search, blended, fallback, or abstention;
+  \item provider request metadata, latency, token usage, and estimated cost.
+\end{itemize}
+
+The mechanism analysis should distinguish failure to generate a useful candidate from failure to integrate, rank, or accept a useful candidate. Candidate count is not a measure of candidate utility. A selected LLM-only subset is subject to route-selection bias and cannot be compared naively with the fallback subset.
+
+\section{Open issues to close before registration}
+
+The following issues are blockers, not discussion points to defer until after the run.
+
+\begin{enumerate}
+  \item \textbf{Test-data use in a fix:} audit the relevant v3c/v4c and ensemble code paths. Any use of test labels to estimate uncertainty, choose weights, route, or select candidates must be removed or explicitly disclosed. The corrected method must use training/validation data only for all decisions.
+  \item \textbf{Unverifiable hybrid result:} drop any hybrid claim whose component predictions, selected weights, or source records cannot be independently verified without rerunning. Do not reconstruct missing outputs from headline metrics.
+  \item \textbf{Noise sweep validity:} the reported noise sweep must be checked against the actual generated noise values and per-case configuration. If it does not vary noise as claimed, remove it from the paper rather than relabeling it after seeing results.
+  \item \textbf{One success threshold:} reconcile conflicting thresholds across v3c, v4c, Core-15, and the literature-failure protocol. Choose and justify one primary success definition using development data only; freeze it before the confirmatory run.
+  \item \textbf{v3c controls:} explain why only 10 of 20 controls passed. Until resolved, exclude the affected results.
+  \item \textbf{v4c independence:} keep the inspected v4c cases out of the confirmatory test set. A same-data rerun is not independent confirmation.
+  \item \textbf{Exp2 comparability:} establish same-commit paired execution, identical splits and fingerprints, and method provenance before using the 98-equation benchmark as a comparative result.
+  \item \textbf{v50.2 far-holdout:} after the merged fold fix, run the already-defined diagnostic only if authorised; retain the old failed run and the new run as separate immutable records.
+\end{enumerate}
+
+\section{Proposed paper structure}
+
+\begin{enumerate}
+  \item \textbf{Introduction:} why interpolation and equation recovery are insufficient; define the incremental LLM extrapolation question.
+  \item \textbf{Related work:} symbolic regression under distribution shift, LLM-assisted equation discovery, scientific machine learning, and evaluation of extrapolation failures.
+  \item \textbf{Benchmark and failure dataset:} provenance, strata, family clusters, exact versus reconstructed specifications, controls, and locked test families.
+  \item \textbf{Methods:} P/N/H arms, common training information, candidate generation, selection, budgets, leakage prevention, and failure categories.
+  \item \textbf{Pre-registration and analysis:} estimand, threshold, sample-size simulation, clustering, multiplicity, and exclusions.
+  \item \textbf{Results:} primary family-level paired outcome first; then continuous metrics, failure accounting, and secondary strata.
+  \item \textbf{Mechanism and cost:} proposal novelty, selection, route attribution, calls, tokens, and compute.
+  \item \textbf{Discussion:} interpretation of null, positive, or heterogeneous effects; no generalisation beyond the tested family distribution.
+  \item \textbf{Limitations and conclusion:} finite family sample, provider versioning, synthetic-to-real transfer, and remaining uncertainty.
+\end{enumerate}
+
+\section{Decision rules for claims}
+
+\begin{longtable}{p{0.27\textwidth}p{0.64\textwidth}}
+\toprule
+Evidence observed & Permitted interpretation\\
+\midrule
+\endhead
+Primary family-level H--N effect is not practically meaningful and its interval includes zero. & Report no established incremental LLM benefit under the tested protocol. Do not claim that LLMs never help.\\
+Primary effect is positive but interval includes zero or misses the pre-specified practical margin. & Report an uncertain or exploratory positive signal, not a confirmed benefit.\\
+Primary effect is positive, exceeds the pre-specified practical margin, survives the registered inference procedure, and does not materially worsen catastrophic/unavailable outcomes. & Report a benefit for the tested family distribution and protocol, with the scope stated explicitly.\\
+Benefits occur only in a pre-specified stratum or family type. & Report heterogeneity and the stratum-specific result; do not generalise to all equations.\\
+LLM arm has more completed predictions but no predictive improvement. & Report a possible reliability/completion effect separately; do not call it an extrapolation-accuracy gain.\\
+A method fails controls or has unresolved leakage/provenance. & Treat the affected comparison as invalid or blocked; do not interpret it as method evidence.\\
+\bottomrule
+\end{longtable}
+
+\section{Reproducibility package and release gate}
+
+Before submission, every main-text number must be traceable through:
+
+\begin{quote}
+table or figure cell $\rightarrow$ versioned aggregate $\rightarrow$ raw case--seed record $\rightarrow$ workflow artifact and digest $\rightarrow$ exact run and source commit $\rightarrow$ script/configuration/prompt hashes $\rightarrow$ data and split fingerprints.
+\end{quote}
+
+The release package should include:
+
+\begin{itemize}
+  \item frozen protocol and preregistration, with timestamp and commit;
+  \item case manifest with family cluster, source, spec status, ranges, noise, and exclusions;
+  \item per-arm result records and complete failure ledger;
+  \item aligned target/prediction vectors for train, validation, and far regions where appropriate;
+  \item independent metric-audit outputs;
+  \item analysis code and machine-readable tables;
+  \item LLM request/cost ledger and provider metadata;
+  \item CI and manuscript-build results, clearly distinguished from scientific outcomes.
+\end{itemize}
+
+No new experiment should be launched merely to fill a paper table. A run is justified only after the protocol, sample size, budgets, and analysis are frozen and the expected evidence can answer the primary question. Existing artifacts should be reused where valid; invalid or incomparable evidence should be labelled or excluded rather than repaired by narrative.
+
+\section{Current decision and next sequence}
+
+The defensible current conclusion is:
+
+\begin{quote}
+Existing matched Exp1 evidence does not establish a statistically robust incremental far-extrapolation benefit from enabling LLM proposals. The v4c failure-dataset result is a promising but exploratory signal that weakens under family-level analysis. The available Exp2 evidence is incomplete or not yet comparable enough to support a confirmatory claim.
+\end{quote}
+
+The next sequence should be:
+
+\begin{enumerate}
+  \item finish the code/data audit for leakage, v3c controls, the noise sweep, thresholds, and unverifiable hybrid outputs;
+  \item reconcile the exact failure-dataset manifest and independent family count;
+  \item define and simulate power for the family-level primary outcome;
+  \item freeze the unseen-family test set, arms, budgets, prompts, exclusions, threshold, and analysis;
+  \item run the confirmatory study once, with no mid-run tuning;
+  \item independently audit all metrics and denominators;
+  \item write the results whether positive, null, heterogeneous, or negative.
+\end{enumerate}
+
+The Photon far-holdout rerun is a separate one-equation diagnostic. It may validate that the corrected v50.2 pipeline can execute its training-only search, but it cannot replace the unseen-family confirmatory study and cannot establish a general LLM effect.
+
+\section*{Repository source map}
+\begin{itemize}
+  \item Existing Exp1 deep investigation: \texttt{docs/reports/exp1\_ablation\_five\_seed\_deep\_investigation.tex}.
+  \item Core-15 result section: \texttt{paper/exp1/04\_core15\_five\_seed\_results.tex}.
+  \item Core-15 independent analysis: \texttt{docs/reports/CORE15\_CAMPAIGN\_49381716759\_SCIENTIFIC\_RESULTS.md}.
+  \item Literature-failure protocol: \texttt{hypatiax/protocols/experiment\_protocol\_literature\_failures.py}.
+  \item v4c generated summary macros: \texttt{paper/exp1/v4c\_numbers.tex}.
+  \item Photon far-holdout runner: \texttt{scripts/ci/run\_exp2\_photon\_far\_holdout.py}.
+  \item Fold-overlap fix: PR \#872, merged commit \texttt{e581fbeff5a4601e83915d04786daff291021ed2}.
+\end{itemize}
+
+\end{document}
