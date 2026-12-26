@@ -30,7 +30,11 @@ class BudgetExceeded(RuntimeError):
 
 
 def _usd(model, input_tokens, output_tokens):
-    """Conservative USD estimate per million tokens for supported model families."""
+    """Conservative USD estimate per million tokens for supported model families.
+
+    Sonnet input is charged at 1.5x the standard input rate to cover cache-write
+    pricing conservatively; cache reads are therefore intentionally overcharged.
+    """
     inp, out = (4.5, 15) if str(model).startswith("claude-sonnet-4") else (10, 50)
     return (float(input_tokens) * inp + float(output_tokens) * out) / 1_000_000
 
@@ -176,7 +180,7 @@ def create_message(client, **kwargs):
             if usage is None:
                 charged = worst
             else:
-                # Charge cached input at the ordinary input rate (conservative).
+                # Charge all input classes at the conservative 1.5x Sonnet input rate.
                 used_in = sum(
                     getattr(usage, key, 0) or 0
                     for key in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
