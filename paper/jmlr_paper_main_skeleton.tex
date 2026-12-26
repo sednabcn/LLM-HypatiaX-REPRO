@@ -99,6 +99,7 @@
 \gdef\@editor{}\def\@starteditor{}\def\@endeditor{}
 \makeatother
 
+\input{exp1/v4c_numbers.tex}
 \begin{document}
 
 \ShortHeadings{Hybrid Discovery under Distribution Shift}{Bonet Chaple}
@@ -137,7 +138,12 @@ The data therefore do not establish an incremental LLM predictive
 benefit or general method superiority. They support an evidence-aware
 account of hybrid discovery in which provenance, scientific
 constraints, failure denominators, and distribution-shift performance
-are jointly reported.
+are jointly reported. In a separate exploratory same-data comparison on
+\VfourN{} synthetic literature-failure equations, blending an LLM formula
+with the selected non-LLM baseline succeeds in the far region on
+\VfourBlend{} equations against \VfourBase{} for the baseline alone
+(\VfourWins{} wins, \VfourLosses{} losses, exact sign test
+$p=\VfourP$; counting each equation family once, $p=\VfourFamP$).
 \end{abstract}
 
 \begin{keywords}
@@ -967,6 +973,9 @@ the Wilcoxon signed-rank test is primary.}\normalsize
 % only because cross-arm dataset fingerprints fail strict paired validation.
 \input{exp1/04_core15_five_seed_results.tex}
 
+% Generated numbers; see scripts/paper/make_v4c_tex.py.
+\input{exp1/05_v4c_literature_failure.tex}
+
 \subsection{Protocol-30 Extrapolation Benchmark ($n=30$)}
 \label{subsec:feynman-extrapolation-benchmark-n30}
 \label{sec:feynman30}
@@ -1137,6 +1146,11 @@ must be versioned alongside the benchmark. The current evidence does
 not justify generalizing beyond the evaluated model, prompts, and
 candidate-generation settings.
 
+\paragraph{Literature-failure comparison.}
+The gain of the blend over the selected baseline in
+Section~\ref{subsec:v4c} is small (\VfourDiff{} of \VfourN{} equations),
+exploratory, and measured with one model on synthetic data.
+
 \paragraph{Publication scope and claim boundary.}
 The defensible publication claim is that HypatiaX is an explicitly
 staged, auditable hybrid-discovery framework and that its evaluation
@@ -1205,7 +1219,12 @@ However, paired uncertainty intervals include zero and multiplicity-
 adjusted tests do not establish an incremental LLM predictive benefit.
 The experiments therefore support the methodological contribution
 of an explicit, auditable, failure-aware discovery pipeline, not a
-general superiority claim. Further confirmatory evaluation should
+general superiority claim. The same-data comparison on the
+literature-failure protocol (Section~\ref{subsec:v4c}) found
+\VfourWins{} wins and \VfourLosses{} losses for blending an LLM formula
+with the selected baseline ($p=\VfourP$, or $p=\VfourFamP$ when each
+equation family is counted once), an exploratory result that
+calls for confirmation on new equations. Further confirmatory evaluation should
 increase the number of independent equation families and pre-register
 the primary estimands and analysis.
 

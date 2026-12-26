@@ -104,6 +104,8 @@ jobs:
     if: ${{ always() && needs.v4c_run_seeds.result != 'skipped' && fromJSON(inputs.config || '{}').dry_run != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      committed: ${{ steps.merge.outputs.committed }}
     env:
       SEEDS: ${{ inputs.seeds || '42,99,123,777,2024' }}
       V4C_SET: ${{ fromJSON(inputs.config || '{}').v4c_set || 'pilot' }}
@@ -120,6 +122,7 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install --no-deps -e .
       - name: Merge seeds and commit
+        id: merge
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -134,6 +137,7 @@ jobs:
           if [[ -f "$OUT/v4c_${V4C_SET}_summary.md" ]]; then
             cat "$OUT/v4c_${V4C_SET}_summary.md" >> "$GITHUB_STEP_SUMMARY"
             bash scripts/ci/failure_commit_results.sh exp1_v4_failure "$RESULTS_DIR" "${{ github.ref_name }}"
+            echo "committed=true" >> "$GITHUB_OUTPUT"
           fi
           exit $rc
       - uses: actions/upload-artifact@v4
@@ -141,4 +145,52 @@ jobs:
         with:
           name: merged-exp1_v4_failure
           path: ${{ env.RESULTS_DIR }}/comparison_results/exp1_v4c/
+          if-no-files-found: warn
+
+  v4c_paper:
+    name: "Update the manuscript from exp1_v4c"
+    needs: [v4c_aggregate]
+    # runs after a committed full-set merge, also when unusable replies turned that job red;
+    # the generator itself refuses incomplete records
+    if: ${{ always() && needs.v4c_aggregate.outputs.committed == 'true' && fromJSON(inputs.config || '{}').v4c_set == 'full' && !fromJSON(inputs.config || '{}').results_dir }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.PAT_TOKEN }}
+      - uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          python -m pip install -r requirements.txt
+          python -m pip install --no-deps -e .
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends latexmk texlive-latex-base \
+            texlive-latex-recommended texlive-latex-extra texlive-science texlive-publishers \
+            texlive-bibtex-extra texlive-fonts-recommended
+      - name: Regenerate tables, build PDFs, commit
+        run: |
+          set -euo pipefail
+          bash scripts/paper/build_pdfs.sh
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add paper/exp1 paper/*.pdf
+          git diff --cached --quiet && exit 0
+          git commit -m "ci: update manuscript from exp1_v4c results [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "${{ github.ref_name }}" && git push origin HEAD:"${{ github.ref_name }}" && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "::error::Could not push the manuscript update"; exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v4c-manuscript
+          path: paper/*.pdf
           if-no-files-found: warn
