@@ -120,6 +120,7 @@ def test_github_ref_backend_fails_closed_when_aggregate_cap_reached(monkeypatch)
         def reserve(self, amount, cap, request_id):
             raise llm_call.AggregateBudgetExceeded("aggregate cap reached")
     monkeypatch.setenv("LLM_BUDGET_USD", "1")
+    monkeypatch.setenv("LLM_BUDGET_AGGREGATE_USD", "2")
     monkeypatch.setenv("LLM_BUDGET_BACKEND", "github_git_ref")
     monkeypatch.setattr(llm_call, "_remote_ledger", lambda: Ledger())
     client = _Client(response=SimpleNamespace(usage=None))
