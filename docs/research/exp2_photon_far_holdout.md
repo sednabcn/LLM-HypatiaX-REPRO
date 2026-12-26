@@ -34,6 +34,8 @@ The artifact must include:
 
 A method whose fit fails or whose far predictor is unavailable is recorded as such. Missing far predictions are never imputed or treated as a pass. The experiment is considered complete only when all six registered fits succeed; far prediction availability remains a separately reported scientific outcome.
 
+**Context limitation:** the canonical equation name/description is supplied to the methods, as in the original Exp2 protocol. This is therefore a conditional far-range prediction test given equation identity, not a blind equation-identification or fully prompt-blind discovery test.
+
 ## Scope
 
 This is a one-equation diagnostic experiment, not the official 98-equation benchmark. It does not change the existing six-method pilot artifacts, seed/checkpoint branches, or benchmark definitions. One seed is exploratory evidence only; multi-seed robustness, formula interpretability, and broader-domain generalization remain open.
