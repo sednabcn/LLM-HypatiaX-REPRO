@@ -20,6 +20,11 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4.2.2
+      - name: Check the API accepts a call
+        if: ${{ fromJSON(inputs.config || '{}').dry_run != 'true' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: bash scripts/ci/v4c_preflight.sh
       - id: plan
         env:
           SEEDS: ${{ inputs.seeds || '42,99,123,777,2024' }}
@@ -36,7 +41,7 @@ jobs:
     timeout-minutes: 340
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 15
       matrix: ${{ fromJSON(needs.v4c_plan.outputs.matrix) }}
     env:
       SEED: ${{ matrix.seed }}
