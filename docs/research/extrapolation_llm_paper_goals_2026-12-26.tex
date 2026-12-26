@@ -161,7 +161,7 @@ Out of 74 tasks, the reported hybrid had 67 near-perfect results on every seed. 
 \begin{enumerate}
 \item \textbf{Cases:} equations not used by any earlier run. The existing 340 cannot confirm the signal.
 \item \textbf{Arms:} selected baseline, LLM formula alone, and blend. A stronger non-LLM symbolic-regression arm is recommended.
-\item \textbf{Information parity:} every arm gets the same rows. Either withhold far inputs from the LLM or let the baselines use them.
+\item \textbf{Information parity:} every arm gets the same rows. Far inputs are withheld from the LLM (decided by the parity-rule experiment, pull request 874).
 \item \textbf{Seeds and score:} seeds 42, 99, 123, 777, 2024; median per equation; success at far $R^2\ge0.95$.
 \item \textbf{Failures:} unusable replies, timeouts and non-finite predictions count as misses and are reported.
 \item \textbf{Unit and test:} the family. Primary test: two-sided exact sign test on discordant families, blend against baseline, $\alpha=0.05$.
@@ -219,7 +219,7 @@ High training $R^2$ does not guarantee far-region accuracy. & Forward validation
 \section{Open decisions and next steps}
 \begin{enumerate}
 \item Choose the source of unseen equations and families.
-\item Decide the information-parity rule.
+\item Information parity is decided: withhold far inputs from the LLM.
 \item Approve a budget for paid calls, or publish the negative-and-hypothesis version without them.
 \item Freeze the pre-registration, then pilot, then run.
 \item Trace every number in the paper to a saved file and get an independent read.
