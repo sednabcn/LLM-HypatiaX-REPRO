@@ -48,7 +48,10 @@ The far region is very far in output terms. For 30 equations (29 Feynman-style) 
 \item It does not show how much the LLM formula loses without the far inputs. So v4c's 9--2 cannot be carried over to rule A.
 \end{itemize}
 
-\section{Implication for the new paper}\nThe experiment's decision A should be retained as a design-history result, not interpreted as proof that A is the uniquely correct parity rule for every system. A full-system evaluation of a query-aware discovery method should expose the same unlabeled query locations to every arm. The baseline's permitted use of those locations must be specified before the run, use no far targets, and be evaluated on untouched far labels only after predictions are frozen. Rule A is then a secondary ablation isolating whether the LLM itself benefits from seeing query locations.\n\n\section{Optional live arm (paid, not run)}
+\section{Implication for the new paper}
+The experiment's decision A should be retained as a design-history result, not interpreted as proof that A is the uniquely correct parity rule for every system. A full-system evaluation of a query-aware discovery method should expose the same unlabeled query locations to every arm. The baseline's permitted use of those locations must be specified before the run, use no far targets, and be evaluated on untouched far labels only after predictions are frozen. Rule A is then a secondary ablation isolating whether the LLM itself benefits from seeing query locations.
+
+\section{Optional live arm (paid, not run)}
 It calls the LLM with and without far inputs in the same run (680 calls for seed 42; roughly USD 10, estimated from reply length). It would measure the cost of removal and would not change the ranking.
 \begin{quote}\small\ttfamily
 python -m hypatiax.experiments.benchmarks.\\
