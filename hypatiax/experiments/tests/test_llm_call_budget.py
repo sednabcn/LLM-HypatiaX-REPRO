@@ -37,7 +37,7 @@ def test_budget_records_provider_usage_in_shared_ledger(monkeypatch, tmp_path):
     client = _Client(response=SimpleNamespace(usage=usage))
 
     result = llm_call.create_message(
-        client, model="claude-sonnet-4-6", messages=[{"role": "user", "content": "hello"}],
+        client, model="claude-sonnet-4-6", messages=[{"role": "user", "content": "x" * 2000}],
         max_tokens=200,
     )
 
