@@ -113,14 +113,29 @@ jobs:
 
       - name: Report LLM spend ledger
         if: always()
+        env:
+          LLM_BUDGET_PER_JOB_USD: ${{ vars.LLM_BUDGET_PER_JOB_USD || '3' }}
         run: |
           set -euo pipefail
           ledger="${RUNNER_TEMP}/exp2-llm-spend-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.txt"
+          out="${RUNNER_TEMP}/exp2-six-method-pilot-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           if [[ -f "$ledger" ]]; then
-            python - "$ledger" <<'PY'
-          import sys
+            mkdir -p "$out"
+            cp "$ledger" "$out/llm_spend_ledger.txt"
+            python - "$ledger" "$out/llm_spend_summary.json" "$LLM_BUDGET_PER_JOB_USD" <<'PY'
+          import json, sys
           values = [float(line) for line in open(sys.argv[1], encoding="utf-8") if line.strip()]
-          print(f"LLM estimated spend: ${sum(values):.6f} USD across {len(values)} completed/uncertain requests")
+          result = {
+              "schema": "exp2_llm_spend_summary_v1",
+              "estimated_spend_usd": sum(values),
+              "budget_limit_usd": float(sys.argv[3]),
+              "provider_requests_completed_or_uncertain": len(values),
+              "ledger_note": "Usage-based estimates; transport failures are charged at the preflight worst-case estimate.",
+          }
+          with open(sys.argv[2], "w", encoding="utf-8") as f:
+              json.dump(result, f, indent=2)
+              f.write("\\n")
+          print(json.dumps(result, indent=2))
           PY
           else
             echo "No LLM spend ledger was created."
