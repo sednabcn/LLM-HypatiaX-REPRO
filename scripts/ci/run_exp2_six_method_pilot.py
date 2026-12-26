@@ -51,6 +51,7 @@ def main() -> int:
         part for part in (str(REPO_ROOT), env.get("PYTHONPATH", "")) if part
     )
     env["HYPATIAX_FLAT_OUTPUT_DIR"] = str(flat)
+    env["HYPATIAX_INCLUDE_METRIC_AUDIT_VECTORS"] = "1"
     env["PYSR_SEED"] = env["EXPERIMENT_SEED"] = env["NN_SEED"] = str(args.seed)
     env["FEYNMAN_SAMPLES"] = str(args.samples)
     env["FEYNMAN_TIMEOUT"] = str(args.pysr_timeout)
@@ -112,7 +113,22 @@ def main() -> int:
         json.dumps(summary, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
     print(json.dumps(summary, indent=2, allow_nan=False))
-    return 0 if summary["all_six_methods_present"] else 1
+    if not summary["all_six_methods_present"]:
+        return 1
+    audit_path = root / "exp2_protocol_metric_audit.json"
+    subprocess.run(
+        [
+            sys.executable,
+            "scripts/ci/audit_exp2_protocol_metrics.py",
+            str(protocol_files[0]),
+            "--output",
+            str(audit_path),
+        ],
+        cwd=REPO_ROOT,
+        env=env,
+        check=True,
+    )
+    return 0
 
 
 if __name__ == "__main__":
