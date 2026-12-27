@@ -109,6 +109,8 @@ All four cluster-bootstrap intervals include zero. Two raw split-specific p-valu
 
 The LLM arm has 248/300 evaluation successes versus 229/300 without LLM proposals, a descriptive difference of +6.33 percentage points. Aggregating success-rate differences within each of the 15 equation clusters gives a median cluster difference of 0 and a mean difference of +6.33 percentage points; the equation-cluster bootstrap 95% interval for the mean is [−5.0, +21.7] percentage points. This does not establish a completion advantage.
 
+Post-hoc sensitivity: 11 no-LLM records (all Gravitational Force) were marked failed only because the training RMSE was missing. Counting them gives 248 versus 240, a mean difference of +2.67 points with a 95% interval of [−5.3, +11.3]. The exact sign-flip p-value over 15 equation clusters is 0.53 as recorded and 0.63 in the sensitivity analysis. See `docs/exp1/CORE15_MISSING_TRAIN_RMSE_2026-12-27.md`.
+
 The analysis can be reproduced with:
 python scripts/analyze_core15_campaign_artifact.py --artifact-zip core15-arm-split-matrix-run-49381716759.zip --output-dir analysis/core15_49381716759
 

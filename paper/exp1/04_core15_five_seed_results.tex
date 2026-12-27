@@ -147,6 +147,45 @@ zero, and the equation-cluster bootstrap 95\% interval for the mean
 difference is $[-5.0,21.7]$ percentage points. This is not conclusive
 evidence of a completion advantage either.
 
+\paragraph{Post-hoc sensitivity: missing training RMSE.}
+Eleven no-LLM records have a successful fit, finite training $R^2$ and
+test metrics, and a passing scientific gate, but no training RMSE. A
+software defect in parsing the engine's input-normalisation label left
+it empty, and the evaluation code then marked the record as failed. All
+11 are Gravitational Force runs; no record in the other two arms is
+affected. Table~\ref{tab:core15-completion-sensitivity} repeats the
+completion comparison with these records counted as successes. This
+changes the success definition after the results were seen, so the
+recorded values remain the primary result. Neither version establishes
+a completion advantage. The far-$R^2$ analyses use finite scores
+regardless of the success flag and are unchanged.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{LLM-toggle completion as recorded and in the post-hoc
+sensitivity analysis. Differences are LLM-enabled minus no-LLM, in
+percentage points. Intervals are equation-cluster bootstrap 95\%
+percentile intervals for the mean difference. The exact two-sided
+sign-flip test over 15 equation clusters was also added post hoc.}
+\label{tab:core15-completion-sensitivity}
+\begin{tabular}{lrr}
+\toprule
+ & As recorded & Sensitivity\\
+\midrule
+Hypatia + LLM successes/300 & 248 & 248\\
+Hypatia no-LLM successes/300 & 229 & 240\\
+\quad Random 80/20, LLM vs no-LLM (/75) & 63 vs 61 & 63 vs 65\\
+\quad Random 40/60 & 66 vs 58 & 66 vs 61\\
+\quad PCA 80/20 & 64 vs 59 & 64 vs 61\\
+\quad PCA 40/60 & 55 vs 51 & 55 vs 53\\
+Mean difference & 6.33 & 2.67\\
+95\% interval & $[-5.0,21.7]$ & $[-5.3,11.3]$\\
+Sign-flip $p$ & 0.53 & 0.63\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{Runtime and interpretation.}
 Median recorded runtime across all records was 901.57 s for PySR-only,
 397.62 s for Hypatia no-LLM, and 348.10 s for Hypatia + LLM. These
