@@ -1,0 +1,529 @@
+{
+  "schema_version": 1,
+  "campaign_run_id": 49381716759,
+  "artifact_sha256": "25c26271e5728cddebadef5bde476253d82727e935d57e550dae12b82896fe1b",
+  "campaign_code_commit": "3f94940a",
+  "defect": "original-units formula log-inverted a second time by the evaluator",
+  "original_artifact_modified": false,
+  "scientific_gate_reevaluated": false,
+  "verification": {
+    "datasets": 300,
+    "exact": 220,
+    "identical_arrays_pca_stats_differ": 80,
+    "hybrid_formulas_reproduced": 494
+  },
+  "records": [
+    {
+      "split": "random_8020",
+      "arm": "hypatia",
+      "seed": 777,
+      "eq_i": 0,
+      "equation": "Arrhenius",
+      "best_expression": "(exp(log(Abs(1 - 1/(1.12494262441071e-5*T**2 + 1)) + 1)*Abs(sign(1 - 1/(1.12494262441071e-5*T**2 + 1)))) - 1)*sign(log(Abs(1 - 1/(1.12494262441071e-5*T**2 + 1)) + 1)*sign(1 - 1/(1.12494262441071e-5*T**2 + 1)))",
+      "recorded": {
+        "test_r2": -4.243620622774361,
+        "test_rmse": 2.5627972264778665,
+        "test_mae": 2.468645562638686,
+        "predictor_valid": true,
+        "extrap_r2_near": -0.9419606555144824,
+        "extrap_rmse_near": 138.12979363676087,
+        "extrap_mae_near": 96.73284073020878,
+        "extrap_r2_medium": -0.7494500806645565,
+        "extrap_rmse_medium": 990.0676451327554,
+        "extrap_mae_medium": 648.8610348420915,
+        "extrap_r2_far": -11.616128702611835,
+        "extrap_rmse_far": 93945.60268454468,
+        "extrap_mae_far": 90145.53471254888,
+        "extrap_r2_raw": {
+          "near": -0.9419606555144824,
+          "medium": -0.7494500806645565,
+          "far": -11.616128702611835
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      },
+      "corrected": {
+        "test_r2": 0.03990271151739644,
+        "test_rmse": 1.096620184962292,
+        "test_mae": 0.7932034419366677,
+        "predictor_valid": true,
+        "extrap_r2_near": -1.0454236029951693,
+        "extrap_rmse_near": 141.76165709452778,
+        "extrap_mae_near": 101.38138588230909,
+        "extrap_r2_medium": -0.7635478824848629,
+        "extrap_rmse_medium": 994.0488306865548,
+        "extrap_mae_medium": 654.1329772238798,
+        "extrap_r2_far": -11.618113981206559,
+        "extrap_rmse_far": 93952.99405085847,
+        "extrap_mae_far": 90153.21581725357,
+        "extrap_r2_raw": {
+          "near": -1.0454236029951693,
+          "medium": -0.7635478824848629,
+          "far": -11.618113981206559
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      }
+    },
+    {
+      "split": "random_8020",
+      "arm": "hypatia",
+      "seed": 777,
+      "eq_i": 10,
+      "equation": "Price Impact",
+      "best_expression": "(10**(0.35062084*Abs((dx/x)**0.9557639)) - 1)*sign((dx/x)**0.9557639)",
+      "recorded": {
+        "test_r2": -3.2694773056528934,
+        "test_rmse": 0.026277529376380296,
+        "test_mae": 0.019093259331180584,
+        "predictor_valid": true,
+        "extrap_r2_near": -63.160340872314606,
+        "extrap_rmse_near": 0.013524741012078565,
+        "extrap_mae_near": 0.013345919302690976,
+        "extrap_r2_medium": -4.3607665631789825,
+        "extrap_rmse_medium": 0.03777405871759721,
+        "extrap_mae_medium": 0.028926917475912205,
+        "extrap_r2_far": -63.160340872314606,
+        "extrap_rmse_far": 0.013524741012078565,
+        "extrap_mae_far": 0.013345919302690976,
+        "extrap_r2_raw": {
+          "near": -63.160340872314606,
+          "medium": -4.3607665631789825,
+          "far": -63.160340872314606
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      },
+      "corrected": {
+        "test_r2": 0.9980359701996978,
+        "test_rmse": 0.0005636002954432023,
+        "test_mae": 0.0004259484548836327,
+        "predictor_valid": true,
+        "extrap_r2_near": 0.9987119277827916,
+        "extrap_rmse_near": 6.059903838411064e-05,
+        "extrap_mae_near": 5.3731055862335006e-05,
+        "extrap_r2_medium": 0.9996535636789926,
+        "extrap_rmse_medium": 0.00030366302357822284,
+        "extrap_mae_medium": 0.00021339433568113336,
+        "extrap_r2_far": 0.9987119277827916,
+        "extrap_rmse_far": 6.059903838411064e-05,
+        "extrap_mae_far": 5.3731055862335006e-05,
+        "extrap_r2_raw": {
+          "near": 0.9987119277827916,
+          "medium": 0.9996535636789926,
+          "far": 0.9987119277827916
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      }
+    },
+    {
+      "split": "random_4060",
+      "arm": "hypatia",
+      "seed": 777,
+      "eq_i": 0,
+      "equation": "Arrhenius",
+      "best_expression": "(exp(log(Abs(1 - 90000/(T**2 + 90000)) + 1)*Abs(sign(1 - 90000/(T**2 + 90000)))) - 1)*sign(log(Abs(1 - 1/(T**2/90000 + 1)) + 1)*sign(1 - 1/(T**2/90000 + 1)))",
+      "recorded": {
+        "test_r2": -2.5842444109240033,
+        "test_rmse": 2.511954884728739,
+        "test_mae": 2.404836914508226,
+        "predictor_valid": true,
+        "extrap_r2_near": -0.9424742451010082,
+        "extrap_rmse_near": 138.14805799590664,
+        "extrap_mae_near": 96.76074271793097,
+        "extrap_r2_medium": -0.7494966094951419,
+        "extrap_rmse_medium": 990.0808110938597,
+        "extrap_mae_medium": 648.8856181752016,
+        "extrap_r2_far": -11.616129668530444,
+        "extrap_rmse_far": 93945.60628088577,
+        "extrap_mae_far": 90145.53872663276,
+        "extrap_r2_raw": {
+          "near": -0.9424742451010082,
+          "medium": -0.7494966094951419,
+          "far": -11.616129668530444
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      },
+      "corrected": {
+        "test_r2": 0.026317934722756675,
+        "test_rmse": 1.309247074234935,
+        "test_mae": 0.8958719607410947,
+        "predictor_valid": true,
+        "extrap_r2_near": -1.045457532796588,
+        "extrap_rmse_near": 141.7628328717409,
+        "extrap_mae_near": 101.38329161169644,
+        "extrap_r2_medium": -0.7635504721815414,
+        "extrap_rmse_medium": 994.0495605459579,
+        "extrap_mae_medium": 654.1345317553355,
+        "extrap_r2_far": -11.618114024594826,
+        "extrap_rmse_far": 93952.99421239045,
+        "extrap_mae_far": 90153.21599798904,
+        "extrap_r2_raw": {
+          "near": -1.045457532796588,
+          "medium": -0.7635504721815414,
+          "far": -11.618114024594826
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      }
+    },
+    {
+      "split": "random_4060",
+      "arm": "hypatia",
+      "seed": 777,
+      "eq_i": 10,
+      "equation": "Price Impact",
+      "best_expression": "-(10**(0.42984807*Abs(1/(1.3520114 + x/dx))) - 1)*sign(1/(-1.3520114 - x/dx))",
+      "recorded": {
+        "test_r2": -2.9608676438051655,
+        "test_rmse": 0.022038891300544174,
+        "test_mae": 0.015076984405875701,
+        "predictor_valid": true,
+        "extrap_r2_near": -60.44573046190362,
+        "extrap_rmse_near": 0.013235534422988634,
+        "extrap_mae_near": 0.013040394043234683,
+        "extrap_r2_medium": -4.352933420162359,
+        "extrap_rmse_medium": 0.03774645093350949,
+        "extrap_mae_medium": 0.028902492923117477,
+        "extrap_r2_far": -60.44573046190362,
+        "extrap_rmse_far": 0.013235534422988634,
+        "extrap_mae_far": 0.013040394043234683,
+        "extrap_r2_raw": {
+          "near": -60.44573046190362,
+          "medium": -4.352933420162359,
+          "far": -60.44573046190362
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      },
+      "corrected": {
+        "test_r2": 0.997364333152821,
+        "test_rmse": 0.0005685122599411829,
+        "test_mae": 0.0004429531864013529,
+        "predictor_valid": true,
+        "extrap_r2_near": 0.9972544497793028,
+        "extrap_rmse_near": 8.847291206505795e-05,
+        "extrap_mae_near": 8.760932138745783e-05,
+        "extrap_r2_medium": 0.9999393971220282,
+        "extrap_rmse_medium": 0.0001270067571749867,
+        "extrap_mae_medium": 0.00011860050975977113,
+        "extrap_r2_far": 0.9972544497793028,
+        "extrap_rmse_far": 8.847291206505795e-05,
+        "extrap_mae_far": 8.760932138745783e-05,
+        "extrap_r2_raw": {
+          "near": 0.9972544497793028,
+          "medium": 0.9999393971220282,
+          "far": 0.9972544497793028
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      }
+    },
+    {
+      "split": "pca_8020",
+      "arm": "hypatia",
+      "seed": 123,
+      "eq_i": 2,
+      "equation": "Rate Law",
+      "best_expression": "(10**(0.17004359741231*Abs((A*sqrt(B))**1.6545817)) - 1)*sign((A*sqrt(B))**1.6545817)",
+      "recorded": {
+        "test_r2": null,
+        "test_rmse": 3685557.0157580604,
+        "test_mae": 732999.9750046125,
+        "predictor_valid": true,
+        "extrap_r2_near": null,
+        "extrap_rmse_near": null,
+        "extrap_mae_near": 1.0000000000000013e+306,
+        "extrap_r2_medium": null,
+        "extrap_rmse_medium": null,
+        "extrap_mae_medium": null,
+        "extrap_r2_far": null,
+        "extrap_rmse_far": null,
+        "extrap_mae_far": null,
+        "extrap_r2_raw": {
+          "near": null,
+          "medium": null,
+          "far": null
+        },
+        "extrap_r2_status": {
+          "near": "pred_out_of_range",
+          "medium": "pred_out_of_range",
+          "far": "pred_out_of_range"
+        },
+        "success": false,
+        "evaluation_status": "failed",
+        "evaluation_error": "non_finite_or_missing_primary_test_metric"
+      },
+      "corrected": {
+        "test_r2": -1.6653868595132106,
+        "test_rmse": 1.115039906069967,
+        "test_mae": 0.73209609092257,
+        "predictor_valid": true,
+        "extrap_r2_near": -Infinity,
+        "extrap_rmse_near": 97.14170031158757,
+        "extrap_mae_near": 66.554130646274,
+        "extrap_r2_medium": -Infinity,
+        "extrap_rmse_medium": 55654402.91173382,
+        "extrap_mae_medium": 14112896.958371093,
+        "extrap_r2_far": -Infinity,
+        "extrap_rmse_far": 1.2698211957041336e+77,
+        "extrap_mae_far": 1.3836455756339876e+76,
+        "extrap_r2_raw": {
+          "near": -1955.49151301134,
+          "medium": -16191106845199.664,
+          "far": -8.1619092687840875e+149
+        },
+        "extrap_r2_status": {
+          "near": "catastrophic",
+          "medium": "catastrophic",
+          "far": "catastrophic"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      }
+    },
+    {
+      "split": "pca_8020",
+      "arm": "hypatia",
+      "seed": 777,
+      "eq_i": 10,
+      "equation": "Price Impact",
+      "best_expression": "(10**(0.3492885/Abs((x/dx)**0.9544177)) - 1)*sign((x/dx)**(-0.9544177))",
+      "recorded": {
+        "test_r2": -5.137513655895636,
+        "test_rmse": 0.00929933198956062,
+        "test_mae": 0.007986067506914213,
+        "predictor_valid": true,
+        "extrap_r2_near": -63.69290956817689,
+        "extrap_rmse_near": 0.013580756677793775,
+        "extrap_mae_near": 0.013402045996814304,
+        "extrap_r2_medium": -4.36782716821307,
+        "extrap_rmse_medium": 0.037798926424888274,
+        "extrap_mae_medium": 0.028977002373687034,
+        "extrap_r2_far": -63.69290956817689,
+        "extrap_rmse_far": 0.013580756677793775,
+        "extrap_mae_far": 0.013402045996814304,
+        "extrap_r2_raw": {
+          "near": -63.69290956817689,
+          "medium": -4.36782716821307,
+          "far": -63.69290956817689
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      },
+      "corrected": {
+        "test_r2": 0.9718808427123403,
+        "test_rmse": 0.0006294433755476648,
+        "test_mae": 0.000522199665026255,
+        "predictor_valid": true,
+        "extrap_r2_near": 0.997854359281327,
+        "extrap_rmse_near": 7.82121324999307e-05,
+        "extrap_mae_near": 7.049992194681729e-05,
+        "extrap_r2_medium": 0.9996823441284945,
+        "extrap_rmse_medium": 0.0002907760593458909,
+        "extrap_mae_medium": 0.00020542220671971876,
+        "extrap_r2_far": 0.997854359281327,
+        "extrap_rmse_far": 7.82121324999307e-05,
+        "extrap_mae_far": 7.049992194681729e-05,
+        "extrap_r2_raw": {
+          "near": 0.997854359281327,
+          "medium": 0.9996823441284945,
+          "far": 0.997854359281327
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      }
+    },
+    {
+      "split": "pca_4060",
+      "arm": "hypatia",
+      "seed": 123,
+      "eq_i": 2,
+      "equation": "Rate Law",
+      "best_expression": "(10**(0.18139572*Abs(A**2.0344684*B)) - 1)*sign(A**2.0344684*B)",
+      "recorded": {
+        "test_r2": null,
+        "test_rmse": 1.2436719246660778e+25,
+        "test_mae": 1.1353297721236688e+24,
+        "predictor_valid": true,
+        "extrap_r2_near": null,
+        "extrap_rmse_near": null,
+        "extrap_mae_near": null,
+        "extrap_r2_medium": null,
+        "extrap_rmse_medium": null,
+        "extrap_mae_medium": null,
+        "extrap_r2_far": null,
+        "extrap_rmse_far": null,
+        "extrap_mae_far": null,
+        "extrap_r2_raw": {
+          "near": null,
+          "medium": null,
+          "far": null
+        },
+        "extrap_r2_status": {
+          "near": "pred_out_of_range",
+          "medium": "pred_out_of_range",
+          "far": "pred_out_of_range"
+        },
+        "success": false,
+        "evaluation_status": "failed",
+        "evaluation_error": "non_finite_or_missing_primary_test_metric"
+      },
+      "corrected": {
+        "test_r2": -20.740443547885377,
+        "test_rmse": 3.8396335794834395,
+        "test_mae": 1.5818158344147137,
+        "predictor_valid": true,
+        "extrap_r2_near": -Infinity,
+        "extrap_rmse_near": 15201.26810630386,
+        "extrap_mae_near": 6652.587757669429,
+        "extrap_r2_medium": -Infinity,
+        "extrap_rmse_medium": 1.1718211465699247e+21,
+        "extrap_mae_medium": 1.4907395201580443e+20,
+        "extrap_r2_far": -Infinity,
+        "extrap_rmse_far": null,
+        "extrap_mae_far": null,
+        "extrap_r2_raw": {
+          "near": -47910002.677924305,
+          "medium": -7.177945310814628e+39,
+          "far": null
+        },
+        "extrap_r2_status": {
+          "near": "catastrophic",
+          "medium": "catastrophic",
+          "far": "nonfinite_pred"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      }
+    },
+    {
+      "split": "pca_4060",
+      "arm": "hypatia",
+      "seed": 777,
+      "eq_i": 10,
+      "equation": "Price Impact",
+      "best_expression": "(10**(0.345324947666009*Abs((dx/x)**0.95068645)) - 1)*sign((dx/x)**0.95068645)",
+      "recorded": {
+        "test_r2": -5.147214757678197,
+        "test_rmse": 0.010782651346019786,
+        "test_mae": 0.009074309850710068,
+        "predictor_valid": true,
+        "extrap_r2_near": -64.9866840549631,
+        "extrap_rmse_near": 0.013715883214062329,
+        "extrap_mae_near": 0.013537771277933673,
+        "extrap_r2_medium": -4.370597109477093,
+        "extrap_rmse_medium": 0.03780867779160936,
+        "extrap_mae_medium": 0.029070863461537602,
+        "extrap_r2_far": -64.9866840549631,
+        "extrap_rmse_far": 0.013715883214062329,
+        "extrap_mae_far": 0.013537771277933673,
+        "extrap_r2_raw": {
+          "near": -64.9866840549631,
+          "medium": -4.370597109477093,
+          "far": -64.9866840549631
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      },
+      "corrected": {
+        "test_r2": 0.9816326772021345,
+        "test_rmse": 0.0005893988702261767,
+        "test_mae": 0.0004767607728559494,
+        "predictor_valid": true,
+        "extrap_r2_near": 0.9941051004088662,
+        "extrap_rmse_near": 0.0001296384507101562,
+        "extrap_mae_near": 0.0001235932318447814,
+        "extrap_r2_medium": 0.9997269677804392,
+        "extrap_rmse_medium": 0.00026957967960826706,
+        "extrap_mae_medium": 0.0001980944690744593,
+        "extrap_r2_far": 0.9941051004088662,
+        "extrap_rmse_far": 0.0001296384507101562,
+        "extrap_mae_far": 0.0001235932318447814,
+        "extrap_r2_raw": {
+          "near": 0.9941051004088662,
+          "medium": 0.9997269677804392,
+          "far": 0.9941051004088662
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      }
+    }
+  ]
+}

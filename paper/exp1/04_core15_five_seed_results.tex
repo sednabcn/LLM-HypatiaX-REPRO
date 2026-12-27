@@ -51,22 +51,22 @@ Median test $R^2$ & Median far $R^2$ & Far finite/75 & Median time (s)\\
 \midrule
 Random 80/20 & PySR-only & 75 & 71 & 0.99704 & 0.99989 & 71 & 901.40\\
 Random 80/20 & Hypatia no-LLM & 61 & 65 & 0.99717 & 0.99959 & 65 & 403.95\\
-Random 80/20 & Hypatia + LLM & 63 & 63 & 0.99704 & 0.99986 & 63 & 373.91\\
+Random 80/20 & Hypatia + LLM & 63 & 63 & 0.99710 & 0.99986 & 63 & 373.91\\
 Random 40/60 & PySR-only & 75 & 72 & 0.99734 & 0.99942 & 70 & 901.56\\
 Random 40/60 & Hypatia no-LLM & 58 & 61 & 0.99746 & 0.99836 & 60 & 320.24\\
 Random 40/60 & Hypatia + LLM & 66 & 68 & 0.99743 & 0.99995 & 65 & 233.86\\
 PCA 80/20 & PySR-only & 75 & 72 & 0.97328 & 0.99968 & 67 & 901.48\\
 PCA 80/20 & Hypatia no-LLM & 59 & 61 & 0.97342 & 0.99902 & 60 & 409.09\\
-PCA 80/20 & Hypatia + LLM & 64 & 67 & 0.97185 & 0.99976 & 64 & 277.76\\
+PCA 80/20 & Hypatia + LLM & 65 & 67 & 0.97188 & 0.99976 & 64 & 277.76\\
 PCA 40/60 & PySR-only & 75 & 68 & 0.98599 & 0.99305 & 68 & 901.74\\
 PCA 40/60 & Hypatia no-LLM & 51 & 53 & 0.99478 & 0.99761 & 52 & 686.06\\
-PCA 40/60 & Hypatia + LLM & 55 & 56 & 0.99620 & 0.99955 & 54 & 735.30\\
+PCA 40/60 & Hypatia + LLM & 56 & 56 & 0.99567 & 0.99955 & 54 & 735.30\\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 Across all splits, evaluation success was 300/300 for PySR-only,
-229/300 for Hypatia no-LLM, and 248/300 for Hypatia + LLM. The
+229/300 for Hypatia no-LLM, and 250/300 for Hypatia + LLM. The
 independent scientific gate passed 283/300, 240/300, and 254/300,
 respectively. These are distinct outcomes: a terminal record is not
 necessarily a successful prediction, and a successful prediction is
@@ -77,12 +77,22 @@ records, the overall medians were 0.99939 (PySR-only; 276/300 finite),
 their small numerical differences should not be interpreted without
 the paired, equation-clustered analysis below.
 
+\paragraph{Scoring correction.}
+Eight LLM-enabled records (Price Impact 4, Arrhenius 2, Rate Law 2)
+stored a formula already expressed in original units, which the
+evaluator converted from log space a second time. The values here are
+rescored with a single conversion from the stored formulas, without new
+model calls. As originally recorded, LLM-enabled success was 248/300.
+The scientific gate was not re-evaluated, so gate counts are as
+recorded. Details are in
+\texttt{docs/exp1/CORE15\_DOUBLE\_LOG\_INVERSE\_2026-12-27.md}.
+
 \paragraph{Far-OOD availability and failure categories.}
 The full 300-record denominator is retained. PySR-only produced 276
 \texttt{ok}, 18 catastrophic, and 6 non-finite-prediction far-OOD
 statuses. Hypatia no-LLM produced 237 \texttt{ok}, 2 catastrophic,
 1 out-of-range, and 60 unavailable statuses. Hypatia + LLM produced
-246 \texttt{ok}, 6 catastrophic, 2 out-of-range, and 46 unavailable
+246 \texttt{ok}, 7 catastrophic, 1 non-finite, and 46 unavailable
 statuses. Unavailable is not counted as a successful far-OOD result.
 
 \begin{table}[htbp]
@@ -96,7 +106,7 @@ Arm & OK & Catastrophic & Non-finite & Out of range & Unavailable\\
 \midrule
 PySR-only & 276 & 18 & 6 & 0 & 0\\
 Hypatia no-LLM & 237 & 2 & 0 & 1 & 60\\
-Hypatia + LLM & 246 & 6 & 0 & 2 & 46\\
+Hypatia + LLM & 246 & 7 & 1 & 0 & 46\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -140,11 +150,11 @@ equation-level differences are at most $3.24\times10^{-5}$ in
 absolute $R^2$ units. These data do not establish a predictive
 far-extrapolation benefit from enabling LLM proposals.
 
-The LLM-enabled arm has 248/300 evaluation successes versus 229/300
-for no-LLM, a descriptive difference of 6.33 percentage points.
+The LLM-enabled arm has 250/300 evaluation successes versus 229/300
+for no-LLM, a descriptive difference of 7.00 percentage points.
 However, the median equation-level paired success-rate difference is
 zero, and the equation-cluster bootstrap 95\% interval for the mean
-difference is $[-5.0,21.7]$ percentage points. This is not conclusive
+difference is $[-4.33,22.33]$ percentage points. This is not conclusive
 evidence of a completion advantage either.
 
 \paragraph{Post-hoc sensitivity: missing training RMSE.}
@@ -156,7 +166,7 @@ it empty, and the evaluation code then marked the record as failed. All
 affected. Table~\ref{tab:core15-completion-sensitivity} repeats the
 completion comparison with these records counted as successes. This
 changes the success definition after the results were seen, so the
-recorded values remain the primary result. Neither version establishes
+values without this change remain the primary result. Neither version establishes
 a completion advantage. The far-$R^2$ analyses use finite scores
 regardless of the success flag and are unchanged.
 
@@ -164,24 +174,24 @@ regardless of the success flag and are unchanged.
 \centering
 \small
 \caption{LLM-toggle completion as recorded and in the post-hoc
-sensitivity analysis. Differences are LLM-enabled minus no-LLM, in
+sensitivity analysis, both after the scoring correction. Differences are LLM-enabled minus no-LLM, in
 percentage points. Intervals are equation-cluster bootstrap 95\%
 percentile intervals for the mean difference. The exact two-sided
 sign-flip test over 15 equation clusters was also added post hoc.}
 \label{tab:core15-completion-sensitivity}
 \begin{tabular}{lrr}
 \toprule
- & As recorded & Sensitivity\\
+ & Recorded rule & Sensitivity\\
 \midrule
-Hypatia + LLM successes/300 & 248 & 248\\
+Hypatia + LLM successes/300 & 250 & 250\\
 Hypatia no-LLM successes/300 & 229 & 240\\
 \quad Random 80/20, LLM vs no-LLM (/75) & 63 vs 61 & 63 vs 65\\
 \quad Random 40/60 & 66 vs 58 & 66 vs 61\\
-\quad PCA 80/20 & 64 vs 59 & 64 vs 61\\
-\quad PCA 40/60 & 55 vs 51 & 55 vs 53\\
-Mean difference & 6.33 & 2.67\\
-95\% interval & $[-5.0,21.7]$ & $[-5.3,11.3]$\\
-Sign-flip $p$ & 0.53 & 0.63\\
+\quad PCA 80/20 & 65 vs 59 & 65 vs 61\\
+\quad PCA 40/60 & 56 vs 51 & 56 vs 53\\
+Mean difference & 7.00 & 3.33\\
+95\% interval & $[-4.33,22.33]$ & $[-4.33,11.67]$\\
+Sign-flip $p$ & 0.44 & 0.50\\
 \bottomrule
 \end{tabular}
 \end{table}
