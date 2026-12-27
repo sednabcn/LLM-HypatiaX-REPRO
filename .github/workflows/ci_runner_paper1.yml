@@ -1,20 +1,21 @@
-name: "Paper 1 — controlled LLM ablation pipeline"
-run-name: "Paper 1 · ${{ inputs.run_mode }} · ${{ github.ref_name }}"
+name: "Paper 1 — staged controlled ablation pipeline"
+run-name: "Paper 1 · ${{ inputs.stage }} · ${{ github.ref_name }}"
 
 on:
   workflow_dispatch:
     inputs:
-      run_mode:
-        description: "Pipeline stage. Audit-only is the safe default; experiment modes launch the existing reproduction workflow."
+      stage:
+        description: "Run exactly one pipeline stage. preflight is the safe first stage and never launches experiments."
         required: true
         type: choice
         options:
-          - audit_only
-          - core15_single_seed
-          - core15_multiseed
-        default: audit_only
+          - preflight
+          - core15_seed42
+          - core15_five_seed
+          - analyze_core15
+        default: preflight
       confirm_experiment_run:
-        description: "Required confirmation before dispatching an experiment (LLM-enabled runs may incur API charges)."
+        description: "Explicitly authorize the selected Core-15 model run. Required for both experiment stages; may incur LLM API charges."
         required: true
         type: boolean
         default: false
@@ -29,64 +30,83 @@ concurrency:
 
 jobs:
   preflight:
-    name: "Paper 1 preflight and protocol checks"
+    name: "Stage 1 — offline preflight and runner audit"
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     outputs:
-      run_mode: ${{ steps.mode.outputs.run_mode }}
+      stage: ${{ steps.gate.outputs.stage }}
     steps:
       - name: Checkout selected branch
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install protocol parser
+      - name: Install lightweight validation dependency
         run: python -m pip install --disable-pip-version-check pyyaml
 
-      - name: Validate workflow inputs
-        id: mode
+      - name: Validate stage and require explicit experiment authorization
+        id: gate
         env:
-          RUN_MODE: ${{ inputs.run_mode }}
+          STAGE: ${{ inputs.stage }}
           CONFIRM: ${{ inputs.confirm_experiment_run }}
         run: |
           set -euo pipefail
-          case "$RUN_MODE" in
-            audit_only|core15_single_seed|core15_multiseed) ;;
-            *) echo "::error::Unsupported Paper 1 run_mode: $RUN_MODE"; exit 1 ;;
+          case "$STAGE" in
+            preflight|core15_seed42|core15_five_seed|analyze_core15) ;;
+            *) echo "::error::Unsupported Paper 1 stage: $STAGE"; exit 1 ;;
           esac
-          if [[ "$RUN_MODE" != "audit_only" && "$CONFIRM" != "true" ]]; then
-            echo "::error::Experiment dispatch blocked. Select confirm_experiment_run=true after reviewing the protocol and potential API cost."
+          if [[ "$STAGE" == core15_seed42 || "$STAGE" == core15_five_seed ]]; then
+            [[ "$CONFIRM" == "true" ]] || {
+              echo "::error::Experiment stage blocked: set confirm_experiment_run=true only after reviewing the plan and API-cost implications."
+              exit 1
+            }
+          elif [[ "$CONFIRM" == "true" ]]; then
+            echo "::error::Confirmation is accepted only for an experiment stage; use false for preflight/analysis."
             exit 1
           fi
-          echo "run_mode=$RUN_MODE" >> "$GITHUB_OUTPUT"
+          echo "stage=$STAGE" >> "$GITHUB_OUTPUT"
 
-      - name: Check required Paper 1 files and runner entry points
+      - name: Check required files and existing runner registrations
         run: |
           set -euo pipefail
-          test -s paper1/EXECUTION_PLAN.md
-          test -s .github/workflows/ci_runner_repro.yml
-          test -s run_all.sh
-          test -s config/repro.yaml
+          for f in paper1/EXECUTION_PLAN.md \
+                   .github/workflows/ci_runner_repro.yml \
+                   run_all.sh config/repro.yaml \
+                   scripts/ci/gather_ablation_seeds.py \
+                   scripts/ci/aggregate_exp1_ablation_multiseed.py \
+                   scripts/ci/paper1_analyze_core15.py \
+                   hypatiax/experiments/benchmarks/exp1_ablation.py; do
+            test -s "$f" || { echo "::error::Missing required file: $f"; exit 1; }
+          done
           grep -q 'run exp1_ablation ' run_all.sh
           grep -q 'run exp1_ablation_seeds ' run_all.sh
+          grep -q 'exp1_ablation_seeds' .github/workflows/ci_runner_repro.yml
           bash -n run_all.sh
+          python -m py_compile scripts/ci/gather_ablation_seeds.py \
+            scripts/ci/aggregate_exp1_ablation_multiseed.py \
+            scripts/ci/paper1_analyze_core15.py
           python - <<'PY'
           from pathlib import Path
           import yaml
+          for path in (
+              ".github/workflows/ci_runner_paper1.yml",
+              ".github/workflows/ci_runner_repro.yml",
+              "config/repro.yaml",
+          ):
+              parsed = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+              assert isinstance(parsed, dict), f"{path} did not parse to a mapping"
           cfg = yaml.safe_load(Path("config/repro.yaml").read_text(encoding="utf-8"))
-          assert isinstance(cfg, dict) and "pysr" in cfg and "llm_model" in cfg
-          workflow = yaml.safe_load(Path(".github/workflows/ci_runner_repro.yml").read_text(encoding="utf-8"))
-          assert isinstance(workflow, dict)
-          print("Paper 1 plan, runner, shell syntax and runtime protocol checks passed.")
+          assert "pysr" in cfg and "llm_model" in cfg
+          print("YAML, runner registrations, Python syntax and required project files: PASS")
           PY
 
-      - name: Dry-run existing Core-15 ablation path
+      - name: Dry-run existing Core-15 runner (no model execution)
         env:
           HYPATIAX_STRICT: "1"
           HYPATIAX_R2_SIGN_FLIP: "0"
@@ -96,12 +116,20 @@ jobs:
           set -euo pipefail
           bash run_all.sh --step exp1_ablation --dry-run
 
-      - name: Record preflight manifest
+      - name: Verify offline analysis CLI contracts
+        run: |
+          set -euo pipefail
+          python scripts/ci/gather_ablation_seeds.py --help >/dev/null
+          python scripts/ci/aggregate_exp1_ablation_multiseed.py --help >/dev/null
+          python scripts/ci/paper1_analyze_core15.py --help >/dev/null
+          echo "Offline analysis entry points are callable."
+
+      - name: Write preflight report
         if: always()
         env:
-          RUN_MODE: ${{ inputs.run_mode }}
+          STAGE: ${{ inputs.stage }}
           CONFIRM: ${{ inputs.confirm_experiment_run }}
-          COMMIT_SHA: ${{ github.sha }}
+          SHA: ${{ github.sha }}
         run: |
           mkdir -p paper1_pipeline
           python - <<'PY'
@@ -109,54 +137,54 @@ jobs:
           from pathlib import Path
           Path("paper1_pipeline/preflight.json").write_text(json.dumps({
               "pipeline": "Paper 1",
-              "run_mode": os.environ["RUN_MODE"],
+              "stage_requested": os.environ["STAGE"],
               "experiment_confirmation": os.environ["CONFIRM"] == "true",
-              "commit": os.environ["COMMIT_SHA"],
-              "experiment_launched": False,
+              "commit": os.environ["SHA"],
+              "model_execution_started": False,
+              "llm_provider_called": False,
               "scientific_results_generated": False
           }, indent=2) + "\n")
           PY
-      - name: Upload preflight record
+
+      - name: Upload preflight report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: paper1-preflight-${{ github.run_id }}
           path: paper1_pipeline/preflight.json
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 90
 
-  run_existing_core15:
-    name: "Dispatch existing Core-15 experiment through reproduction runner"
+  dispatch_core15:
+    name: "Stage 2/3 — dispatch existing Core-15 runner"
     needs: preflight
-    if: ${{ needs.preflight.outputs.run_mode == 'core15_single_seed' || needs.preflight.outputs.run_mode == 'core15_multiseed' }}
+    if: ${{ needs.preflight.outputs.stage == 'core15_seed42' || needs.preflight.outputs.stage == 'core15_five_seed' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 390
     permissions:
       actions: write
       contents: read
     steps:
-      - name: Install GitHub CLI
-        run: |
-          set -euo pipefail
-          gh --version
+      - name: Verify GitHub CLI
+        run: gh --version
 
-      - name: Confirm selected experiment and dispatch existing runner
+      - name: Dispatch the selected existing experiment
         id: dispatch
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           REF_NAME: ${{ github.ref_name }}
-          RUN_MODE: ${{ needs.preflight.outputs.run_mode }}
+          STAGE: ${{ needs.preflight.outputs.stage }}
         run: |
           set -euo pipefail
-          if [[ "$RUN_MODE" == "core15_single_seed" ]]; then
+          if [[ "$STAGE" == "core15_seed42" ]]; then
             EXPERIMENT="exp1_ablation"
             SEEDS="42"
           else
             EXPERIMENT="exp1_ablation_seeds"
             SEEDS="42,99,123,777,2024"
           fi
-          DISPATCH_EPOCH="$(date -u +%s)"
+          EPOCH="$(date -u +%s)"
           BODY="$(jq -n --arg ref "$REF_NAME" --arg experiment "$EXPERIMENT" --arg seeds "$SEEDS" '{
             ref: $ref,
             inputs: {
@@ -165,56 +193,49 @@ jobs:
               seeds: $seeds
             }
           }')"
-          HTTP_CODE="$(curl -sS -o "$RUNNER_TEMP/dispatch-response.json" -w "%{http_code}" \
+          CODE="$(curl -sS -o "$RUNNER_TEMP/dispatch.json" -w "%{http_code}" \
             -X POST \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
             "$GITHUB_API_URL/repos/$GH_REPO/actions/workflows/ci_runner_repro.yml/dispatches" \
             -d "$BODY")"
-          if [[ "$HTTP_CODE" != "204" ]]; then
-            cat "$RUNNER_TEMP/dispatch-response.json"
-            echo "::error::Could not dispatch ci_runner_repro.yml (HTTP $HTTP_CODE)."
+          if [[ "$CODE" != "204" ]]; then
+            cat "$RUNNER_TEMP/dispatch.json"
+            echo "::error::Dispatch failed with HTTP $CODE"
             exit 1
           fi
-          echo "experiment=$EXPERIMENT" >> "$GITHUB_OUTPUT"
-          echo "seeds=$SEEDS" >> "$GITHUB_OUTPUT"
-          echo "dispatch_epoch=$DISPATCH_EPOCH" >> "$GITHUB_OUTPUT"
-          echo "Dispatched $EXPERIMENT with seeds $SEEDS on $REF_NAME."
+          printf 'experiment=%s\nseeds=%s\nepoch=%s\n' "$EXPERIMENT" "$SEEDS" "$EPOCH" >> "$GITHUB_OUTPUT"
 
-      - name: Locate child run and wait for completion
+      - name: Locate and wait for the child reproduction run
         id: child
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           REF_NAME: ${{ github.ref_name }}
           EXPERIMENT: ${{ steps.dispatch.outputs.experiment }}
-          DISPATCH_EPOCH: ${{ steps.dispatch.outputs.dispatch_epoch }}
+          EPOCH: ${{ steps.dispatch.outputs.epoch }}
         run: |
           set -euo pipefail
-          CHILD_RUN_ID=""
+          CHILD=""
           for attempt in $(seq 1 60); do
             RUNS="$(gh run list --repo "$GH_REPO" --workflow ci_runner_repro.yml \
-              --branch "$REF_NAME" --event workflow_dispatch --limit 30 \
+              --branch "$REF_NAME" --event workflow_dispatch --limit 50 \
               --json databaseId,headSha,createdAt,displayTitle)"
-            CHILD_RUN_ID="$(jq -r --arg sha "$GITHUB_SHA" --arg exp "$EXPERIMENT" --argjson epoch "$DISPATCH_EPOCH" '
+            CHILD="$(jq -r --arg sha "$GITHUB_SHA" --arg exp "$EXPERIMENT" --argjson epoch "$EPOCH" '
               [.[] | select(.headSha == $sha)
                     | select((.createdAt | fromdateiso8601) >= $epoch)
                     | select(.displayTitle | contains($exp))]
               | sort_by(.createdAt) | last | .databaseId // empty
             ' <<< "$RUNS")"
-            if [[ -n "$CHILD_RUN_ID" ]]; then break; fi
+            [[ -n "$CHILD" ]] && break
             sleep 10
           done
-          if [[ -z "$CHILD_RUN_ID" ]]; then
-            echo "::error::Dispatched child workflow was not visible after 10 minutes."
-            exit 1
-          fi
-          echo "run_id=$CHILD_RUN_ID" >> "$GITHUB_OUTPUT"
-          echo "Child reproduction run: $CHILD_RUN_ID"
-          gh run watch "$CHILD_RUN_ID" --repo "$GH_REPO" --exit-status
+          [[ -n "$CHILD" ]] || { echo "::error::Child run not found after 10 minutes"; exit 1; }
+          echo "run_id=$CHILD" >> "$GITHUB_OUTPUT"
+          gh run watch "$CHILD" --repo "$GH_REPO" --exit-status
 
-      - name: Download child-run artifacts
+      - name: Record child-run metadata and download available artifacts
         if: always() && steps.child.outputs.run_id != ''
         env:
           GH_TOKEN: ${{ github.token }}
@@ -226,24 +247,22 @@ jobs:
           set -euo pipefail
           mkdir -p paper1_pipeline/child_artifacts
           gh run download "$CHILD_RUN_ID" --repo "$GH_REPO" \
-            --dir paper1_pipeline/child_artifacts || {
-              echo "::warning::No downloadable artifacts were exposed by the child run."
-            }
+            --dir paper1_pipeline/child_artifacts || echo "::warning::Child run exposed no downloadable artifacts"
           gh run view "$CHILD_RUN_ID" --repo "$GH_REPO" \
             --json databaseId,workflowName,displayTitle,status,conclusion,headSha,url \
             > paper1_pipeline/child_run.json
           python - <<'PY'
           import json, os
           from pathlib import Path
-          p = Path("paper1_pipeline/dispatch_manifest.json")
-          p.write_text(json.dumps({
+          payload = {
               "paper": "Paper 1",
               "experiment": os.environ["EXPERIMENT"],
               "seeds": os.environ["SEEDS"].split(","),
               "child_run_id": os.environ["CHILD_RUN_ID"],
               "child_run_metadata": json.loads(Path("paper1_pipeline/child_run.json").read_text()),
-              "note": "Artifact presence is an execution handoff, not scientific validation."
-          }, indent=2) + "\n")
+              "artifact_note": "Downloaded artifacts are execution records, not scientific validation."
+          }
+          Path("paper1_pipeline/dispatch_manifest.json").write_text(json.dumps(payload, indent=2) + "\n")
           PY
 
       - name: Upload Paper 1 experiment handoff
@@ -255,14 +274,79 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
-  audit_only_summary:
-    name: "Audit-only completion"
+  analyze_core15:
+    name: "Stage 4 — validate, pair and summarize Core-15 results"
     needs: preflight
-    if: ${{ needs.preflight.outputs.run_mode == 'audit_only' }}
+    if: ${{ needs.preflight.outputs.stage == 'analyze_core15' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout branch with committed experiment outputs
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate all five seeds and their provenance
+        run: |
+          set -euo pipefail
+          python scripts/ci/gather_ablation_seeds.py \
+            --results-root hypatiax/data/results/ablation \
+            --seeds 42,99,123,777,2024 \
+            --search-profile baseline \
+            --split-method random \
+            --test-size 0.2
+
+      - name: Build existing descriptive aggregation
+        run: |
+          set -euo pipefail
+          python scripts/ci/aggregate_exp1_ablation_multiseed.py \
+            --results-root hypatiax/data/results/ablation \
+            --output-dir paper1/analysis/existing_runner_summary
+
+      - name: Produce Paper 1 paired primary analysis
+        run: |
+          set -euo pipefail
+          python scripts/ci/paper1_analyze_core15.py \
+            --results-root hypatiax/data/results/ablation \
+            --output-dir paper1/analysis
+
+      - name: Upload analysis package
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper1-core15-analysis-${{ github.run_id }}
+          path: |
+            paper1/analysis/
+            hypatiax/data/results/ablation/exp1_ablation_seeds/exp1_ablation_seeds_manifest.json
+          if-no-files-found: error
+          retention-days: 180
+
+  stage_summary:
+    name: "Stage completion summary"
+    needs: [preflight, dispatch_core15, analyze_core15]
+    if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Explain safe completion
+      - name: Report selected stage outcome
+        env:
+          STAGE: ${{ inputs.stage }}
+          PREFLIGHT: ${{ needs.preflight.result }}
+          DISPATCH: ${{ needs.dispatch_core15.result }}
+          ANALYSIS: ${{ needs.analyze_core15.result }}
         run: |
-          echo "Paper 1 preflight completed."
-          echo "No experiment workflow was dispatched; no LLM API request was made."
-          echo "Select core15_single_seed or core15_multiseed and explicitly confirm to launch an experiment."
+          set -euo pipefail
+          echo "Paper 1 selected stage: $STAGE"
+          echo "Preflight: $PREFLIGHT"
+          echo "Experiment dispatch: $DISPATCH"
+          echo "Analysis: $ANALYSIS"
+          [[ "$PREFLIGHT" == "success" ]] || exit 1
+          case "$STAGE" in
+            preflight) ;;
+            core15_seed42|core15_five_seed) [[ "$DISPATCH" == "success" ]] || exit 1 ;;
+            analyze_core15) [[ "$ANALYSIS" == "success" ]] || exit 1 ;;
+          esac
