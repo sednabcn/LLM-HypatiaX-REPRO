@@ -1,0 +1,200 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage{microtype}
+\usepackage{booktabs,longtable,tabularx,array}\usepackage{enumitem}\usepackage{hyperref}\usepackage{amsmath}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlist{nosep,leftmargin=*}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\title{Two-Paper Research Programme: Full Experimental Protocols for Measuring the Incremental Contribution of LLMs to Hybrid Scientific Discovery}
+\author{LLM-HypatiaX-REPRO}
+\date{27 December 2026}
+\begin{document}\maketitle
+\begin{abstract}
+This report defines two distinct but methodologically aligned studies. Paper 1 asks whether an LLM improves a hybrid symbolic-discovery system during learning and in-distribution testing. Paper 2 asks whether it improves range extrapolation and transfer to unseen equation families. The causal contrast is the same hybrid architecture with versus without the LLM. The report specifies estimands, hypotheses, arms, cohorts, splits, information parity, model selection, outcomes, structural adjudication, statistical analysis, power calculations, failure accounting, resource policy, decision rules, and preregistration requirements. Numerical sample sizes and domain tolerances are deliberately not invented: they must be justified by blinded pilot data, scientific review, and simulation. No experiment is authorised by this protocol document.
+\end{abstract}
+\tableofcontents\newpage
+\section{Scientific rationale and separation of claims}
+A comparison of an LLM-enabled hybrid only against a conventional symbolic-regression baseline cannot isolate the LLM contribution. The key comparison is the same hybrid pipeline with its LLM component enabled versus disabled. An LLM may contribute useful functional-form priors, but may also introduce memorised answers, unsupported assumptions, complexity, failures, and cost. The studies must determine whether any incremental value exists, how large it is, and under what information and generalisation conditions.
+\begin{description}
+\item[Paper 1: learning and in-distribution testing.] Does the LLM improve predictive performance, scientific recovery when ground truth is known, reliability, or efficiency on held-out samples from the same family/data regime?
+\item[Paper 2: extrapolation.] Does the LLM improve prediction outside the observed range and/or transfer to genuinely unseen equation families? These are separate tasks and separate estimands.
+\end{description}
+A positive outcome is not assumed. A rigorous null or mixed result is valuable.
+\section{Shared design: arms, matching and causal contrast}
+\begin{longtable}{p{.08\linewidth}p{.30\linewidth}p{.52\linewidth}}
+\toprule Arm & Method & Role\\\midrule
+A & PySR-only / fixed conventional symbolic regression & Conventional symbolic baseline\\
+B & Hybrid system with LLM disabled & Primary matched control; measures non-LLM hybrid contribution\\
+C & Same hybrid system with LLM enabled & Treatment; incremental LLM contribution\\
+D & LLM-only proposal method & Contextual arm; helps distinguish proposal from symbolic refinement\\
+\bottomrule
+\end{longtable}
+The primary comparison is C minus B. A and D are contextual, not substitutes for B. B and C must share code path, preprocessing, input representation, grammar, PySR configuration, candidate validation, ranking rule, stopping rule, and non-LLM resource envelope. The only intended difference is whether the LLM can contribute proposals or prior knowledge. Record unavoidable differences. A must be competent and fixed, not weakened. D uses a frozen prompt/decoding protocol and the same declared information as appropriate.
+\subsection{Matched blocks}
+Every paired block shares dataset/family, generated observations, train/validation/test indices, data seed, split seed, feature/target definitions, scaling policy, evaluation code, and resource policy. Run all arms on the same block. Random seeds are paired, but seeds and folds are repeated measurements nested within family, not independent inferential units.
+\subsection{Information parity}
+For every arm and stage, record access to: training X/y; validation X/y; test/query X; variable names; units; physical constants; metadata; equation names/descriptions; citations; retrieval documents; prompt examples; and external tools. No arm may receive hidden target values or target-derived summaries. If unlabeled query coordinates are part of the intended deployment setting, provide them to all arms and analyse query-aware results separately from query-blind results. Never compare C under one information condition with B under another.
+\section{Common data governance and immutable evidence}
+Create a versioned master manifest with one record per attempted family/split/seed/arm. Required fields: study/cohort/family/dataset IDs; generator/source/version/licence; canonical equation/template hash; parameter draw; noise model/level; data and split seeds; data/split checksums; arm; code commit; environment hash; prompt hash; provider/model/version; operator grammar; resource limits; start/end; retry; exit/failure status; selected expression; prediction-vector path/hash; metric-vector path/hash; candidate lineage; token/cost telemetry; and adjudication. Preserve raw inputs, indices, fitted transforms, candidates, predictions, logs, metrics and failures as immutable artifacts. A rerun receives a new attempt ID and never overwrites a previous attempt.
+Partition families into development, pilot and confirmatory sets before outcomes are inspected. Confirmatory identities and labels should be held by an independent custodian where feasible. Hash and timestamp the manifest, code, prompts, configurations and analysis plan before unsealing. Log every exclusion and deviation with timestamp and reason. Post-outcome exclusions are prohibited except for independently adjudicated data-integrity defects.
+\section{Paper 1: contribution during training and in-distribution testing}
+\subsection{Research question and hypotheses}
+\textbf{RQ1:} What is the incremental contribution of an LLM to prediction, scientific recovery, reliability and efficiency of a hybrid symbolic-discovery system under ordinary held-out testing?
+\begin{description}
+\item[H1 primary:] C has lower held-out in-distribution normalized prediction loss than B.
+\item[H2 scientific recovery:] On synthetic known-law families, C more often recovers a function equivalent to the generator than B.
+\item[H3 reliability:] C has a higher probability of returning a valid, evaluable model across all attempted units.
+\item[H4 efficiency:] C reaches a prespecified quality threshold with lower resource use or time than B. This is separate from accuracy and must be tested explicitly.
+\end{description}
+Use two-sided confirmatory tests unless a directional alternative is justified and registered in advance. Do not assume C wins.
+\subsection{Cohort design}
+\paragraph{Synthetic known-law cohort.} Freeze a catalogue of templates spanning linear/additive, polynomial/interactions, rational, exponential/logarithmic, trigonometric/periodic, and physically motivated dimensionally coherent relationships. For each template define canonical expression, variable domains, parameter ranges, singularities, valid domain, and noise model. Vary sample size, noise, input range, scaling, and parameter values according to a predeclared design grid. Multiple parameter draws and noise realizations are nested in the same family. Keep templates, not just parameter draws, disjoint between development and confirmatory partitions. Include procedurally generated novel templates created after prompt/pipeline freeze as a distinct stratum.
+\paragraph{Sourced scientific cohort.} Include datasets only when source, reuse permission, variables, target, units (where available), and preprocessing are traceable. Classify governing law as known, partially known, or unknown. Unknown-law datasets contribute prediction/reliability only, not equation-recovery claims. Two reviewers independently verify provenance, variable interpretation, units and eligibility before seeing arm outcomes; disagreements go to a third reviewer. Record adjudication.
+\paragraph{Eligibility/exclusions.} Eligibility must not depend on model performance. Require adequate observations for the frozen split, unambiguous features/target, valid source/generator, documented domain and no cross-partition duplicates. Predeclared exclusions may include corrupted source data, irrecoverable target ambiguity, or impossible split construction. Never exclude a difficult family or failed method. Report screened, eligible, attempted and analysed counts.
+Core-15 and DeFi may be included as historical evidence after raw artifact, score, provenance and code-version verification. Since they have already informed development, they are not automatically independent confirmatory cohorts. Keep v4c exploratory where information parity is unresolved.
+\subsection{Split and preprocessing protocol}
+For synthetic data, generate the full dataset from the frozen generator and seed, then create shared train/validation/test indices. A 60/20/20 split is a candidate default, not an automatic rule: verify minimum training size and test precision for each cohort and freeze the ratio before confirmation. For real data, choose random, grouped, or forward-time splits based on the data-generating process. Subjects, repeated measurements, experiments, source batches or time blocks must not leak across partitions. Time series require forward-chaining, not random shuffling.
+Fit imputation, scaling, feature selection, PCA, transformations and other preprocessing on training data only; apply stored transforms to validation/test data. No full-dataset preprocessing. Save transform state. Candidate selection may use training and fixed internal validation only. Test labels stay sealed until the selected model and prediction code are frozen. Any internal cross-validation must be nested inside the training partition.
+\subsection{Run protocol}
+For each family/split/seed block:
+\begin{enumerate}
+\item Generate/load data from the manifest; verify checksum, source/generator, units, domains and indices.
+\item Run A--D on identical training data and declared metadata.
+\item Prove B makes no provider call; log C/D prompt hash, provider/model/version, decoding, tokens, latency, retries, responses, errors and cost.
+\item Apply the same candidate syntax, variable-scope, dimensional, domain and finite-value gates. LLM candidates cannot bypass them.
+\item Select one candidate using the frozen training/validation ranking rule. Save all candidates, scores, provenance and selection reason.
+\item Freeze expression and prediction implementation; evaluate all arms on identical sealed test rows using one scoring implementation.
+\item Save full prediction vectors, expressions, transform states, logs, metric vectors and all failure records.
+\end{enumerate}
+The resource policy must say whether it equalizes total wall-clock/compute or equalizes non-LLM search with a separately capped LLM allowance. Report both quality-at-budget and cost-to-quality where feasible. Never silently grant C additional search time.
+\subsection{Scientific recovery protocol}
+On synthetic data, assess function recovery separately from parameter recovery. Use a prespecified hierarchy: (1) exact symbolic equivalence after canonical simplification where decidable; (2) equivalence under declared algebraic identities/reparameterization; (3) numerical equivalence over a fixed domain grid with fixed tolerance, finite-value and singularity checks. Freeze equivalence software/version and tolerance before scoring. A formula that merely interpolates observed points is not recovered. Report exact/symbolic, numerical and predictive recovery separately.
+For sourced laws, two blinded domain reviewers assess units, variable meaning, domain validity and plausibility using a frozen rubric. Report agreement and adjudication. Do not call a formula scientifically recovered when the true law is unknown or the assessment is merely subjective plausibility.
+\subsection{Outcomes and endpoint hierarchy}
+\begin{longtable}{p{.22\linewidth}p{.52\linewidth}p{.16\linewidth}}
+\toprule Outcome & Definition & Role\\\midrule
+Held-out NRMSE & RMSE divided by training-target SD (or another single frozen normalization); family aggregated with equal family weight & Primary\\
+Valid evaluation rate & Attempted units yielding valid expression and finite predictions / all attempted units & Key secondary\\
+Structural recovery & Prespecified equivalence to synthetic generator & Key secondary / primary only if separately powered\\
+MAE, raw RMSE, R² & Secondary metrics; report extreme/negative R², not median alone & Secondary\\
+Efficiency & Wall time, CPU/GPU, search evaluations, calls, tokens, latency, spend & Secondary / H4\\
+Stability & Variation across paired seeds/splits within family & Secondary\\
+\bottomrule
+\end{longtable}
+Use one primary continuous endpoint for the main confirmatory claim. If structural recovery is also co-primary, include it in the multiplicity plan and power analysis.
+\subsection{Paper 1 estimand and statistical analysis}
+For family f, define paired contrast \(\Delta_f=L_{f,C}-L_{f,B}\), with lower loss better. Primary estimand is the equal-family-weighted mean of family contrasts in the eligible target population. Dataset-size weighting is secondary. Aggregate splits/seeds within family according to a frozen rule before inferential resampling.
+Use a family-cluster bootstrap (at least 10,000 replicates) for the mean paired effect and 95\% confidence interval, resampling families and retaining nested datasets, seeds and splits. Fix and publish bootstrap seed. Report median contrast and family-level win/tie/loss counts descriptively. Sensitivity analysis: mixed-effects model with arm and prespecified cohort strata fixed; family and dataset-within-family random intercepts; repeated splits/seeds nested, not treated as independent. If convergence/assumptions fail, disclose and retain cluster bootstrap as primary.
+For binary valid-run and recovery endpoints, report absolute risks and paired family-cluster risk differences with 95\% intervals; mixed-effects logistic or conditional logistic analysis is sensitivity only. A failure is an operational failure in the denominator.
+Use two-sided alpha .05 for one primary C-vs-B endpoint. If multiple co-primary endpoints, Holm correction. Secondary contrasts and subgroup interactions are labelled secondary and adjusted within predeclared families or clearly labelled exploratory. Report effect sizes and intervals regardless of p-values. Non-significance is not equivalence. Equivalence requires a scientifically justified margin and separately powered TOST/interval procedure.
+Predefine heterogeneity analyses: synthetic vs sourced, familiar vs novel, noise, sample size, equation class and dimensionality. Treat as confirmatory only if powered; otherwise exploratory. Publish all prespecified subgroup results, not only favourable ones.
+\subsection{Paper 1 power and sample size}
+The independent N is the number of equation families, not rows, seeds or folds. Use simulation based on blinded pilot estimates of between-family variance, within-family correlation, failure rate, and a domain-justified minimum practically important effect (MPIE). Simulate the exact paired family analysis and multiplicity plan. Choose the smallest N with at least 90\% power at two-sided alpha .05, allowing for a prespecified family-level ineligibility/attrition rate; also show 80\% power as a sensitivity reference. Publish code, assumptions, effect-size grid and power curves. If no defensible MPIE can be agreed, show power curves rather than selecting a convenient N.
+Pilot families are separate and cannot be recycled into confirmation after outcome inspection. Any blinded sample-size re-estimation must be specified in advance and use pooled variance only, without arm-specific effects. This report does not approve a numerical N.
+\section{Paper 2: contribution to extrapolation}
+\subsection{Research question and distinct estimands}
+\textbf{RQ2:} When and under what information conditions does the LLM improve far-region prediction beyond a strong non-LLM hybrid?
+Separate two estimands:
+\begin{enumerate}
+\item \textbf{Range extrapolation on known families:} train on a bounded interval of a family represented during development; evaluate outside training support. This tests distance extrapolation, not unseen-family transfer.
+\item \textbf{Unseen-family transfer:} hold out entire equation templates/families from prompts, grammar/operator tuning, hyperparameter search, and development. Evaluate on genuinely novel families. This tests transfer to unseen structures.
+\end{enumerate}
+Never combine these into one headline endpoint. Choose one as primary; designate the other key secondary, or declare both co-primary and adjust multiplicity.
+\subsection{Hypotheses}
+\begin{description}
+\item[H1 primary:] C has lower sealed far-region normalized prediction loss than B on the designated primary extrapolation cohort.
+\item[H2 unseen-family:] C has higher family-level success on held-out novel equation families than B.
+\item[H3 structural:] On synthetic novel families, C more often recovers an equivalent functional form than B.
+\item[H4 information interaction:] The C-vs-B increment differs between query-aware and query-blind information conditions.
+\item[H5 familiarity interaction:] LLM benefit differs between familiar scientific laws and procedurally novel functions.
+\end{description}
+H4/H5 are confirmatory only if powered; otherwise exploratory. The prior-knowledge hypothesis is that the LLM may help most when useful functional-form information is absent from sparse observations, but this must be tested rather than assumed.
+\subsection{Cohorts and family partition}
+Create separate familiar-law and novel/procedural cohorts. Familiar physical laws test usefulness of scientific prior knowledge but may be memorised; they cannot alone support a general reasoning claim. Novel templates are generated after prompt and pipeline freeze, with a declared complexity distribution, compositional depth and operator set. The generator must not leak formula through filenames, variable names, metadata, ordering or identifiers.
+Partition at the canonical template/family level, not random rows or parameter draws. A family is exposed if any equivalent expression, algebraic rearrangement, near-duplicate, prompt example or benchmark item appeared in development. Use canonical symbolic normalization, numerical fingerprints and independent manual review to detect duplicates. An independent custodian should select or generate confirmatory families after pipeline freeze, keep identities/equations/labels hidden, and certify no test family entered prompts, demonstrations, operator choices or tuning.
+\subsection{Range extrapolation geometry}
+For each known family, define training support before generating outcomes. Specify training interval and near/medium/far query bands using dimensionless distance from the training boundary (e.g., distance divided by training-range width). Choose cut points from scientific domain and freeze before confirmation. Evaluate both left/right extrapolation when valid. For periodic laws, state whether phase continuation, period recovery, or both are tested. For singular/bounded laws, do not score outside the mathematically meaningful domain.
+For multivariate data, define a scaled distance metric using training inputs only and report support geometry. Use identical query coordinates across arms in query-aware condition. Save coordinates and distance labels in the manifest; keep target values sealed.
+\subsection{Query-aware and query-blind information factor}
+\begin{description}
+\item[Q0 query-blind:] No arm sees far-query coordinates before producing a model.
+\item[Q1 query-aware:] Every arm sees the same unlabeled far-query coordinates, but no far target values or target-derived summaries.
+\end{description}
+Run Q0 and Q1 separately and estimate C-vs-B within each. Pair them on family, training data and seed. Estimate arm-by-query-condition interaction. Never compare C-Q1 with B-Q0. The query coordinates must not encode hidden target values in a way unavailable to the comparator.
+For each arm create an information contract enumerating exactly visible fields at each stage: training X/y, validation X/y, query X, names, units, constants, metadata, descriptions, citations, prompt examples, external retrieval. In primary C/B contrast all non-LLM information is identical. No hidden equation ID, family name revealing law, target labels, or privileged external retrieval. If retrieval is studied, freeze corpus snapshot, retrieval code, documents and timestamps and analyse retrieval as a separate factor.
+\subsection{Paper 2 run protocol}
+\begin{enumerate}
+\item Freeze/hash protocol manifest, family partitions, generators, domains, training ranges, query coordinates policy, noise, seeds, arms, endpoints and analysis code.
+\item Separate development, pilot and confirmatory family sets before tuning. Confirmatory set remains custodian-sealed.
+\item Generate matched training observations. Far labels are inaccessible to every method, selector, prompt designer and analyst until predictions are signed/hashed.
+\item Run A--D under Q0 and Q1 where applicable. Record every input field visible to each arm and all LLM calls.
+\item Candidate selection uses training and fixed internal validation only. Freeze expression and prediction code before unsealing far labels.
+\item Evaluate near/medium/far and unseen-family outcomes separately. Preserve predictions, expressions, checks, lineage, logs, costs and failures.
+\end{enumerate}
+\subsection{Paper 2 outcomes}
+\begin{longtable}{p{.23\linewidth}p{.51\linewidth}p{.16\linewidth}}
+\toprule Outcome & Definition & Role\\\midrule
+Far-region NRMSE & Sealed far-target error with frozen normalization; family-level aggregate & Primary\\
+Unseen-family success & Fraction of attempted confirmatory families satisfying validity and scientific tolerance & Primary/key secondary per hierarchy\\
+Structural recovery & Functional equivalence on synthetic novel families only & Key secondary / co-primary if powered\\
+Distance degradation & Error change across predeclared near/medium/far bands & Secondary or co-primary if declared\\
+Query interaction & C-vs-B effect difference Q1 vs Q0 & Secondary / H4\\
+Familiarity interaction & C-vs-B effect difference familiar vs novel & Secondary / H5\\
+Cost/reliability/stability & Calls, tokens, runtime, failures, seed sensitivity & Secondary\\
+\bottomrule
+\end{longtable}
+R² is supplementary; it may be negative or unstable under distribution shift. For unknown-law sourced datasets, omit structural recovery. Define family success as conjunction of valid executable expression, finite predictions, domain/dimensional checks, and predictive error below a tolerance set from application requirements or development/noise floor before confirmation. Report each component separately. Do not derive tolerance from sealed far outcomes.
+\subsection{Paper 2 statistical analysis and multiplicity}
+For each primary estimand, compute paired family-level C-minus-B contrast. Use family-cluster bootstrap with at least 10,000 replicates and 95\% intervals; retain all nested seeds, parameter draws, query bands and information conditions. Report family wins/ties/losses and full contrast distribution. Mixed-effects sensitivity model includes arm, query condition, familiarity and prespecified interactions as fixed effects, with family random effect and repeated runs nested. Never use row-level standard errors.
+If range and unseen-family transfer are co-primary, Holm-adjust across the two tests. If one is primary, state hierarchy and label the other secondary. Report Q0 and Q1 effects separately even if interaction is non-significant. Use two-sided tests, effect sizes and intervals. Do not narrate only significance.
+\subsection{Paper 2 power, pilot and stopping}
+Run a small pilot on genuinely held-out families to test generator validity, information parity, leakage controls, scoring, completion and estimate blinded variance/failure rates. The pilot is feasibility evidence only and cannot establish efficacy. Use pilot estimates to simulate the exact family-level paired analysis, Q0/Q1 structure, strata, repeated measures, multiplicity and failure rates. Choose smallest N achieving at least 90\% power for the prespecified MPIE; publish sensitivity to family heterogeneity and missingness. The previously discussed approximately 230-family estimate is only a rough planning hypothesis, not an approved sample size or power result.
+Use fixed N unless blinded re-estimation is preregistered. Do not stop early because an interim effect looks favourable. Feasibility stopping is permitted only for prespecified technical failure, invalid parity or unsustainable cost and must not inspect arm-specific efficacy.
+\section{Shared failures, compute policy and missingness}
+Classify failures: provider outage; timeout; resource exhaustion; worker crash; invalid syntax; out-of-scope variable; dimension/domain violation; non-finite prediction; missing artifact; metric failure; and data-integrity defect. Preserve each attempted run. Retry only under a fixed rule applied equally to arms; retain original and retry records and count retry cost. The operational success denominator is all attempted units. A failure counts as operational failure. For continuous conditional loss, report valid predictions separately and pair with operational success; do not silently drop failed arms. If a capped penalty sensitivity is used, set cap before outcomes and justify it.
+Predeclare wall-clock, CPU/GPU, memory, PySR iterations/populations, candidate count, LLM token/context, model/version, temperature/decoding, timeout, retries and maximum spend. Report actual use. Budget guards are not proof of equal cost. If equal total compute is infeasible, state the alternative policy (e.g. equal non-LLM search budget plus separately capped LLM allowance) and report cost-quality frontier. Do not claim efficiency from accuracy alone.
+\section{Practical importance and decision rules}
+Before confirmation, domain reviewers must set a minimum practically important effect (MPIE) in interpretable units or normalized loss, independently of confirmatory results. A positive claim requires: (1) primary C-vs-B estimate favours C; (2) interval excludes no effect under planned analysis; (3) point estimate meets MPIE; (4) no leakage, unequal budgets, differential exclusions or software defect explains result; (5) result is not driven by one family; and (6) independent analysis reproduction succeeds.
+If statistical evidence is positive but effect is below MPIE, call it statistically detectable but practically small/uncertain. If interval spans meaningful benefit and harm, call inconclusive, not equivalent. A null/no-meaningful-benefit claim requires adequate power and interval precision to exclude MPIE; otherwise say evidence is insufficient.
+Paper 2 interpretation is conditional: familiar-law-only benefit supports only familiar cases and may reflect memorisation; known-family range extrapolation does not prove unseen-family transfer; Q1-only benefit supports query-aware use, not query-blind extrapolation; novel-family benefit must survive sealed-family analysis.
+\section{Preregistration checklist and release requirements}
+Before unsealing confirmation, timestamp and archive:
+\begin{enumerate}
+\item estimand, hypotheses, endpoint hierarchy, MPIE and decision rules;
+\item cohort catalogue, source/generator, inclusion/exclusion rules and custodian family partition;
+\item data hashes, split-generation policy, seeds, noise, parameter ranges and query geometry;
+\item arm implementations, commit SHA, prompts, model version and per-arm information contracts;
+\item preprocessing, candidate-selection, structural-equivalence and blinded-adjudication rules;
+\item compute/API budgets, timeout/retry rules, failure taxonomy and denominators;
+\item primary analysis code, cluster definition, bootstrap, multiplicity and sensitivity analyses;
+\item simulation-based power report, assumptions, selected N and stopping rule;
+\item artifact schema, prediction storage, immutable attempt policy and independent audit plan.
+\end{enumerate}
+After study, release analysis code, environment, manifest (redacting only genuinely sensitive fields), prediction vectors where licences permit, all attempted-run records, deviations and a computational-study flow diagram. Report every deviation with date, reason and whether it preceded outcome access.
+\section{Existing evidence: what it can and cannot establish}
+\begin{longtable}{p{.25\linewidth}p{.34\linewidth}p{.31\linewidth}}
+\toprule Evidence & Supports & Cannot establish\\\midrule
+Core-15 campaign 49381716759, corrected by PR 916 & Matched completion comparison; corrected difference 7.00 pp, CI [-4.33,22.33], p=.44; sensitivity 3.33 pp, CI [-4.33,11.67], p=.50 & LLM benefit; far-R² table unchanged and scientific gate not reevaluated\\
+DeFi direct LLM/no-LLM & Contextual evidence; direct comparison reported p=.35 & Incremental benefit established\\
+v4c failure cohort & Exploratory hypothesis generation & Confirmatory result due information parity and seen equations\\
+Six-method pilot 51955522289 & Execution and metric diagnostics & Matched causal LLM effect or extrapolation\\
+Photon far holdout 51999547113 & One example of high train fit and weak far performance & LLM causal effect or general system claim\\
+Nested Photon runs 52140138396, 52150013955, 52156590394 & No recurring structures under tested LLM-disabled settings & LLM benefit/no-benefit estimate\\
+\bottomrule
+\end{longtable}
+Eight LLM-arm Core-15 records had formulas already in original units but were inverted from log space a second time. PR 916 corrected the analysis. The correction does not establish LLM benefit.
+\section{Staged execution plan and authorisation boundary}
+\begin{longtable}{p{.08\linewidth}p{.39\linewidth}p{.43\linewidth}}
+\toprule Stage & Work & Exit criterion\\\midrule
+0 & Freeze estimands and full protocols & Manifest, arms, info contracts, endpoints, failures, statistics and decisions specified\\
+1 & Offline audit of historic evidence & Raw artifacts, hashes, code SHA and metrics verified\\
+2 & Synthetic pipeline validation & Matching, scoring, structural checks, failures and leakage tests pass\\
+3 & Paper 1 confirmatory evaluation if required & Family-powered C-vs-B study preregistered\\
+4 & Paper 2 small unseen-family pilot & Feasibility/variance only; no efficacy claim\\
+5 & Paper 2 confirmatory study if justified & Power simulation, independent families and sealed labels\\
+\bottomrule
+\end{longtable}
+This document is a detailed protocol specification, not evidence that every cohort or numerical parameter has already been selected. Exact cohort IDs, MPIE, split proportions for each cohort, scientific tolerances, and sample sizes require offline dataset audit, independent domain review, blinded pilot variance and simulation. No 98-equation benchmark, approximately 230-family confirmation, paid API calls, or experiment dispatch is authorised. A separate explicit approval is required after the protocol manifest and preregistration are frozen.
+\section{Conclusion}
+The scientific target is not to prove that LLMs help. It is to estimate the incremental value of LLM assistance under fair matched comparisons and to identify when it is useful, neutral or harmful. Paper 1 addresses learning and in-distribution testing; Paper 2 addresses range extrapolation and unseen-family transfer. The C-vs-B comparison, family-level inference, sealed labels, honest failure denominators and simulation-based power are non-negotiable.
+\end{document}
