@@ -18,6 +18,7 @@ def main():
     p.add_argument("--budget-seconds",type=int,default=900)
     p.add_argument("--fold-timeout-seconds",type=int,default=20)
     p.add_argument("--fold-iterations",type=int,default=20)
+    p.add_argument("--allow-pow",choices=("auto","on","off"),default="auto",help="power-operator ablation; auto preserves the adapter default")
     a=p.parse_args()
     if a.budget_seconds<=0 or a.fold_timeout_seconds<=0 or a.fold_iterations<5: raise SystemExit("invalid budget")
     eq=FEYNMAN_BY_ID["I.34.27"]
@@ -28,8 +29,9 @@ def main():
     Xtr,ytr=X[order[:64]],y[order[:64]]
     folds=make_training_folds(64,n_splits=3,n_repeats=1,validation_fraction=.18,seed=42,strategy="expanding_window")
     cfg=DiscoveryConfig(niterations=a.fold_iterations,populations=5,population_size=33,parsimony=.01,pysr_timeout=a.fold_timeout_seconds)
-    report=evaluate_nested_structure_seed_stability(Xtr,ytr,folds,seeds=(42,43,44),variable_names=list(names),equation_name="I.34.27",domain="feynman_quantum",base_config=cfg,fold_iterations=a.fold_iterations,fold_timeout_seconds=a.fold_timeout_seconds,minimum_valid_folds=3,minimum_structure_recurrence=2,minimum_structure_recurrence_fraction=.5,minimum_seed_recurrence=2,minimum_seed_recurrence_fraction=.5,budget_runtime=WallBudget(a.budget_seconds))
-    report.update({"equation_id":"I.34.27","data_seed":42,"sample_count":80,"training_rows":64,"far_rows_excluded_before_search":16,"fold_design":"3 disjoint expanding windows; validation_fraction=0.18","fold_iterations":a.fold_iterations,"fold_timeout_seconds":a.fold_timeout_seconds,"budget_seconds":a.budget_seconds,"description":desc,"equation_metadata":meta})
+    allow_pow = {"auto": None, "on": True, "off": False}[a.allow_pow]
+    report=evaluate_nested_structure_seed_stability(Xtr,ytr,folds,seeds=(42,43,44),variable_names=list(names),equation_name="I.34.27",domain="feynman_quantum",base_config=cfg,fold_iterations=a.fold_iterations,fold_timeout_seconds=a.fold_timeout_seconds,allow_pow=allow_pow,minimum_valid_folds=3,minimum_structure_recurrence=2,minimum_structure_recurrence_fraction=.5,minimum_seed_recurrence=2,minimum_seed_recurrence_fraction=.5,budget_runtime=WallBudget(a.budget_seconds))
+    report.update({"equation_id":"I.34.27","data_seed":42,"sample_count":80,"training_rows":64,"far_rows_excluded_before_search":16,"fold_design":"3 disjoint expanding windows; validation_fraction=0.18","fold_iterations":a.fold_iterations,"fold_timeout_seconds":a.fold_timeout_seconds,"budget_seconds":a.budget_seconds,"allow_pow_mode":a.allow_pow,"description":desc,"equation_metadata":meta})
     a.output.parent.mkdir(parents=True,exist_ok=True); a.output.write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
     # Keep the complete report in the artifact; emit only a compact summary
     # to Actions stdout so large telemetry payloads cannot break the pipe.
