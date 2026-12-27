@@ -31,6 +31,22 @@ def main():
     report=evaluate_nested_structure_seed_stability(Xtr,ytr,folds,seeds=(42,43,44),variable_names=list(names),equation_name="I.34.27",domain="feynman_quantum",base_config=cfg,fold_iterations=a.fold_iterations,fold_timeout_seconds=a.fold_timeout_seconds,minimum_valid_folds=3,minimum_structure_recurrence=2,minimum_structure_recurrence_fraction=.5,minimum_seed_recurrence=2,minimum_seed_recurrence_fraction=.5,budget_runtime=WallBudget(a.budget_seconds))
     report.update({"equation_id":"I.34.27","data_seed":42,"sample_count":80,"training_rows":64,"far_rows_excluded_before_search":16,"fold_design":"3 disjoint expanding windows; validation_fraction=0.18","fold_iterations":a.fold_iterations,"fold_timeout_seconds":a.fold_timeout_seconds,"budget_seconds":a.budget_seconds,"description":desc,"equation_metadata":meta})
     a.output.parent.mkdir(parents=True,exist_ok=True); a.output.write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
-    print(json.dumps(report,indent=2,allow_nan=False))
+    # Keep the complete report in the artifact; emit only a compact summary
+    # to Actions stdout so large telemetry payloads cannot break the pipe.
+    summary = {
+        "schema": report["schema"],
+        "status": report["status"],
+        "seeds": report["seeds"],
+        "fold_search_count": sum(item["fold_search_count"] for item in report["seed_runs"]),
+        "valid_fold_count": sum(item["valid_fold_count"] or 0 for item in report["seed_runs"]),
+        "cross_seed_structure_count": len(report["cross_seed_structures"]),
+        "stable_cross_seed_structure_count": sum(
+            item["stable_across_seeds"] for item in report["cross_seed_structures"]
+        ),
+        "far_test_data_used": report["far_test_data_used"],
+        "llm_provider_called": report["llm_provider_called"],
+        "artifact": str(a.output),
+    }
+    print(json.dumps(summary,sort_keys=True))
     if report["far_test_data_used"] or report["llm_provider_called"]: raise SystemExit("scope contract violated")
 if __name__=="__main__": main()
