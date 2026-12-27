@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install symbolic review dependency
-        run: python -m pip install "sympy==1.14.0"
+        run: python -m pip install "sympy==1.14.0" "pytest==8.3.5"
       - name: Run scanner and symbolic identity screen
         run: |
           mkdir -p artifacts
