@@ -437,6 +437,8 @@ class DiscoveryConfig:
                                    # Feynman equations.
     binary_operators: list[str] = field(default_factory=lambda: ["+", "-", "*", "/"])
     unary_operators: list[str] = field(default_factory=lambda: ["sqrt"])
+    # Diagnostic opt-out: retain log but suppress automatic exp operator injection.
+    disable_auto_exp_operator: bool = False
     # sqrt is universally needed (e.g. double-slit: 2√(I₁I₂)cos(δ), RMS,
     # Euclidean distance).  It is safe for PySR — Julia's sqrt() returns NaN
     # for negative inputs rather than throwing, so evolution continues cleanly.
@@ -1449,6 +1451,8 @@ class SymbolicEngine:
             if _needs_exp_log:
                 _injected_explog = []
                 for _eop in ("exp", "log"):
+                    if _eop == "exp" and self.config.disable_auto_exp_operator:
+                        continue
                     if _eop not in active_unary:
                         active_unary.append(_eop)
                         _injected_explog.append(_eop)
@@ -1753,6 +1757,7 @@ class SymbolicEngine:
                 "population_size": pysr_kwargs.get("population_size"),
                 "maxsize": pysr_kwargs.get("maxsize"),
                 "maxdepth": pysr_kwargs.get("maxdepth"),
+                "disable_auto_exp_operator": bool(self.config.disable_auto_exp_operator),
                 "parsimony": pysr_kwargs.get("parsimony"),
                 "timeout_in_seconds": pysr_kwargs.get("timeout_in_seconds"),
                 "constraints": pysr_kwargs.get("constraints"),
@@ -1977,7 +1982,11 @@ class SymbolicEngine:
             # Guard: _needs_exp_log (quantum/thermal/chemistry domain) and ≥2
             # strictly-positive columns (ratio requires positive denominator).
             # Also skip if only 1 variable (no ratio possible).
-            if _needs_exp_log and len(variable_names) >= 2:
+            if (
+                _needs_exp_log
+                and not self.config.disable_auto_exp_operator
+                and len(variable_names) >= 2
+            ):
                 _pos_idx_exp = [
                     i for i in range(len(variable_names))
                     if float(np.min(_X_fit[:, i])) > 0.0
