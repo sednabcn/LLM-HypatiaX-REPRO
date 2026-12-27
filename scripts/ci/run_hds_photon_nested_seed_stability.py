@@ -54,7 +54,7 @@ def main():
             "error": str(exc),
         }
         a.output.parent.mkdir(parents=True,exist_ok=True)
-        a.output.write_text(json.dumps(failure_report,indent=2,allow_nan=False)+"\\n")
+        a.output.write_text(json.dumps(failure_report,indent=2,allow_nan=False)+"\n")
         print(json.dumps({"status":failure_report["status"],"valid_fold_count":exc.valid_fold_count,"failed_fold_details":list(exc.failures),"artifact":str(a.output)},sort_keys=True))
         raise SystemExit(1) from exc
     report.update({"equation_id":"I.34.27","data_seed":42,"sample_count":80,"training_rows":64,"far_rows_excluded_before_search":16,"fold_design":"3 disjoint expanding windows; validation_fraction=0.18","fold_iterations":a.fold_iterations,"fold_timeout_seconds":a.fold_timeout_seconds,"budget_seconds":a.budget_seconds,"allow_pow_mode":a.allow_pow,"description":desc,"equation_metadata":meta})
