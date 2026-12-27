@@ -132,6 +132,7 @@ def evaluate_pysr_search_on_training_folds(
             "fit_rows": int(X_fit.shape[0]),
             "validation_rows": int(X_validation.shape[0]),
             "fit_scope": "fold_fitting_rows_only",
+            "search_telemetry": getattr(model, "search_telemetry", None),
         })
         return predictions, expression
 
