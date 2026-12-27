@@ -1,0 +1,15 @@
+{
+  "source": "4379bc1c241434a216c6111fcbf1af44c4a103ff:defi_stats_checkpoints/defi74-auto-8020-49876785523/8020/exp1_hypatiax_stats_8020_multiseed/summary.json",
+  "contrasts": {
+    "hypatia_minus_pysr_only": {
+      "sign_flip_p": 0.009099545022748862,
+      "holm_reported": 0.018199090045497725,
+      "holm_corrected": 0.009099545022748862
+    },
+    "hypatia_nollm_minus_pysr_only": {
+      "sign_flip_p": 0.0008499575021248938,
+      "holm_reported": 0.018199090045497725,
+      "holm_corrected": 0.0016999150042497876
+    }
+  }
+}

@@ -434,3 +434,8 @@ def test_collector_source_provenance_rejects_changed_benchmark_hash():
     } for seed in MODULE.SEEDS]
     with pytest.raises(ValueError, match="benchmark source provenance differs"):
         collector._validate_source_provenance(payloads, MODULE.SEEDS)
+
+
+def test_holm_steps_down_by_p_value_not_contrast_name():
+    adjusted = MODULE.holm({"a_minus_c": 0.04, "b_minus_c": 0.001, "missing": None})
+    assert adjusted == {"b_minus_c": 0.002, "a_minus_c": 0.04}

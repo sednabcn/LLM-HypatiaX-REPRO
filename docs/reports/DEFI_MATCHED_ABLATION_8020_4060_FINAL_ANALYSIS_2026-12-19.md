@@ -10,7 +10,7 @@
 2. The 80/20 primary LLM-toggle comparison does **not** establish a predictive benefit from enabling LLM proposals: Hypatia minus Hypatia-noLLM has mean ΔR² = +1.1545, 95% equation-family-cluster bootstrap interval [−0.0294, +3.3555], and equation-mean sign-flip p = 0.3531. The median of the pooled matched seed-pair differences is zero.
 3. The LLM-enabled arm has lower completion than no-LLM at 80/20: 290/370 (78.4%) versus 330/370 (89.2%). PySR-only completes 370/370.
 4. The newer PCA 40/60 campaign has 0/370 completed no-LLM records. All 370 fail with the same `AttributeError: 'SymbolicEngine' object has no attribute '_predict_from_equation'`. A 40/60 LLM-toggle predictive contrast is therefore not estimable from this campaign.
-5. The 80/20 complete-case comparisons against PySR-only favour PySR-only: Hypatia − PySR mean ΔR² = −14.8099 (Holm-adjusted p = 0.0182); Hypatia-noLLM − PySR mean ΔR² = −15.5921 (Holm-adjusted p = 0.0182). These are completed-pair predictive-quality contrasts, not all-attempt performance or a direct LLM-only comparison.
+5. The 80/20 complete-case comparisons against PySR-only favour PySR-only: Hypatia − PySR mean ΔR² = −14.8099 (Holm-adjusted p = 0.0091); Hypatia-noLLM − PySR mean ΔR² = −15.5921 (Holm-adjusted p = 0.0017). These are completed-pair predictive-quality contrasts, not all-attempt performance or a direct LLM-only comparison.
 6. The 40/60 and 80/20 records are not a fully paired split-ratio experiment. Test/train indices differ for all 370 equation–seed groups, and 13 groups also have different dataset and target hashes. Five of those 13 also have different feature hashes. Cross-split differences must remain descriptive.
 7. The existing manuscript table cites earlier archived runs (47379608877 and 47379653394). Those earlier numbers are a separate artifact generation and must not be pooled with or silently replaced by the newer campaign checkpoints.
 
@@ -142,6 +142,8 @@ Median elapsed time (all attempted records) was 16.98 s, 209.14 s, and 293.66 s 
 
 ## Matched inferential results
 
+*Correction (2026-12-27): the aggregator applied the Holm step-down in contrast-name order. The adjusted values here are corrected. The `summary.json` files on the campaign branch keep the original values; see `DEFI_8020_HOLM_CORRECTION_2026-12-27.json`.*
+
 The repository aggregator first forms each equation's available completed seed-pair differences, averages those differences within equation, then gives each represented equation equal weight in the overall mean. The confidence interval resamples equation means; the sign-flip test flips equation means. The reported median is the median of pooled matched seed-pair differences, so it has a different weighting unit from the mean and confidence interval. Failed attempts are not imputed.
 
 ### PCA 40/60
@@ -162,8 +164,8 @@ This comparison is not statistically significant. It is secondary to the unavail
 | Contrast (first minus second) | Equation families | Matched seed pairs | Mean ΔR² | Pooled-pair median | 95% cluster CI | Sign-flip p | Holm p |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Hypatia − no-LLM | 60 | 290 | +1.1545 | 0.0000 | [−0.0294, +3.3555] | 0.3531 | — |
-| Hypatia − PySR | 60 | 290 | −14.8099 | 0.0000 | [−37.4774, −1.6780] | 0.0091 | 0.0182 |
-| no-LLM − PySR | 70 | 330 | −15.5921 | approximately 0 | [−36.5464, −3.4280] | 0.00085 | 0.0182 |
+| Hypatia − PySR | 60 | 290 | −14.8099 | 0.0000 | [−37.4774, −1.6780] | 0.0091 | 0.0091 |
+| no-LLM − PySR | 70 | 330 | −15.5921 | approximately 0 | [−36.5464, −3.4280] | 0.00085 | 0.0017 |
 
 The primary LLM-toggle interval crosses zero and its p-value is not significant. There is no demonstrated incremental predictive-quality benefit from enabling LLM proposals at PCA 80/20. The two secondary PySR comparisons are negative for Hypatia and no-LLM relative to PySR and remain significant under the reported Holm adjustment. These are completed-pair comparisons and should be interpreted with the completion and catastrophic-tail data above.
 
