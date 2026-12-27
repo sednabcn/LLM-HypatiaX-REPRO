@@ -3829,6 +3829,34 @@ class SymbolicEngineMethod(BaseMethod):
 # tools/symbolic/hybrid_system_v50_2.py
 # ============================================================================
 
+def _require_exp2_hds_nested_selection_gate(validation_settings: dict) -> dict:
+    """Fail closed unless Exp2 HDS selection requires nested structure evidence.
+
+    The nested search may be configured for diagnostics elsewhere, but the
+    Exp2 HDS arm must not silently downgrade this evidence from a selection
+    gate to an audit-only annotation.
+    """
+    if not isinstance(validation_settings, dict):
+        raise TypeError("Exp2 HDS training validation settings must be a dict")
+    resolved = dict(validation_settings)
+    nested = resolved.get("nested_structure_evidence")
+    if nested is True:
+        nested = {"enabled": True, "require_for_selection": True}
+    if not isinstance(nested, dict):
+        raise ValueError(
+            "Exp2 HDS requires nested_structure_evidence to be an enabled mapping"
+        )
+    nested = dict(nested)
+    if nested.get("enabled") is not True:
+        raise ValueError("Exp2 HDS requires nested structure search to be enabled")
+    if nested.get("require_for_selection") is not True:
+        raise ValueError(
+            "Exp2 HDS requires nested structure evidence for candidate selection"
+        )
+    resolved["nested_structure_evidence"] = nested
+    return resolved
+
+
 class HybridSystemV50_2Method(BaseMethod):
     """
     Wraps hypatiax.tools.symbolic.hybrid_system_v50_2.HybridDiscoverySystem.
@@ -4157,13 +4185,18 @@ class HybridSystemV50_2Method(BaseMethod):
         _meta["training_only_search_validation"] = dict(
             _tc_kwargs["training_only_search_validation"]
         )
-        # Preserve explicit nested-structure opt-in from caller metadata.
-        # It is absent from defaults because it adds fold-local symbolic fits.
+        # Preserve caller tuning values, but never permit a caller override to
+        # downgrade the Exp2 HDS nested-structure evidence gate to audit-only.
         _caller_validation = metadata.get("training_only_search_validation")
         if isinstance(_caller_validation, dict) and "nested_structure_evidence" in _caller_validation:
             _meta["training_only_search_validation"]["nested_structure_evidence"] = (
                 _caller_validation["nested_structure_evidence"]
             )
+        _meta["training_only_search_validation"] = (
+            _require_exp2_hds_nested_selection_gate(
+                _meta["training_only_search_validation"]
+            )
+        )
         _meta.setdefault("random_seed", int(metadata.get("random_seed") or 42))
 
         _engine_label = str(_tc_kwargs.get("hybrid_implementation", "v50_2")).upper()
