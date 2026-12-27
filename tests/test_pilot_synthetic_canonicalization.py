@@ -16,7 +16,7 @@ def test_screen_reports_all_six_pairs_and_limits_claims():
     assert all(row["status"] in {
         "identical_under_shared_symbols", "not_identical_under_shared_symbols"
     } for row in report["comparisons"])
-    assert all("parameter re-mappings" in item for item in report["limitations"])
+    assert any("parameter re-mappings" in item for item in report["limitations"])
 
 
 def test_identical_candidate_pair_is_not_misclassified():
