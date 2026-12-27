@@ -1,0 +1,83 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage{microtype}
+\usepackage{booktabs,longtable,tabularx,array}\usepackage{enumitem}\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlist{nosep,leftmargin=*}
+\title{HDS Architecture: Advances, Evidence, Limitations and Future Work}
+\author{LLM-HypatiaX-REPRO}
+\date{27 December 2026}
+\begin{document}\maketitle
+\begin{abstract}
+This report consolidates the HDS v50.2 architecture advances, their evidence and limitations, and the future work required to make HDS a controlled platform for evaluating the incremental contribution of LLM assistance to symbolic scientific discovery. Engineering progress is not treated as evidence of scientific superiority. The two-paper experimental programme is the governing research priority.
+\end{abstract}
+\tableofcontents\newpage
+\section{Executive summary}
+HDS v50.2 has become more inspectable through explicit route identity, operator controls, bounded execution, fold telemetry, structured failure reporting, metric/prediction audits, and cost guards. These are reproducibility advances. They do not establish that HDS reliably recovers scientific laws, that LLM integration improves the hybrid method, or that the system generalises to unseen equation families. Future architecture work must serve two matched studies: Paper 1, LLM contribution to training and in-distribution testing; Paper 2, LLM contribution to range extrapolation and unseen-family transfer.
+\section{Architecture identity and configuration}
+The audited route identity is \texttt{hybrid\_discovery}, engine 5.4, implementation \texttt{v50\_2}, variant \texttt{llm\_plus\_pysr}; this is not a native v60 implementation. Preserve route, engine, implementation, variant, config hash, code SHA, and effective runtime settings in every run record.
+The operator controls include exp/pow availability, \texttt{disable\_auto\_exp\_operator}, allow-exp/pow auto/on/off behaviour, and PySR's effective constraint key \texttt{pow}. The configured constraint \texttt{(-1,1)} constrains expression-tree complexity; it does not bound the numerical exponent constant. Logs must record requested and effective settings, not merely user-facing configuration.
+\section{Execution, diagnostics and observability advances}
+\subsection{Nested Photon stability diagnostic}
+The nested diagnostic used 80 samples, first 64 for training and last 16 excluded, three disjoint expanding-window folds, seeds 42/43/44, bounded PySR searches (20 iterations, 5 populations, population size 33, 20 seconds per fold), and a 900-second overall budget. It disabled the LLM, used no far-region data, and had no promotion path. It captured fold telemetry, transform state, expressions, SymPy complexity, configuration, and structured failure details. Overlapping folds were corrected and stdout was compacted. This is a stability diagnostic, not a causal LLM experiment.
+\subsection{Resource and failure controls}
+A shared LLM budget guard and timeout allocations limit runaway calls. These are approximate execution safeguards, not invoice guarantees. Record provider, model/version, prompt hash, token counts, latency, retries, estimated and billed cost where available, timeout category, and whether a call actually occurred. Preserve all failures; retries must not overwrite original attempts.
+\subsection{Metric and prediction audits}
+Persist full prediction vectors and recompute metrics independently. Check vector lengths, finite values, row identity, target alignment, scaling/inverse transforms, and R-squared implementation. Never infer metric correctness from a summary table alone. Store raw and normalized metrics with explicit normalization reference.
+\section{Evidence snapshot and interpretation}
+\begin{longtable}{p{.25\linewidth}p{.34\linewidth}p{.31\linewidth}}
+\toprule Evidence & What it supports & What it does not support\\\midrule
+No-LLM route smoke \#51840825913 (Snell, Nernst, double slit) & Route execution and basic integration & LLM benefit or general scientific recovery\\
+Six-method in-sample \#51955522289 & Comparative execution and metric diagnostics & Far extrapolation or isolated LLM contribution\\
+Photon far holdout \#51999547113 & Training R² .9983 coexisted with far R² .5932; selected expression did not recover simple linear Planck relation & General causal statement about LLMs or HDS\\
+Nested stability \#52140138396, \#52150013955, \#52156590394 & Seed/fold stability diagnostics; no recurring expression across tested seeds; exp-off was worst internal RMSE in tested setting & Causal operator effect; one stochastic run per configuration\\
+Core-15 \#49381716759, correction PR \#916 & Corrected paired comparison: 250/300 LLM arm vs 229/300 no-LLM; completion difference 7.00 pp, 95\% cluster-bootstrap CI [-4.33,22.33], exact sign-flip p=.44; missing-training-RMSE sensitivity 3.33 pp, CI [-4.33,11.67], p=.50 & Evidence of LLM benefit; far-R² table unchanged and scientific gate not reevaluated\\
+DeFi direct LLM/no-LLM & Reported direct comparison p=.35; corrected Holm comparisons against PySR are a distinct contrast & Causal LLM benefit from significance against PySR\\
+v4c failure cohort & Exploratory hypothesis generation & Confirmatory benefit; information parity limitation\\
+\bottomrule
+\end{longtable}
+The Core-15 correction addressed double inversion of eight LLM-arm records whose formulas were already in original units. Do not describe the corrected result as a positive finding. The current evidence does not establish reliable scientific recovery, incremental LLM benefit, or unseen-family extrapolation.
+\section{Known architectural limitations}
+\begin{itemize}
+\item High training fit can coexist with weak far-region prediction and incorrect structure.
+\item Expression complexity or recurrence is not equivalent to scientific correctness.
+\item A single stochastic run per operator configuration cannot establish an operator effect.
+\item Query-aware and query-blind comparisons are not interchangeable; all methods must receive equivalent declared information.
+\item LLM-assisted and non-LLM runs must share the same hybrid path, selection rule, grammar, preprocessing, and non-LLM resource policy.
+\item Scientific recovery requires known ground truth and an independent symbolic/numerical equivalence test; plausibility is not recovery.
+\end{itemize}
+\section{Proposed future architecture}
+\subsection{Auditable stages}
+\begin{enumerate}
+\item Data/information contract: freeze training, validation, test, query coordinates, metadata, and forbidden labels.
+\item Fixed symbolic baseline.
+\item Hybrid non-LLM path.
+\item LLM proposal module with prompt/model/version and call telemetry.
+\item Proposal validation: syntax, variable scope, dimensions, domain, and training-only fit.
+\item Shared symbolic refinement and candidate-selection logic.
+\item Sealed evaluation with no test/far-label access during selection.
+\item Evidence ledger: hashes, seeds, transforms, candidates, predictions, metrics, failures, and costs.
+\end{enumerate}
+\subsection{Primary architecture invariant}
+The C (hybrid+LLM) and B (same hybrid without LLM) arms must use one shared code path. The intended treatment difference is a single auditable LLM switch. Prove that B makes no provider calls and that C's proposal cannot bypass scientific gates. Candidate provenance must identify whether the final expression came from PySR, LLM, or their interaction.
+\subsection{Scientific constraints}
+Dimensional analysis, symmetries, conservation rules, sign/domain constraints, and justified monotonicity can be useful, but must be declared before evaluation and applied consistently to relevant arms. Constraints derived from test/far outcomes are leakage. Grammar changes must be justified independently of confirmatory results.
+\section{Research priorities and stop rules}
+\begin{longtable}{p{.08\linewidth}p{.42\linewidth}p{.40\linewidth}}
+\toprule Priority & Work & Exit criterion\\\midrule
+P0 & Freeze Paper 1 and Paper 2 estimands, arms, information contracts, outcomes, denominators and statistical plan & Versioned protocol and preregistration checklist complete\\
+P1 & Audit existing Exp1 evidence and corrected Core-15 artifact & Every headline number traces to raw artifact, run, code SHA and recomputation\\
+P2 & Offline audit of transforms, expressions and candidate lineage & No far-label access; documented diagnosis\\
+P3 & Implement single LLM switch in shared hybrid path & Tests prove B/C parity except LLM contribution\\
+P4 & Synthetic protocol validation & Metric integrity, structural checks, failure accounting and leakage tests pass\\
+P5 & Paper 1 confirmatory study if existing evidence is insufficient & Family-aware power and matched C-vs-B protocol\\
+P6 & Paper 2 unseen-family feasibility pilot & Feasibility and blinded variance only\\
+P7 & Paper 2 powered confirmation & Simulation-based N and frozen stopping rule\\
+\bottomrule
+\end{longtable}
+Do not launch more disconnected operator-only ablations unless they test a preregistered mechanism relevant to one of the two papers. Do not tune grammar, prompts, thresholds, or candidate selection using far-target labels. Do not dispatch the 98-equation benchmark or approximately 230-family confirmatory study before the detailed protocol and power simulation are frozen.
+\section{Architecture acceptance gates}
+Before confirmatory runs, demonstrate: (1) same B/C hybrid path and one LLM switch; (2) provider calls only in C; (3) identical declared data and query information; (4) preprocessing fit on training data only; (5) sealed test/far labels; (6) persisted predictions and complete failure records; (7) independently reproducible scoring; and (8) enforced/logged resource budgets.
+\section{Conclusion}
+HDS has meaningful engineering and auditability advances, but scientific benefit remains unproven. The next development cycle should turn HDS into a controlled experimental platform. Architecture work is subordinate to the two-paper programme, whose detailed execution protocol is in the companion report.
+\end{document}
