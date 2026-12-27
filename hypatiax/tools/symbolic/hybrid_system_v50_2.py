@@ -946,6 +946,21 @@ def selected_candidate_uses_identity_raw_space(discovery_report, selected_candid
     return False
 
 
+def _split_x_normalised_label(formula: str) -> tuple[str, dict[str, float]]:
+    """Separate the engine's "[X-normalised: a÷1.0e+11, ...]" label from a formula.
+
+    Returns the equation and the per-variable scales named in the label.
+    """
+    label = re.match(r"\s*\[X-normali[sz]ed(?::([^\]]*))?\]\s*", formula, re.IGNORECASE)
+    if label is None:
+        return formula, {}
+    scales = {
+        name.strip(): float(value)
+        for name, value in re.findall(r"([^,÷]+)÷([^,\s]+)", label.group(1) or "")
+    }
+    return formula[label.end():], scales
+
+
 class HybridDiscoverySystem:
     """
     Hybrid discovery system v5.4.
@@ -3733,7 +3748,11 @@ class HybridDiscoverySystem:
                     # (below) can give them correct clip/compose semantics,
                     # instead of _normalise_expression silently aliasing them
                     # to domain-unsafe bare arcsin/arccos/arctan.
-                    _norm_expr = self._normalise_expression_numeric(formula)
+                    # The engine prefixes a display-only "[X-normalised: ...]"
+                    # label when it divided input columns by a scale. Parse the
+                    # equation only; the result keeps the labelled string.
+                    _math_formula, _label_scales = _split_x_normalised_label(formula)
+                    _norm_expr = self._normalise_expression_numeric(_math_formula)
                     _safe_names = discovery.get("variable_names", var_names)
 
                     # RC-1 / RC-5: prefer engine's augmented matrix; validate row count
@@ -3748,6 +3767,12 @@ class HybridDiscoverySystem:
                         # correct because the formula was fitted in that space.
                         _X_aug   = _X_scaled_for_rmse
                         _aug_nms = list(var_names)
+                        # The cached fit matrix is already scaled; this one is
+                        # not, so apply the scales the equation was fitted with.
+                        if _label_scales:
+                            _X_aug = np.array(_X_aug, dtype=float)
+                            for _i, _nm in enumerate(_safe_names[:_X_aug.shape[1]]):
+                                _X_aug[:, _i] /= _label_scales.get(_nm, 1.0)
 
                     # Build variable → column mapping
                     _vars_dict: dict[str, np.ndarray] = {}
