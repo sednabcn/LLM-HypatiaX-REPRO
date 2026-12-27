@@ -14,3 +14,14 @@ The manual workflow has a shared 900-second wall-clock budget, 20-second
 per-fold PySR timeout, 20 iterations, five populations, and no provider
 credentials. CI checks fold geometry only; it does not launch PySR. This is
 not the six-method benchmark or 48-block pilot.
+
+## Power-operator ablation
+
+The manual workflow exposes `allow_pow_mode` with `auto` (default, unchanged
+adapter behavior), `on`, and `off`. Set it to `off` for the diagnostic
+ablation that removes `pow` from the fold-search binary grammar. The selected
+mode is recorded in the artifact, and each fold's effective operator list is
+recorded in search telemetry. This changes only the diagnostic search grammar;
+it does not change HDS v50.2 production defaults, recurrence gates, or candidate
+promotion. Compare the same seeds, folds, and budgets; do not use far-target
+labels for grammar selection.

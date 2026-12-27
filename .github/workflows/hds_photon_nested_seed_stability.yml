@@ -7,6 +7,15 @@ on:
         required: true
         default: "900"
         type: string
+      allow_pow_mode:
+        description: "Power operator mode: auto preserves current behavior; off runs the ablation"
+        required: true
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - on
+          - off
 permissions:
   contents: read
 jobs:
@@ -41,7 +50,7 @@ jobs:
           PY
       - name: Run bounded HDS diagnostic
         run: |
-          python scripts/ci/run_hds_photon_nested_seed_stability.py --output artifacts/hds_nested_seed_stability.json --budget-seconds "${{ inputs.budget_seconds }}" --fold-timeout-seconds 20 --fold-iterations 20
+          python scripts/ci/run_hds_photon_nested_seed_stability.py --output artifacts/hds_nested_seed_stability.json --budget-seconds "${{ inputs.budget_seconds }}" --fold-timeout-seconds 20 --fold-iterations 20 --allow-pow "${{ inputs.allow_pow_mode }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
