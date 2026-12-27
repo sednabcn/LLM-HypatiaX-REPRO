@@ -1,0 +1,41 @@
+name: Build research report PDFs
+on:
+  push:
+    branches:
+      - docs/two-paper-research-programme
+    paths:
+      - 'docs/reports/*.tex'
+      - '.github/workflows/build-research-report-pdfs.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: docs/two-paper-research-programme
+          persist-credentials: true
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y texlive-latex-base texlive-latex-recommended texlive-latex-extra latexmk
+      - name: Compile both reports
+        working-directory: docs/reports
+        run: |
+          set -euo pipefail
+          for f in HDS_ARCHITECTURE_ADVANCES_AND_FUTURE_WORK_2026-12-27 TWO_PAPER_GOALS_AND_EXPERIMENTAL_PROGRAMME_2026-12-27; do
+            latexmk -pdf -interaction=nonstopmode -halt-on-error "$f.tex"
+            test -s "$f.pdf"
+            pdfinfo "$f.pdf" | grep -E '^Pages:'
+          done
+      - name: Commit compiled PDFs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/reports/*.pdf
+          if ! git diff --cached --quiet; then
+            git commit -m "Build PDFs for HDS and two-paper research reports"
+            git push
+          fi
