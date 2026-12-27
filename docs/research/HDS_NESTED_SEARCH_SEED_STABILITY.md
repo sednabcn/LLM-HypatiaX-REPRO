@@ -18,6 +18,26 @@ constructs the base `SymbolicEngine` in each fold; it does not instantiate
 `SymbolicEngineWithLLM` or call an LLM provider. A shared `budget_runtime`
 can bound all seed runs together.
 
+## Fold-level diagnostics
+
+Each seed run now includes `fold_diagnostics`, joining each fresh search with
+its held-out internal-fold metric and the corresponding data ranges. It records:
+
+- fitting and validation row-index bounds and row counts;
+- per-feature min/max/median/std for fitting and validation rows;
+- target min/max/median/std for fitting and validation rows;
+- outer signed-log flags, inner X scales, target scale, and engineered-feature
+  count from the actual fold-fitted transform state;
+- the selected fold expression, its descriptive SymPy operation/node counts,
+  RMSE, and normalized RMSE.
+
+These fields make it possible to compare whether a structure change coincides
+with a larger fitting range, a validation block beyond the fit range, a
+different transform, or expression complexity. Complexity is descriptive
+only: it is not a new ranking signal, selection gate, or candidate promotion
+rule. The ranges and scores refer only to partitions of the supplied training
+region; no far-target values are accepted by this API.
+
 ## API
 
 ```python
@@ -50,8 +70,11 @@ report = evaluate_nested_structure_seed_stability(
 - `cross_seed_structures` reports seed recurrence separately from fold
   recurrence. A cross-seed match is counted only if the structure passed the
   within-seed gate for that seed.
+- `fold_diagnostics` is intended to explain the source of instability, not
+  to tune against held-out far targets or promote a candidate.
 - Cross-seed evidence is diagnostic only: it cannot promote candidates,
   change selection, or relax the existing recurrence threshold.
 
-This PR adds a reusable helper, focused tests, and documentation only. CI does
-not dispatch PySR, generate data, run a benchmark, or call a provider.
+The focused tests use synthetic arrays and mocked fold-search outputs. CI does
+not dispatch PySR, generate the Photon data, run a benchmark, or call a
+provider.
