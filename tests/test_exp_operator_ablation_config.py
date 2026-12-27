@@ -8,7 +8,6 @@ def test_exp_operator_ablation_is_opt_in_and_preserves_default():
     diagnostic = DiscoveryConfig()
     diagnostic.disable_auto_exp_operator = True
     assert diagnostic.disable_auto_exp_operator is True
-    # The ablation suppresses only automatic exp injection; log remains
-    # available through the domain-aware operator path.
-    assert "log" not in diagnostic.unary_operators
-    assert "sqrt" in diagnostic.unary_operators
+    # The runner leaves the base grammar intact; SymbolicEngine still injects
+    # log for this domain while the opt-out suppresses only automatic exp.
+    assert diagnostic.unary_operators == ["sqrt"]
