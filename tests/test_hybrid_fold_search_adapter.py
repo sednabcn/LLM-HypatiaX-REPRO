@@ -98,6 +98,29 @@ def test_fold_search_bounds_power_exponent_complexity_by_default(monkeypatch):
     assert "^" not in engine.config.constraints
 
 
+
+def test_fold_search_can_disable_power_operator_for_ablation(monkeypatch):
+    monkeypatch.setattr(fold_search, "SymbolicEngine", FakeEngine)
+    FakeEngine.instances.clear()
+    model = fold_search.HybridFoldPySRSearcher(
+        config=FakeConfig(),
+        domain="general",
+        variable_names=["x0"],
+        equation_name="fold test",
+        seed=7,
+        parsimony=0.01,
+        fold_iterations=10,
+        fold_timeout_seconds=5,
+        allow_pow=False,
+    )
+    model.fit(
+        np.array([[1.0], [2.0], [3.0], [4.0]]),
+        np.array([1.0, 2.0, 3.0, 4.0]),
+    )
+    engine_config = FakeEngine.instances[-1].config
+    assert "pow" not in engine_config.binary_operators
+    assert "pow" not in engine_config.constraints
+
 def test_fold_search_preserves_explicit_power_constraint(monkeypatch):
     monkeypatch.setattr(fold_search, "SymbolicEngine", FakeEngine)
     FakeEngine.instances.clear()
