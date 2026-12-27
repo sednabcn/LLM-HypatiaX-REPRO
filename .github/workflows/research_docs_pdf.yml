@@ -88,6 +88,7 @@ jobs:
           parity_rule_experiment_2026-12-26.tex|parity_rule_experiment_2026-12-26.pdf
           GOAL_NEW_PAPER_EXTRAPOLATION_EVIDENCE.tex|GOAL_NEW_PAPER_EXTRAPOLATION_EVIDENCE.pdf
           QUERY_AWARE_EXTRAPOLATION_PILOT_PROTOCOL.tex|QUERY_AWARE_EXTRAPOLATION_PILOT_PROTOCOL.pdf
+          QUERY_AWARE_EXTRAPOLATION_PILOT_PROTOCOL_V2.tex|QUERY_AWARE_EXTRAPOLATION_PILOT_PROTOCOL_V2.pdf
           EOF
       - name: Upload the rebuilt PDFs
         uses: actions/upload-artifact@v4
@@ -99,3 +100,4 @@ jobs:
             docs/research/parity_rule_experiment_2026-12-26.pdf
             docs/research/GOAL_NEW_PAPER_EXTRAPOLATION_EVIDENCE.pdf
             docs/research/QUERY_AWARE_EXTRAPOLATION_PILOT_PROTOCOL.pdf
+            docs/research/QUERY_AWARE_EXTRAPOLATION_PILOT_PROTOCOL_V2.pdf
