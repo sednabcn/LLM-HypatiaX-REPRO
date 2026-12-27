@@ -13,9 +13,9 @@ on:
         default: "auto"
         type: choice
         options:
-          - auto
-          - on
-          - off
+          - "auto"
+          - "on"
+          - "off"
 permissions:
   contents: read
 jobs:
