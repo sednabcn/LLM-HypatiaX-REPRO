@@ -90,7 +90,9 @@ jobs:
           bash -n run_all.sh
           python -m py_compile scripts/ci/gather_ablation_seeds.py \
             scripts/ci/aggregate_exp1_ablation_multiseed.py \
-            scripts/ci/paper1_analyze_core15.py
+            scripts/ci/paper1_analyze_core15.py \\
+            scripts/ci/test_paper1_analyze_core15.py
+          python scripts/ci/test_paper1_analyze_core15.py
           python - <<'PY'
           from pathlib import Path
           import yaml
@@ -122,6 +124,7 @@ jobs:
           python scripts/ci/gather_ablation_seeds.py --help >/dev/null
           python scripts/ci/aggregate_exp1_ablation_multiseed.py --help >/dev/null
           python scripts/ci/paper1_analyze_core15.py --help >/dev/null
+          python scripts/ci/test_paper1_analyze_core15.py
           echo "Offline analysis entry points are callable."
 
       - name: Write preflight report
