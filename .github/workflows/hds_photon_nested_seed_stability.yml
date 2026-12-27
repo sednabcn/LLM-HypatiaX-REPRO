@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 25
     env:
       PYTHON_JULIACALL_HANDLE_SIGNALS: "yes"
+      PYTHONPATH: "${{ github.workspace }}"
       HYPATIAX_DISABLE_HARDCODED: "1"
       HYPATIAX_DISABLE_PROMPT_HINTS: "1"
       ANTHROPIC_API_KEY: ""
