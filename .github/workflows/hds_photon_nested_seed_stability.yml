@@ -1,0 +1,49 @@
+name: HDS Photon nested seed-stability diagnostic
+on:
+  workflow_dispatch:
+    inputs:
+      budget_seconds:
+        description: Shared wall-clock budget for all nine fold searches
+        required: true
+        default: "900"
+        type: string
+permissions:
+  contents: read
+jobs:
+  nested-seed-stability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHON_JULIACALL_HANDLE_SIGNALS: "yes"
+      HYPATIAX_DISABLE_HARDCODED: "1"
+      HYPATIAX_DISABLE_PROMPT_HINTS: "1"
+      ANTHROPIC_API_KEY: ""
+      OPENAI_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install diagnostic dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy scikit-learn sympy psutil pysr==1.5.9
+      - name: Verify training-only fold geometry
+        run: |
+          python - <<'PY'
+          from hypatiax.tools.symbolic.training_validation import make_training_folds
+          f=make_training_folds(64,n_splits=3,n_repeats=1,validation_fraction=.18,seed=42,strategy="expanding_window")
+          assert [len(x.validation_indices) for x in f]==[12,12,12]
+          assert [min(x.validation_indices) for x in f]==[26,39,52]
+          assert all(max(x.train_indices)<min(x.validation_indices) for x in f)
+          print("3 disjoint forward folds verified")
+          PY
+      - name: Run bounded HDS diagnostic
+        run: |
+          python scripts/ci/run_hds_photon_nested_seed_stability.py --output artifacts/hds_nested_seed_stability.json --budget-seconds "${{ inputs.budget_seconds }}" --fold-timeout-seconds 20 --fold-iterations 20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hds-photon-nested-seed-stability
+          path: artifacts/hds_nested_seed_stability.json
+          if-no-files-found: warn
