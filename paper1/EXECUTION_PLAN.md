@@ -104,3 +104,18 @@ Paper 1 is ready for substantive results writing when:
 - Claims are limited to the population and evaluation setting actually tested.
 
 **Scope rule:** one research question, two primary arms, one primary metric, one limited benchmark, and a small set of supporting analyses. Reduce experiment count—not the validity of the primary comparison.
+
+
+## 8. CI execution pipeline
+
+The dedicated workflow is [`.github/workflows/ci_runner_paper1.yml`](../.github/workflows/ci_runner_paper1.yml). It orchestrates the existing `ci_runner_repro.yml` rather than duplicating its experiment environment.
+
+Available manual dispatch modes:
+
+- `audit_only` (default): preflight, protocol parsing and a dry-run of the Core-15 ablation path. It does not dispatch an experiment or call the LLM provider.
+- `core15_single_seed`: dispatches the existing `exp1_ablation` runner for seed 42.
+- `core15_multiseed`: dispatches `exp1_ablation_seeds` for seeds 42, 99, 123, 777 and 2024.
+
+Experiment modes require the explicit `confirm_experiment_run=true) input. The workflow waits for the child reproduction run and collects its available artifacts into a Paper 1 handoff artifact. Artifact collection is not scientific validation.
+
+This first pipeline version runs only the reusable Core-15 ablation path. It does **not** claim that the synthetic known-equation benchmark, family-aware leakage checks or final Paper 1 statistical analysis have been implemented. Those remain gated implementation work from Sections 3–5. No workflow has been dispatched as part of creating this file.
