@@ -3705,14 +3705,18 @@ class HybridDiscoverySystem:
 
             formula = discovery.get("expression", "N/A")
 
-            # An identity-raw candidate is already in original units. Drop the
-            # outer log record so neither the RMSE below nor the caller's
-            # predictor transforms it a second time.
-            _identity_raw = bool(discovery.get("identity_raw_space", False))
-            if _identity_raw:
+            # A published formula can already be in original units: an
+            # identity-raw candidate, or the candidate gate's reconstruction,
+            # which embeds the X and y log transforms. Drop the outer record so
+            # neither the RMSE below nor the caller's predictor applies it twice.
+            # Without fit state the gate passes the fit-space text through.
+            _formula_is_raw = bool(discovery.get("identity_raw_space")) or bool(
+                discovery.get("fit_transform_state")
+                and formula == discovery.get("raw_candidate_expression")
+            )
+            if _formula_is_raw:
                 self._discover_x_log_flags = [False] * _X_orig.shape[1]
                 self._discover_y_log = False
-                self._discover_scale_log = False
                 X = _X_orig
 
             # FIX-A v5.3: robust RMSE computation.
@@ -3767,8 +3771,8 @@ class HybridDiscoverySystem:
 
                     # RC-1 / RC-5: prefer engine's augmented matrix; validate row count
                     # The cached fit matrix may be log-scaled: skip it for
-                    # an identity-raw formula.
-                    _X_aug   = None if _identity_raw else getattr(self.symbolic_engine, "_last_X_aug", None)
+                    # an original-units formula.
+                    _X_aug   = None if _formula_is_raw else getattr(self.symbolic_engine, "_last_X_aug", None)
                     _aug_nms = getattr(self.symbolic_engine, "_last_aug_names", None)
                     if (
                         _X_aug is None
