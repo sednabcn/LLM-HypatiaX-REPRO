@@ -1,0 +1,52 @@
+name: Compile Paper 1 LaTeX template
+
+on:
+  push:
+    branches:
+      - docs/two-paper-research-programme
+    paths:
+      - 'paper1/**'
+      - '.github/workflows/compile-paper1.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: docs/two-paper-research-programme
+          persist-credentials: true
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y texlive-latex-base texlive-latex-recommended texlive-latex-extra latexmk
+      - name: Compile manuscript template
+        working-directory: paper1
+        run: |
+          set -euo pipefail
+          latexmk -pdf -interaction=nonstopmode -halt-on-error paper1_template.tex
+          test -s paper1_template.pdf
+          pdfinfo paper1_template.pdf | grep -E '^Pages:'
+      - name: Commit compiled PDF
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add paper1/paper1_template.pdf
+          if ! git diff --cached --quiet; then
+            git commit -m "Compile Paper 1 manuscript template PDF"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin docs/two-paper-research-programme
+              git rebase origin/docs/two-paper-research-programme
+              if git push origin HEAD:docs/two-paper-research-programme; then
+                exit 0
+              fi
+              echo "Push attempt $attempt failed; retrying."
+              sleep $((attempt * 2))
+            done
+            echo "Could not publish compiled PDF after five attempts."
+            exit 1
+          fi
