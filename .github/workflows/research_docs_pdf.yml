@@ -8,8 +8,7 @@ on:
       - ".github/workflows/research_docs_pdf.yml"
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   build-research-pdfs:
@@ -90,19 +89,12 @@ jobs:
           GOAL_NEW_PAPER_EXTRAPOLATION_EVIDENCE.tex|GOAL_NEW_PAPER_EXTRAPOLATION_EVIDENCE.pdf
           QUERY_AWARE_EXTRAPOLATION_PILOT_PROTOCOL.tex|QUERY_AWARE_EXTRAPOLATION_PILOT_PROTOCOL.pdf
           EOF
-      - name: Open a PR with the regenerated PDFs
-        uses: peter-evans/create-pull-request@v7
+      - name: Upload the rebuilt PDFs
+        uses: actions/upload-artifact@v4
         with:
-          token: ${{ github.token }}
-          branch: docs/generated-query-aware-research-pdfs
-          delete-branch: true
-          commit-message: "docs: regenerate query-aware research PDFs"
-          title: "Regenerate query-aware extrapolation research PDFs"
-          body: |
-            Automatically generated from the merged TeX sources by the research PDF build workflow.
-            All four research PDFs, including the query-aware pilot protocol, are compiled with pdflatex and checked with pdfinfo and pdftotext.
-            No experiment or benchmark was run.
-          add-paths: |
+          name: research-pdfs
+          if-no-files-found: error
+          path: |
             docs/research/extrapolation_llm_paper_goals_2026-12-26.pdf
             docs/research/parity_rule_experiment_2026-12-26.pdf
             docs/research/GOAL_NEW_PAPER_EXTRAPOLATION_EVIDENCE.pdf
