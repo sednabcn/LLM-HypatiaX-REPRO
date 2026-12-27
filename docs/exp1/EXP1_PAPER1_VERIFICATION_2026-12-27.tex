@@ -1,0 +1,64 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{booktabs,longtable,array,url,hyperref}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\title{Exp1, Paper 1: plan and number verification}
+\date{27 December 2026. Repository \texttt{sednabcn/LLM-HypatiaX-REPRO}, \texttt{master} at \texttt{675827dc}}
+\begin{document}\maketitle
+\section{Result}
+The headline DeFi and five-seed Core-15 numbers reproduce from committed records. One error was found: the DeFi aggregator applies the Holm correction in order of contrast \emph{name}, not p-value. The 300-dataset Core-15 campaign could not be traced to raw records. No experiments or paid API calls were run.
+
+\section{Error to fix before submission}
+In \path{scripts/ci/aggregate_exp1_hypatiax_stats_defi.py}, \texttt{holm()} calls \texttt{sorted()} on (name, p) pairs. At PCA 80/20:
+\begin{center}\begin{tabular}{lrrr}\toprule
+Contrast & Raw p & Reported Holm p & Correct Holm p\\\midrule
+Hypatia $-$ PySR & 0.0091 & 0.0182 & 0.0091\\
+No-LLM $-$ PySR & 0.00085 & 0.0182 & 0.0017\\\bottomrule
+\end{tabular}\end{center}
+Both remain below 0.05, so the conclusions do not change. PCA 40/60 has one secondary contrast and is unaffected. The correction covers the two secondary contrasts only; the primary contrast is reported unadjusted. Fix: sort by \texttt{kv[1]}, regenerate the summaries, and update the 19 December report and any manuscript text that quotes 0.0182.
+
+\section{Verification table}
+\emph{Reproduced}: recomputed from raw records and matching. \emph{Mismatch}: recomputed and different. \emph{Internal only}: derived tables agree with each other but raw records were not read.
+\begin{longtable}{L{6.2cm}L{6.6cm}L{2.6cm}}\toprule
+Number & Source and run/code identity & Status\\\midrule\endhead
+DeFi 80/20 completion: PySR 370/370, LLM 290/370, no-LLM 330/370 & D80 & Reproduced\\
+80/20 LLM $-$ no-LLM: $+1.154$, CI $[-0.029, 3.355]$, p = 0.353, 60 equations, 290 pairs & D80 & Reproduced\\
+80/20 LLM $-$ PySR: $-14.81$; no-LLM $-$ PySR: $-15.59$ & D80 & Reproduced\\
+80/20 Holm p for the two PySR contrasts & D80 & \textbf{Mismatch}\\
+80/20 means $-0.174$, $-15.557$, $-15.635$; medians about 1 & D80 & Reproduced\\
+DeFi 40/60 completion: 369, 248, 0 of 370 & D40 & Reproduced\\
+All 370 no-LLM failures are the same \texttt{AttributeError} & D40 & Reproduced\\
+40/60 LLM $-$ PySR: $-2.77$, p = 0.43 & D40 & Reproduced\\
+Core-15 five seeds: success 75, 57, 61 of 75; far flags 5, 2, 0 & C5 & Reproduced\\
+Core-15 five seeds: paired family tests (Holm p 1.00, 0.38, 0.19) & C5 & Reproduced\\
+Random vs PCA split comparisons (e.g.\ 40/60 difference $-0.145$) & C5 script, DeFi collections & Reproduced\\
+Core-15 campaign: success 300, 229, 248 of 300 (PySR, no-LLM, LLM) & C300 & \textbf{Internal only}\\
+Campaign LLM vs no-LLM far-field: smallest Holm p = 0.14 & C300 & \textbf{Internal only}\\
+Symbolic recovery of equations & No adjudication dataset used here & \textbf{Missing}\\
+\bottomrule\end{longtable}
+
+\textbf{D80.} Commit \texttt{4379bc1c}, campaign \texttt{defi74-auto-8020-49876785523}, \path{.../case_seed_records.csv} under \path{defi_stats_checkpoints/}. Finalisation run 50519812581.
+
+\textbf{D40.} \path{defi-4060-checkpoint/exp1_hypatiax_stats_4060_multiseed/case_seed_records.csv}, campaign run 49375238503, run-level commit \texttt{b167a435}. The records have no per-record source provenance.
+
+\textbf{C5.} \path{scripts/analysis/exp1_offline_analysis.py}, rerun on a copy of the repository; its committed outputs were unchanged. Gather run 46172874606, source \texttt{a0a437d7}. Seed 2024 is selected by manifest hash, not from the later \path{exp1_ablation_results.json}.
+
+\textbf{C300.} \path{docs/reports/CORE15_CAMPAIGN_49381716759_*}. Raw results are in Actions artifact 16802993989 (SHA-256 \texttt{25c26271\ldots96fe1b}), which was not downloaded.
+
+\section{Paper 1 plan}
+Claim: split protocol and execution failures strongly affect how hybrid symbolic regression appears to perform, and no LLM benefit was demonstrated.
+\begin{enumerate}
+\item Fix the Holm function and regenerate the DeFi summaries.
+\item Download the campaign artifact, check its hash, rerun \path{scripts/analyze_core15_campaign_artifact.py}, and commit or archive the raw files. Actions artifacts expire.
+\item Choose the Core-15 table. The 300-dataset campaign should replace the five-seed table only after step 2; do not pool them.
+\item Report failures over all attempts, with means and tails beside medians.
+\item Label the 40/60 no-LLM arm as a software failure. At \texttt{b167a435} the missing method existed only on \texttt{SymbolicEngineWithLLM}; it is now also on \texttt{SymbolicEngine}. The results predate that state.
+\item State that random and PCA splits have different test sets, so their differences compare protocols. PCA scored higher than random in the recomputed comparison.
+\item Claim prediction only, unless symbolic equivalence is adjudicated.
+\end{enumerate}
+A positive extrapolation claim would need a separate pre-registered study on unseen equation families, with equal information for all methods.
+
+\section{Not checked}
+\texttt{exp1c}, \texttt{exp1\_llm\_sens}, \texttt{exp1\_five}, \texttt{exp1\_four\_way\_matched}, the v3c and v4c failure experiments, the manuscript's own tables, and whether the generated data or prediction scores are themselves correct. ``Reproduced'' means the statistics follow from the stored records.
+\end{document}
