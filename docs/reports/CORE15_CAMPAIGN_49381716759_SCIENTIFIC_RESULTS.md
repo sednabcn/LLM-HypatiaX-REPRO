@@ -74,6 +74,8 @@ Overall totals (fixed denominator 300 per arm):
 
 The far-OOD R² medians are conditional on finite results and are close to the ceiling of one. They should not be interpreted alone; the finite denominators and failure statuses are essential.
 
+**Correction (2026-12-27).** Eight LLM-arm records were log-inverted twice. The tables in sections 2 and 3 are as originally recorded. Corrected values: LLM-arm evaluation success 250/300 (PCA 80/20 65/75, PCA 40/60 56/75); LLM-arm far status 246 OK, 7 catastrophic, 1 non-finite, 0 out of range, 46 unavailable; completion difference +7.00 points, 95% interval [−4.33, +22.33]. The paired far-R² table is unchanged. See `docs/exp1/CORE15_DOUBLE_LOG_INVERSE_2026-12-27.md`.
+
 ## 3. Far-OOD status accounting
 
 Fixed denominator is 300 per arm.

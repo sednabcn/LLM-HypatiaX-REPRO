@@ -129,7 +129,7 @@ completion, and runtime. In a matched three-arm Core-15 campaign,
 all 300 split--seed--equation datasets have identical fingerprints
 across PySR-only, Hypatia without LLM proposals, and LLM-enabled
 Hypatia. Across 300 records per arm, evaluation success is 300 for
-PySR-only, 229 for Hypatia without LLM, and 248 for LLM-enabled
+PySR-only, 229 for Hypatia without LLM, and 250 for LLM-enabled
 Hypatia. A post-hoc sensitivity analysis that counts 11 runs wrongly
 recorded as failed because a training diagnostic was missing raises the
 no-LLM count to 240. Median far-OOD $R^2$ among finite records is 0.99939,
@@ -1146,8 +1146,8 @@ campaign.
 established.}
 The current Core-15 campaign passes cross-arm dataset identity for
 all 300 equation--seed groups and therefore permits paired analysis.
-The LLM-enabled arm has 248/300 evaluation successes versus 229/300
-without LLM proposals (248 versus 240 in the post-hoc sensitivity
+The LLM-enabled arm has 250/300 evaluation successes versus 229/300
+without LLM proposals (250 versus 240 in the post-hoc sensitivity
 analysis of Section~\ref{subsec:core15-three-arm-matrix}), and its
 finite-case median far $R^2$ is
 0.99985 versus 0.99896. Nevertheless, all four split-specific
@@ -1274,7 +1274,7 @@ interpolation score. The new Core-15 campaign has complete worker
 coverage and matched datasets across all three arms, enabling
 equation-clustered comparisons. PySR-only has the highest evaluation
 success count (300/300), while the LLM-enabled Hypatia arm has
-248/300 successes and the no-LLM arm 229/300 as recorded (240/300 when
+250/300 successes and the no-LLM arm 229/300 (240/300 when
 11 runs with a missing training diagnostic are counted). Finite-case median
 far-OOD $R^2$ is 0.99939, 0.99985, and 0.99896, respectively.
 However, paired uncertainty intervals include zero and multiplicity-
