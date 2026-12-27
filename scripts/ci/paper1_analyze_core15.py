@@ -134,6 +134,15 @@ def analyze(data_by_seed, provenance_by_seed, bootstrap_reps=10000, bootstrap_se
             "hypatia_nollm_successful_seeds": len(arm_values["hypatia_nollm"]),
         })
 
+    if (llm_telemetry["no_llm_arm_calls"]
+            or llm_telemetry["no_llm_arm_attempts"]
+            or llm_telemetry["unknown_llm_arm_call_status"]):
+        raise ValueError(
+            "LLM-off treatment contract failed or is unproven: "
+            f"calls={llm_telemetry['no_llm_arm_calls']}, "
+            f"attempts={llm_telemetry['no_llm_arm_attempts']}, "
+            f"unknown={llm_telemetry['unknown_llm_arm_call_status']}"
+        )
     independent = [r["mean_paired_delta_test_r2"] for r in equation_rows
                    if r["mean_paired_delta_test_r2"] is not None]
     if len(independent) < 2:
