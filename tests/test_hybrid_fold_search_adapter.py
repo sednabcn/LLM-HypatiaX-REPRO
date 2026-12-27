@@ -94,7 +94,8 @@ def test_fold_search_bounds_power_exponent_complexity_by_default(monkeypatch):
     _, engine = _searcher(monkeypatch, X_fit, y_fit)
 
     assert "pow" in engine.config.binary_operators
-    assert engine.config.constraints["^"] == (-1, 1)
+    assert engine.config.constraints["pow"] == (-1, 1)
+    assert "^" not in engine.config.constraints
 
 
 def test_fold_search_preserves_explicit_power_constraint(monkeypatch):
@@ -114,7 +115,8 @@ def test_fold_search_preserves_explicit_power_constraint(monkeypatch):
         allow_pow=True,
     )
     model.fit(np.array([[1.0], [2.0], [3.0], [4.0]]), np.array([1.0, 2.0, 3.0, 4.0]))
-    assert FakeEngine.instances[-1].config.constraints["^"] == (2, 1)
+    assert FakeEngine.instances[-1].config.constraints["pow"] == (2, 1)
+    assert "^" not in FakeEngine.instances[-1].config.constraints
 
 
 class FakeParetoModel:
