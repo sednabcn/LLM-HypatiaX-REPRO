@@ -15,6 +15,19 @@ class FoldPredictorContractError(ValueError):
     """A predictor violated a fold-evaluation factory contract."""
 
 
+class InsufficientValidTrainingFoldsError(ValueError):
+    """Insufficient fold evidence, with structured reasons for failed folds."""
+
+    def __init__(self, valid_fold_count: int, minimum_valid_folds: int, failures: list[dict]):
+        self.valid_fold_count = int(valid_fold_count)
+        self.minimum_valid_folds = int(minimum_valid_folds)
+        self.failures = tuple(dict(item) for item in failures)
+        super().__init__(
+            f"insufficient valid training folds: {valid_fold_count} < {minimum_valid_folds}; "
+            f"failed_fold_details={list(self.failures)!r}"
+        )
+
+
 @dataclass(frozen=True)
 class TrainingFold:
     """One internal split, indexed relative to the supplied training arrays."""
@@ -53,6 +66,7 @@ class CandidateValidationSummary:
     mean_normalized_rmse: float | None
     valid_fold_count: int
     failed_fold_count: int
+    failed_fold_details: tuple[dict[str, Any], ...] = ()
 
     def to_dict(self) -> dict:
         return {
@@ -77,6 +91,7 @@ class CandidateValidationSummary:
             "mean_normalized_rmse": self.mean_normalized_rmse,
             "valid_fold_count": self.valid_fold_count,
             "failed_fold_count": self.failed_fold_count,
+            "failed_fold_details": [dict(item) for item in self.failed_fold_details],
             "selection_data_scope": "training_region_only",
             "expression_stability": expression_stability([
                 item.fitted_expression for item in self.fold_metrics
@@ -226,7 +241,7 @@ def evaluate_candidate_on_training_folds(
         raise ValueError("training arrays must contain only finite values")
 
     metrics: list[FoldMetric] = []
-    failures = 0
+    failures: list[dict[str, Any]] = []
     for fold in folds:
         if budget_runtime is not None and budget_runtime.expired():
             raise TimeoutError("discovery wall-time budget expired before fixed-candidate fold evaluation")
@@ -293,14 +308,19 @@ def evaluate_candidate_on_training_folds(
             ))
         except (TimeoutError, FoldPredictorContractError):
             raise
-        except Exception:
-            failures += 1
+        except Exception as exc:
+            failures.append({
+                "repeat": int(fold.repeat),
+                "fold": int(fold.fold),
+                "exception_type": type(exc).__name__,
+                "message": str(exc)[:500],
+            })
 
     if budget_runtime is not None and budget_runtime.expired():
         raise TimeoutError("discovery wall-time budget expired before fixed-candidate fold summary")
     if len(metrics) < minimum_valid_folds:
-        raise ValueError(
-            f"insufficient valid training folds: {len(metrics)} < {minimum_valid_folds}"
+        raise InsufficientValidTrainingFoldsError(
+            len(metrics), minimum_valid_folds, failures
         )
 
     rmses = np.asarray([item.rmse for item in metrics], dtype=float)
@@ -316,7 +336,8 @@ def evaluate_candidate_on_training_folds(
             float(np.mean(normalized_values)) if normalized_values else None
         ),
         valid_fold_count=len(metrics),
-        failed_fold_count=failures,
+        failed_fold_count=len(failures),
+        failed_fold_details=tuple(failures),
     )
 
 
