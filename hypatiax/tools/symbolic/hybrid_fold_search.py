@@ -86,6 +86,7 @@ class HybridFoldPySRSearcher:
         self.fit_variable_names = list(self.variable_names)
         self.fit_expression: str | None = None
         self.fit_transform_state: dict[str, Any] | None = None
+        self.search_telemetry: dict[str, Any] | None = None
 
     def fit(self, X: np.ndarray, y: np.ndarray):
         X_fit = np.asarray(X, dtype=float)
@@ -159,6 +160,14 @@ class HybridFoldPySRSearcher:
         _fit_state = getattr(self.engine, "_last_fold_transform_state", None) or {}
         self.fit_expression = str((result or {}).get("fit_expression") or "").strip() or None
         self.fit_transform_state = copy.deepcopy(_fit_state)
+        _telemetry = getattr(self.engine, "_last_search_telemetry", None)
+        self.search_telemetry = {
+            "effective_pysr_config": copy.deepcopy(_telemetry) if isinstance(_telemetry, dict) else None,
+            "engine_trace": [str(item) for item in (getattr(self.engine, "_last_trace", []) or [])],
+            "fit_transform_state": copy.deepcopy(_fit_state),
+            "outer_x_log_flags": list(self.x_log_flags),
+            "outer_y_log": bool(self.y_log),
+        }
         _feature_names = _fit_state.get("feature_names")
         if isinstance(_feature_names, (list, tuple)) and _feature_names:
             self.fit_variable_names = [str(name) for name in _feature_names]
