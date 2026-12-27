@@ -10,6 +10,7 @@ import pytest
 
 from hypatiax.experiments.benchmarks.run_comparative_suite_benchmark_v2 import (
     _prediction_component_record,
+    _require_exp2_hds_nested_selection_gate,
 )
 
 from hypatiax.experiments.benchmarks.exp2_extrapolation_core import (
@@ -1177,3 +1178,45 @@ def test_exp2_adapter_uses_selected_discovery_report_as_route_evidence():
     assert "_selected_candidate_route_evidence(_selected_discovery_report)" in source
     assert "or _report_candidate_source" in source
     assert "else _report_pysr_search_used" in source
+
+
+
+def test_exp2_hds_nested_structure_gate_cannot_be_downgraded():
+    settings = {
+        "n_splits": 3,
+        "nested_structure_evidence": {
+            "enabled": True,
+            "require_for_selection": True,
+            "minimum_recurrence": 2,
+        },
+    }
+    resolved = _require_exp2_hds_nested_selection_gate(settings)
+    assert resolved["n_splits"] == 3
+    assert resolved["nested_structure_evidence"]["enabled"] is True
+    assert resolved["nested_structure_evidence"]["require_for_selection"] is True
+    assert resolved["nested_structure_evidence"]["minimum_recurrence"] == 2
+
+
+@pytest.mark.parametrize(
+    "nested, message",
+    [
+        ({"enabled": False, "require_for_selection": True}, "search to be enabled"),
+        ({"enabled": True, "require_for_selection": False}, "for candidate selection"),
+        (True, None),
+        (False, "enabled mapping"),
+        (None, "enabled mapping"),
+    ],
+)
+def test_exp2_hds_nested_structure_gate_rejects_audit_only_or_missing_config(
+    nested, message
+):
+    if nested is True:
+        resolved = _require_exp2_hds_nested_selection_gate(
+            {"nested_structure_evidence": nested}
+        )
+        assert resolved["nested_structure_evidence"]["require_for_selection"] is True
+        return
+    with pytest.raises(ValueError, match=message):
+        _require_exp2_hds_nested_selection_gate(
+            {"nested_structure_evidence": nested}
+        )
