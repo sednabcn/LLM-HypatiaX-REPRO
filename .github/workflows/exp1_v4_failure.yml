@@ -53,7 +53,8 @@ jobs:
       V4C_SET: ${{ fromJSON(inputs.config || '{}').v4c_set || 'pilot' }}
       DRY_RUN: ${{ fromJSON(inputs.config || '{}').dry_run || 'false' }}
       PRIOR: ${{ fromJSON(inputs.config || '{}').prior_run_id }}
-      RESULTS_DIR: ${{ fromJSON(inputs.config || '{}').results_dir || 'hypatiax/data/results' }}
+      # reruns get their own folder; the committed record changes only with overwrite_record=true
+      RESULTS_DIR: ${{ (fromJSON(inputs.config || '{}').results_dir != 'hypatiax/data/results' && fromJSON(inputs.config || '{}').results_dir) || (fromJSON(inputs.config || '{}').overwrite_record == 'true' && 'hypatiax/data/results') || format('hypatiax/data/results/reruns/exp1_v4c/{0}', github.run_id) }}
     steps:
       - uses: actions/checkout@v4.2.2
       - uses: actions/setup-python@v5.3.0
@@ -109,7 +110,8 @@ jobs:
     env:
       SEEDS: ${{ inputs.seeds || '42,99,123,777,2024' }}
       V4C_SET: ${{ fromJSON(inputs.config || '{}').v4c_set || 'pilot' }}
-      RESULTS_DIR: ${{ fromJSON(inputs.config || '{}').results_dir || 'hypatiax/data/results' }}
+      # reruns get their own folder; the committed record changes only with overwrite_record=true
+      RESULTS_DIR: ${{ (fromJSON(inputs.config || '{}').results_dir != 'hypatiax/data/results' && fromJSON(inputs.config || '{}').results_dir) || (fromJSON(inputs.config || '{}').overwrite_record == 'true' && 'hypatiax/data/results') || format('hypatiax/data/results/reruns/exp1_v4c/{0}', github.run_id) }}
     steps:
       - uses: actions/checkout@v4.2.2
         with:
@@ -152,7 +154,7 @@ jobs:
     needs: [v4c_aggregate]
     # runs after a committed full-set merge, also when unusable replies turned that job red;
     # the generator itself refuses incomplete records
-    if: ${{ always() && needs.v4c_aggregate.outputs.committed == 'true' && fromJSON(inputs.config || '{}').v4c_set == 'full' && !fromJSON(inputs.config || '{}').results_dir }}
+    if: ${{ always() && needs.v4c_aggregate.outputs.committed == 'true' && fromJSON(inputs.config || '{}').v4c_set == 'full' && fromJSON(inputs.config || '{}').overwrite_record == 'true' && (!fromJSON(inputs.config || '{}').results_dir || fromJSON(inputs.config || '{}').results_dir == 'hypatiax/data/results') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

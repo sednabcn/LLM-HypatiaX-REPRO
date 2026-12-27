@@ -4,6 +4,7 @@
 set -euo pipefail
 
 REPO_ROOT="${REPO_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+_USER_RESULTS_DIR="${RESULTS_DIR:-}"
 _RESULTS_RAW="${RESULTS_DIR:-${REPO_ROOT}/hypatiax/data/results}"
 RESULTS_DIR="$(cd "$(dirname "${_RESULTS_RAW}")" 2>/dev/null && pwd)/$(basename "${_RESULTS_RAW}")" \
   || RESULTS_DIR="${REPO_ROOT}/hypatiax/data/results"
@@ -1534,7 +1535,10 @@ run exp1_ablation_matrix_hypatia_nollm "Planner experiment exp1_ablation_matrix_
 run exp1_ablation_matrix_hypatia "Planner experiment exp1_ablation_matrix_hypatia (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1_ablation_matrix_hypatia" ${SEED:-}
 run exp1_failure_seeds "Failure-dataset experiment exp1_failure_seeds: 341 literature-failure equations, protocol far-region split (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1_failure_seeds" ${SEED:-}
 run exp1_failure_pca_seeds "Failure-dataset experiment exp1_failure_pca_seeds: 341 literature-failure equations, protocol far-region split (defaults from .github/config/planner_exp1_map.json)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1_failure_pca_seeds" ${SEED:-}
-run exp1_v4_failure "v4c failure experiment: same-data comparison, V4C_SET=pilot|full (results in comparison_results/exp1_v4c)" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1_v4_failure" ${SEED:-}
+# v4c reruns never overwrite the committed record by default. A RESULTS_DIR set by the caller is kept.
+_V4C_RESULTS_DIR="${_USER_RESULTS_DIR:+${RESULTS_DIR}}"
+_V4C_RESULTS_DIR="${_V4C_RESULTS_DIR:-${REPO_ROOT}/hypatiax/data/results/reruns/exp1_v4c/local}"
+run exp1_v4_failure "v4c failure experiment: same-data comparison, V4C_SET=pilot|full (reruns go to data/results/reruns/exp1_v4c)" env "RESULTS_DIR=${_V4C_RESULTS_DIR}" bash "${REPO_ROOT}/scripts/ci/run_exp1_named.sh" "exp1_v4_failure" ${SEED:-}
 run extrap "OOD extrapolation comparative run (Tab 9 OOD columns)" bash -c "
   cd '${REPO_ROOT}'
   mkdir -p '${RESULTS_DIR}/comparison_results/extrapolation'

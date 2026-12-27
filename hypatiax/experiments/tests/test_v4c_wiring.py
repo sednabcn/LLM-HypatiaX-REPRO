@@ -31,3 +31,15 @@ def test_workflow_calls_the_reusable_file():
     called = (ROOT / ".github/workflows/exp1_v4_failure.yml").read_text()
     assert "uses: ./.github/workflows/exp1_v4_failure.yml" in main
     assert "workflow_call:" in called and "ANTHROPIC_API_KEY" in called
+
+
+def test_run_all_sends_reruns_to_a_separate_folder():
+    s = (ROOT / "run_all.sh").read_text()
+    assert "data/results/reruns/exp1_v4c/local" in s
+    assert 'env "RESULTS_DIR=${_V4C_RESULTS_DIR}" bash' in s
+
+
+def test_workflow_overwrites_the_record_only_on_request():
+    text = (ROOT / ".github/workflows/exp1_v4_failure.yml").read_text()
+    assert text.count("format('hypatiax/data/results/reruns/exp1_v4c/{0}', github.run_id)") == 2
+    assert text.count("overwrite_record == 'true'") == 3  # two result folders and the paper job
