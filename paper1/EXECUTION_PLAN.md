@@ -1,121 +1,134 @@
-# Paper 1 — Minimal Execution Plan
+# Paper 1 — Fixed-Scope Execution Plan
 
 **Working title:** *Measuring the Incremental Contribution of Large Language Models to Hybrid Symbolic Regression: A Controlled Evaluation of HDS v50.2*
 
-**Status:** Planning document. No experiment launch or paid API use is authorized by this plan.
+**Pipeline:** `.github/workflows/ci_runner_paper1.yml`
 
-## 1. Objective and scope
+**Status:** Implementation and preparation only. Creating this plan or workflow does not authorize model runs, LLM API calls, paid usage, or a confirmatory campaign.
 
-Answer one primary question:
+## 1. One research question
 
-> Does enabling the LLM improve HDS v50.2 compared with the same HDS configuration with the LLM disabled?
+Does enabling the LLM improve the in-domain held-out predictive performance of HDS v50.2 compared with the same HDS configuration with the LLM disabled?
 
-The primary causal contrast is:
+- **B — control:** HDS v50.2, LLM disabled (`hypatia_nollm`).
+- **C — treatment:** HDS v50.2, LLM enabled (`hypatia`).
+- `pysr_only` is retained as a contextual arm, not the primary causal contrast.
 
-- **B — Control:** HDS v50.2 with the LLM disabled.
-- **C — Treatment:** HDS v50.2 with the LLM enabled.
+The only intended treatment difference is LLM availability. The two HDS arms must share the same equation data, split, PySR engine/configuration, operator grammar and constraints, search budget, preprocessing, candidate evaluation, and compute conditions. The LLM-off arm must have telemetry proving no LLM attempt or call.
 
-Keep the data, seeds, PySR version and configuration, operator grammar and constraints, search budget, preprocessing, candidate-selection/evaluation procedure, and compute conditions the same. The intended LLM contribution must be the only systematic difference.
-
-This is a deliberately bounded Paper 1. Extrapolation to unseen equation families belongs to Paper 2 and is out of scope.
-
-## 2. Existing CI experiments to reuse
-
-| Runner experiment | Paper 1 role | Decision |
-|---|---|---|
-| `exp1_ablation` | Core-15, three-arm comparison including HypatiaX and HypatiaX-noLLM | **Primary existing starting point.** Use the paired B-versus-C contrast after auditing implementation and data. |
-| `exp1_ablation_seeds` | Multi-seed replication of the Core-15 ablation | **Reuse for robustness.** Seeds are repeated runs, not independent equations. |
-| `exp1_four_way_matched` | Hybrid, LLM-only, PySR-only and NN-only context | Optional context only; not required for the minimum paper. |
-| `exp1_llm_sens` | LLM-condition sensitivity | Defer; not part of the primary experiment. |
-| `exp1_hypatiax_stats_4060_seeds` and `exp1_hypatiax_stats_8020_seeds` | DeFi predictive comparisons | Optional supporting evidence only after provenance, parity and split audits. Not evidence of symbolic recovery when ground truth is unknown. |
-| `exp2_feynman` / `exp2_feynman_extrap` | Far-region or extrapolation tests | Exclude from Paper 1 primary analysis; reserve for Paper 2. |
-
-Reuse existing scripts, manifests, checkpointing and aggregation where valid. An existing runner entry or completed CI job is not, by itself, proof that the experiment meets the Paper 1 protocol.
-
-**Runner location:** `.github/workflows/ci_runner_repro.yml` and `run_all.sh`. The previously reviewed branch did not expose a distinct `run_llsh` file/entry; if that is a separate launcher, its path must be identified and audited before relying on it.
-
-## 3. Minimum benchmark and outcomes
+## 2. Bounded benchmark and outcomes
 
 ### Benchmark
 
-1. Audit the existing Core-15 cases and their equation identities, provenance, splits and independence.
-2. Reuse Core-15 if it meets the protocol; otherwise document precisely which deficiencies prevent its use.
-3. Add only a **small synthetic known-equation set** if needed to provide ground truth for symbolic recovery. Give each equation a stable ID, ground-truth expression, family/template label and prespecified sampling domain.
-4. Keep related or algebraically equivalent templates from crossing train/test partitions. Do not use final test labels to choose prompts, operators, settings or candidates.
+Reuse the existing **Core-15** benchmark and its established runner. It contains 15 fixed known equation cases and existing per-equation ground-truth definitions. The current Paper 1 pipeline uses the existing random 80/20 in-domain split with an untouched outer test partition.
 
-Do not expand into a large multi-domain benchmark programme.
+This is an in-domain predictive evaluation. It is **not** an unseen-equation-family or extrapolation experiment; those belong to Paper 2.
 
-### Outcomes
+Do not add a new synthetic benchmark in this minimum version. If the Core-15 audit fails to establish the required pairing, provenance, and holdout integrity, stop and report the blocker rather than expanding the benchmark silently.
 
-- **Primary:** held-out normalized root mean squared error (NRMSE), normalized by the training-target standard deviation.
-- **One secondary outcome:** symbolic recovery on known-equation cases, with the equivalence rule defined before evaluation.
-- Report valid-run/completion rates and failures so failed runs are not silently dropped.
+### Primary outcome
 
-Prediction on sourced datasets with unknown equations can support predictive claims, but cannot establish recovery of the underlying scientific law.
+- **Held-out test R²** on the untouched outer test set.
+- Primary contrast: `hypatia - hypatia_nollm`; positive values favour LLM-enabled HDS.
+- Pair B and C on the same equation, split and seed.
+- Average the repeated seed-level paired differences within each equation, then summarize across the 15 equation units.
+- The equation is the inferential/resampling unit. Five seeds are repeated measurements, not 75 independent equations.
+- The analysis script reports the equation-level mean contrast and a 10,000-replicate equation-cluster bootstrap 95% interval.
 
-### Analysis
+Test R² is selected because it is already recorded by the existing Core-15 experiment output. Do not relabel far-region R² as the primary in-domain outcome.
 
-- Pair B and C on the same equation, data split and seed.
-- Treat the independent equation (or independent equation family where dependence requires clustering) as the inferential unit; do not count rows or seeds as independent samples.
-- Report the paired effect, uncertainty interval and sample/failed-run denominators.
-- Keep secondary analyses explicitly secondary and avoid turning exploratory comparisons into confirmatory claims.
+### Required execution accounting
 
-## 4. Four-week preparation and feasibility schedule
+- Preserve all 15 equation records and all three arm records for each seed.
+- Report completion rates and retain failed/non-finite outcomes in denominators.
+- Verify the LLM-off arm has zero LLM attempts and calls; missing telemetry fails closed.
+- Verify the untouched outer test scope and matching protocol provenance across seeds.
+- Do not claim symbolic recovery in this minimum pipeline. The current analysis is predictive; a separate symbolic-equivalence evaluator would be required before making equation-recovery claims.
 
-The schedule covers audit, implementation, validation and a decision gate. A confirmatory campaign is not automatically included.
+## 3. Existing experiments used
 
-| Week | Work | Deliverable / exit criterion |
+| Runner entry | Paper 1 role | Pipeline status |
 |---|---|---|
-| **1 — Audit** | Trace `exp1_ablation` and `exp1_ablation_seeds` from workflow through scripts to outputs. Check B/C arm identity, data pairing, seeds, PySR settings, operators, budgets, preprocessing, candidate selection, metrics, failures and provenance. | **Audit report**: reusable components, concrete gaps, and a go/no-go recommendation for reusing Core-15. |
-| **2 — Minimal implementation** | Fix only gaps found in Week 1. Add a small synthetic equation registry/generator only if Core-15 cannot provide the required known-ground-truth cases. Add family/template split and leakage checks. Add or adapt a basic symbolic-recovery evaluator. | **Runnable implementation** with stable manifests and small engineering fixtures; no benchmark campaign. |
-| **3 — Validation and protocol freeze** | Run CI/engineering checks, verify B/C parity and deterministic data pairing, test metric/evaluator correctness, validate aggregation and failure accounting. Write down the primary estimand and analysis before any confirmatory test is accessed. | **Frozen protocol and experiment manifest**; CI passes; unresolved deviations documented. |
-| **4 — Feasibility decision** | Only if separately authorized, run a small feasibility pilot to assess execution reliability, missingness/failure rates, variability and resource/cost requirements. Do not use pilot results to tune against sealed test labels. | **Feasibility report and go/no-go decision** for a separately proposed confirmatory run. |
+| `exp1_ablation` | Core-15, one seed, three arms | Used for the seed-42 execution stage |
+| `exp1_ablation_seeds` | Core-15, fixed five seeds | Used for the five-seed replication stage |
+| `gather_ablation_seeds.py` | Validates the five seed outputs, arm records and provenance | Used before analysis |
+| `aggregate_exp1_ablation_multiseed.py` | Existing descriptive aggregation | Used as a supplementary output |
+| `paper1_analyze_core15.py` | Paired in-domain test-R² contrast and equation-level bootstrap | Paper 1 primary analysis |
 
-If the audit shows existing data already meet the requirements, do not build a redundant synthetic benchmark. If the audit reveals a major validity problem, stop and revise the scope rather than silently broadening it.
+Four-way comparisons, LLM sensitivity, DeFi PCA campaigns, far-region/Feynman experiments and operator ablations are outside the fixed minimum scope.
 
-## 5. Approval gates
+## 4. Complete staged pipeline
 
-1. **Gate A — Audit complete:** approve the benchmark and treatment definitions before implementation expands.
-2. **Gate B — Protocol frozen:** approve any pilot separately before launching it.
-3. **Gate C — Confirmatory proposal:** after feasibility review, submit the proposed equation count, seeds, compute/API budget, stopping rules and analysis plan for explicit authorization.
-4. **Gate D — Analysis and reporting:** preserve the frozen protocol, disclose deviations and report all failures and denominators.
+The workflow exposes one stage per manual dispatch. It never advances to an experiment stage automatically.
 
-No paid API calls, pilot, large benchmark, confirmatory run, or merge to the default branch is authorized merely by this document. Work should remain on `docs/two-paper-research-programme` unless explicitly directed otherwise.
+| Stage | Workflow input | What it does | Exit condition |
+|---|---|---|---|
+| **1. Preflight** | `preflight` | Offline file checks, YAML/Python/shell validation, runner registration checks, CLI checks and Core-15 dry-run | All checks pass; no model execution or provider call |
+| **2. Seed-42 execution** | `core15_seed42` | Dispatches existing `exp1_ablation` for seed 42; waits for child workflow; records child metadata/artifacts | Child run succeeds; execution artifacts retained |
+| **3. Five-seed replication** | `core15_five_seed` | Dispatches existing `exp1_ablation_seeds` with fixed seeds 42, 99, 123, 777, 2024 | Child run succeeds and the existing runner's seed gather is complete |
+| **4. Validation and analysis** | `analyze_core15` | Validates all five seeds and provenance; runs existing descriptive aggregation; computes Paper 1 paired primary analysis | All validators pass and analysis artifacts are uploaded |
 
-## 6. Explicitly deferred
+Stage 1 is the safe first stage. Stages 2 and 3 require the explicit `confirm_experiment_run=true` workflow input. Stage 4 does not fit models or call an LLM; it reads completed, committed experiment outputs.
+
+### Running the stages
+
+1. Open GitHub Actions and select **Paper 1 — staged controlled ablation pipeline** on branch `docs/two-paper-research-programme`.
+2. Run `preflight` first with `confirm_experiment_run=false`.
+3. Review the preflight artifact and workflow logs.
+4. Run `core15_seed42` only after separately authorizing the model run and any possible provider cost.
+5. Review seed-42 execution and decide whether to authorize `core15_five_seed`.
+6. Once the five-seed runner has committed its results, run `analyze_core15`.
+7. Download the `paper1-core15-analysis` artifact and inspect JSON/Markdown reports before drafting scientific claims.
+
+Do not select an experiment stage merely to test the workflow. The confirmation input is an actual execution gate.
+
+## 5. Pipeline outputs
+
+The analysis stage uploads:
+
+- `core15_primary_analysis.json` — machine-readable primary result and protocol record.
+- `core15_primary_analysis.md` — concise human-readable report.
+- `existing_runner_summary/` — existing descriptive aggregation.
+- `exp1_ablation_seeds_manifest.json` — validation manifest for the five-seed campaign.
+
+The execution stage separately uploads child-run metadata and any child artifacts exposed by the reproduction workflow.
+
+Artifacts and successful CI jobs demonstrate execution and validation status, not by themselves a scientific finding.
+
+## 6. Stop conditions
+
+Stop the pipeline and report a blocker if any of the following occurs:
+
+- The workflow or runner entry points do not parse or resolve.
+- Core-15 dry-run fails.
+- A seed is missing, has incomplete arms, or has inconsistent provenance.
+- The split is not random 80/20 with an untouched outer test.
+- B/C protocol fields differ.
+- The LLM-off arm has any LLM call/attempt or missing telemetry.
+- There are fewer than two equations with paired finite test R² values.
+- Existing outputs are stale, mixed across revisions, or otherwise fail validation.
+
+Do not repair a scientific failure by silently dropping equations, changing the search profile, changing the split, or adding new benchmark families.
+
+## 7. Explicit exclusions
 
 - Paper 2 extrapolation and unseen-family generalization.
-- Large synthetic benchmark expansion or broad multi-domain campaigns.
+- New large synthetic or multi-domain benchmark programmes.
 - Four-way/five-way/six-way comparisons as central evidence.
-- Extensive LLM prompt/model sensitivity studies.
-- Multiple PCA split campaigns.
-- Broad operator ablations and unrelated HDS architecture changes.
-- A large bespoke power-analysis framework unless the feasibility data show it is needed.
+- Extensive prompt/model sensitivity studies.
+- Multiple PCA campaigns and operator ablations.
+- Symbolic-recovery claims without a separately implemented and validated equivalence evaluator.
+- Paid API calls, pilot runs, confirmatory runs, or changes to the default branch without the required explicit authorization.
 
-## 7. Paper 1 completion criteria
+## 8. Completion criteria for Paper 1 analysis
 
-Paper 1 is ready for substantive results writing when:
+The minimum experiment package is ready for scientific interpretation only when:
 
-- The B-versus-C comparison is demonstrably controlled and paired.
-- The benchmark's equation identity, provenance and split logic are documented.
-- The primary metric and analysis are fixed in advance.
-- Symbolic recovery is evaluated only where ground truth exists.
-- Failures, exclusions, costs and deviations are transparently reported.
-- Claims are limited to the population and evaluation setting actually tested.
+1. The B/C treatment contrast and shared data/protocol are verified.
+2. All five seeds pass the result and provenance validator.
+3. LLM-off telemetry proves no LLM call or attempt.
+4. The primary test-R² contrast, uncertainty interval, completion denominators and equation-level records are available.
+5. Failures, deviations and scope limitations are reported.
+6. Claims are restricted to in-domain predictive performance on the Core-15 cases.
 
-**Scope rule:** one research question, two primary arms, one primary metric, one limited benchmark, and a small set of supporting analyses. Reduce experiment count—not the validity of the primary comparison.
-
-
-## 8. CI execution pipeline
-
-The dedicated workflow is [`.github/workflows/ci_runner_paper1.yml`](../.github/workflows/ci_runner_paper1.yml). It orchestrates the existing `ci_runner_repro.yml` rather than duplicating its experiment environment.
-
-Available manual dispatch modes:
-
-- `audit_only` (default): preflight, protocol parsing and a dry-run of the Core-15 ablation path. It does not dispatch an experiment or call the LLM provider.
-- `core15_single_seed`: dispatches the existing `exp1_ablation` runner for seed 42.
-- `core15_multiseed`: dispatches `exp1_ablation_seeds` for seeds 42, 99, 123, 777 and 2024.
-
-Experiment modes require the explicit `confirm_experiment_run=true) input. The workflow waits for the child reproduction run and collects its available artifacts into a Paper 1 handoff artifact. Artifact collection is not scientific validation.
-
-This first pipeline version runs only the reusable Core-15 ablation path. It does **not** claim that the synthetic known-equation benchmark, family-aware leakage checks or final Paper 1 statistical analysis have been implemented. Those remain gated implementation work from Sections 3–5. No workflow has been dispatched as part of creating this file.
+**Scope rule:** one research question, two primary arms, one primary metric, one fixed benchmark, five repeated seeds, one analysis pipeline.
