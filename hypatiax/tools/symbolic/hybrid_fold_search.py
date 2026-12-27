@@ -122,6 +122,15 @@ class HybridFoldPySRSearcher:
             binary.remove("pow")
         cfg.binary_operators = binary
 
+        # PySR warns that an unconstrained power operator can create
+        # arbitrarily complex exponent subtrees. Keep the base unrestricted
+        # but cap exponent complexity at one node (constant or variable).
+        # Preserve any caller-supplied power constraint.
+        constraints = copy.deepcopy(getattr(cfg, "constraints", {}) or {})
+        if "pow" in binary and "^" not in constraints and "pow" not in constraints:
+            constraints["^"] = (-1, 1)
+        cfg.constraints = constraints
+
         self.engine = SymbolicEngine(config=cfg, domain=self.domain)
         env_keys = ("PYSR_TIMEOUT", "N_ITERATIONS", "POPULATIONS")
         old_env = {key: os.environ.get(key) for key in env_keys}
