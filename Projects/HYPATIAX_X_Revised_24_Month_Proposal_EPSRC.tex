@@ -1,0 +1,263 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=17mm,headheight=14pt,headsep=5mm,footskip=11mm]{geometry}
+\usepackage{graphicx,tabularx,array,booktabs,xcolor,hyperref,fancyhdr,parskip}
+\definecolor{navy}{HTML}{17334C}
+\definecolor{teal}{HTML}{007D83}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small HYPATIAX-X / EPSRC}
+\rhead{\small RESEARCH PROPOSAL -- DRAFT}
+\lfoot{\small 27 December 2026 | Proposed work}
+\rfoot{\thepage}
+\setlength{\parskip}{5pt}
+\newcommand{\pagetitle}[2]{{\LARGE\bfseries\color{navy}#1}\par{\small\bfseries\color{teal}#2}\par\vspace{3mm}}
+\newcommand{\subhead}[1]{\par\smallskip{\large\bfseries\color{teal}#1}\par}
+\begin{document}
+
+\vspace*{15mm}
+\pagetitle{HYPATIAX-X}{24-MONTH RESEARCH AND INNOVATION PROPOSAL}
+\subhead{Hybrid AI for scientific discovery, extrapolation and complex-system risk}
+EPSRC research-led application draft
+
+The programme investigates interpretable hybrid artificial intelligence for conditions beyond observed data. It builds on HDS v50.2, combining optional language-model proposal generation with symbolic regression and training-only validation. The central question is whether LLM assistance adds measurable, reproducible value under new equations and changing regimes.
+
+Over two years we will implement a leakage-resistant benchmark, paired LLM-on/off study, reproducible symbolic and numerical validation, and one focused financial risk demonstrator. The final output is a research prototype with transparent evidence, not a guaranteed performance improvement or a deployable trading tool.
+
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.188\linewidth}>{\raggedright\arraybackslash}p{0.404\linewidth}>{\raggedright\arraybackslash}p{0.348\linewidth}@{}}\toprule
+\textbf{DURATION} & \textbf{PRIMARY APPLICATION} & \textbf{STATUS} \\ \midrule
+24 months & Financial risk and regime change & Draft; no award or partner confirmed \\
+\bottomrule\end{tabular}\par}\smallskip
+\subhead{Design commitments}
+\noindent\textbullet\enspace Matched B/C treatment contrast; novel synthetic equations; sealed labels; independent replay.\par
+\noindent\textbullet\enspace Expected intermediate results at every implementation step; M10 freeze precedes M11--16 confirmatory execution.\par
+\noindent\textbullet\enspace Existing evidence separated from proposed research. Publish null results and failures; do not assume LLM superiority.\par
+\begin{center}\includegraphics[width=1\linewidth]{HYPATIAX_X_Project_Cover.png}\par\small Conceptual programme illustration (proposed research).\end{center}
+Applicant / PI: [to be confirmed]   |   Host / lead: [to be confirmed]
+
+Partners and target call: [to be confirmed]   |   Revision: 27 December 2026
+
+\clearpage
+\pagetitle{Vision and scientific novelty}{Research challenge and related work}
+Scientific and economic systems routinely encounter conditions absent from their calibration data. Flexible predictors may fit observations yet fail outside their observed range; a mathematically concise equation can also be wrong, unstable or physically invalid. HYPATIAX-X will test whether language-model proposals, constrained symbolic search, training-only selection and independent validation produce usable, replayable models under distribution shift.
+
+\subhead{Research questions}
+\noindent\textbullet\enspace RQ1: Does an optional language model add predictive value to an otherwise matched HDS v50.2 pipeline on new equation families?\par
+\noindent\textbullet\enspace RQ2: Does any improvement survive anonymisation, neutral prompts and independently constructed equations?\par
+\noindent\textbullet\enspace RQ3: Can formula replay, explicit transform state, symbolic equivalence and failure-aware reporting make extrapolation claims reproducible?\par
+\noindent\textbullet\enspace RQ4: Can the resulting method support transparent financial stress analysis across forward-held-out regimes?\par
+\subhead{Position relative to prior work}
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.263\linewidth}>{\raggedright\arraybackslash}p{0.677\linewidth}@{}}\toprule
+\textbf{Prior work} & \textbf{Contribution and distinction} \\ \midrule
+AI Feynman [1] & Physics-inspired decomposition and neural fitting; familiar textbook equations are valuable diagnostics, not sufficient evidence against LLM memorisation. \\
+PySR [2] & Evolutionary mathematical search and coefficient fitting; strong external baseline and shared search engine. \\
+ICSR and LLM-SR [3,4] & LLM-guided equation refinement and program search already exist. Combining LLMs and symbolic regression is not itself novel. \\
+LLM-SRBench [5] & Synthetic and transformed equations explicitly address memorisation. Reuse compatible benchmark designs; seek additional evidence with held-out private generators and matched prompt interventions. \\
+\bottomrule\end{tabular}\par}\smallskip
+Proposed contribution: a matched, failure-aware assessment of LLM additionality under family isolation and prompt controls, coupled to a fitted-expression replay contract and financial regime stress demonstrator. Novelty is a hypothesis to establish, not a claim of first invention. The work is complementary to existing symbolic-regression research.
+
+\clearpage
+\pagetitle{Preliminary evidence}{Observed repository records; not grant-funded outcomes}
+HDS v50.2 and reproducibility workflows provide technical starting assets. Prior experiments have been run; this proposal will reuse and audit their archived results, not silently rerun or pool them. The following are reported by repository records at commit b1301505fffc8dbf835cce9298fd34b5f222e0e1 [6--9].
+
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.226\linewidth}>{\raggedright\arraybackslash}p{0.357\linewidth}>{\raggedright\arraybackslash}p{0.357\linewidth}@{}}\toprule
+\textbf{Existing evidence} & \textbf{What the record shows} & \textbf{Limit on inference} \\ \midrule
+Core-15, corrected campaign 49381716759 [6,7] & 900 terminal records, 300/300 cross-arm dataset groups matched. Evaluation success: PySR 300/300; no-LLM 229/300; LLM 250/300 after eight double-inversion cases corrected (original 248). & Exploratory; success difference +7.00 pp (95\% CI -4.33 to +22.33). Four paired finite far-R\ensuremath{^2} contrasts had intervals including zero; none survived Holm correction. \\
+Earlier Core-15 campaign [8] & All 900 terminal records recovered; 45/300 dataset-fingerprint group mismatches. & Not certified for paired inference; preserve separate artifact. \\
+Latest DeFi PCA 80/20 [9] & 74 tasks \ensuremath{\times} 5 seeds; completed 290/370 LLM and 330/370 no-LLM. Paired mean \ensuremath{\Delta}R\ensuremath{^2} +1.1545, 95\% CI [-0.0294, +3.3555], p=0.3531; 290 pairs, 60 families. & Conditional on finite complete pairs; no demonstrated incremental benefit; 40/60 no-LLM arm failed all 370 due to missing method. \\
+Photon far-holdout [10] & Protocol specifies 64 training and 16 far rows, seed 42, no answer hints or cache. & Protocol exists; no results asserted here. Single known equation cannot establish blind discovery. \\
+\bottomrule\end{tabular}\par}\smallskip
+These findings motivate the research rather than establish superiority. The double log inversion and DeFi replay defects make executable formula/state validation a priority. No new experimental results are claimed. The earlier narrow Paper 1 is distinct from the proposed independent confirmatory research and can be reported with its limitations.
+
+\clearpage
+\pagetitle{Technical architecture}{HDS v50.2 foundation and fitted-model contract}
+\begin{center}\includegraphics[width=1\linewidth]{hybrid_discovery_system_v50_2_diagram.jpg}\par\small Figure 1. Repository HDS v50.2 conceptual architecture. Training-only search and candidate selection precede frozen far evaluation; the figure does not certify every implementation path. [11]\end{center}
+\subhead{What the project will extend}
+The two arms use identical dataset bytes, folds, training-only transformations, constraints, candidate ranking and symbolic search configuration. The treatment is the optional LLM proposal route; search effort and cost are logged separately. Candidate provenance is retained through full-training refit and frozen evaluation.
+
+Every accepted formula must carry its ordered schema, constants, transform state, target-space convention, source, code and data hashes. An independent evaluator must reproduce its recorded training predictions and score. Apply inverse transforms exactly once. Arbitrary fold-local expression promotion is not a general safe contract: reject or mark provisional unless supported by a tested state mapping.
+
+\clearpage
+\pagetitle{Experimental design}{Matched causal contrast, leakage and memorisation controls}
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.244\linewidth}>{\raggedright\arraybackslash}p{0.696\linewidth}@{}}\toprule
+\textbf{Design element} & \textbf{Proposed protocol} \\ \midrule
+A / B / C & A: PySR-only reference. B: HDS v50.2 LLM OFF. C: HDS v50.2 LLM ON. Primary contrast C vs B; A contextual, not a substitute. \\
+Information parity & Same observations, variable schemas, units where available, grammar, search budgets, folds, validation and ranking rules. Log calls, attempts and cost; B must make zero LLM calls. \\
+New equation bank & Linear/polynomial, interactions, rational, exponential/log, trigonometric and selected physical motifs. Record unique family/template IDs, parameters, valid domains, generator seed, expression and data hashes. \\
+Isolation & Group by structural template; canonicalise expressions and screen algebraic/reparameterised duplicates. Split development, pilot and final families before tuning. Final cases may supply their own training observations; no final-family labels or performance used for design. \\
+Memorisation controls & Compare descriptive textbook prompts, neutral renamed variables, no-description prompts, and freshly sampled private compositions. Primary condition: new equations with anonymised variables and no domain hints. Generate sealed cases after model selection; no external retrieval. \\
+OOD definition & Hold out numerical far range within each case, with declared sampling direction and distance bins. Separately assess parameter shifts and unseen-family transfer; never conflate row split with family holdout. \\
+\bottomrule\end{tabular}\par}\smallskip
+Known-law recovery under descriptive prompts will be labelled conditional, not blind discovery. Anonymisation and new compositions reduce obvious recall cues but cannot prove absence of pretraining contamination. An independent custodian holds labels, generator keys and the final score manifest.
+
+\clearpage
+\pagetitle{Outcomes and statistical plan}{Proposed primary estimand and decision rules}
+\subhead{Primary hypothesis and meaningful effect}
+In the anonymised newly constructed confirmatory cases, enabling LLM proposals reduces far-region prediction loss. Define NRMSE = RMSE / max(training-target standard deviation, predeclared scale floor). For every attempt the primary loss is min(5, NRMSE); failed, invalid, non-finite or unavailable predictions receive 5. The provisional meaningful benefit is an absolute 0.10 decrease in this normalised loss. The ceiling, floor, effect and test will be justified using only development/pilot information and frozen at M10. Report uncapped valid-case scores and failure rates separately.
+
+\subhead{Pairing and power}
+For each equation and seed calculate B loss minus C loss; average seeds within equations and then equations within template families, weighting families equally. Test the mean family-level benefit with a two-sided 5\% significance criterion and family-cluster 95\% interval. Report whether the interval supports a practically meaningful effect, not just a nonzero effect. Preregister sign-flip assumptions or a family-cluster bootstrap; sensitivity to loss ceiling and unequal family sizes is secondary.
+
+Provisional design: pilot up to 18 equations across six families, three seeds. After reviewing dispersion, intrafamily correlation, paired failure rates and cost, simulate hierarchical paired outcomes for candidate sample sizes at the meaningful effect. Target \ensuremath{\geq}90\% power, including uncertainty in pilot parameters. Cap the confirmatory campaign at 120 independent equation instances across up to 40 families, three paired seeds (720 B/C fits), subject to actual family counts and budget. If 90\% cannot be achieved under the envelope, narrow the estimand or stop and report estimation only; never increase after inspecting final results.
+
+\subhead{Secondary outcomes}
+\noindent\textbullet\enspace Exact canonical equivalence; algebraic identity or permitted reparameterisation with documented mapping; numerical equivalence on a fixed domain with tolerance. Unknown or undecidable is not false; numeric agreement is not proof of identity. Report parameter errors separately.\par
+\noindent\textbullet\enspace Far and in-domain NRMSE/R\ensuremath{^2}, dimensional/constraint validity, complexity, full-denominator completion and failure reasons, uncertainty and abstention coverage, runtime, provider tokens and expenditure. Exploratory comparisons are adjusted or explicitly labelled.\par
+\clearpage
+\pagetitle{Twenty-four-month roadmap}{Proposed sequence and hard stage gates}
+\begin{center}\includegraphics[width=1\linewidth]{HYPATIAX_X_24_Month_Roadmap.png}\par\small Figure 2. Revised programme roadmap. All final labels remain sealed until the M10 protocol freeze and confirmatory authorisation.\end{center}
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.188\linewidth}>{\raggedright\arraybackslash}p{0.752\linewidth}@{}}\toprule
+\textbf{Milestone} & \textbf{Required evidence / decision} \\ \midrule
+M3 & Replay test suite, defect log and source provenance register; no unsupported expression-state promotion. \\
+M6 & Generator registry, leakage audit and independent holdout custody. \\
+M9 & Pilot report: feasibility, memorisation sensitivity, effect/variance/failure/cost estimates. \\
+M10 & Preregistered protocol, analysis plan, model/config hashes, budget and power decision; go/no-go. \\
+M16 & Confirmatory execution/analysis with full denominators, or documented stop. \\
+M19 & Financial stress demonstrator with forward-only evaluation. \\
+M22 & Independent replay/replication and partner or reviewer feedback. \\
+M24 & Research release, manuscripts, risk report and follow-on exploitation plan. \\
+\bottomrule\end{tabular}\par}\smallskip
+M11--16 confirmatory work may begin only after the M10 gate. All listed achievements are expected outputs, not existing evidence. A failed gate leads to correction within available time or a scoped stop; it does not authorise repeated final-test tuning.
+
+\clearpage
+\pagetitle{WP1 and WP2}{Architecture, integrity and benchmark construction | M1--M6}
+\subhead{WP1 --- Audit and fitted-model contract (M1--M3)}
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.169\linewidth}>{\raggedright\arraybackslash}p{0.357\linewidth}>{\raggedright\arraybackslash}p{0.414\linewidth}@{}}\toprule
+\textbf{Step / timing} & \textbf{Task and method} & \textbf{Expected partial result / acceptance evidence} \\ \midrule
+1.1 | M1 & Inventory CI runners, existing Core-15, DeFi and Photon artifacts. Record code/version, splits, telemetry and known defects. & Provenance register; existing vs proposed matrix; unusable records flagged rather than repaired in place. \\
+1.2 | M1--2 & Serialize each expression with coefficients, schema, fit-space and transforms; independently replay training data. & All accepted fixtures reproduce predictions and score within pilot-set numerical tolerance; failures quarantined. \\
+1.3 | M2--3 & Regress double inversion, missing scores, unsupported expression promotion and no-LLM attempts. & CI fixtures exercise each defect; training-only transformation and zero-call control tests pass. \\
+1.4 | M3 & Freeze interface, build environment and auditing contract. & D1: runnable, versioned engine/evaluator contract and integrity report. \\
+\bottomrule\end{tabular}\par}\smallskip
+\subhead{WP2 --- Benchmark and leakage controls (M4--M6)}
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.169\linewidth}>{\raggedright\arraybackslash}p{0.357\linewidth}>{\raggedright\arraybackslash}p{0.414\linewidth}@{}}\toprule
+\textbf{Step / timing} & \textbf{Task and method} & \textbf{Expected partial result / acceptance evidence} \\ \midrule
+2.1 | M4 & Construct equation templates, parameters and safe sampling ranges. & Versioned generator, deterministic fixtures, ground-truth registry plus valid domain metadata. \\
+2.2 | M4--5 & Canonicalise, detect equivalent variants, cluster family IDs and split independent families. & No known cross-partition canonical/template duplicates; ambiguity logged and excluded. \\
+2.3 | M5 & Implement anonymous variables, neutral prompts and fresh private test equations. & Four prompt/novelty conditions; test labels stored separately with custody and hashes. \\
+2.4 | M6 & Evaluate symbolic and numerical recovery on known test fixtures; check units and parameter mappings. & D2: benchmark and evaluator; test suite distinguishes exact, algebraic, numeric-only and unassessable. \\
+\bottomrule\end{tabular}\par}\smallskip
+\clearpage
+\pagetitle{WP3 and WP4}{Pilot, frozen experiment and extrapolation | M7--M16}
+\subhead{WP3 --- Feasibility and protocol lock (M7--M10)}
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.169\linewidth}>{\raggedright\arraybackslash}p{0.357\linewidth}>{\raggedright\arraybackslash}p{0.414\linewidth}@{}}\toprule
+\textbf{Step / timing} & \textbf{Task and method} & \textbf{Expected partial result / acceptance evidence} \\ \midrule
+3.1 | M7 & Run paired development-pilot B/C with fixed data and neutral prompts; verify all ledgers. & Matched fingerprints, replayed scores, no-LLM zero calls; failure categories and resource log. \\
+3.2 | M8 & Test prompt memorisation conditions and far-range bins using pilot families only. & Prompt sensitivity report, coverage and symbolic-recovery diagnostics, not claims of superiority. \\
+3.3 | M9 & Estimate family variance/ICC and failures; simulate 90\% power within compute cap. & Sample-size table, effect and cost sensitivity; explicit feasibility decision. \\
+3.4 | M10 & Independent sign-off on eligibility, endpoint, masks, caps, model and analysis plan. & D3: timestamped preregistration; final labels sealed; authorisation recorded or stop. \\
+\bottomrule\end{tabular}\par}\smallskip
+\subhead{WP4 --- Confirmatory study (M11--M16)}
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.169\linewidth}>{\raggedright\arraybackslash}p{0.357\linewidth}>{\raggedright\arraybackslash}p{0.414\linewidth}@{}}\toprule
+\textbf{Step / timing} & \textbf{Task and method} & \textbf{Expected partial result / acceptance evidence} \\ \midrule
+4.1 | M11 & Run only frozen manifests; verify matched dataset hashes and arm settings before fit. & Execution ledger and immutable checkpoints; mismatch blocks affected pair and triggers incident review. \\
+4.2 | M12--14 & Execute bounded B/C campaign; A on agreed reference subset or fixed budget. & All scheduled attempts accounted for, including timeout/failure; no silent reruns. \\
+4.3 | M15 & Independent final scorer unlocks labels; replay, symbolic recovery and far loss calculated. & Locked record-level predictions, audit transcript and scored matrix; failures assigned primary loss. \\
+4.4 | M16 & Run preregistered cluster analysis and report null/negative findings too. & D4: effect, interval, power caveats, failure denominators, comparison tables and draft paper. \\
+\bottomrule\end{tabular}\par}\smallskip
+\clearpage
+\pagetitle{WP5 and WP6}{Financial demonstrator and translation | M17--M24}
+\subhead{WP5 --- Financial systems, changing regimes and risk (M17--M19)}
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.169\linewidth}>{\raggedright\arraybackslash}p{0.357\linewidth}>{\raggedright\arraybackslash}p{0.414\linewidth}@{}}\toprule
+\textbf{Step / timing} & \textbf{Task and method} & \textbf{Expected partial result / acceptance evidence} \\ \midrule
+5.1 | M17 & Choose one target: next-window realised volatility from lagged market/macro variables, subject to data licence and partner need. & Data dictionary, vintage/availability log, fixed horizon, regime stress definitions; public or licensed fallback. \\
+5.2 | M17--18 & Train HDS and baselines with chronological walk-forward folds; embargo overlapping windows; fit transforms on past only. & Reproducible backtest splits; benchmark against historical variance, EWMA/GARCH and simple regression. \\
+5.3 | M18 & Evaluate held-out high-volatility and structural shifts plus synthetic stress scenarios; assess calibration and abstention. & Out-of-time error, coverage, adverse-tail failures, interpretable formula and stress sensitivity reports; no trading claims. \\
+5.4 | M19 & Review findings with risk/validation users (if recruited); document model-card limits. & D5: research demonstrator; evidence of limitations, audit trail and user feedback or documented lack of access. \\
+\bottomrule\end{tabular}\par}\smallskip
+\subhead{WP6 --- Replication, integration and exploitation (M20--M24)}
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.169\linewidth}>{\raggedright\arraybackslash}p{0.357\linewidth}>{\raggedright\arraybackslash}p{0.414\linewidth}@{}}\toprule
+\textbf{Step / timing} & \textbf{Task and method} & \textbf{Expected partial result / acceptance evidence} \\ \midrule
+6.1 | M20--21 & Re-run acceptance fixtures and independently replay a locked representative sample. & Independent replication report; mismatch and corrective-action log. \\
+6.2 | M22 & Integrate model cards, provenance, stress reports and abstention in prototype. & Research release candidate; usability walkthrough, access/security checks. \\
+6.3 | M23 & Prepare manuscripts, open benchmark/code where permitted, and stakeholder workshop. & Submission-ready manuscripts, repository tag, documentation and dissemination record. \\
+6.4 | M24 & Assess milestone delivery, IP, adoption, resources and next-stage options. & D6: release, final report, exploitation plan and explicit limitations; no readiness claim without evidence. \\
+\bottomrule\end{tabular}\par}\smallskip
+\clearpage
+\pagetitle{Financial application and model risk}{One focused demonstrator, not a market forecasting product}
+Financial relationships are non-stationary and often reflect institutional rules rather than immutable laws. The demonstrator investigates explanatory functional models and their robustness to changes in volatility, liquidity or macroeconomic conditions. The target is a research tool for risk analysts, not a trading strategy, recommendation engine or regulatory capital model. A human reviewer remains responsible for any downstream decision.
+
+\subhead{Evaluation protocol}
+\noindent\textbullet\enspace Use timestamped data available at each decision point; document publication lags, data revisions and licensing. Freeze lookback, horizon, regime definition and test periods using only prior information. Use nested rolling/expanding windows and block uncertainty estimates.\par
+\noindent\textbullet\enspace Compare against simple historical volatility, EWMA/GARCH and regularised regression. Assess error and forecast calibration across regimes; report coverage, abstentions, tail losses and cost. Synthetic stress scenarios assess sensitivity, not estimated event probabilities.\par
+\noindent\textbullet\enspace Evaluate interpretable coefficients and monotonicity only where economically justified. No claim that a discovered relationship is causal, permanent, profitable or regulatory-compliant.\par
+\subhead{Secondary historical architecture}
+\begin{center}\includegraphics[width=0.73\linewidth]{hybrid_algorithm_v3c_pca.jpg}\par\small Figure 3. Existing HypatiaX v3c/PCA LLM-formula/NN routing diagram [11]. It is a distinct historical method, not the HDS v50.2 B/C arm. It is included only to explain related repository work; no router or NN blend is assumed in the core study.\end{center}
+\clearpage
+\pagetitle{Risks, ethics and responsible innovation}{Controls and stopping criteria}
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.282\linewidth}>{\raggedright\arraybackslash}p{0.658\linewidth}@{}}\toprule
+\textbf{Risk} & \textbf{Mitigation and owner role} \\ \midrule
+Memorisation / leakage & Custodian seals new generators and labels; neutral prompts, disjoint templates, overlap review and prompt hash audit. Science lead. \\
+Invalid formula or transform promotion & Reject unsupported fold-local state mapping; replay saved training predictions and metric, check inverse applied once; quarantine failures. RSE. \\
+Provider model drift & Pin exact model snapshot when offered; otherwise record alias, API version, timestamp, response IDs, prompts, settings, outputs, token cost. Frozen offline output replay is distinct from fresh-response replication. Pause on model change; do not pool versions silently. ML lead. \\
+False superiority / low power & Prespecify endpoint, effect and cap; family-level inference, full denominators, report null results. Stop or estimation-only if gate fails. Statistician. \\
+Financial harm / misuse & Research-only sandbox and model card; abstain outside validated domain; no automated trading, consumer scoring or deployment. Risk specialist. \\
+Data, IP, privacy & Licence register, access control, data minimisation, avoid sensitive inputs in provider prompts; review contracts and public release permissions. Data lead. \\
+Scope/cost/partner dependency & One demonstrator; fixed run budget; public-data fallback; quarterly review; stop on spend cap. Project lead. \\
+\bottomrule\end{tabular}\par}\smallskip
+Adopt proportionate model-risk governance inspired by the PRA supervisory statement SS1/23 [12] without asserting that the prototype meets regulatory requirements. Responsible innovation includes open negative results, user review, secure logs, compute usage records and accessible documentation.
+
+\clearpage
+\pagetitle{Funding case and intended impact}{EPSRC: Vision and Approach}
+\subhead{Why this programme merits support}
+The fundamental research challenge is to separate mathematical discovery from familiar-law recall, quantify LLM incremental value under distribution shift, and establish evidence for reproducible fitted expressions. The research outputs are designed to be usable beyond the initial financial demonstrator; physics, energy, materials and environment are benchmark or follow-on domains, not separate delivery streams.
+
+\subhead{Additionality and outputs}
+Funding enables dedicated research effort, independent test custody, benchmark and statistical design, and rigorous execution/replication beyond the existing repo. Outputs include an evaluation dataset, reusable validation contract, research prototype, manuscripts and documented null/negative results. EPSRC alignment is with mathematical and computer-science methods; the finance use case tests transferability rather than constituting a purely financial research project [13,14].
+
+\subhead{Impact and adoption}
+Academic impact: reusable sealed-family methodology, independent reproduction, papers and open releases where licensing permits. Engage researchers in symbolic regression, applied mathematics and risk modelling. Evaluate uptake via access, replications, feedback and citations; do not promise citation counts.
+
+\subhead{Target route and eligibility}
+Applicant-led EPSRC standard research is a candidate route; check remit and host/PI eligibility and actual Funding Service requirements. A named eligible UK academic or research host and team-level R4RI must be completed before submission. No live competition selection or funding commitment has been established.
+
+These two funding versions are alternatives or complementary non-overlapping scopes, not two requests for the same costs. A successful award would require reconciliation of scope, IP, deliverables and costs before any other application.
+
+\clearpage
+\pagetitle{Team, resources and cost justification}{Indicative planning scenario; not an approved budget}
+Named host, PI, legal applicant, partners, personnel and salary scales: to be confirmed. Suggested effort is a planning assumption over 24 months, subject to institutional costing and partner agreement. The EPSRC version uses a team-level R4RI with evidence of contributions to knowledge, people, community and users. The Innovate UK version requires named delivery roles, consortium responsibilities and commercial capability.
+
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.479\linewidth}>{\raggedright\arraybackslash}p{0.188\linewidth}>{\raggedright\arraybackslash}p{0.273\linewidth}@{}}\toprule
+\textbf{Role / indicative FTE} & \textbf{Person-months} & \textbf{Illustrative direct staff cost} \\ \midrule
+PI / technical lead (0.20) & 4.8 & \textsterling{}40,800 \\
+Researcher / applied mathematics (1.00) & 24.0 & \textsterling{}132,000 \\
+Research software engineer (0.60) & 14.4 & \textsterling{}93,600 \\
+Quantitative risk researcher (0.20) & 4.8 & \textsterling{}36,000 \\
+Statistician / independent validation (0.10) & 2.4 & \textsterling{}16,800 \\
+Project/knowledge exchange (0.10) & 2.4 & \textsterling{}12,000 \\
+Total staff (2.20) & 52.8 & \textsterling{}331,200 \\
+\bottomrule\end{tabular}\par}\smallskip
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.357\linewidth}>{\raggedright\arraybackslash}p{0.207\linewidth}>{\raggedright\arraybackslash}p{0.376\linewidth}@{}}\toprule
+\textbf{Non-staff resource} & \textbf{Illustrative cost} & \textbf{Justification} \\ \midrule
+Compute / provider / storage & \textsterling{}20,000 & Capped pilot, confirmatory compute and artifacts. \\
+Data access and licensing & \textsterling{}12,000 & Financial data rights and reproducible vintages. \\
+Workshops / dissemination & \textsterling{}7,000 & Stakeholder review and dissemination. \\
+Independent test / replication & \textsterling{}8,000 & Validation assurance and test environments. \\
+Other technical costs & \textsterling{}4,000 & Documented project-specific needs. \\
+Direct planning subtotal & \textsterling{}382,200 & Includes staff plus non-staff; excludes uncosted overheads. \\
+\bottomrule\end{tabular}\par}\smallskip
+Rates are illustrative loaded monthly costs, not quotations or verified salaries. EPSRC institutional full economic cost and eligible exceptions require formal costing; standard funding generally pays 80\% of FEC [17]. Innovate UK must cost each partner under the actual call, establish eligible rates and private contribution. Do not treat this subtotal as a grant amount. Resources and effort must be finalised before submission.
+
+\clearpage
+\pagetitle{References and evidence links}{Primary literature, repository and UK funding guidance}
+\noindent\href{https://doi.org/10.1126/sciadv.aay2631}{1. Udrescu \& Tegmark (2020). AI Feynman: a physics-inspired method for symbolic regression. Science Advances 6, eaay2631.}\par
+\noindent\href{https://arxiv.org/abs/2305.01582}{2. Cranmer (2023). Interpretable machine learning for science with PySR and SymbolicRegression.jl. arXiv:2305.01582.}\par
+\noindent\href{https://aclanthology.org/2024.acl-srw.49/}{3. Merler et al. (2024). In-Context Symbolic Regression. ACL Student Research Workshop.}\par
+\noindent\href{https://proceedings.iclr.cc/paper_files/paper/2025/hash/28df8e730c054c5331855fd4d5403ba9-Abstract-Conference.html}{4. Shojaee et al. (2025). LLM-SR: Scientific Equation Discovery via Programming with Large Language Models. ICLR.}\par
+\noindent\href{https://proceedings.mlr.press/v267/shojaee25a.html}{5. Shojaee et al. (2025). LLM-SRBench. ICML, PMLR 267, 55325--55359.}\par
+\noindent\href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/b1301505fffc8dbf835cce9298fd34b5f222e0e1/docs/reports/CORE15_CAMPAIGN_49381716759_SCIENTIFIC_RESULTS.md}{6. Core-15 campaign 49381716759 scientific results (repository report).}\par
+\noindent\href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/b1301505fffc8dbf835cce9298fd34b5f222e0e1/docs/exp1/CORE15_DOUBLE_LOG_INVERSE_2026-12-27.md}{7. Core-15 double log inversion correction, 27 Dec 2026.}\par
+\noindent\href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/b1301505fffc8dbf835cce9298fd34b5f222e0e1/docs/reports/CORE15_MATRIX_RECOVERY_AUDIT_49038178334.md}{8. Core-15 historical matrix recovery audit 49038178334.}\par
+\noindent\href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/b1301505fffc8dbf835cce9298fd34b5f222e0e1/paper/exp1/03_ablation_evidence.tex}{9. DeFi matched ablation evidence, manuscript section.}\par
+\noindent\href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/b1301505fffc8dbf835cce9298fd34b5f222e0e1/docs/research/exp2_photon_far_holdout.md}{10. Photon far-target holdout protocol (no run implied).}\par
+\noindent\href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/b1301505fffc8dbf835cce9298fd34b5f222e0e1/Projects/hybrid_discovery_system_v50_2_diagram.jpg}{11. HDS architecture and historical router figures.}\par
+\noindent\href{https://www.bankofengland.co.uk/prudential-regulation/publication/2023/may/model-risk-management-principles-for-banks-ss}{12. Bank of England / PRA. SS1/23: Model risk management principles for banks.}\par
+\noindent\href{https://www.ukri.org/apply-for-funding/develop-your-application/responsive-mode-opportunities-funding-service-core-application-section-questions-and-assessment/}{13. UKRI. Applicant-led Funding Service core questions and assessment.}\par
+\noindent\href{https://www.ukri.org/councils/epsrc/guidance-for-applicants/types-of-funding-we-offer/standard-research/}{14. EPSRC. Standard research and full economic costing guidance.}\par
+\noindent\href{https://www.ukri.org/councils/innovate-uk/guidance-for-applicants/general-guidance/before-you-start-an-application/}{15. Innovate UK. Before you start an application.}\par
+\noindent\href{https://www.ukri.org/councils/innovate-uk/guidance-for-applicants/general-guidance/funding-rules/}{16. Innovate UK. Funding rules (competition-specific conditions apply).}\par
+\noindent\href{https://www.ukri.org/councils/epsrc/guidance-for-applicants/costs-you-can-apply-for/principles-of-full-economic-costing-fec/}{17. EPSRC. Principles of full economic costing.}\par
+Repository figure provenance: Projects/hybrid\_discovery\_system\_v50\_2\_diagram.jpg and Projects/hybrid\_algorithm\_v3c\_pca.jpg, branch docs/project-figures. Roadmap is newly prepared for this proposal. Funding guidance and evidence checked 27 December 2026. Draft for adaptation to a selected call; not a completed application.
+
+\end{document}
