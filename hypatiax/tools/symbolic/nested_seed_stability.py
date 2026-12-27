@@ -120,6 +120,7 @@ def _fold_diagnostics(
             ),
             "search_seed": search.get("seed"),
             "expression": expression or None,
+            "search_telemetry": search.get("search_telemetry"),
             "expression_complexity": complexity,
             "expression_complexity_error": complexity_error,
             "rmse": metric.get("rmse"),

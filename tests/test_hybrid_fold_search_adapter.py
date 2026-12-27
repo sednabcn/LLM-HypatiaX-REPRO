@@ -20,6 +20,8 @@ class FakeEngine:
         self.config = config
         self.domain = domain
         self._last_fold_transform_state = None
+        self._last_search_telemetry = {"unary_operators": ["sqrt", "exp"], "binary_operators": ["+", "*"], "niterations": 10}
+        self._last_trace = ["domain=general", "explog=exp,log"]
         self.fit_X = None
         self.fit_y = None
         self.validation_X = None
@@ -218,6 +220,8 @@ def test_nested_structure_search_fits_a_fresh_engine_inside_each_fold(monkeypatc
     assert result["candidate_structures"][0]["recurrence_count"] == len(folds)
     assert len(result["fold_searches"]) == len(folds)
     assert len(FakeEngine.instances) == len(folds)
+    assert result["fold_searches"][0]["search_telemetry"]["effective_pysr_config"]["unary_operators"] == ["sqrt", "exp"]
+    assert result["fold_searches"][0]["search_telemetry"]["engine_trace"] == ["domain=general", "explog=exp,log"]
     for engine, fold in zip(FakeEngine.instances, folds):
         assert engine.fit_X.shape[0] == len(fold.train_indices)
         assert engine.fit_y.shape[0] == len(fold.train_indices)
