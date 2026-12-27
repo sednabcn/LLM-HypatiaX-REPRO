@@ -14,6 +14,122 @@ import numpy as np
 from .hybrid_fold_search import evaluate_nested_hybrid_structure_search_on_training_folds
 
 
+def _range_summary(values: np.ndarray) -> dict:
+    array = np.asarray(values, dtype=float)
+    if array.ndim == 1:
+        array = array.reshape(-1, 1)
+    return {
+        "row_count": int(array.shape[0]),
+        "minimum": [float(value) for value in np.min(array, axis=0)],
+        "maximum": [float(value) for value in np.max(array, axis=0)],
+        "median": [float(value) for value in np.median(array, axis=0)],
+        "std": [float(value) for value in np.std(array, axis=0)],
+    }
+
+
+def _expression_complexity(expression: str, variable_names: list[str]) -> dict:
+    """Return descriptive SymPy operation counts; never use them for selection."""
+    from hypatiax.tools.validation.safe_sympy_parser import parse_sympy_expression
+    import sympy as sp
+
+    parsed = parse_sympy_expression(expression.replace("^", "**"), variable_names)
+    operators: dict[str, int] = {}
+    for node in sp.preorder_traversal(parsed):
+        if isinstance(node, sp.Add):
+            key = "Add"
+        elif isinstance(node, sp.Mul):
+            key = "Mul"
+        elif isinstance(node, sp.Pow):
+            key = "Pow"
+        elif isinstance(node, sp.Function):
+            key = node.func.__name__
+        else:
+            continue
+        operators[key] = operators.get(key, 0) + 1
+    return {
+        "expression_length": len(expression),
+        "sympy_operation_count": int(sp.count_ops(parsed)),
+        "operator_node_counts": dict(sorted(operators.items())),
+        "free_symbol_count": len(parsed.free_symbols),
+    }
+
+
+def _fold_diagnostics(
+    X: np.ndarray,
+    y: np.ndarray,
+    folds: tuple,
+    result: dict,
+    variable_names: list[str],
+) -> list[dict]:
+    """Join training-only fold ranges, fitted transforms, expressions and scores."""
+    searches = {
+        (int(item["repeat"]), int(item["fold"])): item
+        for item in (result.get("fold_searches") or [])
+    }
+    metrics = {
+        (int(item["repeat"]), int(item["fold"])): item
+        for item in ((result.get("validation") or {}).get("fold_metrics") or [])
+    }
+    diagnostics = []
+    for fold in folds:
+        key = (int(fold.repeat), int(fold.fold))
+        fit_idx = np.asarray(fold.train_indices, dtype=int)
+        validation_idx = np.asarray(fold.validation_indices, dtype=int)
+        if (
+            fit_idx.size == 0
+            or validation_idx.size == 0
+            or np.any(fit_idx < 0)
+            or np.any(validation_idx < 0)
+            or np.any(fit_idx >= X.shape[0])
+            or np.any(validation_idx >= X.shape[0])
+            or np.intersect1d(fit_idx, validation_idx).size
+        ):
+            raise ValueError("fold indices must be non-empty, in-range, and disjoint")
+        search = searches.get(key, {})
+        metric = metrics.get(key, {})
+        expression = str(search.get("expression") or "")
+        names = list(search.get("variable_names") or variable_names)
+        complexity = None
+        complexity_error = None
+        if expression:
+            try:
+                complexity = _expression_complexity(expression, names)
+            except Exception as exc:
+                complexity_error = f"{type(exc).__name__}: {exc}"[:240]
+        transform = search.get("fit_transform_state") or {}
+        diagnostics.append({
+            "repeat": key[0],
+            "fold": key[1],
+            "strategy": str(getattr(fold, "strategy", "unknown")),
+            "fit_index_min": int(np.min(fit_idx)),
+            "fit_index_max": int(np.max(fit_idx)),
+            "validation_index_min": int(np.min(validation_idx)),
+            "validation_index_max": int(np.max(validation_idx)),
+            "fit_feature_ranges": _range_summary(X[fit_idx]),
+            "validation_feature_ranges": _range_summary(X[validation_idx]),
+            "fit_target_range": _range_summary(y[fit_idx]),
+            "validation_target_range": _range_summary(y[validation_idx]),
+            "outer_x_log_flags": list(search.get("outer_x_log_flags") or []),
+            "outer_y_log": search.get("outer_y_log"),
+            "x_scales": list(transform.get("x_scales") or []),
+            "y_std": transform.get("y_std"),
+            "engineered_feature_count": (
+                len(transform.get("gm_pairs") or [])
+                + len(transform.get("ratio_pairs") or [])
+                + len(transform.get("reciprocal_indices") or [])
+            ),
+            "search_seed": search.get("seed"),
+            "expression": expression or None,
+            "expression_complexity": complexity,
+            "expression_complexity_error": complexity_error,
+            "rmse": metric.get("rmse"),
+            "normalized_rmse": metric.get("normalized_rmse"),
+            "validation_size": metric.get("validation_size"),
+            "diagnostic_scope": "internal_training_region_only",
+        })
+    return diagnostics
+
+
 def evaluate_nested_structure_seed_stability(
     X_train: np.ndarray,
     y_train: np.ndarray,
@@ -106,6 +222,9 @@ def evaluate_nested_structure_seed_stability(
             "fold_search_count": len(result.get("fold_searches") or []),
             "valid_fold_count": (result.get("validation") or {}).get("valid_fold_count"),
             "structures": structures,
+            "fold_diagnostics": _fold_diagnostics(
+                X, y, folds, result, variable_names
+            ),
             "unmatched_folds": matching.get("unmatched_folds", []),
             "far_test_data_used": result.get("far_test_data_used") is True,
             "llm_enabled_in_fold_search": result.get("llm_enabled_in_fold_search") is True,
