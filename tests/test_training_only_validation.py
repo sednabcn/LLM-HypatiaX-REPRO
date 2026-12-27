@@ -336,3 +336,23 @@ def test_preprocessed_symbolic_validation_supports_fold_local_geometric_mean_sch
     assert summary.valid_fold_count == len(folds)
     assert summary.failed_fold_count == 0
     assert summary.mean_rmse < 1e-8
+
+
+
+def test_failed_fold_details_are_preserved_when_minimum_evidence_is_not_met():
+    X = np.arange(24, dtype=float).reshape(12, 2)
+    y = np.arange(12, dtype=float)
+    folds = make_training_folds(12, n_splits=3, n_repeats=1)
+
+    def predictor(X_fit, y_fit, X_validation):
+        if X_fit.shape[0] % 2:
+            raise FloatingPointError("domain produced non-finite values")
+        return np.full(len(X_validation), np.nan)
+
+    with pytest.raises(ValueError, match="insufficient valid training folds") as caught:
+        evaluate_candidate_on_training_folds(
+            "x", predictor, X, y, folds, minimum_valid_folds=3,
+        )
+    assert len(caught.value.failures) == 3
+    assert all(item["exception_type"] == "ValueError" for item in caught.value.failures)
+    assert all(item["message"] == "predictor returned invalid or non-finite values" for item in caught.value.failures)
