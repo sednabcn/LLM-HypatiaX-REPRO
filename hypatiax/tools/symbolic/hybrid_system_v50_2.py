@@ -3705,6 +3705,16 @@ class HybridDiscoverySystem:
 
             formula = discovery.get("expression", "N/A")
 
+            # An identity-raw candidate is already in original units. Drop the
+            # outer log record so neither the RMSE below nor the caller's
+            # predictor transforms it a second time.
+            _identity_raw = bool(discovery.get("identity_raw_space", False))
+            if _identity_raw:
+                self._discover_x_log_flags = [False] * _X_orig.shape[1]
+                self._discover_y_log = False
+                self._discover_scale_log = False
+                X = _X_orig
+
             # FIX-A v5.3: robust RMSE computation.
             # Changes vs v5.2:
             #   1. eval() → sympy.lambdify()  (Issue 2 / security)
@@ -3756,7 +3766,9 @@ class HybridDiscoverySystem:
                     _safe_names = discovery.get("variable_names", var_names)
 
                     # RC-1 / RC-5: prefer engine's augmented matrix; validate row count
-                    _X_aug   = getattr(self.symbolic_engine, "_last_X_aug",    None)
+                    # The cached fit matrix may be log-scaled: skip it for
+                    # an identity-raw formula.
+                    _X_aug   = None if _identity_raw else getattr(self.symbolic_engine, "_last_X_aug", None)
                     _aug_nms = getattr(self.symbolic_engine, "_last_aug_names", None)
                     if (
                         _X_aug is None
