@@ -1,0 +1,242 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,array,enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\setlist{leftmargin=*}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\title{A Small Pilot for Far-Region Extrapolation (revision 2)\\
+\large When does LLM prior knowledge add value to symbolic discovery?}
+\author{Research protocol draft for author review\\LLM-HypatiaX-REPRO}
+\date{27 December 2026}
+\begin{document}
+\maketitle
+
+\begin{quote}
+\textbf{Status.} Design document only. This protocol has not been executed or preregistered externally. No new equations have been evaluated, no LLM calls have been made for this pilot, and no experiment budget has been spent in preparing it. Before execution, freeze the equation manifest, code commit, prompts, seeds, thresholds, and budget in a timestamped commit.
+\end{quote}
+
+\section*{Changes from the first draft, for author review}
+\begin{enumerate}
+\item \textbf{The LLM does not receive query coordinates.} The current HypatiaX v50.2 proposal prompt is built from the domain, variable names, description and data patterns; the v50.2 and symbolic-engine sources contain no query input. This revision keeps it that way, so H and N differ only in the LLM toggle and no fourth arm is needed.
+\item \textbf{A written difficulty screen} is added before cohort freeze.
+\item \textbf{The noise level must be frozen.} The first draft did not set one, and it decides how hard the familiar laws are (see the illustration below).
+\item \textbf{Prompt hints must be off} and prompt-only information disclosed.
+\end{enumerate}
+
+\section{Decision and research question}
+The investigation is worthwhile, but the next step should be a small feasibility pilot, not the 98-equation benchmark or a large confirmatory study.
+
+The primary question is:
+\begin{quote}
+\emph{On equation families not previously evaluated in this repository, does adding an LLM proposal to a symbolic-discovery system improve far-region prediction over the same system without an LLM, when both are fitted from the same training observations?}
+\end{quote}
+
+The secondary scientific question is whether any incremental value is concentrated in familiar physical laws, where an LLM may contribute learned prior knowledge, rather than in newly generated functions that are unavailable from textbook recall.
+
+The target is not to prove that LLMs are generally better extrapolators. It is to estimate a bounded, reproducible incremental contribution under an explicit information contract.
+
+\section{What motivates the pilot}
+Existing results motivate the question but do not answer it.
+\begin{itemize}
+\item In the corrected Photon energy diagnostic (run 51999547113), v50.2 achieved training $R^2=0.998276$ and far-region $R^2=0.593188$. Its selected PySR-refined trigonometric expression did not preserve the simple linear Planck relation in the far region. This is one equation, one seed and one split; it is diagnostic, not a method-level estimate.
+\item The v4c blend result (70 equation successes versus 62 for the selected baseline; family-level comparison 9--2, $p=0.0654$) is exploratory. The equations were already studied, the original LLM prompt included unlabeled far inputs, and the offline parity replay reused saved LLM formulas generated with those inputs present.
+\item The parity experiment found no gain for the specific bounded-prediction Rule B filters tested. It did not test every possible query-aware baseline. This revision follows Rule A, which is also what the current v50.2 prompt does; a query-aware system is out of scope.
+\item Core-15 showed little room for predictive improvement: the non-LLM arms were already near ceiling. It is useful context, not a substitute for testing on harder unseen families.
+\end{itemize}
+These observations justify a pilot. They must not be used to tune the pilot against the already inspected far-target labels.
+
+\section{Pilot scope and sampling}
+\subsection{Size and strata}
+Use eight independent equation families, four in each of two predeclared strata:
+\begin{enumerate}
+\item \textbf{Familiar physical-law stratum (four families).} Canonical laws that are plausibly represented in an LLM's training distribution. The equations must not have appeared in this repository's prior experiments or prompt/result artifacts.
+\item \textbf{Novel synthetic stratum (four families).} Functions generated after the repository's existing benchmark freeze, with family mechanisms and parameterizations recorded in a sealed manifest. They must not be trivial algebraic rewrites of existing benchmark equations.
+\end{enumerate}
+Select two parameterized equation instances per family, giving 16 equation instances. Run three fixed seeds per instance: 48 paired instance--seed blocks. The family, not the equation instance or seed, is the independent cluster for interpretation.
+
+This is a feasibility pilot, not a powered confirmatory study. Eight families cannot support a definitive family-level significance claim. Do not present its $p$-values as confirmatory evidence.
+
+\subsection{Difficulty screen}
+Apply \path{hypatiax/experiments/pilot_difficulty_screen.py} to every instance after the parameter schedule and noise level are frozen and before any pilot run. Non-LLM baselines are fitted on training rows over 20 noise draws with reserved seeds. An instance is too easy if more than half of the draws reach far $R^2\ge0.95$ and RMSE$/\mathrm{std}(y_{\mathrm{far}})\le0.10$. A rejected instance is replaced by the next entry of a reserve list written before the screen; parameters are not adjusted to pass. The screen reads evaluator-side far targets of screening draws only. It is necessary, not sufficient: PySR may solve what these baselines do not, and results then apply only to equations the simple library does not already solve.
+
+\paragraph{Illustration, not a schedule.} Training inputs in $[1,2]$, far inputs in $(2,4]$, 60 rows each, one varied input. Draws solved out of 20:
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Law & No noise & 1\% noise & 5\% noise\\
+\midrule
+Buoyancy, varying volume & 20 & 12 & 4\\
+Centripetal, varying speed & 20 & 15 & 7\\
+Centripetal, varying radius & 20 & 10 & 3\\
+Thermal expansion, varying $\Delta T$ & 20 & 12 & 4\\
+Newton cooling, varying time & 0 & 0 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The straight-line and power laws are trivial without noise but not at 5\% noise. The library has no $e^{-kt}$ term, so the cooling row says little about PySR. The screen has not been applied to the synthetic candidates.
+
+\subsection{Novelty and leakage audit}
+Before any model call:
+\begin{itemize}
+\item Publish a manifest containing family IDs, stratum, equation-generation source, parameter ranges, units/dimensions where applicable, training-domain construction, query-domain construction, and cryptographic hashes of all arrays.
+\item Search repository history, artifacts, prompts and prior benchmark manifests for exact equations, equivalent forms, family mechanisms and stored LLM replies. Record exclusions and the audit method.
+\item For the synthetic stratum, generate and seal equations only after the pilot protocol and scoring code are frozen. Keep exact formulas and far-target labels inaccessible to all model-selection code.
+\item Do not tell the LLM the equation name, family name, source, target formula, or a prose description that reveals the law. Supply only the common metadata listed below.
+\item Keep familiar and synthetic results separate. Familiar-law success may reflect recall; it is not evidence of generalization to novel functions.
+\end{itemize}
+If novelty cannot be established for a family, replace it before unblinding any model result.
+
+\section{Matched experimental arms}
+Run three arms on exactly the same 48 blocks.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+Arm & System & Purpose\\
+\midrule
+P & PySR-only symbolic regression with a frozen search budget and training-only selection & Non-LLM symbolic baseline\\
+N & HypatiaX v50.2 with LLM proposal generation disabled, using the same symbolic-search budget and selection contract as H & Matched no-LLM control\\
+H & HypatiaX v50.2 with LLM proposal generation enabled, with the same downstream symbolic-search budget and selection contract as N & Incremental LLM contribution\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The primary contrast is H versus N because it isolates the LLM toggle within the HypatiaX system. H versus P is a secondary system-level contrast. P and N must not be described as interchangeable: they are different non-LLM baselines.
+
+All arms use identical training rows, feature/target transformations, outer split, prediction-query locations, evaluation metric, timeout policy, and failure accounting. Where an arm has a component it does not use, record that fact rather than silently changing the budget or denominator.
+
+\section{Information contract}
+\subsection{Common information available to every arm}
+Every arm receives:
+\begin{itemize}
+\item the same training feature and target observations $(X_{\mathrm{train}},y_{\mathrm{train}})$;
+\item the same feature names, units and dimensional metadata, when available;
+\item the same unlabeled prediction-query coordinates $X_{\mathrm{query}}$, for evaluation of the frozen predictor only;
+\item the same declared train/query domain boundaries and the same computational limits.
+\end{itemize}
+No arm receives $y_{\mathrm{query}}$, far-region labels, far-region residuals, target-derived plots, or any statistic computed from far-region targets before predictions are frozen.
+
+The query coordinates are used only by the common prediction interface, to evaluate each frozen predictor. No arm may use them to propose, fit or select a formula, and \textbf{the LLM prompt must not contain them}. A query-aware variant is a different study and would need a baseline that uses the same coordinates.
+
+\subsection{No privileged equation identity}
+The pilot is intended to test functional-form discovery, not conditional evaluation after the law has been named. Set \texttt{HYPATIAX\_DISABLE\_PROMPT\_HINTS} for every H run and use one neutral domain label. The current prompt also lists physical constants (including $g_n$) that the symbolic search may not receive; record this as part of what the H arm adds. Do not supply equation IDs, equation descriptions, source citations, family labels, or canonical formula hints to any arm. Feature names and physical units are permitted only when supplied identically to all arms and specified in the manifest.
+
+\subsection{Selection and fitting boundary}
+All candidate generation, hyperparameter selection, feature/operator selection, transformations, coefficient fitting, and model selection must use training rows only. Use blocked/forward validation folds wholly contained within the training region. For H and N, require fresh symbolic-structure searches inside each inner training fold; a final expression discovered using all training rows must not be presented as independently validated by refitting its coefficients on those same folds.
+
+The outer query coordinates may be known, but their target values must remain sealed. Candidate selection must not rank candidates using their predictions' magnitude, smoothness, boundedness, or apparent plausibility on the outer query region unless that exact query-aware selection rule is specified before the experiment and applied comparably to all arms. The default pilot rule is simpler: select using inner training-only validation, freeze the selected predictor, then evaluate it at the common query coordinates.
+
+\section{Outer extrapolation design}
+For each equation instance, construct one deterministic outer split from its manifest seed:
+\begin{itemize}
+\item training observations occupy the declared in-domain interval;
+\item query points lie in a disjoint, farther interval in the same feature direction;
+\item the query interval begins beyond the maximum training feature value, with a predeclared multiplier and query-grid size;
+\item training and query feature arrays are fixed before model execution and identical across arms.
+\end{itemize}
+Use a single-feature extrapolation direction for the pilot to keep interpretation clear. If an equation is multivariate, freeze the other features at declared values and vary only the nominated extrapolation feature. Do not choose the multiplier after inspecting model scores.
+
+The exact interval multiplier, row counts and grid construction must be included in the frozen manifest. This document intentionally does not invent numerical values for those settings before the equation manifest and implementation feasibility are audited.
+
+\section{Outcomes and fixed denominator}
+\subsection{Primary outcome}
+For each equation instance and seed, compute far-region $R^2$ and normalized RMSE from the frozen prediction vector and sealed target vector. An instance is a \textbf{success} for an arm if at least two of its three seeds satisfy all of:
+\begin{enumerate}
+\item every required query prediction is finite;
+\item far-region $R^2\geq 0.95$;
+\item normalized RMSE $\leq 0.10$;
+\item any predeclared dimensional/unit validity checks pass.
+\end{enumerate}
+The thresholds are proposed pilot thresholds and must be frozen before any pilot result is observed. If normalized RMSE is undefined because the target scale is zero, use a predeclared absolute-error tolerance from the equation's units; do not silently drop the case.
+
+A timeout, exception, empty candidate set, invalid expression, missing prediction, non-finite output, budget refusal, or failed scientific validity check is a failure in the fixed denominator. Report each failure category separately. Never compute success rates only among completed or finite cases.
+
+\subsection{Secondary outcomes}
+Report, without replacing the primary outcome:
+\begin{itemize}
+\item continuous far-region $R^2$, RMSE and normalized RMSE for every seed;
+\item training-region and inner-validation metrics;
+\item train-to-far performance gaps;
+\item formula complexity, structural recurrence across inner folds, and dimensional consistency;
+\item LLM provider calls, token usage, estimated spend, latency, search timeouts and route telemetry;
+\item all candidate expressions and selection provenance, subject to safe artifact handling.
+\end{itemize}
+
+\section{Analysis plan}
+The primary effect estimate is the paired difference in equation-instance success proportions, H minus N, over the fixed 16-instance denominator. Also report family-level paired differences by averaging the two instance outcomes within each of the eight families. Show the two strata separately.
+
+For this small pilot, emphasize effect sizes, paired case tables and family-level direction over null-hypothesis significance tests. If intervals are shown, use a family-cluster bootstrap and label them exploratory; eight clusters make such intervals unstable. Do not treat 48 seeds or 16 equation instances as 48 or 16 independent families.
+
+Report H--P as secondary. Do not choose whichever baseline makes H look best after observing outcomes. If a combined non-LLM comparator is later desired, define its selection rule using training-only validation and freeze it before the confirmatory study.
+
+\section{Pilot advancement and stopping rules}
+\subsection{Feasibility gate}
+Advance to confirmatory design work only if:
+\begin{enumerate}
+\item all three arms execute under the same frozen data and information contract;
+\item leakage and provenance audits pass for every block;
+\item the no-LLM and PySR controls pass the predeclared easy-control checks;
+\item the artifact contains complete predictions, aligned targets, hashes, route telemetry and spend records for the fixed denominator;
+\item H has at least two more successful equation instances than N (a pilot signal threshold, not a significance threshold), and at least one of the net additional successes occurs in the novel-synthetic stratum.
+\end{enumerate}
+Meeting this gate does not establish an LLM benefit. It only justifies designing and powering a confirmatory study. Failure to meet it means report the pilot as negative or inconclusive and do not scale the same design without diagnosing the failure.
+
+\subsection{Operational stops}
+Stop the pilot without expanding it if any of the following occurs:
+\begin{itemize}
+\item any far-target label or target-derived statistic enters model selection, prompts, fitting, or tuning;
+\item a mismatch in data hashes, split membership, or arm information is detected;
+\item the pre-run positive-control smoke suite fails for any arm;
+\item the aggregate LLM spend reaches the frozen hard cap, or provider usage cannot be reconciled with the ledger;
+\item missing artifacts prevent independent reconstruction of predictions and metrics.
+\end{itemize}
+The spend cap must be set before dispatch after a dry-run token estimate. Use the existing shared LLM budget guard, retain its ledger and summary, and set a strict aggregate cap across all pilot jobs. Do not assume a per-job cap alone enforces an aggregate cap across separate workflow runs. No automatic retry may bypass the cap.
+
+\section{Cost and power}
+Do not quote a cost estimate until prompts, expected token lengths, model pricing and call count have been measured from a dry-run that does not invoke the provider. The initial design has 48 H-arm equation--seed evaluations; the actual provider request count may differ because of retries, multi-stage proposals or caching. Set an aggregate cap only after this count and the budget-guard semantics have been checked.
+
+The pilot is deliberately too small for a definitive positive or negative claim. Use its family-level variance, failure rate and effect-size distribution to simulate power for a later confirmatory study. The confirmatory sample size must be selected before its outcomes are observed, with family as the clustering unit. Do not assume the earlier rough estimate of 230 families is correct without a documented power simulation.
+
+\section{Confirmatory study: conditions for a claim}
+A later confirmatory study should:
+\begin{itemize}
+\item use entirely unseen equation families and a locked, versioned protocol;
+\item preserve the same matched P, N and H arms and information contract;
+\item pre-register one primary contrast (H versus N), one primary outcome, family-level inference, multiplicity handling, stopping rule and fixed denominator;
+\item include enough independent families based on a prospective power simulation;
+\item report familiar physical laws and novel synthetic functions as separate strata;
+\item include all failures and all spend in the main results;
+\item release manifests, predictions, metric-audit artifacts, candidate provenance and analysis code.
+\end{itemize}
+A positive claim requires a pre-specified practically meaningful improvement with uncertainty excluding no benefit under the family-level analysis, without a compensating loss in the novel-synthetic stratum. A result limited to familiar laws must be described as evidence consistent with prior-knowledge recall, not general symbolic extrapolation ability.
+
+\section{What this pilot will not establish}
+The pilot will not establish general LLM superiority, blind equation identification, broad physical-law understanding, or a causal mechanism for any observed gain. It will not validate the full 98-equation Exp2 benchmark. It will not convert the one-equation Photon diagnostic or the exploratory v4c result into confirmatory evidence. It will not tune v50.2 against the already observed Photon far-target labels.
+
+\section{Implementation status}
+The matched-arm coordinator (\path{hypatiax/experiments/pilot_runtime.py}) is exercised only by its tests. Adapters that connect P, N and H to it, including a check that the H prompt contains no query values, have not been written.
+
+\section{Pre-run checklist}
+Before any paid or compute-intensive run, commit and independently review:
+\begin{enumerate}
+\item frozen equation/family manifest and novelty audit;
+\item exact training/query arrays, hashes, split code and feature-direction settings;
+\item prompts and common information supplied to each arm;
+\item pinned source commit, dependency versions and random seeds;
+\item inner-fold fresh-search tests and leakage assertions;
+\item success thresholds, fixed denominator, control gates and analysis script;
+\item aggregate spend cap, token estimate, timeout policy and retry policy;
+\item a non-scored positive-control smoke suite with known-form fixtures, run locally without provider calls, and an independent metric-recomputation test.
+\end{enumerate}
+If any item is unresolved, do not dispatch the pilot.
+
+\section{Interpretation}
+The investigation has a defensible scientific purpose even if the pilot is negative. A negative result would constrain the claim that LLM proposals add predictive value beyond symbolic discovery under matched information. A positive result confined to familiar physical laws would motivate a prior-knowledge account. A positive result in novel synthetic families would be more surprising, but would still require independent family-level confirmation.
+
+The central deliverable is not a leaderboard. It is a controlled estimate of when an LLM contributes useful functional-form information, with query information, leakage, selection and failures made explicit.
+
+\end{document}
