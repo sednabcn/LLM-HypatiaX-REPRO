@@ -188,12 +188,14 @@ jobs:
             SEEDS="42,99,123,777,2024"
           fi
           EPOCH="$(date -u +%s)"
-          BODY="$(jq -n --arg ref "$REF_NAME" --arg experiment "$EXPERIMENT" --arg seeds "$SEEDS" '{
+          ADVANCED='{"resume":"false","dry_run":"false","force_rerun":"false","search_profile":"baseline","exp1_split_protocol":"random_8020","fresh_mode":"false","results_dir":"hypatiax/data/results"}'
+          BODY="$(jq -n --arg ref "$REF_NAME" --arg experiment "$EXPERIMENT" --arg seeds "$SEEDS" --arg advanced "$ADVANCED" '{
             ref: $ref,
             inputs: {
               campaign_action: "run",
               experiment: $experiment,
-              seeds: $seeds
+              seeds: $seeds,
+              advanced_config: $advanced
             }
           }')"
           CODE="$(curl -sS -o "$RUNNER_TEMP/dispatch.json" -w "%{http_code}" \
