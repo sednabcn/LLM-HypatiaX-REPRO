@@ -1,0 +1,10 @@
+# Debian/Ubuntu system packages (not a pip requirements file).
+latexmk
+texlive-latex-base
+texlive-latex-recommended
+texlive-latex-extra
+texlive-fonts-recommended
+texlive-bibtex-extra
+texlive-science
+texlive-publishers
+poppler-utils

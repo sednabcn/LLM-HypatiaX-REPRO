@@ -1,3 +1,5 @@
+# Python dependencies only. For LaTeX/PDF builds install the system packages
+# listed in Projects/requirements-texlive.txt (APT, not pip).
 --extra-index-url https://download.pytorch.org/whl/cpu
 
 aiohappyeyeballs==2.6.1

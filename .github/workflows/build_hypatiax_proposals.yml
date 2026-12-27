@@ -1,0 +1,65 @@
+name: Build HYPATIAX-X funding proposals
+
+on:
+  push:
+    branches: [docs/project-figures]
+    paths:
+      - "Projects/**"
+      - ".github/workflows/build_hypatiax_proposals.yml"
+      - "paper/jmlr2e.sty"
+      - "paper/references.bib"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-proposals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install proposal TeX Live system dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t packages < <(grep -Ev '^[[:space:]]*(#|$)' Projects/requirements-texlive.txt)
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends "${packages[@]}"
+          for required in article.cls fontenc.sty inputenc.sty geometry.sty graphicx.sty tabularx.sty array.sty booktabs.sty xcolor.sty hyperref.sty fancyhdr.sty parskip.sty epsfig.sty amssymb.sty natbib.sty plainnat.bst; do
+            kpsewhich "$required" >/dev/null || { echo "::error::Missing $required"; exit 1; }
+          done
+      - name: Compile and validate both proposals
+        shell: bash
+        working-directory: Projects
+        env:
+          TEXINPUTS: ".:../paper:"
+          BIBINPUTS: ".:../paper:"
+        run: |
+          set -euo pipefail
+          mkdir -p ../build/proposals
+          for route in EPSRC Innovate_UK; do
+            name="HYPATIAX_X_Revised_24_Month_Proposal_${route}"
+            latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
+              -outdir=../build/proposals "${name}.tex"
+            pdf="../build/proposals/${name}.pdf"
+            test -s "$pdf"
+            pdfinfo "$pdf" | tee "../build/proposals/${name}-pdfinfo.txt"
+            pdftotext "$pdf" "../build/proposals/${name}.txt"
+            grep -q "HYPATIAX-X" "../build/proposals/${name}.txt"
+            grep -q "WP6" "../build/proposals/${name}.txt"
+            pdfimages -list "$pdf" | tee "../build/proposals/${name}-images.txt"
+            # Four distinct proposal illustrations must be embedded.
+            awk 'NR > 2 && $3 == "image" {n++} END {exit !(n >= 4)}' "../build/proposals/${name}-images.txt"
+          done
+      - name: Upload compiled PDFs and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hypatiax-x-compiled-proposals
+          path: |
+            build/proposals/*.pdf
+            build/proposals/*.log
+            build/proposals/*.txt
+          if-no-files-found: warn
+          retention-days: 30
