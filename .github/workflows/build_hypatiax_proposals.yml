@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-proposals:
@@ -48,6 +48,9 @@ jobs:
             pdftotext "$pdf" "../build/proposals/${name}.txt"
             grep -q "HYPATIAX-X" "../build/proposals/${name}.txt"
             grep -q "WP6" "../build/proposals/${name}.txt"
+            pdftotext -f 1 -l 1 "$pdf" "../build/proposals/${name}-cover.txt"
+            grep -Fq "Ruperto Pedro Bonet Chaple" "../build/proposals/${name}-cover.txt"
+            grep -Fq "Independent Researcher, London, United Kingdom" "../build/proposals/${name}-cover.txt"
             pdfimages -list "$pdf" | tee "../build/proposals/${name}-images.txt"
             # Four distinct proposal illustrations must be embedded.
             awk 'NR > 2 && $3 == "image" {n++} END {exit !(n >= 4)}' "../build/proposals/${name}-images.txt"
@@ -61,5 +64,36 @@ jobs:
             build/proposals/*.pdf
             build/proposals/*.log
             build/proposals/*.txt
+            Projects/HYPATIAX_X_Revised_24_Month_Proposal_*.tex
+            Projects/HYPATIAX_X_Project_Cover.png
+            Projects/HYPATIAX_X_24_Month_Roadmap.png
+            Projects/hybrid_discovery_system_v50_2_diagram.jpg
+            Projects/hybrid_algorithm_v3c_pca.jpg
+            Projects/requirements-texlive.txt
+            Projects/HYPATIAX_X_Proposal_README.md
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Publish validated PDFs to the proposal branch
+        if: success() && github.ref == 'refs/heads/docs/project-figures'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin refs/heads/docs/project-figures
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA" || {
+            echo "::error::Proposal branch moved during build; refusing to publish stale PDFs"
+            exit 1
+          }
+          for route in EPSRC Innovate_UK; do
+            name="HYPATIAX_X_Revised_24_Month_Proposal_${route}"
+            cp "build/proposals/${name}.pdf" "Projects/${name}.pdf"
+            git add "Projects/${name}.pdf"
+          done
+          if git diff --cached --quiet; then
+            echo "Compiled proposal PDFs already match the branch"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: publish LaTeX-compiled HYPATIAX-X proposals"
+          git push origin HEAD:refs/heads/docs/project-figures

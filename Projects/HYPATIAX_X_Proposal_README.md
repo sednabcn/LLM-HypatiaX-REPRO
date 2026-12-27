@@ -2,7 +2,7 @@
 
 The EPSRC and Innovate UK versions describe the same 24-month programme, with distinct funding-facing narratives. They are alternative or carefully reconciled funding routes; do not submit duplicate costs. The documents are not submitted applications.
 
-Each PDF was rendered from the same structured content as the corresponding LaTeX source, using a separate PDF renderer. The LaTeX was not compile-tested in the authoring environment because the TeX distribution lacked the article class and package bundle. To build locally with a complete TeX Live installation, from this directory run:
+The initial PDFs used a separate renderer. The GitHub Actions build now compiles both LaTeX sources using TeX Live and validates the PDFs before publishing them. To build locally with a complete TeX Live installation, from this directory run:
 
 ```sh
 latexmk -pdf HYPATIAX_X_Revised_24_Month_Proposal_EPSRC.tex
@@ -34,4 +34,8 @@ run experiments or install the machine-learning Python environment.
 The existing `paper/jmlr2e.sty` and `paper/references.bib` are available
 through the workflow's TeX/BibTeX search paths; the proposals currently
 retain their funding-specific formatting and explicit reference lists.
-The committed separately-rendered PDFs will not be overwritten automatically.
+Successful builds on `docs/project-figures` publish both validated PDFs back to that branch, provided the source commit is still current. The artifact also includes the LaTeX sources, four figures, and compilation diagnostics. The workflow does not publish to master or change the scientific manuscripts.
+
+## Author and affiliation
+
+Ruperto Pedro Bonet Chaple, Independent Researcher, London, United Kingdom (ruperto.bonet@modelphysmat.com), as stated in the repository manuscript. Authorship does not establish grant-host eligibility or confirm a named PI, applicant institution or partner.
