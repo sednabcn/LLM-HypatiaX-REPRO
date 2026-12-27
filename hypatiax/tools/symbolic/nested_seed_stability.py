@@ -52,6 +52,9 @@ def evaluate_nested_structure_seed_stability(
     if not 0.0 < minimum_seed_recurrence_fraction <= 1.0:
         raise ValueError("minimum_seed_recurrence_fraction must be in (0, 1]")
 
+    folds = tuple(folds)
+    if not folds:
+        raise ValueError("at least one precomputed training-only fold is required")
     X = np.asarray(X_train, dtype=float)
     y = np.asarray(y_train, dtype=float).reshape(-1)
     if X.ndim != 2 or X.shape[0] != y.size or not np.isfinite(X).all() or not np.isfinite(y).all():
