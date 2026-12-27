@@ -127,8 +127,15 @@ class HybridFoldPySRSearcher:
         # but cap exponent complexity at one node (constant or variable).
         # Preserve any caller-supplied power constraint.
         constraints = copy.deepcopy(getattr(cfg, "constraints", {}) or {})
-        if "pow" in binary and "^" not in constraints and "pow" not in constraints:
-            constraints["^"] = (-1, 1)
+        if "pow" in binary:
+            # PySR keys constraints by the configured operator name. This
+            # adapter registers the power operator as "pow", so "^" is only
+            # accepted as a compatibility alias from callers and normalized.
+            if "pow" not in constraints:
+                if "^" in constraints:
+                    constraints["pow"] = constraints.pop("^")
+                else:
+                    constraints["pow"] = (-1, 1)
         cfg.constraints = constraints
 
         self.engine = SymbolicEngine(config=cfg, domain=self.domain)
