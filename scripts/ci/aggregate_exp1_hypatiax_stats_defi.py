@@ -132,7 +132,7 @@ def infer(groups, seed, n_boot, n_perm):
             "sign_flip_p":float(p)}
 
 def holm(pvals):
-    ordered=sorted((k,float(v)) for k,v in pvals.items() if v is not None)
+    ordered=sorted(((k,float(v)) for k,v in pvals.items() if v is not None), key=lambda kv: kv[1])
     out={}; running=0.0; m=len(ordered)
     for i,(k,p) in enumerate(ordered):
         running=max(running,min(1.0,(m-i)*p)); out[k]=running
