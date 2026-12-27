@@ -1738,6 +1738,28 @@ class SymbolicEngine:
 
             pysr_kwargs.update(kwargs)
 
+            # Retain the exact effective search grammar/configuration for
+            # fold-level diagnostics. This is observational only: the snapshot
+            # is not fed back into search, scoring, or candidate selection.
+            _define_operator_names = []
+            for _definition in pysr_kwargs.get("define_operators", []) or []:
+                _define_operator_names.append(str(_definition).split("(", 1)[0].strip())
+            self._last_search_telemetry = {
+                "unary_operators": [str(value) for value in (pysr_kwargs.get("unary_operators") or [])],
+                "binary_operators": [str(value) for value in (pysr_kwargs.get("binary_operators") or [])],
+                "define_operator_names": _define_operator_names,
+                "niterations": pysr_kwargs.get("niterations"),
+                "populations": pysr_kwargs.get("populations"),
+                "population_size": pysr_kwargs.get("population_size"),
+                "maxsize": pysr_kwargs.get("maxsize"),
+                "maxdepth": pysr_kwargs.get("maxdepth"),
+                "parsimony": pysr_kwargs.get("parsimony"),
+                "timeout_in_seconds": pysr_kwargs.get("timeout_in_seconds"),
+                "constraints": pysr_kwargs.get("constraints"),
+                "complexity_of_operators": pysr_kwargs.get("complexity_of_operators"),
+                "trace_at_model_init": list(_trace),
+            }
+
             # Diagnostic: log the final PySR kwargs so misconfigurations are
             # visible in subprocess stderr rather than silently crashing.
             print(f"   [PySR] unary_operators   = {pysr_kwargs.get('unary_operators')}", flush=True)
