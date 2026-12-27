@@ -88,6 +88,34 @@ def test_validation_range_does_not_change_fit_learned_log_flags(monkeypatch):
     assert model.y_log is False
 
 
+def test_fold_search_bounds_power_exponent_complexity_by_default(monkeypatch):
+    X_fit = np.array([[1.0], [10.0], [1e4], [1e6]])
+    y_fit = np.array([1.0, 10.0, 1e4, 1e6])
+    _, engine = _searcher(monkeypatch, X_fit, y_fit)
+
+    assert "pow" in engine.config.binary_operators
+    assert engine.config.constraints["^"] == (-1, 1)
+
+
+def test_fold_search_preserves_explicit_power_constraint(monkeypatch):
+    monkeypatch.setattr(fold_search, "SymbolicEngine", FakeEngine)
+    FakeEngine.instances.clear()
+    config = FakeConfig()
+    config.constraints = {"^": (2, 1)}
+    model = fold_search.HybridFoldPySRSearcher(
+        config=config,
+        domain="general",
+        variable_names=["x0"],
+        equation_name="fold test",
+        seed=7,
+        parsimony=0.01,
+        fold_iterations=10,
+        fold_timeout_seconds=5,
+        allow_pow=True,
+    )
+    model.fit(np.array([[1.0], [2.0], [3.0], [4.0]]), np.array([1.0, 2.0, 3.0, 4.0]))
+    assert FakeEngine.instances[-1].config.constraints["^"] == (2, 1)
+
 
 class FakeParetoModel:
     def __init__(self):
