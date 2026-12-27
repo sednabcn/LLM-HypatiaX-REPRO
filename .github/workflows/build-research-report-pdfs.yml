@@ -37,5 +37,17 @@ jobs:
           git add docs/reports/*.pdf
           if ! git diff --cached --quiet; then
             git commit -m "Build PDFs for HDS and two-paper research reports"
-            git push
+            # Another workflow run or branch update may land while PDFs compile.
+            # Rebase onto the latest branch and retry a bounded number of times.
+            for attempt in 1 2 3 4 5; do
+              git fetch origin docs/two-paper-research-programme
+              git rebase origin/docs/two-paper-research-programme
+              if git push origin HEAD:docs/two-paper-research-programme; then
+                exit 0
+              fi
+              echo "Push attempt $attempt failed; retrying after fetching latest branch."
+              sleep $((attempt * 2))
+            done
+            echo "Could not publish PDFs after five push attempts."
+            exit 1
           fi
