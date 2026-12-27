@@ -1,0 +1,160 @@
+% Paper 1 manuscript template — HDS v50.2 controlled LLM ablation
+% Build from this directory with: pdflatex paper1_template.tex
+% Then: bibtex paper1_template; pdflatex paper1_template; pdflatex paper1_template
+% JMLR style and bibliography are local copies from ../paper/.
+\documentclass[twoside,11pt]{article}
+\usepackage{jmlr2e}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{bm}
+\usepackage{microtype}
+\microtypesetup{expansion=false}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{multirow}
+\usepackage{threeparttable}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\graphicspath{{figures/}}
+\DeclareGraphicsExtensions{.pdf,.png,.jpg}
+
+\newcommand{\HDS}{\textsc{HDS}}
+\newcommand{\NRMSE}{\mathrm{NRMSE}}
+\newcommand{\LLM}{\mathrm{LLM}}
+\newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\resultpending}{\textit{Results pending confirmatory evaluation.}}
+
+% jmlr2e already defines theorem-like environments. Do not load amsthm
+% or redeclare theorem, lemma, proposition, definition, proof, etc.
+
+\makeatletter
+\gdef\@editor{}\def\@starteditor{}\def\@endeditor{}
+\makeatother
+
+\begin{document}
+\ShortHeadings{Incremental LLM Contribution in Hybrid Symbolic Regression}{\TODO{Author surname}}
+\firstpageno{1}
+
+\title{Measuring the Incremental Contribution of Large Language Models to Hybrid Symbolic Regression: A Controlled Evaluation of HDS v50.2}
+
+\author{\TODO{Author name}\\
+  \TODO{Email address}\\
+  \TODO{Institution and location}
+}
+
+\maketitle
+
+\begin{abstract}
+\TODO{Write a structured summary only after the confirmatory analysis is complete. State the research question, matched B-versus-C design, benchmark, primary endpoint, effect estimate with uncertainty, reliability/cost findings, and limitations. Do not insert projected or pilot results as confirmatory findings.}
+\end{abstract}
+
+\begin{keywords}
+Symbolic regression, large language models, hybrid scientific discovery, controlled ablation, in-distribution evaluation, reproducibility
+\end{keywords}
+
+\section{Introduction}
+\label{sec:introduction}
+\TODO{Motivate the incremental-contribution question. Distinguish LLM-enabled hybrid discovery from symbolic regression and LLM-only generation. State the Paper 1 scope: training and in-distribution testing. Keep extrapolation and unseen-family transfer for the separate Paper 2.}
+
+\section{Research Question and Hypotheses}
+\label{sec:question}
+\TODO{State the primary causal contrast and prespecified H1--H4. Identify the primary estimand and minimum practically important effect.}
+
+\section{HDS v50.2 System}
+\label{sec:system}
+\TODO{Describe the exact route, implementation, version, architecture, interfaces, and treatment toggle. Cite the immutable code commit and configuration manifest.}
+\subsection{LLM-disabled control (B)}
+\TODO{Specify the control path and verify no LLM-derived cache or candidate survives.}
+\subsection{LLM-enabled treatment (C)}
+\TODO{Specify provider/model/version, prompts, decoding, retries, candidate integration, and logging.}
+\subsection{Contextual benchmark arms}
+\TODO{Describe optional PySR-only and LLM-only comparators without treating them as causal substitutes for B versus C.}
+
+\section{Benchmark and Data Provenance}
+\label{sec:benchmark}
+\subsection{Synthetic known-ground-truth cohort}
+\TODO{List equation families, independent equation-generation procedure, parameter/domain distributions, noise, and sealed manifest.}
+\subsection{Sourced scientific-data cohort}
+\TODO{Document dataset provenance, licensing, units, preprocessing, and limits on equation-recovery claims.}
+\subsection{Splits and leakage controls}
+\TODO{Explain family/template partitioning, algebraic-equivalence grouping, paired observations, train-only preprocessing, nested validation, and sealed test labels.}
+
+\section{Experimental Protocol}
+\label{sec:protocol}
+\subsection{Matched configuration and information parity}
+\TODO{Provide a configuration table demonstrating that only the LLM contribution differs between B and C.}
+\subsection{Search budget, seeds, and execution environment}
+\TODO{Report fixed budgets, hardware, concurrency, software versions, and seed policy.}
+\subsection{Logging and failure accounting}
+\TODO{Define run ledger, provenance fields, failure categories, and denominator policy.}
+
+\section{Outcomes}
+\label{sec:outcomes}
+\subsection{Primary endpoint: held-out ID NRMSE}
+\[
+\NRMSE =
+\frac{\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2}}
+{\operatorname{SD}(y_{\mathrm{train}})}.
+\]
+\TODO{Define exact aggregation and pairing. Primary contrast: $\Delta=\NRMSE_C-\NRMSE_B$, with negative values favouring C.}
+\subsection{Symbolic recovery}
+\TODO{Define exact symbolic, algebraic/reparameterized, and numerical equivalence; report parameter recovery separately.}
+\subsection{Reliability, validity, complexity, and efficiency}
+\TODO{Define completion, finite predictions, scientific validity, complexity, runtime, compute, LLM tokens, latency, and cost.}
+
+\section{Statistical Analysis}
+\label{sec:statistics}
+\TODO{Specify equation/family as inferential unit, equal-family weighting, paired contrasts, family-cluster bootstrap, mixed-effects sensitivity analysis, binary risk differences, multiplicity control, missingness, and failure handling. Report effect sizes and confidence intervals.}
+
+\section{Results}
+\label{sec:results}
+\resultpending
+
+\subsection{Benchmark composition and protocol adherence}
+\TODO{Populate from the frozen manifest and run ledger.}
+\subsection{Primary predictive outcome}
+\TODO{Insert verified estimate, confidence interval, family-level distribution, and prespecified practical-importance interpretation.}
+\subsection{Symbolic recovery and reliability}
+\TODO{Insert prespecified endpoint results, with denominators and failure categories.}
+\subsection{Efficiency and cost}
+\TODO{Report runtime, resource use, LLM latency, tokens, retries, and cost.}
+
+\section{Sensitivity Analyses and Ablations}
+\label{sec:sensitivity}
+\TODO{Report only prespecified analyses. Clearly label exploratory analyses and avoid tuning on sealed test labels.}
+
+\section{Threats to Validity}
+\label{sec:validity}
+\TODO{Discuss construct, internal, statistical, and external validity; information leakage; model/provider drift; benchmark coverage; stochasticity; and limitations of synthetic recovery tasks.}
+
+\section{Discussion}
+\label{sec:discussion}
+\TODO{Interpret the incremental effect, uncertainty, scientific importance, reliability trade-offs, and costs. Do not generalize to extrapolation or unseen-family transfer.}
+
+\section{Conclusion}
+\label{sec:conclusion}
+\TODO{Summarize what the controlled in-distribution experiment supports and does not support.}
+
+\acks{\TODO{Add acknowledgements or remove this section if not applicable.}}
+
+\bibliography{references}
+
+\appendix
+\section{Full Configuration Manifest}
+\label{app:config}
+\TODO{Provide immutable configuration files or stable repository links.}
+
+\section{Additional Tables and Diagnostics}
+\label{app:diagnostics}
+\TODO{Add supplementary diagnostics with provenance and analysis scripts.}
+
+\end{document}
