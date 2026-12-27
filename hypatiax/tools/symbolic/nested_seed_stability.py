@@ -64,11 +64,11 @@ def _fold_diagnostics(
     """Join training-only fold ranges, fitted transforms, expressions and scores."""
     searches = {
         (int(item["repeat"]), int(item["fold"])): item
-        for item in result.get("fold_searches", [])
+        for item in (result.get("fold_searches") or [])
     }
     metrics = {
         (int(item["repeat"]), int(item["fold"])): item
-        for item in (result.get("validation") or {}).get("fold_metrics", [])
+        for item in ((result.get("validation") or {}).get("fold_metrics") or [])
     }
     diagnostics = []
     for fold in folds:
