@@ -185,14 +185,39 @@ def analyze(data_by_seed, provenance_by_seed, bootstrap_reps=10000, bootstrap_se
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results-root", type=Path, default=Path("hypatiax/data/results/ablation"))
+    parser.add_argument("--artifact-zip", type=Path, help="Pinned historical campaign ZIP; validated by offline adapter")
+    parser.add_argument("--correction-ledger", type=Path, help="Published correction ledger for archive mode")
     parser.add_argument("--output-dir", type=Path, default=Path("paper1/analysis"))
     parser.add_argument("--bootstrap-reps", type=int, default=10000)
     args = parser.parse_args()
     if args.bootstrap_reps < 1000:
         parser.error("--bootstrap-reps must be at least 1000")
-    results, provenance = load(args.results_root)
+    audit = None
+    if args.artifact_zip:
+        from paper1_prepare_core15_archive import LEDGER, prepare
+        results, provenance, audit = prepare(args.artifact_zip, args.correction_ledger or LEDGER)
+    else:
+        if args.correction_ledger:
+            parser.error("--correction-ledger requires --artifact-zip")
+        results, provenance = load(args.results_root)
     summary = analyze(results, provenance, args.bootstrap_reps)
+    if audit is not None:
+        summary["analysis"] = "Retrospective Core-15 historical configuration comparison"
+        summary["archive_input"] = {
+            key: audit[key] for key in (
+                "campaign_run_id", "archive_sha256", "correction_ledger_sha256",
+                "matched_fingerprint_groups", "counts", "recorded_budget_engine_counts",
+                "score_replay_performed_here", "prior_reported_replay",
+            )
+        }
+        summary["interpretation_guardrails"].extend(audit["limitations"])
+        summary["interpretation_guardrails"].append(
+            "The historical configurations are not established to differ only in LLM enablement."
+        )
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    if audit is not None:
+        (args.output_dir / "core15_archive_input_audit.json").write_text(
+            json.dumps(audit, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     (args.output_dir / "core15_primary_analysis.json").write_text(
         json.dumps(summary, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     lines = [
@@ -218,3 +243,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

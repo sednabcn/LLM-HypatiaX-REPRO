@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "campaign_run_id": 49381716759,
+  "archive_sha256": "25c26271e5728cddebadef5bde476253d82727e935d57e550dae12b82896fe1b",
+  "archive_byte_digest_verified": true,
+  "correction_ledger_sha256": "b65a42e5de379d85be657806ee0d672562439c62daa48ce508e6380da31b3fdb",
+  "split": "random_8020",
+  "workers_verified": 15,
+  "matched_fingerprint_groups": 75,
+  "corrections": [
+    {
+      "arm": "hypatia",
+      "seed": 777,
+      "equation_id": "0",
+      "equation": "Arrhenius",
+      "recorded": {
+        "test_r2": -4.243620622774361,
+        "test_rmse": 2.5627972264778665,
+        "test_mae": 2.468645562638686,
+        "predictor_valid": true,
+        "extrap_r2_near": -0.9419606555144824,
+        "extrap_rmse_near": 138.12979363676087,
+        "extrap_mae_near": 96.73284073020878,
+        "extrap_r2_medium": -0.7494500806645565,
+        "extrap_rmse_medium": 990.0676451327554,
+        "extrap_mae_medium": 648.8610348420915,
+        "extrap_r2_far": -11.616128702611835,
+        "extrap_rmse_far": 93945.60268454468,
+        "extrap_mae_far": 90145.53471254888,
+        "extrap_r2_raw": {
+          "near": -0.9419606555144824,
+          "medium": -0.7494500806645565,
+          "far": -11.616128702611835
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      },
+      "corrected": {
+        "test_r2": 0.03990271151739644,
+        "test_rmse": 1.096620184962292,
+        "test_mae": 0.7932034419366677,
+        "predictor_valid": true,
+        "extrap_r2_near": -1.0454236029951693,
+        "extrap_rmse_near": 141.76165709452778,
+        "extrap_mae_near": 101.38138588230909,
+        "extrap_r2_medium": -0.7635478824848629,
+        "extrap_rmse_medium": 994.0488306865548,
+        "extrap_mae_medium": 654.1329772238798,
+        "extrap_r2_far": -11.618113981206559,
+        "extrap_rmse_far": 93952.99405085847,
+        "extrap_mae_far": 90153.21581725357,
+        "extrap_r2_raw": {
+          "near": -1.0454236029951693,
+          "medium": -0.7635478824848629,
+          "far": -11.618113981206559
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      }
+    },
+    {
+      "arm": "hypatia",
+      "seed": 777,
+      "equation_id": "10",
+      "equation": "Price Impact",
+      "recorded": {
+        "test_r2": -3.2694773056528934,
+        "test_rmse": 0.026277529376380296,
+        "test_mae": 0.019093259331180584,
+        "predictor_valid": true,
+        "extrap_r2_near": -63.160340872314606,
+        "extrap_rmse_near": 0.013524741012078565,
+        "extrap_mae_near": 0.013345919302690976,
+        "extrap_r2_medium": -4.3607665631789825,
+        "extrap_rmse_medium": 0.03777405871759721,
+        "extrap_mae_medium": 0.028926917475912205,
+        "extrap_r2_far": -63.160340872314606,
+        "extrap_rmse_far": 0.013524741012078565,
+        "extrap_mae_far": 0.013345919302690976,
+        "extrap_r2_raw": {
+          "near": -63.160340872314606,
+          "medium": -4.3607665631789825,
+          "far": -63.160340872314606
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      },
+      "corrected": {
+        "test_r2": 0.9980359701996978,
+        "test_rmse": 0.0005636002954432023,
+        "test_mae": 0.0004259484548836327,
+        "predictor_valid": true,
+        "extrap_r2_near": 0.9987119277827916,
+        "extrap_rmse_near": 6.059903838411064e-05,
+        "extrap_mae_near": 5.3731055862335006e-05,
+        "extrap_r2_medium": 0.9996535636789926,
+        "extrap_rmse_medium": 0.00030366302357822284,
+        "extrap_mae_medium": 0.00021339433568113336,
+        "extrap_r2_far": 0.9987119277827916,
+        "extrap_rmse_far": 6.059903838411064e-05,
+        "extrap_mae_far": 5.3731055862335006e-05,
+        "extrap_r2_raw": {
+          "near": 0.9987119277827916,
+          "medium": 0.9996535636789926,
+          "far": 0.9987119277827916
+        },
+        "extrap_r2_status": {
+          "near": "ok",
+          "medium": "ok",
+          "far": "ok"
+        },
+        "success": true,
+        "evaluation_status": "success",
+        "evaluation_error": null
+      }
+    }
+  ],
+  "counts": {
+    "pysr_only": {
+      "attempts": 75,
+      "success": 75,
+      "finite_test_r2": 75,
+      "gate_pass": 71,
+      "llm_calls": 0
+    },
+    "hypatia_nollm": {
+      "attempts": 75,
+      "success": 61,
+      "finite_test_r2": 65,
+      "gate_pass": 65,
+      "llm_calls": 0,
+      "llm_attempts": 0
+    },
+    "hypatia": {
+      "attempts": 75,
+      "success": 63,
+      "finite_test_r2": 63,
+      "gate_pass": 63,
+      "llm_calls": 75,
+      "llm_attempts": 75
+    }
+  },
+  "recorded_budget_engine_counts": {
+    "pysr_only": {
+      "(1400, 1, None)": 75
+    },
+    "hypatia_nollm": {
+      "(3600, 3, '5.4')": 75
+    },
+    "hypatia": {
+      "(3600, 3, '5.4')": 75
+    }
+  },
+  "scientific_gate_reevaluated": false,
+  "score_replay_performed_here": false,
+  "prior_reported_replay": {
+    "datasets": 300,
+    "exact": 220,
+    "identical_arrays_pca_stats_differ": 80,
+    "hybrid_formulas_reproduced": 494
+  },
+  "reported_correction_campaign_code": "3f94940a",
+  "limitations": [
+    "Recorded fingerprints match; arrays were not independently regenerated here.",
+    "Worker manifests are shared configuration records, not proof of identical realised compute.",
+    "Reported worker code and engine_version must not be conflated with a v50.2 product label.",
+    "Training-score and corrected test-score replay not rerun here; prior ledger documents hybrid replay.",
+    "No primary effect computed; Task 3 must validate provenance/replay and interpret historical configurations."
+  ],
+  "worker_manifest_fingerprints": {
+    "42": {
+      "pysr_only": "99173687ff80d9ccaf98f79962469849bd332349c90332ea874a262308d2f7c1",
+      "hypatia_nollm": "99173687ff80d9ccaf98f79962469849bd332349c90332ea874a262308d2f7c1",
+      "hypatia": "99173687ff80d9ccaf98f79962469849bd332349c90332ea874a262308d2f7c1"
+    },
+    "99": {
+      "pysr_only": "937329473a86b9925f44c860ff88844c4f072486e4f119b8db1ab85bd6e2b48e",
+      "hypatia_nollm": "937329473a86b9925f44c860ff88844c4f072486e4f119b8db1ab85bd6e2b48e",
+      "hypatia": "937329473a86b9925f44c860ff88844c4f072486e4f119b8db1ab85bd6e2b48e"
+    },
+    "123": {
+      "pysr_only": "17b33675ca8b5aae2d7dcd08d01ef29692fed2ef57c8a11ddca4cc35694cfb7f",
+      "hypatia_nollm": "17b33675ca8b5aae2d7dcd08d01ef29692fed2ef57c8a11ddca4cc35694cfb7f",
+      "hypatia": "17b33675ca8b5aae2d7dcd08d01ef29692fed2ef57c8a11ddca4cc35694cfb7f"
+    },
+    "777": {
+      "pysr_only": "2245debf020823bd0ca71bc281bc44895d7d3d9eb123ae71b40a1df445ea24b1",
+      "hypatia_nollm": "2245debf020823bd0ca71bc281bc44895d7d3d9eb123ae71b40a1df445ea24b1",
+      "hypatia": "2245debf020823bd0ca71bc281bc44895d7d3d9eb123ae71b40a1df445ea24b1"
+    },
+    "2024": {
+      "pysr_only": "a41a2984a69348a132610de8b27e9fc55de1b1a88033ab7f7769d9df418a0140",
+      "hypatia_nollm": "a41a2984a69348a132610de8b27e9fc55de1b1a88033ab7f7769d9df418a0140",
+      "hypatia": "a41a2984a69348a132610de8b27e9fc55de1b1a88033ab7f7769d9df418a0140"
+    }
+  },
+  "primary_effect_computed": false,
+  "source_archive_preserved": true,
+  "full_prepared_input_sha256": "08bc8d63cabd0d1746c5a0e3a04ee313c326e1b000c00eb1a206fccd0417159b"
+}
