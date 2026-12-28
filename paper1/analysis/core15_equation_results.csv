@@ -1,0 +1,16 @@
+equation_id,equation,paired_seeds,mean_delta
+0,Arrhenius,0,
+1,Henderson-Hasselbalch,5,-1.3462188710455792e-07
+2,Rate Law,5,-3.89791789290328e-07
+3,Allometric Scaling,5,-0.10014430985813896
+4,Michaelis-Menten,5,-1.3466868471700978e-06
+5,Logistic Growth,5,-2.406378474262283e-08
+6,Kinetic Energy,5,2.519379065191174e-05
+7,Gravitational Force,0,
+8,Ideal Gas Law,3,3.892947154034617e-05
+9,Impermanent Loss,0,
+10,Price Impact,5,-0.00016258121143815086
+11,Constant Product,5,1.1116326030791157e-07
+12,Value at Risk,5,-6.630869181289967e-07
+13,Liquidation Price,5,-3.124426191185581e-05
+14,Portfolio Std Dev,5,0.00024907110778797924

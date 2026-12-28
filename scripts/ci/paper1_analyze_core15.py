@@ -210,7 +210,9 @@ def main():
                 "score_replay_performed_here", "prior_reported_replay",
             )
         }
-        summary["interpretation_guardrails"].extend(audit["limitations"])
+        summary["interpretation_guardrails"].extend(
+            x for x in audit["limitations"] if not x.startswith("No primary effect computed;")
+        )
         summary["interpretation_guardrails"].append(
             "The historical configurations are not established to differ only in LLM enablement."
         )

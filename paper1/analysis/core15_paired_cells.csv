@@ -1,0 +1,76 @@
+seed,equation_id,equation,B_success,C_success,B_test_r2,C_test_r2,primary_included,strict_replay_included,success_status
+42,0,Arrhenius,False,False,,,False,False,neither_success
+99,0,Arrhenius,False,False,,,False,False,neither_success
+123,0,Arrhenius,True,False,0.9975239503001729,,False,False,B_only_success
+777,0,Arrhenius,False,True,,0.03990271151739644,False,False,C_only_success
+2024,0,Arrhenius,False,False,,,False,False,neither_success
+42,1,Henderson-Hasselbalch,True,True,0.9971517341755051,0.9971511115166664,True,True,both_success
+99,1,Henderson-Hasselbalch,True,True,0.9969655990460813,0.9969655990460813,True,True,both_success
+123,1,Henderson-Hasselbalch,True,True,0.9985227473261369,0.998522740080797,True,True,both_success
+777,1,Henderson-Hasselbalch,True,True,0.9961861588700374,0.9961861588700374,True,True,both_success
+2024,1,Henderson-Hasselbalch,True,True,0.9979509355424908,0.9979508923372339,True,True,both_success
+42,2,Rate Law,True,True,0.9985796204464549,0.9985807700449403,True,True,both_success
+99,2,Rate Law,True,True,0.995397467781455,0.9953966941119835,True,True,both_success
+123,2,Rate Law,True,True,0.997034243153403,0.9970345542569058,True,True,both_success
+777,2,Rate Law,True,True,0.99717020207236,0.997169810199521,True,True,both_success
+2024,2,Rate Law,True,True,0.9980220959478919,0.9980198518292678,True,True,both_success
+42,3,Allometric Scaling,True,True,0.9973145955772668,0.9972164852991815,True,True,both_success
+99,3,Allometric Scaling,True,True,0.9969924452403511,0.9969320836508075,True,True,both_success
+123,3,Allometric Scaling,True,True,0.9972678112462422,0.9973395451080157,True,True,both_success
+777,3,Allometric Scaling,True,True,0.9981233220555543,0.9980770069926214,True,True,both_success
+2024,3,Allometric Scaling,True,True,0.9963852805706896,0.49579678434878316,True,True,both_success
+42,4,Michaelis-Menten,True,True,0.9980637269282439,0.998063466222034,True,True,both_success
+99,4,Michaelis-Menten,True,True,0.9973077425821425,0.9973077425821425,True,True,both_success
+123,4,Michaelis-Menten,True,True,0.9974437745377308,0.9974446417832532,True,True,both_success
+777,4,Michaelis-Menten,True,True,0.9969657123511856,0.9969652163570979,True,True,both_success
+2024,4,Michaelis-Menten,True,True,0.9979387387520076,0.9979318947725468,True,True,both_success
+42,5,Logistic Growth,True,True,0.9978874609743278,0.9978870921881671,True,True,both_success
+99,5,Logistic Growth,True,True,0.9968494189729596,0.9968494189729596,True,True,both_success
+123,5,Logistic Growth,True,True,0.9967969944228228,0.9967969915321955,True,True,both_success
+777,5,Logistic Growth,True,True,0.9967842095612771,0.9967843939057336,True,True,both_success
+2024,5,Logistic Growth,True,True,0.9969335245930155,0.9969335916064234,True,True,both_success
+42,6,Kinetic Energy,True,True,0.9983002660578103,0.9983336129404532,True,True,both_success
+99,6,Kinetic Energy,True,True,0.9985199300709515,0.9985855944033891,True,True,both_success
+123,6,Kinetic Energy,True,True,0.99739985797673,0.9973642707892129,True,True,both_success
+777,6,Kinetic Energy,True,True,0.9981171809185562,0.9981165287409673,True,True,both_success
+2024,6,Kinetic Energy,True,True,0.9980444796503757,0.9981076767536607,True,True,both_success
+42,7,Gravitational Force,False,True,,0.9551043536342186,False,False,C_only_success
+99,7,Gravitational Force,False,False,0.7013605148826055,,False,False,neither_success
+123,7,Gravitational Force,False,True,0.9494017864534148,0.9501345513209376,False,False,C_only_success
+777,7,Gravitational Force,False,True,0.999379136406924,0.9993822939554158,False,False,C_only_success
+2024,7,Gravitational Force,False,True,0.9963806031844235,0.996358427087665,False,False,C_only_success
+42,8,Ideal Gas Law,True,True,0.9972413605951285,0.9972199293828533,True,True,both_success
+99,8,Ideal Gas Law,True,True,0.9981528601432924,0.9982754563269783,True,True,both_success
+123,8,Ideal Gas Law,True,True,0.9987151181213331,0.9987307415645433,True,True,both_success
+777,8,Ideal Gas Law,True,False,0.9978525199832184,,False,False,B_only_success
+2024,8,Ideal Gas Law,True,False,0.9947817620210495,,False,False,B_only_success
+42,9,Impermanent Loss,False,False,,,False,False,neither_success
+99,9,Impermanent Loss,False,False,,,False,False,neither_success
+123,9,Impermanent Loss,False,False,,,False,False,neither_success
+777,9,Impermanent Loss,False,False,,,False,False,neither_success
+2024,9,Impermanent Loss,False,False,,,False,False,neither_success
+42,10,Price Impact,True,True,0.9979566867769165,0.9979566867769165,True,True,both_success
+99,10,Price Impact,True,True,0.9975939408363912,0.9967823423385787,True,True,both_success
+123,10,Price Impact,True,True,0.9957566261893815,0.9957566261893815,True,True,both_success
+777,10,Price Impact,True,True,0.998037277759076,0.9980359701996978,True,False,both_success
+2024,10,Price Impact,True,True,0.9969272348400462,0.9969272348400462,True,True,both_success
+42,11,Constant Product,True,True,0.9714022380917108,0.9714023711191218,True,True,both_success
+99,11,Constant Product,True,True,0.9920542370160312,0.9920542370160312,True,True,both_success
+123,11,Constant Product,True,True,0.9985015678337107,0.9985015154184018,True,True,both_success
+777,11,Constant Product,True,True,0.9986365802518582,0.9986365802518582,True,True,both_success
+2024,11,Constant Product,True,True,0.987873865026577,0.9878743402307765,True,True,both_success
+42,12,Value at Risk,True,True,0.9954638429810956,0.9954615104377689,True,True,both_success
+99,12,Value at Risk,True,True,0.9956210648932134,0.9956209335368734,True,True,both_success
+123,12,Value at Risk,True,True,0.997040935440307,0.9970408969696622,True,True,both_success
+777,12,Value at Risk,True,True,0.9958786329616273,0.9958778325323498,True,True,both_success
+2024,12,Value at Risk,True,True,0.9967187781784443,0.9967187655434426,True,True,both_success
+42,13,Liquidation Price,True,True,0.9965094069416506,0.9964433990822498,True,True,both_success
+99,13,Liquidation Price,True,True,0.9968507063649312,0.9968507063649312,True,True,both_success
+123,13,Liquidation Price,True,True,0.9975291862792269,0.9975277772609434,True,True,both_success
+777,13,Liquidation Price,True,True,0.9981320373171434,0.9980432218229548,True,True,both_success
+2024,13,Liquidation Price,True,True,0.9956292253224179,0.9956292363847316,True,True,both_success
+42,14,Portfolio Std Dev,True,True,0.9966804039809681,0.9967258733197543,True,True,both_success
+99,14,Portfolio Std Dev,True,True,0.9978230445356874,0.9978230445356874,True,True,both_success
+123,14,Portfolio Std Dev,True,True,0.9945516065288637,0.9957320037921402,True,True,both_success
+777,14,Portfolio Std Dev,True,True,0.9973282814039632,0.9973267288861953,True,True,both_success
+2024,14,Portfolio Std Dev,True,True,0.9970806100498407,0.9971016515044858,True,True,both_success

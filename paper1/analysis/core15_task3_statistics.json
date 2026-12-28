@@ -1,0 +1,485 @@
+{
+  "campaign_run": 49381716759,
+  "artifact_sha256": "25c26271e5728cddebadef5bde476253d82727e935d57e550dae12b82896fe1b",
+  "bootstrap_replicates": 10000,
+  "bootstrap_seed": 20261227,
+  "primary_status": "retrospective complete-case, provisional with training-replay discrepancy",
+  "primary": {
+    "paired_seed_cells": 58,
+    "equations": 12,
+    "mean_delta": -0.008335615670789573,
+    "median_equation_delta": -2.6220683819744294e-07,
+    "ci95": [
+      -0.025045509093076325,
+      5.061269690989633e-05
+    ],
+    "equation_results": [
+      {
+        "equation_id": 0,
+        "equation": "Arrhenius",
+        "paired_seeds": 0,
+        "mean_delta": null
+      },
+      {
+        "equation_id": 1,
+        "equation": "Henderson-Hasselbalch",
+        "paired_seeds": 5,
+        "mean_delta": -1.3462188710455792e-07
+      },
+      {
+        "equation_id": 2,
+        "equation": "Rate Law",
+        "paired_seeds": 5,
+        "mean_delta": -3.89791789290328e-07
+      },
+      {
+        "equation_id": 3,
+        "equation": "Allometric Scaling",
+        "paired_seeds": 5,
+        "mean_delta": -0.10014430985813896
+      },
+      {
+        "equation_id": 4,
+        "equation": "Michaelis-Menten",
+        "paired_seeds": 5,
+        "mean_delta": -1.3466868471700978e-06
+      },
+      {
+        "equation_id": 5,
+        "equation": "Logistic Growth",
+        "paired_seeds": 5,
+        "mean_delta": -2.406378474262283e-08
+      },
+      {
+        "equation_id": 6,
+        "equation": "Kinetic Energy",
+        "paired_seeds": 5,
+        "mean_delta": 2.519379065191174e-05
+      },
+      {
+        "equation_id": 7,
+        "equation": "Gravitational Force",
+        "paired_seeds": 0,
+        "mean_delta": null
+      },
+      {
+        "equation_id": 8,
+        "equation": "Ideal Gas Law",
+        "paired_seeds": 3,
+        "mean_delta": 3.892947154034617e-05
+      },
+      {
+        "equation_id": 9,
+        "equation": "Impermanent Loss",
+        "paired_seeds": 0,
+        "mean_delta": null
+      },
+      {
+        "equation_id": 10,
+        "equation": "Price Impact",
+        "paired_seeds": 5,
+        "mean_delta": -0.00016258121143815086
+      },
+      {
+        "equation_id": 11,
+        "equation": "Constant Product",
+        "paired_seeds": 5,
+        "mean_delta": 1.1116326030791157e-07
+      },
+      {
+        "equation_id": 12,
+        "equation": "Value at Risk",
+        "paired_seeds": 5,
+        "mean_delta": -6.630869181289967e-07
+      },
+      {
+        "equation_id": 13,
+        "equation": "Liquidation Price",
+        "paired_seeds": 5,
+        "mean_delta": -3.124426191185581e-05
+      },
+      {
+        "equation_id": 14,
+        "equation": "Portfolio Std Dev",
+        "paired_seeds": 5,
+        "mean_delta": 0.00024907110778797924
+      }
+    ]
+  },
+  "paired_success_status": {
+    "both_success": 58,
+    "B_only_success": 3,
+    "C_only_success": 5,
+    "neither_success": 9
+  },
+  "completion_difference": {
+    "mean": 0.02666666666666667,
+    "ci95": [
+      -0.08,
+      0.16
+    ],
+    "n_equations": 15
+  },
+  "sensitivity_strict_train_and_test_replay": {
+    "paired_seed_cells": 57,
+    "equations": 12,
+    "mean_delta": -0.00833897553854082,
+    "median_equation_delta": -2.6220683819744294e-07,
+    "ci95": [
+      -0.025049657617337368,
+      4.871555445249534e-05
+    ],
+    "equation_results": [
+      {
+        "equation_id": 0,
+        "equation": "Arrhenius",
+        "paired_seeds": 0,
+        "mean_delta": null
+      },
+      {
+        "equation_id": 1,
+        "equation": "Henderson-Hasselbalch",
+        "paired_seeds": 5,
+        "mean_delta": -1.3462188710455792e-07
+      },
+      {
+        "equation_id": 2,
+        "equation": "Rate Law",
+        "paired_seeds": 5,
+        "mean_delta": -3.89791789290328e-07
+      },
+      {
+        "equation_id": 3,
+        "equation": "Allometric Scaling",
+        "paired_seeds": 5,
+        "mean_delta": -0.10014430985813896
+      },
+      {
+        "equation_id": 4,
+        "equation": "Michaelis-Menten",
+        "paired_seeds": 5,
+        "mean_delta": -1.3466868471700978e-06
+      },
+      {
+        "equation_id": 5,
+        "equation": "Logistic Growth",
+        "paired_seeds": 5,
+        "mean_delta": -2.406378474262283e-08
+      },
+      {
+        "equation_id": 6,
+        "equation": "Kinetic Energy",
+        "paired_seeds": 5,
+        "mean_delta": 2.519379065191174e-05
+      },
+      {
+        "equation_id": 7,
+        "equation": "Gravitational Force",
+        "paired_seeds": 0,
+        "mean_delta": null
+      },
+      {
+        "equation_id": 8,
+        "equation": "Ideal Gas Law",
+        "paired_seeds": 3,
+        "mean_delta": 3.892947154034617e-05
+      },
+      {
+        "equation_id": 9,
+        "equation": "Impermanent Loss",
+        "paired_seeds": 0,
+        "mean_delta": null
+      },
+      {
+        "equation_id": 10,
+        "equation": "Price Impact",
+        "paired_seeds": 4,
+        "mean_delta": -0.00020289962445313448
+      },
+      {
+        "equation_id": 11,
+        "equation": "Constant Product",
+        "paired_seeds": 5,
+        "mean_delta": 1.1116326030791157e-07
+      },
+      {
+        "equation_id": 12,
+        "equation": "Value at Risk",
+        "paired_seeds": 5,
+        "mean_delta": -6.630869181289967e-07
+      },
+      {
+        "equation_id": 13,
+        "equation": "Liquidation Price",
+        "paired_seeds": 5,
+        "mean_delta": -3.124426191185581e-05
+      },
+      {
+        "equation_id": 14,
+        "equation": "Portfolio Std Dev",
+        "paired_seeds": 5,
+        "mean_delta": 0.00024907110778797924
+      }
+    ]
+  },
+  "sensitivity_finite_only": {
+    "paired_seed_cells": 61,
+    "equations": 13,
+    "mean_delta": -0.007676113277670986,
+    "median_equation_delta": -1.3462188710455792e-07,
+    "ci95": [
+      -0.02310651100986712,
+      7.544863267241982e-05
+    ],
+    "equation_results": [
+      {
+        "equation_id": 0,
+        "equation": "Arrhenius",
+        "paired_seeds": 0,
+        "mean_delta": null
+      },
+      {
+        "equation_id": 1,
+        "equation": "Henderson-Hasselbalch",
+        "paired_seeds": 5,
+        "mean_delta": -1.3462188710455792e-07
+      },
+      {
+        "equation_id": 2,
+        "equation": "Rate Law",
+        "paired_seeds": 5,
+        "mean_delta": -3.89791789290328e-07
+      },
+      {
+        "equation_id": 3,
+        "equation": "Allometric Scaling",
+        "paired_seeds": 5,
+        "mean_delta": -0.10014430985813896
+      },
+      {
+        "equation_id": 4,
+        "equation": "Michaelis-Menten",
+        "paired_seeds": 5,
+        "mean_delta": -1.3466868471700978e-06
+      },
+      {
+        "equation_id": 5,
+        "equation": "Logistic Growth",
+        "paired_seeds": 5,
+        "mean_delta": -2.406378474262283e-08
+      },
+      {
+        "equation_id": 6,
+        "equation": "Kinetic Energy",
+        "paired_seeds": 5,
+        "mean_delta": 2.519379065191174e-05
+      },
+      {
+        "equation_id": 7,
+        "equation": "Gravitational Force",
+        "paired_seeds": 3,
+        "mean_delta": 0.00023791543975204554
+      },
+      {
+        "equation_id": 8,
+        "equation": "Ideal Gas Law",
+        "paired_seeds": 3,
+        "mean_delta": 3.892947154034617e-05
+      },
+      {
+        "equation_id": 9,
+        "equation": "Impermanent Loss",
+        "paired_seeds": 0,
+        "mean_delta": null
+      },
+      {
+        "equation_id": 10,
+        "equation": "Price Impact",
+        "paired_seeds": 5,
+        "mean_delta": -0.00016258121143815086
+      },
+      {
+        "equation_id": 11,
+        "equation": "Constant Product",
+        "paired_seeds": 5,
+        "mean_delta": 1.1116326030791157e-07
+      },
+      {
+        "equation_id": 12,
+        "equation": "Value at Risk",
+        "paired_seeds": 5,
+        "mean_delta": -6.630869181289967e-07
+      },
+      {
+        "equation_id": 13,
+        "equation": "Liquidation Price",
+        "paired_seeds": 5,
+        "mean_delta": -3.124426191185581e-05
+      },
+      {
+        "equation_id": 14,
+        "equation": "Portfolio Std Dev",
+        "paired_seeds": 5,
+        "mean_delta": 0.00024907110778797924
+      }
+    ]
+  },
+  "sensitivity_omit_allometric_scaling": {
+    "paired_seed_cells": 53,
+    "equations": 11,
+    "mean_delta": 1.0629255333100162e-05,
+    "median_equation_delta": -1.3462188710455792e-07,
+    "ci95": [
+      -3.837694446012074e-05,
+      7.062312280557386e-05
+    ],
+    "equation_results": [
+      {
+        "equation_id": 0,
+        "equation": "Arrhenius",
+        "paired_seeds": 0,
+        "mean_delta": null
+      },
+      {
+        "equation_id": 1,
+        "equation": "Henderson-Hasselbalch",
+        "paired_seeds": 5,
+        "mean_delta": -1.3462188710455792e-07
+      },
+      {
+        "equation_id": 2,
+        "equation": "Rate Law",
+        "paired_seeds": 5,
+        "mean_delta": -3.89791789290328e-07
+      },
+      {
+        "equation_id": 4,
+        "equation": "Michaelis-Menten",
+        "paired_seeds": 5,
+        "mean_delta": -1.3466868471700978e-06
+      },
+      {
+        "equation_id": 5,
+        "equation": "Logistic Growth",
+        "paired_seeds": 5,
+        "mean_delta": -2.406378474262283e-08
+      },
+      {
+        "equation_id": 6,
+        "equation": "Kinetic Energy",
+        "paired_seeds": 5,
+        "mean_delta": 2.519379065191174e-05
+      },
+      {
+        "equation_id": 7,
+        "equation": "Gravitational Force",
+        "paired_seeds": 0,
+        "mean_delta": null
+      },
+      {
+        "equation_id": 8,
+        "equation": "Ideal Gas Law",
+        "paired_seeds": 3,
+        "mean_delta": 3.892947154034617e-05
+      },
+      {
+        "equation_id": 9,
+        "equation": "Impermanent Loss",
+        "paired_seeds": 0,
+        "mean_delta": null
+      },
+      {
+        "equation_id": 10,
+        "equation": "Price Impact",
+        "paired_seeds": 5,
+        "mean_delta": -0.00016258121143815086
+      },
+      {
+        "equation_id": 11,
+        "equation": "Constant Product",
+        "paired_seeds": 5,
+        "mean_delta": 1.1116326030791157e-07
+      },
+      {
+        "equation_id": 12,
+        "equation": "Value at Risk",
+        "paired_seeds": 5,
+        "mean_delta": -6.630869181289967e-07
+      },
+      {
+        "equation_id": 13,
+        "equation": "Liquidation Price",
+        "paired_seeds": 5,
+        "mean_delta": -3.124426191185581e-05
+      },
+      {
+        "equation_id": 14,
+        "equation": "Portfolio Std Dev",
+        "paired_seeds": 5,
+        "mean_delta": 0.00024907110778797924
+      }
+    ]
+  },
+  "strict_training_replay_excludes": [
+    {
+      "seed": 777,
+      "equation_id": 10,
+      "equation": "Price Impact"
+    }
+  ],
+  "worker_protocol_signature_matches": 225,
+  "BC_search_override_matches": 75,
+  "replay_summary": {
+    "source_commit": "3f94940af77c7040b73208a65a711f02a92a863e",
+    "source_hashes": {
+      "exp1_ablation.py": "bd8a3136648a05c7f85cd7c8464b05fac88b6df48d35dd0157701f4306e2f8f3",
+      "hybrid_system_v50_2.py": "a92af6d61869e17f4984d36048307865e11f431729191ee2f265a426526e8ba4",
+      "constants.py": "43b734a173e284b91a50a7826b7c1631a3b31e8bc020507bc827f61d9bbe488d",
+      "extreme_scale_preprocessing.py": "984550eb56d3c56797a27c0db2d92ddb8b8fab92a3f805272f913188be6cd304",
+      "r2_canonical.py": "994ed7a4a08b1ad73dd6121a946c2c0e1cf3548fadd22455dc25ac549f8e2a01"
+    },
+    "source_engine_version": "5.4",
+    "archive_sha256": "25c26271e5728cddebadef5bde476253d82727e935d57e550dae12b82896fe1b",
+    "runtime": {
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "scikit-learn": "1.8.0",
+      "sympy": "1.14.0"
+    },
+    "datasets_exact": 75,
+    "hybrid_formulas_replayed": 128,
+    "metric_counts": {
+      "test_r2": {
+        "True": 128,
+        "False": 0,
+        "None": 0
+      },
+      "test_rmse": {
+        "True": 128,
+        "False": 0,
+        "None": 0
+      },
+      "test_mae": {
+        "True": 128,
+        "False": 0,
+        "None": 0
+      },
+      "train_r2": {
+        "True": 125,
+        "False": 3,
+        "None": 0
+      },
+      "train_rmse": {
+        "True": 122,
+        "False": 2,
+        "None": 4
+      }
+    },
+    "comparison_tolerance": {
+      "relative": 1e-08,
+      "absolute": 1e-12
+    },
+    "method": "Pure source functions executed in isolation; corrected original-space predictions; train metrics diagnostic, not necessarily same internal fit objective."
+  },
+  "negative_result": "Primary interval includes zero; no established improvement. Not evidence of equivalence or universal harm."
+}

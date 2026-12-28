@@ -1,0 +1,4278 @@
+{
+  "source_commit": "3f94940af77c7040b73208a65a711f02a92a863e",
+  "source_hashes": {
+    "exp1_ablation.py": "bd8a3136648a05c7f85cd7c8464b05fac88b6df48d35dd0157701f4306e2f8f3",
+    "hybrid_system_v50_2.py": "a92af6d61869e17f4984d36048307865e11f431729191ee2f265a426526e8ba4",
+    "constants.py": "43b734a173e284b91a50a7826b7c1631a3b31e8bc020507bc827f61d9bbe488d",
+    "extreme_scale_preprocessing.py": "984550eb56d3c56797a27c0db2d92ddb8b8fab92a3f805272f913188be6cd304",
+    "r2_canonical.py": "994ed7a4a08b1ad73dd6121a946c2c0e1cf3548fadd22455dc25ac549f8e2a01"
+  },
+  "source_engine_version": "5.4",
+  "archive_sha256": "25c26271e5728cddebadef5bde476253d82727e935d57e550dae12b82896fe1b",
+  "runtime": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "sympy": "1.14.0"
+  },
+  "datasets_exact": 75,
+  "hybrid_formulas_replayed": 128,
+  "metric_counts": {
+    "test_r2": {
+      "True": 128,
+      "False": 0,
+      "None": 0
+    },
+    "test_rmse": {
+      "True": 128,
+      "False": 0,
+      "None": 0
+    },
+    "test_mae": {
+      "True": 128,
+      "False": 0,
+      "None": 0
+    },
+    "train_r2": {
+      "True": 125,
+      "False": 3,
+      "None": 0
+    },
+    "train_rmse": {
+      "True": 122,
+      "False": 2,
+      "None": 4
+    }
+  },
+  "comparison_tolerance": {
+    "relative": 1e-08,
+    "absolute": 1e-12
+  },
+  "method": "Pure source functions executed in isolation; corrected original-space predictions; train metrics diagnostic, not necessarily same internal fit objective.",
+  "records": [
+    {
+      "seed": 42,
+      "equation_id": 1,
+      "equation": "Henderson-Hasselbalch",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9971517341755051,
+        "replayed": 0.9971517341755051,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.02483051145591741,
+        "replayed": 0.02483051145591741,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.02089152527883712,
+        "replayed": 0.02089152527883712,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9983506833239523,
+        "replayed": 0.9983506833239523,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.023766631645220596,
+        "replayed": 0.023766631645220596,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 1,
+      "equation": "Henderson-Hasselbalch",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9971511115166664,
+        "replayed": 0.9971511115166664,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.02483322540424541,
+        "replayed": 0.02483322540424541,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.020896349860111317,
+        "replayed": 0.020896349860111317,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9983506839175453,
+        "replayed": 0.9983506839175453,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.023766627368385706,
+        "replayed": 0.023766627368385706,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 2,
+      "equation": "Rate Law",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9985796204464549,
+        "replayed": 0.9985796204464549,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.03599927746095213,
+        "replayed": 0.03599927746095213,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.028484355370137892,
+        "replayed": 0.028484355370137892,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9976591540268434,
+        "replayed": 0.9976591540268434,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.03830519090625745,
+        "replayed": 0.03830519090625745,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 2,
+      "equation": "Rate Law",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9985807700449403,
+        "replayed": 0.9985807700449403,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.03598470632328816,
+        "replayed": 0.03598470632328816,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.02846869820553996,
+        "replayed": 0.02846869820553996,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9976591481099073,
+        "replayed": 0.9976591481099073,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.038305239318076376,
+        "replayed": 0.038305239318076376,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 3,
+      "equation": "Allometric Scaling",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9973145955772668,
+        "replayed": 0.9973145955772668,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.04357182873930771,
+        "replayed": 0.04357182873930771,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.034667966127904064,
+        "replayed": 0.034667966127904064,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9977695931942294,
+        "replayed": 0.9977695931942294,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.039383831813948576,
+        "replayed": 0.039383831813948576,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 3,
+      "equation": "Allometric Scaling",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9972164852991815,
+        "replayed": 0.9972164852991815,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.044360629225541244,
+        "replayed": 0.044360629225541244,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.03506314038866511,
+        "replayed": 0.03506314038866511,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.997735561587159,
+        "replayed": 0.997735561587159,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.039683154152126414,
+        "replayed": 0.039683154152126414,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 4,
+      "equation": "Michaelis-Menten",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9980637269282439,
+        "replayed": 0.9980637269282439,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.07968117663060076,
+        "replayed": 0.07968117663060076,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.06021162998741771,
+        "replayed": 0.06021162998741771,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9975408363362503,
+        "replayed": 0.9975408363362503,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.08973425499810983,
+        "replayed": 0.08973425499810983,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 4,
+      "equation": "Michaelis-Menten",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.998063466222034,
+        "replayed": 0.998063466222034,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.07968654071861524,
+        "replayed": 0.07968654071861524,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.06021601951607941,
+        "replayed": 0.06021601951607941,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9975408354032084,
+        "replayed": 0.9975408354032084,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.08973427202134036,
+        "replayed": 0.08973427202134036,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 5,
+      "equation": "Logistic Growth",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9978874609743278,
+        "replayed": 0.9978874609743278,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.9911183458520902,
+        "replayed": 0.9911183458520902,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.7490303585137557,
+        "replayed": 0.7490303585137557,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9974717975316721,
+        "replayed": 0.9974717975316721,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 1.0707201980777883,
+        "replayed": 1.0707201980777883,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 5,
+      "equation": "Logistic Growth",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9978870921881671,
+        "replayed": 0.9978870921881671,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.9912048518940517,
+        "replayed": 0.9912048518940517,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.7490631540766742,
+        "replayed": 0.7490631540766742,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9974717984361554,
+        "replayed": 0.9974717984361554,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 1.070720006548703,
+        "replayed": 1.070720006548703,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 6,
+      "equation": "Kinetic Energy",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9983002660578103,
+        "replayed": 0.9983002660578103,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 16.447186900002936,
+        "replayed": 16.447186900002936,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 13.648120241125687,
+        "replayed": 13.648120241125687,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9968488548566725,
+        "replayed": 0.9968488548566725,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 19.21768206482019,
+        "replayed": 19.21768206482019,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 6,
+      "equation": "Kinetic Energy",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9983336129404532,
+        "replayed": 0.9983336129404532,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 16.28505000058424,
+        "replayed": 16.28505000058424,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 13.635549292878864,
+        "replayed": 13.635549292878864,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9968442049259917,
+        "replayed": 0.9968442049259917,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 19.231855951413504,
+        "replayed": 19.231855951413504,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 7,
+      "equation": "Gravitational Force",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9551043536342186,
+        "replayed": 0.9551043536342186,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.024048782603629134,
+        "replayed": 0.024048782603629134,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.018322885110459524,
+        "replayed": 0.018322885110459524,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9978365834142814,
+        "replayed": 0.9978365834142814,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.027923717267910708,
+        "replayed": 0.027923717267910708,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 8,
+      "equation": "Ideal Gas Law",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9972413605951285,
+        "replayed": 0.9972413605951285,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 3641.0643644370152,
+        "replayed": 3641.0643644370152,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 3011.483873906471,
+        "replayed": 3011.483873906471,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9975545425830156,
+        "replayed": 0.9975545425827052,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 3633.1455583337424,
+        "replayed": 3633.1455583337424,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 8,
+      "equation": "Ideal Gas Law",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9972199293828533,
+        "replayed": 0.9972199293828533,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 3655.1802824485876,
+        "replayed": 3655.1802824485876,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 3021.9113357861256,
+        "replayed": 3021.9113357861256,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9975539677973101,
+        "replayed": 0.9975539677973101,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 3633.572504290025,
+        "replayed": 3633.572504290025,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 10,
+      "equation": "Price Impact",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9979566867769165,
+        "replayed": 0.9979566867769165,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.00053063072127855,
+        "replayed": 0.00053063072127855,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.0004234623125419449,
+        "replayed": 0.0004234623125419449,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9975748882943846,
+        "replayed": 0.9975748882943846,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0006518087784667949,
+        "replayed": 0.0006518087784667949,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 10,
+      "equation": "Price Impact",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9979566867769165,
+        "replayed": 0.9979566867769165,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.00053063072127855,
+        "replayed": 0.00053063072127855,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.0004234623125419449,
+        "replayed": 0.0004234623125419449,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9975748882943846,
+        "replayed": 0.9975748882943846,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0006518087784667949,
+        "replayed": 0.0006518087784667949,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 11,
+      "equation": "Constant Product",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9714022380917108,
+        "replayed": 0.9714022380917108,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 51.42308917970719,
+        "replayed": 51.42308917970719,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 41.58863916745084,
+        "replayed": 41.58863916745084,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9982280330220622,
+        "replayed": 0.9982280330220622,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 45.13537709532947,
+        "replayed": 45.13537709532947,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 11,
+      "equation": "Constant Product",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9714023711191218,
+        "replayed": 0.9714023711191218,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 51.42296957789367,
+        "replayed": 51.42296957789367,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 41.58892979669503,
+        "replayed": 41.58892979669503,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9982280327851779,
+        "replayed": 0.9982280327851779,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 45.13538011227745,
+        "replayed": 45.13538011227745,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 12,
+      "equation": "Value at Risk",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9954638429810956,
+        "replayed": 0.9954638429810956,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 17.91659175046006,
+        "replayed": 17.91659175046006,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 15.01025024551775,
+        "replayed": 15.01025024551775,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9979373334170412,
+        "replayed": 0.9979373334170412,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 15.480347460566177,
+        "replayed": 15.480347460566177,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 12,
+      "equation": "Value at Risk",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9954615104377689,
+        "replayed": 0.9954615104377689,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 17.92119761566172,
+        "replayed": 17.92119761566172,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 15.012784474983096,
+        "replayed": 15.012784474983096,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.997937339571425,
+        "replayed": 0.997937339571425,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 15.480324366171798,
+        "replayed": 15.480324366171798,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 13,
+      "equation": "Liquidation Price",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9965094069416506,
+        "replayed": 0.9965094069416506,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 52.8922677128878,
+        "replayed": 52.8922677128878,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 41.873839259795524,
+        "replayed": 41.873839259795524,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9973886884518919,
+        "replayed": 0.9973886884518919,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 48.81098474239211,
+        "replayed": 48.81098474239211,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 13,
+      "equation": "Liquidation Price",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9964433990822498,
+        "replayed": 0.9964433990822498,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 53.39002758054519,
+        "replayed": 53.39002758054519,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 42.05059998442253,
+        "replayed": 42.05059998442253,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9974064095575633,
+        "replayed": 0.9974064095575633,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 48.64508015548017,
+        "replayed": 48.64508015548017,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 14,
+      "equation": "Portfolio Std Dev",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9966804039809681,
+        "replayed": 0.9966804039809681,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.00323125705649647,
+        "replayed": 0.00323125705649647,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.0026525752104869437,
+        "replayed": 0.0026525752104869437,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9975539691824443,
+        "replayed": 0.9975539691824443,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0029747296825009097,
+        "replayed": 0.0029747296825009097,
+        "match": true
+      }
+    },
+    {
+      "seed": 42,
+      "equation_id": 14,
+      "equation": "Portfolio Std Dev",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9967258733197543,
+        "replayed": 0.9967258733197543,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.0032090510851872753,
+        "replayed": 0.0032090510851872753,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.0026436250903375974,
+        "replayed": 0.0026436250903375974,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9975455190273314,
+        "replayed": 0.9975455190273314,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.002979863561992222,
+        "replayed": 0.002979863561992222,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 1,
+      "equation": "Henderson-Hasselbalch",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9969655990460813,
+        "replayed": 0.9969655990460813,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.032816774729707426,
+        "replayed": 0.032816774729707426,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.02471571850033504,
+        "replayed": 0.02471571850033504,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.99722073339321,
+        "replayed": 0.99722073339321,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.03127107832802588,
+        "replayed": 0.03127107832802588,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 1,
+      "equation": "Henderson-Hasselbalch",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9969655990460813,
+        "replayed": 0.9969655990460813,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.032816774729707426,
+        "replayed": 0.032816774729707426,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.02471571850033504,
+        "replayed": 0.02471571850033504,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.99722073339321,
+        "replayed": 0.99722073339321,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.03127107832802588,
+        "replayed": 0.03127107832802588,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 2,
+      "equation": "Rate Law",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.995397467781455,
+        "replayed": 0.995397467781455,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.04516851693022467,
+        "replayed": 0.04516851693022467,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.03440122918509923,
+        "replayed": 0.03440122918509923,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.997847379028546,
+        "replayed": 0.997847379028546,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.03889097025465328,
+        "replayed": 0.03889097025465328,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 2,
+      "equation": "Rate Law",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9953966941119835,
+        "replayed": 0.9953966941119835,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.04517231310508338,
+        "replayed": 0.04517231310508338,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.034406241705981944,
+        "replayed": 0.034406241705981944,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9978473850969288,
+        "replayed": 0.9978473850969288,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.03889091543648838,
+        "replayed": 0.03889091543648838,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 3,
+      "equation": "Allometric Scaling",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9969924452403511,
+        "replayed": 0.9969924452403511,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.043957889948080434,
+        "replayed": 0.043957889948080434,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.03579847553803047,
+        "replayed": 0.03579847553803047,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9972911612796213,
+        "replayed": 0.9972911612796213,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.04428497636787539,
+        "replayed": 0.04428497636787539,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 3,
+      "equation": "Allometric Scaling",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9969320836508075,
+        "replayed": 0.9969320836508075,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.04439681575330738,
+        "replayed": 0.04439681575330738,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.036218767756997686,
+        "replayed": 0.036218767756997686,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9972806592708082,
+        "replayed": 0.9972806592708082,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.04437073845241039,
+        "replayed": 0.04437073845241039,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 4,
+      "equation": "Michaelis-Menten",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9973077425821425,
+        "replayed": 0.9973077425821425,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.09074717312340594,
+        "replayed": 0.09074717312340594,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.06690100605357478,
+        "replayed": 0.06690100605357478,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9978512675846327,
+        "replayed": 0.9978512675846327,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.07988168559994444,
+        "replayed": 0.07988168559994444,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 4,
+      "equation": "Michaelis-Menten",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9973077425821425,
+        "replayed": 0.9973077425821425,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.09074717312340594,
+        "replayed": 0.09074717312340594,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.06690100605357478,
+        "replayed": 0.06690100605357478,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9978512675846327,
+        "replayed": 0.9978512675846327,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.07988168559994444,
+        "replayed": 0.07988168559994444,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 5,
+      "equation": "Logistic Growth",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9968494189729596,
+        "replayed": 0.9968494189729596,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 1.153407101351682,
+        "replayed": 1.153407101351682,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.9183334667546447,
+        "replayed": 0.9183334667546447,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9981220021501377,
+        "replayed": 0.9981220021501377,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.9271303768166835,
+        "replayed": 0.9271303768166835,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 5,
+      "equation": "Logistic Growth",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9968494189729596,
+        "replayed": 0.9968494189729596,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 1.153407101351682,
+        "replayed": 1.153407101351682,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.9183334667546447,
+        "replayed": 0.9183334667546447,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9981220021501377,
+        "replayed": 0.9981220021501377,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.9271303768166835,
+        "replayed": 0.9271303768166835,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 6,
+      "equation": "Kinetic Energy",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9985199300709515,
+        "replayed": 0.9985199300709515,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 17.246622612655152,
+        "replayed": 17.246622612655152,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 13.995061127280493,
+        "replayed": 13.995061127280493,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9973264219740241,
+        "replayed": 0.9973264219740241,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 18.964172613461333,
+        "replayed": 18.964172613461333,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 6,
+      "equation": "Kinetic Energy",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9985855944033891,
+        "replayed": 0.9985855944033891,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 16.85970323359461,
+        "replayed": 16.85970323359461,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 13.820768211357016,
+        "replayed": 13.820768211357016,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9973087715578771,
+        "replayed": 0.9973087715578771,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 19.026668434405114,
+        "replayed": 19.026668434405114,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 7,
+      "equation": "Gravitational Force",
+      "arm": "hypatia_nollm",
+      "success": false,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.7013605148826055,
+        "replayed": 0.7013605148826055,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.11659877811549846,
+        "replayed": 0.11659877811549846,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.09238043318632967,
+        "replayed": 0.09238043318632967,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9978462173675965,
+        "replayed": 0.9978461967186602,
+        "match": false
+      },
+      "train_rmse": {
+        "recorded": null,
+        "replayed": 0.1140472171566651,
+        "match": null
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 8,
+      "equation": "Ideal Gas Law",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9981528601432924,
+        "replayed": 0.9981528601432924,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 2195.1601895934646,
+        "replayed": 2195.1601895934646,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 1728.7300951855182,
+        "replayed": 1728.7300951855182,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9968722532361703,
+        "replayed": 0.9968722532364772,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 2232.1761765175456,
+        "replayed": 2232.1761765175456,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 8,
+      "equation": "Ideal Gas Law",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9982754563269783,
+        "replayed": 0.9982754563269783,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 2121.0623094660277,
+        "replayed": 2121.0623094660277,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 1701.6081867237451,
+        "replayed": 1701.6081867237451,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9968126954114527,
+        "replayed": 0.9968126954114527,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 2253.3282474490725,
+        "replayed": 2253.3282474490725,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 10,
+      "equation": "Price Impact",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9975939408363912,
+        "replayed": 0.9975939408363912,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.0006341247087612421,
+        "replayed": 0.0006341247087612421,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.0005257262776727927,
+        "replayed": 0.0005257262776727927,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.997343775212577,
+        "replayed": 0.997343775212577,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0006107698373052991,
+        "replayed": 0.0006107698373052991,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 10,
+      "equation": "Price Impact",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9967823423385787,
+        "replayed": 0.9967823423385787,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.000733316476060585,
+        "replayed": 0.000733316476060585,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.0005969765742116413,
+        "replayed": 0.0005969765742116413,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9962619997414175,
+        "replayed": 0.9962619997414175,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0007245441134431223,
+        "replayed": 0.0007245441134431223,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 11,
+      "equation": "Constant Product",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9920542370160312,
+        "replayed": 0.9920542370160312,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 51.63719766602367,
+        "replayed": 51.63719766602367,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 40.9232751903642,
+        "replayed": 40.9232751903642,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9977879828564398,
+        "replayed": 0.9977879828564398,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 56.6443622261642,
+        "replayed": 56.6443622261642,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 11,
+      "equation": "Constant Product",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9920542370160312,
+        "replayed": 0.9920542370160312,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 51.63719766602367,
+        "replayed": 51.63719766602367,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 40.9232751903642,
+        "replayed": 40.9232751903642,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9977879828564398,
+        "replayed": 0.9977879828564398,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 56.6443622261642,
+        "replayed": 56.6443622261642,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 12,
+      "equation": "Value at Risk",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9956210648932134,
+        "replayed": 0.9956210648932134,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 22.4797913697196,
+        "replayed": 22.4797913697196,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 17.041816687704028,
+        "replayed": 17.041816687704028,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9977642785876571,
+        "replayed": 0.9977642785876571,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 18.115175912636147,
+        "replayed": 18.115175912636147,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 12,
+      "equation": "Value at Risk",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9956209335368734,
+        "replayed": 0.9956209335368734,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 22.480128533996197,
+        "replayed": 22.480128533996197,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 17.04198279832865,
+        "replayed": 17.04198279832865,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9977642788694736,
+        "replayed": 0.9977642788694736,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 18.11517477091196,
+        "replayed": 18.11517477091196,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 13,
+      "equation": "Liquidation Price",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9968507063649312,
+        "replayed": 0.9968507063649312,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 48.1000815660253,
+        "replayed": 48.1000815660253,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 41.624527239820566,
+        "replayed": 41.624527239820566,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9974091502040376,
+        "replayed": 0.9974091502040376,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 44.10916043769992,
+        "replayed": 44.10916043769992,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 13,
+      "equation": "Liquidation Price",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9968507063649312,
+        "replayed": 0.9968507063649312,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 48.1000815660253,
+        "replayed": 48.1000815660253,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 41.624527239820566,
+        "replayed": 41.624527239820566,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9974091502040376,
+        "replayed": 0.9974091502040376,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 44.10916043769992,
+        "replayed": 44.10916043769992,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 14,
+      "equation": "Portfolio Std Dev",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9978230445356874,
+        "replayed": 0.9978230445356874,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.002696692041300079,
+        "replayed": 0.002696692041300079,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.002282710972586216,
+        "replayed": 0.002282710972586216,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9975357482732747,
+        "replayed": 0.9975357482732747,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0031901974355697926,
+        "replayed": 0.0031901974355697926,
+        "match": true
+      }
+    },
+    {
+      "seed": 99,
+      "equation_id": 14,
+      "equation": "Portfolio Std Dev",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9978230445356874,
+        "replayed": 0.9978230445356874,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.0026966920413000767,
+        "replayed": 0.0026966920413000767,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.0022827109725862132,
+        "replayed": 0.0022827109725862132,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9975357482732747,
+        "replayed": 0.9975357482732747,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.003190197435569792,
+        "replayed": 0.003190197435569792,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 0,
+      "equation": "Arrhenius",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9975239503001729,
+        "replayed": 0.9975239503001729,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.06244704216344856,
+        "replayed": 0.06244704216344856,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.05147204564133824,
+        "replayed": 0.05147204564133824,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9977647845095418,
+        "replayed": 0.9977647845095418,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.064690862707368,
+        "replayed": 0.064690862707368,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 1,
+      "equation": "Henderson-Hasselbalch",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9985227473261369,
+        "replayed": 0.9985227473261369,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.02938141924819369,
+        "replayed": 0.02938141924819369,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.023250298642765434,
+        "replayed": 0.023250298642765434,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9968110738553069,
+        "replayed": 0.9968110738553069,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.03180228521764406,
+        "replayed": 0.03180228521764406,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 1,
+      "equation": "Henderson-Hasselbalch",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.998522740080797,
+        "replayed": 0.998522740080797,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.029381491300222565,
+        "replayed": 0.029381491300222565,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.02325043988440707,
+        "replayed": 0.02325043988440707,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9968110738932192,
+        "replayed": 0.9968110738932192,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.03180228502859948,
+        "replayed": 0.03180228502859948,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 2,
+      "equation": "Rate Law",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.997034243153403,
+        "replayed": 0.997034243153403,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.04607249008195842,
+        "replayed": 0.04607249008195842,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.038100875658903355,
+        "replayed": 0.038100875658903355,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.996997794734015,
+        "replayed": 0.996997794734015,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.045318265032586395,
+        "replayed": 0.045318265032586395,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 2,
+      "equation": "Rate Law",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9970345542569058,
+        "replayed": 0.9970345542569058,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.04607007355058202,
+        "replayed": 0.04607007355058202,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.03809178557123334,
+        "replayed": 0.03809178557123334,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9969977914476623,
+        "replayed": 0.9969977914476623,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.045318289836312586,
+        "replayed": 0.045318289836312586,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 3,
+      "equation": "Allometric Scaling",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9972678112462422,
+        "replayed": 0.9972678112462422,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.04262024884560356,
+        "replayed": 0.04262024884560356,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.031508084321379186,
+        "replayed": 0.031508084321379186,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9978933745068369,
+        "replayed": 0.9978933745068369,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.03863856618144106,
+        "replayed": 0.03863856618144106,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 3,
+      "equation": "Allometric Scaling",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9973395451080157,
+        "replayed": 0.9973395451080157,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.042057028168260305,
+        "replayed": 0.042057028168260305,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.03077828482558841,
+        "replayed": 0.03077828482558841,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9978872416594242,
+        "replayed": 0.9978872416594242,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.03869476796438051,
+        "replayed": 0.03869476796438051,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 4,
+      "equation": "Michaelis-Menten",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9974437745377308,
+        "replayed": 0.9974437745377308,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.09945504364120884,
+        "replayed": 0.09945504364120884,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.0808492469148058,
+        "replayed": 0.0808492469148058,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9971507286991483,
+        "replayed": 0.9971507286991483,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.09018198565343602,
+        "replayed": 0.09018198565343602,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 4,
+      "equation": "Michaelis-Menten",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9974446417832532,
+        "replayed": 0.9974446417832532,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.099438171252716,
+        "replayed": 0.099438171252716,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.08082973480313042,
+        "replayed": 0.08082973480313042,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9971507344990488,
+        "replayed": 0.9971507344990488,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.09018189386737087,
+        "replayed": 0.09018189386737087,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 5,
+      "equation": "Logistic Growth",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9967969944228228,
+        "replayed": 0.9967969944228228,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 1.126700353636422,
+        "replayed": 1.126700353636422,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.9081482063379269,
+        "replayed": 0.9081482063379269,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9975809627289323,
+        "replayed": 0.9975809627289323,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 1.0216259742710538,
+        "replayed": 1.0216259742710538,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 5,
+      "equation": "Logistic Growth",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9967969915321955,
+        "replayed": 0.9967969915321955,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 1.1267008620448418,
+        "replayed": 1.1267008620448418,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.908148244914222,
+        "replayed": 0.908148244914222,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9975809627293106,
+        "replayed": 0.9975809627293106,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 1.0216259741911462,
+        "replayed": 1.0216259741911462,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 6,
+      "equation": "Kinetic Energy",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.99739985797673,
+        "replayed": 0.99739985797673,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 20.982259861701152,
+        "replayed": 20.982259861701152,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 17.04650035402465,
+        "replayed": 17.04650035402465,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9977778174478491,
+        "replayed": 0.9977778174478491,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 18.813457664370077,
+        "replayed": 18.813457664370077,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 6,
+      "equation": "Kinetic Energy",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9973642707892129,
+        "replayed": 0.9973642707892129,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 21.125360122189008,
+        "replayed": 21.125360122189008,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 17.08734575208205,
+        "replayed": 17.08734575208205,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9977585477527079,
+        "replayed": 0.9977585477527079,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 18.894852206451954,
+        "replayed": 18.894852206451954,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 7,
+      "equation": "Gravitational Force",
+      "arm": "hypatia_nollm",
+      "success": false,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9494017864534148,
+        "replayed": 0.9494017864534148,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.03267606960246445,
+        "replayed": 0.03267606960246445,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.02578026724238843,
+        "replayed": 0.02578026724238843,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.998119823086839,
+        "replayed": 0.9981198169771094,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": null,
+        "replayed": 0.029959526762497773,
+        "match": null
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 7,
+      "equation": "Gravitational Force",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9501345513209376,
+        "replayed": 0.9501345513209376,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.03243859878512178,
+        "replayed": 0.03243859878512178,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.02565981040293473,
+        "replayed": 0.02565981040293473,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9980883391653929,
+        "replayed": 0.9980883391653929,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.030209275291855624,
+        "replayed": 0.030209275291855624,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 8,
+      "equation": "Ideal Gas Law",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9987151181213331,
+        "replayed": 0.9987151181213331,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 3311.1592718429924,
+        "replayed": 3311.1592718429924,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 2658.4627956951786,
+        "replayed": 2658.4627956951786,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9969286550947305,
+        "replayed": 0.9969286550948636,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 3329.245698441473,
+        "replayed": 3329.245698441473,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 8,
+      "equation": "Ideal Gas Law",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9987307415645433,
+        "replayed": 0.9987307415645433,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 3290.9667816785072,
+        "replayed": 3290.9667816785072,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 2632.0086088251314,
+        "replayed": 2632.0086088251314,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9969266749007676,
+        "replayed": 0.9969266749007676,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 3330.3187609946485,
+        "replayed": 3330.3187609946485,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 10,
+      "equation": "Price Impact",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9957566261893815,
+        "replayed": 0.9957566261893815,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.0005863342212190864,
+        "replayed": 0.0005863342212190864,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.00041062716944669127,
+        "replayed": 0.00041062716944669127,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.997760198014079,
+        "replayed": 0.997760198014079,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0005464987929730357,
+        "replayed": 0.0005464987929730357,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 10,
+      "equation": "Price Impact",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9957566261893815,
+        "replayed": 0.9957566261893815,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.0005863342212190864,
+        "replayed": 0.0005863342212190864,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.00041062716944669127,
+        "replayed": 0.00041062716944669127,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.997760198014079,
+        "replayed": 0.997760198014079,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0005464987929730357,
+        "replayed": 0.0005464987929730357,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 11,
+      "equation": "Constant Product",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9985015678337107,
+        "replayed": 0.9985015678337107,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 67.93694104624501,
+        "replayed": 67.93694104624501,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 53.490830151366175,
+        "replayed": 53.490830151366175,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.996614457880061,
+        "replayed": 0.996614457880061,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 60.44264372069211,
+        "replayed": 60.44264372069211,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 11,
+      "equation": "Constant Product",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9985015154184018,
+        "replayed": 0.9985015154184018,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 67.93812925639253,
+        "replayed": 67.93812925639253,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 53.49174805337259,
+        "replayed": 53.49174805337259,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9966144578846801,
+        "replayed": 0.9966144578846801,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 60.4426436794589,
+        "replayed": 60.4426436794589,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 12,
+      "equation": "Value at Risk",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.997040935440307,
+        "replayed": 0.997040935440307,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 20.78848320357886,
+        "replayed": 20.78848320357886,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 16.42987736198372,
+        "replayed": 16.42987736198372,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9978051180161003,
+        "replayed": 0.9978051180161003,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 16.776987051001647,
+        "replayed": 16.776987051001647,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 12,
+      "equation": "Value at Risk",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9970408969696622,
+        "replayed": 0.9970408969696622,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 20.788618338135183,
+        "replayed": 20.788618338135183,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 16.429870362125158,
+        "replayed": 16.429870362125158,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9978051180073261,
+        "replayed": 0.9978051180073261,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 16.776987084535246,
+        "replayed": 16.776987084535246,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 13,
+      "equation": "Liquidation Price",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9975291862792269,
+        "replayed": 0.9975291862792269,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 50.73959770816321,
+        "replayed": 50.73959770816321,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 41.63746773917232,
+        "replayed": 41.63746773917232,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9968561711591747,
+        "replayed": 0.9968561711591747,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 51.34021540385773,
+        "replayed": 51.34021540385773,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 13,
+      "equation": "Liquidation Price",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9975277772609434,
+        "replayed": 0.9975277772609434,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 50.754063151406214,
+        "replayed": 50.754063151406214,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 41.650817354626554,
+        "replayed": 41.650817354626554,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9968561691452965,
+        "replayed": 0.9968561691452965,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 51.34023184764819,
+        "replayed": 51.34023184764819,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 14,
+      "equation": "Portfolio Std Dev",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9945516065288637,
+        "replayed": 0.9945516065288637,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.004194508965996824,
+        "replayed": 0.004194508965996824,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.003321135503132985,
+        "replayed": 0.003321135503132985,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9965369413649168,
+        "replayed": 0.9965369413649168,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0038360491292021843,
+        "replayed": 0.0038360491292021843,
+        "match": true
+      }
+    },
+    {
+      "seed": 123,
+      "equation_id": 14,
+      "equation": "Portfolio Std Dev",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9957320037921402,
+        "replayed": 0.9957320037921402,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.0037124354199886272,
+        "replayed": 0.0037124354199886272,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.002828431007582433,
+        "replayed": 0.002828431007582433,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9979058275242091,
+        "replayed": 0.9979058275242091,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.002983049512525501,
+        "replayed": 0.002983049512525501,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 0,
+      "equation": "Arrhenius",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": true,
+      "test_r2": {
+        "recorded": 0.03990271151739644,
+        "replayed": 0.03990271151739644,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 1.096620184962292,
+        "replayed": 1.096620184962292,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.7932034419366677,
+        "replayed": 0.7932034419366677,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.024075035258975697,
+        "replayed": 0.02407503525897592,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 2.537590589539786,
+        "replayed": 1.3336657182531326,
+        "match": false
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 1,
+      "equation": "Henderson-Hasselbalch",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9961861588700374,
+        "replayed": 0.9961861588700374,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.0263249957510184,
+        "replayed": 0.0263249957510184,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.021565267897201968,
+        "replayed": 0.021565267897201968,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.997720635582207,
+        "replayed": 0.997720635582207,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.029123990702391005,
+        "replayed": 0.029123990702391005,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 1,
+      "equation": "Henderson-Hasselbalch",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9961861588700374,
+        "replayed": 0.9961861588700374,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.0263249957510184,
+        "replayed": 0.0263249957510184,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.021565267897201968,
+        "replayed": 0.021565267897201968,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.997720635582207,
+        "replayed": 0.997720635582207,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.029123990702391005,
+        "replayed": 0.029123990702391005,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 2,
+      "equation": "Rate Law",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.99717020207236,
+        "replayed": 0.99717020207236,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.03942464185433874,
+        "replayed": 0.03942464185433874,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.03105821834535404,
+        "replayed": 0.03105821834535404,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9970175247039791,
+        "replayed": 0.9970175247039791,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.04032341963918559,
+        "replayed": 0.04032341963918559,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 2,
+      "equation": "Rate Law",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.997169810199521,
+        "replayed": 0.997169810199521,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.03942737153891319,
+        "replayed": 0.039427371538913174,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.03106433937529981,
+        "replayed": 0.031064339375299788,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9970175268858763,
+        "replayed": 0.9970175268858763,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.040323404889428434,
+        "replayed": 0.040323404889428434,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 3,
+      "equation": "Allometric Scaling",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9981233220555543,
+        "replayed": 0.9981233220555543,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.04073022632634763,
+        "replayed": 0.04073022632634763,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.03188016964636604,
+        "replayed": 0.03188016964636604,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9980500900694536,
+        "replayed": 0.9980500900694536,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.03601572234590869,
+        "replayed": 0.03601572234590869,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 3,
+      "equation": "Allometric Scaling",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9980770069926214,
+        "replayed": 0.9980770069926214,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.04122975943809358,
+        "replayed": 0.04122975943809358,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.03238051841100052,
+        "replayed": 0.032380518411000536,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9980468882180669,
+        "replayed": 0.9980468882180669,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.03604528004200188,
+        "replayed": 0.03604528004200187,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 4,
+      "equation": "Michaelis-Menten",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9969657123511856,
+        "replayed": 0.9969657123511856,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.10300336687521719,
+        "replayed": 0.10300336687521719,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.08114832334502803,
+        "replayed": 0.08114832334502803,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9974329326651598,
+        "replayed": 0.9974329326651598,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0944633012376594,
+        "replayed": 0.0944633012376594,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 4,
+      "equation": "Michaelis-Menten",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9969652163570979,
+        "replayed": 0.9969652163570979,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.10301178515642036,
+        "replayed": 0.10301178515642036,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.08114525951466156,
+        "replayed": 0.08114525951466156,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9974329364827149,
+        "replayed": 0.9974329364827149,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.09446323099816854,
+        "replayed": 0.09446323099816854,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 5,
+      "equation": "Logistic Growth",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9967842095612771,
+        "replayed": 0.9967842095612771,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 1.2623220145148129,
+        "replayed": 1.2623220145148129,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.9873480678963897,
+        "replayed": 0.9873480678963897,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9970158582187985,
+        "replayed": 0.9970158582187985,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 1.139365406572733,
+        "replayed": 1.139365406572733,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 5,
+      "equation": "Logistic Growth",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9967843939057336,
+        "replayed": 0.9967843939057336,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 1.2622858328349056,
+        "replayed": 1.2622858328349056,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.9873137014813718,
+        "replayed": 0.9873137014813718,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.997015858258978,
+        "replayed": 0.997015858258978,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 1.1393653989023231,
+        "replayed": 1.1393653989023231,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 6,
+      "equation": "Kinetic Energy",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9981171809185562,
+        "replayed": 0.9981171809185562,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 18.923009694801664,
+        "replayed": 18.923009694801664,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 15.719886066179706,
+        "replayed": 15.719886066179706,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.997171764294625,
+        "replayed": 0.997171764294625,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 20.21184593852441,
+        "replayed": 20.21184593852441,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 6,
+      "equation": "Kinetic Energy",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9981165287409673,
+        "replayed": 0.9981165287409673,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 18.926286720844697,
+        "replayed": 18.926286720844697,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 15.728829465939128,
+        "replayed": 15.728829465939128,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.997171754445699,
+        "replayed": 0.997171754445699,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 20.211881130923583,
+        "replayed": 20.211881130923583,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 7,
+      "equation": "Gravitational Force",
+      "arm": "hypatia_nollm",
+      "success": false,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.999379136406924,
+        "replayed": 0.999379136406924,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.0408344296787021,
+        "replayed": 0.0408344296787021,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.032461260630719455,
+        "replayed": 0.032461260630719455,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9959929677238458,
+        "replayed": 0.9959929673871616,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": null,
+        "replayed": 0.054988917764787544,
+        "match": null
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 7,
+      "equation": "Gravitational Force",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9993822939554158,
+        "replayed": 0.9993822939554158,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.04073046075060063,
+        "replayed": 0.04073046075060063,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.032108936175442714,
+        "replayed": 0.032108936175442714,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9959915377845279,
+        "replayed": 0.9959915377845279,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.05499872618149111,
+        "replayed": 0.05499872618149111,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 8,
+      "equation": "Ideal Gas Law",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9978525199832184,
+        "replayed": 0.9978525199832184,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 5910.6226080883325,
+        "replayed": 5910.6226080883325,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 4744.223517423726,
+        "replayed": 4744.223517423726,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9976256220895674,
+        "replayed": 0.9976256220896027,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 5908.443058951432,
+        "replayed": 5908.443058951432,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 10,
+      "equation": "Price Impact",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.998037277759076,
+        "replayed": 0.998037277759076,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.0005634126548208811,
+        "replayed": 0.0005634126548208811,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.0004255728127310103,
+        "replayed": 0.0004255728127310103,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9975708047207145,
+        "replayed": 0.9976382573126265,
+        "match": false
+      },
+      "train_rmse": {
+        "recorded": 0.0005913071096576727,
+        "replayed": 0.0005913071096576727,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 10,
+      "equation": "Price Impact",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": true,
+      "test_r2": {
+        "recorded": 0.9980359701996978,
+        "replayed": 0.9980359701996978,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.0005636002954432023,
+        "replayed": 0.0005636002954432023,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.0004259484548836327,
+        "replayed": 0.0004259484548836327,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9976382772403695,
+        "replayed": 0.9976382772403695,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.023685472055376796,
+        "replayed": 0.0005913046150080613,
+        "match": false
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 11,
+      "equation": "Constant Product",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9986365802518582,
+        "replayed": 0.9986365802518582,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 54.10032031225809,
+        "replayed": 54.10032031225809,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 42.61158349816563,
+        "replayed": 42.61158349816563,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9973421288877381,
+        "replayed": 0.9973421288877381,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 55.65470873273691,
+        "replayed": 55.65470873273691,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 11,
+      "equation": "Constant Product",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9986365802518582,
+        "replayed": 0.9986365802518582,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 54.10032031225809,
+        "replayed": 54.10032031225809,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 42.61158349816563,
+        "replayed": 42.61158349816563,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9973421288877381,
+        "replayed": 0.9973421288877381,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 55.65470873273691,
+        "replayed": 55.65470873273691,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 12,
+      "equation": "Value at Risk",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9958786329616273,
+        "replayed": 0.9958786329616273,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 20.19543719350433,
+        "replayed": 20.19543719350433,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 15.445116412104799,
+        "replayed": 15.445116412104799,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.997684100471548,
+        "replayed": 0.997684100471548,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 14.920048862061353,
+        "replayed": 14.920048862061353,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 12,
+      "equation": "Value at Risk",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9958778325323498,
+        "replayed": 0.9958778325323498,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 20.19739822175715,
+        "replayed": 20.19739822175715,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 15.44699056602044,
+        "replayed": 15.44699056602044,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9976840968331465,
+        "replayed": 0.9976840968331464,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 14.92006058215261,
+        "replayed": 14.92006058215261,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 13,
+      "equation": "Liquidation Price",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9981320373171434,
+        "replayed": 0.9981320373171434,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 44.122596624787775,
+        "replayed": 44.122596624787775,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 36.96127459699447,
+        "replayed": 36.96127459699447,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9974681201761839,
+        "replayed": 0.9974681201761839,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 44.03594388905031,
+        "replayed": 44.03594388905031,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 13,
+      "equation": "Liquidation Price",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9980432218229548,
+        "replayed": 0.9980432218229548,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 45.15935839597558,
+        "replayed": 45.15935839597558,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 38.321111995194954,
+        "replayed": 38.321111995194954,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9974354917123099,
+        "replayed": 0.9974354917123099,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 44.31878229052417,
+        "replayed": 44.31878229052417,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 14,
+      "equation": "Portfolio Std Dev",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9973282814039632,
+        "replayed": 0.9973282814039632,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.002857696070982834,
+        "replayed": 0.002857696070982834,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.0023105922785844196,
+        "replayed": 0.0023105922785844196,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9977852157834493,
+        "replayed": 0.9977852157834493,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0029566412467413386,
+        "replayed": 0.0029566412467413386,
+        "match": true
+      }
+    },
+    {
+      "seed": 777,
+      "equation_id": 14,
+      "equation": "Portfolio Std Dev",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9973267288861953,
+        "replayed": 0.9973267288861953,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.002858526244414283,
+        "replayed": 0.002858526244414283,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.002331393996477864,
+        "replayed": 0.002331393996477864,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9977789166118219,
+        "replayed": 0.9977789166118219,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0029608428223819004,
+        "replayed": 0.0029608428223819004,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 1,
+      "equation": "Henderson-Hasselbalch",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9979509355424908,
+        "replayed": 0.9979509355424908,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.02417252071957185,
+        "replayed": 0.02417252071957185,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.02049008680589297,
+        "replayed": 0.02049008680589297,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9976094902281122,
+        "replayed": 0.9976094902281122,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.02611383407199075,
+        "replayed": 0.02611383407199075,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 1,
+      "equation": "Henderson-Hasselbalch",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9979508923372339,
+        "replayed": 0.9979508923372339,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.024172775561350997,
+        "replayed": 0.024172775561350997,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.020490499223330495,
+        "replayed": 0.020490499223330495,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.99760949023812,
+        "replayed": 0.99760949023812,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.026113834017328034,
+        "replayed": 0.026113834017328034,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 2,
+      "equation": "Rate Law",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9980220959478919,
+        "replayed": 0.9980220959478919,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.04384602666736604,
+        "replayed": 0.04384602666736604,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.03418243615093279,
+        "replayed": 0.03418243615093279,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9969120353949467,
+        "replayed": 0.9969120353949467,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.04388600817691071,
+        "replayed": 0.04388600817691071,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 2,
+      "equation": "Rate Law",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9980198518292678,
+        "replayed": 0.9980198518292678,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.043870893341500565,
+        "replayed": 0.04387089334150057,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.03418934101061318,
+        "replayed": 0.03418934101061319,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9969120359887491,
+        "replayed": 0.9969120359887491,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.043886003957364174,
+        "replayed": 0.043886003957364174,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 3,
+      "equation": "Allometric Scaling",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9963852805706896,
+        "replayed": 0.9963852805706896,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.04700824849861413,
+        "replayed": 0.04700824849861413,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.035250490556303096,
+        "replayed": 0.035250490556303096,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9971689993402237,
+        "replayed": 0.9971689993402237,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.044998909290317926,
+        "replayed": 0.044998909290317926,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 3,
+      "equation": "Allometric Scaling",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.49579678434878316,
+        "replayed": 0.49579678434878305,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.5551873712754939,
+        "replayed": 0.5551873712754939,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.5112136115465976,
+        "replayed": 0.5112136115465977,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.5911684557730412,
+        "replayed": 0.5911684557730412,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.5407595532473606,
+        "replayed": 0.5407595532473606,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 4,
+      "equation": "Michaelis-Menten",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9979387387520076,
+        "replayed": 0.9979387387520076,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.08204410678685722,
+        "replayed": 0.08204410678685722,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.0625944368462042,
+        "replayed": 0.0625944368462042,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9971939345692226,
+        "replayed": 0.9971939345692226,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0926861315981895,
+        "replayed": 0.0926861315981895,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 4,
+      "equation": "Michaelis-Menten",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9979318947725468,
+        "replayed": 0.9979318947725468,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.08218019891548212,
+        "replayed": 0.08218019891548212,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.06280530739646367,
+        "replayed": 0.06280530739646367,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9971939196534769,
+        "replayed": 0.9971939196534769,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.09268637793616095,
+        "replayed": 0.09268637793616095,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 5,
+      "equation": "Logistic Growth",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9969335245930155,
+        "replayed": 0.9969335245930155,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 1.2955911662228394,
+        "replayed": 1.2955911662228394,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 1.0687887014683075,
+        "replayed": 1.0687887014683075,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9972688465386335,
+        "replayed": 0.9972688465386335,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 1.221739178853145,
+        "replayed": 1.221739178853145,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 5,
+      "equation": "Logistic Growth",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9969335916064234,
+        "replayed": 0.9969335916064234,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 1.295577009505104,
+        "replayed": 1.295577009505104,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 1.0687747791165962,
+        "replayed": 1.0687747791165962,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9972688464987416,
+        "replayed": 0.9972688464987416,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 1.2217391877756478,
+        "replayed": 1.2217391877756478,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 6,
+      "equation": "Kinetic Energy",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9980444796503757,
+        "replayed": 0.9980444796503757,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 17.034458779103453,
+        "replayed": 17.034458779103453,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 13.921208055044954,
+        "replayed": 13.921208055044954,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9972967893681066,
+        "replayed": 0.9972967893681066,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 19.42447588531329,
+        "replayed": 19.42447588531329,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 6,
+      "equation": "Kinetic Energy",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9981076767536607,
+        "replayed": 0.9981076767536607,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 16.756944531868,
+        "replayed": 16.756944531868,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 13.69310263065214,
+        "replayed": 13.69310263065214,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9972352727962518,
+        "replayed": 0.9972352727962518,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 19.64425255131464,
+        "replayed": 19.64425255131464,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 7,
+      "equation": "Gravitational Force",
+      "arm": "hypatia_nollm",
+      "success": false,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9963806031844235,
+        "replayed": 0.9963806031844235,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.058352263691072694,
+        "replayed": 0.058352263691072694,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.046958750617242015,
+        "replayed": 0.046958750617242015,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9981085504619774,
+        "replayed": 0.9981084927947546,
+        "match": false
+      },
+      "train_rmse": {
+        "recorded": null,
+        "replayed": 0.07610943141708457,
+        "match": null
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 7,
+      "equation": "Gravitational Force",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.996358427087665,
+        "replayed": 0.996358427087665,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.05853075328926656,
+        "replayed": 0.05853075328926656,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.04695376576976039,
+        "replayed": 0.04695376576976039,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9981076099109268,
+        "replayed": 0.9981076099109268,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.07612719184291372,
+        "replayed": 0.07612719184291372,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 8,
+      "equation": "Ideal Gas Law",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9947817620210495,
+        "replayed": 0.9947817620210495,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 2634.1906223368946,
+        "replayed": 2634.1906223368946,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 2058.320531505687,
+        "replayed": 2058.320531505687,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.997972200775459,
+        "replayed": 0.9979722007752804,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 2647.9111737585436,
+        "replayed": 2647.9111737585436,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 10,
+      "equation": "Price Impact",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9969272348400462,
+        "replayed": 0.9969272348400462,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.000723525850781659,
+        "replayed": 0.000723525850781659,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.0005671430798208535,
+        "replayed": 0.0005671430798208535,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9973425794431064,
+        "replayed": 0.9973425794431064,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0007184988679822086,
+        "replayed": 0.0007184988679822086,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 10,
+      "equation": "Price Impact",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9969272348400462,
+        "replayed": 0.9969272348400462,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.000723525850781659,
+        "replayed": 0.000723525850781659,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.0005671430798208535,
+        "replayed": 0.0005671430798208535,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9973425794431064,
+        "replayed": 0.9973425794431064,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0007184988679822086,
+        "replayed": 0.0007184988679822086,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 11,
+      "equation": "Constant Product",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.987873865026577,
+        "replayed": 0.987873865026577,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 37.6577162002404,
+        "replayed": 37.6577162002404,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 30.10260117971694,
+        "replayed": 30.10260117971694,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9980367840835976,
+        "replayed": 0.9980367840835976,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 32.52317450447137,
+        "replayed": 32.52317450447137,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 11,
+      "equation": "Constant Product",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9878743402307765,
+        "replayed": 0.9878743402307765,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 37.656978319611326,
+        "replayed": 37.656978319611326,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 30.10209095426369,
+        "replayed": 30.10209095426369,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9980367842115538,
+        "replayed": 0.9980367842115538,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 32.5231734445917,
+        "replayed": 32.5231734445917,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 12,
+      "equation": "Value at Risk",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9967187781784443,
+        "replayed": 0.9967187781784443,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 17.284808891870185,
+        "replayed": 17.284808891870185,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 13.962089179343446,
+        "replayed": 13.962089179343446,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9971902206505967,
+        "replayed": 0.9971902206505967,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 18.835690873282015,
+        "replayed": 18.835690873282015,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 12,
+      "equation": "Value at Risk",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9967187655434426,
+        "replayed": 0.9967187655434426,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 17.28484217114711,
+        "replayed": 17.28484217114711,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 13.962084184584011,
+        "replayed": 13.962084184584011,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9971902206479909,
+        "replayed": 0.9971902206479909,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 18.835690882016298,
+        "replayed": 18.835690882016298,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 13,
+      "equation": "Liquidation Price",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9956292253224179,
+        "replayed": 0.9956292253224179,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 54.584217504998115,
+        "replayed": 54.584217504998115,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 40.02443573694361,
+        "replayed": 40.02443573694361,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9982558259511037,
+        "replayed": 0.9982558259511037,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 38.98368399099489,
+        "replayed": 38.98368399099489,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 13,
+      "equation": "Liquidation Price",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9956292363847316,
+        "replayed": 0.9956292363847316,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 54.584148429357725,
+        "replayed": 54.584148429357725,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 40.024363228978316,
+        "replayed": 40.024363228978316,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9982558259516128,
+        "replayed": 0.9982558259516128,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 38.98368398530626,
+        "replayed": 38.98368398530626,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 14,
+      "equation": "Portfolio Std Dev",
+      "arm": "hypatia_nollm",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9970806100498407,
+        "replayed": 0.9970806100498407,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.003674974810562795,
+        "replayed": 0.003674974810562795,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.0031118729780080347,
+        "replayed": 0.0031118729780080347,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.9976690954448587,
+        "replayed": 0.9976690954448587,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.0030696897801062123,
+        "replayed": 0.0030696897801062123,
+        "match": true
+      }
+    },
+    {
+      "seed": 2024,
+      "equation_id": 14,
+      "equation": "Portfolio Std Dev",
+      "arm": "hypatia",
+      "success": true,
+      "corrected_transform": false,
+      "test_r2": {
+        "recorded": 0.9971016515044858,
+        "replayed": 0.9971016515044858,
+        "match": true
+      },
+      "test_rmse": {
+        "recorded": 0.003661707200813922,
+        "replayed": 0.003661707200813922,
+        "match": true
+      },
+      "test_mae": {
+        "recorded": 0.003087418981595967,
+        "replayed": 0.003087418981595967,
+        "match": true
+      },
+      "train_r2": {
+        "recorded": 0.997663624310715,
+        "replayed": 0.997663624310715,
+        "match": true
+      },
+      "train_rmse": {
+        "recorded": 0.003073290279512082,
+        "replayed": 0.003073290279512082,
+        "match": true
+      }
+    }
+  ]
+}
