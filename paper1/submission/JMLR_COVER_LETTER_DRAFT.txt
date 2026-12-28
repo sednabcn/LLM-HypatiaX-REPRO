@@ -24,7 +24,8 @@ bootstrap interval of [-0.025046, 0.000051]. It does not establish an
 incremental predictive benefit. All 75 selected dataset fingerprints and
 all 128 saved hybrid held-out formula scores reproduce; the paper explicitly
 reports the remaining training-score exceptions and failure-dependent
-missingness. These results motivate a transparent evaluation methodology
+missingness. A subsequent offline replay also verifies all 75 contextual
+PySR test scores for the primary split, without changing the primary result. These results motivate a transparent evaluation methodology
 for LLM-assisted scientific discovery, not a claim of algorithmic
 superiority, symbolic recovery or extrapolation.
 

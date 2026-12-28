@@ -17,9 +17,9 @@ The inspected version uses a 180-word abstract, five keywords, the existing 42-c
 
 | File | SHA-256 |
 |---|---|
-| paper1_manuscript.pdf | `889ed09c4b1a55d28771c73d3e3ee4c9fe00bddfa88e3d85ce367c71ac9c24ff` |
-| submission/paper1_manuscript_source.zip | `dc403315fbab9f808a8ce3af1c3e0d5ca76f8f336862868c3922f88e64136fcc` |
-| submission/paper1_reproducibility_supplement.zip | `a21829ebaca57d9e790c845f70461df444dd0ce66880e4fbc33eb61cd74c6f6a` |
+| paper1_manuscript.pdf | `24e54607d227683d6e3184b715907236d7099ab9a8fa6f68b0209e7a6a2f0557` |
+| submission/paper1_manuscript_source.zip | `ccd406dd31c6bff54ee060fec1a8c5ff62f874053d5f7bc8dbb99fa95ca05952` |
+| submission/paper1_reproducibility_supplement.zip | `4cc5a54116ef94b5ea44fa8309457f749b12e40c9a13e23a6d6fd158c593b59e` |
 
 ZIPs pass integrity checks. Supplement was extracted into a fresh directory; every included checksum passed. Offline scripts reproduced Task 3 statistics JSON, equation and paired-cell CSVs, primary analysis JSON and formula replay JSON exactly. Five historical source files were verified against their pinned Git blobs and analysis scripts, ledger and machine-readable results against the immutable analysis revision. The original historical ZIP (8,331,444 bytes; SHA-256 `25c26271e5728cddebadef5bde476253d82727e935d57e550dae12b82896fe1b`) was checked and retained privately for the author, not publicly redistributed. Both aggregate and child manifest artifacts remain available at the review date and expire 14 March 2027. The child-run manifest ZIP is preserved in the supplement. Private preservation does not establish durable public reviewer access or an archival DOI.
 
@@ -29,7 +29,7 @@ Proposed venue: **Journal of Machine Learning Research (JMLR), regular research 
 
 JMLR format checks (official author instructions checked 28 December 2026):
 - Named corresponding author/affiliation/email present but author confirmation pending.
-- PDF is typeset using the repository's JMLR style, 265,505 bytes, 14 pages, below 5 MB; abstract 180 words, five keywords, running title 42 characters.
+- PDF is typeset using the repository's JMLR style, 266,090 bytes, 14 pages, below 5 MB; abstract 180 words, five keywords, running title 42 characters.
 - Separate plain-text cover letter is prepared; includes four tentative action editors and four potential reviewers. Author conflict checks and final declarations are pending.
 - JMLR does not permit simultaneous submissions, requires disclosure of overlapping prior publications, and expects a substantive contribution.
 - TMLR is a possible alternative if the author prefers its emphasis on technically supported findings, but requires its own anonymised format, and disallows reuse of results from published/accepted/parallel archival submissions. No parallel submission.
@@ -53,3 +53,7 @@ At the Task 5 parent revision, the existing broad manuscript `paper/jmlr_paper_m
 5. **Explicit submission approval:** complete final letter, select one journal and authorize upload through its submission system.
 
 **Closeout:** all scheduled preparation deliverables exist. The submission decision remains with the author. Scientific experiments are not required to finish these administrative gates; neither article acceptance nor broader research validation is implied.
+
+## Expanded replay addendum — 28 December 2026
+
+The expanded campaign replay independently verified 494 hybrid test/far score values or unavailable status, all 300 PySR test scores (75 in the primary random-80/20 split), and all eight ledger corrections. Six pinned sources and the new record-level outputs are included in the updated supplement. The manuscript contains a separate numerical-validation paragraph; primary analysis/abstract and all tables remain unchanged. Local PDF compiled and all 14 pages reviewed. Hashes in the table above refer to the updated package; original Task 6 revision remains in commit 1d1b6c84ad3f21f22082ef473a96bb413d0e5247. See [expanded audit](EXPANDED_CORE15_AUDIT.md). Author/venue, overlap, disclosure and public archive gates still apply.

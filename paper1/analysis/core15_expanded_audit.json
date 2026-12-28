@@ -1,0 +1,147 @@
+{
+  "archive_sha256": "25c26271e5728cddebadef5bde476253d82727e935d57e550dae12b82896fe1b",
+  "ledger_sha256": "b65a42e5de379d85be657806ee0d672562439c62daa48ce508e6380da31b3fdb",
+  "historical_commit": "3f94940af77c7040b73208a65a711f02a92a863e",
+  "source_hashes": {
+    "exp1_ablation.py": "bd8a3136648a05c7f85cd7c8464b05fac88b6df48d35dd0157701f4306e2f8f3",
+    "hybrid_system_v50_2.py": "a92af6d61869e17f4984d36048307865e11f431729191ee2f265a426526e8ba4",
+    "constants.py": "43b734a173e284b91a50a7826b7c1631a3b31e8bc020507bc827f61d9bbe488d",
+    "extreme_scale_preprocessing.py": "984550eb56d3c56797a27c0db2d92ddb8b8fab92a3f805272f913188be6cd304",
+    "r2_canonical.py": "994ed7a4a08b1ad73dd6121a946c2c0e1cf3548fadd22455dc25ac549f8e2a01",
+    "pca_split_utils.py": "a99daf8f3ce0955b2c792db0155f6f7486a58b9c640efbafe3e7d361ba969041"
+  },
+  "runtime": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "sympy": "1.14.0",
+    "pandas": "2.2.3"
+  },
+  "dataset_groups": 300,
+  "exact_fingerprints": 228,
+  "arrays_match_with_archived_pca_metadata": 72,
+  "known_corrections_replayed": 8,
+  "arms": {
+    "pysr_only": {
+      "attempts": 300,
+      "success": 300,
+      "test_finite": 300,
+      "median_test": 0.9967036523189443,
+      "test_below_minus_one": 7,
+      "far_finite": 276,
+      "median_far": 0.9993916228617467,
+      "negative_far": 26,
+      "raw_far_finite": 294,
+      "raw_far_median": 0.999025244140787,
+      "raw_negative_far": 44,
+      "far_status_counts": {
+        "catastrophic": 18,
+        "nonfinite_pred": 6,
+        "ok": 276
+      },
+      "near_exact_far": 38,
+      "near_exact_far_llm_route": 0,
+      "test_replayed": 300,
+      "far_replayed": 0
+    },
+    "hypatia_nollm": {
+      "attempts": 300,
+      "success": 229,
+      "test_finite": 240,
+      "median_test": 0.997037589296855,
+      "test_below_minus_one": 2,
+      "far_finite": 237,
+      "median_far": 0.9989613473979284,
+      "negative_far": 8,
+      "raw_far_finite": 239,
+      "raw_far_median": 0.9989472718367668,
+      "raw_negative_far": 10,
+      "far_status_counts": {
+        "None": 60,
+        "catastrophic": 2,
+        "ok": 237,
+        "pred_out_of_range": 1
+      },
+      "near_exact_far": 20,
+      "near_exact_far_llm_route": 0,
+      "test_replayed": 240,
+      "far_replayed": 240
+    },
+    "hypatia": {
+      "attempts": 300,
+      "success": 250,
+      "test_finite": 254,
+      "median_test": 0.9970096772553887,
+      "test_below_minus_one": 8,
+      "far_finite": 246,
+      "median_far": 0.999849759422398,
+      "negative_far": 11,
+      "raw_far_finite": 253,
+      "raw_far_median": 0.9997661880630861,
+      "raw_negative_far": 18,
+      "far_status_counts": {
+        "None": 46,
+        "catastrophic": 7,
+        "nonfinite_pred": 1,
+        "ok": 246
+      },
+      "near_exact_far": 100,
+      "near_exact_far_llm_route": 89,
+      "test_replayed": 254,
+      "far_replayed": 254
+    }
+  },
+  "far_paired_success_finite": {
+    "pairs": 214,
+    "floor": -1,
+    "tie_sensitivity": {
+      "0": {
+        "wins": 109,
+        "losses": 58,
+        "ties": 47
+      },
+      "1e-08": {
+        "wins": 107,
+        "losses": 55,
+        "ties": 52
+      },
+      "1e-06": {
+        "wins": 96,
+        "losses": 42,
+        "ties": 76
+      },
+      "0.0001": {
+        "wins": 61,
+        "losses": 19,
+        "ties": 134
+      },
+      "0.001": {
+        "wins": 38,
+        "losses": 12,
+        "ties": 164
+      }
+    },
+    "equation_count": 12,
+    "median_equation_mean_delta": 0.00016575291431971949
+  },
+  "far_paired_finite_any_status": {
+    "pairs": 223,
+    "floor": -1,
+    "tie_tolerance": 0.0001,
+    "wins": 66,
+    "losses": 19,
+    "ties": 138,
+    "median_equation_mean_delta": 0.00027609964271856357
+  },
+  "far_paired_raw_finite_any_status": {
+    "pairs": 227,
+    "floor": -1,
+    "tie_tolerance": 0.0001,
+    "wins": 67,
+    "losses": 21,
+    "ties": 139,
+    "median_equation_mean_delta": 0.00027609964271856357
+  },
+  "random_8020_pysr_test_replayed": 75,
+  "scope": "Original archived formula scoring and eight ledger corrections; no search or scientific gate rerun. PySR far not replayed. Finite-only medians and counts exclude missing/nonfinite scores."
+}

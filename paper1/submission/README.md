@@ -24,3 +24,5 @@
 JMLR initial submission requires its LaTeX-style PDF, a separate cover letter, a file below 5 MB, abstract at most 200 words, five keywords and running title at most 50 characters. It asks for prior-work disclosures, authors' consent, conflict details, 3–5 proposed action editors and 3–5 proposed reviewers. Current pages are 14, comfortably below the thresholds for lengthy papers. Additional reproducibility material should be supplied only after access and format approval; the original raw archive is above the submission upload limit and should be linked through a suitable archive instead of embedded.
 
 No account was opened, no submission form was filled and no manuscript was sent.
+
+**28 December addendum:** The expanded replay adds verification of the PySR contextual arm and the broader archived campaign. The revised manuscript and supplementary archives retain the original primary result; see [expanded audit](../EXPANDED_CORE15_AUDIT.md).

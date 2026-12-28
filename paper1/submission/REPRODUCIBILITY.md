@@ -38,3 +38,16 @@ python scripts/ci/paper1_core15_task3_summary.py \
 The expected results are 75 exact data fingerprints, all 128 saved hybrid held-out R²/RMSE/MAE reproductions, 58 primary pairs across 12 equations, primary difference -0.008335615670789573 with 95% interval [-0.025045509093076325, 0.00005061269690989633], and 57 strict-replay pairs; training exceptions are retained. Refer to the committed Task 3 statistics and report. Byte-for-byte equality of all metadata across differing runtimes is not guaranteed.
 
 The paper does not establish a reproducible new stochastic LLM search because the provider model alias was not an immutable backend build. The paper does not establish family-level generalisation, symbolic recovery, or extrapolation. The supplement is a transparent means of checking the stated retrospective claim.
+
+## Expanded campaign scoring audit (28 December 2026)
+
+The updated supplement includes the sixth historical source file, `pca_split_utils.py`, and `scripts/ci/paper1_core15_expanded_audit.py` plus its 900-row CSV and JSON. To reproduce the additional check:
+
+```bash
+python scripts/ci/paper1_core15_expanded_audit.py \
+  --artifact-zip /path/to/original.zip --source-dir pinned_sources \
+  --correction-ledger docs/exp1/CORE15_DOUBLE_LOG_INVERSE_CORRECTION_2026-12-27.json \
+  --output-dir reproduced-expanded
+```
+
+Expect 300 regenerated matched groups (228 exact fingerprints, 72 array hashes matching archival PCA metadata in the verified runtime), 494 matched hybrid test/far scores or unavailable status, 300 matched PySR test scores (75 in Paper 1), and eight ledger corrections. PySR far scores and scientific gates were not replayed; no stochastic search was rerun. The primary Paper 1 analysis remains unchanged. Guarded and raw archived far metrics are separately documented for the distinct Paper 2 programme.
