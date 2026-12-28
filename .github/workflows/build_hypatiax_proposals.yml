@@ -49,7 +49,7 @@ jobs:
             grep -q "HYPATIAX-X" "../build/proposals/${name}.txt"
             grep -q "WP6" "../build/proposals/${name}.txt"
             pdftotext -f 1 -l 1 "$pdf" "../build/proposals/${name}-cover.txt"
-            grep -Fq "Ruperto Pedro Bonet Chaple" "../build/proposals/${name}-cover.txt"
+            grep -Fq "Ruperto Pedro Bonet Chaple, PhD" "../build/proposals/${name}-cover.txt"
             grep -Fq "Independent Researcher, London, United Kingdom" "../build/proposals/${name}-cover.txt"
             pdfimages -list "$pdf" | tee "../build/proposals/${name}-images.txt"
             # Four distinct proposal illustrations must be embedded.

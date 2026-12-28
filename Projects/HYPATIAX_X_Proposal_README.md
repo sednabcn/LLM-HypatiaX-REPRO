@@ -38,4 +38,4 @@ Successful builds on `docs/project-figures` publish both validated PDFs back to 
 
 ## Author and affiliation
 
-Ruperto Pedro Bonet Chaple, Independent Researcher, London, United Kingdom (ruperto.bonet@modelphysmat.com), as stated in the repository manuscript. Authorship does not establish grant-host eligibility or confirm a named PI, applicant institution or partner.
+Ruperto Pedro Bonet Chaple, PhD, Independent Researcher, London, United Kingdom (ruperto.bonet@modelphysmat.com), as stated in the repository manuscript. Authorship does not establish grant-host eligibility or confirm a named PI, applicant institution or partner.
