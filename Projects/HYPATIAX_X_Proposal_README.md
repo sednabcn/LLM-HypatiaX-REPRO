@@ -39,3 +39,7 @@ Successful builds on `docs/project-figures` publish both validated PDFs back to 
 ## Author and affiliation
 
 Ruperto Pedro Bonet Chaple, PhD, Independent Researcher, London, United Kingdom (ruperto.bonet@modelphysmat.com), as stated in the repository manuscript. Authorship does not establish grant-host eligibility or confirm a named PI, applicant institution or partner.
+
+## 28 December 2026 evidence update
+
+Both proposals now use the [expanded Core-15 scoring audit](https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/docs/two-paper-research-programme/paper1/EXPANDED_CORE15_AUDIT.md), preserving the distinction between retrospective evidence and proposed 24-month research. The familiar-equation route result motivates the already planned memorisation controls; no superiority or financial-regime result is claimed. No experiments were launched.
