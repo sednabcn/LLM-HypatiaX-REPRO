@@ -48,3 +48,7 @@ python scripts/ci/paper1_core15_expanded_audit.py \
 ```
 
 Outputs: [summary JSON](analysis/core15_expanded_audit.json), [900-row record-level CSV](analysis/core15_expanded_audit_records.csv). They document the complete denominators, guarded versus raw values, replay matches and correction flags. The supplemental archive contains the required source files, dependencies and prior analysis.
+
+## Scientific validation decision
+
+For the formal assessment of scope, statistical inference, original A–F objectives and the GO/NO-GO publication decision, see the [scientific validation audit (PDF)](PAPER1_SCIENTIFIC_VALIDATION_AUDIT.pdf) and its [LaTeX source](PAPER1_SCIENTIFIC_VALIDATION_AUDIT.tex). This supplements, not replaces, the numerical audit and does not change the primary result.

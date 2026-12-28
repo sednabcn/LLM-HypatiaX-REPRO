@@ -1,0 +1,169 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,headheight=15pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,xcolor,fancyhdr,hyperref}
+\definecolor{navy}{RGB}{23,51,76}
+\definecolor{teal}{RGB}{0,104,110}
+\definecolor{pale}{RGB}{235,243,245}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Paper 1 Scientific Validation Audit},pdfsubject={Core-15 retrospective HDS v50.2 evidence and scope},pdfkeywords={HypatiaX,HDS,Core-15,scientific validation,reproducibility}}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textbf{HYPATIAX-X} / PAPER 1}
+\rhead{\small Scientific validation audit}
+\lfoot{\small 28 December 2026 / Internal research record}
+\rfoot{\small\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\head}[1]{\vspace{2mm}{\large\bfseries\color{navy}#1}\par\vspace{1mm}}
+\newcommand{\status}[1]{\textbf{\color{teal}#1}}
+\begin{document}
+{\LARGE\bfseries\color{navy} Paper 1: Scientific validation audit}\par
+{\large HDS v50.2, incremental LLM contribution on Core-15}\par
+\smallskip
+\textbf{Decision record} \quad 28 December 2026\par
+\textbf{Evidence scope:} historical campaign 49381716759, corrected archived results, independently replayed numerical metrics and retrospective paired analysis.
+
+\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\textbf{Executive verdict.} Strong numerical reproducibility supports a scientifically defensible, bounded retrospective investigation of Paper 1's primary research question. It does not guarantee scientific validity in all respects, demonstrate superiority of HDS with LLM assistance, or complete the original independent-equation confirmatory programme. The scientific closeout is conditional on retaining these limitations.}}
+
+\head{1. Research objective and scope}
+Paper 1 asks whether enabling language-model proposals within HDS v50.2 changes held-out, in-domain predictive performance. The historical implementation is the pinned HDS v50.2 source with internal engine version 5.4. The three arms are A (PySR only, contextual reference), B (HDS with LLM disabled) and C (HDS with LLM enabled). The primary endpoint is the paired test coefficient of determination, $\Delta R^2=R_C^2-R_B^2$, on the random 80/20 split. This is a retrospective study, not a preregistered confirmatory experiment.
+
+\head{2. Numerical evidence: what was verified}
+\begin{tabularx}{\linewidth}{@{}p{0.40\linewidth}Y@{}}
+\toprule
+\textbf{Check} & \textbf{Verified finding and boundary}\\
+\midrule
+Campaign data and matched inputs & 300/300 cross-arm groups across four splits. 228 exact fingerprints; 72 match array hashes using archived PCA metadata. All 75 primary-split fingerprints are exact.\\
+Hybrid saved-formula replay & 494/494 archived test and far $R^2$ scores or matching unavailable status; 240 B and 254 C formulas. Not 494 finite far scores.\\
+PySR contextual baseline & 300/300 test $R^2$ scores reproduced; 75 belong to the primary split. PySR far scores not replayed.\\
+Scoring corrections & Eight known double-inverse-transform corrections reproduced; no further mismatch found within the replayed quantities.\\
+Independent primary analysis & 128 saved B/C formulas reproduce corrected held-out $R^2$, RMSE and MAE; statistical outputs reproduced offline. Training-score exceptions remain.\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\textbf{Interpretation:} the evidence verifies data identity and the numerical evaluation of saved formulas under the recorded scoring conventions. It does not replicate the stochastic discovery search, re-adjudicate the scientific gate, prove correct transform handling for all future data, or establish equal realised computation.
+
+\clearpage
+\head{3. Primary statistical evidence}
+The primary estimand is the mean of the equation-level arithmetic means of the paired $\Delta R^2$ values, restricted to mutually evaluation-successful and finite test scores. Eligible seeds are averaged within each equation; represented equations receive equal weight. The 95\% descriptive percentile interval resamples equations, not individual rows or random seeds (10,000 bootstrap replicates, seed 20261227).
+
+\begin{tabularx}{\linewidth}{@{}Y r@{}}
+\toprule
+\textbf{Primary quantity} & \textbf{Result}\\
+\midrule
+Expected B/C pairs (15 equations, five seeds) & 75\\
+Jointly successful, finite pairs & 58/75 (77.3\%)\\
+Represented equations & 12/15\\
+Equation-weighted mean C minus B test $R^2$ & $-0.00833562$\\
+95\% descriptive bootstrap interval & $[-0.02504551,\,+0.00005061]$\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\begin{center}
+\setlength{\unitlength}{1mm}
+\begin{picture}(140,31)
+% Axis limits -0.030 to +0.005; 3.45 mm per 0.001.
+\put(8,9){\line(1,0){121}}
+\color{black}
+\put(8,8){\line(0,1){2}}\put(42.57,8){\line(0,1){2}}\put(77.14,8){\line(0,1){2}}\put(111.71,8){\line(0,1){2}}\put(129,8){\line(0,1){2}}
+\put(8,3){\makebox(0,0)[c]{\scriptsize $-0.03$}}\put(42.57,3){\makebox(0,0)[c]{\scriptsize $-0.02$}}\put(77.14,3){\makebox(0,0)[c]{\scriptsize $-0.01$}}\put(111.71,3){\makebox(0,0)[c]{\scriptsize $0$}}\put(129,3){\makebox(0,0)[c]{\scriptsize $+0.005$}}
+\color{gray}\multiput(111.71,10)(0,2.2){9}{\line(0,1){1.1}}
+\color{teal}\linethickness{0.8pt}\put(25.13,20){\line(1,0){86.76}}\put(25.13,17.5){\line(0,1){5}}\put(111.89,17.5){\line(0,1){5}}\put(82.90,20){\circle*{2.1}}
+\color{navy}\put(82.90,27){\makebox(0,0)[c]{\small $-0.008336$}}\put(111.71,30){\makebox(0,0)[c]{\scriptsize No difference}}
+\end{picture}\par
+\small Figure 1. Equation-weighted paired estimate and descriptive 95\% interval. Positive values favour the LLM-enabled arm; zero is included.
+\end{center}
+
+\head{4. Robustness and failure accounting}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+\textbf{Analysis} & \textbf{Pairs} & \textbf{Eq.} & \textbf{Mean $\Delta R^2$}\\
+\midrule
+Primary (success and finite) & 58 & 12 & $-0.00833562$\\
+Strict training/test-score replay & 57 & 12 & $-0.00833898$\\
+Both finite test scores, any success status & 61 & 13 & $-0.00767611$\\
+Omit Allometric Scaling (influence check) & 53 & 11 & $+0.00001063$\\
+\bottomrule
+\end{tabularx}
+
+All four descriptive intervals include zero. The strict replay removes one Price Impact seed pair; the main negative contribution is an independently reproduced Allometric Scaling trial. Neither sensitivity replaces the primary result. Seventeen attempted pairs are excluded from the complete-case endpoint, with no primary pair for Arrhenius, Gravitational Force or Impermanent Loss. Completion was 61/75 for B and 63/75 for C (difference $+2.67$ percentage points; descriptive 95\% interval $[-8.00,+16.00]$).
+
+\textbf{Conclusion:} no incremental predictive benefit is established. The interval does not establish systematic harm or equivalence; absence of established improvement is not evidence that the true effect is zero.
+
+\clearpage
+\head{5. Scientific validity: assessment by criterion}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{0.30\linewidth}p{0.18\linewidth}Y@{}}
+\toprule
+\textbf{Criterion} & \textbf{Assessment} & \textbf{Justification / residual risk}\\
+\midrule
+Data integrity and matching & \status{Verified} & Hash-pinned archive and source; cross-arm data identities and selected canonical arrays reproduced.\\
+Numerical score replay & \status{Verified in scope} & All 494 saved hybrid test/far metrics or unavailable status and all 300 PySR test values match subject to specified tolerance.\\
+Known scoring defects & \status{Verified} & Eight ledger corrections recomputed; correction does not certify every engine path.\\
+Primary statistical analysis & \status{Reproduced} & Equation-weighted paired estimate and sensitivity analyses computed; fixed cases and dependent seeds constrain inference.\\
+Training-score checks & Partial & Of 128 hybrid formulas: training $R^2$ 125 match, three mismatch; training RMSE 122 match, two mismatch, four unavailable.\\
+Isolation of LLM effect & Partial & Matched data, declared settings and recorded LLM toggle; realized search effort, paths and opportunities may differ.\\
+Scientific-gate and symbolic validity & Not revalidated & Recorded gates are not independent symbolic-equivalence or dimensional-validity verification.\\
+Superiority, harm or equivalence & Not established & Descriptive interval spans zero; no preregistered meaningful-effect margin or adequately powered equivalence test.\\
+New-family generalisation & Not tested & Fixed familiar equations; row holdout is not a family/template holdout.\\
+Memorisation exclusion & Not tested & Textbook equation recall may explain results; anonymised or unfamiliar equations not examined.\\
+\bottomrule
+\end{tabularx}}
+
+\head{6. Original A--F programme versus completed Paper 1}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{0.36\linewidth}Y@{}}
+\toprule
+\textbf{Original objective} & \textbf{Disposition}\\
+\midrule
+A. Synthetic known-equation benchmark & Core-15 available and replayed; fixed, limited, familiar cases rather than an independently sampled new-family benchmark.\\
+B. Family-leakage-resistant splits & Not implemented for the primary study.\\
+C. Standardised paired B/C study & Completed retrospectively; full realized-budget parity not established.\\
+D. Symbolic recovery evaluator & Not completed as a ground-truth exact/algebraic/numerical recovery study; numerical score replay is distinct.\\
+E. Unified outcomes and failure analysis & Substantially completed for archived metrics and failures; scientific gates and full cost/dimensional validation remain limited.\\
+F. Prospective power and sample size & Not completed; no prospective confirmatory power claim.\\
+\bottomrule
+\end{tabularx}}
+
+\clearpage
+\head{7. Scientific contribution and publication decision}
+The defensible contribution is an auditable retrospective component comparison, not proof of algorithmic superiority. The study identifies what happens to the held-out prediction metric under the recorded configurations, independently evaluates saved expressions, documents scoring defects, discloses failures and estimates uncertainty. Negative or inconclusive findings can be valuable when the question, limitations and evidence are transparent.
+
+\begin{tabularx}{\linewidth}{@{}Y p{0.26\linewidth}@{}}
+\toprule
+\textbf{Decision} & \textbf{Recommendation}\\
+\midrule
+Close the narrow retrospective Paper 1 investigation & \status{Conditional GO}\\
+Prepare the manuscript for author and peer review & \status{GO}\\
+Claim proven LLM superiority or full causal isolation & \textbf{NO-GO}\\
+Claim complete validation of original A--F programme & \textbf{NO-GO}\\
+Investigate extrapolation and memorisation in Paper 2 & Justified follow-up\\
+Develop the wider HYPATIAX-X research proposal & Justified proposed work\\
+External journal submission & Pending author approval\\
+\bottomrule
+\end{tabularx}
+
+\head{8. Boundary with Paper 2 and HYPATIAX-X}
+The campaign-wide exploratory far-field results motivate a distinct question. The recorded guarded near-exact far $R^2>0.999999$ counts are 20 (B) and 100 (C), with 89 of the latter marked as LLM-proposal selection. This does not establish a causal extrapolation advantage, novel equation recovery or memorisation. Familiar-law recall is a hypothesis. Newly constructed equations, anonymised/no-description prompts, family holdouts and prospective power analysis remain proposed work; real financial-regime generalisation is not established by synthetic Core-15. No additional experiments are required merely to close this narrowly scoped report.
+
+\head{9. Remaining submission gates}
+Confirm author and target venue, resolve overlapping prior or parallel manuscripts, confirm funding/interests/contributions and AI-assistance declarations, and approve a durable reviewer-access arrangement for the original archive. The original Actions artifact is privately preserved; no public DOI is claimed. Author review and explicit approval are required before external submission. Review acceptance cannot be guaranteed.
+
+\head{Evidence and immutable sources}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{0.29\linewidth}Y@{}}
+\toprule
+\textbf{Source} & \textbf{Repository evidence}\\
+\midrule
+Archived campaign & \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/49381716759}{Run 49381716759}, artifact 16802993989; worker at \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/commit/3f94940af77c7040b73208a65a711f02a92a863e}{3f94940a}.\\
+Statistical and replay evidence & \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/c45fef6d25d34600fb95b87813b32061556b52ef/paper1/TASK3_STATISTICAL_ANALYSIS.md}{Task 3 statistical report}; \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/c45fef6d25d34600fb95b87813b32061556b52ef/paper1/analysis/core15_task3_statistics.json}{machine-readable statistics}.\\
+Expanded scoring audit & \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/c45fef6d25d34600fb95b87813b32061556b52ef/paper1/EXPANDED_CORE15_AUDIT.md}{Expanded Core-15 audit}; \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/c45fef6d25d34600fb95b87813b32061556b52ef/paper1/analysis/core15_expanded_audit.json}{summary JSON}; \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/c45fef6d25d34600fb95b87813b32061556b52ef/paper1/submission/paper1_reproducibility_supplement.zip}{reproduction supplement}.\\
+Scope and readiness & \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/c45fef6d25d34600fb95b87813b32061556b52ef/paper1/paper1_manuscript.pdf}{Reviewed manuscript}; \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/c45fef6d25d34600fb95b87813b32061556b52ef/paper1/TASK6_SUBMISSION_READINESS.md}{submission gates}; \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/blob/c45fef6d25d34600fb95b87813b32061556b52ef/paper2/CORE15_EXTRAPOLATION_EVIDENCE.md}{Paper 2 evidence note}.\\
+\bottomrule
+\end{tabularx}}
+
+\end{document}
