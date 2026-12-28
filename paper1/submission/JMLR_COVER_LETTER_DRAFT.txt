@@ -1,0 +1,81 @@
+DRAFT FOR AUTHOR REVIEW - DO NOT SEND UNTIL ALL DECLARATIONS ARE CONFIRMED
+
+28 December 2026
+
+Editors-in-Chief
+Journal of Machine Learning Research
+
+Re: Measuring the Incremental Contribution of Large Language Models to Hybrid
+Symbolic Regression: A Retrospective Evaluation of HDS v50.2 on Core-15
+
+Dear Editors-in-Chief,
+
+I wish to submit this research article for consideration in the Journal of
+Machine Learning Research. The manuscript examines whether language-model
+proposals add predictive value to an otherwise shared hybrid symbolic
+regression workflow. The central comparison is HDS with LLM proposals
+enabled and disabled; a standalone PySR arm provides descriptive context.
+
+The study uses archived, matched Core-15 observations rather than claiming
+a new confirmatory experiment. Among 58 jointly successful equation-seed
+pairs representing 12 of the 15 equations, the equation-weighted test R2
+difference (LLM on minus off) is -0.008336, with a 95% equation-cluster
+bootstrap interval of [-0.025046, 0.000051]. It does not establish an
+incremental predictive benefit. All 75 selected dataset fingerprints and
+all 128 saved hybrid held-out formula scores reproduce; the paper explicitly
+reports the remaining training-score exceptions and failure-dependent
+missingness. These results motivate a transparent evaluation methodology
+for LLM-assisted scientific discovery, not a claim of algorithmic
+superiority, symbolic recovery or extrapolation.
+
+The work is relevant to JMLR's interest in empirical studies of learning
+methods and reproducibility. The manuscript includes immutable source and
+analysis references and a detailed provenance appendix. A separate
+reproducibility supplement is available for review, subject to final
+archival and access approval.
+
+Prior work and originality:
+A broader repository manuscript, "HypatiaX: A Hybrid Symbolic-Neural
+Framework for Evidence-Aware Analytical Discovery", discusses the same Core-15 campaign, including
+overlapping historical records, aggregate reliability results and
+far-field analyses. This article focuses on the random-80/20 in-domain
+paired endpoint and independent numerical replay. The publication and
+submission status of the broader manuscript and any other related work
+must be confirmed by the author before this letter is finalised. If any
+overlapping work is already published or under review, disclose its full
+citation/status and agree a nonduplicative publication route before
+submitting. [AUTHOR: confirm and replace this paragraph as appropriate.]
+
+Authorship, originality and disclosure:
+[AUTHOR: confirm sole authorship, contribution, consent to review by JMLR,
+and that the manuscript is not simultaneously under review elsewhere.]
+[AUTHOR: provide prior publications, funding and other support received
+during the preceding 36 months, financial/nonfinancial competing interests,
+and conflicts with proposed action editors or reviewers.]
+[AUTHOR: confirm disclosure of AI-assisted drafting, code review and
+editorial support, and personal review and responsibility for the final
+claims, citations and submission.]
+
+Proposed action editors (subject to author conflict screening):
+- Maya Gupta (interpretable regression and constraints)
+- Jianfeng Lu (scientific machine learning)
+- Kai-Wei Chang (large language models)
+- Quanquan Gu (LLMs and optimization)
+
+Proposed reviewers (subject to author conflict screening and eligibility):
+- William La Cava (symbolic regression benchmarking and interpretability)
+- Miles Cranmer (PySR and scientific symbolic regression)
+- Bogdan Burlacu (symbolic regression and evolutionary search)
+- Parshin Shojaee (LLM-guided equation discovery)
+
+Keywords: symbolic regression; large language models; interpretable
+machine learning; paired ablation; reproducibility.
+
+Thank you for considering this manuscript.
+
+Yours sincerely,
+
+Ruperto Pedro Bonet Chaple
+Independent Researcher, London, United Kingdom
+ruperto.bonet@modelphysmat.com
+[AUTHOR: confirm correspondence details and sign.]
