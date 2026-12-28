@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "source_snapshot": "c3d659e91b73d357353920c47cbf470b99011391",
+  "repository": "sednabcn/LLM-HypatiaX-REPRO",
+  "branch": "docs/two-paper-research-programme",
+  "decision": {
+    "task1": "inventory_complete",
+    "task2": "conditional_go_offline_only",
+    "submission": "no_go",
+    "new_runs_authorized": false
+  },
+  "campaign": {
+    "run_id": 49381716759,
+    "workflow_head": "cab4c6f13ac703ab797c5f7d9eda6b400faa10ab",
+    "reported_worker_code": "3f94940a",
+    "artifact": {
+      "id": 16802993989,
+      "bytes": 8331444,
+      "sha256": "25c26271e5728cddebadef5bde476253d82727e935d57e550dae12b82896fe1b",
+      "metadata_verified": true,
+      "byte_digest_verified": false,
+      "expires_at": "2027-03-14T20:11:31Z"
+    },
+    "child_manifest": {
+      "id": 16805035958,
+      "bytes": 304,
+      "sha256": "f0fdfb87dce4cf697789b57236ff1a18b22ab59d324a0e2bf3701338f5462a56"
+    },
+    "excluded_run": 49038178334
+  },
+  "primary": {
+    "split": "random_8020",
+    "split_test_size": 0.2,
+    "equation_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "seeds": [
+      42,
+      99,
+      123,
+      777,
+      2024
+    ],
+    "arms": {
+      "A": "pysr_only",
+      "B": "hypatia_nollm",
+      "C": "hypatia"
+    },
+    "child_runs": {
+      "A": 49177796295,
+      "B": 49177799172,
+      "C": 49177801372
+    },
+    "expected_attempts_per_arm": 75,
+    "endpoint": "test_r2",
+    "contrast": "C - B",
+    "inclusion": "both corrected evaluation success true and both finite test_r2; valid provenance and replay",
+    "aggregation": "mean paired seeds within equation, equal weight across represented equations",
+    "bootstrap": {
+      "reps": 10000,
+      "seed": 20261227,
+      "level": "equation",
+      "interval": 0.95
+    },
+    "design": "retrospective historical configuration comparison",
+    "paired_result": null
+  },
+  "reported_counts": {
+    "A": {
+      "attempts": 75,
+      "success": 75,
+      "finite": 75,
+      "gate_pass": 71,
+      "llm_calls": 0
+    },
+    "B": {
+      "attempts": 75,
+      "success": 61,
+      "finite": 65,
+      "gate_pass": 65,
+      "llm_calls": 0
+    },
+    "C": {
+      "attempts": 75,
+      "success": 63,
+      "finite": 63,
+      "gate_pass": 63,
+      "llm_calls": 75
+    }
+  },
+  "pending": [
+    "download and hash archive",
+    "validate record identity, split, and provenance",
+    "verify LLM-off attempt telemetry",
+    "audit treatment and budget differences",
+    "apply correction to derived copy",
+    "validate score replay",
+    "compute paired effect and missingness"
+  ],
+  "sources": [
+    "docs/reports/CORE15_CAMPAIGN_49381716759_SCIENTIFIC_RESULTS.md",
+    "docs/reports/CORE15_CAMPAIGN_49381716759_CORRECTED_SPLIT_SUMMARY.csv",
+    "docs/exp1/CORE15_DOUBLE_LOG_INVERSE_2026-12-27.md",
+    "docs/exp1/CORE15_DOUBLE_LOG_INVERSE_CORRECTION_2026-12-27.json",
+    "docs/exp1/CORE15_MISSING_TRAIN_RMSE_2026-12-27.md",
+    "docs/reports/CORE15_MATRIX_RECOVERY_AUDIT_49038178334.md"
+  ]
+}
