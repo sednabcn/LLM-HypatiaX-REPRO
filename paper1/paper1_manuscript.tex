@@ -15,6 +15,10 @@
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{hyperref}
+\hypersetup{pdftitle={Measuring the Incremental Contribution of Large Language Models to Hybrid Symbolic Regression: A Retrospective Evaluation of HDS v50.2 on Core-15},pdfauthor={Ruperto Pedro Bonet Chaple},pdfkeywords={symbolic regression, large language models, HDS, Core-15, reproducibility}}
+\setlist[itemize]{label=$\bullet$}
+\setlength{\emergencystretch}{2em}
+\Urlmuskip=0mu plus 2mu
 
 % jmlr2e already defines theorem-like environments; do not load amsthm.
 \newcommand{\HDS}{\textsc{HDS}}
@@ -27,6 +31,7 @@
 \makeatother
 
 \begin{document}
+\raggedbottom
 \ShortHeadings{LLM Guidance in Hybrid Symbolic Regression}{Bonet Chaple}
 \firstpageno{1}
 
@@ -105,8 +110,8 @@ not as a second primary comparison. The paper makes three contributions:
 \item A retrospective, paired analysis of the HDS configurations on
 15 fixed known-equation cases, preserving all attempted runs and
 reporting both predictive performance and evaluation success.
-\item An independently reproduced input-fingerprint and saved-formula
-evaluation audit, which isolates recorded scoring defects from
+\item An independently reproduced audit of input fingerprints and saved
+formula evaluation, which isolates recorded scoring defects from
 differences in candidate generation.
 \item An explicit account of failure-dependent missingness, sensitivity
 to an influential equation, training-score exceptions and the limits
@@ -186,8 +191,7 @@ We refer to this specific HDS v50.2 implementation, rather than an
 unversioned or subsequent system.
 
 Figure~\ref{fig:workflow} summarizes the evaluated path.
-Both hybrid arms instantiate the same \texttt{HybridDiscoverySystem}
-constructor, enable automatic configuration, use the equation-specific
+Both hybrid arms instantiate the same HDS constructor, enable automatic configuration, use the equation-specific
 task seed, pass the discovery problem and scientific constraints,
 and call the discovery and evaluation pipeline. The system supports
 feature scaling, symbolic candidate generation and refinement,
@@ -553,7 +557,7 @@ does not make comparative cost, energy, speed or efficiency claims.
 \subsection{Archive and correction provenance}
 The authoritative aggregate campaign is GitHub Actions run
 \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/49381716759}{49381716759},
-artifact 16802993989 (8,331,444 bytes).
+with aggregate artifact 16802993989 (8,331,444 bytes).
 Its downloaded ZIP SHA-256 matches the pinned campaign digest
 (Appendix~\ref{app:config}); the original archive was not altered.
 An earlier campaign with mismatched data fingerprints is excluded.
@@ -714,7 +718,10 @@ ledger; the scripts perform no new search or provider inference.
 A future archival DOI and permanent deposit are desirable and
 are not claimed to exist here.
 
+\begingroup
+\raggedright
 \bibliography{references}
+\endgroup
 
 \appendix
 \section{Source and Configuration Manifest}
@@ -747,29 +754,35 @@ recorded; immutable provider build identity is unavailable.
 
 The immutable results snapshot is
 \href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/tree/00f6bdc1c4e75f723320f892350acb7c04794edb/paper1}{\texttt{00f6bdc1c4e75f723320f892350acb7c04794edb}}.
-The principal files are \texttt{TASK3\_STATISTICAL\_ANALYSIS.md},
-\texttt{analysis/core15\_task3\_statistics.json},
-\texttt{analysis/core15\_paired\_cells.csv},
-\texttt{analysis/core15\_equation\_results.csv},
-\texttt{analysis/core15\_formula\_replay.json}, and
-\texttt{analysis/core15\_archive\_input\_audit.json}.
-The analysis and replay scripts are
-\texttt{scripts/ci/paper1\_prepare\_core15\_archive.py},
-\texttt{scripts/ci/paper1\_analyze\_core15.py},
-\texttt{scripts/ci/paper1\_replay\_core15\_archive.py}, and
-\texttt{scripts/ci/paper1\_core15\_task3\_summary.py}.
+The main evidence files in \path{paper1/} are:
+\begin{itemize}[leftmargin=*]
+\item \path{TASK3_STATISTICAL_ANALYSIS.md}
+\item \path{analysis/core15_task3_statistics.json}
+\item \path{analysis/core15_paired_cells.csv}
+\item \path{analysis/core15_equation_results.csv}
+\item \path{analysis/core15_formula_replay.json}
+\item \path{analysis/core15_archive_input_audit.json}
+\end{itemize}
+The analysis and replay scripts in \path{scripts/ci/} are:
+\begin{itemize}[leftmargin=*]
+\item \path{paper1_prepare_core15_archive.py}
+\item \path{paper1_analyze_core15.py}
+\item \path{paper1_replay_core15_archive.py}
+\item \path{paper1_core15_task3_summary.py}
+\end{itemize}
 The correction ledger is
-\texttt{docs/exp1/CORE15\_DOUBLE\_LOG\_INVERSE\_CORRECTION\_2026-12-27.json}.
+\path{docs/exp1/CORE15_DOUBLE_LOG_INVERSE_CORRECTION_2026-12-27.json}.
 Re-execution instructions, source retrieval paths and test outcomes
 are in the Task 3 report at the same immutable snapshot.
 
+\clearpage
 \section{Core-15 Target Functions}
 \label{app:cases}
 For reproducibility, Table~\ref{tab:targets} records the analytical
 target functions before additive noise. These are the particular
 synthetic generator expressions in the historical benchmark,
 not estimates recovered by HDS.
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Core-15 fixed synthetic target functions. The benchmark
