@@ -1,0 +1,801 @@
+% Paper 1 — retrospective Core-15 manuscript, drafted 2026-12-28.
+% Preserves the local JMLR style; historical template remains unchanged.
+% Build (Task 5): pdflatex paper1_manuscript; bibtex paper1_manuscript;
+%                  pdflatex paper1_manuscript; pdflatex paper1_manuscript.
+\documentclass[twoside,11pt]{article}
+\usepackage{jmlr2e}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{bm}
+\usepackage{microtype}
+\microtypesetup{expansion=false}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+% jmlr2e already defines theorem-like environments; do not load amsthm.
+\newcommand{\HDS}{\textsc{HDS}}
+\newcommand{\Rtwo}{R^2}
+\newcommand{\CI}{\mathrm{CI}}
+\newcommand{\repo}{\url{https://github.com/sednabcn/LLM-HypatiaX-REPRO}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\makeatletter
+\gdef\@editor{}\def\@starteditor{}\def\@endeditor{}
+\makeatother
+
+\begin{document}
+\ShortHeadings{LLM Guidance in Hybrid Symbolic Regression}{Bonet Chaple}
+\firstpageno{1}
+
+\title{Measuring the Incremental Contribution of Large Language Models to Hybrid Symbolic Regression: A Retrospective Evaluation of HDS v50.2 on Core-15}
+\author{Ruperto Pedro Bonet Chaple\\
+  \texttt{ruperto.bonet@modelphysmat.com}\\
+  Independent Researcher, London, United Kingdom
+}
+\maketitle
+
+\begin{abstract}
+Language-model proposals offer a mechanism for introducing scientific
+priors into symbolic regression, but their incremental predictive value
+must be distinguished from that of the underlying search and validation
+system. We evaluate two historical configurations of the
+HybridDiscoverySystem (HDS v50.2, internal engine version 5.4), with
+and without large language model (LLM) guidance, on Core-15. Five
+repeated seeds yield 75 paired equation--seed trials; each uses an
+identical random 80/20 split within the equation's sampling domain.
+PySR-only is included as descriptive context. Among 58 jointly
+successful trials spanning 12 of the 15 equations, the mean
+equation-weighted difference in held-out coefficient of determination
+(LLM on minus off) is $-0.008336$ (95\% equation-cluster bootstrap
+interval $[-0.025046,0.000051]$). Evaluation success is 63/75 with
+LLM guidance and 61/75 without it. Every one of the 75 randomly split
+datasets is regenerated with an exact archived fingerprint, and all
+128 saved hybrid formulas reproduce their corrected held-out
+$\Rtwo$, root mean squared error and mean absolute error. Training
+score exceptions remain; a strict replay sensitivity using 57 pairs
+gives a similar estimate. The negative point estimate is largely
+attributable to an Allometric Scaling trial, and all reported
+sensitivity intervals include zero. These historical results do not
+establish an incremental predictive benefit from enabling the LLM.
+The comparison is retrospective, conditional on joint evaluation
+success, and does not establish equality of realized search budgets,
+equation recovery, or extrapolation. The study contributes an
+auditable component-level evaluation and a documented distinction
+between numerical reproducibility and scientific validity.
+\end{abstract}
+
+\begin{keywords}
+symbolic regression, large language models, interpretable machine learning,
+scientific equation discovery, paired ablation, reproducibility, in-domain prediction
+\end{keywords}
+
+\section{Introduction}
+\label{sec:introduction}
+Symbolic regression attempts to identify an analytical expression that
+explains observations without selecting a fixed parametric family in
+advance. Compact formulas can provide a means of inspecting functional
+dependencies, evaluating domain assumptions and communicating a model
+to scientific users. However, good predictive fit alone is not evidence
+that the recovered expression is a physical law. An expression may
+interpolate well, have an implausible structure, or fail outside the
+observed domain. Studies of data-driven law discovery and symbolic
+search have therefore emphasized representations and search strategies
+that balance fitting quality and structural simplicity
+\citep{schmidt2009distilling,udrescu2020ai,cranmer2023pysr}.
+
+LLMs introduce a further source of candidate hypotheses. Their
+knowledge of established equation forms may improve a search by
+suggesting a plausible functional structure; it can also impose
+incorrect coefficients or structure and displace useful alternatives.
+A system that combines an LLM and a symbolic regressor therefore
+requires an evaluation of the additional LLM contribution, not just
+a comparison between the whole hybrid system and an unrelated
+standalone algorithm. The present paper asks a deliberately narrow
+question: does enabling LLM proposals in HDS change held-out
+in-domain predictive performance in an archived Core-15 campaign?
+
+We examine two historical HDS configurations with common data,
+declared search settings and a shared implementation. We treat
+the independently configured PySR-only arm as contextual evidence,
+not as a second primary comparison. The paper makes three contributions:
+\begin{enumerate}[leftmargin=*]
+\item A retrospective, paired analysis of the HDS configurations on
+15 fixed known-equation cases, preserving all attempted runs and
+reporting both predictive performance and evaluation success.
+\item An independently reproduced input-fingerprint and saved-formula
+evaluation audit, which isolates recorded scoring defects from
+differences in candidate generation.
+\item An explicit account of failure-dependent missingness, sensitivity
+to an influential equation, training-score exceptions and the limits
+of attributing performance to LLM guidance.
+\end{enumerate}
+These are contributions of evaluation and reproducibility; we neither
+claim a new symbolic-regression search algorithm nor state-of-the-art
+performance. Unseen equation families, extrapolation, symbolic recovery
+and economic regime transfer are outside the primary study.
+
+\section{Related Work}
+Symbolic-regression research spans genetic and evolutionary search,
+physics-informed decomposition and learned proposal mechanisms.
+\citet{schmidt2009distilling} demonstrate discovery of mathematical
+relationships from experimental systems; \citet{udrescu2020ai}
+combine neural approximation and physics-inspired reductions.
+PySR uses an evolutionary search with numerical constant optimization
+\citep{cranmer2023pysr}. SRBench emphasizes comparison across methods,
+datasets and outcomes, including both predictive performance and
+exact recovery when the ground truth is known
+\citep{lacava2021contemporary}. Our outcome is narrower: held-out
+prediction on known-equation-generated data, not exact recovery.
+
+LLM-guided scientific discovery provides a more direct motivation.
+FunSearch pairs generated programs with an external evaluator
+\citep{romera2024funsearch}. LLM-SR combines LLM-generated equation
+programs with evolutionary search and parameter estimation
+\citep{shojaee2025llmsr}. These approaches motivate evaluating the
+proposal mechanism within a larger search system. We do not compare
+HDS directly against either approach because their implementations,
+benchmarks and budgets differ. LLM-SRBench addresses the risk that
+familiar equations can be recalled from pretraining rather than
+discovered from data, using transformed and newly constructed problems
+\citep{shojaee2025llmsrbench}. Core-15 includes familiar named
+equations, so our random-row holdout cannot rule out memorization.
+Accordingly, the results cannot be taken as an assessment of discovery
+of truly novel laws.
+
+The distinctive question addressed here is the realized predictive
+contribution of LLM proposals within one archived HDS workflow.
+The experimental comparison, replay audit and missingness analysis
+are intended to make the negative or inconclusive outcome useful,
+without extrapolating evidence from other methods or other campaigns.
+
+\section{Research Question and Study Scope}
+\label{sec:question}
+Let $B$ denote HDS with LLM proposals disabled and $C$ the
+LLM-enabled configuration. For a common equation and seed, the
+predictive contrast is the held-out $\Rtwo$ of $C$ minus that of $B$;
+positive differences favor the LLM-enabled configuration. We examine
+whether the typical equation-level mean difference is positive, while
+reporting uncertainty and the coverage of the paired analysis.
+This is a retrospective research question, not a preregistered
+confirmatory hypothesis. No practically important effect threshold
+or prospective power calculation was set before the historical
+campaign. We therefore do not use a nonsignificant difference to
+assert equivalence, noninferiority or absence of effect.
+
+The archive contains three arms, four split protocols, 15 equations
+and five seeds (900 terminal records). We restrict primary analysis
+to random 80/20 (225 terminal records), as specified in the
+retrospective closeout plan before computing this paired endpoint.
+Other split protocols, far-field scores and other repository experiments
+are not pooled here. The selected endpoint and inclusion procedure are
+retrospective even though they were frozen for this reanalysis.
+
+\section{HDS v50.2 System}
+\label{sec:system}
+\subsection{Implementation and component contrast}
+The historical benchmark is \texttt{exp1\_ablation.py}, which imports
+\texttt{hybrid\_system\_v50\_2.py} at source revision
+\href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/commit/3f94940af77c7040b73208a65a711f02a92a863e}{\texttt{3f94940a}}.
+The engine's \texttt{ENGINE\_VERSION} is 5.4; this internal version is
+recorded in every hybrid-arm result. The benchmark and engine source
+hashes at that revision match the archived worker manifests.
+We refer to this specific HDS v50.2 implementation, rather than an
+unversioned or subsequent system.
+
+Figure~\ref{fig:workflow} summarizes the evaluated path.
+Both hybrid arms instantiate the same \texttt{HybridDiscoverySystem}
+constructor, enable automatic configuration, use the equation-specific
+task seed, pass the discovery problem and scientific constraints,
+and call the discovery and evaluation pipeline. The system supports
+feature scaling, symbolic candidate generation and refinement,
+scientific candidate admission, and training-only candidate selection.
+The benchmark evaluates a reconstructed predictor on the untouched
+outer test rows. The schematic represents the common high-level
+path with an optional LLM proposal route; it is not a claim that
+every candidate or dynamic search state is identical between arms.
+
+\begin{figure}[t]
+\centering
+\setlength{\fboxsep}{7pt}
+\begin{tabular}{c}
+\fbox{\parbox{0.83\linewidth}{\centering
+\textbf{Shared inputs}\quad Equation metadata, noisy observations,
+seed, scientific constraints; fixed train/outer-test partition}}\\[3pt]
+$\downarrow$\\[3pt]
+\fbox{\parbox{0.83\linewidth}{\centering
+\textbf{HDS configuration and preprocessing}\quad Auto-configuration,
+variable handling, optional scale transformations}}\\[3pt]
+$\downarrow$\\[3pt]
+\begin{tabular}{p{0.39\linewidth}p{0.39\linewidth}}
+\centering \fbox{\parbox{0.90\linewidth}{\centering
+\textbf{B: LLM off}\\Symbolic proposals/search}} &
+\centering \fbox{\parbox{0.90\linewidth}{\centering
+\textbf{C: LLM on}\\LLM proposals + symbolic search}}\tabularnewline
+\end{tabular}\\[3pt]
+$\downarrow$\\[3pt]
+\fbox{\parbox{0.83\linewidth}{\centering
+\textbf{Candidate admission and selection}\quad Scientific gates,
+training-only validation, selected expression and transform state}}\\[3pt]
+$\downarrow$\\[3pt]
+\fbox{\parbox{0.83\linewidth}{\centering
+\textbf{Outer-test evaluation and archival ledger}\quad Reconstructed
+predictor, held-out metrics, failure and telemetry records}}
+\end{tabular}
+\caption{Schematic of the evaluated HDS paths. Both configurations use
+the shared implementation and declared settings; enabling proposals
+can change the realized candidate set and subsequent search.
+PySR-only (A) is a distinct contextual configuration.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Control, treatment and contextual baseline}
+In $B$, \texttt{use\_llm=False} and LLM mode is \texttt{none}.
+In $C$, the benchmark enables the LLM and selects \texttt{hybrid} mode.
+The requested provider model was \texttt{claude-sonnet-4-6}, with
+temperature 0.25 and a configured maximum of 2,000 tokens.
+The archived controls record a default of three candidate proposals
+per call, disabled provider-SDK retries, no configured response
+cache, no configured frozen cache and no replay mode.
+All 75 C trials report one live provider request, with a recorded LLM
+attempt and call; B reports zero requests, calls and attempts in all
+75 trials. These facts establish the intended recorded toggle,
+not independent knowledge of a mutable provider backend. Its
+immutable model-build identifier was not exposed. Prompt-template
+hashes are recorded in Appendix~\ref{app:config}.
+
+The PySR-only arm (A) performs its own symbolic regression, including
+declared structures for selected equations. It has a different
+wall-clock cap and retry allowance, and is not an information- or
+compute-matched causal control. We use A to show descriptive
+performance and failure counts only. There is no separately evaluated
+LLM-only or neural-network-only arm in this archive.
+
+\section{Benchmark and Data Provenance}
+\label{sec:benchmark}
+\subsection{Core-15 known-equation cases}
+Core-15 is a fixed suite of 15 named analytical functions in five
+domain groups, three equations each: chemistry, biology, physics,
+decentralized-finance automated market makers (DeFi AMM), and
+DeFi risk. Appendix~\ref{app:cases} lists the functions used for
+synthetic target generation. These are generated numerical tasks
+with known functional forms, not original scientific measurements
+or live financial-market observations. No empirical financial-risk
+or decision-making performance is inferred from them.
+
+For equation $e$ and repeated seed $s$, the source independently
+draws $N=200$ points from the prescribed uniform variable ranges,
+using the equation-specific random state $s+7e$ for identifier
+$e\in\{0,\ldots,14\}$. For noiseless values $f_e(\mathbf{x}_i)$,
+the targets are
+\[
+y_i=f_e(\mathbf{x}_i)+\epsilon_i,\qquad
+\epsilon_i\sim\mathcal{N}(0,(0.05\,\sigma_e)^2),
+\]
+where $\sigma_e$ is the standard deviation of the generated noiseless
+targets in that sample (the code uses \texttt{numpy.std}).
+The noise parameter is thus relative to the scale of the generated
+target vector, not a five-percent pointwise multiplicative error.
+Seeds are $42,99,123,777,2024$. The equations are fixed cases,
+not independent random draws from a population of all possible
+scientific equations.
+
+\subsection{Splits, data identity and leakage limitations}
+Each random split uses 160 observations for training and 40 for the
+outer test. The matched arms use the same ordered arrays, not merely
+the same count or seed labels. The historical archive records a
+dataset fingerprint for each split--seed--equation; the fingerprint
+encodes split metadata and ordered arrays, including the generated
+extrapolation bundles. In this reanalysis all 75 fingerprints for the
+selected protocol match across the three arms and are independently
+regenerated exactly.
+
+The historical benchmark design uses training-only candidate
+selection; the source stipulates that the outer rows are not used
+for fitting, routing, model selection or threshold selection.
+All 225 selected records carry the \texttt{untouched\_outer\_test}
+scope flag. This is evidence of the recorded protocol and the source
+path, not an external audit of LLM pretraining. No equation-family
+holdout, newly constructed equation corpus, variable anonymization
+or prompt-redaction experiment is included. Since the LLM can receive
+domain and equation information, data-level holdout is not a
+memorization-resistant discovery test.
+
+\section{Experimental Protocol and Outcomes}
+\label{sec:protocol}
+\subsection{Recorded configuration}
+Table~\ref{tab:config} records the campaign settings that constrain
+the comparison. The archive's common worker manifests preserve
+the same declared baseline profile for the hybrid arms, and all
+75 B/C equation--seed search-override objects match. The declared
+search and time caps also match B and C, although the actual
+search trajectory, use of priors, candidate acquisition and
+compute usage may depend on the LLM route.
+We do not claim that operators, every realized search opportunity
+or total computation were identical.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Selected historical campaign settings. Shared settings are
+archived configuration values; no assertion of identical realized
+compute is made.}
+\label{tab:config}
+\begin{tabularx}{\linewidth}{Ylll}
+\toprule
+Setting & A: PySR & B: HDS off & C: HDS on\\
+\midrule
+Primary split & 80/20 & 80/20 & 80/20\\
+Observations / seed & 200 & 200 & 200\\
+Population setting (manifest) & 30 & 30 & 30\\
+Iteration setting (manifest) & 1000 & 1000 & 1000\\
+PySR timeout setting (s) & 1100 & 1100 & 1100\\
+Method timeout setting (s) & 900 & 900 & 900\\
+Recorded wall cap (s) & 1400 & 3600 & 3600\\
+Allowed PySR attempts & 1 & 3 & 3\\
+Hybrid postprocess budget (s) & -- & 300 & 300\\
+LLM mode & -- & none & hybrid\\
+Recorded provider requests & -- & 0/75 & 75/75\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Primary predictive outcome}
+The primary metric is archived held-out coefficient of determination,
+\[
+\Rtwo(y,\widehat y)=1-\frac{\sum_{i\in T}(y_i-\widehat y_i)^2}
+{\sum_{i\in T}(y_i-\bar y_T)^2},
+\]
+where $T$ is the outer-test set. The historical scoring implementation
+uses guards for nonfinite or degenerate targets, invalid shapes,
+out-of-range predictions and catastrophic scores; the score is
+undefined or marked nonfinite rather than being treated as a success.
+The campaign disables legacy sign-flip credit. No missing score
+is imputed. We retain the archived corrected metrics and successful
+evaluation status, subject to the replay checks in
+Section~\ref{sec:replay}.
+
+\subsection{Secondary descriptive outcomes}
+A terminal record is an attempted run with an archived completion
+marker; it is not necessarily successful. Evaluation success is the
+archived evaluator's success flag after the documented scoring
+correction. We report finite test $\Rtwo$ and scientific-gate passes
+separately. The scientific gate records admissibility under the
+implemented checks; it is not a symbolic-equivalence oracle.
+Because four B runs have finite held-out scores despite a missing
+training metric, success and finite-score counts must not be
+interchanged. Provider calls are included as a treatment and resource
+indicator. No monetary cost estimate is made: a versioned price
+schedule is absent and cost was not recorded. Timing is not an
+equal-compute efficiency comparison, so no speedup is claimed.
+
+\section{Statistical Analysis}
+\label{sec:statistics}
+For equation $e$, let $S_e$ contain the repeated seeds for which
+both B and C have corrected evaluation-success flags equal to true
+and finite held-out scores. Define
+\[
+d_{es}=R^2_{C,es}-R^2_{B,es},\quad
+\bar d_e=\frac{1}{|S_e|}\sum_{s\in S_e}d_{es},\quad
+\widehat\Delta=\frac{1}{|E^*|}\sum_{e\in E^*}\bar d_e,
+\qquad E^*=\{e: |S_e|>0\}.
+\]
+This gives each represented equation equal weight, independent of
+its number of retained seeds. The target is the complete-case
+contrast for historical jointly successful configurations, not the
+unconditional mean effect over all attempted runs.
+The analysis uses the finite-success criterion specified in the
+retrospective plan. The separate strict-replay analysis requires
+both training and test metrics to reproduce, because the frozen
+complete-case selection retained one pair with a training-score
+exception.
+
+The uncertainty summary is the 2.5th and 97.5th percentiles
+of 10,000 bootstrap means obtained by sampling the represented
+equations with replacement, with random seed 20261227.
+The repeated seeds are not independent equation clusters.
+All 15 equations are retained for completion-rate comparison;
+the same equation-level resampling scheme estimates a descriptive
+interval for the difference in success proportions.
+No hypothesis testing across alternative splits, correction for
+multiple primary outcomes, or prospective power claim is used.
+Given the fixed, small benchmark, the bootstrap interval is
+a descriptive measure of variation across the represented cases;
+it is not a guaranteed population confidence interval for arbitrary
+unseen equation families.
+
+\section{Results}
+\label{sec:results}
+\subsection{Coverage, completion and failure}
+Table~\ref{tab:completion} distinguishes the 75 terminal attempts
+per arm from evaluation success, finite held-out scores and
+scientific-gate passes.
+C has 63 successful evaluations compared with 61 for B, an
+unconditional observed difference of 2/75 or 2.67 percentage points.
+The equation-cluster bootstrap interval for the completion difference
+is $[-8.00,16.00]$ percentage points.
+Of the 75 B/C pairs, 58 succeed in both, 3 only in B, 5 only in C
+and 9 in neither. The B failures comprise ten no-credible-candidate
+records and four finite-scoring fits that failed evaluation because
+a training RMSE was missing. All 12 C failures have no credible
+candidate. The primary analysis includes 58/75 pairs (77.3\%) and
+12/15 equations. Arrhenius, Gravitational Force and Impermanent Loss
+have no jointly successful pair. Ideal Gas Law contributes three
+pairs; the other 11 included equations contribute all five.
+Seventeen pairs are omitted, but their failure outcomes remain
+in the evaluation-success denominator.
+\begin{table}[t]
+\centering
+\small
+\caption{Random 80/20 terminal attempts and recorded outcomes.
+Scientific gates were not recomputed by the scoring correction.
+Medians use all finite test scores regardless of success and
+are descriptive, not the paired primary estimate.}
+\label{tab:completion}
+\begin{tabular}{lrrrrr}
+\toprule
+Arm & Attempts & Success & Finite $R^2$ & Gate pass & Median $R^2$\\
+\midrule
+A: PySR-only & 75 & 75 & 75 & 71 & 0.997037\\
+B: HDS off   & 75 & 61 & 65 & 65 & 0.997170\\
+C: HDS on    & 75 & 63 & 63 & 63 & 0.997102\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Primary paired predictive outcome}
+\label{sec:primary}
+The equation-weighted mean C--B difference is
+$\widehat\Delta=-0.00833562$, with 95\% equation-bootstrap interval
+$[-0.02504551,+0.00005061]$ (Table~\ref{tab:sensitivity}).
+The interval includes zero and does not establish an incremental
+predictive advantage from enabling the LLM. It also does not
+establish equivalence or universal deterioration.
+Table~\ref{tab:equations} gives the equation-level contributions;
+the median equation-level difference is $-2.62\times10^{-7}$.
+High marginal median scores in all three arms do not eliminate
+the failure-dependent omissions, and marginal medians cannot be
+substituted for the paired estimate.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Equation-level primary contrasts (C--B mean held-out $R^2$).
+The dash denotes no eligible seed pair, not a zero score.}
+\label{tab:equations}
+\begin{tabular}{llrr}
+\toprule
+Domain & Equation & Pairs & Mean difference\\
+\midrule
+Chemistry & Arrhenius & 0 & --\\
+& Henderson--Hasselbalch & 5 & $-1.35\times10^{-7}$\\
+& Rate Law & 5 & $-3.90\times10^{-7}$\\
+Biology & Allometric Scaling & 5 & $-0.10014431$\\
+& Michaelis--Menten & 5 & $-1.35\times10^{-6}$\\
+& Logistic Growth & 5 & $-2.41\times10^{-8}$\\
+Physics & Kinetic Energy & 5 & $+2.52\times10^{-5}$\\
+& Gravitational Force & 0 & --\\
+& Ideal Gas Law & 3 & $+3.89\times10^{-5}$\\
+DeFi AMM & Impermanent Loss & 0 & --\\
+& Price Impact & 5 & $-1.63\times10^{-4}$\\
+& Constant Product & 5 & $+1.11\times10^{-7}$\\
+DeFi Risk & Value at Risk & 5 & $-6.63\times10^{-7}$\\
+& Liquidation Price & 5 & $-3.12\times10^{-5}$\\
+& Portfolio Std Dev & 5 & $+2.49\times10^{-4}$\\
+\midrule
+Total / mean & & 58 & $-0.00833562$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Influence and sensitivity analyses}
+\label{sec:sensitivity}
+Allometric Scaling contributes a mean difference of $-0.10014431$,
+dominated by seed 2024. At that seed, B returns
+$R^2=0.99638528$ and C returns $R^2=0.49579678$:
+the difference is $-0.50058850$. The archived C expression is
+$0.073 M^{0.75}$, compared with the known target function
+$0.1M^{0.75}$ and the B formula
+$0.097019084M^{0.7562656}$. The C expression has a plausible power-law
+structure but a poorly estimated coefficient. Its poor held-out
+score independently reproduces; a single example cannot identify
+the mechanism by which that expression was selected.
+We retain the run and equation in the primary analysis.
+
+Table~\ref{tab:sensitivity} reports three explicitly post-hoc
+sensitivity checks. Strict score replay removes Price Impact seed
+777, the only primary pair with a training-score exception, leaving
+57 pairs with 12 represented equations. Including both finite scores
+regardless of the success flag adds three Gravitational Force
+pairs whose B runs failed evaluation; it does not reclassify them as
+successful. Excluding Allometric Scaling is an influence diagnostic,
+not a proposed alternative benchmark. All intervals include zero.
+The remaining equations' mean contrast is close to zero, but this
+does not demonstrate equivalence or negate the failed trials.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Retrospective primary and post-hoc sensitivity analyses.
+All differences are C--B; intervals use equation-cluster bootstrap.}
+\label{tab:sensitivity}
+\begin{tabularx}{\linewidth}{Yrrrl}
+\toprule
+Inclusion & Pairs & Eq. & Mean $\Delta R^2$ & 95\% interval\\
+\midrule
+Success and finite (primary) & 58 & 12 & $-0.00833562$ &
+$[-0.02504551,0.00005061]$\\
+Strict train/test replay & 57 & 12 & $-0.00833898$ &
+$[-0.02504966,0.00004872]$\\
+Both finite (post-hoc) & 61 & 13 & $-0.00767611$ &
+$[-0.02310651,0.00007545]$\\
+Omit Allometric Scaling & 53 & 11 & $+0.00001063$ &
+$[-0.00003838,0.00007062]$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Treatment exposure and efficiency}
+The zero B attempts and 75 C attempts support the recorded
+component intervention. They do not identify whether any benefit
+or harm arose directly from a proposed formula, its integration
+with PySR, or subsequent search and selection. The primary sample
+has no complete model-cost schedule and only recorded runtime
+rather than harmonized realized resource consumption. A recorded
+match in allowed PySR attempts and wall-clock caps is not a
+compute- or opportunity-matched experiment. Consequently, this paper
+does not make comparative cost, energy, speed or efficiency claims.
+
+\section{Numerical Replay and Reproducibility}
+\label{sec:replay}
+\subsection{Archive and correction provenance}
+The authoritative aggregate campaign is GitHub Actions run
+\href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/actions/runs/49381716759}{49381716759},
+artifact 16802993989 (8,331,444 bytes).
+Its downloaded ZIP SHA-256 matches the pinned campaign digest
+(Appendix~\ref{app:config}); the original archive was not altered.
+An earlier campaign with mismatched data fingerprints is excluded.
+The archived chronological history and correction ledger show
+a defect in which an expression already converted to original
+units was log-inverted a second time. Eight C records across the
+four splits are affected; two are in the random 80/20 slice:
+Arrhenius and Price Impact, both seed 777. The published correction
+ledger contains the original and corrected held-out metrics;
+we verify its hash, apply only the documented changes to a derived
+copy, and do not re-evaluate scientific gates or alter the definition
+of evaluation success to count missing training diagnostics as
+successful.
+
+\subsection{Independent saved-formula evaluation}
+We extracted only the deterministic definitions for the historical
+dataset generator, original-space predictor, extreme-scale
+preprocessing and numerical scoring from hash-pinned source.
+We independently regenerate and hash the arrays, then evaluate
+the saved formulas without fitting models or calling an LLM.
+The numerical environment differs from the historical worker
+environment, as reported in Appendix~\ref{app:config}.
+Nevertheless all 75 selected fingerprints reproduce exactly; all
+128 saved B/C formulas reproduce corrected held-out $\Rtwo$, RMSE and
+MAE, using relative tolerance $10^{-8}$ and absolute tolerance
+$10^{-12}$. There are 22 B/C attempts with no saved candidate.
+This is a replay of recorded formula predictions, not a
+replication of the stochastic discovery process. No A formula was
+replayed in this audit; A remains descriptive.
+
+Training-score replay shows mismatches (Table~\ref{tab:replay}).
+B's Gravitational Force seed 99 and 2024 training $\Rtwo$ differ
+and its four finite-score failed evaluations lack training RMSE.
+B Price Impact seed 777 has a training $\Rtwo$ discrepancy, while
+C Arrhenius and Price Impact seed 777 have training-RMSE
+discrepancies after the held-out correction. The training metric
+can reflect an internal fit objective or transform state rather
+than a final-formula score; the ledger does not correct historical
+training values. We do not assume these values are equivalent.
+The primary result is therefore provisional with respect to the
+strict training-replay gate; the strict subset sensitivity in
+Table~\ref{tab:sensitivity} reports the estimate supported by all
+checked metrics. No missing RMSE is imputed and no error is removed
+solely to improve the result.
+\begin{table}[t]
+\centering
+\small
+\caption{Independent replay of 128 saved B/C formulas on the
+reconstructed arrays. Missing refers to unavailable recorded
+metrics. This is numerical verification, not a new model fit.}
+\label{tab:replay}
+\begin{tabular}{lrrr}
+\toprule
+Metric & Match & Mismatch & Missing\\
+\midrule
+Test $R^2$ & 128 & 0 & 0\\
+Test RMSE & 128 & 0 & 0\\
+Test MAE & 128 & 0 & 0\\
+Training $R^2$ & 125 & 3 & 0\\
+Training RMSE & 122 & 2 & 4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Threats to Validity}
+\label{sec:discussion}
+The evaluation shows that enabling LLM proposals in this historical
+HDS implementation does not yield a reliably positive in-domain
+predictive difference on Core-15. For most represented equations,
+the incremental held-out difference is small, while one poor
+coefficient in an otherwise plausible expression has a substantial
+influence. The evaluation-success difference is slightly positive,
+with considerable uncertainty. These observations support an
+engineering emphasis on candidate validation and final expression
+replay, not an assertion that proposals from LLMs lack scientific
+value. The evidence also motivates recording explicit candidate
+lineage and comparing whether proposal admission, numerical
+refinement and final selection succeed independently.
+
+\paragraph{Construct validity.}
+Held-out $\Rtwo$ is a predictive quantity, not symbolic identity,
+dimensional correctness, extrapolation quality, or mechanistic
+understanding. Scientific-gate pass counts are archived flags
+and have not been re-evaluated after the two relevant scoring
+corrections. We do not claim exact symbolic recovery or parameter
+recovery on the basis of these prediction metrics.
+
+\paragraph{Internal validity.}
+Cross-arm input fingerprints, common source hashes, declared
+settings and recorded LLM attempts support a matched historical
+configuration comparison. The LLM component changes information
+access and may change dynamic search, operator availability,
+candidate order, opportunities for refinement and realized
+compute. A fully isolated causal effect with every other
+search opportunity harmonized is not established. Familiar
+equations and descriptive metadata also permit recall rather than
+discovery. The provider alias does not identify an immutable
+backend, so an exact stochastic rerun cannot be guaranteed.
+
+\paragraph{Statistical validity.}
+Only 12 equations contribute to the predictive estimand, the
+other three having no jointly successful pair. Missingness depends
+on evaluation outcomes and may be related to the treatment:
+conditioning on joint success can bias an unconditional comparison.
+The reported completion outcome is essential context, and the
+finite-score sensitivity illustrates the distinction between
+failure and numerical availability. The bootstrap resamples a
+small fixed set of equation cases and cannot establish
+independence across related equation families. No prospective
+power analysis, equivalence margin, multiplicity-adjusted family
+of tests or confirmatory protocol was registered before the
+historical data were observed. The influence sensitivity is
+explicitly post-hoc.
+
+\paragraph{External validity.}
+The Core-15 function catalogue is narrow, fixed and synthetic;
+the random split is a within-domain row holdout. It cannot establish
+generalization to unseen equation families, newly constructed
+scientific laws, far extrapolation, field measurements, financial
+systems or changing economic regimes. These remain separate research
+questions. A future controlled study could use independent transformed
+or newly generated equation families, blinded variable naming and
+prompt controls, and predeclared outcomes and budget parity.
+The broader study should test predictive performance, symbolic
+and parameter recovery, failure coverage, dimensional validity and
+cost separately. Such a study was not performed here.
+
+\section{Conclusion}
+\label{sec:conclusion}
+This retrospective component-level evaluation of HDS v50.2 on
+Core-15 finds a mean paired held-out $\Rtwo$ difference of
+$-0.008336$ from enabling LLM proposals, with a 95\% descriptive
+equation-bootstrap interval spanning zero.
+The stricter score-replay sensitivity gives a similar result.
+The independent regeneration of all selected datasets and the
+reproduction of all saved hybrid held-out scores provide
+substantial numerical evidence for the analysis, but training
+score exceptions and outcome-dependent missingness temper the
+interpretation. The principal conclusion is that an incremental
+LLM predictive benefit is not established on this fixed benchmark
+under the historical configurations. The result supports
+transparent failure accounting and independently reproducible
+formula evaluation as requirements for subsequent interpretability
+and scientific-discovery research.
+
+\section*{Data and Code Availability}
+The source repository is \repo.
+The historical run, immutable source, correction ledger, retrospective
+analysis, machine-readable paired cells, equation summaries and
+record-level replay outputs are identified in
+Appendix~\ref{app:config}. The original GitHub Actions artifact
+has a reported expiry of 14 March 2027; it should be preserved
+with the published research package before that date. The
+committed derived input CSV preserves the selected records and
+key provenance fields, but does not replace the original archive.
+Re-analysis uses the hash-pinned original archive and published
+ledger; the scripts perform no new search or provider inference.
+A future archival DOI and permanent deposit are desirable and
+are not claimed to exist here.
+
+\bibliography{references}
+
+\appendix
+\section{Source and Configuration Manifest}
+\label{app:config}
+The following identifiers relate to the historical result rather
+than a subsequent code revision:
+\begin{itemize}[leftmargin=*]
+\item Campaign 49381716759; aggregate artifact 16802993989;
+companion child-run manifest 16805035958.
+\item Historical worker revision:
+\href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/commit/3f94940af77c7040b73208a65a711f02a92a863e}{\texttt{3f94940af77c7040b73208a65a711f02a92a863e}}.
+\item Archive SHA-256:\\
+\texttt{25c26271e5728cddebadef5bde476253d82727e935d57e550dae12b82896fe1b}.
+\item Benchmark SHA-256:\\
+\texttt{bd8a3136648a05c7f85cd7c8464b05fac88b6df48d35dd0157701f4306e2f8f3}.
+\item Hybrid engine SHA-256:\\
+\texttt{a92af6d61869e17f4984d36048307865e11f431729191ee2f265a426526e8ba4}.
+\item Prompt template SHA-256:\\
+\texttt{5e80eb8e91c93244f10e5c4989e87f7dac1cfd051daf719ad54b9931627ff3fe}.
+\item Published correction ledger SHA-256:\\
+\texttt{b65a42e5de379d85be657806ee0d672562439c62daa48ce508e6380da31b3fdb}.
+\end{itemize}
+Worker manifests report Linux x86\_64, CPython 3.12.16,
+NumPy 2.5.5, SciPy 1.18.1, scikit-learn 1.9.1, SymPy 1.14.0,
+PySR 2.0.0a1 and PyTorch 2.15.0+cpu. The offline numerical
+replay used NumPy 2.3.5, SciPy 1.17.0, scikit-learn 1.8.0 and
+SymPy 1.14.0; it did not import model-fitting libraries.
+Provider model alias, prompt hash and dependency identities are
+recorded; immutable provider build identity is unavailable.
+
+The immutable results snapshot is
+\href{https://github.com/sednabcn/LLM-HypatiaX-REPRO/tree/00f6bdc1c4e75f723320f892350acb7c04794edb/paper1}{\texttt{00f6bdc1c4e75f723320f892350acb7c04794edb}}.
+The principal files are \texttt{TASK3\_STATISTICAL\_ANALYSIS.md},
+\texttt{analysis/core15\_task3\_statistics.json},
+\texttt{analysis/core15\_paired\_cells.csv},
+\texttt{analysis/core15\_equation\_results.csv},
+\texttt{analysis/core15\_formula\_replay.json}, and
+\texttt{analysis/core15\_archive\_input\_audit.json}.
+The analysis and replay scripts are
+\texttt{scripts/ci/paper1\_prepare\_core15\_archive.py},
+\texttt{scripts/ci/paper1\_analyze\_core15.py},
+\texttt{scripts/ci/paper1\_replay\_core15\_archive.py}, and
+\texttt{scripts/ci/paper1\_core15\_task3\_summary.py}.
+The correction ledger is
+\texttt{docs/exp1/CORE15\_DOUBLE\_LOG\_INVERSE\_CORRECTION\_2026-12-27.json}.
+Re-execution instructions, source retrieval paths and test outcomes
+are in the Task 3 report at the same immutable snapshot.
+
+\section{Core-15 Target Functions}
+\label{app:cases}
+For reproducibility, Table~\ref{tab:targets} records the analytical
+target functions before additive noise. These are the particular
+synthetic generator expressions in the historical benchmark,
+not estimates recovered by HDS.
+\begin{table}[h]
+\centering
+\small
+\caption{Core-15 fixed synthetic target functions. The benchmark
+source defines the sampling ranges and per-equation extrapolation
+domains; only the in-domain random split is analyzed.}
+\label{tab:targets}
+\begin{tabularx}{\linewidth}{lY}
+\toprule
+Equation & Noiseless synthetic target\\
+\midrule
+Arrhenius & $10^6\exp[-50000/(8.314T)]$\\
+Henderson--Hasselbalch & $4.75+\log_{10}(A/HA)$\\
+Rate Law & $0.5A^2B$\\
+Allometric Scaling & $0.1 M^{0.75}$\\
+Michaelis--Menten & $10S/(2+S)$\\
+Logistic Growth & $0.3N(1-N/1000)$\\
+Kinetic Energy & $0.5mv^2$\\
+Gravitational Force & $6.674\times10^{-11}m_1m_2/r^2$\\
+Ideal Gas Law & $8.314nT/V$\\
+Impermanent Loss & $100(2\sqrt{r}/(1+r)-1)$\\
+Price Impact & $dx/(x+dx)$\\
+Constant Product & $10000/x$\\
+Value at Risk & $1.645P\sigma$\\
+Liquidation Price & $p_0(1-1/(0.8L))$\\
+Portfolio Std Dev & $\sqrt{s_1^2+s_2^2+2\rho s_1s_2}$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{document}
